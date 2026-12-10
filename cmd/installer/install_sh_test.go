@@ -22,19 +22,19 @@ func TestInstallScriptRunsNonInteractiveAndCleansUp(t *testing.T) {
 	writeStub(t, bin, "git", `#!/bin/bash
 echo "git $*" >> "$LOG"
 if [ "$1" = "clone" ]; then
-  mkdir -p sysc-Go
+  mkdir -p mandir
   pwd > "$STATE"
 fi
 `)
 	writeStub(t, bin, "go", `#!/bin/bash
 echo "go $*" >> "$LOG"
 if [ "$1" = "build" ]; then
-  cat > install-syscgo << 'EOF'
+  cat > install-mandir << 'EOF'
 #!/bin/bash
 echo "installer $*" >> "$LOG"
 echo "$0" > "$LOG.installer"
 EOF
-  chmod +x install-syscgo
+  chmod +x install-mandir
 fi
 `)
 
@@ -103,7 +103,7 @@ func TestInstallScriptCleansUpWhenBuildFails(t *testing.T) {
 	}
 	writeStub(t, bin, "git", `#!/bin/bash
 if [ "$1" = "clone" ]; then
-  mkdir -p sysc-Go
+  mkdir -p mandir
   pwd > "$STATE"
 fi
 `)
@@ -140,16 +140,16 @@ printf '__SYSC_PATH__%s\n' "$TEST_USER_PATH"
 printf '__SYSC_MISE_DATA_DIR__%s\n' "$TEST_MISE_DATA_DIR"
 `)
 	writeStub(t, bin, "git", `#!/bin/bash
-if [ "$1" = "clone" ]; then mkdir -p sysc-Go; fi
+if [ "$1" = "clone" ]; then mkdir -p mandir; fi
 `)
 	writeStub(t, goDir, "go", `#!/bin/bash
 printf 'go MISE_DATA_DIR=%s args=%s\n' "$MISE_DATA_DIR" "$*" >> "$TEST_LOG"
 if [ "$1" = "build" ]; then
-  cat > install-syscgo << 'EOF'
+  cat > install-mandir << 'EOF'
 #!/bin/bash
 printf 'installer MISE_DATA_DIR=%s args=%s\n' "$MISE_DATA_DIR" "$*" >> "$TEST_LOG"
 EOF
-  chmod +x install-syscgo
+  chmod +x install-mandir
 fi
 `)
 
@@ -214,9 +214,9 @@ func TestInstallScriptRunsToolchainAsInvokingUser(t *testing.T) {
 		`run_toolchain_as_invoker "$GO_BIN" build`,
 		`sudo -n -u "$SUDO_USER" -H env`,
 		`sudo -n -u "$SUDO_USER" -H mktemp -d`,
-		`mktemp -d /tmp/sysc-installer.XXXXXX`,
-		`cp ./install-syscgo "$ROOT_TEMP/install-syscgo"`,
-		`chmod 0755 "$ROOT_TEMP/install-syscgo"`,
+		`mktemp -d /tmp/mandir-installer.XXXXXX`,
+		`cp ./install-mandir "$ROOT_TEMP/install-mandir"`,
+		`chmod 0755 "$ROOT_TEMP/install-mandir"`,
 		`"$INSTALLER" --yes`,
 		`sudo is not installed, so the toolchain cannot run as $SUDO_USER`,
 	} {
@@ -227,8 +227,8 @@ func TestInstallScriptRunsToolchainAsInvokingUser(t *testing.T) {
 	for _, forbidden := range []string{
 		"\n\"$GIT_BIN\" clone",
 		"\n\"$GO_BIN\" build",
-		"\nrun_toolchain_as_invoker ./install-syscgo",
-		"./install-syscgo --yes",
+		"\nrun_toolchain_as_invoker ./install-mandir",
+		"./install-mandir --yes",
 	} {
 		if strings.Contains(text, forbidden) {
 			t.Fatalf("install.sh still contains %q", forbidden)
@@ -331,18 +331,18 @@ func TestIsolatedPathCoversInstallScript(t *testing.T) {
 printf '__SYSC_PATH__%s\n' "$PATH"
 `)
 	writeStub(t, bin, "git", `#!/bin/bash
-if [ "$1" = "clone" ]; then mkdir -p sysc-Go; fi
+if [ "$1" = "clone" ]; then mkdir -p mandir; fi
 `)
 	writeStub(t, bin, "curl", `#!/bin/bash
 exit 1
 `)
 	writeStub(t, goDir, "go", `#!/bin/bash
 if [ "$1" = "build" ]; then
-  cat > install-syscgo << 'INNER'
+  cat > install-mandir << 'INNER'
 #!/bin/bash
 exit 0
 INNER
-  chmod +x install-syscgo
+  chmod +x install-mandir
 fi
 `)
 

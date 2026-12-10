@@ -12,8 +12,8 @@ import (
 // its own "Available:" list and asserts none of them is reported as unknown.
 func TestCLIAvailableEffectsAreAccepted(t *testing.T) {
 	if effect := os.Getenv("SYSC_CLI_EFFECT"); effect != "" {
-		flag.CommandLine = flag.NewFlagSet("syscgo", flag.ExitOnError)
-		os.Args = []string{"syscgo", "-effect", effect, "-duration", "1"}
+		flag.CommandLine = flag.NewFlagSet("mandir", flag.ExitOnError)
+		os.Args = []string{"mandir", "-effect", effect, "-duration", "1"}
 		main()
 		return
 	}

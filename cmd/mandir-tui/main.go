@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/Nomadcxx/sysc-Go/tui"
+	"github.com/Nomadcxx/mandir/tui"
 	tea "github.com/charmbracelet/bubbletea"
 )
 

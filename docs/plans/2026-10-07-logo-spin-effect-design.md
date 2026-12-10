@@ -100,7 +100,7 @@ shape in edge mode is drawn as its ring-style contour rather than blending.
 - 4 `EffectRegistry` entries, VersionAdded "1.0.6", Category "abstract",
   RequiresText false. `LibraryVersion` -> "1.0.6".
 - `GetLogoPalette(theme)` covers all ThemeRegistry names + default.
-- `cmd/syscgo`: four cases + shared `runLogoSpin`.
+- `cmd/mandir`: four cases + shared `runLogoSpin`.
 - `tui`: four factory cases + four picker names.
 - GUIDE.md effect section.
 - sysc-terminal PR: cases in construct, go.mod bump, one effect test.

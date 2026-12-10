@@ -3,9 +3,9 @@ package tui
 import (
 	"os"
 
-	"github.com/Nomadcxx/sysc-Go/animations"
-	"github.com/Nomadcxx/sysc-Go/internal/artfile"
-	"github.com/Nomadcxx/sysc-Go/internal/termcell"
+	"github.com/Nomadcxx/mandir/animations"
+	"github.com/Nomadcxx/mandir/internal/artfile"
+	"github.com/Nomadcxx/mandir/internal/termcell"
 )
 
 // AnimationWrapper wraps any animation type to provide a common interface
@@ -31,7 +31,7 @@ func (a *AnimationWrapper) Reset() {
 	// Not implemented for most animations
 }
 
-// animationNeedsFile uses sysc-Go metadata to keep the picker in sync with the
+// animationNeedsFile uses mandir metadata to keep the picker in sync with the
 // library's text-effect catalog.
 func animationNeedsFile(animName string) bool {
 	return animations.IsTextBasedEffect(animName)

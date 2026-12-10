@@ -41,7 +41,7 @@ func (m Model) handleBitEditorKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "ctrl+s":
 		// Show export prompt first
 		m.showExportPrompt = true
-		m.exportTarget = 0 // Default to syscgo
+		m.exportTarget = 0 // Default to mandir
 		return m, nil
 
 	case "ctrl+f":

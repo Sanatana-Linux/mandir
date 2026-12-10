@@ -86,8 +86,8 @@ Uses Braille dot patterns for very high resolution.
    ```
 4. **Test in effect**:
    ```bash
-   go build -o syscgo ./cmd/syscgo/
-   ./syscgo -effect skull -theme rama -duration 10
+   go build -o mandir ./cmd/mandir/
+   ./mandir -effect skull -theme rama -duration 10
    ```
 
 ## Online Tools (No Install)

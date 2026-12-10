@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	syscGoAnimations "github.com/Nomadcxx/sysc-Go/animations"
+	mandirAnimations "github.com/Nomadcxx/mandir/animations"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -198,8 +198,8 @@ func TestGuidanceKeepsFileInfoForTextAnimations(t *testing.T) {
 }
 
 func TestAnimationNeedsFileMatchesLibraryMetadata(t *testing.T) {
-	for _, id := range syscGoAnimations.GetEffectNames() {
-		if got, want := animationNeedsFile(id), syscGoAnimations.IsTextBasedEffect(id); got != want {
+	for _, id := range mandirAnimations.GetEffectNames() {
+		if got, want := animationNeedsFile(id), mandirAnimations.IsTextBasedEffect(id); got != want {
 			t.Errorf("animationNeedsFile(%q) = %v, library metadata says %v", id, got, want)
 		}
 	}
@@ -212,7 +212,7 @@ func TestAnimationNeedsFileMatchesLibraryMetadata(t *testing.T) {
 
 func TestAnimationsMatchLibraryRegistry(t *testing.T) {
 	want := map[string]bool{}
-	for _, id := range syscGoAnimations.GetEffectNames() {
+	for _, id := range mandirAnimations.GetEffectNames() {
 		want[id] = true
 	}
 	model := NewModel()
@@ -224,11 +224,11 @@ func TestAnimationsMatchLibraryRegistry(t *testing.T) {
 		t.Fatal("picker contains duplicate effects")
 	}
 	if len(got) != len(want) {
-		t.Fatalf("picker has %d effects, sysc-Go registry has %d", len(got), len(want))
+		t.Fatalf("picker has %d effects, mandir registry has %d", len(got), len(want))
 	}
 	for id := range want {
 		if !got[id] {
-			t.Errorf("picker is missing sysc-Go effect %q", id)
+			t.Errorf("picker is missing mandir effect %q", id)
 		}
 	}
 	for id := range got {
@@ -252,7 +252,7 @@ func TestEveryLibraryEffectConstructsInPicker(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, id := range syscGoAnimations.GetEffectNames() {
+	for _, id := range mandirAnimations.GetEffectNames() {
 		t.Run(id, func(t *testing.T) {
 			m := selectAnimation(t, newTestModel(t), id)
 			m.canvasHeight = 24

@@ -72,15 +72,15 @@ type SmokeAnimation struct {
 
 **Background Effect (smoke):**
 ```bash
-syscgo -effect smoke -theme rama -duration 30
+mandir -effect smoke -theme rama -duration 30
 ```
 
 **Text Integration (smoke-text):**
 ```bash
-syscgo -effect smoke-text -file SYSC.txt -theme rama -duration 0
+mandir -effect smoke-text -file SYSC.txt -theme rama -duration 0
 ```
 
-Follows existing sysc-go pattern: `fire`/`fire-text`, `matrix`/`matrix-art`, `rain`/`rain-art`
+Follows existing mandir pattern: `fire`/`fire-text`, `matrix`/`matrix-art`, `rain`/`rain-art`
 
 ## Phase Details
 
@@ -388,7 +388,7 @@ Map character X position to gradient color (left to right).
 - `animations/smoke.go` - Core smoke animation
 - Add `GetSmokePalette(theme string)` to `animations/palettes.go`
 
-**CLI Integration (`cmd/syscgo/main.go`):**
+**CLI Integration (`cmd/mandir/main.go`):**
 - `runSmoke(width, height, theme, frames)` - Background effect
 - `runSmokeText(width, height, theme, file, frames)` - Text reveal
 - Add to effect switch statement

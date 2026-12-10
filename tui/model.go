@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/Nomadcxx/sysc-Go/animations"
+	"github.com/Nomadcxx/mandir/animations"
 	"github.com/charmbracelet/bubbles/textarea"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -50,7 +50,7 @@ type Model struct {
 	filenameInput    textinput.Model
 	showSavePrompt   bool
 	showExportPrompt bool
-	exportTarget     int    // 0=syscgo, 1=sysc-walls
+	exportTarget     int    // 0=mandir, 1=sysc-walls
 	saveError        string // Error message from save operation
 	savingInProgress bool
 	overwrite        bool   // Replace an existing destination, once confirmed

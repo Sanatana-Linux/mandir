@@ -12,7 +12,7 @@ Great Wave retains Hokusai's curled crest, foam fingers, boats, sea bands and di
 
 ## Ownership and rendering
 
-Keep the existing three constructors and standalone registry entries in sysc-Go. Replace baked playback with bounded procedural scene drawing in animations. Reuse the logo's braille bit order and the engine's native block raster. Use a small shared canvas for filled polygons, lines and curves; do not import a graphics framework. Quantize theme colours into a fixed, small palette so ANSI output and raster tiles remain bounded. Give empty cells stable styles.
+Keep the existing three constructors and standalone registry entries in mandir. Replace baked playback with bounded procedural scene drawing in animations. Reuse the logo's braille bit order and the engine's native block raster. Use a small shared canvas for filled polygons, lines and curves; do not import a graphics framework. Quantize theme colours into a fixed, small palette so ANSI output and raster tiles remain bounded. Give empty cells stable styles.
 
 For block scenes, draw two by two samples per character and compose quadrant glyphs with foreground/background colours. Draw the wave with two by four braille samples. Work at the requested grid, capped at 512 by 256 cells. Preserve geometry through resize using the measured cell ratio. Place readable provenance in the last row without reserving a blank band through the scene.
 

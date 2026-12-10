@@ -79,10 +79,10 @@ func stripANSI(text string) string {
 
 // LaunchAnimation launches the actual animation in the CLI
 func LaunchAnimation(animName, theme, file, duration string) error {
-	// Find syscgo binary
-	syscgoPath := findSyscgoBinary()
-	if syscgoPath == "" {
-		return fmt.Errorf("could not find syscgo binary")
+	// Find mandir binary
+	mandirPath := findSyscgoBinary()
+	if mandirPath == "" {
+		return fmt.Errorf("could not find mandir binary")
 	}
 
 	// Build command arguments
@@ -102,7 +102,7 @@ func LaunchAnimation(animName, theme, file, duration string) error {
 	}
 
 	// Create command
-	cmd := exec.Command(syscgoPath, args...)
+	cmd := exec.Command(mandirPath, args...)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	cmd.Stdin = os.Stdin
@@ -111,15 +111,15 @@ func LaunchAnimation(animName, theme, file, duration string) error {
 	return cmd.Run()
 }
 
-// findSyscgoBinary locates the syscgo binary
+// findSyscgoBinary locates the mandir binary
 func findSyscgoBinary() string {
 	// Try multiple locations
 	locations := []string{
-		"./syscgo",              // Current directory
-		"../syscgo",             // Parent directory
-		"/usr/local/bin/syscgo", // System install
-		"/usr/bin/syscgo",       // System install
-		filepath.Join(os.Getenv("HOME"), "sysc-Go", "syscgo"), // Home directory
+		"./mandir",              // Current directory
+		"../mandir",             // Parent directory
+		"/usr/local/bin/mandir", // System install
+		"/usr/bin/mandir",       // System install
+		filepath.Join(os.Getenv("HOME"), "mandir", "mandir"), // Home directory
 	}
 
 	for _, loc := range locations {
@@ -129,7 +129,7 @@ func findSyscgoBinary() string {
 	}
 
 	// Try PATH
-	if path, err := exec.LookPath("syscgo"); err == nil {
+	if path, err := exec.LookPath("mandir"); err == nil {
 		return path
 	}
 

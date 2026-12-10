@@ -2,7 +2,7 @@ package tui
 
 import (
 	"fmt"
-	"github.com/Nomadcxx/sysc-Go/internal/termtext"
+	"github.com/Nomadcxx/mandir/internal/termtext"
 	"strings"
 	"sync"
 
@@ -549,7 +549,7 @@ func (m Model) renderExportPrompt() string {
 
 	// Export options
 	exportOptions := []string{
-		"syscgo - Save to assets/ folder for animations",
+		"mandir - Save to assets/ folder for animations",
 		"sysc-walls - Save as wallpaper for sysc-walls",
 	}
 

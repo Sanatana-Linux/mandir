@@ -135,7 +135,7 @@ func halfScaleModel(t *testing.T, font *BitFont, text, filename string) (Model, 
 
 	tmpHome := t.TempDir()
 	t.Setenv("HOME", tmpHome)
-	assetsDir := filepath.Join(tmpHome, "sysc-Go", "assets")
+	assetsDir := filepath.Join(tmpHome, "mandir", "assets")
 	if err := os.MkdirAll(assetsDir, 0o755); err != nil {
 		t.Fatalf("mkdir assets: %v", err)
 	}

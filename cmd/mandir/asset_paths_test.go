@@ -8,12 +8,12 @@ import (
 	"testing"
 )
 
-func TestAssetSearchPathsUseSyscgoShare(t *testing.T) {
+func TestAssetSearchPathsUseMandirShare(t *testing.T) {
 	paths := assetSearchPaths("SYSC.txt", "/home/user", "/usr/local/bin")
 
 	want := []string{
-		"/usr/local/share/syscgo/assets/SYSC.txt",
-		"/usr/share/syscgo/assets/SYSC.txt",
+		"/usr/local/share/mandir/assets/SYSC.txt",
+		"/usr/share/mandir/assets/SYSC.txt",
 	}
 	for _, path := range want {
 		if !containsPath(paths, path) {
@@ -21,8 +21,8 @@ func TestAssetSearchPathsUseSyscgoShare(t *testing.T) {
 		}
 	}
 	for _, path := range paths {
-		if strings.Contains(path, "sysc-Go") && strings.Contains(path, "share") {
-			t.Errorf("system share path still uses sysc-Go: %s", path)
+		if strings.Contains(path, "syscgo") {
+			t.Errorf("system share path still uses legacy syscgo: %s", path)
 		}
 	}
 }
@@ -160,8 +160,8 @@ func TestResolveTextFileFindsUserAssetDir(t *testing.T) {
 	t.Setenv("HOME", home)
 
 	for _, dir := range []string{
-		filepath.Join(home, "sysc-Go", "assets"),
-		filepath.Join(home, ".local", "share", "syscgo", "assets"),
+		filepath.Join(home, "mandir", "assets"),
+		filepath.Join(home, ".local", "share", "mandir", "assets"),
 	} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
@@ -212,7 +212,7 @@ func TestResolveTextFileSkipsUnreadableCandidate(t *testing.T) {
 
 	// A directory named like the request sits first in the search order.  It
 	// stats fine and opens fine, so it would shadow a real file behind it.
-	legacy := filepath.Join(home, "sysc-Go", "assets")
+	legacy := filepath.Join(home, "mandir", "assets")
 	if err := os.MkdirAll(legacy, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -239,7 +239,7 @@ func TestResolveTextFileSkipsUnreadableCandidate(t *testing.T) {
 func TestAssetSearchPathsSkipsEmptyHome(t *testing.T) {
 	paths := assetSearchPaths("SYSC.txt", "", "/usr/local/bin")
 	for _, path := range paths {
-		if strings.HasPrefix(path, "sysc-Go/") || strings.HasPrefix(path, ".local/share") {
+		if strings.HasPrefix(path, "mandir/") || strings.HasPrefix(path, ".local/share") {
 			t.Errorf("home-derived candidate %q leaks into the search when HOME is unset", path)
 		}
 	}
@@ -248,7 +248,7 @@ func TestAssetSearchPathsSkipsEmptyHome(t *testing.T) {
 func TestAssetSearchPathsIncludeUserDataDir(t *testing.T) {
 	paths := assetSearchPaths("SYSC.txt", "/home/user", "/usr/local/bin")
 
-	want := "/home/user/.local/share/syscgo/assets/SYSC.txt"
+	want := "/home/user/.local/share/mandir/assets/SYSC.txt"
 	if !containsPath(paths, want) {
 		t.Errorf("search paths missing %s\n got: %v", want, paths)
 	}
@@ -258,7 +258,7 @@ func TestAssetSearchPathsIncludeUserDataDir(t *testing.T) {
 		if path == want {
 			dataIdx = i
 		}
-		if path == "/usr/local/share/syscgo/assets/SYSC.txt" {
+		if path == "/usr/local/share/mandir/assets/SYSC.txt" {
 			shareIdx = i
 		}
 	}

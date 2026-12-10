@@ -8,23 +8,23 @@ import (
 	"strings"
 )
 
-// userAssetsDir is where the TUI saves art: $XDG_DATA_HOME/syscgo/assets,
-// defaulting to ~/.local/share/syscgo/assets.  A relative or empty
+// userAssetsDir is where the TUI saves art: $XDG_DATA_HOME/mandir/assets,
+// defaulting to ~/.local/share/mandir/assets.  A relative or empty
 // XDG_DATA_HOME is ignored per the XDG spec, so art never lands in the cwd.
-// ponytail: the XDG rule is duplicated in cmd/syscgo/main.go; share it via a
+// ponytail: the XDG rule is duplicated in cmd/mandir/main.go; share it via a
 // package if a third copy shows up.
 func userAssetsDir() string {
 	base := os.Getenv("XDG_DATA_HOME")
 	if base == "" || !filepath.IsAbs(base) {
 		base = filepath.Join(os.Getenv("HOME"), ".local", "share")
 	}
-	return filepath.Join(base, "syscgo", "assets")
+	return filepath.Join(base, "mandir", "assets")
 }
 
 // legacyAssetsDir is the assets folder of a source checkout, still honoured for
 // users who already save there.
 func legacyAssetsDir() string {
-	return filepath.Join(os.Getenv("HOME"), "sysc-Go", "assets")
+	return filepath.Join(os.Getenv("HOME"), "mandir", "assets")
 }
 
 // isDir reports whether path is an existing directory.
@@ -52,8 +52,8 @@ func discoverAssetFiles() []string {
 		"assets",          // Current directory
 		"./assets",        // Explicit relative
 		"../assets",       // Parent directory
-		filepath.Join("/usr/local/share/syscgo", "assets"), // Local install (matches installer)
-		filepath.Join("/usr/share/syscgo", "assets"),       // System install (matches installer)
+		filepath.Join("/usr/local/share/mandir", "assets"), // Local install (matches installer)
+		filepath.Join("/usr/share/mandir", "assets"),       // System install (matches installer)
 	}
 
 	// Add binary-relative path if available
@@ -106,8 +106,8 @@ func getAssetPath(filename string) string {
 
 	// Add system paths last (read-only fallback)
 	assetPaths = append(assetPaths,
-		filepath.Join("/usr/local/share/syscgo", "assets", filename), // Local install (matches installer)
-		filepath.Join("/usr/share/syscgo", "assets", filename),       // System install (matches installer)
+		filepath.Join("/usr/local/share/mandir", "assets", filename), // Local install (matches installer)
+		filepath.Join("/usr/share/mandir", "assets", filename),       // System install (matches installer)
 	)
 
 	for _, path := range assetPaths {
@@ -162,7 +162,7 @@ func saveToAssets(filename, content string, overwrite bool) error {
 	}
 
 	// Save to a stable per-user directory so art is found from any working
-	// directory.  A legacy ~/sysc-Go/assets keeps priority for users who
+	// directory.  A legacy ~/mandir/assets keeps priority for users who
 	// already have one; the cwd is never written to, which would otherwise
 	// drop the file into whatever unrelated project the TUI was started in.
 	targetPath := assetsSaveDir()
@@ -183,7 +183,7 @@ func saveToAssets(filename, content string, overwrite bool) error {
 }
 
 // assetsSaveDir is the directory saveToAssets writes into: the legacy
-// ~/sysc-Go/assets when it already exists, otherwise the per-user data dir.
+// ~/mandir/assets when it already exists, otherwise the per-user data dir.
 func assetsSaveDir() string {
 	if legacy := legacyAssetsDir(); isDir(legacy) {
 		return legacy
@@ -195,7 +195,7 @@ func assetsSaveDir() string {
 // prompt.  0 lands in the assets folder, 1 under the sysc-walls data dir.
 func exportDirLabel(target int) string {
 	if target == 1 {
-		return filepath.Join("~", ".local", "share", "syscgo", "walls")
+		return filepath.Join("~", ".local", "share", "mandir", "walls")
 	}
 	dir := assetsSaveDir()
 	if home := os.Getenv("HOME"); home != "" {

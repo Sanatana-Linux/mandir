@@ -28,7 +28,7 @@ func TestInstallFileAtomicReplacesRunningBinary(t *testing.T) {
 		t.Skip("sleep not available")
 	}
 	dir := t.TempDir()
-	dst := filepath.Join(dir, "syscgo")
+	dst := filepath.Join(dir, "mandir")
 	data, err := os.ReadFile(sleepBin)
 	if err != nil {
 		t.Fatal(err)
@@ -37,7 +37,7 @@ func TestInstallFileAtomicReplacesRunningBinary(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Hold the destination open the way a running syscgo would, then wait for
+	// Hold the destination open the way a running mandir would, then wait for
 	// the child to actually be exec'd: Start returns after the fork.
 	proc := exec.Command(dst, "30")
 	if err := proc.Start(); err != nil {
@@ -75,7 +75,7 @@ func TestInstallFileAtomicReplacesRunningBinary(t *testing.T) {
 
 func TestInstallFileAtomicRepairsTightMode(t *testing.T) {
 	dir := t.TempDir()
-	dst := filepath.Join(dir, "syscgo")
+	dst := filepath.Join(dir, "mandir")
 	// A previous run under a restrictive umask left this unreadable to others.
 	if err := os.WriteFile(dst, []byte("old"), 0600); err != nil {
 		t.Fatal(err)
@@ -94,7 +94,7 @@ func TestInstallFileAtomicRepairsTightMode(t *testing.T) {
 
 func TestInstallFileAtomicLeavesNoTempFiles(t *testing.T) {
 	dir := t.TempDir()
-	dst := filepath.Join(dir, "syscgo")
+	dst := filepath.Join(dir, "mandir")
 	if err := installFileAtomic(dst, []byte("new"), binMode); err != nil {
 		t.Fatal(err)
 	}
@@ -102,18 +102,18 @@ func TestInstallFileAtomicLeavesNoTempFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 1 || entries[0].Name() != "syscgo" {
+	if len(entries) != 1 || entries[0].Name() != "mandir" {
 		var names []string
 		for _, e := range entries {
 			names = append(names, e.Name())
 		}
-		t.Fatalf("directory holds %v, want only syscgo", names)
+		t.Fatalf("directory holds %v, want only mandir", names)
 	}
 }
 
 func TestInstallFileAtomicFailureKeepsDestination(t *testing.T) {
 	dir := t.TempDir()
-	dst := filepath.Join(dir, "syscgo")
+	dst := filepath.Join(dir, "mandir")
 	// A directory in dst's place makes the rename fail after the write.
 	if err := os.Mkdir(dst, 0755); err != nil {
 		t.Fatal(err)
@@ -209,7 +209,7 @@ func TestInstallAssetFilesCreatesShareRootUnderUmask(t *testing.T) {
 	}
 	base := t.TempDir()
 	shareParent := filepath.Join(base, "share", "vendor")
-	share := filepath.Join(shareParent, "syscgo")
+	share := filepath.Join(shareParent, "mandir")
 	if err := installAssetFiles(context.Background(), src, share); err != nil {
 		t.Fatal(err)
 	}
@@ -237,7 +237,7 @@ func TestInstallAssetFilesLeavesExistingShareParentMode(t *testing.T) {
 	defer syscall.Umask(old)
 
 	src := t.TempDir()
-	share := filepath.Join(shareParent, "syscgo")
+	share := filepath.Join(shareParent, "mandir")
 	if err := installAssetFiles(context.Background(), src, share); err != nil {
 		t.Fatal(err)
 	}
@@ -256,8 +256,8 @@ func TestInstallBinariesUseAtomicInstall(t *testing.T) {
 		name string
 		fn   func(*model) error
 	}{
-		{"syscgo", installBinary},
-		{"syscgo-tui", installTuiBinary},
+		{"mandir", installBinary},
+		{"mandir-tui", installTuiBinary},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			old := buildOutputDir
@@ -305,7 +305,7 @@ func TestBuildStagedDisablesBuildVCS(t *testing.T) {
 	buildOutputDir = t.TempDir()
 	t.Cleanup(func() { buildOutputDir = old })
 
-	if err := buildStaged(&model{}, "syscgo", "./cmd/syscgo"); err != nil {
+	if err := buildStaged(&model{}, "mandir", "./cmd/mandir"); err != nil {
 		t.Fatal(err)
 	}
 	args, err := os.ReadFile(argsPath)

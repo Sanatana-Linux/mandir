@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Nomadcxx/sysc-Go/internal/mesh"
+	"github.com/Nomadcxx/mandir/internal/mesh"
 )
 
 func TestVerifySourceDigest(t *testing.T) {

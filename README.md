@@ -1,6 +1,18 @@
-<img src="assets/header.webp" alt="sysc-Go">
+<img src="assets/header.webp" alt="mandir">
 
 Terminal animation library for Go. Pure Go animations ready to use in your TUI applications.
+
+> Rebranded as **mandir**. Original project and upstream history: [Nomadcxx/sysc-Go](https://github.com/Nomadcxx/sysc-Go).
+
+## Why this fork
+
+`mandir` exists because **sysc-greet** is being forked and needs a Go animation backend it owns.
+
+- **sysc-greet** — being forked alongside this project. This fork exists for it.
+- **sysc-shell** — planned fork: Solid Glass design, no QML.
+- **Other `sysc-*` projects** — out of scope. Their integration hooks in this codebase stay as-is and
+  are not maintained here.
+
 
 <img src="assets/ak-47-text.webp" alt="AK-47 Text Effect" loading="lazy">
 
@@ -69,28 +81,28 @@ Text effects animate ASCII input. The CLI uses `SYSC.txt` by default; pass `-fil
 
 **Via one-line installer (fastest):**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Nomadcxx/sysc-Go/master/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/Nomadcxx/mandir/master/install.sh | sudo bash
 ```
 
 **Via interactive installer:**
 ```bash
 # Clone and run the TUI installer (requires sudo for system-wide installation).
-# Installs both syscgo and syscgo-tui binaries.
+# Installs both mandir and mandir-tui binaries.
 # Resolve Go in the current shell, then invoke that toolchain by absolute path.
-git clone https://github.com/Nomadcxx/sysc-Go.git
-cd sysc-Go
+git clone https://github.com/Nomadcxx/mandir.git
+cd mandir
 sudo "$(go env GOROOT)/bin/go" run ./cmd/installer/
 ```
 
 **Via AUR (Arch Linux):**
 ```bash
-yay -S syscgo
+yay -S mandir
 ```
 
 **Via Go:**
 ```bash
-go install github.com/Nomadcxx/sysc-Go/cmd/syscgo@latest
-go install github.com/Nomadcxx/sysc-Go/cmd/syscgo-tui@latest
+go install github.com/Nomadcxx/mandir/cmd/mandir@latest
+go install github.com/Nomadcxx/mandir/cmd/mandir-tui@latest
 ```
 
 > **Note:** The TUI binary includes the BIT fonts. `go install` does not install the sample text files; use the installer or AUR package for them.
@@ -98,7 +110,7 @@ go install github.com/Nomadcxx/sysc-Go/cmd/syscgo-tui@latest
 ### As Library
 
 ```bash
-go get github.com/Nomadcxx/sysc-Go
+go get github.com/Nomadcxx/mandir
 ```
 
 ## Quick Start
@@ -108,7 +120,7 @@ go get github.com/Nomadcxx/sysc-Go
 The easiest way to browse and select animations is through the interactive TUI:
 
 ```bash
-syscgo-tui
+mandir-tui
 ```
 
 **Features:**
@@ -129,78 +141,78 @@ The default duration is 10 seconds. Set `-duration 0` to run until interrupted.
 **Animations** (no text input required):
 ```bash
 # Fire effect with Dracula theme (infinite loop)
-syscgo -effect fire -theme dracula -duration 0
+mandir -effect fire -theme dracula -duration 0
 
 # Matrix rain with Nord theme for 30 seconds
-syscgo -effect matrix -theme nord -duration 30
+mandir -effect matrix -theme nord -duration 30
 
 # Rain effect with Tokyo Night theme
-syscgo -effect rain -theme tokyo-night
+mandir -effect rain -theme tokyo-night
 
 # Fireworks display
-syscgo -effect fireworks -theme catppuccin -duration 20
+mandir -effect fireworks -theme catppuccin -duration 20
 
 # Beams effect (full-screen background)
-syscgo -effect beams -theme nord -duration 0
+mandir -effect beams -theme nord -duration 0
 
 # Aquarium effect (infinite)
-syscgo -effect aquarium -theme dracula -duration 0
+mandir -effect aquarium -theme dracula -duration 0
 
 # AK-47: repeating 12-second cycle
-syscgo -effect ak-47 -theme kanagawa -duration 0
+mandir -effect ak-47 -theme kanagawa -duration 0
 
 # Australian L2A1 SAR: repeating 12-second cycle
-syscgo -effect l2a1-sar -theme kanagawa -duration 0
+mandir -effect l2a1-sar -theme kanagawa -duration 0
 
 # Higgs particle field: repeating 20-second cycle
-syscgo -effect higgs-field -theme tokyo-night -duration 0
+mandir -effect higgs-field -theme tokyo-night -duration 0
 
 # Napoleon: dissolve into a particle field and reform over a 20-second cycle
-syscgo -effect napoleon-bust -theme nord -duration 0
+mandir -effect napoleon-bust -theme nord -duration 0
 
 # Statue effects: continuous horizontal rotation
-syscgo -effect jesus-christ-statue -theme kanagawa -duration 0
-syscgo -effect jason -theme kanagawa -duration 0
-syscgo -effect nymphe-der-flora -theme kanagawa -duration 0
-syscgo -effect lowe -theme kanagawa -duration 0
-syscgo -effect roman-gladiator -theme kanagawa -duration 0
-syscgo -effect grabfigur -theme kanagawa -duration 0
+mandir -effect jesus-christ-statue -theme kanagawa -duration 0
+mandir -effect jason -theme kanagawa -duration 0
+mandir -effect nymphe-der-flora -theme kanagawa -duration 0
+mandir -effect lowe -theme kanagawa -duration 0
+mandir -effect roman-gladiator -theme kanagawa -duration 0
+mandir -effect grabfigur -theme kanagawa -duration 0
 
 # Fighter aircraft: banking, climbing and turning
-syscgo -effect f-14-tomcat -theme kanagawa -duration 0
-syscgo -effect f-15e-strike-eagle -theme kanagawa -duration 0
-syscgo -effect f-22-raptor -theme kanagawa -duration 0
-syscgo -effect fa-18e-super-hornet -theme kanagawa -duration 0
+mandir -effect f-14-tomcat -theme kanagawa -duration 0
+mandir -effect f-15e-strike-eagle -theme kanagawa -duration 0
+mandir -effect f-22-raptor -theme kanagawa -duration 0
+mandir -effect fa-18e-super-hornet -theme kanagawa -duration 0
 
 # Use selected artwork as the braille-particle target
-syscgo -effect ak-47-text -file /path/to/art.txt -theme kanagawa -duration 0
+mandir -effect ak-47-text -file /path/to/art.txt -theme kanagawa -duration 0
 ```
 
 **Text Effects** (require `-file` flag with text/ASCII art):
 ```bash
 # Fire text effect with ASCII art
-syscgo -effect fire-text -file logo.txt -theme rama -duration 0
+mandir -effect fire-text -file logo.txt -theme rama -duration 0
 
 # Matrix art effect
-syscgo -effect matrix-art -file art.txt -theme eldritch -duration 20
+mandir -effect matrix-art -file art.txt -theme eldritch -duration 20
 
 # Rain art effect
-syscgo -effect rain-art -file banner.txt -theme tokyo-night -duration 15
+mandir -effect rain-art -file banner.txt -theme tokyo-night -duration 15
 
 # Pour effect with text file
-syscgo -effect pour -file message.txt -theme gruvbox -duration 10
+mandir -effect pour -file message.txt -theme gruvbox -duration 10
 
 # Print effect (typewriter style)
-syscgo -effect print -file banner.txt -theme catppuccin -duration 15
+mandir -effect print -file banner.txt -theme catppuccin -duration 15
 
 # Beam text effect with auto-sizing and display mode
-syscgo -effect beam-text -file header.txt -auto -display -theme nord -duration 5
+mandir -effect beam-text -file header.txt -auto -display -theme nord -duration 5
 
 # Ring text effect
-syscgo -effect ring-text -file title.txt -theme eldritch -duration 10
+mandir -effect ring-text -file title.txt -theme eldritch -duration 10
 
 # Blackhole effect with text
-syscgo -effect blackhole -file text.txt -theme dark -duration 15
+mandir -effect blackhole -file text.txt -theme dark -duration 15
 ```
 
 **Available themes:** dracula, gruvbox, nord, tokyo-night, catppuccin, material, solarized, monochrome, transishardjob, rama, eldritch, dark
@@ -212,32 +224,32 @@ syscgo -effect blackhole -file text.txt -theme dark -duration 15
 
 ## Asset Directories
 
-When using text effects with `-file`, syscgo searches for files in the following order:
+When using text effects with `-file`, mandir searches for files in the following order:
 
 1. **Absolute path** - If you provide a full path (e.g., `/home/user/art.txt`)
 2. **Current directory** - Files in your working directory
-3. **User assets** - `~/.local/share/syscgo/assets/` (where new art is saved)
-4. **System assets** - `/usr/local/share/syscgo/assets/` or `/usr/share/syscgo/assets/`
+3. **User assets** - `~/.local/share/mandir/assets/` (where new art is saved)
+4. **System assets** - `/usr/local/share/mandir/assets/` or `/usr/share/mandir/assets/`
 
 **Where your ASCII art is saved:**
 
-When you create ASCII art using the TUI (syscgo-tui) and export it, files are saved to:
+When you create ASCII art using the TUI (mandir-tui) and export it, files are saved to:
 
 ```
-~/.local/share/syscgo/assets/
+~/.local/share/mandir/assets/
 ```
 
 Set `XDG_DATA_HOME` to save under a different data root. If you already keep a
-`~/sysc-Go/assets/` directory from a source checkout, exports keep going there.
+`~/mandir/assets/` directory from a source checkout, exports keep going there.
 
 **Example usage:**
 ```bash
 # Create art in TUI
-syscgo-tui
+mandir-tui
 # Use BIT editor, export as "hyprland.txt"
 
 # Use your exported art
-syscgo -effect fire-text -file hyprland.txt -theme rama -duration 0
+mandir -effect fire-text -file hyprland.txt -theme rama -duration 0
 ```
 
 For sysc-walls integration, art exports to `~/.config/sysc-walls/ascii/` instead.
@@ -328,7 +340,7 @@ The AK-47 Text preview leads the gallery. The remaining effects appear newest to
 Run an effect in a terminal. Press `Ctrl+C` to stop it.
 
 ```bash
-syscgo -effect great-wave -theme nord -duration 0
+mandir -effect great-wave -theme nord -duration 0
 ```
 
 ## Documentation

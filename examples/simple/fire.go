@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Nomadcxx/sysc-Go/animations"
+	"github.com/Nomadcxx/mandir/animations"
 )
 
 func main() {

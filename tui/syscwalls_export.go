@@ -10,7 +10,7 @@ import (
 
 // ExportToSyscWalls exports ASCII art to the sysc-walls screensaver daemon.
 //
-// The function saves the provided content to ~/.local/share/syscgo/walls/filename
+// The function saves the provided content to ~/.local/share/mandir/walls/filename
 // and updates the sysc-walls configuration file at ~/.config/sysc-walls/daemon.conf
 // to use the exported artwork.
 //
@@ -68,7 +68,7 @@ func ExportToSyscWalls(filename, content string, overwrite bool) error {
 	}
 
 	// Create walls directory with user-only permissions
-	wallsDir := filepath.Join(os.Getenv("HOME"), ".local", "share", "syscgo", "walls")
+	wallsDir := filepath.Join(os.Getenv("HOME"), ".local", "share", "mandir", "walls")
 	if err := os.MkdirAll(wallsDir, 0700); err != nil {
 		return fmt.Errorf("failed to create walls directory: %w", err)
 	}
@@ -287,7 +287,7 @@ func setAnimationKeys(content string, owned [][2]string) string {
 			continue
 		}
 
-		// `type` is what older sysc-Go versions wrote; sysc-walls never read it.
+		// `type` is what older mandir versions wrote; sysc-walls never read it.
 		if key == "type" {
 			lines[i] = ""
 			continue
@@ -433,7 +433,7 @@ func dropKey(keys [][2]string, key string) [][2]string {
 // Parameters:
 //   - filename: The base filename for the export (extension added if missing)
 //   - content: The ASCII art content as an array of lines (may contain ANSI codes)
-//   - target: The export destination (0 = syscgo assets, 1 = sysc-walls daemon)
+//   - target: The export destination (0 = mandir assets, 1 = sysc-walls daemon)
 //   - overwrite: Whether an existing destination file may be replaced
 //
 // Returns:
@@ -460,7 +460,7 @@ func ExportBitArt(filename string, content []string, target int, overwrite bool)
 	}
 
 	switch target {
-	case 0: // syscgo
+	case 0: // mandir
 		return saveToAssets(filename, plainContent, overwrite)
 
 	case 1: // sysc-walls

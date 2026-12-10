@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Nomadcxx/sysc-Go/animations"
+	"github.com/Nomadcxx/mandir/animations"
 )
 
 func TestSyscgoMainHelper(t *testing.T) {
@@ -18,7 +18,7 @@ func TestSyscgoMainHelper(t *testing.T) {
 	}
 	dir := os.Getenv("SYSCGO_HELPER_DIR")
 	assetShareDirs = []string{filepath.Join(dir, "empty-share")}
-	os.Args = append([]string{"syscgo"}, strings.Fields(os.Getenv("SYSCGO_ARGS"))...)
+	os.Args = append([]string{"mandir"}, strings.Fields(os.Getenv("SYSCGO_ARGS"))...)
 	main()
 	os.Exit(0)
 }
@@ -48,7 +48,7 @@ func TestErrorExitsRestoreCursor(t *testing.T) {
 		},
 		{
 			name:        "missing explicit file",
-			args:        "-effect pour -file /nonexistent-syscgo-art.txt",
+			args:        "-effect pour -file /nonexistent-mandir-art.txt",
 			wantMessage: "Could not read file",
 			wantHide:    true,
 		},

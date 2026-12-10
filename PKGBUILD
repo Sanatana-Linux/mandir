@@ -1,46 +1,46 @@
 # Maintainer: Nomadcxx <noovie@gmail.com>
-pkgname=syscgo
+pkgname=mandir
 pkgver=1.0.12
 pkgrel=1
 pkgdesc="Terminal animation library and CLI tool for Go"
 arch=('x86_64' 'aarch64')
-url="https://github.com/Nomadcxx/sysc-Go"
+url="https://github.com/Nomadcxx/mandir"
 license=('MIT' 'CC-BY-NC-4.0')
 depends=()
 makedepends=('go>=1.24.2')
-source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Nomadcxx/sysc-Go/archive/v${pkgver}.tar.gz")
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Nomadcxx/mandir/archive/v${pkgver}.tar.gz")
 sha256sums=('813a0e17966146838a6a7689c95e14f443e496486882090b54829e1bb5ccd9c3')
 
 build() {
-  cd "${srcdir}/sysc-Go-${pkgver}"
+  cd "${srcdir}/mandir-${pkgver}"
   export CGO_ENABLED=0
   export GOTOOLCHAIN=local
   export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
 
-  go build -o syscgo ./cmd/syscgo/
-  go build -o syscgo-tui ./cmd/syscgo-tui/
+  go build -o mandir ./cmd/mandir/
+  go build -o mandir-tui ./cmd/mandir-tui/
 }
 
 package() {
-  cd "${srcdir}/sysc-Go-${pkgver}"
+  cd "${srcdir}/mandir-${pkgver}"
 
   # Install binaries
-  install -Dm755 syscgo "${pkgdir}/usr/bin/syscgo"
-  install -Dm755 syscgo-tui "${pkgdir}/usr/bin/syscgo-tui"
+  install -Dm755 mandir "${pkgdir}/usr/bin/mandir"
+  install -Dm755 mandir-tui "${pkgdir}/usr/bin/mandir-tui"
 
   # Install fonts for TUI
-  install -dm755 "${pkgdir}/usr/share/syscgo/fonts"
+  install -dm755 "${pkgdir}/usr/share/mandir/fonts"
   if [ -d "assets/fonts" ]; then
-    cp -r assets/fonts/*.bit "${pkgdir}/usr/share/syscgo/fonts/"
+    cp -r assets/fonts/*.bit "${pkgdir}/usr/share/mandir/fonts/"
   fi
 
   # Install assets
-  install -dm755 "${pkgdir}/usr/share/syscgo/assets"
+  install -dm755 "${pkgdir}/usr/share/mandir/assets"
   if [ -d "assets" ]; then
-    find assets -maxdepth 1 -type f -name "*.txt" -exec cp {} "${pkgdir}/usr/share/syscgo/assets/" \;
+    find assets -maxdepth 1 -type f -name "*.txt" -exec cp {} "${pkgdir}/usr/share/mandir/assets/" \;
   fi
 
-  install -Dm644 animations/models/RAMA_SYSC.txt "${pkgdir}/usr/share/syscgo/assets/RAMA_SYSC.txt"
+  install -Dm644 animations/models/RAMA_SYSC.txt "${pkgdir}/usr/share/mandir/assets/RAMA_SYSC.txt"
 
   # Install license
   install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"

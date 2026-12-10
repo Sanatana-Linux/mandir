@@ -11,10 +11,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Nomadcxx/sysc-Go/animations"
-	"github.com/Nomadcxx/sysc-Go/internal/artfile"
-	"github.com/Nomadcxx/sysc-Go/internal/termcell"
-	"github.com/Nomadcxx/sysc-Go/internal/termtext"
+	"github.com/Nomadcxx/mandir/animations"
+	"github.com/Nomadcxx/mandir/internal/artfile"
+	"github.com/Nomadcxx/mandir/internal/termcell"
+	"github.com/Nomadcxx/mandir/internal/termtext"
 	"golang.org/x/term"
 )
 
@@ -58,12 +58,12 @@ func findAssetFile(filename string) string {
 // assetShareDirs are the install layouts searched after user and local paths.
 // Tests replace this with a temporary directory that stands in for the share path.
 var assetShareDirs = []string{
-	filepath.Join("/usr/local/share/syscgo", "assets"),
-	filepath.Join("/usr/share/syscgo", "assets"),
+	filepath.Join("/usr/local/share/mandir", "assets"),
+	filepath.Join("/usr/share/mandir", "assets"),
 }
 
-// userAssetsDataDir is where the TUI saves new art: $XDG_DATA_HOME/syscgo,
-// defaulting to ~/.local/share/syscgo.  A relative or empty XDG_DATA_HOME is
+// userAssetsDataDir is where the TUI saves new art: $XDG_DATA_HOME/mandir,
+// defaulting to ~/.local/share/mandir.  A relative or empty XDG_DATA_HOME is
 // ignored per the XDG spec.
 // ponytail: duplicated from tui/files.go rather than adding a shared package for one
 // function; move it into a shared package if a third copy appears.
@@ -72,7 +72,7 @@ func userAssetsDataDir(home string) string {
 	if base == "" || !filepath.IsAbs(base) {
 		base = filepath.Join(home, ".local", "share")
 	}
-	return filepath.Join(base, "syscgo", "assets")
+	return filepath.Join(base, "mandir", "assets")
 }
 
 // assetSearchPaths returns candidate paths for an asset file.
@@ -86,7 +86,7 @@ func assetSearchPaths(filename, home, binaryDir string) []string {
 	locations := []string{}
 	if home != "" {
 		locations = append(locations,
-			filepath.Join(home, "sysc-Go", "assets", filename), // Legacy checkout (writable)
+			filepath.Join(home, "mandir", "assets", filename), // Legacy checkout (writable)
 			filepath.Join(userAssetsDataDir(home), filename),   // Where the TUI saves new art
 		)
 	}
@@ -100,7 +100,7 @@ func assetSearchPaths(filename, home, binaryDir string) []string {
 		locations = append(locations, filepath.Join(binaryDir, "assets", filename))
 	}
 
-	// Installer and PKGBUILD both use the syscgo share name, with texts under assets/.
+	// Installer and PKGBUILD both use the mandir share name, with texts under assets/.
 	for _, dir := range assetShareDirs {
 		locations = append(locations, filepath.Join(dir, filename))
 	}
@@ -330,12 +330,12 @@ func setupKeyboardInterrupt() (<-chan struct{}, func()) {
 
 func showHelp() {
 	fmt.Print(banner)
-	fmt.Println("Usage: syscgo [options]")
+	fmt.Println("Usage: mandir [options]")
 	fmt.Println()
 	fmt.Println("Quick Start:")
-	fmt.Println("  syscgo                          # Fire effect with default theme")
-	fmt.Println("  syscgo -effect matrix           # Matrix rain")
-	fmt.Println("  syscgo-tui                      # Interactive browser (recommended)")
+	fmt.Println("  mandir                          # Fire effect with default theme")
+	fmt.Println("  mandir -effect matrix           # Matrix rain")
+	fmt.Println("  mandir-tui                      # Interactive browser (recommended)")
 	fmt.Println()
 	fmt.Println("Options:")
 	fmt.Println("  -effect   string   Animation effect (default: fire)")
@@ -353,12 +353,12 @@ func showHelp() {
 	fmt.Println("  solarized, monochrome, transishardjob, rama, eldritch, dark")
 	fmt.Println()
 	fmt.Println("Examples:")
-	fmt.Println("  syscgo -effect fire -theme nord -duration 30")
-	fmt.Println("  syscgo -effect fire-text -file SYSC.txt -theme dracula -duration 0")
-	fmt.Println("  syscgo -effect aquarium -theme dracula -duration 0")
-	fmt.Println("  syscgo -effect beam-text -file art.txt -auto -display -theme nord")
+	fmt.Println("  mandir -effect fire -theme nord -duration 30")
+	fmt.Println("  mandir -effect fire-text -file SYSC.txt -theme dracula -duration 0")
+	fmt.Println("  mandir -effect aquarium -theme dracula -duration 0")
+	fmt.Println("  mandir -effect beam-text -file art.txt -auto -display -theme nord")
 	fmt.Println()
-	fmt.Println("For more info: https://github.com/Nomadcxx/sysc-Go")
+	fmt.Println("For more info: https://github.com/Nomadcxx/mandir")
 }
 
 func main() {
@@ -381,7 +381,7 @@ func main() {
 	}
 
 	if *showVersion {
-		fmt.Printf("syscgo version %s\n", animations.GetLibraryVersion())
+		fmt.Printf("mandir version %s\n", animations.GetLibraryVersion())
 		return
 	}
 

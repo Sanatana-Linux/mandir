@@ -71,8 +71,8 @@ func TestInstallingCancelStopsWorkAndSkipsLaterTasks(t *testing.T) {
 			m.currentTaskIndex = 0
 			m.tasks = []installTask{
 				{
-					name:        "Build syscgo",
-					description: "Building syscgo binary",
+					name:        "Build mandir",
+					description: "Building mandir binary",
 					status:      statusRunning,
 					execute: func(m *model) error {
 						close(started)
@@ -81,7 +81,7 @@ func TestInstallingCancelStopsWorkAndSkipsLaterTasks(t *testing.T) {
 					},
 				},
 				{
-					name: "Install syscgo",
+					name: "Install mandir",
 					execute: func(*model) error {
 						nextRan = true
 						return nil
@@ -157,8 +157,8 @@ func TestBuildCancelKillsChildProcesses(t *testing.T) {
 		name string
 		run  func(*model) error
 	}{
-		{name: "syscgo", run: buildBinary},
-		{name: "syscgo-tui", run: buildTuiBinary},
+		{name: "mandir", run: buildBinary},
+		{name: "mandir-tui", run: buildTuiBinary},
 	}
 	for _, tc := range builds {
 		t.Run(tc.name, func(t *testing.T) {

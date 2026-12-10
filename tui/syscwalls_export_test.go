@@ -44,7 +44,7 @@ func TestExportToSyscWalls_PathTraversal(t *testing.T) {
 
 			// If should succeed, verify file was created with expected name
 			if !tt.wantErr && tt.expectedOutput != "" {
-				expectedPath := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls", tt.expectedOutput)
+				expectedPath := filepath.Join(tmpHome, ".local", "share", "mandir", "walls", tt.expectedOutput)
 				if _, err := os.Stat(expectedPath); os.IsNotExist(err) {
 					t.Errorf("Expected file was not created: %s", expectedPath)
 				} else {
@@ -74,7 +74,7 @@ func TestExportToSyscWalls_FilePermissions(t *testing.T) {
 	}
 
 	// Check file permissions
-	artPath := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls", filename)
+	artPath := filepath.Join(tmpHome, ".local", "share", "mandir", "walls", filename)
 	info, err := os.Stat(artPath)
 	if err != nil {
 		t.Fatalf("Failed to stat file: %v", err)
@@ -86,7 +86,7 @@ func TestExportToSyscWalls_FilePermissions(t *testing.T) {
 	}
 
 	// Check directory permissions
-	wallsDir := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls")
+	wallsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "walls")
 	dirInfo, err := os.Stat(wallsDir)
 	if err != nil {
 		t.Fatalf("Failed to stat directory: %v", err)
@@ -120,7 +120,7 @@ func TestExportToSyscWalls_ConfigUpdate(t *testing.T) {
 	configStr := string(configData)
 
 	// Should contain file path
-	expectedPath := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls", filename)
+	expectedPath := filepath.Join(tmpHome, ".local", "share", "mandir", "walls", filename)
 	if !strings.Contains(configStr, expectedPath) {
 		t.Errorf("Config does not contain file path: %s", expectedPath)
 	}
@@ -165,7 +165,7 @@ func TestExportToSyscWalls_ContentIntegrity(t *testing.T) {
 	}
 
 	// Read back the file
-	artPath := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls", filename)
+	artPath := filepath.Join(tmpHome, ".local", "share", "mandir", "walls", filename)
 	savedContent, err := os.ReadFile(artPath)
 	if err != nil {
 		t.Fatalf("Failed to read saved file: %v", err)
@@ -198,7 +198,7 @@ func TestExportToSyscWalls_AutoTxtExtension(t *testing.T) {
 				t.Fatalf("Export failed: %v", err)
 			}
 
-			expectedPath := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls", tt.expectedOutput)
+			expectedPath := filepath.Join(tmpHome, ".local", "share", "mandir", "walls", tt.expectedOutput)
 			if _, err := os.Stat(expectedPath); os.IsNotExist(err) {
 				t.Errorf("Expected file not found: %s", expectedPath)
 			}
@@ -224,7 +224,7 @@ func TestExportToSyscWalls_MultipleExports(t *testing.T) {
 	}
 
 	// Verify all files exist
-	wallsDir := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls")
+	wallsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "walls")
 	entries, err := os.ReadDir(wallsDir)
 	if err != nil {
 		t.Fatalf("Failed to read walls directory: %v", err)
@@ -296,7 +296,7 @@ func readConfig(t *testing.T, path string) string {
 }
 
 func TestUpdateSyscWallsConfigPreservesUserConfig(t *testing.T) {
-	const art = "/home/user/.local/share/syscgo/walls/wallhi.txt"
+	const art = "/home/user/.local/share/mandir/walls/wallhi.txt"
 	path := writeConfig(t, reproConfig, 0o600)
 
 	if err := updateSyscWallsConfig(path, art); err != nil {

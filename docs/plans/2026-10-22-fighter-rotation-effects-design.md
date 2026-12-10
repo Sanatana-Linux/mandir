@@ -10,7 +10,7 @@ Keep flight-path motion and particle transitions out of this tranche.
 
 ## Existing path
 
-sysc-Go bakes GLB geometry into bounded position and normal samples and renders
+mandir bakes GLB geometry into bounded position and normal samples and renders
 the rotating-model catalog with theme shading. Its registry feeds the CLI and
 TUI. sysc-terminal uses the shared registry. sysc-greet has a generic
 rotating-model background path. The sysc-shell Terminal Art panel reads
@@ -20,7 +20,7 @@ Reuse the existing baker, sample codec, rotating-model animation, and app
 integration paths. Keep source GLBs outside the repositories. Commit the baked
 data, source hashes, and license notices. Use 96,000 samples per model, the
 codec maximum of 1,152,000 bytes. The four models add 4,608,000 bytes to
-sysc-Go's embedded data.
+mandir's embedded data.
 
 ## Design choice
 
@@ -53,7 +53,7 @@ code license leaves each model license in force.
 
 ## Integration
 
-- Register all four IDs in sysc-Go's effect metadata and construct them through
+- Register all four IDs in mandir's effect metadata and construct them through
   the rotating-model factory.
 - Expose the IDs in sysc-terminal's `--list` catalog and rendering path.
 - Add the aircraft labels to sysc-greet's rotating-model background menu and
@@ -70,7 +70,7 @@ code license leaves each model license in force.
   display sizes, with no pitch or roll.
 - Each 96,000-sample effect meets the existing 30 ms per-frame budget at
   491x90.
-- sysc-Go, sysc-terminal, and sysc-greet expose and render all four IDs; the
+- mandir, sysc-terminal, and sysc-greet expose and render all four IDs; the
   sysc-shell Terminal Art panel discovers them from `--list`.
 - Focused checks pass in every changed repository. Open PRs for changed
   repositories, review them manually, and merge only when LGTM.

@@ -13,7 +13,7 @@ import (
 func TestExportRefusesToClobber(t *testing.T) {
 	tmpHome := t.TempDir()
 	t.Setenv("HOME", tmpHome)
-	wallsDir := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls")
+	wallsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "walls")
 	if err := os.MkdirAll(wallsDir, 0o700); err != nil {
 		t.Fatalf("mkdir walls: %v", err)
 	}
@@ -58,7 +58,7 @@ func TestExportRefusesToClobber(t *testing.T) {
 func TestUpdateSyscWallsConfigKeepsExistingSettings(t *testing.T) {
 	tmpHome := t.TempDir()
 	t.Setenv("HOME", tmpHome)
-	wallsDir := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls")
+	wallsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "walls")
 	if err := os.MkdirAll(wallsDir, 0o700); err != nil {
 		t.Fatalf("mkdir walls: %v", err)
 	}
@@ -102,7 +102,7 @@ func TestUpdateSyscWallsConfigKeepsExistingSettings(t *testing.T) {
 func TestSaveFileConfirmsBeforeReplacing(t *testing.T) {
 	tmpHome := t.TempDir()
 	t.Setenv("HOME", tmpHome)
-	wallsDir := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls")
+	wallsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "walls")
 	if err := os.MkdirAll(wallsDir, 0o700); err != nil {
 		t.Fatalf("mkdir walls: %v", err)
 	}
@@ -162,10 +162,10 @@ func TestSavePromptNamesItsDestination(t *testing.T) {
 
 	m.exportTarget = 0
 	if got, want := m.renderSavePrompt(), exportDirLabel(0); !strings.Contains(got, want) {
-		t.Errorf("syscgo prompt does not name %q:\n%s", want, got)
+		t.Errorf("mandir prompt does not name %q:\n%s", want, got)
 	}
 	m.exportTarget = 1
-	if out := m.renderSavePrompt(); !strings.Contains(out, ".local/share/syscgo/walls") {
+	if out := m.renderSavePrompt(); !strings.Contains(out, ".local/share/mandir/walls") {
 		t.Errorf("sysc-walls prompt does not name the walls dir:\n%s", out)
 	}
 }
@@ -221,7 +221,7 @@ func wallsTestHome(t *testing.T, names ...string) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	wallsDir := filepath.Join(home, ".local", "share", "syscgo", "walls")
+	wallsDir := filepath.Join(home, ".local", "share", "mandir", "walls")
 	if err := os.MkdirAll(wallsDir, 0o700); err != nil {
 		t.Fatalf("mkdir walls: %v", err)
 	}

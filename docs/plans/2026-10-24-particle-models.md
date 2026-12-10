@@ -31,7 +31,7 @@ drift.
    Inherit elapsed-time updates, reset, resize and cell metrics from `meshSpin`.
    Check standalone field coverage, determinism, Napoleon dissolution, exact reconstruction, viewport bounds and
    the 30 ms frame budget in `animations/higgs_field_test.go`.
-3. Register `higgs-field` in `animations/registry.go`, `cmd/syscgo/main.go` and
+3. Register `higgs-field` in `animations/registry.go`, `cmd/mandir/main.go` and
    `tui/animfactory.go`. The TUI selector already uses the shared registry.
    Run the CLI's advertised-effect check and the TUI constructor check.
 4. Publish a tagged library release after capped Go checks. Pin that release in sysc-greet, sysc-terminal and sysc-walls. Add Higgs field to their

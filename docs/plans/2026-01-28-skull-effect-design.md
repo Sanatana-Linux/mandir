@@ -55,15 +55,15 @@ const (
 
 **Background Effect (skull):**
 ```bash
-syscgo -effect skull -theme rama -duration 30
+mandir -effect skull -theme rama -duration 30
 ```
 
 **Text Integration (skull-text):**
 ```bash
-syscgo -effect skull-text -file SYSC.txt -theme rama -duration 30
+mandir -effect skull-text -file SYSC.txt -theme rama -duration 30
 ```
 
-Follows existing sysc-go pattern: `fire`/`fire-text`, `matrix`/`matrix-art`, `rain`/`rain-art`
+Follows existing mandir pattern: `fire`/`fire-text`, `matrix`/`matrix-art`, `rain`/`rain-art`
 
 ## Phase Details
 
@@ -222,7 +222,7 @@ Define in `runSkullText` function similar to `runPour`, `runPrint`, etc. Each th
 
 ### 5. CLI Integration
 
-**Update `cmd/syscgo/main.go`:**
+**Update `cmd/mandir/main.go`:**
 - Add `runSkull()` function for background effect
 - Add `runSkullText()` function for text variant
 - Define text gradients for all themes

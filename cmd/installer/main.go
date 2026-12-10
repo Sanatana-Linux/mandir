@@ -211,18 +211,18 @@ func (m *model) initTasks() {
 	if m.uninstallMode {
 		m.tasks = []installTask{
 			{name: "Check privileges", description: "Checking root access", execute: checkPrivileges, status: statusPending},
-			{name: "Remove syscgo", description: "Removing /usr/local/bin/syscgo", execute: removeSyscgoBinary, status: statusPending},
-			{name: "Remove syscgo-tui", description: "Removing /usr/local/bin/syscgo-tui", execute: removeTuiBinary, status: statusPending},
-			{name: "Remove assets", description: "Removing /usr/local/share/syscgo", execute: removeAssets, status: statusPending},
+			{name: "Remove mandir", description: "Removing /usr/local/bin/mandir", execute: removeSyscgoBinary, status: statusPending},
+			{name: "Remove mandir-tui", description: "Removing /usr/local/bin/mandir-tui", execute: removeTuiBinary, status: statusPending},
+			{name: "Remove assets", description: "Removing /usr/local/share/mandir", execute: removeAssets, status: statusPending},
 		}
 	} else {
 		m.tasks = []installTask{
 			{name: "Check privileges", description: "Checking root access", execute: checkPrivileges, status: statusPending},
-			{name: "Build syscgo", description: "Building syscgo binary", execute: buildBinary, status: statusPending},
-			{name: "Build syscgo-tui", description: "Building syscgo-tui binary", execute: buildTuiBinary, status: statusPending},
-			{name: "Install assets", description: "Installing assets to /usr/local/share/syscgo", execute: installAssets, status: statusPending},
-			{name: "Install syscgo", description: "Installing syscgo to /usr/local/bin", execute: installBinary, status: statusPending},
-			{name: "Install syscgo-tui", description: "Installing syscgo-tui to /usr/local/bin", execute: installTuiBinary, status: statusPending},
+			{name: "Build mandir", description: "Building mandir binary", execute: buildBinary, status: statusPending},
+			{name: "Build mandir-tui", description: "Building mandir-tui binary", execute: buildTuiBinary, status: statusPending},
+			{name: "Install assets", description: "Installing assets to /usr/local/share/mandir", execute: installAssets, status: statusPending},
+			{name: "Install mandir", description: "Installing mandir to /usr/local/bin", execute: installBinary, status: statusPending},
+			{name: "Install mandir-tui", description: "Installing mandir-tui to /usr/local/bin", execute: installTuiBinary, status: statusPending},
 		}
 	}
 }
@@ -294,7 +294,7 @@ func (m model) renderWelcome() string {
 	if m.selectedOption == 0 {
 		installPrefix = lipgloss.NewStyle().Foreground(Primary).Render("▸ ")
 	}
-	b.WriteString(installPrefix + "Install syscgo\n")
+	b.WriteString(installPrefix + "Install mandir\n")
 	b.WriteString("    Builds binary and installs system-wide to /usr/local/bin\n\n")
 
 	// Uninstall option
@@ -302,8 +302,8 @@ func (m model) renderWelcome() string {
 	if m.selectedOption == 1 {
 		uninstallPrefix = lipgloss.NewStyle().Foreground(Primary).Render("▸ ")
 	}
-	b.WriteString(uninstallPrefix + "Uninstall syscgo\n")
-	b.WriteString("    Removes syscgo from your system\n\n")
+	b.WriteString(uninstallPrefix + "Uninstall mandir\n")
+	b.WriteString("    Removes mandir from your system\n\n")
 
 	b.WriteString(lipgloss.NewStyle().Foreground(FgMuted).Render("Requires root privileges"))
 
@@ -365,29 +365,29 @@ func (m model) renderComplete() string {
 		if m.uninstallMode {
 			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Bold(true).Render("✓ Uninstallation complete!"))
 			b.WriteString("\n\n")
-			b.WriteString(lipgloss.NewStyle().Foreground(FgSecondary).Render("syscgo and syscgo-tui have been removed from your system."))
+			b.WriteString(lipgloss.NewStyle().Foreground(FgSecondary).Render("mandir and mandir-tui have been removed from your system."))
 		} else {
 			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Bold(true).Render("✓ Installation complete!"))
 			b.WriteString("\n\n")
 			b.WriteString(lipgloss.NewStyle().Foreground(FgSecondary).Render("Installed binaries:"))
 			b.WriteString("\n")
-			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  • /usr/local/bin/syscgo"))
+			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  • /usr/local/bin/mandir"))
 			b.WriteString("\n")
-			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  • /usr/local/bin/syscgo-tui"))
+			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  • /usr/local/bin/mandir-tui"))
 			b.WriteString("\n\n")
 			b.WriteString(lipgloss.NewStyle().Foreground(FgSecondary).Render("Installed assets:"))
 			b.WriteString("\n")
-			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  • /usr/local/share/syscgo/"))
+			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  • /usr/local/share/mandir/"))
 			b.WriteString("\n\n")
 			b.WriteString(lipgloss.NewStyle().Foreground(FgSecondary).Render("Try them out:"))
 			b.WriteString("\n")
-			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  syscgo -effect fire -theme dracula"))
+			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  mandir -effect fire -theme dracula"))
 			b.WriteString("\n")
-			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  syscgo -effect aquarium -theme nord"))
+			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  mandir -effect aquarium -theme nord"))
 			b.WriteString("\n")
-			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  syscgo-tui"))
+			b.WriteString(lipgloss.NewStyle().Foreground(Accent).Render("  mandir-tui"))
 			b.WriteString("\n\n")
-			b.WriteString(lipgloss.NewStyle().Foreground(FgMuted).Render("Launch syscgo-tui for an interactive TUI to browse and select animations!"))
+			b.WriteString(lipgloss.NewStyle().Foreground(FgMuted).Render("Launch mandir-tui for an interactive TUI to browse and select animations!"))
 		}
 	}
 
@@ -475,11 +475,11 @@ func checkPrivileges(m *model) error {
 }
 
 func buildBinary(m *model) error {
-	return buildStaged(m, "syscgo", "./cmd/syscgo")
+	return buildStaged(m, "mandir", "./cmd/mandir")
 }
 
 func buildTuiBinary(m *model) error {
-	return buildStaged(m, "syscgo-tui", "./cmd/syscgo-tui")
+	return buildStaged(m, "mandir-tui", "./cmd/mandir-tui")
 }
 
 func buildStaged(m *model, name, pkg string) error {
@@ -512,7 +512,7 @@ func buildStaged(m *model, name, pkg string) error {
 // directory instead of the real filesystem.
 var (
 	binDir   = "/usr/local/bin"
-	shareDir = "/usr/local/share/syscgo"
+	shareDir = "/usr/local/share/mandir"
 )
 
 // Modes are applied explicitly rather than relying on the process umask: sudo
@@ -682,11 +682,11 @@ func installBinary(m *model) error {
 	if err := errIfCancelled(m); err != nil {
 		return err
 	}
-	srcPath, err := stagedBinaryPath("syscgo")
+	srcPath, err := stagedBinaryPath("mandir")
 	if err != nil {
 		return err
 	}
-	dstPath := filepath.Join(binDir, "syscgo")
+	dstPath := filepath.Join(binDir, "mandir")
 
 	// Read the source file
 	data, err := os.ReadFile(srcPath)
@@ -710,11 +710,11 @@ func installTuiBinary(m *model) error {
 	if err := errIfCancelled(m); err != nil {
 		return err
 	}
-	srcPath, err := stagedBinaryPath("syscgo-tui")
+	srcPath, err := stagedBinaryPath("mandir-tui")
 	if err != nil {
 		return err
 	}
-	dstPath := filepath.Join(binDir, "syscgo-tui")
+	dstPath := filepath.Join(binDir, "mandir-tui")
 
 	// Read the source file
 	data, err := os.ReadFile(srcPath)
@@ -737,7 +737,7 @@ func removeSyscgoBinary(m *model) error {
 	if err := errIfCancelled(m); err != nil {
 		return err
 	}
-	err := os.Remove(filepath.Join(binDir, "syscgo"))
+	err := os.Remove(filepath.Join(binDir, "mandir"))
 	if err != nil && !os.IsNotExist(err) {
 		return fmt.Errorf("failed to remove binary: %v", err)
 	}
@@ -748,7 +748,7 @@ func removeTuiBinary(m *model) error {
 	if err := errIfCancelled(m); err != nil {
 		return err
 	}
-	err := os.Remove(filepath.Join(binDir, "syscgo-tui"))
+	err := os.Remove(filepath.Join(binDir, "mandir-tui"))
 	if err != nil && !os.IsNotExist(err) {
 		return fmt.Errorf("failed to remove binary: %v", err)
 	}
@@ -806,14 +806,14 @@ var copyAsset = copyFile
 // one is well under a megabyte.
 const maxAssetBytes = 16 << 20
 
-// buildOutputDir is the temp directory that receives syscgo and syscgo-tui
+// buildOutputDir is the temp directory that receives mandir and mandir-tui
 // before they are copied to /usr/local/bin. Building here avoids leaving
 // root-owned binaries in the source tree when the installer runs as root.
 var buildOutputDir string
 
 func stagedBinaryPath(name string) (string, error) {
 	if buildOutputDir == "" {
-		dir, err := os.MkdirTemp("", "syscgo-install-")
+		dir, err := os.MkdirTemp("", "mandir-install-")
 		if err != nil {
 			return "", fmt.Errorf("failed to create build directory: %v", err)
 		}

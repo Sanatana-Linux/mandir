@@ -30,7 +30,7 @@ func TestPKGBUILDPinsFetchedSource(t *testing.T) {
 	if srcVer != ver || srcSum != sum {
 		t.Fatalf(".SRCINFO pkgver/sha256sums = %s / %s, PKGBUILD has %s / %s", srcVer, srcSum, ver, sum)
 	}
-	wantSource := "syscgo-" + ver + ".tar.gz::https://github.com/Nomadcxx/sysc-Go/archive/v" + ver + ".tar.gz"
+	wantSource := "mandir-" + ver + ".tar.gz::https://github.com/Nomadcxx/mandir/archive/v" + ver + ".tar.gz"
 	if source != wantSource {
 		t.Fatalf(".SRCINFO source = %s, want %s", source, wantSource)
 	}

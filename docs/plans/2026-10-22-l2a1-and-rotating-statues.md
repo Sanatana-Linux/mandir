@@ -15,7 +15,7 @@
    open a follow-up PR against master, review it locally and through CI, then
    merge if LGTM.
 
-## Phase 2: six rotation-only models in sysc-Go
+## Phase 2: six rotation-only models in mandir
 
 1. Generalize the pinned offline GLB baker and sample codec for bounded
    variable sample counts up to 96,000, keeping 24,000 as the AK/L2A1 default
@@ -35,14 +35,14 @@
 4. Add registry metadata and CLI/TUI dispatch. Test construction, continuous
    phase wrap, full-turn edge bounds, deterministic rendering, footer text,
    and normal/shade behavior for every model. Keep AK/L2A1 timeline tests.
-5. Run focused sysc-Go checks and the 491x90 render budget check. Open the
+5. Run focused mandir checks and the 491x90 render budget check. Open the
    effects PR, review and merge when LGTM.
 
 ## Phase 3: consumers
 
 1. From clean worktrees based on each repository's current default branch,
-   update sysc-terminal's sysc-Go pin and constructor, and update sysc-greet's
-   sysc-Go pin, background menu, lifecycle, resize/theme behavior, and notices.
+   update sysc-terminal's mandir pin and constructor, and update sysc-greet's
+   mandir pin, background menu, lifecycle, resize/theme behavior, and notices.
 2. Verify sysc-shell's existing `--list` refresh and Terminal Art card path
    exposes all six IDs; do not add a duplicate static shell registry.
 3. Run repository-specific focused tests and builds, manually review each
@@ -51,7 +51,7 @@
 
 ## Verification commands
 
-- sysc-Go: `GOMAXPROCS=2 go test -p 2 ./internal/mesh ./cmd/bake-model ./animations ./tui ./cmd/syscgo`
+- mandir: `GOMAXPROCS=2 go test -p 2 ./internal/mesh ./cmd/bake-model ./animations ./tui ./cmd/mandir`
 - sysc-terminal: `timeout 90s env GOMAXPROCS=2 go test -count=1 ./internal/effect -run TestRegistryTickOnce`
 - sysc-greet: focused `cmd/sysc-greet` background selection/render tests and a build.
 - sysc-shell: focused Terminal Art catalog refresh/card tests from a clean

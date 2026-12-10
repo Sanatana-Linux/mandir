@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Nomadcxx/sysc-Go/internal/mesh"
+	"github.com/Nomadcxx/mandir/internal/mesh"
 	"github.com/mattn/go-runewidth"
 )
 

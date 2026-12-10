@@ -49,8 +49,8 @@ func sighupHelperRun(mode string) int {
 
 	m := newModel(ctx)
 	m.tasks = []installTask{{
-		name:        "Build syscgo",
-		description: "Building syscgo binary",
+		name:        "Build mandir",
+		description: "Building mandir binary",
 		execute:     buildBinary,
 		status:      statusRunning,
 	}}
@@ -173,7 +173,7 @@ func assertNoBuildDir(t *testing.T, tmp string) {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), "syscgo-install-") {
+		if strings.HasPrefix(entry.Name(), "mandir-install-") {
 			t.Fatalf("build dir %s left behind under %s", entry.Name(), tmp)
 		}
 	}

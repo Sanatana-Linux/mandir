@@ -11,8 +11,8 @@ func TestFindModuleRootFromInstallScriptLayout(t *testing.T) {
 	root := t.TempDir()
 	writeGoMod(t, root)
 
-	// install.sh builds -o install-syscgo in the repo root, then runs that binary.
-	execPath := filepath.Join(root, "install-syscgo")
+	// install.sh builds -o install-mandir in the repo root, then runs that binary.
+	execPath := filepath.Join(root, "install-mandir")
 	got, ok := findModuleRoot(filepath.Dir(execPath))
 	if !ok || got != root {
 		t.Fatalf("findModuleRoot(%s) = %q, %v; want %s", filepath.Dir(execPath), got, ok, root)
@@ -113,7 +113,7 @@ func useTempDirWithoutModule(t *testing.T) {
 		if candidate == "" {
 			continue
 		}
-		probe, err := os.MkdirTemp(candidate, "syscgo-clean-*")
+		probe, err := os.MkdirTemp(candidate, "mandir-clean-*")
 		if err != nil {
 			continue
 		}
@@ -147,7 +147,7 @@ func TestStagedBinaryIsOutsideProject(t *testing.T) {
 
 	project := t.TempDir()
 	writeGoMod(t, project)
-	path, err := stagedBinaryPath("syscgo")
+	path, err := stagedBinaryPath("mandir")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,11 +157,11 @@ func TestStagedBinaryIsOutsideProject(t *testing.T) {
 	if !inside(os.TempDir(), path) {
 		t.Fatalf("staged binary %s is not under %s", path, os.TempDir())
 	}
-	if filepath.Base(path) != "syscgo" {
+	if filepath.Base(path) != "mandir" {
 		t.Fatalf("base = %s", filepath.Base(path))
 	}
 
-	again, err := stagedBinaryPath("syscgo-tui")
+	again, err := stagedBinaryPath("mandir-tui")
 	if err != nil {
 		t.Fatal(err)
 	}

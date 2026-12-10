@@ -61,8 +61,8 @@
 
 **Files:**
 - Modify: `animations/registry.go`
-- Modify: `cmd/syscgo/main.go`
-- Test: `cmd/syscgo/cli_effects_test.go`
+- Modify: `cmd/mandir/main.go`
+- Test: `cmd/mandir/cli_effects_test.go`
 - Modify: `tui/animfactory.go`
 - Modify: `tui/animfactory_test.go`
 
@@ -71,7 +71,7 @@
 1. Add the standalone `l2a1-sar` registry metadata and CLI dispatch case.
 2. Add a TUI factory case; the picker already derives effect names from the registry.
 3. Verify registry metadata, CLI availability, TUI construction, and motion with focused tests.
-4. Run `GOMAXPROCS=2 go test -p 2 ./cmd/syscgo ./tui`.
+4. Run `GOMAXPROCS=2 go test -p 2 ./cmd/mandir ./tui`.
 
 ### Task 5: Record attribution and verify the integrated effect
 

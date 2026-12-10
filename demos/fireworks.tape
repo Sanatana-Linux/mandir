@@ -10,24 +10,24 @@ Set Height 600
 Set Theme "GruvboxDark"
 
 # Gruvbox theme
-Type "./syscgo -effect fireworks -theme gruvbox -duration 3"
+Type "./mandir -effect fireworks -theme gruvbox -duration 3"
 Enter
 Sleep 3.2s
 Ctrl+C
 
 # Tokyo Night theme
-Type "./syscgo -effect fireworks -theme tokyo-night -duration 3"
+Type "./mandir -effect fireworks -theme tokyo-night -duration 3"
 Enter
 Sleep 3.2s
 Ctrl+C
 
 # Nord theme
-Type "./syscgo -effect fireworks -theme nord -duration 3"
+Type "./mandir -effect fireworks -theme nord -duration 3"
 Enter
 Sleep 3.2s
 Ctrl+C
 
 # Dracula theme
-Type "./syscgo -effect fireworks -theme dracula -duration 3"
+Type "./mandir -effect fireworks -theme dracula -duration 3"
 Enter
 Sleep 3.2s

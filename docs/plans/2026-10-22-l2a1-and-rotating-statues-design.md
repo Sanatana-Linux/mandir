@@ -10,8 +10,8 @@ fixed camera angle and no particle transition, pitch, or roll.
 ## Existing path
 
 `l2a1-sar` and `ak-47` use an offline GLB baker, quantized surface samples,
-`renderMeshSpin`, the braille canvas, and an effect registry used by sysc-Go's
-CLI and TUI. sysc-terminal constructs those effects from the sysc-Go module.
+`renderMeshSpin`, the braille canvas, and an effect registry used by mandir's
+CLI and TUI. sysc-terminal constructs those effects from the mandir module.
 The sysc-shell Terminal Art panel refreshes its cards from the installed
 `sysc-terminal --list` catalog, so it does not need a second model registry.
 sysc-greet has explicit background menu and update/render wiring.
@@ -47,7 +47,7 @@ the notices and visible credits.
   available screen area while preserving a margin and the credit row. Use
   normal-based theme shading. No pitch, roll, particle cloud, swirl, or
   animation transitions.
-- Register and expose the IDs in sysc-Go's CLI and TUI. Update sysc-terminal's
+- Register and expose the IDs in mandir's CLI and TUI. Update sysc-terminal's
   constructor and sysc-greet's background menu/render lifecycle. Verify the
   existing shell catalog refresh and card rendering with the six reported IDs.
 - Record each model's exact title, creator, source URL, and license. The
@@ -73,7 +73,7 @@ the notices and visible credits.
   continuous yaw loop, keep all visible points inside the frame, and show the
   correct credit and license.
 - AK output and both AK timelines remain unchanged.
-- All six IDs construct in sysc-Go, sysc-terminal, and sysc-greet. The shell
+- All six IDs construct in mandir, sysc-terminal, and sysc-greet. The shell
   Terminal Art panel displays every ID from the refreshed `--list` catalog.
 - Focused checks pass in each touched repository. Public PRs are manually
   reviewed and merged only when LGTM.

@@ -16,7 +16,7 @@ import (
 	"math"
 	"os"
 
-	"github.com/Nomadcxx/sysc-Go/internal/mesh"
+	"github.com/Nomadcxx/mandir/internal/mesh"
 )
 
 const (

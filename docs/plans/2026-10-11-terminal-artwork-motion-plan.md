@@ -2,9 +2,9 @@
 
 **Goal:** Deliver readable block ASCII girl/wasteland scenes and a braille wave with authored continuous motion.
 
-**Architecture:** Procedural geometry and a bounded character canvas in sysc-Go; elapsed active time flows through the existing wallpaper worker. The authoritative constructors and shell catalog remain the integration boundary.
+**Architecture:** Procedural geometry and a bounded character canvas in mandir; elapsed active time flows through the existing wallpaper worker. The authoritative constructors and shell catalog remain the integration boundary.
 
-**Tech stack:** Go standard library, existing sysc-Go palettes, native block and font raster.
+**Tech stack:** Go standard library, existing mandir palettes, native block and font raster.
 
 Use the executing-plans workflow in the isolated artwork-motion worktrees. Tracking lives in sysc-terminal-8 and sysc-1136/1137. The installed bd export skips unchanged records while replacing the entire JSONL file; preserve database snapshots and do not run a full export without guarding record preservation.
 

@@ -1,7 +1,7 @@
 # Binaries (anchored: bare names also matched directories, e.g. cmd/installer/)
-/syscgo
+/mandir
 /installer
-/syscgo-tui
+/mandir-tui
 /flf2bit
 *.exe
 *.dll

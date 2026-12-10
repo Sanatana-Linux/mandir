@@ -11,8 +11,8 @@ import (
 
 func TestArtworkCLI(t *testing.T) {
 	if id := os.Getenv("SYSC_ARTWORK_CLI_CHECK"); id != "" {
-		flag.CommandLine = flag.NewFlagSet("syscgo", flag.ExitOnError)
-		os.Args = []string{"syscgo", "-effect", id, "-theme", "kanagawa", "-duration", "1"}
+		flag.CommandLine = flag.NewFlagSet("mandir", flag.ExitOnError)
+		os.Args = []string{"mandir", "-effect", id, "-theme", "kanagawa", "-duration", "1"}
 		if file := os.Getenv("SYSC_ARTWORK_FILE"); file != "" {
 			os.Args = append(os.Args, "-file", file)
 		}
@@ -24,7 +24,7 @@ func TestArtworkCLI(t *testing.T) {
 		t.Fatal(err)
 	}
 	home := t.TempDir()
-	seed := filepath.Join(home, "sysc-Go", "assets")
+	seed := filepath.Join(home, "mandir", "assets")
 	if err := os.MkdirAll(seed, 0o755); err != nil {
 		t.Fatal(err)
 	}

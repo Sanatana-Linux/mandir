@@ -280,7 +280,7 @@ func TestBitExportLinesKeepShadowGlyphs(t *testing.T) {
 // push the banner off screen in every text effect.
 func TestSaveBitArtWritesInkWidthNotCanvas(t *testing.T) {
 	home := t.TempDir()
-	assets := filepath.Join(home, "sysc-Go", "assets")
+	assets := filepath.Join(home, "mandir", "assets")
 	if err := os.MkdirAll(assets, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -340,7 +340,7 @@ func TestRenderAlignmentControlMarksSelection(t *testing.T) {
 // generic export prompt, so it must trim on its own.
 func TestExportBitArtTrimsTrailingPadding(t *testing.T) {
 	home := t.TempDir()
-	assets := filepath.Join(home, "sysc-Go", "assets")
+	assets := filepath.Join(home, "mandir", "assets")
 	if err := os.MkdirAll(assets, 0o755); err != nil {
 		t.Fatal(err)
 	}

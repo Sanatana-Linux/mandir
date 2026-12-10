@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Nomadcxx/sysc-Go/internal/mesh"
+	"github.com/Nomadcxx/mandir/internal/mesh"
 )
 
 // ponytail: Historical models still touch the top margin at 80x24; add them to

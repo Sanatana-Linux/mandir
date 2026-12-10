@@ -94,15 +94,15 @@ type BurnAnimation struct {
 
 **Background Effect (burn):**
 ```bash
-syscgo -effect burn -theme rama -duration 30
+mandir -effect burn -theme rama -duration 30
 ```
 
 **Text Destruction (burn-text):**
 ```bash
-syscgo -effect burn-text -file SYSC.txt -theme rama -duration 30
+mandir -effect burn-text -file SYSC.txt -theme rama -duration 30
 ```
 
-Follows existing sysc-go pattern: `fire`/`fire-text`, `smoke`/`smoke-text`
+Follows existing mandir pattern: `fire`/`fire-text`, `smoke`/`smoke-text`
 
 ## Spanning Tree Propagation
 
@@ -471,7 +471,7 @@ func (b *BurnAnimation) shouldSpawnSmoke(charIndex int) bool {
 - `animations/burn.go` - Core burn animation
 - Add `GetBurnPalette(theme string)` to `animations/palettes.go`
 
-**CLI Integration (`cmd/syscgo/main.go`):**
+**CLI Integration (`cmd/mandir/main.go`):**
 - `runBurn(width, height, theme, frames)` - Background effect
 - `runBurnText(width, height, theme, file, frames)` - Text destruction
 - Add to effect switch statement

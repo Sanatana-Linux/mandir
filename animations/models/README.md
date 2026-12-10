@@ -19,7 +19,7 @@ surface points with face normals and quantize to signed 16-bit coordinates.
 The effect adds theme shading, braille projection, rotation and particle morph.
 Textures and source animation tracks are unused. The source FBX stays local.
 
-Reproduce from the sysc-Go root:
+Reproduce from the mandir root:
 
 ```sh
 unzip -p /path/to/ak-47.zip source/AKM.fbx > /tmp/AKM.fbx
@@ -64,7 +64,7 @@ rotations, and a particle swirl/reconstruction. Materials, textures, and
 animation tracks are unused. The source export is not included in the
 repository.
 
-Reproduce from the sysc-Go root with the source GLB available locally:
+Reproduce from the mandir root with the source GLB available locally:
 
 ```sh
 go run ./cmd/bake-model -sha256 88748cab888526b440066e32feec49a46498171101f26b86ccc92e979dcc258d \
@@ -101,7 +101,7 @@ permission from their creators. The repository's code license does not change
 the model licenses. Each effect credits the model title, creator, and license
 in its braille frame.
 
-Rebake each model from the sysc-Go root with its source GLB available locally:
+Rebake each model from the mandir root with its source GLB available locally:
 
 ```sh
 go run ./cmd/bake-model -sha256 0ef5d3ea1b588b9abb71a88d844d9a6b87eae2b559ed64d0aa9bc04d9a9c16bc -samples 96000 /path/to/jesus_christ_statue.glb animations/models/jesus-christ-statue.bin
@@ -147,7 +147,7 @@ animation tracks. The St George source has just over two million triangles, so
 the offline converter's bounded input and triangle limits cover that model.
 Caesar is excluded until its source attribution and license are available.
 
-Rebake each model from the sysc-Go root with the source GLB available locally:
+Rebake each model from the mandir root with the source GLB available locally:
 
 ```sh
 go run ./cmd/bake-model -sha256 0d15d6bfb2cffe79d4da54adc9ff2b700486be158bd3bd43933cbb63dd82ba63 -samples 96000 /path/to/laocoon_and_his_sons.glb animations/models/laocoon-and-his-sons.bin
@@ -181,7 +181,7 @@ The three bohmerang model bakes remain under CC BY-NC-SA 4.0, including its
 noncommercial and share-alike terms. The F/A-18E bake remains under CC BY-NC
 4.0. The repository's code license does not change these model licenses.
 
-Rebake each model from the sysc-Go root with its source GLB available locally:
+Rebake each model from the mandir root with its source GLB available locally:
 
 ```sh
 go run ./cmd/bake-model -sha256 3b2754fafc2cea9fbc62352575337b0d0315fe805c08fa018caca35321df16e7 -samples 96000 /path/to/f-14_tomcat_-_fighter_jet_-_free.glb animations/models/f-14-tomcat.bin

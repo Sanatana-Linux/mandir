@@ -1,10 +1,10 @@
-// registry.go - Unified effect registry for sysc-Go animations
+// registry.go - Unified effect registry for mandir animations
 // This provides metadata about all available effects and enables
 // automatic synchronization with consumers like sysc-walls
 package animations
 
 const (
-	// LibraryVersion is the sysc-Go animations library version
+	// LibraryVersion is the mandir animations library version
 	LibraryVersion = "1.0.13"
 )
 
@@ -231,7 +231,7 @@ func IsTextBasedEffect(name string) bool {
 	return meta != nil && meta.RequiresText
 }
 
-// GetLibraryVersion returns the sysc-Go animations library version
+// GetLibraryVersion returns the mandir animations library version
 func GetLibraryVersion() string {
 	return LibraryVersion
 }

@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/Nomadcxx/sysc-Go/animations"
-	"github.com/Nomadcxx/sysc-Go/internal/termcell"
+	"github.com/Nomadcxx/mandir/animations"
+	"github.com/Nomadcxx/mandir/internal/termcell"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -296,13 +296,13 @@ func (m Model) handleEditorKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 		case "down":
 			// Navigate down in export options
-			if m.exportTarget < 1 { // 0=syscgo, 1=sysc-walls
+			if m.exportTarget < 1 { // 0=mandir, 1=sysc-walls
 				m.exportTarget++
 			}
 			return m, nil
 
 		case "enter":
-			// Confirm export target - both syscgo and sysc-walls are supported
+			// Confirm export target - both mandir and sysc-walls are supported
 			m.showExportPrompt = false
 			m.showSavePrompt = true
 			m.filenameInput.Focus()
@@ -371,7 +371,7 @@ func (m Model) handleEditorKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "ctrl+s":
 		// Show export/save prompt to choose target
 		m.showExportPrompt = true
-		m.exportTarget = 0 // Default to syscgo
+		m.exportTarget = 0 // Default to mandir
 		return m, nil
 
 	default:
@@ -409,7 +409,7 @@ func (m Model) saveFile() (Model, tea.Cmd) {
 	m.overwrite = false
 	m.overwritePath = ""
 
-	// Route on the export prompt selection. 0 is syscgo assets, 1 is sysc-walls.
+	// Route on the export prompt selection. 0 is mandir assets, 1 is sysc-walls.
 	var err error
 	switch m.exportTarget {
 	case 0:

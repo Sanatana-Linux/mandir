@@ -1,6 +1,6 @@
 // Package animations provides terminal animation effects for Go applications.
 //
-// sysc-Go includes multiple animation effects with customizable color themes:
+// mandir includes multiple animation effects with customizable color themes:
 //   - Fire: DOOM PSX-style fire effect
 //   - Matrix: Digital rain with falling character streaks
 //   - Fireworks: Physics-based particle fireworks

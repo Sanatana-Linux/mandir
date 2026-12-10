@@ -10,14 +10,14 @@ import (
 func TestSaveFileHonorsExportTarget(t *testing.T) {
 	tmpHome := t.TempDir()
 	t.Setenv("HOME", tmpHome)
-	assetsDir := filepath.Join(tmpHome, "sysc-Go", "assets")
+	assetsDir := filepath.Join(tmpHome, "mandir", "assets")
 	if err := os.MkdirAll(assetsDir, 0o755); err != nil {
 		t.Fatalf("mkdir assets: %v", err)
 	}
 
 	const content = "HELLO\nWALL\n"
 
-	t.Run("syscgo", func(t *testing.T) {
+	t.Run("mandir", func(t *testing.T) {
 		m := NewModel()
 		m.editorMode = true
 		m.showSavePrompt = true
@@ -39,9 +39,9 @@ func TestSaveFileHonorsExportTarget(t *testing.T) {
 			t.Fatalf("assets content = %q, want %q", got, content)
 		}
 
-		wallsPath := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls", "custom-assets.txt")
+		wallsPath := filepath.Join(tmpHome, ".local", "share", "mandir", "walls", "custom-assets.txt")
 		if _, err := os.Stat(wallsPath); !os.IsNotExist(err) {
-			t.Fatalf("syscgo save wrote walls path: %v", err)
+			t.Fatalf("mandir save wrote walls path: %v", err)
 		}
 	})
 
@@ -61,7 +61,7 @@ func TestSaveFileHonorsExportTarget(t *testing.T) {
 			t.Fatal("successful walls save should leave the editor")
 		}
 
-		wallsPath := filepath.Join(tmpHome, ".local", "share", "syscgo", "walls", "custom-walls.txt")
+		wallsPath := filepath.Join(tmpHome, ".local", "share", "mandir", "walls", "custom-walls.txt")
 		got, err := os.ReadFile(wallsPath)
 		if err != nil {
 			t.Fatalf("walls file: %v", err)

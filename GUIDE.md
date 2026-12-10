@@ -1,8 +1,8 @@
-# sysc-Go Developer Guide
+# mandir Developer Guide
 
-Complete guide for using sysc-Go animation library in your Go applications.
+Complete guide for using mandir animation library in your Go applications.
 
-sysc-Go provides two types of effects:
+mandir provides two types of effects:
 - **Animations**: Standalone effects that don't require text input (fire, matrix, rain, fireworks, beams, aquarium)
 - **Text Effects**: Effects that animate ASCII text and art (fire-text, matrix-art, rain-art, pour, print, beam-text, ring-text, blackhole)
 
@@ -19,15 +19,15 @@ sysc-Go provides two types of effects:
 
 ```bash
 # Install the library
-go get github.com/Nomadcxx/sysc-Go
+go get github.com/Nomadcxx/mandir
 
 # Try the CLI tool
-go install github.com/Nomadcxx/sysc-Go/cmd/syscgo@latest
-syscgo -effect fire -theme dracula
+go install github.com/Nomadcxx/mandir/cmd/mandir@latest
+mandir -effect fire -theme dracula
 
 # Or use the interactive TUI
-go install github.com/Nomadcxx/sysc-Go/cmd/syscgo-tui@latest
-syscgo-tui
+go install github.com/Nomadcxx/mandir/cmd/mandir-tui@latest
+mandir-tui
 ```
 
 ## Installation
@@ -35,13 +35,13 @@ syscgo-tui
 Add to your project:
 
 ```bash
-go get github.com/Nomadcxx/sysc-Go
+go get github.com/Nomadcxx/mandir
 ```
 
 Import in your code:
 
 ```go
-import "github.com/Nomadcxx/sysc-Go/animations"
+import "github.com/Nomadcxx/mandir/animations"
 ```
 
 ## Basic Usage
@@ -56,7 +56,7 @@ package main
 import (
     "fmt"
     "time"
-    "github.com/Nomadcxx/sysc-Go/animations"
+    "github.com/Nomadcxx/mandir/animations"
 )
 
 func main() {
@@ -90,7 +90,7 @@ package main
 import (
     "fmt"
     "time"
-    "github.com/Nomadcxx/sysc-Go/animations"
+    "github.com/Nomadcxx/mandir/animations"
 )
 
 func main() {
@@ -120,7 +120,7 @@ package main
 import (
     "fmt"
     "time"
-    "github.com/Nomadcxx/sysc-Go/animations"
+    "github.com/Nomadcxx/mandir/animations"
 )
 
 func main() {
@@ -150,7 +150,7 @@ package main
 import (
     "fmt"
     "time"
-    "github.com/Nomadcxx/sysc-Go/animations"
+    "github.com/Nomadcxx/mandir/animations"
 )
 
 func main() {
@@ -180,7 +180,7 @@ package main
 import (
     "fmt"
     "time"
-    "github.com/Nomadcxx/sysc-Go/animations"
+    "github.com/Nomadcxx/mandir/animations"
 )
 
 func main() {
@@ -223,7 +223,7 @@ import (
     "fmt"
     "os"
     "time"
-    "github.com/Nomadcxx/sysc-Go/animations"
+    "github.com/Nomadcxx/mandir/animations"
 )
 
 func main() {
@@ -267,7 +267,7 @@ import (
     "fmt"
     "os"
     "time"
-    "github.com/Nomadcxx/sysc-Go/animations"
+    "github.com/Nomadcxx/mandir/animations"
 )
 
 func main() {
@@ -568,7 +568,7 @@ package main
 
 import (
     tea "github.com/charmbracelet/bubbletea"
-    "github.com/Nomadcxx/sysc-Go/animations"
+    "github.com/Nomadcxx/mandir/animations"
     "time"
 )
 
@@ -668,7 +668,7 @@ Check `examples/simple/` for complete working examples:
 ## Contributing
 
 Found a bug or want to add an animation? PRs welcome at:
-https://github.com/Nomadcxx/sysc-Go
+https://github.com/Nomadcxx/mandir
 
 ## License
 

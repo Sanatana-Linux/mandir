@@ -1,4 +1,4 @@
-module github.com/Nomadcxx/sysc-Go
+module github.com/Nomadcxx/mandir
 
 go 1.24.2
 

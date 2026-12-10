@@ -36,7 +36,7 @@ func TestSaveToAssetsUsesXDGDataDir(t *testing.T) {
 		t.Fatalf("save wrote into the working directory: %v", names)
 	}
 
-	want := filepath.Join(home, ".local", "share", "syscgo", "assets", "mine.txt")
+	want := filepath.Join(home, ".local", "share", "mandir", "assets", "mine.txt")
 	if _, err := os.Stat(want); err != nil {
 		t.Fatalf("art not at %s: %v", want, err)
 	}
@@ -53,7 +53,7 @@ func TestSaveToAssetsHonorsXDGDataHome(t *testing.T) {
 		t.Fatalf("saveToAssets error = %v", err)
 	}
 
-	want := filepath.Join(xdg, "syscgo", "assets", "mine.txt")
+	want := filepath.Join(xdg, "mandir", "assets", "mine.txt")
 	if _, err := os.Stat(want); err != nil {
 		t.Fatalf("art not at %s: %v", want, err)
 	}
@@ -72,7 +72,7 @@ func TestSaveToAssetsIgnoresRelativeXDGDataHome(t *testing.T) {
 		t.Fatalf("saveToAssets error = %v", err)
 	}
 
-	want := filepath.Join(home, ".local", "share", "syscgo", "assets", "mine.txt")
+	want := filepath.Join(home, ".local", "share", "mandir", "assets", "mine.txt")
 	if _, err := os.Stat(want); err != nil {
 		t.Fatalf("art not at %s: %v", want, err)
 	}
@@ -105,7 +105,7 @@ func TestSaveToAssetsIgnoresProjectAssetsDir(t *testing.T) {
 	for _, e := range entries {
 		t.Errorf("save left %q in the project's assets/ directory", e.Name())
 	}
-	want := filepath.Join(home, ".local", "share", "syscgo", "assets", "mine.txt")
+	want := filepath.Join(home, ".local", "share", "mandir", "assets", "mine.txt")
 	if _, err := os.Stat(want); err != nil {
 		t.Fatalf("art not at %s: %v", want, err)
 	}
@@ -113,7 +113,7 @@ func TestSaveToAssetsIgnoresProjectAssetsDir(t *testing.T) {
 
 func TestSaveToAssetsLegacyDir(t *testing.T) {
 	home := t.TempDir()
-	legacy := filepath.Join(home, "sysc-Go", "assets")
+	legacy := filepath.Join(home, "mandir", "assets")
 	if err := os.MkdirAll(legacy, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestSavedArtReadableFromOtherDir(t *testing.T) {
 	if !containsString(files, "mine.txt") {
 		t.Fatalf("discoverAssetFiles() = %v, want it to list mine.txt", files)
 	}
-	want := filepath.Join(home, ".local", "share", "syscgo", "assets", "mine.txt")
+	want := filepath.Join(home, ".local", "share", "mandir", "assets", "mine.txt")
 	if got := getAssetPath("mine.txt"); got != want {
 		t.Fatalf("getAssetPath(mine.txt) = %q, want %q", got, want)
 	}
@@ -152,11 +152,11 @@ func TestSavedArtReadableFromOtherDir(t *testing.T) {
 func TestUserAssetsDirIsAbsoluteByDefault(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", "")
 	t.Setenv("HOME", "/home/user")
-	if got := userAssetsDir(); got != "/home/user/.local/share/syscgo/assets" {
+	if got := userAssetsDir(); got != "/home/user/.local/share/mandir/assets" {
 		t.Fatalf("userAssetsDir() = %q", got)
 	}
 	t.Setenv("XDG_DATA_HOME", "/xdg")
-	if got := userAssetsDir(); got != "/xdg/syscgo/assets" {
+	if got := userAssetsDir(); got != "/xdg/mandir/assets" {
 		t.Fatalf("userAssetsDir() with XDG_DATA_HOME = %q", got)
 	}
 }
@@ -186,7 +186,7 @@ func TestExportDirLabelNamesTheSaveDirectory(t *testing.T) {
 			t.Setenv("HOME", home)
 			t.Setenv("XDG_DATA_HOME", "")
 			if tc.legacy {
-				if err := os.MkdirAll(filepath.Join(home, "sysc-Go", "assets"), 0o755); err != nil {
+				if err := os.MkdirAll(filepath.Join(home, "mandir", "assets"), 0o755); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -214,7 +214,7 @@ func TestExportDirLabelDoesNotExpandPartialHomePrefix(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_DATA_HOME", dataHome)
 
-	want := filepath.Join(dataHome, "syscgo", "assets")
+	want := filepath.Join(dataHome, "mandir", "assets")
 	if got := exportDirLabel(0); got != want {
 		t.Fatalf("exportDirLabel(0) = %q, want %q", got, want)
 	}
