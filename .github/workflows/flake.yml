@@ -1,0 +1,35 @@
+name: Nix
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Evaluate every output
+        run: nix flake check --no-build
+
+      - name: Build the package
+        run: nix build .#packages.x86_64-linux.default
+
+      - name: Smoke test the binaries
+        run: |
+          ./result/bin/mandir -h > /dev/null
+          ./result/bin/flf2bit 2>&1 | head -1
+          test -f ./result/share/mandir/assets/MANDIR.txt

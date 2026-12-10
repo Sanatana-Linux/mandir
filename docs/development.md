@@ -86,6 +86,10 @@ imports = [ inputs.mandir.nixosModules.default ];
 programs.mandir.enable = true;
 ```
 
+CI (`.github/workflows/flake.yml`) evaluates every output with
+`nix flake check --no-build` and builds the package on `x86_64-linux`, then smoke
+tests the binaries. Only `x86_64-linux` is supported.
+
 Releases do not depend on the flake: `.github/workflows/release.yml` still builds
 static binaries and exports `MANDIR_RELEASE_VERSION` from the pushed tag.
 
