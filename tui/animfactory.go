@@ -445,12 +445,12 @@ func (m *Model) createAnimation() (animation animations.Animation) {
 // loadTextFile loads a text file for text-based animations
 func (m *Model) loadTextFile(filename string) string {
 	if filename == "" || filename == "(n/a)" {
-		return "SYSC" // fallback
+		return "MANDIR" // fallback
 	}
 
 	text, err := artfile.Read(getAssetPath(filename))
 	if err != nil {
-		return "SYSC" // fallback on error, including art over the 64 KiB bound
+		return "MANDIR" // fallback on error, including art over the 64 KiB bound
 	}
 
 	return text

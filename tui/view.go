@@ -327,9 +327,10 @@ func writeViewSpaces(dst *strings.Builder, count int) {
 func (m Model) renderWelcome() string {
 	// Render ASCII art as raw string to preserve exact spacing
 	// Pattern from sysc-greet: keep ASCII in raw backticks to prevent distortion
-	welcome := `▄▀▀▀▀ █   █ ▄▀▀▀▀ ▄▀▀▀▀       ▄▀▀▀▀ ▄▀▀▀▄    ▄▀    ▄▀
- ▀▀▀▄ ▀▀▀▀█  ▀▀▀▄ █     ▀▀▀▀▀ █ ▀▀█ █   █  ▄▀    ▄▀
-▀▀▀▀  ▀▀▀▀▀ ▀▀▀▀   ▀▀▀▀        ▀▀▀   ▀▀▀  ▀     ▀
+	welcome := `▕██▙  ▟██▎  ▐██▙   ██▙ ▕█▊ ▐███▇▇▄  ██▏▕████▇▖
+▕█▉▜▙▟█▜█▎ ▗█▛▐█▌  ██▜▙▕█▊ ▐█▌  ▜█▋ ██▏▕██▃▟█▋
+▕█▊▝██▘▐█▎ ██▙▅██▖ █▉ ▜██▊ ▐█▌ ▁▟█▌ ██▏▕██▀▜█▄
+▕█▊    ▐█▎▐█▘▔▔▔█▉ █▉  ▜█▊ ▐████▀▘  ██▏▕█▉  ▜█▍
              /// SEE YOU SPACE COWBOY//
 
 Terminal Animation Library - Interactive TUI
