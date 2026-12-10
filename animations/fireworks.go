@@ -52,7 +52,7 @@ func NewFireworksEffect(width, height int, palette []string) *FireworksEffect {
 func (fw *FireworksEffect) init() {
 	fw.initBuffers()
 
-	// Create particles - for sysc-greet we'll create a fixed number of particles
+	// Create particles - we create a fixed number of particles
 	// that continuously animate rather than animating text characters
 	particleCount := fw.width * 2
 	fw.particles = make([]Particle, particleCount)

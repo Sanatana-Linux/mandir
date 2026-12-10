@@ -57,7 +57,7 @@ invoking_user_environment() {
 	if [ -z "${SUDO_USER:-}" ] || [ "$SUDO_USER" = "root" ]; then
 		return 0
 	fi
-	sudo -n -u "$SUDO_USER" -H bash -lc 'printf "__SYSC_PATH__%s\n" "$PATH"; printf "__SYSC_MISE_DATA_DIR__%s\n" "${MISE_DATA_DIR:-$HOME/.local/share/mise}"' </dev/null 2>/dev/null || true
+	sudo -n -u "$SUDO_USER" -H bash -lc 'printf "__MANDIR_PATH__%s\n" "$PATH"; printf "__MANDIR_MISE_DATA_DIR__%s\n" "${MISE_DATA_DIR:-$HOME/.local/share/mise}"' </dev/null 2>/dev/null || true
 }
 
 add_go_dir() {
@@ -133,8 +133,8 @@ first_executable() {
 
 INVOKER_HOME="$(invoker_home || true)"
 INVOKER_ENV="$(invoking_user_environment)"
-USER_PATH="$(sanitize_path "$(printf '%s\n' "$INVOKER_ENV" | sed -n 's/^__SYSC_PATH__//p' | tail -n 1)")"
-USER_MISE_DATA_DIR="$(printf '%s\n' "$INVOKER_ENV" | sed -n 's/^__SYSC_MISE_DATA_DIR__//p' | tail -n 1)"
+USER_PATH="$(sanitize_path "$(printf '%s\n' "$INVOKER_ENV" | sed -n 's/^__MANDIR_PATH__//p' | tail -n 1)")"
+USER_MISE_DATA_DIR="$(printf '%s\n' "$INVOKER_ENV" | sed -n 's/^__MANDIR_MISE_DATA_DIR__//p' | tail -n 1)"
 GO_DIRS="$(collect_go_dirs "$INVOKER_HOME")"
 # Login PATH, then known install locations, then the sanitized secure_path.
 CANDIDATE="$(sanitize_path "${USER_PATH:+$USER_PATH:}${GO_DIRS:+$GO_DIRS:}$PATH")"

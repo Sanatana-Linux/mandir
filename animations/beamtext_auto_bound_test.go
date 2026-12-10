@@ -6,7 +6,7 @@ import (
 )
 
 // Auto-sizing must not let the text size the canvas without end (audit
-// sysc-2370); text past the bound is cropped, not a crash.
+// ); text past the bound is cropped, not a crash.
 func TestBeamTextAutoSizeIsBounded(t *testing.T) {
 	for _, text := range []string{
 		strings.Repeat("#", 200000),

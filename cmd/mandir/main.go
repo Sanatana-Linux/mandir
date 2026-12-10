@@ -111,7 +111,7 @@ func assetSearchPaths(filename, home, binaryDir string) []string {
 
 // resolveTextFile reads text from a file, falling back to the shared MANDIR.txt asset search.
 // Every read goes through artfile.Read: art packs are downloaded, and an
-// unbounded file sizes the canvas (audit sysc-2370).
+// unbounded file sizes the canvas.
 // warning is set when the requested path was missing and the MANDIR.txt fallback was used.
 func resolveTextFile(file string) (text string, warning string, err error) {
 	if file != "" {
@@ -422,8 +422,8 @@ func main() {
 		runAnimation(animations.NewAK47Effect(width, height, *theme), clock)
 	case "l2a1-sar":
 		runAnimation(animations.NewL2A1SAREffect(width, height, *theme), clock)
-	case "jesus-christ-statue", "jason", "nymphe-der-flora", "lowe", "roman-gladiator", "grabfigur",
-		"laocoon-and-his-sons", "napoleon-bust", "brandenburg-gate", "louis-xiv", "engel", "st-george", "santa-muerte", "aspasia", "st-nepomuk", "lion-statue",
+	case "jason", "nymphe-der-flora", "lowe", "grabfigur",
+		"laocoon-and-his-sons", "brandenburg-gate", "engel", "aspasia", "st-nepomuk", "lion-statue",
 		"f-14-tomcat", "f-15e-strike-eagle", "f-22-raptor", "fa-18e-super-hornet":
 		model, err := animations.NewRotatingModelEffect(*effect, width, height, *theme)
 		if err != nil {

@@ -164,7 +164,7 @@ func parseHeader(header string) (*FIGletFont, error) {
 
 	// Parse numeric fields. A font is untrusted input (art packs ship them),
 	// and Height sizes allocations, so every field is checked before use
-	// (audit sysc-2373).
+	//.
 	fields := []struct {
 		name     string
 		dst      *int

@@ -9,10 +9,10 @@ import (
 
 func TestReadBounded(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "art.txt")
-	if err := os.WriteFile(p, []byte("RAMA"), 0600); err != nil {
+	if err := os.WriteFile(p, []byte("MANDIR"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := Read(p); err != nil || got != "RAMA" {
+	if got, err := Read(p); err != nil || got != "MANDIR" {
 		t.Fatalf("read = %q, %v", got, err)
 	}
 	if err := os.WriteFile(p, []byte(strings.Repeat("X", 65537)), 0600); err != nil {

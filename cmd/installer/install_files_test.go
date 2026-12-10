@@ -318,7 +318,7 @@ func TestBuildStagedDisablesBuildVCS(t *testing.T) {
 }
 
 // The root installer publishes assets world-readable; a symlink or special
-// file in the tree must never be followed into that copy (audit sysc-2369).
+// file in the tree must never be followed into that copy.
 func TestCopyFileRefusesLinksAndSpecialFiles(t *testing.T) {
 	dir := t.TempDir()
 	secret := filepath.Join(dir, "shadow")

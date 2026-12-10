@@ -196,10 +196,10 @@ func TestExportDirLabelNamesTheSaveDirectory(t *testing.T) {
 				t.Fatalf("saveToAssets error = %v", err)
 			}
 
-			label := exportDirLabel(0)
+			label := exportDirLabel()
 			expanded := strings.Replace(label, "~", home, 1)
 			if expanded != assetsSaveDir() {
-				t.Fatalf("exportDirLabel(0) = %q expands to %q, save dir is %q", label, expanded, assetsSaveDir())
+				t.Fatalf("exportDirLabel() = %q expands to %q, save dir is %q", label, expanded, assetsSaveDir())
 			}
 			if _, err := os.Stat(filepath.Join(expanded, "probe.txt")); err != nil {
 				t.Fatalf("saved file is not under the labelled directory %q: %v", expanded, err)
@@ -215,7 +215,7 @@ func TestExportDirLabelDoesNotExpandPartialHomePrefix(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", dataHome)
 
 	want := filepath.Join(dataHome, "mandir", "assets")
-	if got := exportDirLabel(0); got != want {
-		t.Fatalf("exportDirLabel(0) = %q, want %q", got, want)
+	if got := exportDirLabel(); got != want {
+		t.Fatalf("exportDirLabel() = %q, want %q", got, want)
 	}
 }

@@ -18,10 +18,6 @@ func (m Model) renderBitEditorView() string {
 		return m.renderColorPicker()
 	}
 
-	if m.showExportPrompt {
-		return m.renderExportPrompt() // Reuse existing export prompt
-	}
-
 	if m.showSavePrompt {
 		return m.renderBitSavePrompt()
 	}
@@ -93,7 +89,7 @@ func (m Model) renderBitPreview(maxRows int) string {
 	}
 
 	// Wrap raw preview in a styled box WITHOUT transforming the content itself
-	// Pattern from sysc-greet: border provides structure, content stays raw
+	// border provides structure, content stays raw
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color("#88C0D0")).
@@ -475,7 +471,7 @@ func (m Model) renderBitSavePrompt() string {
 	}
 
 	// The destination follows the selected target, so name it.
-	sections = append(sections, instructionsStyle.Render(fmt.Sprintf("Enter filename (will be saved to %s):", exportDirLabel(m.exportTarget))))
+	sections = append(sections, instructionsStyle.Render(fmt.Sprintf("Enter filename (will be saved to %s):", exportDirLabel())))
 
 	inputStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).

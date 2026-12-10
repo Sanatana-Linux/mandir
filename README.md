@@ -4,15 +4,6 @@ Terminal animation library for Go. Pure Go animations ready to use in your TUI a
 
 > Rebranded as **mandir**. Original project and upstream history: [Nomadcxx/sysc-Go](https://github.com/Nomadcxx/sysc-Go).
 
-## Why this fork
-
-`mandir` exists because **sysc-greet** is being forked and needs a Go animation backend it owns.
-
-- **sysc-greet** — being forked alongside this project. This fork exists for it.
-- **sysc-shell** — planned fork: Solid Glass design, no QML.
-- **Other `sysc-*` projects** — out of scope. Their integration hooks in this codebase stay as-is and
-  are not maintained here.
-
 
 <img src="assets/ak-47-text.webp" alt="AK-47 Text Effect" loading="lazy">
 
@@ -40,19 +31,13 @@ Standalone effects that do not require text input.
 - **Higgs Field** (`higgs-field`): particle field with travelling waves and vortex motion
 - **AK-47** (`ak-47`): Lokeig's braille model with a particle swirl and reconstruction
 - **Australian L2A1 SAR** (`l2a1-sar`): notcplkerry's braille model with a particle swirl and reconstruction
-- **Jesus Christ Statue** (`jesus-christ-statue`): amcgi's braille model with continuous horizontal rotation (CC BY 4.0)
 - **Jason** (`jason`): noe-3d.at's braille model with continuous horizontal rotation (CC BY-NC 4.0)
 - **Nymphe der Flora** (`nymphe-der-flora`): noe-3d.at's braille model with continuous horizontal rotation (CC BY-NC 4.0)
 - **Löwe** (`lowe`): noe-3d.at's braille model with continuous horizontal rotation (CC BY-NC 4.0)
-- **Sculpture of a Roman gladiator** (`roman-gladiator`): Virtual Museums of Małopolska's braille model with continuous horizontal rotation (CC BY 4.0)
 - **Grabfigur** (`grabfigur`): noe-3d.at's braille model with continuous horizontal rotation (CC BY-NC 4.0)
 - **Laocoon and His Sons** (`laocoon-and-his-sons`): Rigsters' rotating braille model (CC BY 4.0)
-- **Napoleon Bust** (`napoleon-bust`): Virtual Museums of Małopolska's bust dissolves into a particle field and reforms (CC BY 4.0)
 - **Brandenburg Gate** (`brandenburg-gate`): Resinnnn's rotating braille model (CC BY 4.0)
-- **Louis XIV** (`louis-xiv`): HoangHiepVu's rotating braille model (CC BY 4.0)
 - **Engel** (`engel`): noe-3d.at's rotating braille model (CC BY-NC 4.0)
-- **St George** (`st-george`): VIMUNE's rotating braille model (CC BY-SA 4.0)
-- **Santa Muerte** (`santa-muerte`): Mateusz Woliński's rotating braille model (CC BY-SA 4.0)
 - **Aspasia** (`aspasia`): noe-3d.at's rotating braille model (CC BY-NC 4.0)
 - **St Nepomuk** (`st-nepomuk`): noe-3d.at's rotating braille model (CC BY-NC 4.0)
 - **Lion Statue** (`lion-statue`): Thomas Flynn's rotating braille model (CC0 1.0)
@@ -169,15 +154,10 @@ mandir -effect l2a1-sar -theme kanagawa -duration 0
 # Higgs particle field: repeating 20-second cycle
 mandir -effect higgs-field -theme tokyo-night-dark -duration 0
 
-# Napoleon: dissolve into a particle field and reform over a 20-second cycle
-mandir -effect napoleon-bust -theme nord -duration 0
-
 # Statue effects: continuous horizontal rotation
-mandir -effect jesus-christ-statue -theme kanagawa -duration 0
 mandir -effect jason -theme kanagawa -duration 0
 mandir -effect nymphe-der-flora -theme kanagawa -duration 0
 mandir -effect lowe -theme kanagawa -duration 0
-mandir -effect roman-gladiator -theme kanagawa -duration 0
 mandir -effect grabfigur -theme kanagawa -duration 0
 
 # Fighter aircraft: banking, climbing and turning
@@ -254,7 +234,6 @@ mandir-tui
 mandir -effect fire-text -file hyprland.txt -theme gruvbox-dark-hard -duration 0
 ```
 
-For sysc-walls integration, art exports to `~/.config/sysc-walls/ascii/` instead.
 
 ## Effect Showcase
 
@@ -341,7 +320,14 @@ mandir -effect great-wave -theme nord -duration 0
 
 ## Documentation
 
-See [GUIDE.md](GUIDE.md) for detailed CLI usage.
+| Document | Contents |
+|---|---|
+| [GUIDE.md](GUIDE.md) | CLI and library usage |
+| [docs/architecture.md](docs/architecture.md) | packages, interfaces, render pipelines |
+| [docs/effects.md](docs/effects.md) | every effect, and how to add one |
+| [docs/themes.md](docs/themes.md) | base16 slots and per-effect palettes |
+| [docs/artwork.md](docs/artwork.md) | image to art, art to spinning plate |
+| [docs/development.md](docs/development.md) | build, test, lint, package, commit rules |
 
 ## Acknowledgements
 
@@ -356,5 +342,5 @@ noncommercial restriction. See [model credits and conversion](animations/models/
 
 ---
 
-<a href="https://github.com/Nomadcxx"><img src="https://raw.githubusercontent.com/Nomadcxx/Nomadcxx/main/assets/rama-mark.svg" height="22" alt="RAMA"></a> — terminal-native tooling for the linux desktop.
+Terminal-native tooling for the Linux desktop.
 [More projects →](https://github.com/Nomadcxx) · [Sponsor](https://github.com/sponsors/Nomadcxx) ❤️

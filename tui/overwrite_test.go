@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,103 +9,17 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-func TestExportRefusesToClobber(t *testing.T) {
-	tmpHome := t.TempDir()
-	t.Setenv("HOME", tmpHome)
-	wallsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "walls")
-	if err := os.MkdirAll(wallsDir, 0o700); err != nil {
-		t.Fatalf("mkdir walls: %v", err)
-	}
-	artPath := filepath.Join(wallsDir, "art.txt")
-	if err := os.WriteFile(artPath, []byte("original"), 0o600); err != nil {
-		t.Fatalf("seed: %v", err)
-	}
-
-	err := ExportToSyscWalls("art.txt", "replacement", false)
-	if !errors.Is(err, ErrFileExists) {
-		t.Fatalf("err = %v, want ErrFileExists", err)
-	}
-	var exists *ExistsError
-	if !errors.As(err, &exists) {
-		t.Fatalf("err = %v, want *ExistsError", err)
-	}
-	if exists.Path != artPath {
-		t.Fatalf("ExistsError.Path = %q, want %q", exists.Path, artPath)
-	}
-	got, err := os.ReadFile(artPath)
-	if err != nil {
-		t.Fatalf("read: %v", err)
-	}
-	if string(got) != "original" {
-		t.Fatalf("file was modified: %q", got)
-	}
-
-	if err := ExportToSyscWalls("art.txt", "replacement", true); err != nil {
-		t.Fatalf("overwrite: %v", err)
-	}
-	got, err = os.ReadFile(artPath)
-	if err != nil {
-		t.Fatalf("read: %v", err)
-	}
-	if string(got) != "replacement" {
-		t.Fatalf("overwrite did not replace: %q", got)
-	}
-}
-
-// An export points the screensaver at a new file; it must not also restate
-// the settings the user picked.
-func TestUpdateSyscWallsConfigKeepsExistingSettings(t *testing.T) {
-	tmpHome := t.TempDir()
-	t.Setenv("HOME", tmpHome)
-	wallsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "walls")
-	if err := os.MkdirAll(wallsDir, 0o700); err != nil {
-		t.Fatalf("mkdir walls: %v", err)
-	}
-	configPath := filepath.Join(tmpHome, ".config", "sysc-walls", "daemon.conf")
-	if err := os.MkdirAll(filepath.Dir(configPath), 0o700); err != nil {
-		t.Fatalf("mkdir config: %v", err)
-	}
-	existing := "[animation]\ntype = matrix\ntheme = solarized\ncycle = true\nfile = /old/art.txt\n"
-	if err := os.WriteFile(configPath, []byte(existing), 0o600); err != nil {
-		t.Fatalf("seed config: %v", err)
-	}
-
-	artPath := filepath.Join(wallsDir, "new.txt")
-	if err := updateSyscWallsConfig(configPath, artPath); err != nil {
-		t.Fatalf("updateSyscWallsConfig: %v", err)
-	}
-
-	got, err := os.ReadFile(configPath)
-	if err != nil {
-		t.Fatalf("read config: %v", err)
-	}
-	conf := string(got)
-	for _, want := range []string{"theme = solarized", "cycle = true", "file = " + artPath} {
-		if !strings.Contains(conf, want) {
-			t.Errorf("config lost %q:\n%s", want, conf)
-		}
-	}
-	// The export does have to pick the effect, otherwise the new file is never
-	// drawn, and `type` is the one key it removes: sysc-walls has no such key,
-	// so a stale one only misleads whoever reads the config next.
-	if !strings.Contains(conf, "effect = beam-text") {
-		t.Errorf("config did not select the text effect:\n%s", conf)
-	}
-	if strings.Contains(conf, "type =") {
-		t.Errorf("config kept the ignored `type` key:\n%s", conf)
-	}
-}
-
 // A collision has to reach the user as a question, and answering it has to be
 // the thing that replaces the file.
 func TestSaveFileConfirmsBeforeReplacing(t *testing.T) {
 	tmpHome := t.TempDir()
 	t.Setenv("HOME", tmpHome)
-	wallsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "walls")
-	if err := os.MkdirAll(wallsDir, 0o700); err != nil {
+	t.Setenv("XDG_DATA_HOME", "")
+	assetsDir := filepath.Join(tmpHome, ".local", "share", "mandir", "assets")
+	if err := os.MkdirAll(assetsDir, 0o700); err != nil {
 		t.Fatalf("mkdir walls: %v", err)
 	}
-	artPath := filepath.Join(wallsDir, "art.txt")
+	artPath := filepath.Join(assetsDir, "art.txt")
 	if err := os.WriteFile(artPath, []byte("original"), 0o600); err != nil {
 		t.Fatalf("seed: %v", err)
 	}
@@ -114,7 +27,6 @@ func TestSaveFileConfirmsBeforeReplacing(t *testing.T) {
 	m := NewModel()
 	m.editorMode = true
 	m.showSavePrompt = true
-	m.exportTarget = 1
 	m.textarea.SetValue("replacement")
 	m.filenameInput.SetValue("art.txt")
 
@@ -160,13 +72,8 @@ func TestSavePromptNamesItsDestination(t *testing.T) {
 	m.width = 80
 	m.showSavePrompt = true
 
-	m.exportTarget = 0
-	if got, want := m.renderSavePrompt(), exportDirLabel(0); !strings.Contains(got, want) {
+	if got, want := m.renderSavePrompt(), exportDirLabel(); !strings.Contains(got, want) {
 		t.Errorf("mandir prompt does not name %q:\n%s", want, got)
-	}
-	m.exportTarget = 1
-	if out := m.renderSavePrompt(); !strings.Contains(out, ".local/share/mandir/walls") {
-		t.Errorf("sysc-walls prompt does not name the walls dir:\n%s", out)
 	}
 }
 
@@ -213,42 +120,35 @@ func TestBitPreviewIsClippedToFit(t *testing.T) {
 	}
 }
 
-// wallsTestHome points HOME at a throwaway dir and returns the sysc-walls
-// walls folder.  A regular file at ~/.config/sysc-walls makes the export fail
+// assetsTestHome points HOME at a throwaway dir and seeds the assets folder.
 // after it has written the art, which is the state that used to leave an
 // approved overwrite armed.
-func wallsTestHome(t *testing.T, names ...string) string {
+// assetsTestHome seeds art files in the assets save directory and returns it.
+func assetsTestHome(t *testing.T, names ...string) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	wallsDir := filepath.Join(home, ".local", "share", "mandir", "walls")
-	if err := os.MkdirAll(wallsDir, 0o700); err != nil {
-		t.Fatalf("mkdir walls: %v", err)
+	t.Setenv("XDG_DATA_HOME", "")
+	dir := filepath.Join(home, ".local", "share", "mandir", "assets")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatalf("mkdir assets: %v", err)
 	}
 	for _, name := range names {
-		if err := os.WriteFile(filepath.Join(wallsDir, name), []byte("OLD-"+name), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("OLD-"+name), 0o600); err != nil {
 			t.Fatalf("seed %s: %v", name, err)
 		}
 	}
-	configBlocker := filepath.Join(home, ".config", "sysc-walls")
-	if err := os.MkdirAll(filepath.Dir(configBlocker), 0o700); err != nil {
-		t.Fatalf("mkdir .config: %v", err)
-	}
-	if err := os.WriteFile(configBlocker, []byte("x"), 0o600); err != nil {
-		t.Fatalf("seed config blocker: %v", err)
-	}
-	return wallsDir
+	return dir
 }
 
 // A confirmation buys exactly one write.  If that write fails, the next save
 // must ask again rather than silently replacing a different file.
 func TestOverwriteApprovalIsSingleUse(t *testing.T) {
-	wallsDir := wallsTestHome(t, "a.txt", "b.txt")
+	assetsDir := assetsTestHome(t, "a.txt", "b.txt")
 
 	m := NewModel()
 	m.editorMode = true
 	m.showSavePrompt = true
-	m.exportTarget = 1
 	m.textarea.SetValue("NEW")
 	m.filenameInput.SetValue("a.txt")
 
@@ -261,20 +161,24 @@ func TestOverwriteApprovalIsSingleUse(t *testing.T) {
 	// approval must be spent either way.
 	confirmedAny, _ := asked.handleEditorKeyPress(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'y'}})
 	confirmed := confirmedAny.(Model)
-	if confirmed.saveError == "" {
-		t.Fatal("expected the config update to fail after the art was written")
+	if confirmed.saveError != "" {
+		t.Fatalf("save failed: %s", confirmed.saveError)
+	}
+	if got, _ := os.ReadFile(filepath.Join(assetsDir, "a.txt")); string(got) != "NEW" {
+		t.Fatalf("a.txt = %q, want NEW", got)
 	}
 	if confirmed.overwrite || confirmed.overwritePath != "" {
 		t.Fatalf("approval survived the failed save: overwrite=%v path=%q", confirmed.overwrite, confirmed.overwritePath)
 	}
 
 	// Saving another existing file has to prompt again and leave it alone.
+	confirmed.textarea.SetValue("NEW")
 	confirmed.filenameInput.SetValue("b.txt")
 	askedAgain, _ := confirmed.saveFile()
 	if !askedAgain.confirmOverwrite {
 		t.Fatal("second save did not ask before replacing b.txt")
 	}
-	if got, _ := os.ReadFile(filepath.Join(wallsDir, "b.txt")); string(got) != "OLD-b.txt" {
+	if got, _ := os.ReadFile(filepath.Join(assetsDir, "b.txt")); string(got) != "OLD-b.txt" {
 		t.Fatalf("b.txt was replaced without approval: %q", got)
 	}
 }
@@ -282,12 +186,11 @@ func TestOverwriteApprovalIsSingleUse(t *testing.T) {
 // TestBitOverwriteApprovalIsSingleUse mirrors the custom-editor case through
 // the BIT editor's own save path.
 func TestBitOverwriteApprovalIsSingleUse(t *testing.T) {
-	wallsDir := wallsTestHome(t, "a.txt", "b.txt")
+	assetsDir := assetsTestHome(t, "a.txt", "b.txt")
 
 	m := NewModel()
 	m.bitEditorMode = true
 	m.showSavePrompt = true
-	m.exportTarget = 1
 	m.bitCurrentFont = bannerFont()
 	m.bitTextInput.SetValue("HI")
 	m.bitScale = 1
@@ -301,19 +204,21 @@ func TestBitOverwriteApprovalIsSingleUse(t *testing.T) {
 
 	confirmedAny, _ := asked.handleBitEditorKeyPress(bitKey('y'))
 	confirmed := confirmedAny.(Model)
-	if confirmed.saveError == "" {
-		t.Fatal("expected the config update to fail after the art was written")
+	if confirmed.saveError != "" {
+		t.Fatalf("save failed: %s", confirmed.saveError)
 	}
 	if confirmed.overwrite || confirmed.overwritePath != "" {
 		t.Fatalf("approval survived the failed save: overwrite=%v path=%q", confirmed.overwrite, confirmed.overwritePath)
 	}
 
+	confirmed.bitTextInput.SetValue("HI")
+	confirmed = confirmed.updateBitPreview()
 	confirmed.filenameInput.SetValue("b.txt")
 	askedAgain, _ := confirmed.saveBitArt()
 	if !askedAgain.confirmOverwrite {
 		t.Fatal("second save did not ask before replacing b.txt")
 	}
-	if got, _ := os.ReadFile(filepath.Join(wallsDir, "b.txt")); string(got) != "OLD-b.txt" {
+	if got, _ := os.ReadFile(filepath.Join(assetsDir, "b.txt")); string(got) != "OLD-b.txt" {
 		t.Fatalf("b.txt was replaced without approval: %q", got)
 	}
 }
@@ -321,13 +226,12 @@ func TestBitOverwriteApprovalIsSingleUse(t *testing.T) {
 // Esc from the save prompt clears every trace of an armed overwrite, so the
 // next save cannot skip the collision check.
 func TestSavePromptEscDisarmsOverwrite(t *testing.T) {
-	wallsDir := wallsTestHome(t, "b.txt")
-	artPath := filepath.Join(wallsDir, "b.txt")
+	assetsDir := assetsTestHome(t, "b.txt")
+	artPath := filepath.Join(assetsDir, "b.txt")
 
 	m := NewModel()
 	m.editorMode = true
 	m.showSavePrompt = true
-	m.exportTarget = 1
 	m.textarea.SetValue("NEW")
 	m.filenameInput.SetValue("b.txt")
 	m.overwrite = true
@@ -354,13 +258,12 @@ func TestSavePromptEscDisarmsOverwrite(t *testing.T) {
 
 // TestBitSavePromptEscDisarmsOverwrite is the BIT editor's Esc branch.
 func TestBitSavePromptEscDisarmsOverwrite(t *testing.T) {
-	wallsDir := wallsTestHome(t, "b.txt")
-	artPath := filepath.Join(wallsDir, "b.txt")
+	assetsDir := assetsTestHome(t, "b.txt")
+	artPath := filepath.Join(assetsDir, "b.txt")
 
 	m := NewModel()
 	m.bitEditorMode = true
 	m.showSavePrompt = true
-	m.exportTarget = 1
 	m.filenameInput.SetValue("b.txt")
 	m.overwrite = true
 	m.overwritePath = artPath

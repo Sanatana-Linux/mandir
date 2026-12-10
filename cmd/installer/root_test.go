@@ -172,7 +172,7 @@ func TestStagedBinaryIsOutsideProject(t *testing.T) {
 
 func writeGoMod(t *testing.T, dir string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/sysc\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/mandir\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 }

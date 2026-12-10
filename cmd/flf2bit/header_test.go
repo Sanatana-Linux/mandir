@@ -3,7 +3,7 @@ package main
 import "testing"
 
 // A hostile font header must be refused before it sizes an allocation
-// (audit sysc-2373).
+// .
 func TestParseHeaderBoundsEveryField(t *testing.T) {
 	for _, tc := range []struct {
 		header string

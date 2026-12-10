@@ -19,9 +19,6 @@ import (
 //go:embed models/ak47.bin
 var ak47Data []byte
 
-//go:embed models/RAMA_SYSC.txt
-var ak47RAMA string
-
 const ak47Period = meshSpinPeriod
 
 type ak47Point = meshPoint
@@ -42,11 +39,6 @@ type AK47Animation struct {
 
 func NewAK47Effect(width, height int, theme string) *AK47Animation {
 	return &AK47Animation{meshSpin: newMeshSpin(width, height, theme, ak47Period)}
-}
-
-// NewAK47RAMAEffect forms the embedded RAMA artwork after two rotations.
-func NewAK47RAMAEffect(width, height int, theme string) (*AK47Animation, error) {
-	return NewAK47TextEffect(width, height, theme, ak47RAMA)
 }
 
 // NewAK47TextEffect forms the silhouette of occupied artwork cells in braille.

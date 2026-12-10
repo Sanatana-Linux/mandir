@@ -136,8 +136,8 @@ func TestInstallScriptPassesInvokingUsersMiseDataDir(t *testing.T) {
 	miseDataDir := filepath.Join(dir, "mise-data")
 
 	writeStub(t, bin, "sudo", `#!/bin/bash
-printf '__SYSC_PATH__%s\n' "$TEST_USER_PATH"
-printf '__SYSC_MISE_DATA_DIR__%s\n' "$TEST_MISE_DATA_DIR"
+printf '__MANDIR_PATH__%s\n' "$TEST_USER_PATH"
+printf '__MANDIR_MISE_DATA_DIR__%s\n' "$TEST_MISE_DATA_DIR"
 `)
 	writeStub(t, bin, "git", `#!/bin/bash
 if [ "$1" = "clone" ]; then mkdir -p mandir; fi
@@ -169,7 +169,7 @@ fi
 	cmd := exec.Command("bash", testScript)
 	cmd.Env = append(os.Environ(),
 		"PATH="+goDir+":"+bin+":"+os.Getenv("PATH"),
-		"SUDO_USER=sysc-test-user",
+		"SUDO_USER=mandir-test-user",
 		"TEST_USER_PATH="+goDir+":"+bin,
 		"TEST_MISE_DATA_DIR="+miseDataDir,
 		"TEST_LOG="+logPath,
@@ -248,8 +248,8 @@ func scriptCmd(t *testing.T, bin, logPath, statePath string) *exec.Cmd {
 	// so the test does not need a second passwordless sudo rule.
 	writeStub(t, bin, "sudo", `#!/bin/bash
 if [ "$5" = "bash" ] && [ "$6" = "-lc" ]; then
-  printf '__SYSC_PATH__%s\n' "$TEST_PATH"
-  printf '__SYSC_MISE_DATA_DIR__%s\n' "$TEST_MISE_DATA_DIR"
+  printf '__MANDIR_PATH__%s\n' "$TEST_PATH"
+  printf '__MANDIR_MISE_DATA_DIR__%s\n' "$TEST_MISE_DATA_DIR"
   exit 0
 fi
 while [ "$#" -gt 0 ]; do
@@ -328,7 +328,7 @@ func TestIsolatedPathCoversInstallScript(t *testing.T) {
 	logPath := filepath.Join(dir, "log")
 
 	writeStub(t, bin, "sudo", `#!/bin/bash
-printf '__SYSC_PATH__%s\n' "$PATH"
+printf '__MANDIR_PATH__%s\n' "$PATH"
 `)
 	writeStub(t, bin, "git", `#!/bin/bash
 if [ "$1" = "clone" ]; then mkdir -p mandir; fi

@@ -11,7 +11,7 @@ import (
 // the washed-out shader regression.
 func TestMeshBrailleShadowParticlesRetainThemeChroma(t *testing.T) {
 	for _, theme := range []string{"dracula", "spectrum", "monokai"} {
-		for _, id := range []string{"napoleon-bust", "f-14-tomcat"} {
+		for _, id := range []string{"laocoon-and-his-sons", "f-14-tomcat"} {
 			t.Run(theme+"/"+id, func(t *testing.T) {
 				a, err := NewRotatingModelEffect(id, 100, 30, theme)
 				if err != nil {

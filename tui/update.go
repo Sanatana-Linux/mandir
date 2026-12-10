@@ -2,7 +2,6 @@ package tui
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"time"
 
@@ -279,38 +278,6 @@ func (m Model) startAnimation() (Model, tea.Cmd) {
 func (m Model) handleEditorKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 
-	// Handle export prompt separately
-	if m.showExportPrompt {
-		switch msg.String() {
-		case "esc":
-			// Cancel export prompt
-			m.showExportPrompt = false
-			return m, nil
-
-		case "up":
-			// Navigate up in export options
-			if m.exportTarget > 0 {
-				m.exportTarget--
-			}
-			return m, nil
-
-		case "down":
-			// Navigate down in export options
-			if m.exportTarget < 1 { // 0=mandir, 1=sysc-walls
-				m.exportTarget++
-			}
-			return m, nil
-
-		case "enter":
-			// Confirm export target - both mandir and sysc-walls are supported
-			m.showExportPrompt = false
-			m.showSavePrompt = true
-			m.filenameInput.Focus()
-			return m, nil
-		}
-		return m, nil
-	}
-
 	// Handle save prompt separately
 	if m.showSavePrompt {
 		// While a collision is pending the prompt answers y/n only, so a stray
@@ -369,9 +336,9 @@ func (m Model) handleEditorKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case "ctrl+s":
-		// Show export/save prompt to choose target
-		m.showExportPrompt = true
-		m.exportTarget = 0 // Default to mandir
+		// Straight to the filename prompt; there is one export destination.
+		m.showSavePrompt = true
+		m.filenameInput.Focus()
 		return m, nil
 
 	default:
@@ -409,17 +376,7 @@ func (m Model) saveFile() (Model, tea.Cmd) {
 	m.overwrite = false
 	m.overwritePath = ""
 
-	// Route on the export prompt selection. 0 is mandir assets, 1 is sysc-walls.
-	var err error
-	switch m.exportTarget {
-	case 0:
-		err = saveToAssets(filename, m.textarea.Value(), overwrite)
-	case 1:
-		err = ExportToSyscWalls(filename, m.textarea.Value(), overwrite)
-	default:
-		m.saveError = fmt.Sprintf("unknown export target: %d", m.exportTarget)
-		return m, nil
-	}
+	err := saveToAssets(filename, m.textarea.Value(), overwrite)
 
 	// A collision is not an error to report: hold the prompt open and wait for
 	// an explicit yes before anything on disk is replaced.

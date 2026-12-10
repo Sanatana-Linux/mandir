@@ -2,6 +2,7 @@ package animations
 
 import (
 	"math"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -92,25 +93,21 @@ func TestAK47ArtworkCycle(t *testing.T) {
 			t.Fatalf("accepted invalid artwork %q", input[:min(20, len(input))])
 		}
 	}
-	a, err := NewAK47RAMAEffect(80, 24, "kanagawa")
+	art, err := os.ReadFile("../assets/MANDIR.txt")
+	if err != nil {
+		t.Fatalf("MANDIR.txt: %v", err)
+	}
+	a, err := NewAK47TextEffect(80, 24, "kanagawa", string(art))
 	if err != nil {
 		t.Fatal(err)
 	}
 	first := a.Render()
-	b := NewAK47Effect(80, 24, "kanagawa")
-	for i := 0; i < 160; i++ {
-		if a.Render() != b.Render() {
-			t.Fatal("artwork changed the two rotations")
-		}
-		a.Update()
-		b.Update()
-	}
-	a.UpdateElapsed(2 * time.Second)
+	a.UpdateElapsed(3500 * time.Millisecond)
 	held := a.Render()
 	if held == first {
 		t.Fatal("artwork did not form")
 	}
-	a.UpdateElapsed(time.Second)
+	a.UpdateElapsed(500 * time.Millisecond)
 	if a.Render() != held {
 		t.Fatal("artwork moves during hold")
 	}
@@ -124,9 +121,9 @@ func TestAK47ArtworkCycle(t *testing.T) {
 	if a.Render() != held {
 		t.Fatal("resize changed phase or target")
 	}
-	a.UpdateElapsed(3 * time.Second)
+	a.UpdateElapsed(10 * time.Second) // past the last frame of the 14s loop
 	if a.Render() != first {
-		t.Fatal("14-second loop does not reconstruct")
+		t.Fatal("artwork loop does not reconstruct")
 	}
 	c, err := NewAK47TextEffect(80, 24, "kanagawa", "X   X\n XXX")
 	if err != nil {

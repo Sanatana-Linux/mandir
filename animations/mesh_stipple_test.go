@@ -63,7 +63,7 @@ func TestMeshStippleShadesWithParticleDensity(t *testing.T) {
 }
 
 func TestMeshRenderFrameIsNotStippled(t *testing.T) {
-	a, err := NewRotatingModelEffect("napoleon-bust", 60, 18, "dracula")
+	a, err := NewRotatingModelEffect("laocoon-and-his-sons", 60, 18, "dracula")
 	if err != nil {
 		t.Fatal(err)
 	}

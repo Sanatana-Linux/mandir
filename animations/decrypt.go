@@ -73,7 +73,7 @@ func NewDecryptEffect(config DecryptConfig) *DecryptEffect {
 		config.TypingSpeed = 1
 	}
 	// Each character draws its ciphertext colour from this list, so an empty
-	// one from a host's config would panic in rand.Intn (audit sysc-2371).
+	// one from a host's config would panic in rand.Intn.
 	if len(config.CiphertextColors) == 0 {
 		config.CiphertextColors = defaultCiphertextColors
 	}

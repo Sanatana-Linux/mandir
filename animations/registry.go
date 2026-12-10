@@ -1,6 +1,6 @@
 // registry.go - Unified effect registry for mandir animations
 // This provides metadata about all available effects and enables
-// automatic synchronization with consumers like sysc-walls
+// automatic synchronization with consumers
 package animations
 
 const (
@@ -23,19 +23,13 @@ var EffectRegistry = []EffectMetadata{
 	{Name: "ak-47-text", RequiresText: true, Description: "Two AK-47 rotations, selected particle artwork and reconstruction (CC BY-NC 4.0)", VersionAdded: "1.0.7", Category: "text"},
 	{Name: "ak-47", Description: "Lokeig's AK-47 in braille: two turns, particle swirl and reconstruction (CC BY-NC 4.0)", VersionAdded: "1.0.7", Category: "scene"},
 	{Name: "l2a1-sar", Description: "notcplkerry's Australian L2A1 SAR in braille: two turns, particle swirl and reconstruction (CC BY 4.0)", VersionAdded: "1.0.9", Category: "scene"},
-	{Name: "jesus-christ-statue", Description: "Jesus Christ Statue by amcgi rotating horizontally in braille (CC BY 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "jason", Description: "Jason by noe-3d.at rotating horizontally in braille (CC BY-NC 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "nymphe-der-flora", Description: "Nymphe der Flora by noe-3d.at rotating horizontally in braille (CC BY-NC 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "lowe", Description: "Löwe by noe-3d.at rotating horizontally in braille (CC BY-NC 4.0)", VersionAdded: "1.0.9", Category: "scene"},
-	{Name: "roman-gladiator", Description: "Sculpture of a Roman gladiator by Virtual Museums of Małopolska rotating horizontally in braille (CC BY 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "grabfigur", Description: "Grabfigur by noe-3d.at rotating horizontally in braille (CC BY-NC 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "laocoon-and-his-sons", Description: "Laocoon and His Sons by Rigsters rotating horizontally in braille (CC BY 4.0)", VersionAdded: "1.0.9", Category: "scene"},
-	{Name: "napoleon-bust", Description: "Napoleon bust by Virtual Museums of Małopolska dissolving into a particle field and reforming (CC BY 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "brandenburg-gate", Description: "Brandenburg Gate by Resinnnn rotating horizontally in braille (CC BY 4.0)", VersionAdded: "1.0.9", Category: "scene"},
-	{Name: "louis-xiv", Description: "Louis XIV by HoangHiepVu rotating horizontally in braille (CC BY 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "engel", Description: "Engel by noe-3d.at rotating horizontally in braille (CC BY-NC 4.0)", VersionAdded: "1.0.9", Category: "scene"},
-	{Name: "st-george", Description: "Hl. Georg als Drachentöter by VIMUNE rotating horizontally in braille (CC BY-SA 4.0)", VersionAdded: "1.0.9", Category: "scene"},
-	{Name: "santa-muerte", Description: "Santa Muerte by Mateusz Woliński rotating horizontally in braille (CC BY-SA 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "aspasia", Description: "Aspasia by noe-3d.at rotating horizontally in braille (CC BY-NC 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "st-nepomuk", Description: "Hl. Nepomuk by noe-3d.at rotating horizontally in braille (CC BY-NC 4.0)", VersionAdded: "1.0.9", Category: "scene"},
 	{Name: "lion-statue", Description: "Lion Statue by Thomas Flynn rotating horizontally in braille (CC0 1.0)", VersionAdded: "1.0.9", Category: "scene"},

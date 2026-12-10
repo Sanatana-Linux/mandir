@@ -12,11 +12,9 @@ import (
 // ponytail: Historical models still touch the top margin at 80x24; add them to
 // this fit gate after their display scales receive a separate calibration pass.
 var rotatingModelBoundsTestIDs = []string{
-	"jesus-christ-statue",
 	"jason",
 	"nymphe-der-flora",
 	"lowe",
-	"roman-gladiator",
 	"grabfigur",
 	"f-14-tomcat",
 	"f-15e-strike-eagle",
@@ -26,12 +24,8 @@ var rotatingModelBoundsTestIDs = []string{
 
 var allRotatingModelTestIDs = append(append([]string(nil), rotatingModelBoundsTestIDs...),
 	"laocoon-and-his-sons",
-	"napoleon-bust",
 	"brandenburg-gate",
-	"louis-xiv",
 	"engel",
-	"st-george",
-	"santa-muerte",
 	"aspasia",
 	"st-nepomuk",
 	"lion-statue",
@@ -98,7 +92,7 @@ func TestRotatingModelConstructorAndLoop(t *testing.T) {
 			case "f-14-tomcat", "f-15e-strike-eagle", "f-22-raptor", "fa-18e-super-hornet":
 				fighter = true
 			}
-			dynamic := fighter || id == "napoleon-bust"
+			dynamic := fighter
 			if dynamic && quarterTurn == expected {
 				t.Fatal("dynamic model still uses a horizontal turntable pose")
 			}

@@ -177,7 +177,7 @@ func NewBeamTextEffect(config BeamTextConfig) *BeamTextEffect {
 
 // The auto-sized canvas is bounded: every cell holds live state, so text a
 // library caller passes unchecked must not size an allocation without end
-// (audit sysc-2370). Text past the bound is cropped.
+// . Text past the bound is cropped.
 const (
 	maxAutoWidth  = 1024
 	maxAutoHeight = 512

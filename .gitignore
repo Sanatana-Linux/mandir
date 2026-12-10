@@ -33,8 +33,7 @@ go.work
 .DS_Store
 Thumbs.db
 
-# AI/Editor config files
-CLAUDE.md
+# Editor config
 opencode.json
 
 # Development/design documents (internal only)

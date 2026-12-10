@@ -10,7 +10,7 @@ import (
 // Printable returns s with every C0 and C1 control character, DEL and invalid
 // UTF-8 byte shown as a visible \xNN escape. A file name can contain ESC, so
 // printing one raw lets a downloaded art pack set the terminal title, write
-// the clipboard (OSC 52) or move the cursor (audit sysc-2372).
+// the clipboard (OSC 52) or move the cursor.
 func Printable(s string) string {
 	var b strings.Builder
 	for i := 0; i < len(s); {

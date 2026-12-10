@@ -8,15 +8,15 @@ import (
 )
 
 func sonarTestPalette() []string {
-	return GetSkullPalette("rama")
+	return GetSkullPalette(DefaultTheme)
 }
 
 func TestSonarEffect_ImplementsAnimation(t *testing.T) {
-	var _ Animation = NewSonarEffect(80, 24, sonarTestPalette(), "rama")
+	var _ Animation = NewSonarEffect(80, 24, sonarTestPalette(), DefaultTheme)
 }
 
 func TestSonarEffect_SpawnsMultipleConcurrentRings(t *testing.T) {
-	s := NewSonarEffect(120, 40, sonarTestPalette(), "rama")
+	s := NewSonarEffect(120, 40, sonarTestPalette(), DefaultTheme)
 
 	// Scan (60) + grid (50) = 110 frames before hold; give hold plenty of
 	// time to spawn several rings (interval=22, lifespan=110).
@@ -37,7 +37,7 @@ func TestSonarEffect_SpawnsMultipleConcurrentRings(t *testing.T) {
 }
 
 func TestSonarEffect_RunsScanThenGridThenHold(t *testing.T) {
-	s := NewSonarEffect(120, 40, sonarTestPalette(), "rama")
+	s := NewSonarEffect(120, 40, sonarTestPalette(), DefaultTheme)
 
 	s.Update()
 	if s.phase != PhaseDrip {
@@ -76,7 +76,7 @@ func TestSonarEffect_RunsScanThenGridThenHold(t *testing.T) {
 
 func TestSonarEffect_RingsExpandToViewportBorders(t *testing.T) {
 	w, h := 120, 40
-	s := NewSonarEffect(w, h, sonarTestPalette(), "rama")
+	s := NewSonarEffect(w, h, sonarTestPalette(), DefaultTheme)
 
 	cornerDX := float64(w) / 2.0
 	cornerDY := float64(h) / 2.0 * 2.0 // 2:1 aspect correction
@@ -89,7 +89,7 @@ func TestSonarEffect_RingsExpandToViewportBorders(t *testing.T) {
 }
 
 func TestSonarEffect_NoSkullGlyphsRendered(t *testing.T) {
-	s := NewSonarEffect(120, 40, sonarTestPalette(), "rama")
+	s := NewSonarEffect(120, 40, sonarTestPalette(), DefaultTheme)
 
 	for i := 0; i < 60; i++ {
 		s.Update()
@@ -105,7 +105,7 @@ func TestSonarEffect_NoSkullGlyphsRendered(t *testing.T) {
 }
 
 func TestSonarEffect_NoBackgroundFill(t *testing.T) {
-	s := NewSonarEffect(80, 24, sonarTestPalette(), "rama")
+	s := NewSonarEffect(80, 24, sonarTestPalette(), DefaultTheme)
 	for i := 0; i < 30; i++ {
 		s.Update()
 	}
@@ -115,7 +115,7 @@ func TestSonarEffect_NoBackgroundFill(t *testing.T) {
 }
 
 func TestSonarEffect_RingsAgeAndExpire(t *testing.T) {
-	s := NewSonarEffect(80, 24, sonarTestPalette(), "rama")
+	s := NewSonarEffect(80, 24, sonarTestPalette(), DefaultTheme)
 
 	for i := 0; i < 500; i++ {
 		s.Update()
@@ -144,7 +144,7 @@ func TestSonarEffect_RegisteredInRegistry(t *testing.T) {
 }
 
 func TestSonarEffect_RendersNonEmpty(t *testing.T) {
-	s := NewSonarEffect(80, 24, sonarTestPalette(), "rama")
+	s := NewSonarEffect(80, 24, sonarTestPalette(), DefaultTheme)
 	for i := 0; i < 30; i++ {
 		s.Update()
 	}
@@ -155,7 +155,7 @@ func TestSonarEffect_RendersNonEmpty(t *testing.T) {
 }
 
 func TestSonarEffect_ResetClearsState(t *testing.T) {
-	s := NewSonarEffect(80, 24, sonarTestPalette(), "rama")
+	s := NewSonarEffect(80, 24, sonarTestPalette(), DefaultTheme)
 	for i := 0; i < 100; i++ {
 		s.Update()
 	}

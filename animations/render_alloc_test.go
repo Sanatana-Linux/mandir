@@ -122,7 +122,7 @@ func allEffects() []effectFactory {
 		{"rainart", func() renderableEffect { return NewRainArtEffect(80, 24, testPalette, testText) }},
 		{"fireworks", func() renderableEffect { return NewFireworksEffect(80, 24, testPalette) }},
 		{"skull", func() renderableEffect {
-			return NewSkullEffect(80, 24, []string{"#00ff00", "#00cc00", "#009900", "#006600", "#003300", "#444444", "#222222"}, "rama")
+			return NewSkullEffect(80, 24, []string{"#00ff00", "#00cc00", "#009900", "#006600", "#003300", "#444444", "#222222"}, DefaultTheme)
 		}},
 		{"beams", newTestBeams},
 		{"beamtext", newTestBeamText},
@@ -276,7 +276,7 @@ func BenchmarkPrintRender(b *testing.B) {
 }
 
 func BenchmarkSkullRender(b *testing.B) {
-	e := NewSkullEffect(80, 24, []string{"#00ff00", "#00cc00", "#009900", "#006600", "#003300", "#444444", "#222222"}, "rama")
+	e := NewSkullEffect(80, 24, []string{"#00ff00", "#00cc00", "#009900", "#006600", "#003300", "#444444", "#222222"}, DefaultTheme)
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

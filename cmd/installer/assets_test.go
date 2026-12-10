@@ -9,7 +9,7 @@ import (
 
 func TestInstallAssetFilesCopiesOnlyRuntimeAssets(t *testing.T) {
 	src := t.TempDir()
-	mustWrite(t, filepath.Join(src, "MANDIR.txt"), "sysc")
+	mustWrite(t, filepath.Join(src, "MANDIR.txt"), "MANDIR")
 	mustWrite(t, filepath.Join(src, "fire.gif"), "gif-bytes")
 	mustWrite(t, filepath.Join(src, "preview.png"), "png-bytes")
 	mustWrite(t, filepath.Join(src, "README.md"), "notes")

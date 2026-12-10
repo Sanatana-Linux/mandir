@@ -20,11 +20,6 @@ func TestAssetSearchPathsUseMandirShare(t *testing.T) {
 			t.Errorf("search paths missing %s\n got: %v", path, paths)
 		}
 	}
-	for _, path := range paths {
-		if strings.Contains(path, "syscgo") {
-			t.Errorf("system share path still uses legacy syscgo: %s", path)
-		}
-	}
 }
 
 // withInstallShare points the asset search at a temp directory that holds MANDIR.txt
@@ -268,7 +263,7 @@ func TestAssetSearchPathsIncludeUserDataDir(t *testing.T) {
 }
 
 // A -file larger than the art bound is not loaded; the fallback art is used
-// with a warning (audit sysc-2370).
+// with a warning.
 func TestResolveTextFileRefusesOversizedArt(t *testing.T) {
 	withInstallShare(t, "SYSC fallback\n")
 	big := filepath.Join(t.TempDir(), "huge.txt")

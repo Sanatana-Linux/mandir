@@ -288,7 +288,6 @@ func TestSaveBitArtWritesInkWidthNotCanvas(t *testing.T) {
 
 	m := alignModel(t, 200, 2)
 	m.filenameInput.SetValue("banner.txt")
-	m.exportTarget = 0
 
 	saved, _ := m.saveBitArt()
 	if saved.saveError != "" {
@@ -347,7 +346,7 @@ func TestExportBitArtTrimsTrailingPadding(t *testing.T) {
 	t.Setenv("HOME", home)
 
 	padded := []string{"\x1b[31m#\x1b[0m    ", "   \x1b[31m##\x1b[0m   ", "\x1b[31m#\x1b[0m    "}
-	if err := ExportBitArt("padded.txt", padded, 0, false); err != nil {
+	if err := ExportBitArt("padded.txt", padded, false); err != nil {
 		t.Fatal(err)
 	}
 

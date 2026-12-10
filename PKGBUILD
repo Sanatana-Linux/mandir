@@ -40,8 +40,6 @@ package() {
     find assets -maxdepth 1 -type f -name "*.txt" -exec cp {} "${pkgdir}/usr/share/mandir/assets/" \;
   fi
 
-  install -Dm644 animations/models/RAMA_MANDIR.txt "${pkgdir}/usr/share/mandir/assets/RAMA_MANDIR.txt"
-
   # Install license
   install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 

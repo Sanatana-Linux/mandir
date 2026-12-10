@@ -146,7 +146,7 @@ func (m Model) renderCanvas() string {
 	viewportWidth := m.width - 10 // Leave some margin
 
 	// Wrap raw content in a styled box WITHOUT transforming the content itself
-	// Pattern from installer/sysc-greet: only border, NO padding/align on ASCII
+	// only border, NO padding/align on ASCII
 	// NO Align() here - that distorts ASCII. Centering happens at outer container.
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
@@ -326,7 +326,7 @@ func writeViewSpaces(dst *strings.Builder, count int) {
 // renderWelcome renders the welcome screen
 func (m Model) renderWelcome() string {
 	// Render ASCII art as raw string to preserve exact spacing
-	// Pattern from sysc-greet: keep ASCII in raw backticks to prevent distortion
+	// Keep ASCII in raw backticks to prevent distortion
 	welcome := `▕██▙  ▟██▎  ▐██▙   ██▙ ▕█▊ ▐███▇▇▄  ██▏▕████▇▖
 ▕█▉▜▙▟█▜█▎ ▗█▛▐█▌  ██▜▙▕█▊ ▐█▌  ▜█▋ ██▏▕██▃▟█▋
 ▕█▊▝██▘▐█▎ ██▙▅██▖ █▉ ▜██▊ ▐█▌ ▁▟█▌ ██▏▕██▀▜█▄
@@ -489,10 +489,6 @@ func (m Model) renderGuidance() string {
 
 // renderEditorView renders the ASCII text editor
 func (m Model) renderEditorView() string {
-	if m.showExportPrompt {
-		return m.renderExportPrompt()
-	}
-
 	if m.showSavePrompt {
 		return m.renderSavePrompt()
 	}
@@ -519,69 +515,6 @@ func (m Model) renderEditorView() string {
 
 	// Help text
 	helpText := "Type your ASCII art • Ctrl+S Save/Export • Esc Cancel"
-	helpStyle := lipgloss.NewStyle().
-		Foreground(lipgloss.Color("#4C566A")).
-		Padding(1, 0)
-	sections = append(sections, helpStyle.Render(helpText))
-
-	// No background wrapping to prevent bleeding
-	content := lipgloss.JoinVertical(lipgloss.Left, sections...)
-	return content
-}
-
-// renderExportPrompt renders the export target selection dialog
-func (m Model) renderExportPrompt() string {
-	var sections []string
-
-	// Title
-	title := lipgloss.NewStyle().
-		Bold(true).
-		Foreground(lipgloss.Color("#88C0D0")).
-		Padding(1, 0).
-		Render("Save/Export ASCII Art")
-	sections = append(sections, title)
-
-	// Instructions
-	instructions := lipgloss.NewStyle().
-		Foreground(lipgloss.Color("#ECEFF4")).
-		Padding(1, 0).
-		Render("Select where to save:")
-	sections = append(sections, instructions)
-
-	// Export options
-	exportOptions := []string{
-		"mandir - Save to assets/ folder for animations",
-		"sysc-walls - Save as wallpaper for sysc-walls",
-	}
-
-	optionStyle := lipgloss.NewStyle().
-		Padding(0, 2).
-		Foreground(lipgloss.Color("#ECEFF4"))
-
-	selectedStyle := lipgloss.NewStyle().
-		Padding(0, 2).
-		Bold(true).
-		Foreground(lipgloss.Color("#88C0D0"))
-
-	var optionsRendered []string
-	for i, option := range exportOptions {
-		if i == m.exportTarget {
-			optionsRendered = append(optionsRendered, selectedStyle.Render("▸ "+option))
-		} else {
-			optionsRendered = append(optionsRendered, optionStyle.Render("  "+option))
-		}
-	}
-
-	optionsBox := lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(lipgloss.Color("#88C0D0")).
-		Padding(1, 2).
-		Width(m.width - 6)
-
-	sections = append(sections, optionsBox.Render(lipgloss.JoinVertical(lipgloss.Left, optionsRendered...)))
-
-	// Help text
-	helpText := "↑/↓ Select • Enter Confirm • Esc Cancel"
 	helpStyle := lipgloss.NewStyle().
 		Foreground(lipgloss.Color("#4C566A")).
 		Padding(1, 0)
@@ -630,7 +563,7 @@ func (m Model) renderSavePrompt() string {
 
 	// Instructions.  The destination depends on the selected target, so name
 	// it rather than claiming everything lands in assets/.
-	sections = append(sections, instructionsStyle.Render(fmt.Sprintf("Enter filename (will be saved to %s):", exportDirLabel(m.exportTarget))))
+	sections = append(sections, instructionsStyle.Render(fmt.Sprintf("Enter filename (will be saved to %s):", exportDirLabel())))
 
 	// Filename input
 	inputStyle := lipgloss.NewStyle().

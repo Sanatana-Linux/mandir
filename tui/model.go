@@ -49,8 +49,6 @@ type Model struct {
 	textarea         textarea.Model
 	filenameInput    textinput.Model
 	showSavePrompt   bool
-	showExportPrompt bool
-	exportTarget     int    // 0=mandir, 1=sysc-walls
 	saveError        string // Error message from save operation
 	savingInProgress bool
 	overwrite        bool   // Replace an existing destination, once confirmed
@@ -182,8 +180,6 @@ func NewModel() Model {
 		textarea:          ta,
 		filenameInput:     fi,
 		showSavePrompt:    false,
-		showExportPrompt:  false,
-		exportTarget:      0,
 		saveError:         "",
 		savingInProgress:  false,
 		overwrite:         false,

@@ -183,7 +183,7 @@ func TestLogoEdgeGeometry(t *testing.T) {
 		t.Error("unknown shape must return nil edges")
 	}
 	if len(logoEdges("om-logo")) == 0 {
-		t.Error("sysc produced no edges")
+		t.Error("artwork produced no edges")
 	}
 }
 

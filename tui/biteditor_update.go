@@ -20,11 +20,6 @@ func (m Model) handleBitEditorKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleColorPickerKeyPress(msg)
 	}
 
-	// Handle export prompt
-	if m.showExportPrompt {
-		return m.handleBitExportPromptKeyPress(msg)
-	}
-
 	// Handle save prompt
 	if m.showSavePrompt {
 		return m.handleBitSavePromptKeyPress(msg)
@@ -39,9 +34,9 @@ func (m Model) handleBitEditorKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case "ctrl+s":
-		// Show export prompt first
-		m.showExportPrompt = true
-		m.exportTarget = 0 // Default to mandir
+		m.showSavePrompt = true
+		m.filenameInput.Focus()
+		m.filenameInput.SetValue("")
 		return m, nil
 
 	case "ctrl+f":
@@ -227,38 +222,6 @@ func (m Model) handleColorPickerKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleBitExportPromptKeyPress handles export target selection
-func (m Model) handleBitExportPromptKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	switch msg.String() {
-	case "esc":
-		m.showExportPrompt = false
-		return m, nil
-
-	case "up", "k":
-		if m.exportTarget > 0 {
-			m.exportTarget--
-		}
-		return m, nil
-
-	case "down", "j":
-		if m.exportTarget < 1 {
-			m.exportTarget++
-		}
-		return m, nil
-
-	case "enter":
-		// Move to filename prompt
-		m.showExportPrompt = false
-		m.showSavePrompt = true
-		m.filenameInput.Focus()
-		m.filenameInput.SetValue("")
-		return m, nil
-	}
-
-	return m, nil
-}
-
-// handleBitSavePromptKeyPress handles save prompt input
 func (m Model) handleBitSavePromptKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 
@@ -512,7 +475,7 @@ func (m Model) saveBitArt() (Model, tea.Cmd) {
 	m.overwritePath = ""
 
 	// Export using selected target
-	err := ExportBitArt(filename, m.bitExportLines(), m.exportTarget, overwrite)
+	err := ExportBitArt(filename, m.bitExportLines(), overwrite)
 
 	// Hold the prompt open on a collision instead of replacing the file.
 	var exists *ExistsError

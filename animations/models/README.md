@@ -31,9 +31,8 @@ Binary layout: 24,000 records, each containing six little-endian int16 values
 (position XYZ followed by normal XYZ), divided by 32767 when read. Total:
 288,000 bytes. The converter checks the source digest before conversion.
 
-`RAMA_SYSC.txt` is the owner-supplied RAMA block artwork, embedded as the
-built-in morph target. Custom artwork is sampled from occupied character cells.
-Both variants add a two-second artwork hold between formation and reconstruction.
+Custom artwork is sampled from occupied character cells and adds a two-second
+artwork hold between formation and reconstruction.
 
 ## Australian L2A1 SAR model data
 
@@ -89,11 +88,9 @@ each bake.
 
 | Data file | Model and creator | Triangles | Source | License | Source SHA-256 |
 |---|---|---:|---|---|---|
-| `jesus-christ-statue.bin` | Jesus Christ Statue by amcgi | 499,992 | [Sketchfab](https://sketchfab.com/3d-models/jesus-christ-statue-375d626ccd524c439e9dc81c1033828e) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `0ef5d3ea1b588b9abb71a88d844d9a6b87eae2b559ed64d0aa9bc04d9a9c16bc` |
 | `jason.bin` | Jason by noe-3d.at | 558,084 | [Sketchfab](https://sketchfab.com/3d-models/jason-e7da6b09d300488e93fbe384412b8b18) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | `7339eed9258b748b45743a8188abaa4bbf913d0a2283f781444ba6cf9e6cb868` |
 | `nymphe-der-flora.bin` | Nymphe der Flora by noe-3d.at | 505,493 | [Sketchfab](https://sketchfab.com/3d-models/nymphe-der-flora-f1f4fca883954c0e9ac2bda9e865b144) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | `b5cd6a31d45079ae339be641d7933bd738a1af12591b308899b1a1801d78b046` |
 | `lowe.bin` | Löwe by noe-3d.at | 594,880 | [Sketchfab](https://sketchfab.com/3d-models/lowe-7e78d1f7fe04481697f1388ebba6ef9f) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | `8a111419f69654cba07d83ae245ce8ede831c29b0933534f7f065a15d00d6e81` |
-| `roman-gladiator.bin` | Sculpture of a Roman gladiator by Virtual Museums of Małopolska | 346,386 | [Sketchfab](https://sketchfab.com/3d-models/sculpture-of-a-roman-gladiator-ca42e593d8aa4b2894dc2b288f595af5) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `6265957fb00163ec6a1c07b8fe14da72115647598a1c1653ab4491393e974acf` |
 | `grabfigur.bin` | Grabfigur by noe-3d.at | 672,600 | [Sketchfab](https://sketchfab.com/3d-models/grabfigur-0c69e48471de4467aba03c5767164237) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | `abfcb27fd5da0b9deb7d41239d9321057213da3042ff9f86d5edc5de2792018a` |
 
 The four CC BY-NC 4.0 models prohibit commercial use without separate
@@ -104,11 +101,9 @@ in its braille frame.
 Rebake each model from the mandir root with its source GLB available locally:
 
 ```sh
-go run ./cmd/bake-model -sha256 0ef5d3ea1b588b9abb71a88d844d9a6b87eae2b559ed64d0aa9bc04d9a9c16bc -samples 96000 /path/to/jesus_christ_statue.glb animations/models/jesus-christ-statue.bin
 go run ./cmd/bake-model -sha256 7339eed9258b748b45743a8188abaa4bbf913d0a2283f781444ba6cf9e6cb868 -samples 96000 /path/to/jason.glb animations/models/jason.bin
 go run ./cmd/bake-model -sha256 b5cd6a31d45079ae339be641d7933bd738a1af12591b308899b1a1801d78b046 -samples 96000 /path/to/nymphe_der_flora.glb animations/models/nymphe-der-flora.bin
 go run ./cmd/bake-model -sha256 8a111419f69654cba07d83ae245ce8ede831c29b0933534f7f065a15d00d6e81 -samples 96000 /path/to/lowe.glb animations/models/lowe.bin
-go run ./cmd/bake-model -sha256 6265957fb00163ec6a1c07b8fe14da72115647598a1c1653ab4491393e974acf -samples 96000 /path/to/sculpture_of_a_roman_gladiator.glb animations/models/roman-gladiator.bin
 go run ./cmd/bake-model -sha256 abfcb27fd5da0b9deb7d41239d9321057213da3042ff9f86d5edc5de2792018a -samples 96000 /path/to/grabfigur.glb animations/models/grabfigur.bin
 ```
 
@@ -129,12 +124,8 @@ noncommercial use.
 | Data file | Source title and creator | Triangles | Source | License | Source SHA-256 |
 |---|---|---:|---|---|---|
 | `laocoon-and-his-sons.bin` | Laocoon and His Sons by Rigsters | 50,106 | [Sketchfab](https://sketchfab.com/3d-models/laocoon-and-his-sons-649111a9a7b74ddab3937292be5545fc) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `0d15d6bfb2cffe79d4da54adc9ff2b700486be158bd3bd43933cbb63dd82ba63` |
-| `napoleon-bust.bin` | The bust of Napoleon Bonaparte by Virtual Museums of Małopolska | 264,708 | [Sketchfab](https://sketchfab.com/3d-models/the-bust-of-napoleon-bonaparte-a177bf0e121641bea6cf1d58ad3efc5b) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `bdfb7e76642556b6fc92f651582464282f9d4b3717c31faaec1be66bbb2babf5` |
 | `brandenburg-gate.bin` | Brandenburg Gate (9 Mb) by Resinnnn | 390,218 | [Sketchfab](https://sketchfab.com/3d-models/brandenburg-gate-9-mb-012f2cb87cfa47029808063da072ad5c) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `e4c1854b6c9a5d71742e2eb388ab28b51a21cf742d6232811f32842ddb1ffb7a` |
-| `louis-xiv.bin` | Louis XIV de France, Louvre, Paris by HoangHiepVu | 421,965 | [Sketchfab](https://sketchfab.com/3d-models/louis-xiv-de-france-louvre-paris-a0cc0e7eee384c99838dff2857b8158c) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `46c94e4a1142c545e34e1c30c10dab24f1b66797daee76796fd417d399c0748f` |
 | `engel.bin` | Engel by noe-3d.at | 559,786 | [Sketchfab](https://sketchfab.com/3d-models/engel-a625483175624e0ab6f7cd67ee53cc92) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | `79f76b2d24f7917fb5d97437eae3ace96010f2599373dc2433af2223447895ce` |
-| `st-george.bin` | Hl. Georg als Drachentöter by VIMUNE | 2,000,065 | [Sketchfab](https://sketchfab.com/3d-models/hl-georg-als-drachentoter-a211b6af71b249e1a03854d00fc41cbd) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `3b681018dc1deb1ad843309ed771dab665ac2dcb18f17537a23e1c1158099b44` |
-| `santa-muerte.bin` | Santa Muerte & Requiem for the Sketchfab by Mateusz Woliński | 155,410 | [Sketchfab](https://sketchfab.com/3d-models/santa-muerte-requiem-for-the-sketchfab-3fa36f79496a454995c64ca65b5d52b0) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `fa8ca42e6c9b20df40304979603663b17624df08977fb9e82c0b8f58b010c65e` |
 | `aspasia.bin` | Aspasia by noe-3d.at | 733,174 | [Sketchfab](https://sketchfab.com/3d-models/aspasia-6f0bd1e65a244cc78c5fe082c8e0d3d1) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | `a4da809bdc37490a41906154e8adb0d31dc1ef6fd0e91bf5667cbbe9ffea204d` |
 | `st-nepomuk.bin` | Hl. Nepomuk by noe-3d.at | 572,386 | [Sketchfab](https://sketchfab.com/3d-models/hl-nepomuk-9d65daaa9e07470cad5ce7c668b03434) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | `f32dc9210b0edc93c455047b228eea1a9db93b789fcfdec654b98a770d4819b3` |
 | `lion-statue.bin` | Lion Statue - optimized by Thomas Flynn | 28,488 | [Sketchfab](https://sketchfab.com/3d-models/lion-statue-optimized-62662d27c94d4994b2479b8de3a66ca7) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `55e6f7784afa8159235ef9928635e19bb107cc808217ccd5640ba51496e58771` |
@@ -151,12 +142,8 @@ Rebake each model from the mandir root with the source GLB available locally:
 
 ```sh
 go run ./cmd/bake-model -sha256 0d15d6bfb2cffe79d4da54adc9ff2b700486be158bd3bd43933cbb63dd82ba63 -samples 96000 /path/to/laocoon_and_his_sons.glb animations/models/laocoon-and-his-sons.bin
-go run ./cmd/bake-model -sha256 bdfb7e76642556b6fc92f651582464282f9d4b3717c31faaec1be66bbb2babf5 -samples 96000 /path/to/the_bust_of_napoleon_bonaparte.glb animations/models/napoleon-bust.bin
 go run ./cmd/bake-model -sha256 e4c1854b6c9a5d71742e2eb388ab28b51a21cf742d6232811f32842ddb1ffb7a -samples 96000 /path/to/brandenburg_gate_9_mb.glb animations/models/brandenburg-gate.bin
-go run ./cmd/bake-model -sha256 46c94e4a1142c545e34e1c30c10dab24f1b66797daee76796fd417d399c0748f -samples 96000 /path/to/louis_xiv_de_france_louvre_paris.glb animations/models/louis-xiv.bin
 go run ./cmd/bake-model -sha256 79f76b2d24f7917fb5d97437eae3ace96010f2599373dc2433af2223447895ce -samples 96000 /path/to/engel.glb animations/models/engel.bin
-go run ./cmd/bake-model -sha256 3b681018dc1deb1ad843309ed771dab665ac2dcb18f17537a23e1c1158099b44 -samples 96000 /path/to/hl._georg_als_drachentoter.glb animations/models/st-george.bin
-go run ./cmd/bake-model -sha256 fa8ca42e6c9b20df40304979603663b17624df08977fb9e82c0b8f58b010c65e -samples 96000 /path/to/santa_muerte__requiem_for_the_sketchfab.glb animations/models/santa-muerte.bin
 go run ./cmd/bake-model -sha256 a4da809bdc37490a41906154e8adb0d31dc1ef6fd0e91bf5667cbbe9ffea204d -samples 96000 /path/to/aspasia.glb animations/models/aspasia.bin
 go run ./cmd/bake-model -sha256 f32dc9210b0edc93c455047b228eea1a9db93b789fcfdec654b98a770d4819b3 -samples 96000 /path/to/hl._nepomuk.glb animations/models/st-nepomuk.bin
 go run ./cmd/bake-model -sha256 55e6f7784afa8159235ef9928635e19bb107cc808217ccd5640ba51496e58771 -samples 96000 /path/to/lion_statue_-_optimized.glb animations/models/lion-statue.bin

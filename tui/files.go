@@ -191,12 +191,8 @@ func assetsSaveDir() string {
 	return userAssetsDir()
 }
 
-// exportDirLabel names where an export target actually writes, for the save
-// prompt.  0 lands in the assets folder, 1 under the sysc-walls data dir.
-func exportDirLabel(target int) string {
-	if target == 1 {
-		return filepath.Join("~", ".local", "share", "mandir", "walls")
-	}
+// exportDirLabel names where an export writes, for the save prompt.
+func exportDirLabel() string {
 	dir := assetsSaveDir()
 	if home := os.Getenv("HOME"); home != "" {
 		if rel, err := filepath.Rel(home, dir); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(os.PathSeparator)) {

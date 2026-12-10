@@ -57,9 +57,9 @@ func TestDecryptLayoutMultiByteRunes(t *testing.T) {
 	}
 }
 
-// TestDecryptLayoutSYSCBanner checks the default non-ASCII asset decrypts back
+// TestDecryptLayoutBanner checks the default artwork decrypts back
 // into the source art, row for row.
-func TestDecryptLayoutSYSCBanner(t *testing.T) {
+func TestDecryptLayoutBanner(t *testing.T) {
 	data, err := os.ReadFile("../assets/MANDIR.txt")
 	if err != nil {
 		t.Skipf("MANDIR.txt unavailable: %v", err)

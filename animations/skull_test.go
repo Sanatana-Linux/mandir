@@ -8,11 +8,11 @@ import (
 )
 
 func testSkullPalette() []string {
-	return GetSkullPalette("rama")
+	return GetSkullPalette(DefaultTheme)
 }
 
 func TestSkullFinalPositionsStayInBounds(t *testing.T) {
-	s := NewSkullEffect(90, 35, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 35, testSkullPalette(), DefaultTheme)
 	if len(s.skullChars) == 0 {
 		t.Fatal("expected skull characters to be parsed")
 	}
@@ -30,7 +30,7 @@ func TestSkullFinalPositionsStayInBounds(t *testing.T) {
 }
 
 func TestSkullIsHorizontallyCentered(t *testing.T) {
-	s := NewSkullEffect(100, 35, testSkullPalette(), "rama")
+	s := NewSkullEffect(100, 35, testSkullPalette(), DefaultTheme)
 	if len(s.skullChars) == 0 {
 		t.Fatal("expected skull characters to be parsed")
 	}
@@ -61,7 +61,7 @@ func TestSkullIsHorizontallyCentered(t *testing.T) {
 // viewport, not biased toward the bottom (which was required when text
 // appeared above the skull; text is now removed).
 func TestSkullIsVerticallyCentered(t *testing.T) {
-	s := NewSkullEffect(90, 40, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 40, testSkullPalette(), DefaultTheme)
 
 	minY, maxY := s.height, -1
 	for _, ch := range s.skullChars {
@@ -85,7 +85,7 @@ func TestSkullIsVerticallyCentered(t *testing.T) {
 }
 
 func TestSkullDripCharsStartAtTopOfScreen(t *testing.T) {
-	s := NewSkullEffect(90, 35, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 35, testSkullPalette(), DefaultTheme)
 	for _, ch := range s.skullChars {
 		if ch.currentY > 0 {
 			t.Fatalf("expected all skull chars to start at currentY<=0, got currentY=%.1f for char finalY=%d",
@@ -95,7 +95,7 @@ func TestSkullDripCharsStartAtTopOfScreen(t *testing.T) {
 }
 
 func TestSkullTopCharsLockBeforeBottomChars(t *testing.T) {
-	s := NewSkullEffect(90, 35, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 35, testSkullPalette(), DefaultTheme)
 
 	topFinalY, bottomFinalY := s.height, 0
 	for _, ch := range s.skullChars {
@@ -158,7 +158,7 @@ func TestSkullTopCharsLockBeforeBottomChars(t *testing.T) {
 // render with the brightest palette slot (palette[4]). There must be no
 // coloured illumination ramp on the skull itself.
 func TestSkullAlwaysWhite(t *testing.T) {
-	s := NewSkullEffect(90, 35, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 35, testSkullPalette(), DefaultTheme)
 
 	for i := range s.skullChars {
 		s.skullChars[i].locked = true
@@ -183,7 +183,7 @@ func TestSkullAlwaysWhite(t *testing.T) {
 // TestSkullInteriorNegativeSpacePreserved verifies the renderer never emits a
 // background-fill escape. Interior gaps in the ASCII art must show through.
 func TestSkullInteriorNegativeSpacePreserved(t *testing.T) {
-	s := NewSkullEffect(90, 35, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 35, testSkullPalette(), DefaultTheme)
 	for i := range s.skullChars {
 		s.skullChars[i].locked = true
 		s.skullChars[i].currentY = float64(s.skullChars[i].finalY)
@@ -197,7 +197,7 @@ func TestSkullInteriorNegativeSpacePreserved(t *testing.T) {
 // TestSkullTopLineCentredWithBody asserts the narrow crown is horizontally
 // aligned above the wider body, not flush-left.
 func TestSkullTopLineCentredWithBody(t *testing.T) {
-	s := NewSkullEffect(90, 35, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 35, testSkullPalette(), DefaultTheme)
 
 	rows := make(map[int][2]int)
 	for _, ch := range s.skullChars {
@@ -235,7 +235,7 @@ func TestSkullTopLineCentredWithBody(t *testing.T) {
 // TestGridBuiltBehindSkull verifies grid cells are produced and sit at or
 // below the skull's vertical centre (they form the floor, not a ceiling).
 func TestGridBuiltBehindSkull(t *testing.T) {
-	s := NewSkullEffect(90, 40, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 40, testSkullPalette(), DefaultTheme)
 
 	if len(s.gridCells) == 0 {
 		t.Fatal("expected background grid cells to be built")
@@ -250,7 +250,7 @@ func TestGridBuiltBehindSkull(t *testing.T) {
 // TestGridIgnitesLeftToRight verifies that during PhaseGrid the lit fraction
 // advances monotonically from 0 to 1.
 func TestGridIgnitesLeftToRight(t *testing.T) {
-	s := NewSkullEffect(90, 40, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 40, testSkullPalette(), DefaultTheme)
 	s.phase = PhaseGrid
 	s.gridStartFrame = 0
 
@@ -272,7 +272,7 @@ func TestGridIgnitesLeftToRight(t *testing.T) {
 // TestScanSweepOnlyDuringDrip verifies the Act 1 scan line is active during
 // PhaseDrip only and sweeps downward with frame count.
 func TestScanSweepOnlyDuringDrip(t *testing.T) {
-	s := NewSkullEffect(90, 40, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 40, testSkullPalette(), DefaultTheme)
 
 	s.frameCount = 5
 	early := s.scanRow()
@@ -296,7 +296,7 @@ func TestScanSweepOnlyDuringDrip(t *testing.T) {
 // TestSonarActiveOnlyDuringHold verifies sonar pulses don't run during drip
 // or grid phases but pulse cyclically during hold.
 func TestSonarActiveOnlyDuringHold(t *testing.T) {
-	s := NewSkullEffect(90, 40, testSkullPalette(), "rama")
+	s := NewSkullEffect(90, 40, testSkullPalette(), DefaultTheme)
 
 	s.phase = PhaseDrip
 	if r, _ := s.sonarRadius(); r != 0 {

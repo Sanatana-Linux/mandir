@@ -185,7 +185,7 @@ import (
 
 func main() {
     width, height := 100, 30
-    text := "SYSC-GO"
+    text := "MANDIR"
 
     config := animations.RingTextConfig{
         Width:               width,

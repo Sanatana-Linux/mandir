@@ -771,7 +771,7 @@ func removeAssets(m *model) error {
 // and copying those modes verbatim installs assets nobody else can read.
 // Because the installer runs as root and assets end up world-readable, it
 // copies only a regular file and never follows a symlink: a link in the tree
-// to /etc/shadow would otherwise publish it (audit sysc-2369). O_NONBLOCK
+// to /etc/shadow would otherwise publish it. O_NONBLOCK
 // keeps a planted FIFO from hanging the open.
 func copyFile(src, dst string) error {
 	f, err := os.OpenFile(src, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)

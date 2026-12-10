@@ -147,7 +147,6 @@ func halfScaleModel(t *testing.T, font *BitFont, text, filename string) (Model, 
 	m.bitCurrentFont = font
 	m.bitTextInput.SetValue(text)
 	m.bitScale = 0.5
-	m.exportTarget = 0
 	m.filenameInput.SetValue(filename)
 	return m, assetsDir
 }
