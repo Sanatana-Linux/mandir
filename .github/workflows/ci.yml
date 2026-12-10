@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!docs/**'
+      - '!LICENSE'
+      - '!**/*.png'
+      - '!**/*.jpg'
+      - '!**/*.jpeg'
+      - '!**/*.gif'
+      - '!**/*.svg'
+      - '!**/*.webp'
+      # Go tests read text art and fixtures from assets/ and testdata/.
+      - 'assets/**'
+      - '**/testdata/**'
+  # Keep this unfiltered so the required `test` check runs on every PR.
+  pull_request:
+
+# Supersede in-flight runs for the same branch or PR so a burst of pushes does
+# not queue a full build each. Default-branch pushes are exempt: every merge to
+# master gets its own full run and verdict instead of a "cancelled" result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test
+        run: go test -race -short -count=1 ./...
+
+      - name: Performance budgets
+        run: go test -count=1 ./animations -run '^(TestRotatingModelPerformanceBudget|TestHiggsFieldPerformanceBudget)$'

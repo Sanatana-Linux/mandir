@@ -1,0 +1,49 @@
+# Binaries (anchored: bare names also matched directories, e.g. cmd/installer/)
+/syscgo
+/installer
+/syscgo-tui
+/flf2bit
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+test_*.go
+
+# Output of the go coverage tool
+*.out
+
+# Go workspace file
+go.work
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.backup
+
+# Development
+.beads/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# AI/Editor config files
+CLAUDE.md
+opencode.json
+
+# Development/design documents (internal only)
+*_DESIGN.md
+*_SYSTEM.md
+DESIGN_*.md
+NOTES.md
+TODO.md
+
+# Hubs state (never committed)
+/.opencode/state/
+/.opencode/cache/
