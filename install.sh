@@ -249,5 +249,5 @@ fi
 
 echo ""
 echo "Installation complete."
-echo "Try: mandir -effect fire -theme dracula"
+echo "Try: mandir -effect fire -theme sanatana-linux"
 echo "  or: mandir-tui"

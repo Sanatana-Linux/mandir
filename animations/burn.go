@@ -120,18 +120,7 @@ func newBurnAnimation(width, height int, palette []string, theme string, withTex
 
 // getSmokeSymbols returns theme-specific smoke characters
 func (b *BurnAnimation) getSmokeSymbols() []rune {
-	switch strings.ToLower(b.theme) {
-	case "monochrome", "dark":
-		return []rune{'▒', '░', '▓'}
-	case "dracula", "catppuccin", "rama":
-		return []rune{'·', '˙', '°'}
-	case "nord", "gruvbox", "tokyo-night", "tokyonight":
-		return []rune{'.', '\'', ',', '·'}
-	case "material", "solarized":
-		return []rune{'░', '·', '.'}
-	default:
-		return []rune{'·', '.', '░'}
-	}
+	return GetSmokeSymbols(b.theme)
 }
 
 // initializeCharacters creates the character array

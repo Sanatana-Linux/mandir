@@ -244,95 +244,31 @@ type ThemeMetadata struct {
 	VersionAdded string   // Version when theme was added
 }
 
-// ThemeRegistry contains metadata for all available themes
-var ThemeRegistry = []ThemeMetadata{
-	{
-		Name:         "dracula",
-		Aliases:      []string{},
-		Description:  "Dracula dark theme with purple and pink accents",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "catppuccin",
-		Aliases:      []string{"catppuccin-mocha"},
-		Description:  "Catppuccin Mocha - soothing pastel theme",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "nord",
-		Aliases:      []string{},
-		Description:  "Nord arctic, north-bluish color palette",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "tokyo-night",
-		Aliases:      []string{"tokyonight"},
-		Description:  "Tokyo Night dark theme inspired by Tokyo",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "gruvbox",
-		Aliases:      []string{},
-		Description:  "Gruvbox retro groove color scheme",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "material",
-		Aliases:      []string{},
-		Description:  "Material Design color palette",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "solarized",
-		Aliases:      []string{},
-		Description:  "Solarized precision colors for machines and people",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "monochrome",
-		Aliases:      []string{},
-		Description:  "Grayscale monochrome theme",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "transishardjob",
-		Aliases:      []string{},
-		Description:  "Trans pride colors",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "rama",
-		Aliases:      []string{},
-		Description:  "Rama custom color scheme",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "eldritch",
-		Aliases:      []string{},
-		Description:  "Eldritch dark theme with purple and cyan",
-		VersionAdded: "1.0.0",
-	},
-	{
-		Name:         "dark",
-		Aliases:      []string{},
-		Description:  "Simple dark theme with grayscale",
-		VersionAdded: "1.0.0",
-	},
-	{Name: "ayu", Description: "sysc-shell ayu dark palette", VersionAdded: "1.0.6"},
-	{Name: "amber", Description: "sysc-shell amber dark palette", VersionAdded: "1.0.6"},
-	{Name: "blue", Description: "sysc-shell blue dark palette", VersionAdded: "1.0.6"},
-	{Name: "purple", Description: "sysc-shell purple dark palette", VersionAdded: "1.0.6"},
-	{Name: "green", Description: "sysc-shell green dark palette", VersionAdded: "1.0.6"},
-	{Name: "orange", Description: "sysc-shell orange dark palette", VersionAdded: "1.0.6"},
-	{Name: "rose-pine", Description: "sysc-shell rose-pine dark palette", VersionAdded: "1.0.6"},
-	{Name: "kanagawa", Description: "sysc-shell kanagawa dark palette", VersionAdded: "1.0.6"},
-	{Name: "noctalia", Description: "sysc-shell noctalia dark palette", VersionAdded: "1.0.6"},
-	{Name: "eldritch-abyss", Description: "sysc-shell eldritch-abyss dark palette", VersionAdded: "1.0.6"},
-	{Name: "void", Description: "sysc-shell void dark palette", VersionAdded: "1.0.6"},
-	{Name: "red", Description: "sysc-shell red dark palette", VersionAdded: "1.0.6"},
-	{Name: "cyan", Description: "sysc-shell cyan dark palette", VersionAdded: "1.0.6"},
-	{Name: "coral", Description: "sysc-shell coral dark palette", VersionAdded: "1.0.6"},
-	{Name: "pink", Description: "sysc-shell pink dark palette", VersionAdded: "1.0.6"},
+// ThemeRegistry contains metadata for every bundled base16 scheme.
+var ThemeRegistry = buildThemeRegistry()
+
+// buildThemeRegistry projects the generated base16 scheme table into theme
+// metadata, with the default theme first so it is the natural default choice.
+func buildThemeRegistry() []ThemeMetadata {
+	themes := make([]ThemeMetadata, 0, len(base16Schemes))
+	var defaultTheme *ThemeMetadata
+	for i := range base16Schemes {
+		scheme := base16Schemes[i]
+		meta := ThemeMetadata{
+			Name:         scheme.Name,
+			Description:  scheme.Title + " by " + scheme.Author,
+			VersionAdded: "2.0.0",
+		}
+		if scheme.Name == DefaultTheme {
+			defaultTheme = &meta
+			continue
+		}
+		themes = append(themes, meta)
+	}
+	if defaultTheme != nil {
+		themes = append([]ThemeMetadata{*defaultTheme}, themes...)
+	}
+	return themes
 }
 
 // GetThemeNames returns all available theme names (including aliases)
@@ -347,13 +283,13 @@ func GetThemeNames() []string {
 
 // GetThemeMetadata returns metadata for a specific theme
 func GetThemeMetadata(name string) *ThemeMetadata {
+	key := normalizeThemeName(name)
 	for i := range ThemeRegistry {
-		if ThemeRegistry[i].Name == name {
+		if normalizeThemeName(ThemeRegistry[i].Name) == key {
 			return &ThemeRegistry[i]
 		}
-		// Check aliases
 		for _, alias := range ThemeRegistry[i].Aliases {
-			if alias == name {
+			if normalizeThemeName(alias) == key {
 				return &ThemeRegistry[i]
 			}
 		}

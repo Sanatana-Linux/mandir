@@ -87,7 +87,7 @@ func assetSearchPaths(filename, home, binaryDir string) []string {
 	if home != "" {
 		locations = append(locations,
 			filepath.Join(home, "mandir", "assets", filename), // Legacy checkout (writable)
-			filepath.Join(userAssetsDataDir(home), filename),   // Where the TUI saves new art
+			filepath.Join(userAssetsDataDir(home), filename),  // Where the TUI saves new art
 		)
 	}
 	locations = append(locations,
@@ -339,7 +339,7 @@ func showHelp() {
 	fmt.Println()
 	fmt.Println("Options:")
 	fmt.Println("  -effect   string   Animation effect (default: fire)")
-	fmt.Println("  -theme    string   Color theme (default: dracula)")
+	fmt.Println("  -theme    string   base16 color scheme (default: sanatana-linux)")
 	fmt.Println("  -duration int      Duration in seconds, 0=infinite (default: 10)")
 	fmt.Println("  -file     string   Text file for text-based effects")
 	fmt.Println("  -auto              Auto-size canvas (beam-text only)")
@@ -348,9 +348,7 @@ func showHelp() {
 	fmt.Println("Effects:")
 	fmt.Println("  " + strings.Join(animations.GetEffectNames(), ", "))
 	fmt.Println()
-	fmt.Println("Themes:")
-	fmt.Println("  dracula, gruvbox, nord, tokyo-night, catppuccin, material")
-	fmt.Println("  solarized, monochrome, transishardjob, rama, eldritch, dark")
+	fmt.Printf("Themes:\n  %d bundled base16 schemes, e.g. sanatana-linux, dracula, nord, monokai, gruvbox-dark-hard\n", len(animations.GetThemeNames()))
 	fmt.Println()
 	fmt.Println("Examples:")
 	fmt.Println("  mandir -effect fire -theme nord -duration 30")
@@ -363,7 +361,7 @@ func showHelp() {
 
 func main() {
 	effect := flag.String("effect", "fire", "Animation effect (fire, matrix, rain, fireworks)")
-	theme := flag.String("theme", "dracula", "Color theme")
+	theme := flag.String("theme", animations.DefaultTheme, "Color theme (base16 scheme name)")
 	duration := flag.Int("duration", 10, "Duration in seconds (0 = infinite)")
 	file := flag.String("file", "", "Text file for text-based effects")
 	auto := flag.Bool("auto", false, "Auto-size canvas to fit text (beam-text only)")
@@ -701,34 +699,7 @@ func runPour(width, height int, theme string, file string, clock *cliFrameClock)
 	// Get theme colors for pour effect
 	var gradientStops []string
 
-	switch theme {
-	case "dracula":
-		gradientStops = []string{"#ff79c6", "#bd93f9", "#ffffff"}
-	case "gruvbox":
-		gradientStops = []string{"#fe8019", "#fabd2f", "#ffffff"}
-	case "nord":
-		gradientStops = []string{"#88c0d0", "#81a1c1", "#ffffff"}
-	case "tokyo-night":
-		gradientStops = []string{"#9ece6a", "#e0af68", "#ffffff"}
-	case "catppuccin":
-		gradientStops = []string{"#cba6f7", "#f5c2e7", "#ffffff"}
-	case "material":
-		gradientStops = []string{"#03dac6", "#bb86fc", "#ffffff"}
-	case "solarized":
-		gradientStops = []string{"#268bd2", "#2aa198", "#ffffff"}
-	case "monochrome":
-		gradientStops = []string{"#808080", "#c0c0c0", "#ffffff"}
-	case "transishardjob":
-		gradientStops = []string{"#55cdfc", "#f7a8b8", "#ffffff"}
-	case "rama":
-		gradientStops = []string{"#ef233c", "#d90429", "#edf2f4"}
-	case "eldritch":
-		gradientStops = []string{"#37f499", "#04d1f9", "#ebfafa"}
-	case "dark":
-		gradientStops = []string{"#ffffff", "#cccccc", "#ffffff"}
-	default:
-		gradientStops = []string{"#8A008A", "#00D1FF", "#FFFFFF"}
-	}
+	gradientStops = animations.GetGradientStops(theme)
 
 	// Same asset search as fire-text, including installed share paths.
 	text := presentTextFile(effectFileText("pour", file))
@@ -794,34 +765,7 @@ func runPrint(width, height int, theme string, file string, clock *cliFrameClock
 	// Get theme colors for print effect
 	var gradientStops []string
 
-	switch theme {
-	case "dracula":
-		gradientStops = []string{"#ff79c6", "#bd93f9", "#8be9fd"}
-	case "gruvbox":
-		gradientStops = []string{"#fe8019", "#fabd2f", "#b8bb26"}
-	case "nord":
-		gradientStops = []string{"#88c0d0", "#81a1c1", "#5e81ac"}
-	case "tokyo-night":
-		gradientStops = []string{"#9ece6a", "#e0af68", "#bb9af7"}
-	case "catppuccin":
-		gradientStops = []string{"#cba6f7", "#f5c2e7", "#f5e0dc"}
-	case "material":
-		gradientStops = []string{"#03dac6", "#bb86fc", "#cf6679"}
-	case "solarized":
-		gradientStops = []string{"#268bd2", "#2aa198", "#859900"}
-	case "monochrome":
-		gradientStops = []string{"#808080", "#c0c0c0", "#ffffff"}
-	case "transishardjob":
-		gradientStops = []string{"#55cdfc", "#f7a8b8", "#ffffff"}
-	case "rama":
-		gradientStops = []string{"#ef233c", "#d90429", "#edf2f4"}
-	case "eldritch":
-		gradientStops = []string{"#37f499", "#04d1f9", "#ebfafa"}
-	case "dark":
-		gradientStops = []string{"#ffffff", "#cccccc", "#ffffff"}
-	default:
-		gradientStops = []string{"#8A008A", "#00D1FF", "#FFFFFF"}
-	}
+	gradientStops = animations.GetPrintGradientStops(theme)
 
 	// Same asset search as fire-text, including installed share paths.
 	text := presentTextFile(effectFileText("print", file))
@@ -872,47 +816,8 @@ func runBeams(width, height int, theme string, clock *cliFrameClock) {
 	var beamGradientStops []string
 	var finalGradientStops []string
 
-	switch theme {
-	case "dracula":
-		beamGradientStops = []string{"#ffffff", "#8be9fd", "#bd93f9"}
-		finalGradientStops = []string{"#6272a4", "#bd93f9", "#f8f8f2"}
-	case "gruvbox":
-		beamGradientStops = []string{"#ffffff", "#fabd2f", "#fe8019"}
-		finalGradientStops = []string{"#504945", "#fabd2f", "#ebdbb2"}
-	case "nord":
-		beamGradientStops = []string{"#ffffff", "#88c0d0", "#81a1c1"}
-		finalGradientStops = []string{"#434c5e", "#88c0d0", "#eceff4"}
-	case "tokyo-night":
-		beamGradientStops = []string{"#ffffff", "#7dcfff", "#bb9af7"}
-		finalGradientStops = []string{"#414868", "#7aa2f7", "#c0caf5"}
-	case "catppuccin":
-		beamGradientStops = []string{"#ffffff", "#89dceb", "#cba6f7"}
-		finalGradientStops = []string{"#45475a", "#cba6f7", "#cdd6f4"}
-	case "material":
-		beamGradientStops = []string{"#ffffff", "#89ddff", "#bb86fc"}
-		finalGradientStops = []string{"#546e7a", "#89ddff", "#eceff1"}
-	case "solarized":
-		beamGradientStops = []string{"#ffffff", "#2aa198", "#268bd2"}
-		finalGradientStops = []string{"#586e75", "#2aa198", "#fdf6e3"}
-	case "monochrome":
-		beamGradientStops = []string{"#ffffff", "#c0c0c0", "#808080"}
-		finalGradientStops = []string{"#3a3a3a", "#9a9a9a", "#ffffff"}
-	case "transishardjob":
-		beamGradientStops = []string{"#ffffff", "#55cdfc", "#f7a8b8"}
-		finalGradientStops = []string{"#55cdfc", "#f7a8b8", "#ffffff"}
-	case "rama":
-		beamGradientStops = []string{"#ffffff", "#ef233c", "#d90429"}
-		finalGradientStops = []string{"#8d99ae", "#ef233c", "#edf2f4"}
-	case "eldritch":
-		beamGradientStops = []string{"#ffffff", "#37f499", "#04d1f9"}
-		finalGradientStops = []string{"#7081d0", "#37f499", "#ebfafa"}
-	case "dark":
-		beamGradientStops = []string{"#ffffff", "#cccccc", "#999999"}
-		finalGradientStops = []string{"#333333", "#ffffff", "#ffffff"}
-	default:
-		beamGradientStops = []string{"#ffffff", "#00D1FF", "#8A008A"}
-		finalGradientStops = []string{"#4A4A4A", "#00D1FF", "#FFFFFF"}
-	}
+	beamGradientStops = animations.GetBeamGradientStops(theme)
+	finalGradientStops = animations.GetBeamFinalGradientStops(theme)
 
 	// Create beams background effect configuration
 	config := animations.BeamsConfig{
@@ -960,47 +865,8 @@ func runBeamText(width, height int, theme string, file string, auto bool, displa
 	var beamGradientStops []string
 	var finalGradientStops []string
 
-	switch theme {
-	case "dracula":
-		beamGradientStops = []string{"#ffffff", "#8be9fd", "#bd93f9"}
-		finalGradientStops = []string{"#6272a4", "#bd93f9", "#f8f8f2"}
-	case "gruvbox":
-		beamGradientStops = []string{"#ffffff", "#fabd2f", "#fe8019"}
-		finalGradientStops = []string{"#504945", "#fabd2f", "#ebdbb2"}
-	case "nord":
-		beamGradientStops = []string{"#ffffff", "#88c0d0", "#81a1c1"}
-		finalGradientStops = []string{"#434c5e", "#88c0d0", "#eceff4"}
-	case "tokyo-night":
-		beamGradientStops = []string{"#ffffff", "#7dcfff", "#bb9af7"}
-		finalGradientStops = []string{"#414868", "#7aa2f7", "#c0caf5"}
-	case "catppuccin":
-		beamGradientStops = []string{"#ffffff", "#89dceb", "#cba6f7"}
-		finalGradientStops = []string{"#45475a", "#cba6f7", "#cdd6f4"}
-	case "material":
-		beamGradientStops = []string{"#ffffff", "#89ddff", "#bb86fc"}
-		finalGradientStops = []string{"#546e7a", "#89ddff", "#eceff1"}
-	case "solarized":
-		beamGradientStops = []string{"#ffffff", "#2aa198", "#268bd2"}
-		finalGradientStops = []string{"#586e75", "#2aa198", "#fdf6e3"}
-	case "monochrome":
-		beamGradientStops = []string{"#ffffff", "#c0c0c0", "#808080"}
-		finalGradientStops = []string{"#3a3a3a", "#9a9a9a", "#ffffff"}
-	case "transishardjob":
-		beamGradientStops = []string{"#ffffff", "#55cdfc", "#f7a8b8"}
-		finalGradientStops = []string{"#55cdfc", "#f7a8b8", "#ffffff"}
-	case "rama":
-		beamGradientStops = []string{"#ffffff", "#ef233c", "#d90429"}
-		finalGradientStops = []string{"#8d99ae", "#ef233c", "#edf2f4"}
-	case "eldritch":
-		beamGradientStops = []string{"#ffffff", "#37f499", "#04d1f9"}
-		finalGradientStops = []string{"#7081d0", "#37f499", "#ebfafa"}
-	case "dark":
-		beamGradientStops = []string{"#ffffff", "#cccccc", "#999999"}
-		finalGradientStops = []string{"#333333", "#ffffff", "#ffffff"}
-	default:
-		beamGradientStops = []string{"#ffffff", "#00D1FF", "#8A008A"}
-		finalGradientStops = []string{"#4A4A4A", "#00D1FF", "#FFFFFF"}
-	}
+	beamGradientStops = animations.GetBeamGradientStops(theme)
+	finalGradientStops = animations.GetBeamFinalGradientStops(theme)
 
 	// Read text from file
 	text := readTextFile(file)
@@ -1080,47 +946,8 @@ func runRingText(width, height int, theme string, file string, clock *cliFrameCl
 	var ringColors []string
 	var finalGradientStops []string
 
-	switch theme {
-	case "dracula":
-		ringColors = []string{"#bd93f9", "#ff79c6", "#f1fa8c", "#8be9fd", "#50fa7b", "#ffb86c"}
-		finalGradientStops = []string{"#6272a4", "#bd93f9", "#f8f8f2"}
-	case "gruvbox":
-		ringColors = []string{"#fabd2f", "#fe8019", "#b8bb26", "#83a598", "#d3869b", "#fb4934"}
-		finalGradientStops = []string{"#504945", "#fabd2f", "#ebdbb2"}
-	case "nord":
-		ringColors = []string{"#88c0d0", "#81a1c1", "#5e81ac", "#8fbcbb", "#b48ead", "#a3be8c"}
-		finalGradientStops = []string{"#434c5e", "#88c0d0", "#eceff4"}
-	case "tokyo-night":
-		ringColors = []string{"#7dcfff", "#bb9af7", "#9ece6a", "#7aa2f7", "#ff9e64", "#f7768e"}
-		finalGradientStops = []string{"#414868", "#7aa2f7", "#c0caf5"}
-	case "catppuccin":
-		ringColors = []string{"#cba6f7", "#f5c2e7", "#a6e3a1", "#89b4fa", "#f38ba8", "#fab387"}
-		finalGradientStops = []string{"#45475a", "#cba6f7", "#cdd6f4"}
-	case "material":
-		ringColors = []string{"#bb86fc", "#03dac6", "#cf6679", "#89ddff", "#ffcb6b", "#c3e88d"}
-		finalGradientStops = []string{"#546e7a", "#89ddff", "#eceff1"}
-	case "solarized":
-		ringColors = []string{"#268bd2", "#2aa198", "#859900", "#cb4b16", "#d33682", "#6c71c4"}
-		finalGradientStops = []string{"#586e75", "#2aa198", "#fdf6e3"}
-	case "monochrome":
-		ringColors = []string{"#ffffff", "#e0e0e0", "#c0c0c0", "#a0a0a0", "#808080", "#606060"}
-		finalGradientStops = []string{"#3a3a3a", "#9a9a9a", "#ffffff"}
-	case "transishardjob":
-		ringColors = []string{"#55cdfc", "#f7a8b8", "#ffffff", "#f7a8b8", "#55cdfc", "#ffffff"}
-		finalGradientStops = []string{"#55cdfc", "#f7a8b8", "#ffffff"}
-	case "rama":
-		ringColors = []string{"#ef233c", "#d90429", "#8d99ae", "#edf2f4", "#ef233c", "#d90429"}
-		finalGradientStops = []string{"#8d99ae", "#ef233c", "#edf2f4"}
-	case "eldritch":
-		ringColors = []string{"#37f499", "#04d1f9", "#a48cf2", "#f265b5", "#f16c75", "#f7c67f"}
-		finalGradientStops = []string{"#7081d0", "#37f499", "#ebfafa"}
-	case "dark":
-		ringColors = []string{"#ffffff", "#cccccc", "#999999", "#666666", "#999999", "#ffffff"}
-		finalGradientStops = []string{"#333333", "#ffffff", "#ffffff"}
-	default:
-		ringColors = []string{"#bd93f9", "#ff79c6", "#f1fa8c", "#8be9fd", "#50fa7b", "#ffb86c"}
-		finalGradientStops = []string{"#4A4A4A", "#00D1FF", "#FFFFFF"}
-	}
+	ringColors = animations.GetRingColors(theme)
+	finalGradientStops = animations.GetRingFinalGradientStops(theme)
 
 	// Read text from file or use default SYSC.txt
 	text := readTextFile(file)
@@ -1172,47 +999,7 @@ func runBlackhole(width, height int, theme string, file string, clock *cliFrameC
 	var starColors []string
 	var blackholeColor string
 
-	switch theme {
-	case "dracula":
-		starColors = []string{"#bd93f9", "#ff79c6", "#f1fa8c", "#8be9fd", "#50fa7b", "#ffb86c"}
-		blackholeColor = "#f8f8f2"
-	case "gruvbox":
-		starColors = []string{"#fabd2f", "#fe8019", "#b8bb26", "#83a598", "#d3869b", "#fb4934"}
-		blackholeColor = "#ebdbb2"
-	case "nord":
-		starColors = []string{"#88c0d0", "#81a1c1", "#5e81ac", "#8fbcbb", "#b48ead", "#a3be8c"}
-		blackholeColor = "#eceff4"
-	case "tokyo-night":
-		starColors = []string{"#7dcfff", "#bb9af7", "#9ece6a", "#7aa2f7", "#f7768e", "#e0af68"}
-		blackholeColor = "#c0caf5"
-	case "catppuccin":
-		starColors = []string{"#cba6f7", "#f5c2e7", "#a6e3a1", "#89dceb", "#fab387", "#f38ba8"}
-		blackholeColor = "#cdd6f4"
-	case "material":
-		starColors = []string{"#bb86fc", "#03dac6", "#cf6679", "#89ddff", "#c3e88d", "#ffcb6b"}
-		blackholeColor = "#eceff1"
-	case "solarized":
-		starColors = []string{"#268bd2", "#2aa198", "#859900", "#cb4b16", "#6c71c4", "#b58900"}
-		blackholeColor = "#fdf6e3"
-	case "monochrome":
-		starColors = []string{"#ffffff", "#c0c0c0", "#808080", "#9a9a9a", "#bababa", "#dadada"}
-		blackholeColor = "#ffffff"
-	case "transishardjob":
-		starColors = []string{"#55cdfc", "#f7a8b8", "#ffffff", "#f7a8b8", "#55cdfc", "#ffffff"}
-		blackholeColor = "#ffffff"
-	case "rama":
-		starColors = []string{"#ef233c", "#d90429", "#8d99ae", "#edf2f4", "#ef233c", "#d90429"}
-		blackholeColor = "#edf2f4"
-	case "eldritch":
-		starColors = []string{"#37f499", "#04d1f9", "#a48cf2", "#f265b5", "#f16c75", "#f7c67f"}
-		blackholeColor = "#ebfafa"
-	case "dark":
-		starColors = []string{"#ffffff", "#cccccc", "#999999", "#666666", "#999999", "#ffffff"}
-		blackholeColor = "#ffffff"
-	default:
-		starColors = []string{"#ffffff", "#ffd700", "#ff6b6b", "#4ecdc4", "#95e1d3", "#f38181"}
-		blackholeColor = "#ffffff"
-	}
+	starColors, blackholeColor = animations.GetBlackholePalette(theme)
 
 	// Empty -file keeps particle mode. A provided file uses the shared asset search.
 	text := presentTextFile(effectFileText("blackhole", file))
@@ -1271,125 +1058,7 @@ func runAquarium(width, height int, theme string, clock *cliFrameClock) {
 	var mermaidColor string
 	var anchorColor string
 
-	switch theme {
-	case "dracula":
-		fishColors = []string{"#ff79c6", "#bd93f9", "#8be9fd", "#50fa7b", "#ffb86c"}
-		waterColors = []string{"#6272a4", "#c2b280"}
-		seaweedColors = []string{"#44475a", "#50fa7b", "#8be9fd"}
-		bubbleColor = "#8be9fd"
-		diverColor = "#f8f8f2"
-		boatColor = "#ffb86c"
-		mermaidColor = "#ff79c6"
-		anchorColor = "#6272a4"
-	case "gruvbox":
-		fishColors = []string{"#fe8019", "#fabd2f", "#b8bb26", "#83a598", "#d3869b"}
-		waterColors = []string{"#458588", "#d79921"}
-		seaweedColors = []string{"#3c3836", "#98971a", "#b8bb26"}
-		bubbleColor = "#83a598"
-		diverColor = "#ebdbb2"
-		boatColor = "#fabd2f"
-		mermaidColor = "#d3869b"
-		anchorColor = "#504945"
-	case "nord":
-		fishColors = []string{"#88c0d0", "#81a1c1", "#5e81ac", "#8fbcbb", "#b48ead"}
-		waterColors = []string{"#5e81ac", "#d08770"}
-		seaweedColors = []string{"#2e3440", "#a3be8c", "#8fbcbb"}
-		bubbleColor = "#88c0d0"
-		diverColor = "#eceff4"
-		boatColor = "#d08770"
-		mermaidColor = "#b48ead"
-		anchorColor = "#4c566a"
-	case "tokyo-night":
-		fishColors = []string{"#7aa2f7", "#bb9af7", "#7dcfff", "#9ece6a", "#f7768e"}
-		waterColors = []string{"#7aa2f7", "#e0af68"}
-		seaweedColors = []string{"#1a1b26", "#9ece6a", "#7dcfff"}
-		bubbleColor = "#7dcfff"
-		diverColor = "#c0caf5"
-		boatColor = "#e0af68"
-		mermaidColor = "#bb9af7"
-		anchorColor = "#414868"
-	case "catppuccin":
-		fishColors = []string{"#f5c2e7", "#cba6f7", "#89dceb", "#a6e3a1", "#fab387"}
-		waterColors = []string{"#89b4fa", "#f9e2af"}
-		seaweedColors = []string{"#1e1e2e", "#a6e3a1", "#94e2d5"}
-		bubbleColor = "#89dceb"
-		diverColor = "#cdd6f4"
-		boatColor = "#fab387"
-		mermaidColor = "#f5c2e7"
-		anchorColor = "#45475a"
-	case "material":
-		fishColors = []string{"#82aaff", "#c792ea", "#89ddff", "#c3e88d", "#f78c6c"}
-		waterColors = []string{"#82aaff", "#ffcb6b"}
-		seaweedColors = []string{"#263238", "#c3e88d", "#89ddff"}
-		bubbleColor = "#89ddff"
-		diverColor = "#eceff1"
-		boatColor = "#ffcb6b"
-		mermaidColor = "#c792ea"
-		anchorColor = "#37474f"
-	case "solarized":
-		fishColors = []string{"#268bd2", "#2aa198", "#859900", "#cb4b16", "#6c71c4"}
-		waterColors = []string{"#268bd2", "#b58900"}
-		seaweedColors = []string{"#002b36", "#859900", "#2aa198"}
-		bubbleColor = "#2aa198"
-		diverColor = "#fdf6e3"
-		boatColor = "#cb4b16"
-		mermaidColor = "#d33682"
-		anchorColor = "#073642"
-	case "monochrome":
-		fishColors = []string{"#9a9a9a", "#bababa", "#dadada", "#c0c0c0", "#808080"}
-		waterColors = []string{"#5a5a5a", "#8a8a8a"}
-		seaweedColors = []string{"#1a1a1a", "#5a5a5a", "#7a7a7a"}
-		bubbleColor = "#c0c0c0"
-		diverColor = "#ffffff"
-		boatColor = "#9a9a9a"
-		mermaidColor = "#bababa"
-		anchorColor = "#3a3a3a"
-	case "transishardjob":
-		fishColors = []string{"#55cdfc", "#f7a8b8", "#ffffff", "#f7a8b8", "#55cdfc"}
-		waterColors = []string{"#55cdfc", "#f7a8b8"}
-		seaweedColors = []string{"#1a1a1a", "#55cdfc", "#f7a8b8"}
-		bubbleColor = "#ffffff"
-		diverColor = "#ffffff"
-		boatColor = "#f7a8b8"
-		mermaidColor = "#f7a8b8"
-		anchorColor = "#55cdfc"
-	case "rama":
-		fishColors = []string{"#ef233c", "#d90429", "#8d99ae", "#edf2f4", "#ef233c"}
-		waterColors = []string{"#8d99ae", "#ef233c"}
-		seaweedColors = []string{"#2b2d42", "#8d99ae", "#ef233c"}
-		bubbleColor = "#edf2f4"
-		diverColor = "#edf2f4"
-		boatColor = "#ef233c"
-		mermaidColor = "#d90429"
-		anchorColor = "#8d99ae"
-	case "eldritch":
-		fishColors = []string{"#37f499", "#04d1f9", "#a48cf2", "#f265b5", "#f16c75"}
-		waterColors = []string{"#7081d0", "#a48cf2"}
-		seaweedColors = []string{"#212337", "#37f499", "#04d1f9"}
-		bubbleColor = "#04d1f9"
-		diverColor = "#ebfafa"
-		boatColor = "#f7c67f"
-		mermaidColor = "#f265b5"
-		anchorColor = "#292e42"
-	case "dark":
-		fishColors = []string{"#ffffff", "#cccccc", "#999999", "#ffffff", "#cccccc"}
-		waterColors = []string{"#666666", "#999999"}
-		seaweedColors = []string{"#000000", "#333333", "#666666"}
-		bubbleColor = "#ffffff"
-		diverColor = "#ffffff"
-		boatColor = "#cccccc"
-		mermaidColor = "#ffffff"
-		anchorColor = "#333333"
-	default:
-		fishColors = []string{"#00ffff", "#ff00ff", "#ffff00", "#00ff00", "#ff8000"}
-		waterColors = []string{"#4a9eff", "#c2b280"}
-		seaweedColors = []string{"#001a1a", "#00ff00", "#00ffff"}
-		bubbleColor = "#00ffff"
-		diverColor = "#ffffff"
-		boatColor = "#ff8000"
-		mermaidColor = "#ff00ff"
-		anchorColor = "#808080"
-	}
+	fishColors, waterColors, seaweedColors, bubbleColor, diverColor, boatColor, mermaidColor, anchorColor = animations.GetAquariumPalette(theme)
 
 	config := animations.AquariumConfig{
 		Width:         width,

@@ -458,96 +458,16 @@ func (m *Model) loadTextFile(filename string) string {
 
 // getGradientStops returns gradient color stops for the given theme
 func getGradientStops(theme string) []string {
-	switch theme {
-	case "dracula":
-		return []string{"#ff79c6", "#bd93f9", "#ffffff"}
-	case "gruvbox":
-		return []string{"#fe8019", "#fabd2f", "#ffffff"}
-	case "nord":
-		return []string{"#88c0d0", "#81a1c1", "#ffffff"}
-	case "tokyo-night":
-		return []string{"#9ece6a", "#e0af68", "#ffffff"}
-	case "catppuccin":
-		return []string{"#cba6f7", "#f5c2e7", "#ffffff"}
-	case "material":
-		return []string{"#03dac6", "#bb86fc", "#ffffff"}
-	case "solarized":
-		return []string{"#268bd2", "#2aa198", "#ffffff"}
-	case "monochrome":
-		return []string{"#808080", "#c0c0c0", "#ffffff"}
-	case "transishardjob":
-		return []string{"#55cdfc", "#f7a8b8", "#ffffff"}
-	case "rama":
-		return []string{"#ef233c", "#d90429", "#edf2f4"}
-	case "eldritch":
-		return []string{"#37f499", "#04d1f9", "#ebfafa"}
-	case "dark":
-		return []string{"#ffffff", "#cccccc", "#ffffff"}
-	default:
-		return []string{"#8A008A", "#00D1FF", "#FFFFFF"}
-	}
+	return animations.GetGradientStops(theme)
 }
 
 // getBeamColors returns beam colors for the given theme
 func getBeamColors(theme string) []string {
-	switch theme {
-	case "dracula":
-		return []string{"#ff79c6", "#bd93f9", "#8be9fd", "#50fa7b", "#ffb86c"}
-	case "gruvbox":
-		return []string{"#fb4934", "#fe8019", "#fabd2f", "#b8bb26", "#83a598"}
-	case "nord":
-		return []string{"#bf616a", "#d08770", "#ebcb8b", "#a3be8c", "#88c0d0"}
-	case "tokyo-night":
-		return []string{"#f7768e", "#ff9e64", "#e0af68", "#9ece6a", "#73daca"}
-	case "catppuccin":
-		return []string{"#f38ba8", "#fab387", "#f9e2af", "#a6e3a1", "#89dceb"}
-	case "material":
-		return []string{"#f07178", "#ff9cac", "#03dac6", "#bb86fc", "#ff6e40"}
-	case "solarized":
-		return []string{"#dc322f", "#cb4b16", "#b58900", "#859900", "#268bd2"}
-	case "monochrome":
-		return []string{"#ffffff", "#d0d0d0", "#a0a0a0", "#808080", "#606060"}
-	case "transishardjob":
-		return []string{"#55cdfc", "#f7a8b8", "#ffffff", "#f7a8b8", "#55cdfc"}
-	case "rama":
-		return []string{"#ef233c", "#d90429", "#8d99ae", "#2b2d42", "#edf2f4"}
-	case "eldritch":
-		return []string{"#37f499", "#04d1f9", "#f7c67f", "#f16c75", "#ebfafa"}
-	case "dark":
-		return []string{"#ffffff", "#cccccc", "#999999", "#666666", "#444444"}
-	default:
-		return []string{"#FF0080", "#8A008A", "#00D1FF", "#00FF00", "#FFFF00"}
-	}
+	return animations.ThemeScheme(theme).Accents()[:5]
 }
 
 // getAquariumColors returns aquarium colors for the given theme
 func getAquariumColors(theme string) []string {
-	switch theme {
-	case "dracula":
-		return []string{"#ff79c6", "#bd93f9", "#8be9fd"}
-	case "gruvbox":
-		return []string{"#fe8019", "#b8bb26", "#83a598"}
-	case "nord":
-		return []string{"#88c0d0", "#81a1c1", "#5e81ac"}
-	case "tokyo-night":
-		return []string{"#73daca", "#7aa2f7", "#9ece6a"}
-	case "catppuccin":
-		return []string{"#89dceb", "#89b4fa", "#cba6f7"}
-	case "material":
-		return []string{"#03dac6", "#bb86fc", "#018786"}
-	case "solarized":
-		return []string{"#268bd2", "#2aa198", "#859900"}
-	case "monochrome":
-		return []string{"#ffffff", "#c0c0c0", "#808080"}
-	case "transishardjob":
-		return []string{"#55cdfc", "#f7a8b8", "#ffffff"}
-	case "rama":
-		return []string{"#8d99ae", "#edf2f4", "#ef233c"}
-	case "eldritch":
-		return []string{"#04d1f9", "#37f499", "#a48cf4"}
-	case "dark":
-		return []string{"#ffffff", "#cccccc", "#999999"}
-	default:
-		return []string{"#00D1FF", "#8A008A", "#00FF00"}
-	}
+	scheme := animations.ThemeScheme(theme)
+	return []string{scheme.Cyan(), scheme.Blue(), scheme.Green()}
 }

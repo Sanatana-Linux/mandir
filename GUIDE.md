@@ -440,28 +440,39 @@ Text gets consumed by a swirling blackhole, collapses, and explodes outward.
 
 ## Color Themes
 
-All animations support these themes:
+Themes are base16 schemes. Every bundled scheme lives in
+`animations/base16_schemes.go`, generated from the
+[tinted-theming catalogue](https://github.com/tinted-theming/schemes) by
+`tools/gen_base16.py`; 382 schemes ship in the binary.
 
-| Theme | Description | Style |
-|-------|-------------|-------|
-| `dracula` | Purple and pink vampiric vibes | Dark, vibrant |
-| `gruvbox` | Retro warm colors | Warm, earthy |
-| `nord` | Cool arctic palette | Cool, calm |
-| `tokyo-night` | Neon Tokyo nights | Dark, neon |
-| `catppuccin` | Soothing pastel tones | Soft, pastel |
-| `material` | Google Material colors | Clean, modern |
-| `solarized` | Classic precision colors | Balanced |
-| `monochrome` | Grayscale aesthetic | Minimal |
-| `transishardjob` | Trans pride colors | Pink, blue, white |
-| `rama` | RAMA keyboard aesthetics | Red, gray, white |
-| `eldritch` | Cosmic horror palette | Green, cyan, purple |
-| `dark` | Pure black and white minimalism | Monochrome, stark |
+The default, `sanatana-linux`, comes from the project's own base16 palette. It is
+used whenever a theme is missing or unknown.
 
-Each effect has its own palette function:
-- `GetFirePalette(theme)`
-- `GetMatrixPalette(theme)`
-- `GetFireworksPalette(theme)`
-- `GetRainPalette(theme)`
+Names resolve case-insensitively, with or without the `base16-` prefix:
+
+```bash
+mandir -effect fire -theme sanatana-linux
+mandir -effect fire -theme Dracula
+mandir -effect fire -theme base16-gruvbox-dark-hard
+```
+
+Each scheme provides sixteen slots: `base00`-`base03` are backgrounds,
+`base04`-`base07` foregrounds, and `base08`-`base0F` accents (red, orange,
+yellow, green, cyan, blue, violet, brown). Effect palettes are built from those
+slots, so any scheme works with every effect:
+
+- `GetFirePalette(theme)` - background through hottest accent
+- `GetMatrixPalette(theme)` - shadow, trail, stream, alarm
+- `GetFireworksPalette(theme)` - one color per accent
+- `GetRainPalette(theme)` - cyan, green, blue, muted
+- `GetLogoPalette(theme)` - shaded mesh ramp derived from the accents
+
+Adding a scheme:
+
+```bash
+python3 tools/gen_base16.py /path/to/base16/yaml/dir   # regenerate the table
+go build ./...
+```
 
 ## Integration Examples
 

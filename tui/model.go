@@ -99,6 +99,23 @@ type Styles struct {
 }
 
 // NewModel creates a new TUI model with default values
+// themeNames returns every base16 scheme with the default scheme first.
+func themeNames() []string {
+	names := animations.GetThemeNames()
+	ordered := make([]string, 0, len(names))
+	for _, name := range names {
+		if name == animations.DefaultTheme {
+			ordered = append(ordered, name)
+		}
+	}
+	for _, name := range names {
+		if name != animations.DefaultTheme {
+			ordered = append(ordered, name)
+		}
+	}
+	return ordered
+}
+
 func NewModel() Model {
 	// Discover .txt files in assets folder
 	files := discoverAssetFiles()
@@ -145,22 +162,8 @@ func NewModel() Model {
 
 	return Model{
 		animations: effectNames,
-		themes: []string{
-			"dracula",
-			"gruvbox",
-			"nord",
-			"tokyo-night",
-			"catppuccin",
-			"material",
-			"solarized",
-			"monochrome",
-			"transishardjob",
-			"rama",
-			"eldritch",
-			"dark",
-			"default",
-		},
-		files: files,
+		themes:     themeNames(),
+		files:      files,
 		durations: []string{
 			"5s",
 			"10s",

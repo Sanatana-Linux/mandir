@@ -10,7 +10,7 @@ import (
 // Check the colours after Braille composition: per-dot contrast alone missed
 // the washed-out shader regression.
 func TestMeshBrailleShadowParticlesRetainThemeChroma(t *testing.T) {
-	for _, theme := range []string{"dracula", "cyan", "orange"} {
+	for _, theme := range []string{"dracula", "spectrum", "monokai"} {
 		for _, id := range []string{"napoleon-bust", "f-14-tomcat"} {
 			t.Run(theme+"/"+id, func(t *testing.T) {
 				a, err := NewRotatingModelEffect(id, 100, 30, theme)
@@ -41,7 +41,7 @@ func TestMeshBrailleShadowParticlesRetainThemeChroma(t *testing.T) {
 }
 
 func TestMeshLightingShadesBrailleWithVisibleParticles(t *testing.T) {
-	for _, theme := range []string{"kanagawa", "dracula", "nord", "tokyo-night", "void"} {
+	for _, theme := range []string{"dracula", "monokai", "gruvbox-dark-hard", "tokyo-night-dark", "onedark"} {
 		t.Run(theme, func(t *testing.T) {
 			l := newMeshSpin(40, 12, theme, meshSpinPeriod)
 			l.light = make([]float64, len(l.canvas.depth))

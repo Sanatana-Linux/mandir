@@ -147,10 +147,10 @@ mandir -effect fire -theme dracula -duration 0
 mandir -effect matrix -theme nord -duration 30
 
 # Rain effect with Tokyo Night theme
-mandir -effect rain -theme tokyo-night
+mandir -effect rain -theme tokyo-night-dark
 
 # Fireworks display
-mandir -effect fireworks -theme catppuccin -duration 20
+mandir -effect fireworks -theme catppuccin-mocha -duration 20
 
 # Beams effect (full-screen background)
 mandir -effect beams -theme nord -duration 0
@@ -165,7 +165,7 @@ mandir -effect ak-47 -theme kanagawa -duration 0
 mandir -effect l2a1-sar -theme kanagawa -duration 0
 
 # Higgs particle field: repeating 20-second cycle
-mandir -effect higgs-field -theme tokyo-night -duration 0
+mandir -effect higgs-field -theme tokyo-night-dark -duration 0
 
 # Napoleon: dissolve into a particle field and reform over a 20-second cycle
 mandir -effect napoleon-bust -theme nord -duration 0
@@ -191,31 +191,31 @@ mandir -effect ak-47-text -file /path/to/art.txt -theme kanagawa -duration 0
 **Text Effects** (require `-file` flag with text/ASCII art):
 ```bash
 # Fire text effect with ASCII art
-mandir -effect fire-text -file logo.txt -theme rama -duration 0
+mandir -effect fire-text -file logo.txt -theme gruvbox-dark-hard -duration 0
 
 # Matrix art effect
-mandir -effect matrix-art -file art.txt -theme eldritch -duration 20
+mandir -effect matrix-art -file art.txt -theme dracula -duration 20
 
 # Rain art effect
-mandir -effect rain-art -file banner.txt -theme tokyo-night -duration 15
+mandir -effect rain-art -file banner.txt -theme tokyo-night-dark -duration 15
 
 # Pour effect with text file
-mandir -effect pour -file message.txt -theme gruvbox -duration 10
+mandir -effect pour -file message.txt -theme gruvbox-dark-hard -duration 10
 
 # Print effect (typewriter style)
-mandir -effect print -file banner.txt -theme catppuccin -duration 15
+mandir -effect print -file banner.txt -theme catppuccin-mocha -duration 15
 
 # Beam text effect with auto-sizing and display mode
 mandir -effect beam-text -file header.txt -auto -display -theme nord -duration 5
 
 # Ring text effect
-mandir -effect ring-text -file title.txt -theme eldritch -duration 10
+mandir -effect ring-text -file title.txt -theme dracula -duration 10
 
 # Blackhole effect with text
-mandir -effect blackhole -file text.txt -theme dark -duration 15
+mandir -effect blackhole -file text.txt -theme sanatana-linux -duration 15
 ```
 
-**Available themes:** dracula, gruvbox, nord, tokyo-night, catppuccin, material, solarized, monochrome, transishardjob, rama, eldritch, dark
+**Available themes:** every bundled base16 scheme (382 of them) plus the project scheme `sanatana-linux`, which is the default. Names match the base16 catalogue, with or without the `base16-` prefix: `mandir -theme dracula`, `-theme gruvbox-dark-hard`, `-theme catppuccin-mocha`.
 
 **Text Effect Flags:**
 - `-auto` - Auto-size canvas to fit text (beam-text only)
@@ -249,7 +249,7 @@ mandir-tui
 # Use BIT editor, export as "hyprland.txt"
 
 # Use your exported art
-mandir -effect fire-text -file hyprland.txt -theme rama -duration 0
+mandir -effect fire-text -file hyprland.txt -theme gruvbox-dark-hard -duration 0
 ```
 
 For sysc-walls integration, art exports to `~/.config/sysc-walls/ascii/` instead.
