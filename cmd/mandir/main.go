@@ -479,12 +479,16 @@ func main() {
 		runSonar(width, height, *theme, clock)
 	case "cracktro":
 		runCracktro(width, height, *theme, clock)
-	case "sysc-logo":
-		runLogoSpin(width, height, *theme, "sysc", clock)
+	case "om-logo":
+		runLogoSpin(width, height, *theme, "om-logo", clock)
+	case "trishakti-logo":
+		runLogoSpin(width, height, *theme, "trishakti-logo", clock)
+	case "kali-yantra":
+		runLogoSpin(width, height, *theme, "kali-yantra", clock)
+	case "sanatana-logo":
+		runLogoSpin(width, height, *theme, "sanatana-logo", clock)
 	case "cross-logo":
 		runLogoSpin(width, height, *theme, "cross", clock)
-	case "logo-morph":
-		runLogoSpin(width, height, *theme, "sysc-cross", clock)
 	default:
 		exitWithError("Unknown effect: " + termtext.Printable(*effect))
 	}

@@ -370,8 +370,8 @@ func (m *Model) createAnimation() (animation animations.Animation) {
 		cracktro := animations.NewCracktroEffect(width, height, palette, themeName)
 		return &AnimationWrapper{render: cracktro.Render, update: cracktro.Update}
 
-	case "sysc-logo":
-		logo := animations.NewLogoSpinEffect(animations.LogoSpinConfig{Width: width, Height: height, Shape: "sysc", Palette: animations.GetLogoPalette(themeName), Theme: themeName})
+	case "om-logo", "trishakti-logo", "kali-yantra", "sanatana-logo":
+		logo := animations.NewLogoSpinEffect(animations.LogoSpinConfig{Width: width, Height: height, Shape: animName, Palette: animations.GetLogoPalette(themeName), Theme: themeName})
 		return &AnimationWrapper{
 			render: logo.Render,
 			update: logo.Update,
@@ -379,13 +379,6 @@ func (m *Model) createAnimation() (animation animations.Animation) {
 
 	case "cross-logo":
 		logo := animations.NewLogoSpinEffect(animations.LogoSpinConfig{Width: width, Height: height, Shape: "cross", Palette: animations.GetLogoPalette(themeName), Theme: themeName})
-		return &AnimationWrapper{
-			render: logo.Render,
-			update: logo.Update,
-		}
-
-	case "logo-morph":
-		logo := animations.NewLogoSpinEffect(animations.LogoSpinConfig{Width: width, Height: height, Shape: "sysc-cross", Palette: animations.GetLogoPalette(themeName), Theme: themeName})
 		return &AnimationWrapper{
 			render: logo.Render,
 			update: logo.Update,

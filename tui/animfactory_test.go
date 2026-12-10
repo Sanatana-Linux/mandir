@@ -174,7 +174,7 @@ func TestTextAnimationsStillOpenEditors(t *testing.T) {
 // TestGuidanceOmitsEditorWhenFileDisabled reproduces #115's second symptom: the
 // guidance box advertised the editor while the File selector read (disabled).
 func TestGuidanceOmitsEditorWhenFileDisabled(t *testing.T) {
-	for _, anim := range []string{"fire", "matrix", "rain", "fireworks", "aquarium", "beams", "sonar", "logo-morph"} {
+	for _, anim := range []string{"fire", "matrix", "rain", "fireworks", "aquarium", "beams", "sonar", "om-logo"} {
 		for _, fileName := range []string{"BIT Text Editor", "Custom text"} {
 			m := newTestModel(t)
 			m = selectAnimation(t, m, anim)
@@ -301,7 +301,7 @@ func TestRenderSelectorShowsDisabledFileForNonFileAnimations(t *testing.T) {
 // TestWindowResizeDoesNotOpenEditor: a resize must never flip into an editor
 // mode, which is what made #115 feel random.
 func TestWindowResizeDoesNotOpenEditor(t *testing.T) {
-	for _, anim := range []string{"fire", "fireworks", "matrix", "aquarium", "logo-morph"} {
+	for _, anim := range []string{"fire", "fireworks", "matrix", "aquarium", "sanatana-logo"} {
 		m := newTestModel(t)
 		m = selectAnimation(t, m, anim)
 		resized, _ := m.Update(tea.WindowSizeMsg{Width: 200, Height: 60})

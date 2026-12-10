@@ -32,9 +32,11 @@ Standalone effects that do not require text input.
 - **Skull** (`skull`): skull with a Tron grid, sonar pulses, and scanline sweep
 - **Sonar** (`sonar`): pulses radiating from the centre to the screen edges
 - **Cracktro** (`cracktro`): demoscene animation with stars, raster bars, and wireframe
-- **SYSC Logo** (`sysc-logo`): spinning 3D braille wordmark
+- **Om Logo** (`om-logo`): spinning 3D braille Om plate
+- **Trishakti Logo** (`trishakti-logo`): spinning 3D braille trident glyph
+- **Kali Yantra** (`kali-yantra`): spinning 3D braille Kali yantra
+- **Sanatana Logo** (`sanatana-logo`): spinning 3D braille Om-in-flames plate
 - **Cross Logo** (`cross-logo`): spinning 3D braille Latin cross
-- **Logo Morph** (`logo-morph`): rotating SYSC wordmark and cross morph
 - **Higgs Field** (`higgs-field`): particle field with travelling waves and vortex motion
 - **AK-47** (`ak-47`): Lokeig's braille model with a particle swirl and reconstruction
 - **Australian L2A1 SAR** (`l2a1-sar`): notcplkerry's braille model with a particle swirl and reconstruction
@@ -267,14 +269,8 @@ The AK-47 Text preview leads the gallery. The remaining effects appear newest to
 #### Wasteland
 <img src="assets/wasteland.webp" alt="Wasteland Effect" loading="lazy">
 
-#### Logo Morph
-<img src="assets/logo-morph.webp" alt="Logo Morph Effect" loading="lazy">
-
 #### Cross Logo
 <img src="assets/cross-logo.webp" alt="Cross Logo Effect" loading="lazy">
-
-#### SYSC Logo
-<img src="assets/sysc-logo.webp" alt="SYSC Logo Effect" loading="lazy">
 
 #### Cracktro
 <img src="assets/cracktro.webp" alt="Cracktro Effect" loading="lazy">

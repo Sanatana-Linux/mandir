@@ -121,7 +121,7 @@ func TestKnownEffectsMatchSwitch(t *testing.T) {
 		"skull",
 		"sonar",
 		"cracktro",
-		"sysc-logo", "cross-logo", "logo-morph",
+		"om-logo", "trishakti-logo", "kali-yantra", "sanatana-logo", "cross-logo",
 	}
 	registered := append([]string(nil), animations.GetEffectNames()...)
 	sort.Strings(registered)
