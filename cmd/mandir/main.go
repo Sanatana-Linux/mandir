@@ -85,6 +85,10 @@ func assetSearchPaths(filename, home, binaryDir string) []string {
 	// 3. Binary-relative path
 	// 4. System install paths (read-only)
 	locations := []string{}
+	// A packaged install (Nix, distro) points at its own asset directory.
+	if dir := os.Getenv("MANDIR_ASSETS"); filepath.IsAbs(dir) {
+		locations = append(locations, filepath.Join(dir, filename))
+	}
 	if home != "" {
 		locations = append(locations,
 			filepath.Join(home, "mandir", "assets", filename), // Legacy checkout (writable)
@@ -101,7 +105,7 @@ func assetSearchPaths(filename, home, binaryDir string) []string {
 		locations = append(locations, filepath.Join(binaryDir, "assets", filename))
 	}
 
-	// Installer and PKGBUILD both use the mandir share name, with texts under assets/.
+	// Packaged installs use the mandir share name, with texts under assets/.
 	for _, dir := range assetShareDirs {
 		locations = append(locations, filepath.Join(dir, filename))
 	}

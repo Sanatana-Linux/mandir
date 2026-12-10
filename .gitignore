@@ -1,4 +1,4 @@
-# Binaries (anchored: bare names also matched directories, e.g. cmd/installer/)
+# Binaries (anchored: bare names also matched directories)
 /mandir
 /installer
 /mandir-tui
@@ -46,3 +46,7 @@ TODO.md
 # Hubs state (never committed)
 /.opencode/state/
 /.opencode/cache/
+
+# Nix build output
+/result
+/result-*

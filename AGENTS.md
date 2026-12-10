@@ -41,6 +41,7 @@ Read these before changing behaviour:
 | [docs/artwork.md](docs/artwork.md) | image → art → spinning plate |
 | [docs/development.md](docs/development.md) | build, test, lint, packaging, commit rules |
 | [GUIDE.md](GUIDE.md) | CLI and library usage |
+| `flake.nix` | Nix packages, dev shell and the NixOS module |
 
 ## Layout
 
@@ -52,7 +53,6 @@ cmd/mandir-tui/  TUI entry point
 cmd/flf2bit/     FIGlet → .bit converter
 cmd/bake-model/  GLB → braille samples
 cmd/bake-ak47/   FBX → braille samples
-cmd/installer/   installer backend for install.sh
 internal/        artfile, mesh, termcell, termtext
 assets/          text art and captured previews
 docs/            documentation
@@ -73,7 +73,7 @@ tools/           generators (base16 schemes, art shapes, image→ASCII)
   palette supplies colour.
 - **Small terminals matter.** Clamp dimensions and never index past the canvas.
 - **No executable files in the repo root.** Generators go in `tools/`, installers
-  in `install.sh`, everything else is a Go package.
+  everything else is a Go package.
 
 ## Generated files
 
@@ -102,7 +102,6 @@ Do not hand-edit; run the generator:
 
 ## Known environment failures
 
-`cmd/installer` tests exec `/bin/bash` (absent on NixOS), and
-`TestAssetSearchPathsIncludeUserDataDir` assumes a literal `/home/user`. Both
-fail independently of code changes. `TestRotatingModelPerformanceBudget` is a
-flaky wall-clock budget.
+`TestAssetSearchPathsIncludeUserDataDir` assumes a literal `/home/user` while
+the lookup reads the real `$HOME`/`$XDG_DATA_HOME`. It fails independently of code
+changes, as does the wall-clock `TestRotatingModelPerformanceBudget` under load.

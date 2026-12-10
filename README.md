@@ -64,35 +64,47 @@ Text effects animate ASCII input. The CLI uses `MANDIR.txt` by default; pass `-f
 
 ## Installation
 
-### CLI Tools
+### NixOS and Nix
 
-**Via one-line installer (fastest):**
+The flake builds the CLI, the TUI and the FIGlet converter, and ships the sample
+artwork next to the binaries.
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Nomadcxx/mandir/master/install.sh | sudo bash
+# run without installing
+nix run github:Sanatana-Linux/mandir
+
+# install into the current profile
+nix profile install github:Sanatana-Linux/mandir
+
+# or from a local checkout
+nix build . && ./result/bin/mandir -effect fire
 ```
 
-**Via interactive installer:**
-```bash
-# Clone and run the TUI installer (requires sudo for system-wide installation).
-# Installs both mandir and mandir-tui binaries.
-# Resolve Go in the current shell, then invoke that toolchain by absolute path.
-git clone https://github.com/Nomadcxx/mandir.git
-cd mandir
-sudo "$(go env GOROOT)/bin/go" run ./cmd/installer/
+System-wide, with the package pinned by the flake:
+
+```nix
+{
+  inputs.mandir.url = "github:Sanatana-Linux/mandir";
+
+  # inside your NixOS configuration
+  imports = [ inputs.mandir.nixosModules.default ];
+  programs.mandir.enable = true;
+  # programs.mandir.package = inputs.mandir.packages.${pkgs.system}.mandir; # optional
+}
 ```
 
-**Via AUR (Arch Linux):**
+The packaged binaries read `MANDIR_ASSETS`, which the flake sets to the
+read-only copy under `/nix/store`; no writable share directory is touched.
+
+### Go
+
 ```bash
-yay -S mandir
+go install github.com/Sanatana-Linux/mandir/cmd/mandir@latest
+go install github.com/Sanatana-Linux/mandir/cmd/mandir-tui@latest
 ```
 
-**Via Go:**
-```bash
-go install github.com/Nomadcxx/mandir/cmd/mandir@latest
-go install github.com/Nomadcxx/mandir/cmd/mandir-tui@latest
-```
-
-> **Note:** The TUI binary includes the BIT fonts. `go install` does not install the sample text files; use the installer or AUR package for them.
+`go install` does not place the sample art. Point `-file` at a checkout, or set
+`MANDIR_ASSETS` to a directory holding the `assets/*.txt` files.
 
 ### As Library
 

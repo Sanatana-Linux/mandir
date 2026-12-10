@@ -240,6 +240,25 @@ func TestAssetSearchPathsSkipsEmptyHome(t *testing.T) {
 	}
 }
 
+// A packaged install exports MANDIR_ASSETS and its copy wins over every
+// other location.
+func TestAssetSearchPathsHonorMandirAssets(t *testing.T) {
+	t.Setenv("MANDIR_ASSETS", "/opt/mandir/assets")
+	paths := assetSearchPaths("MANDIR.txt", "/home/user", "/usr/local/bin")
+	want := "/opt/mandir/assets/MANDIR.txt"
+	if len(paths) == 0 || paths[0] != want {
+		t.Fatalf("search paths = %v, want %q first", paths, want)
+	}
+
+	t.Setenv("MANDIR_ASSETS", "relative/assets")
+	paths = assetSearchPaths("MANDIR.txt", "/home/user", "/usr/local/bin")
+	for _, path := range paths {
+		if strings.Contains(path, "relative/assets") {
+			t.Fatalf("relative MANDIR_ASSETS accepted: %v", paths)
+		}
+	}
+}
+
 func TestAssetSearchPathsIncludeUserDataDir(t *testing.T) {
 	paths := assetSearchPaths("MANDIR.txt", "/home/user", "/usr/local/bin")
 

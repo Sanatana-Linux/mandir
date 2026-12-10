@@ -34,8 +34,7 @@ Two tests are environment-dependent and fail off the reference host:
 
 | Test | Reason |
 |---|---|
-| `cmd/installer` `TestInstallScript*`, `TestBuildStagedDisablesBuildVCS` | the installer tests exec `/bin/bash`; NixOS has none at that path |
-| `cmd/mandir` `TestAssetSearchPathsIncludeUserDataDir` | asserts a literal `/home/user` while the code reads the real `$HOME` |
+| `cmd/mandir` `TestAssetSearchPathsIncludeUserDataDir` | asserts a literal `/home/user` while the code reads the real `$HOME` and `$XDG_DATA_HOME` |
 
 `TestRotatingModelPerformanceBudget` is a wall-clock budget and is flaky under
 parallel load; it passes when run alone.
@@ -50,12 +49,10 @@ cmd/mandir-tui/ TUI entry point
 cmd/flf2bit/    FIGlet → .bit font converter
 cmd/bake-model/ GLB → braille samples
 cmd/bake-ak47/  FBX → braille samples
-cmd/installer/  installer backend for install.sh
 internal/       artfile, mesh, termcell, termtext
 assets/         text art and captured previews
 docs/           this documentation
 examples/       runnable library examples
-packaging/      PKGBUILD consistency tests
 tools/          generators, not part of the build
 ```
 
@@ -68,15 +65,29 @@ tools/          generators, not part of the build
 - Configuration goes in a struct, not variadic parameters.
 - Effects must survive small terminals: clamp sizes, never index past the canvas.
 - Do not create executable scripts in the repo root. Tools live in `tools/`,
-  installers in `install.sh`, build targets in Go.
+  build targets in Go; installation is the flake.
 
 ## Packaging
 
-`PKGBUILD` and `.SRCINFO` describe the Arch package. `packaging/` asserts they
-agree with each other and with the module version. `install.sh` builds and
-installs `mandir`/`mandir-tui`; the only build-time variable is
-`MANDIR_RELEASE_VERSION`, exported by `.github/workflows/release.yml` from the
-pushed tag.
+`flake.nix` builds the CLI, TUI and FIGlet converter with `buildGoModule`, installs
+the sample artwork to `$out/share/mandir/assets`, and wraps `mandir`/`mandir-tui`
+with `MANDIR_ASSETS` pointing there.
+
+```bash
+nix build .                    # ./result/bin/{mandir,mandir-tui,flf2bit}
+nix develop                    # go, gopls, golangci-lint, python3, chafa
+nix flake check                # evaluates every output
+```
+
+The NixOS module installs the package system-wide:
+
+```nix
+imports = [ inputs.mandir.nixosModules.default ];
+programs.mandir.enable = true;
+```
+
+Releases do not depend on the flake: `.github/workflows/release.yml` still builds
+static binaries and exports `MANDIR_RELEASE_VERSION` from the pushed tag.
 
 The two animated captures in `assets/` exceed 50 MB:
 

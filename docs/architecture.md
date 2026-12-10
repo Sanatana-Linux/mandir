@@ -11,12 +11,11 @@
 | `cmd/flf2bit` | FIGlet `.flf` → `.bit` JSON font converter |
 | `cmd/bake-model` | Offline GLB → braille sample baker for rotating models |
 | `cmd/bake-ak47` | Offline FBX → braille sample baker for the AK-47 model |
-| `cmd/installer` | Installer used by `install.sh` |
+| `flake.nix` | Nix packages, dev shell and NixOS module |
 | `internal/artfile` | Bounded (64 KiB), non-blocking artwork file reader |
 | `internal/mesh` | Mesh sampling and projection helpers shared by bake tools |
 | `internal/termcell` | Terminal cell and ANSI-truecolor helpers |
 | `internal/termtext` | Text normalization, sanitizing and wrapping |
-| `packaging` | PKGBUILD consistency tests |
 | `examples` | Runnable library examples |
 
 ## Core interfaces
