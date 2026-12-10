@@ -543,7 +543,7 @@ func (m Model) saveBitArt() (Model, tea.Cmd) {
 	// Refresh file list
 	files := discoverAssetFiles()
 	if len(files) == 0 {
-		files = []string{"SYSC.txt"}
+		files = []string{"MANDIR.txt"}
 	}
 	files = append([]string{"BIT Text Editor", "Custom text"}, files...)
 	m.files = files

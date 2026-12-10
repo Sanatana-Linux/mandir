@@ -19,7 +19,7 @@ func TestArtworkCLI(t *testing.T) {
 		main()
 		return
 	}
-	repoSYSC, err := os.ReadFile(filepath.Join("..", "..", "assets", "SYSC.txt"))
+	repoSYSC, err := os.ReadFile(filepath.Join("..", "..", "assets", "MANDIR.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +28,7 @@ func TestArtworkCLI(t *testing.T) {
 	if err := os.MkdirAll(seed, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(seed, "SYSC.txt"), repoSYSC, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(seed, "MANDIR.txt"), repoSYSC, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for _, id := range []string{"great-wave", "wasteland", "ak-47", "ak-47-text"} {

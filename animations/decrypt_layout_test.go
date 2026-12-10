@@ -60,9 +60,9 @@ func TestDecryptLayoutMultiByteRunes(t *testing.T) {
 // TestDecryptLayoutSYSCBanner checks the default non-ASCII asset decrypts back
 // into the source art, row for row.
 func TestDecryptLayoutSYSCBanner(t *testing.T) {
-	data, err := os.ReadFile("../assets/SYSC.txt")
+	data, err := os.ReadFile("../assets/MANDIR.txt")
 	if err != nil {
-		t.Skipf("SYSC.txt unavailable: %v", err)
+		t.Skipf("MANDIR.txt unavailable: %v", err)
 	}
 	text := strings.TrimSpace(string(data))
 	wantRunes := len([]rune(strings.ReplaceAll(text, "\n", "")))

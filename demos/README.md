@@ -16,7 +16,7 @@ The CLI and TUI preview update at 30 fps. Time-aware effects receive 33 ms steps
 For text effects, pass a sample art file:
 
 ~~~bash
-./mandir -effect ak-47-text -file assets/SYSC.txt -theme nord -duration 15
+./mandir -effect ak-47-text -file assets/MANDIR.txt -theme nord -duration 15
 ~~~
 
 Skip Decrypt until its animation is finished.

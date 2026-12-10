@@ -77,7 +77,7 @@ mandir -effect smoke -theme rama -duration 30
 
 **Text Integration (smoke-text):**
 ```bash
-mandir -effect smoke-text -file SYSC.txt -theme rama -duration 0
+mandir -effect smoke-text -file MANDIR.txt -theme rama -duration 0
 ```
 
 Follows existing mandir pattern: `fire`/`fire-text`, `matrix`/`matrix-art`, `rain`/`rain-art`

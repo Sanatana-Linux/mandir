@@ -247,7 +247,7 @@ func TestAnimationsMatchLibraryRegistry(t *testing.T) {
 }
 
 func TestEveryLibraryEffectConstructsInPicker(t *testing.T) {
-	art := filepath.Join(t.TempDir(), "SYSC.txt")
+	art := filepath.Join(t.TempDir(), "MANDIR.txt")
 	if err := os.WriteFile(art, []byte("SYSC\n"), 0600); err != nil {
 		t.Fatal(err)
 	}

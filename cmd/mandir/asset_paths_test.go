@@ -9,11 +9,11 @@ import (
 )
 
 func TestAssetSearchPathsUseMandirShare(t *testing.T) {
-	paths := assetSearchPaths("SYSC.txt", "/home/user", "/usr/local/bin")
+	paths := assetSearchPaths("MANDIR.txt", "/home/user", "/usr/local/bin")
 
 	want := []string{
-		"/usr/local/share/mandir/assets/SYSC.txt",
-		"/usr/share/mandir/assets/SYSC.txt",
+		"/usr/local/share/mandir/assets/MANDIR.txt",
+		"/usr/share/mandir/assets/MANDIR.txt",
 	}
 	for _, path := range want {
 		if !containsPath(paths, path) {
@@ -27,7 +27,7 @@ func TestAssetSearchPathsUseMandirShare(t *testing.T) {
 	}
 }
 
-// withInstallShare points the asset search at a temp directory that holds SYSC.txt
+// withInstallShare points the asset search at a temp directory that holds MANDIR.txt
 // and nowhere else, matching an install where the file is only under the share path.
 func withInstallShare(t *testing.T, contents string) string {
 	t.Helper()
@@ -36,7 +36,7 @@ func withInstallShare(t *testing.T, contents string) string {
 	assetShareDirs = []string{share}
 	t.Cleanup(func() { assetShareDirs = restore })
 
-	if err := os.WriteFile(filepath.Join(share, "SYSC.txt"), []byte(contents), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(share, "MANDIR.txt"), []byte(contents), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("HOME", t.TempDir())
@@ -46,25 +46,25 @@ func withInstallShare(t *testing.T, contents string) string {
 
 // A bare name that exists in the install share resolves to it directly, with no
 // fallback warning.  It used to warn, because the requested name was only ever
-// read relative to the cwd and always went through the SYSC.txt fallback.
+// read relative to the cwd and always went through the MANDIR.txt fallback.
 func TestPourPrintBlackholeResolveInstallShareFile(t *testing.T) {
 	const installed = "installed SYSC art\n"
 	share := withInstallShare(t, installed)
 
 	for _, effect := range []string{"pour", "print", "blackhole"} {
 		t.Run(effect, func(t *testing.T) {
-			text, warning, err := effectFileText(effect, "SYSC.txt")
+			text, warning, err := effectFileText(effect, "MANDIR.txt")
 			if err != nil {
-				t.Fatalf("effectFileText(%q, SYSC.txt) error = %v", effect, err)
+				t.Fatalf("effectFileText(%q, MANDIR.txt) error = %v", effect, err)
 			}
 			if text != installed {
-				t.Fatalf("effectFileText(%q, SYSC.txt) = %q, want installed asset", effect, text)
+				t.Fatalf("effectFileText(%q, MANDIR.txt) = %q, want installed asset", effect, text)
 			}
 			if warning != "" {
 				t.Fatalf("warning = %q, want none: the name was found in an asset dir", warning)
 			}
-			if got := findAssetFile("SYSC.txt"); got != filepath.Join(share, "SYSC.txt") {
-				t.Fatalf("findAssetFile(SYSC.txt) = %q, want %q", got, filepath.Join(share, "SYSC.txt"))
+			if got := findAssetFile("MANDIR.txt"); got != filepath.Join(share, "MANDIR.txt") {
+				t.Fatalf("findAssetFile(MANDIR.txt) = %q, want %q", got, filepath.Join(share, "MANDIR.txt"))
 			}
 		})
 	}
@@ -76,10 +76,10 @@ func TestEffectFileTextFallsBackToInstalledSYSC(t *testing.T) {
 
 	text, warning, err := effectFileText("blackhole", "missing.txt")
 	if err != nil {
-		t.Fatalf("blackhole missing file error = %v, want installed SYSC.txt", err)
+		t.Fatalf("blackhole missing file error = %v, want installed MANDIR.txt", err)
 	}
 	if text != installed {
-		t.Fatalf("text = %q, want installed SYSC.txt", text)
+		t.Fatalf("text = %q, want installed MANDIR.txt", text)
 	}
 	if !strings.Contains(warning, "missing.txt") || !strings.Contains(warning, share) {
 		t.Fatalf("warning = %q, want missing name and share path", warning)
@@ -122,7 +122,7 @@ func TestPourWithoutFileUsesInstalledSYSC(t *testing.T) {
 		t.Fatal(err)
 	}
 	if text != installed || warning != "" {
-		t.Fatalf("text=%q warning=%q, want installed SYSC.txt with no warning", text, warning)
+		t.Fatalf("text=%q warning=%q, want installed MANDIR.txt with no warning", text, warning)
 	}
 }
 
@@ -138,16 +138,16 @@ func containsPath(paths []string, want string) bool {
 
 func TestResolveTextFileFindsNamedInstalledAsset(t *testing.T) {
 	share := withInstallShare(t, "SYSC1 art\n")
-	if err := os.WriteFile(filepath.Join(share, "SYSC2.txt"), []byte("SYSC2 art\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(share, "MANDIR2.txt"), []byte("SYSC2 art\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	text, warning, err := resolveTextFile("SYSC2.txt")
+	text, warning, err := resolveTextFile("MANDIR2.txt")
 	if err != nil {
-		t.Fatalf("resolveTextFile(SYSC2.txt) error = %v", err)
+		t.Fatalf("resolveTextFile(MANDIR2.txt) error = %v", err)
 	}
 	if text != "SYSC2 art\n" {
-		t.Fatalf("text = %q, want the installed SYSC2 art, not the SYSC.txt fallback", text)
+		t.Fatalf("text = %q, want the installed SYSC2 art, not the MANDIR.txt fallback", text)
 	}
 	if warning != "" {
 		t.Fatalf("warning = %q, want none: the named file was found in an asset dir", warning)
@@ -156,7 +156,7 @@ func TestResolveTextFileFindsNamedInstalledAsset(t *testing.T) {
 
 func TestResolveTextFileFindsUserAssetDir(t *testing.T) {
 	home := t.TempDir()
-	share := withInstallShare(t, "SYSC.txt art\n")
+	share := withInstallShare(t, "MANDIR.txt art\n")
 	t.Setenv("HOME", home)
 
 	for _, dir := range []string{
@@ -189,25 +189,25 @@ func TestResolveTextFileDoesNotSearchForPaths(t *testing.T) {
 	const installed = "SYSC art\n"
 	share := withInstallShare(t, installed)
 	// The file really is installed, so a searched path would find it.
-	if err := os.WriteFile(filepath.Join(share, "SYSC2.txt"), []byte("SYSC2 art\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(share, "MANDIR2.txt"), []byte("SYSC2 art\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	text, warning, err := resolveTextFile("sub/SYSC2.txt")
+	text, warning, err := resolveTextFile("sub/MANDIR2.txt")
 	if err != nil {
-		t.Fatalf("resolveTextFile(sub/SYSC2.txt) error = %v", err)
+		t.Fatalf("resolveTextFile(sub/MANDIR2.txt) error = %v", err)
 	}
 	if text != installed {
-		t.Fatalf("text = %q, want the SYSC.txt fallback for a name with a separator", text)
+		t.Fatalf("text = %q, want the MANDIR.txt fallback for a name with a separator", text)
 	}
-	if !strings.Contains(warning, "sub/SYSC2.txt") || !strings.Contains(warning, share) {
+	if !strings.Contains(warning, "sub/MANDIR2.txt") || !strings.Contains(warning, share) {
 		t.Fatalf("warning = %q, want the missing name and the share path", warning)
 	}
 }
 
 func TestResolveTextFileSkipsUnreadableCandidate(t *testing.T) {
 	home := t.TempDir()
-	share := withInstallShare(t, "SYSC.txt art\n")
+	share := withInstallShare(t, "MANDIR.txt art\n")
 	t.Setenv("HOME", home)
 
 	// A directory named like the request sits first in the search order.  It
@@ -237,7 +237,7 @@ func TestResolveTextFileSkipsUnreadableCandidate(t *testing.T) {
 }
 
 func TestAssetSearchPathsSkipsEmptyHome(t *testing.T) {
-	paths := assetSearchPaths("SYSC.txt", "", "/usr/local/bin")
+	paths := assetSearchPaths("MANDIR.txt", "", "/usr/local/bin")
 	for _, path := range paths {
 		if strings.HasPrefix(path, "mandir/") || strings.HasPrefix(path, ".local/share") {
 			t.Errorf("home-derived candidate %q leaks into the search when HOME is unset", path)
@@ -246,9 +246,9 @@ func TestAssetSearchPathsSkipsEmptyHome(t *testing.T) {
 }
 
 func TestAssetSearchPathsIncludeUserDataDir(t *testing.T) {
-	paths := assetSearchPaths("SYSC.txt", "/home/user", "/usr/local/bin")
+	paths := assetSearchPaths("MANDIR.txt", "/home/user", "/usr/local/bin")
 
-	want := "/home/user/.local/share/mandir/assets/SYSC.txt"
+	want := "/home/user/.local/share/mandir/assets/MANDIR.txt"
 	if !containsPath(paths, want) {
 		t.Errorf("search paths missing %s\n got: %v", want, paths)
 	}
@@ -258,7 +258,7 @@ func TestAssetSearchPathsIncludeUserDataDir(t *testing.T) {
 		if path == want {
 			dataIdx = i
 		}
-		if path == "/usr/local/share/mandir/assets/SYSC.txt" {
+		if path == "/usr/local/share/mandir/assets/MANDIR.txt" {
 			shareIdx = i
 		}
 	}

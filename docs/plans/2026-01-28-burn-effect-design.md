@@ -99,7 +99,7 @@ mandir -effect burn -theme rama -duration 30
 
 **Text Destruction (burn-text):**
 ```bash
-mandir -effect burn-text -file SYSC.txt -theme rama -duration 30
+mandir -effect burn-text -file MANDIR.txt -theme rama -duration 30
 ```
 
 Follows existing mandir pattern: `fire`/`fire-text`, `smoke`/`smoke-text`

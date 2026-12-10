@@ -362,7 +362,7 @@ func (m Model) handleEditorKeyPress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		// Refresh file list to include any newly saved files
 		files := discoverAssetFiles()
 		if len(files) == 0 {
-			files = []string{"SYSC.txt"}
+			files = []string{"MANDIR.txt"}
 		}
 		files = append([]string{"BIT Text Editor", "Custom text"}, files...)
 		m.files = files
@@ -450,7 +450,7 @@ func (m Model) saveFile() (Model, tea.Cmd) {
 	// Refresh file list to include the newly saved file
 	files := discoverAssetFiles()
 	if len(files) == 0 {
-		files = []string{"SYSC.txt"}
+		files = []string{"MANDIR.txt"}
 	}
 	files = append([]string{"BIT Text Editor", "Custom text"}, files...)
 	m.files = files

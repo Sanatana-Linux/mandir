@@ -60,7 +60,7 @@ mandir -effect skull -theme rama -duration 30
 
 **Text Integration (skull-text):**
 ```bash
-mandir -effect skull-text -file SYSC.txt -theme rama -duration 30
+mandir -effect skull-text -file MANDIR.txt -theme rama -duration 30
 ```
 
 Follows existing mandir pattern: `fire`/`fire-text`, `matrix`/`matrix-art`, `rain`/`rain-art`

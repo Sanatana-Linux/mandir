@@ -109,10 +109,10 @@ func assetSearchPaths(filename, home, binaryDir string) []string {
 	return locations
 }
 
-// resolveTextFile reads text from a file, falling back to the shared SYSC.txt asset search.
+// resolveTextFile reads text from a file, falling back to the shared MANDIR.txt asset search.
 // Every read goes through artfile.Read: art packs are downloaded, and an
 // unbounded file sizes the canvas (audit sysc-2370).
-// warning is set when the requested path was missing and the SYSC.txt fallback was used.
+// warning is set when the requested path was missing and the MANDIR.txt fallback was used.
 func resolveTextFile(file string) (text string, warning string, err error) {
 	if file != "" {
 		data, readErr := artfile.Read(file)
@@ -120,7 +120,7 @@ func resolveTextFile(file string) (text string, warning string, err error) {
 			return data, "", nil
 		}
 
-		// A bare name like SYSC2.txt or an exported art file is not a cwd path:
+		// A bare name like MANDIR2.txt or an exported art file is not a cwd path:
 		// search the asset directories for that name before giving up on it.
 		// Names with a path component are left alone so an asset dir is never
 		// probed with a traversal-like relative path.
@@ -133,7 +133,7 @@ func resolveTextFile(file string) (text string, warning string, err error) {
 			}
 		}
 
-		fallbackPath := findAssetFile("SYSC.txt")
+		fallbackPath := findAssetFile("MANDIR.txt")
 		if fallbackPath != "" {
 			data, readErr = artfile.Read(fallbackPath)
 			if readErr == nil {
@@ -142,19 +142,19 @@ func resolveTextFile(file string) (text string, warning string, err error) {
 			}
 		}
 
-		return "", "", fmt.Errorf("Error: Could not read file %s and could not find fallback SYSC.txt", termtext.Printable(file))
+		return "", "", fmt.Errorf("Error: Could not read file %s and could not find fallback MANDIR.txt", termtext.Printable(file))
 	}
 
-	fallbackPath := findAssetFile("SYSC.txt")
+	fallbackPath := findAssetFile("MANDIR.txt")
 	if fallbackPath != "" {
 		data, readErr := artfile.Read(fallbackPath)
 		if readErr == nil {
 			return data, "", nil
 		}
-		return "", "", fmt.Errorf("Error: Could not read SYSC.txt from %s", termtext.Printable(fallbackPath))
+		return "", "", fmt.Errorf("Error: Could not read MANDIR.txt from %s", termtext.Printable(fallbackPath))
 	}
 
-	return "", "", fmt.Errorf("Error: Could not find SYSC.txt in any asset location")
+	return "", "", fmt.Errorf("Error: Could not find MANDIR.txt in any asset location")
 }
 
 // effectFileText loads -file for pour, print, and blackhole.
@@ -198,7 +198,7 @@ func isKnownEffect(name string) bool {
 	return false
 }
 
-// readTextFile reads text from a file with fallback to SYSC.txt.
+// readTextFile reads text from a file with fallback to MANDIR.txt.
 func readTextFile(file string) string {
 	return presentTextFile(resolveTextFile(file))
 }
@@ -353,7 +353,7 @@ func showHelp() {
 	fmt.Println()
 	fmt.Println("Examples:")
 	fmt.Println("  mandir -effect fire -theme nord -duration 30")
-	fmt.Println("  mandir -effect fire-text -file SYSC.txt -theme dracula -duration 0")
+	fmt.Println("  mandir -effect fire-text -file MANDIR.txt -theme dracula -duration 0")
 	fmt.Println("  mandir -effect aquarium -theme dracula -duration 0")
 	fmt.Println("  mandir -effect beam-text -file art.txt -auto -display -theme nord")
 	fmt.Println()
@@ -519,7 +519,7 @@ func runFireText(width, height int, theme string, file string, clock *cliFrameCl
 	// Get theme palette for fire
 	palette := animations.GetFirePalette(theme)
 
-	// Read text from file or use default SYSC.txt
+	// Read text from file or use default MANDIR.txt
 	text := readTextFile(file)
 
 	// Create fire-text effect
@@ -575,7 +575,7 @@ func runMatrixArt(width, height int, theme string, file string, clock *cliFrameC
 	// Get theme palette for matrix
 	palette := animations.GetMatrixPalette(theme)
 
-	// Read text from file or use default SYSC.txt
+	// Read text from file or use default MANDIR.txt
 	text := readTextFile(file)
 
 	// Create matrix-art effect
@@ -669,7 +669,7 @@ func runRainArt(width, height int, theme string, file string, clock *cliFrameClo
 	// Get theme palette for rain
 	palette := animations.GetRainPalette(theme)
 
-	// Read text from file or use default SYSC.txt
+	// Read text from file or use default MANDIR.txt
 	text := readTextFile(file)
 
 	// Create rain-art effect
@@ -950,7 +950,7 @@ func runRingText(width, height int, theme string, file string, clock *cliFrameCl
 	ringColors = animations.GetRingColors(theme)
 	finalGradientStops = animations.GetRingFinalGradientStops(theme)
 
-	// Read text from file or use default SYSC.txt
+	// Read text from file or use default MANDIR.txt
 	text := readTextFile(file)
 
 	// Create ring text effect configuration (TTE-like parameters with theme-sensitive gradients)
@@ -1211,7 +1211,7 @@ func runAnimation(animation animations.Animation, clock *cliFrameClock) {
 // and reports an invalid selection instead of substituting different artwork.
 func readAK47Artwork(file string) (string, error) {
 	if file == "" {
-		file = "SYSC.txt"
+		file = "MANDIR.txt"
 	}
 	text, err := artfile.Read(file)
 	if err == nil || !os.IsNotExist(err) || filepath.Base(file) != file {

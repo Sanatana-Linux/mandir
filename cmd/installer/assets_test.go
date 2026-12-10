@@ -9,7 +9,7 @@ import (
 
 func TestInstallAssetFilesCopiesOnlyRuntimeAssets(t *testing.T) {
 	src := t.TempDir()
-	mustWrite(t, filepath.Join(src, "SYSC.txt"), "sysc")
+	mustWrite(t, filepath.Join(src, "MANDIR.txt"), "sysc")
 	mustWrite(t, filepath.Join(src, "fire.gif"), "gif-bytes")
 	mustWrite(t, filepath.Join(src, "preview.png"), "png-bytes")
 	mustWrite(t, filepath.Join(src, "README.md"), "notes")
@@ -24,10 +24,10 @@ func TestInstallAssetFilesCopiesOnlyRuntimeAssets(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertPresent(t, filepath.Join(share, "assets", "SYSC.txt"))
+	assertPresent(t, filepath.Join(share, "assets", "MANDIR.txt"))
 	assertPresent(t, filepath.Join(share, "fonts", "banner.bit"))
 	for _, missing := range []string{
-		filepath.Join(share, "SYSC.txt"),
+		filepath.Join(share, "MANDIR.txt"),
 		filepath.Join(share, "assets", "fire.gif"),
 		filepath.Join(share, "assets", "preview.png"),
 		filepath.Join(share, "assets", "README.md"),

@@ -120,7 +120,7 @@ func NewModel() Model {
 	// Discover .txt files in assets folder
 	files := discoverAssetFiles()
 	if len(files) == 0 {
-		files = []string{"SYSC.txt"} // fallback
+		files = []string{"MANDIR.txt"} // fallback
 	}
 	// Prepend editor options to files list
 	files = append([]string{"BIT Text Editor", "Custom text"}, files...)

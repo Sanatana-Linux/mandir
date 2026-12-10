@@ -4,7 +4,7 @@ import "testing"
 
 func TestPrintable(t *testing.T) {
 	for _, tc := range []struct{ in, want string }{
-		{"SYSC.txt", "SYSC.txt"},
+		{"MANDIR.txt", "MANDIR.txt"},
 		{"skull ☠ art.txt", "skull ☠ art.txt"},
 		{"evil\x1b]0;pwned\x07.txt", `evil\x1b]0;pwned\x07.txt`},
 		{"clip\x1b]52;c;ZXZpbA==\x07", `clip\x1b]52;c;ZXZpbA==\x07`},

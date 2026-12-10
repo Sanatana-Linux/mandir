@@ -134,7 +134,7 @@ func TestInstallFileAtomicFailureKeepsDestination(t *testing.T) {
 
 func TestCopyFileIgnoresSourceMode(t *testing.T) {
 	dir := t.TempDir()
-	src := filepath.Join(dir, "SYSC.txt")
+	src := filepath.Join(dir, "MANDIR.txt")
 	dst := filepath.Join(dir, "out.txt")
 	if err := os.WriteFile(src, []byte("art"), 0600); err != nil {
 		t.Fatal(err)
@@ -157,7 +157,7 @@ func TestInstallAssetFilesSetsDirectoryModes(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(src, "fonts"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(src, "SYSC.txt"), []byte("art"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(src, "MANDIR.txt"), []byte("art"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(src, "fonts", "a.bit"), []byte("f"), 0600); err != nil {
@@ -188,7 +188,7 @@ func TestInstallAssetFilesSetsDirectoryModes(t *testing.T) {
 			t.Fatalf("%s mode = %v, want %v", d, info.Mode().Perm(), os.FileMode(dirMode))
 		}
 	}
-	for _, f := range []string{filepath.Join(assetsDst, "SYSC.txt"), filepath.Join(fontsDst, "a.bit")} {
+	for _, f := range []string{filepath.Join(assetsDst, "MANDIR.txt"), filepath.Join(fontsDst, "a.bit")} {
 		info, err := os.Stat(f)
 		if err != nil {
 			t.Fatal(err)
@@ -204,7 +204,7 @@ func TestInstallAssetFilesCreatesShareRootUnderUmask(t *testing.T) {
 	defer syscall.Umask(old)
 
 	src := t.TempDir()
-	if err := os.WriteFile(filepath.Join(src, "SYSC.txt"), []byte("art"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(src, "MANDIR.txt"), []byte("art"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	base := t.TempDir()

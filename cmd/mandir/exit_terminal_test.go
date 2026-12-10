@@ -43,7 +43,7 @@ func TestErrorExitsRestoreCursor(t *testing.T) {
 		{
 			name:        "missing text assets",
 			args:        "-effect fire-text",
-			wantMessage: "Could not find SYSC.txt",
+			wantMessage: "Could not find MANDIR.txt",
 			wantHide:    true,
 		},
 		{
