@@ -255,16 +255,16 @@ The AK-47 Text preview leads the gallery. The remaining effects appear newest to
 <summary>Show the effect gallery</summary>
 
 #### Sanatana Logo
-<img src="assets/sanatana-logo.webp" alt="Sanatana Logo Effect" loading="lazy">
+<img src="assets/sanatana-logo.gif" alt="Sanatana Logo Effect" loading="lazy">
 
 #### Om Logo
-<img src="assets/om-logo.webp" alt="Om Logo Effect" loading="lazy">
+<img src="assets/om-logo.gif" alt="Om Logo Effect" loading="lazy">
 
 #### Kali Yantra
-<img src="assets/kali-yantra.webp" alt="Kali Yantra Effect" loading="lazy">
+<img src="assets/kali-yantra.gif" alt="Kali Yantra Effect" loading="lazy">
 
 #### Trishakti Logo
-<img src="assets/trishakti-logo.webp" alt="Trishakti Logo Effect" loading="lazy">
+<img src="assets/trishakti-logo.gif" alt="Trishakti Logo Effect" loading="lazy">
 
 #### Great Wave
 <img src="assets/great-wave.webp" alt="Great Wave Effect" loading="lazy">

@@ -44,15 +44,22 @@ GitHub rejects files above 100 MiB. Keep 30 fps and native resolution. If a loss
 ## Artwork plate previews
 
 The braille plate effects (`om-logo`, `trishakti-logo`, `kali-yantra`,
-`sanatana-logo`) are recorded on a 1280×720 display. The default `sanatana-linux`
-scheme shades them too close to black to read in a still frame, so the glyph
-plates (`om-logo`, `trishakti-logo`) use `dracula` and the filled plates
-(`kali-yantra`, `sanatana-logo`) use `light`, which keeps their cut-out detail
-visible. Capture for nine seconds and keep seven, so one full turn survives the
-trim:
+`sanatana-logo`) are recorded on a 1280×720 display in the project's own
+`sanatana-linux` scheme. Capture for nine seconds and keep seven, so one full
+turn survives the trim, then encode a GIF at 960 px and 20 fps with a generated
+palette:
 
 ~~~bash
-./mandir -effect kali-yantra -theme dracula -duration 10
+./mandir -effect kali-yantra -theme sanatana-linux -duration 10
+~~~
+
+Encode with a generated palette; bayer dithering keeps the braille dot lattice
+instead of smearing it:
+
+~~~bash
+ffmpeg -ss 1.2 -i capture.mkv -t 7 \
+  -vf "fps=20,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" \
+  assets/kali-yantra.gif
 ~~~
 
 The shape data those effects draw is baked by `tools/gen_art_shapes.py` into
