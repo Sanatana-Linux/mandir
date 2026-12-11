@@ -67,4 +67,4 @@ The shape data those effects draw is baked by `tools/gen_art_shapes.py` into
 
 ## Showcase order
 
-Keep Matrix as the hero. Put AK-47 Text second, then order the remaining effects newest to oldest. Put the TUI preview after the effect gallery. Leave Decrypt out of the showcase.
+Keep AK-47 Text as the hero, with the four artwork plate GIFs in a grid under it. Order the remaining gallery effects newest to oldest. Matrix captures are not shipped because they exceed 50 MB. Put the TUI preview after the effect gallery. Leave Decrypt out of the showcase.

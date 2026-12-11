@@ -7,6 +7,13 @@ Terminal animation library for Go. Pure Go animations ready to use in your TUI a
 
 <img src="assets/ak-47-text.webp" alt="AK-47 Text Effect" loading="lazy">
 
+| | |
+|---|---|
+| <img src="assets/sanatana-logo.gif" alt="Sanatana Logo Effect" loading="lazy"> | <img src="assets/om-logo.gif" alt="Om Logo Effect" loading="lazy"> |
+| `sanatana-logo` | `om-logo` |
+| <img src="assets/kali-yantra.gif" alt="Kali Yantra Effect" loading="lazy"> | <img src="assets/trishakti-logo.gif" alt="Trishakti Logo Effect" loading="lazy"> |
+| `kali-yantra` | `trishakti-logo` |
+
 ## Effects
 
 Effect names and text requirements match the registry in [`animations/registry.go`](animations/registry.go).
@@ -254,18 +261,6 @@ The AK-47 Text preview leads the gallery. The remaining effects appear newest to
 <details>
 <summary>Show the effect gallery</summary>
 
-#### Sanatana Logo
-<img src="assets/sanatana-logo.gif" alt="Sanatana Logo Effect" loading="lazy">
-
-#### Om Logo
-<img src="assets/om-logo.gif" alt="Om Logo Effect" loading="lazy">
-
-#### Kali Yantra
-<img src="assets/kali-yantra.gif" alt="Kali Yantra Effect" loading="lazy">
-
-#### Trishakti Logo
-<img src="assets/trishakti-logo.gif" alt="Trishakti Logo Effect" loading="lazy">
-
 #### Great Wave
 <img src="assets/great-wave.webp" alt="Great Wave Effect" loading="lazy">
 
@@ -296,9 +291,6 @@ The AK-47 Text preview leads the gallery. The remaining effects appear newest to
 #### Rain Art
 <img src="assets/rain-art.webp" alt="Rain Art Effect" loading="lazy">
 
-#### Matrix Art
-<img src="assets/matrix-art.webp" alt="Matrix Art Effect" loading="lazy">
-
 #### Aquarium
 <img src="assets/aquarium.webp" alt="Aquarium Effect" loading="lazy">
 
@@ -322,9 +314,6 @@ The AK-47 Text preview leads the gallery. The remaining effects appear newest to
 
 #### Fire
 <img src="assets/fire.webp" alt="Fire Effect" loading="lazy">
-
-#### Matrix Rain
-<img src="assets/matrix.webp" alt="Matrix Rain Effect" loading="lazy">
 
 </details>
 
