@@ -911,7 +911,7 @@ func logoShade(n [3]float64, depth, grain float64, l *LogoSpinAnimation) uint32 
 	edge := math.Pow(1-math.Abs(nz), 2.4) * clampLogo(nx*0.85-ny*0.38, 0, 1) * 0.82
 	gloss := math.Pow(clampLogo(nx*-0.220+ny*-0.302+nz*0.928, 0, 1), 18) * 0.96
 	base := (1 - bounce) * (1 - edge) * (1 - gloss)
-	gain := clampLogo(0.90+depth*0.18, 0.68, 1)
+	gain := clampLogo(1.25+depth*0.22, 1.05, 1.45)
 
 	var out uint32
 	for i := 0; i < 3; i++ {
