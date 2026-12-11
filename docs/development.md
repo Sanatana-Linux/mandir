@@ -103,7 +103,7 @@ chafa --format webp -o out.webp in.gif
 ## Commits
 
 - Commit only when asked.
-- Author must be `Nomadcxx <noovie@gmail.com>`.
+- Author must be `Thomas Leon Highbaugh <me@thomasleonhighbaugh.me>`.
 - No AI or assistant attribution: no `Co-authored-by`, no mention of tooling.
 - Pushing is allowed when the attribution rules hold.
 

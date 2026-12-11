@@ -95,7 +95,7 @@ Do not hand-edit; run the generator:
 ## Commits
 
 - Commit only when asked.
-- Author must be `Nomadcxx <noovie@gmail.com>`.
+- Author must be `Thomas Leon Highbaugh <me@thomasleonhighbaugh.me>`.
 - No AI attribution of any kind — no `Co-authored-by`, no assistant mentions in
   messages, code, or comments.
 - Pushing is allowed while the attribution rules hold.
