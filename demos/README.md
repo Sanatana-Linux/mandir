@@ -41,6 +41,23 @@ Do not pass a WebP preset. The local FFmpeg text preset produced lossy VP8 even 
 
 GitHub rejects files above 100 MiB. Keep 30 fps and native resolution. If a lossless WebP exceeds 100 MiB, shorten the recording while preserving a complete effect cycle. Check dimensions, frame count, frame rate, loop playback, credits, and file size with ffprobe, then review each clip in a browser.
 
+## Artwork plate previews
+
+The braille plate effects (`om-logo`, `trishakti-logo`, `kali-yantra`,
+`sanatana-logo`) are recorded on a 1280×720 display. The default `sanatana-linux`
+scheme shades them too close to black to read in a still frame, so the glyph
+plates (`om-logo`, `trishakti-logo`) use `dracula` and the filled plates
+(`kali-yantra`, `sanatana-logo`) use `light`, which keeps their cut-out detail
+visible. Capture for nine seconds and keep seven, so one full turn survives the
+trim:
+
+~~~bash
+./mandir -effect kali-yantra -theme dracula -duration 10
+~~~
+
+The shape data those effects draw is baked by `tools/gen_art_shapes.py` into
+`animations/models/shape-*.bin`; see [../docs/artwork.md](../docs/artwork.md).
+
 ## Showcase order
 
 Keep Matrix as the hero. Put AK-47 Text second, then order the remaining effects newest to oldest. Put the TUI preview after the effect gallery. Leave Decrypt out of the showcase.
