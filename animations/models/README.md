@@ -134,9 +134,9 @@ The converter applies scene-node transforms and Y-up conversion, transforms and
 interpolates source vertex normals during area sampling, then quantizes
 positions and normals to signed 16-bit values. It uses geometric face normals
 when a mesh has no usable source normals. It ignores source textures and
-animation tracks. The St George source has just over two million triangles, so
-the offline converter's bounded input and triangle limits cover that model.
-Caesar is excluded until its source attribution and license are available.
+animation tracks. The largest pinned sources run to just over two million
+triangles, so the offline converter's bounded input and triangle limits cover
+them. Models without available source attribution and license are excluded.
 
 Rebake each model from the mandir root with the source GLB available locally:
 

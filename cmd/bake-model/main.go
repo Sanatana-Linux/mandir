@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	// The pinned St George source is 82.2 MiB; this remains a bounded offline read.
+	// The largest pinned sources are ~82 MiB; this remains a bounded offline read.
 	maxGLBBytes  = 96 << 20
 	maxNodes     = 10000
 	maxMeshes    = 2048

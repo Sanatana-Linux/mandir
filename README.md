@@ -261,12 +261,6 @@ The AK-47 Text preview leads the gallery. The remaining effects appear newest to
 #### Great Wave
 <img src="assets/great-wave.webp" alt="Great Wave Effect" loading="lazy">
 
-#### Wasteland
-<img src="assets/wasteland.webp" alt="Wasteland Effect" loading="lazy">
-
-#### Cross Logo
-<img src="assets/cross-logo.webp" alt="Cross Logo Effect" loading="lazy">
-
 #### Cracktro
 <img src="assets/cracktro.webp" alt="Cracktro Effect" loading="lazy">
 
@@ -278,9 +272,6 @@ The AK-47 Text preview leads the gallery. The remaining effects appear newest to
 
 #### Fire Text
 <img src="assets/fire-text.webp" alt="Fire Text Effect" loading="lazy">
-
-#### Blackhole
-<img src="assets/blackhole.webp" alt="Blackhole Effect" loading="lazy">
 
 #### Ring Text
 <img src="assets/ring-text.webp" alt="Ring Text Effect" loading="lazy">

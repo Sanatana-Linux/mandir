@@ -15,8 +15,8 @@ const (
 	SampleCount    = 24000
 	MaxSampleCount = 96000
 	SampleBytes    = 12
-	// MaxTriangles bounds offline work for the pinned 2.1M-triangle St George
-	// source. Raise it only with a reviewed source and memory budget.
+	// MaxTriangles bounds offline work for the largest pinned sources
+	// (~2.1M triangles). Raise it only with a reviewed source and memory budget.
 	MaxTriangles = 2100000
 )
 

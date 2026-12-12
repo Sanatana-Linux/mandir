@@ -9,8 +9,8 @@ import (
 func TestHiggsFieldIsStandaloneAndFillsViewport(t *testing.T) {
 	a := NewHiggsFieldEffect(100, 30, "dracula")
 	first := a.Render()
-	if first == "" || first != a.Render() || strings.Contains(first, "Napoleon") {
-		t.Fatal("standalone field is empty, nondeterministic or starts with Napoleon")
+	if first == "" || first != a.Render() || strings.Contains(first, "CC BY") {
+		t.Fatal("standalone field is empty, nondeterministic or carries a model credit")
 	}
 	for _, sec := range []int{0, 4, 8, 12, 16} {
 		a.Reset()
