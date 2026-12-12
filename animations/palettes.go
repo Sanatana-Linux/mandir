@@ -13,8 +13,8 @@ func GetFirePalette(themeName string) []string {
 		s.Muted(),
 		s.Red(),
 		s.Orange(),
-		s.Yellow(),
-		s.White(), // hottest
+		Mix(s.Yellow(), "#ffff00", 0.35),
+		Mix(s.Yellow(), "#ffff00", 0.7), // hottest: yellow, never white
 	}
 }
 
@@ -27,8 +27,7 @@ func GetDefaultFirePalette() []string {
 		"#cc0000", "#e60000", "#ff0000", "#ff1a1a",
 		"#ff3333", "#ff4d4d", "#ff6600", "#ff7f00",
 		"#ff9900", "#ffb300", "#ffcc00", "#ffe600",
-		"#ffff00", "#ffff33", "#ffff66", "#ffff99",
-		"#ffffcc", "#ffffff",
+		"#ffff00",
 	}
 }
 
