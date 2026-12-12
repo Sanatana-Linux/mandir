@@ -7,27 +7,27 @@ Output assets/fire.mp4
 Set FontSize 14
 Set Width 1200
 Set Height 600
-Set Theme "Dracula"
+
 
 # Dracula theme
-Type "./mandir -effect fire -theme dracula -duration 3"
+Type "./mandir -effect fire -theme sanatana-linux -duration 3"
 Enter
 Sleep 3.2s
 Ctrl+C
 
 # Gruvbox theme
-Type "./mandir -effect fire -theme gruvbox -duration 3"
+Type "./mandir -effect fire -theme sanatana-linux -duration 3"
 Enter
 Sleep 3.2s
 Ctrl+C
 
 # Nord theme
-Type "./mandir -effect fire -theme nord -duration 3"
+Type "./mandir -effect fire -theme sanatana-linux -duration 3"
 Enter
 Sleep 3.2s
 Ctrl+C
 
 # Tokyo Night theme
-Type "./mandir -effect fire -theme tokyo-night -duration 3"
+Type "./mandir -effect fire -theme sanatana-linux -duration 3"
 Enter
 Sleep 3.2s
