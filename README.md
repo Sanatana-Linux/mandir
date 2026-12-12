@@ -5,14 +5,12 @@ Terminal animation library for Go. Pure Go animations ready to use in your TUI a
 > Rebranded as **mandir**. Original project and upstream history: [Nomadcxx/sysc-Go](https://github.com/Nomadcxx/sysc-Go).
 
 
-<img src="assets/ak-47-text.webp" alt="AK-47 Text Effect" loading="lazy">
+<img src="assets/sanatana-logo.gif" alt="Sanatana Linux logo">
 
-| | |
-|---|---|
-| <img src="assets/sanatana-logo.gif" alt="Sanatana Logo Effect" loading="lazy"> | <img src="assets/om-logo.gif" alt="Om Logo Effect" loading="lazy"> |
-| `sanatana-logo` | `om-logo` |
-| <img src="assets/kali-yantra.gif" alt="Kali Yantra Effect" loading="lazy"> | <img src="assets/trishakti-logo.gif" alt="Trishakti Logo Effect" loading="lazy"> |
-| `kali-yantra` | `trishakti-logo` |
+| | | |
+|---|---|---|
+| <img src="assets/om-logo.gif" alt="Om Logo Effect" loading="lazy"> | <img src="assets/kali-yantra.gif" alt="Kali Yantra Effect" loading="lazy"> | <img src="assets/trishakti-logo.gif" alt="Trishakti Logo Effect" loading="lazy"> |
+| `om-logo` | `kali-yantra` | `trishakti-logo` |
 
 ## Effects
 
@@ -33,7 +31,7 @@ Standalone effects that do not require text input.
 - **Om Logo** (`om-logo`): spinning 3D braille Om plate
 - **Trishakti Logo** (`trishakti-logo`): spinning 3D braille trident glyph
 - **Kali Yantra** (`kali-yantra`): spinning 3D braille Kali yantra
-- **Sanatana Logo** (`sanatana-logo`): spinning 3D braille Om-in-flames plate
+- **Sanatana Linux Logo** (`sanatana-logo`): the project logo, an Om in flames, as a spinning 3D braille plate
 - **Cross Logo** (`cross-logo`): spinning 3D braille Latin cross
 - **Higgs Field** (`higgs-field`): particle field with travelling waves and vortex motion
 - **AK-47** (`ak-47`): Lokeig's braille model with a particle swirl and reconstruction

@@ -67,4 +67,4 @@ The shape data those effects draw is baked by `tools/gen_art_shapes.py` into
 
 ## Showcase order
 
-Keep AK-47 Text as the hero, with the four artwork plate GIFs in a grid under it. Order the remaining gallery effects newest to oldest. Matrix captures are not shipped because they exceed 50 MB. Put the TUI preview after the effect gallery. Leave Decrypt out of the showcase.
+Keep the Sanatana Linux logo (`assets/sanatana-logo.gif`) as the hero, with the other three artwork plate GIFs in a row under it. Order the remaining gallery effects newest to oldest. Matrix captures are not shipped because they exceed 50 MB. Put the TUI preview after the effect gallery. Leave Decrypt out of the showcase.

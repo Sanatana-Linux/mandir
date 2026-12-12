@@ -8,7 +8,7 @@ New effect previews use animated WebP captured from a live terminal. See [`../de
 
 ## sanatana-linux-icon.txt
 
-Braille ASCII art of the Sanatana Linux Om-in-flames icon, 56 columns by 38 rows.
+Braille ASCII art of the Sanatana Linux logo (Om in flames), 56 columns by 38 rows.
 Ready for any text effect:
 
 ```bash

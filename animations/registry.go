@@ -189,7 +189,7 @@ var EffectRegistry = []EffectMetadata{
 	{
 		Name:         "sanatana-logo",
 		RequiresText: false,
-		Description:  "Sanatana Om-in-flames icon as a spinning 3D braille plate",
+		Description:  "Sanatana Linux logo (Om in flames) as a spinning 3D braille plate",
 		VersionAdded: "2.0.0",
 		Category:     "abstract",
 	},
