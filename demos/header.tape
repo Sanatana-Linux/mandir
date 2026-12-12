@@ -4,9 +4,9 @@
 
 Output assets/header.gif
 
-Set FontSize 9
-Set Width 760
-Set Height 140
+Set FontSize 200
+Set Width 1600
+Set Height 300
 Set Framerate 30
 
 Hide
