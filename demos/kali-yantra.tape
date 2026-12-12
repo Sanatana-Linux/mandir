@@ -1,6 +1,6 @@
 # VHS tape for the kali-yantra artwork plate preview
 # Generate: nix shell nixpkgs#vhs -c vhs demos/kali-yantra.tape
-# The shipped assets/kali-yantra.gif is a real kitty capture; see demos/README.md.
+# The shipped assets/kali-yantra.gif is rendered with VHS; see demos/README.md.
 
 Output assets/kali-yantra.gif
 

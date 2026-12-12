@@ -1,4 +1,4 @@
-<img src="assets/header.webp" alt="mandir">
+<img src="assets/header.gif" alt="mandir">
 
 Terminal animation library for Go. Pure Go animations ready to use in your TUI applications.
 

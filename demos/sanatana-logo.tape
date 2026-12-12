@@ -1,6 +1,6 @@
 # VHS tape for the sanatana-logo artwork plate preview
 # Generate: nix shell nixpkgs#vhs -c vhs demos/sanatana-logo.tape
-# The shipped assets/sanatana-logo.gif is a real kitty capture; see demos/README.md.
+# The shipped assets/sanatana-logo.gif is rendered with VHS; see demos/README.md.
 
 Output assets/sanatana-logo.gif
 

@@ -1,6 +1,6 @@
 # VHS tape for the README header banner (assets/header.txt)
 # Generate: nix shell nixpkgs#vhs -c vhs demos/header.tape
-# The shipped assets/header.webp is a real kitty capture; see demos/README.md.
+# The shipped assets/header.gif is rendered with VHS; see demos/README.md.
 
 Output assets/header.gif
 

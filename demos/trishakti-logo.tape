@@ -1,6 +1,6 @@
 # VHS tape for the trishakti-logo artwork plate preview
 # Generate: nix shell nixpkgs#vhs -c vhs demos/trishakti-logo.tape
-# The shipped assets/trishakti-logo.gif is a real kitty capture; see demos/README.md.
+# The shipped assets/trishakti-logo.gif is rendered with VHS; see demos/README.md.
 
 Output assets/trishakti-logo.gif
 

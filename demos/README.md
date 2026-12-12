@@ -1,6 +1,6 @@
 # Screen-Captured Effect Demos
 
-Record mandir in a real terminal. Do not use VHS, terminal emulation, or reconstructed frames.
+Demos are rendered with [VHS](https://github.com/charmbracelet/vhs) (`vhs demos/*.tape`), which records a real kitty terminal. No terminal emulation or reconstructed frames.
 
 ## Run an effect
 
@@ -34,7 +34,7 @@ gpu-screen-recorder -w DP-3 -f 30 -fm cfr -k h264 -encoder cpu -q ultra -ffmpeg-
 After the effect exits, stop only the recorder with SIGINT. Leave Ghostty open. Convert the recording without scaling:
 
 ~~~bash
-ffmpeg -ss 1.2 -i /tmp/capture.mkv -t <duration> -an -vf fps=30,format=bgra -c:v libwebp_anim -lossless 1 -quality 100 -compression_level 6 -loop 0 assets/<effect-id>.webp
+vhs demos/<effect-id>.tape
 ~~~
 
 Do not pass a WebP preset. The local FFmpeg text preset produced lossy VP8 even with lossless mode enabled. The BGRA filter makes the lossless WebP preserve every decoded capture frame without another color conversion.

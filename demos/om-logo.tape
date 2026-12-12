@@ -1,6 +1,6 @@
 # VHS tape for the om-logo artwork plate preview
 # Generate: nix shell nixpkgs#vhs -c vhs demos/om-logo.tape
-# The shipped assets/om-logo.gif is a real kitty capture; see demos/README.md.
+# The shipped assets/om-logo.gif is rendered with VHS; see demos/README.md.
 
 Output assets/om-logo.gif
 
