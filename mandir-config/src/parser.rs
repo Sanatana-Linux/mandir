@@ -414,7 +414,7 @@ fn parse_line(
         "windowrule" => return parse_windowrule(cfg, val, false),
         "windowrule-once" => return parse_windowrule(cfg, val, true),
         "monitorrule" => return parse_monitorrule(cfg, val),
-        "tagrule" => return parse_tagrule(cfg, val),
+        "tagrule" | "workspacerule" => return parse_tagrule(cfg, val),
         "layerrule" => return parse_layerrule(cfg, val),
         "env" => return parse_env(cfg, val),
         "exec" => {

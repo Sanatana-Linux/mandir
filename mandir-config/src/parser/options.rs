@@ -91,7 +91,7 @@ pub(super) fn parse_option(cfg: &mut Config, key: &str, val: &str) -> Result<()>
         "color_management" => cfg.color_management = parse_bool(val),
         "default_layout" => cfg.default_layout = val.to_string(),
         // `taglayout = <tag>, <layout>` — repeatable per-tag default layout.
-        "taglayout" => {
+        "taglayout" | "workspacelayout" => {
             if let Some((t, name)) = val.split_once(',')
                 && let Ok(tag) = t.trim().parse::<u32>()
             {
@@ -103,7 +103,7 @@ pub(super) fn parse_option(cfg: &mut Config, key: &str, val: &str) -> Result<()>
                 }
             }
         }
-        "taglayout_force" => cfg.taglayout_force = parse_bool(val),
+        "taglayout_force" | "workspacelayout_force" => cfg.taglayout_force = parse_bool(val),
         "default_mfact" => cfg.default_mfact = parse_f32(val),
         "default_nmaster" => cfg.default_nmaster = parse_u32(val),
         "center_master_overspread" => cfg.center_master_overspread = parse_bool(val),
@@ -618,6 +618,8 @@ pub const OPTION_KEYS: &[&str] = &[
     "default_layout",
     "taglayout",
     "taglayout_force",
+    "workspacelayout",
+    "workspacelayout_force",
     "default_mfact",
     "default_nmaster",
     "dim_enable",

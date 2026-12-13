@@ -72,7 +72,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "<MASK>",
         group: Group::Tag,
-        summary: "Switch to tag(s) by bitmask.",
+        summary: "Switch to a workspace by bitmask (single workspace).",
         detail: "Pressing the same tag twice toggles to the previously \
                  active tag when `view_current_to_back = 1` (dwl/mango \
                  alt-tab-for-tags pattern). Mask is 1<<(tag-1) → tag 1=1, tag 8=128.",
@@ -82,15 +82,15 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "<MASK>",
         group: Group::Tag,
-        summary: "Add or remove a tag from the active set (multi-tag view).",
-        detail: "",
+        summary: "Legacy alias of `view`: workspaces are independent, there is no union view.",
+        detail: "Pressing the currently-viewed workspace bounces back to the previous one.",
     },
     Action {
         name: "tag",
         aliases: &["tagsilent"],
         args: "<MASK>",
         group: Group::Tag,
-        summary: "Move the focused window to tag(s); user stays on the current tag.",
+        summary: "Move the focused window to a workspace; user stays on the current workspace.",
         detail: "dwm/dwl style. Use `tagview` to follow the window to its new tag.",
     },
     Action {
@@ -98,7 +98,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &["tag_view", "tag-view", "movetagview"],
         args: "<MASK>",
         group: Group::Tag,
-        summary: "Move the focused window AND switch to that tag (Hyprland follow).",
+        summary: "Move the focused window AND switch to its workspace (Hyprland follow).",
         detail: "",
     },
     Action {
@@ -106,7 +106,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "<MASK>",
         group: Group::Tag,
-        summary: "Add or remove a tag from the focused window's mask.",
+        summary: "Legacy alias of `tag`: a window has exactly one home workspace.",
         detail: "",
     },
     Action {
@@ -114,7 +114,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "",
         group: Group::Tag,
-        summary: "Show every tag at once (mask = 2^32-1).",
+        summary: "No-op: independent workspaces have no all-workspaces view.",
         detail: "",
     },
     Action {

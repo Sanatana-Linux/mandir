@@ -96,6 +96,22 @@ pub const MAX_TAGS: usize = 9;
 /// scripts are cut down to this before they reach a tagset or `Pertag`.
 pub const TAGMASK: u32 = (1 << MAX_TAGS) - 1;
 
+/// mandir workspaces are *independent*: a monitor views exactly one
+/// workspace at a time and a window lives on exactly one workspace
+/// (sticky/scratchpad overlays aside). The internal encoding stays
+/// a one-bit mask in `1..=MAX_TAGS`; this normalises any mask to
+/// that form: the lowest set workspace bit, or `0` when there is no
+/// single workspace to mean (empty mask, or the all-workspaces
+/// `TAGMASK` mask — there is deliberately no "view everything"
+/// workspace). Sticky windows (`u32::MAX`) never route through here.
+pub(crate) fn single_workspace_mask(tagmask: u32) -> u32 {
+    let m = tagmask & TAGMASK;
+    if m == 0 || m == TAGMASK {
+        return 0;
+    }
+    m & m.wrapping_neg()
+}
+
 // ── Pending image-copy-capture frames ────────────────────────────────────────
 //
 // `ImageCopyCaptureHandler::frame()` runs on `MandirState` but the

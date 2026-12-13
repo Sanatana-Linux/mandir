@@ -703,7 +703,7 @@ fn rule_table(key: &str) -> Option<RuleTable> {
     let (kind, keys, matchers): (_, &'static [&'static str], &'static [&'static str]) = match key {
         "windowrule" | "windowrule-once" => ("windowrule", WINDOWRULE_KEYS, WINDOWRULE_MATCHERS),
         "layerrule" => ("layerrule", LAYERRULE_KEYS, LAYERRULE_MATCHERS),
-        "tagrule" => ("tagrule", TAGRULE_KEYS, &[]),
+        "tagrule" | "workspacerule" => ("tagrule", TAGRULE_KEYS, &[]),
         "monitorrule" => ("monitorrule", MONITORRULE_KEYS, &[]),
         _ => return None,
     };
@@ -727,7 +727,6 @@ const RULE_KEY_HINTS: &[(&str, &str, &str)] = &[
         "opacity",
         "focused_opacity` / `unfocused_opacity",
     ),
-    ("windowrule", "workspace", "tags"),
     ("windowrule", "float", "isfloating"),
     ("layerrule", "namespace", "layer_name"),
     ("layerrule", "layer", "layer_name"),
@@ -963,7 +962,9 @@ const CSV_SHAPED_KEYS: &[&str] = &[
     "windowrule-once",
     "monitorrule",
     "tagrule",
+    "workspacerule",
     "taglayout",
+    "workspacelayout",
     "layerrule",
     "monitor",
     "env",

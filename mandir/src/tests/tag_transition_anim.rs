@@ -40,11 +40,11 @@ fn toggletag_fades_out_a_visible_window_leaving_the_current_tag() {
     let home_tags = fx.server.state.clients[0].tags;
     assert!(fx.server.state.closing_clients.is_empty());
 
-    // Flip to a mask that both keeps a bit and drops `home_tags`, so the
-    // window leaves the currently-viewed tag without landing on an
-    // empty tagmask (which `toggle_client_tag` rejects as a no-op).
+    // Independent workspaces: `toggle_client_tag` *moves* the window
+    // to its one home workspace, so naming the other workspace moves
+    // it off the currently-viewed one.
     let other_bit = home_tags.rotate_left(1);
-    fx.server.state.toggle_client_tag(home_tags | other_bit);
+    fx.server.state.toggle_client_tag(other_bit);
 
     assert_eq!(
         fx.server.state.clients[0].tags, other_bit,
@@ -75,7 +75,7 @@ fn toggletag_skips_the_fade_when_animations_are_disabled() {
     let home_tags = fx.server.state.clients[0].tags;
     fx.server
         .state
-        .toggle_client_tag(home_tags | home_tags.rotate_left(1));
+        .toggle_client_tag(home_tags.rotate_left(1));
 
     assert!(
         fx.server.state.closing_clients.is_empty(),

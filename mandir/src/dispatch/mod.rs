@@ -51,19 +51,6 @@ mod sendkey;
 /// Canonical, ordered layout list — the index space `mctl layout
 /// <index>` (and the legacy dwl-ipc `SetLayout`) addresses. Kept in
 /// sync with the `layouts` array in the state snapshot.
-const ALL_LAYOUTS: &[LayoutId] = &[
-    LayoutId::Tile,
-    LayoutId::Scroller,
-    LayoutId::Grid,
-    LayoutId::Monocle,
-    LayoutId::Deck,
-    LayoutId::CenterTile,
-    LayoutId::RightTile,
-    LayoutId::TgMix,
-    LayoutId::Dwindle,
-    LayoutId::Floating,
-];
-
 /// What `dispatch_action` did with a request. The IPC layer must not
 /// paper `Unknown` or `Failed` over as `{"ok":true}`: a caller typo
 /// (`mctl dispatch focuslsat`), a reload mandir refused, or a mirror /
@@ -650,11 +637,13 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         // ── IPC-only setters (ports of the old dwl-ipc protocol ops so
         //    mctl's `tags` / `client-tags` / `layout <index>` keep
         //    working over the socket). Applied to the focused monitor. ──
-        // `settagset`: set the active tagset by raw bitmask.
-        //   arg.i = tagmask, arg.i2 != 0 → write the *inactive* slot.
+        // `settagset`: set the active tagset slot.
+        //   arg.i = workspace mask (normalised to one independent
+        //   workspace; an all-workspaces/empty mask is rejected),
+        //   arg.i2 != 0 → write the *inactive* slot.
         "settagset" => {
             let idx = state.focused_monitor();
-            let mask = arg.i as u32 & crate::TAGMASK;
+            let mask = crate::single_workspace_mask(arg.i as u32);
             if idx < state.monitors.len() && mask != 0 {
                 let sel = if arg.i2 != 0 {
                     state.monitors[idx].seltags ^ 1
@@ -674,7 +663,10 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
                 && state.clients[cidx].monitor == idx
             {
                 let current = state.clients[cidx].tags;
-                let new = ((current & arg.i as u32) ^ arg.i2 as u32) & crate::TAGMASK;
+                // Independent workspaces: the surgery result is
+                // normalised to the single workspace it names.
+                let new =
+                    crate::single_workspace_mask((current & arg.i as u32) ^ arg.i2 as u32);
                 if new != 0 {
                     state.animate_tag_departure(cidx);
                     state.clients[cidx].old_tags = state.clients[cidx].tags;
@@ -689,7 +681,7 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         // `setlayoutindex`: pick a layout by 0-based index into the
         //   canonical layout list.
         "setlayoutindex" => {
-            if let Some(layout) = ALL_LAYOUTS.get(arg.i as usize) {
+            if let Some(layout) = LayoutId::all_tileable().get(arg.i as usize) {
                 state.set_layout(layout.name());
                 state.notify_layout(layout.name());
                 state.mark_state_dirty();

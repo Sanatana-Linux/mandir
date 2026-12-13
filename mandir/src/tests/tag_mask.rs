@@ -8,6 +8,23 @@ use super::fixture::Fixture;
 use crate::dispatch::dispatch_action;
 use mandir_config::Arg;
 
+#[test]
+fn single_workspace_mask_normalises_to_one_workspace() {
+    use crate::single_workspace_mask;
+    // Already-single masks pass through; multi-bit masks collapse
+    // to their lowest workspace; empty/all-workspaces mean "none".
+    assert_eq!(single_workspace_mask(0), 0);
+    assert_eq!(single_workspace_mask(1), 1);
+    assert_eq!(single_workspace_mask(256), 256);
+    assert_eq!(single_workspace_mask(0b101), 0b001);
+    assert_eq!(single_workspace_mask(0b110), 0b010);
+    assert_eq!(single_workspace_mask(crate::TAGMASK), 0);
+    assert_eq!(single_workspace_mask(u32::MAX), 0);
+    // Bits above the workspace range are cut first.
+    assert_eq!(single_workspace_mask(1 << 20), 0);
+    assert_eq!(single_workspace_mask((1 << 20) | 0b100), 0b100);
+}
+
 fn int_arg(i: i32) -> Arg {
     Arg {
         i,
@@ -131,7 +148,10 @@ fn toggleview_of_a_high_bit_does_not_add_it_to_the_tagset() {
         &int_arg((1 << 2) | (1 << 9)),
     );
     assert_pertag_in_bounds(&fx);
-    assert_eq!(fx.server.state.monitors[0].current_tagset(), 0b101);
+    // Independent workspaces: `toggleview` is exclusive `view`, so
+    // the in-range bit becomes the *only* viewed workspace (the
+    // out-of-range bit contributes nothing).
+    assert_eq!(fx.server.state.monitors[0].current_tagset(), 0b100);
 }
 
 #[test]
@@ -141,9 +161,11 @@ fn settagset_masks_and_rejects_empty_after_masking() {
     assert_pertag_in_bounds(&fx);
     assert_eq!(fx.server.state.monitors[0].current_tagset(), 1);
 
+    // An all-workspaces mask has no single workspace to set: rejected,
+    // the active workspace is unchanged.
     let _ = dispatch_action(&mut fx.server.state, "settagset", &int_arg(-1));
     assert_pertag_in_bounds(&fx);
-    assert_eq!(fx.server.state.monitors[0].current_tagset(), crate::TAGMASK);
+    assert_eq!(fx.server.state.monitors[0].current_tagset(), 1);
 }
 
 #[test]
@@ -160,10 +182,13 @@ fn setclienttags_cannot_set_bits_above_max_tags() {
 }
 
 #[test]
-fn tagall_views_exactly_the_real_tags() {
+fn tagall_is_a_noop_under_independent_workspaces() {
+    // There is no all-workspaces view: `tagall` leaves the viewed
+    // workspace (and pertag) exactly as it was.
     let mut fx = one_window();
+    let before = fx.server.state.monitors[0].current_tagset();
     let _ = dispatch_action(&mut fx.server.state, "tagall", &Arg::default());
-    assert_eq!(fx.server.state.monitors[0].current_tagset(), crate::TAGMASK);
+    assert_eq!(fx.server.state.monitors[0].current_tagset(), before);
     assert_pertag_in_bounds(&fx);
 }
 

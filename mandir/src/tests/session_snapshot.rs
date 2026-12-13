@@ -8,7 +8,7 @@
 
 use super::fixture::Fixture;
 use crate::session::{
-    CURRENT_VERSION, MonitorSnapshot, PertagSnapshot, SessionSnapshot, apply_to_state,
+    apply_to_state, MonitorSnapshot, PertagSnapshot, SessionSnapshot, CURRENT_VERSION,
 };
 
 fn fixture() -> Fixture {
@@ -102,7 +102,9 @@ fn tagset_bits_above_max_tags_are_dropped() {
     apply_to_state(&mut fx.server.state, &snap);
 
     assert_usable(&fx);
-    assert_eq!(fx.server.state.monitors[0].tagset, [1 << 1, crate::TAGMASK]);
+    // Independent workspaces: the legacy all-tags slot collapses to
+    // empty (no single workspace); the active slot keeps its one bit.
+    assert_eq!(fx.server.state.monitors[0].tagset, [1 << 1, 0]);
 }
 
 #[test]

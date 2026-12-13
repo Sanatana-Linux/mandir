@@ -363,7 +363,10 @@ pub fn apply_to_state(state: &mut MandirState, snap: &SessionSnapshot) -> usize 
         // the autosave is applied on startup: one out-of-range field in the
         // file would panic mandir on every start. Fold / clamp / drop them.
         let seltags = ms.seltags & 1;
-        let tagset = ms.tagset.map(|t| t & crate::TAGMASK);
+        // Independent workspaces: each slot holds at most one
+        // workspace (a legacy multi-tag snapshot collapses to its
+        // lowest bit; an all-tags slot collapses to "keep live").
+        let tagset = ms.tagset.map(crate::single_workspace_mask);
         // An active slot with no real tag would show an empty desktop;
         // keep the live tagset in that case.
         if tagset[seltags] != 0 {

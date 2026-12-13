@@ -471,6 +471,17 @@ const ALL_LAYOUTS: &[LayoutId] = &[
     LayoutId::RightTile,
     LayoutId::TgMix,
     LayoutId::Dwindle,
+    LayoutId::Cascade,
+    LayoutId::CascadeTile,
+    LayoutId::Thrizen,
+    LayoutId::EqualArea,
+    LayoutId::Termfair,
+    LayoutId::Mstab,
+    LayoutId::Spiral,
+    LayoutId::VStack,
+    LayoutId::HStack,
+    LayoutId::TopTile,
+    LayoutId::CenterWorkH,
     LayoutId::Overview,
 ];
 
@@ -484,6 +495,14 @@ const TILE_CLASS_LAYOUTS: &[LayoutId] = &[
     LayoutId::CenterTile,
     LayoutId::TgMix,
     LayoutId::Dwindle,
+    LayoutId::Thrizen,
+    LayoutId::EqualArea,
+    LayoutId::Termfair,
+    LayoutId::Spiral,
+    LayoutId::VStack,
+    LayoutId::HStack,
+    LayoutId::TopTile,
+    LayoutId::CenterWorkH,
 ];
 
 #[test]
@@ -505,6 +524,17 @@ fn arrange_dispatcher_matches_direct_call_all_layouts() {
             LayoutId::RightTile => right_tile(&ctx),
             LayoutId::TgMix => tgmix(&ctx),
             LayoutId::Dwindle => dwindle(&ctx),
+            LayoutId::Cascade => cascade(&ctx),
+            LayoutId::CascadeTile => cascade_tile(&ctx),
+            LayoutId::Thrizen => thrizen(&ctx),
+            LayoutId::EqualArea => equalarea(&ctx),
+            LayoutId::Termfair => termfair(&ctx),
+            LayoutId::Mstab => mstab(&ctx),
+            LayoutId::Spiral => spiral(&ctx),
+            LayoutId::VStack => vstack(&ctx),
+            LayoutId::HStack => hstack(&ctx),
+            LayoutId::TopTile => top_tile(&ctx),
+            LayoutId::CenterWorkH => centerwork_h(&ctx),
             LayoutId::Overview => monocle(&ctx),
             LayoutId::Floating | LayoutId::Mosaic => {
                 unreachable!("Floating / Mosaic are filtered out of the test loop earlier")

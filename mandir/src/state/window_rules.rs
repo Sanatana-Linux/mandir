@@ -349,8 +349,17 @@ impl MandirState {
                 continue;
             }
             if place && rule.tags != 0 {
-                client.tags = rule.tags;
-                placed = true;
+                // Independent workspaces: a rule assigns exactly one
+                // home workspace (lowest bit of its mask wins).
+                // `u32::MAX` keeps its sticky meaning untouched.
+                client.tags = if rule.tags == u32::MAX {
+                    u32::MAX
+                } else {
+                    crate::single_workspace_mask(rule.tags)
+                };
+                if client.tags != 0 {
+                    placed = true;
+                }
             }
             if place
                 && let Some(monitor_name) = &rule.monitor

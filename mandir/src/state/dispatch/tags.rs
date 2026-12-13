@@ -8,9 +8,11 @@ use smithay::wayland::seat::WaylandFocus;
 use crate::layout::LayoutId;
 use crate::state::{ClosingClient, MandirState};
 
+use crate::single_workspace_mask;
+
 impl MandirState {
     pub fn view_tag(&mut self, tagmask: u32) {
-        let tagmask = tagmask & crate::TAGMASK;
+        let tagmask = single_workspace_mask(tagmask);
         if tagmask == 0 {
             return;
         }
@@ -40,7 +42,7 @@ impl MandirState {
     /// directly: the tag must change on the window's own monitor, not on
     /// the focused one.
     pub fn view_tag_on(&mut self, mon_idx: usize, tagmask: u32) {
-        let tagmask = tagmask & crate::TAGMASK;
+        let tagmask = single_workspace_mask(tagmask);
         if tagmask == 0 || mon_idx >= self.monitors.len() {
             return;
         }
@@ -277,22 +279,13 @@ impl MandirState {
         crate::scripting::fire_tag_switch(self);
     }
 
+    /// Workspace semantics for the legacy `toggleview` action: there
+    /// is no union view to toggle a workspace *into*, so this is
+    /// [`Self::view_tag`] — pressing the currently-viewed workspace
+    /// bounces back to the previous one (the two-slot tagset swap in
+    /// `view_tag_on`), pressing another switches exclusively to it.
     pub fn toggle_view_tag(&mut self, tagmask: u32) {
-        let tagmask = tagmask & crate::TAGMASK;
-        let mon_idx = self.focused_monitor();
-        if mon_idx >= self.monitors.len() {
-            return;
-        }
-        let seltags = self.monitors[mon_idx].seltags;
-        let current = self.monitors[mon_idx].tagset[seltags];
-        let new = current ^ tagmask;
-        if new != 0 {
-            self.monitors[mon_idx].tagset[seltags] = new;
-            self.update_pertag_for_tagset(mon_idx, new);
-            self.arrange_monitor(mon_idx);
-            self.focus_most_recent_visible_or_clear(mon_idx);
-            self.mark_state_dirty();
-        }
+        self.view_tag(tagmask);
     }
 
     pub fn view_relative(&mut self, delta: i32) {
@@ -502,7 +495,7 @@ impl MandirState {
     }
 
     pub fn tag_focused(&mut self, tagmask: u32) {
-        let tagmask = tagmask & crate::TAGMASK;
+        let tagmask = single_workspace_mask(tagmask);
         if tagmask == 0 {
             return;
         }
@@ -539,7 +532,7 @@ impl MandirState {
     /// arranging. Leaving the guard set would make this one client
     /// snap instead of riding the same slide-in as its neighbours.
     pub fn tag_view(&mut self, tagmask: u32) {
-        let tagmask = tagmask & crate::TAGMASK;
+        let tagmask = single_workspace_mask(tagmask);
         if tagmask == 0 {
             return;
         }
@@ -572,34 +565,13 @@ impl MandirState {
         self.tag_focused(1u32 << next);
     }
 
+    /// Workspace semantics for the legacy `toggletag` action: a
+    /// window has exactly one home workspace, so "toggle" cannot add
+    /// a second one — it *moves* the window to the named workspace
+    /// (identical to [`Self::tag_focused`]). Toggling the workspace
+    /// the window already lives on is a no-op move.
     pub fn toggle_client_tag(&mut self, tagmask: u32) {
-        let tagmask = tagmask & crate::TAGMASK;
-        if tagmask == 0 {
-            return;
-        }
-        let Some(idx) = self.focused_client_idx() else {
-            return;
-        };
-
-        let mon_idx = self.clients[idx].monitor;
-        if mon_idx >= self.monitors.len() {
-            return;
-        }
-        let new = self.clients[idx].tags ^ tagmask;
-        if new != 0 {
-            self.animate_tag_departure(idx);
-            self.clients[idx].old_tags = self.clients[idx].tags;
-            self.clients[idx].is_tag_switching = true;
-            self.clients[idx].animation.running = false;
-            self.clients[idx].tags = new;
-            self.arrange_monitor(mon_idx);
-
-            if !self.clients[idx].is_visible_on(mon_idx, self.monitors[mon_idx].current_tagset()) {
-                self.focus_most_recent_visible_or_clear(mon_idx);
-            }
-
-            self.mark_state_dirty();
-        }
+        self.tag_focused(tagmask);
     }
 }
 
@@ -718,8 +690,8 @@ pub fn edge_scroller_decision(
 #[cfg(test)]
 mod decision_tests {
     use super::{
-        EdgeOutcome, carousel_step, carousel_step_within, edge_scroller_decision, gather_wrap_len,
-        transition_forward,
+        carousel_step, carousel_step_within, edge_scroller_decision, gather_wrap_len,
+        transition_forward, EdgeOutcome,
     };
     use crate::layout::LayoutId;
 

@@ -297,7 +297,14 @@ impl MandirState {
             return None;
         }
         let e = self.session.take_placement(app_id, Instant::now())?;
-        let tags = e.tags & crate::TAGMASK;
+        // Independent workspaces: a restored placement lands on
+        // exactly one workspace (lowest bit of the saved mask);
+        // a saved sticky (all-bits) window stays sticky.
+        let tags = if e.tags == u32::MAX {
+            u32::MAX
+        } else {
+            crate::single_workspace_mask(e.tags)
+        };
         let mon = self.monitors.iter().position(|m| m.name == e.monitor)?;
         (tags != 0).then_some((mon, tags))
     }
