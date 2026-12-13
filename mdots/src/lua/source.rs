@@ -48,7 +48,10 @@ pub(super) fn extract_source_config(table: &Table) -> Result<crate::source::Sour
     let build_commands = lua_string_array(table, "build_commands")?;
     let package_commands = lua_string_array(table, "package_commands")?;
 
-    let custom_pkgbuild: Option<String> = table.get("custom_pkgbuild").ok();
+    let custom_nix: Option<String> = table
+        .get("custom_nix")
+        .ok()
+        .or_else(|| table.get("custom_pkgbuild").ok());
     let cache_builds: bool = table.get("cache_builds").unwrap_or(false);
 
     Ok(crate::source::SourceConfig {
@@ -60,7 +63,7 @@ pub(super) fn extract_source_config(table: &Table) -> Result<crate::source::Sour
         runtime_dependencies,
         build_commands,
         package_commands,
-        custom_pkgbuild,
+        custom_nix,
         cache_builds,
     })
 }

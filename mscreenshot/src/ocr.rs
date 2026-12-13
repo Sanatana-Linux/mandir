@@ -173,7 +173,7 @@ mod tests {
     use super::*;
 
     /// Captured verbatim from `tesseract --list-langs` (tesseract 5) on
-    /// the owner's machine after `pacman -S tesseract-data-tur`.
+    /// the owner's machine after `nix profile install nixpkgs#tesseract-data-tur`.
     const LIST_LANGS_ENG_TUR: &str =
         "List of available languages in \"/usr/share/tessdata/\" (3):\neng\nosd\ntur\n";
     /// Same, before tesseract-data-tur was installed.

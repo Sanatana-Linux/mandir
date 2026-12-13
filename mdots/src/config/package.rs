@@ -61,11 +61,11 @@ impl PackageEntry {
     }
 }
 
-/// The type of a package entry (native system package, flatpak, or nix)
+/// The type of a package entry (native nixpkgs package, flatpak, or nix)
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum PackageType {
-    /// Native system package (pacman on Arch)
-    #[serde(alias = "pacman", alias = "native", rename = "native")]
+    /// Native package: a nixpkgs attribute installed into the user profile
+    #[serde(alias = "native", rename = "native")]
     Native,
     #[serde(rename = "flatpak")]
     Flatpak,
@@ -74,12 +74,13 @@ pub enum PackageType {
     Nix,
 }
 
-/// The system package manager to use for native package operations
+/// The system package manager to use for native package operations.
+/// mandir is NixOS-first: the only backend is Nix (user profile).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum PackageManagerType {
-    /// Arch Linux pacman (with AUR helper support)
-    Pacman,
+    /// Nix (user profile via `nix profile`)
+    Nix,
 }
 
 /// Package list file (base.yaml, host files, legacy modules)

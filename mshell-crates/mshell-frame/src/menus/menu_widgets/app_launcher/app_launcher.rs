@@ -1773,7 +1773,6 @@ fn should_auto_close_after_activation(id: &str) -> bool {
     // "Google search", etc. immediately reveals the real result set.
     if id.starts_with("providers:")
         || id.starts_with("websearch:engine:")
-        || id == "archpkgs:engine"
         // `ai`: asking (and the answer streaming in) happens in place.
         || matches!(id, "ai:ask" | "ai:state" | "ai:hint")
     {
@@ -1806,11 +1805,8 @@ fn seeded_text_uses_explicit_provider(text: &str) -> bool {
             "g" | "y"
                 | "ddg"
                 | "gh"
-                | "aur"
-                | "arch"
                 | "wiki"
                 | "p"
-                | "pacman"
                 | "audio"
                 | "sink"
                 | "bt"

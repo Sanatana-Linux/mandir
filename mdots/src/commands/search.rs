@@ -1,46 +1,40 @@
 use anyhow::{Context, Result};
 use colored::*;
+use std::io::Write;
 use std::process::{Command, Stdio};
 
-use crate::config::{ConfigPaths, PackageManagerType, load_config};
+use crate::config::ConfigPaths;
 
-/// Run interactive package search with fzf and install selected packages
+/// Run interactive package search with fzf and install selected packages.
+///
+/// The catalogue is nixpkgs (`nix search nixpkgs '^' --json`, parsed to
+/// attribute names) — the Nix-native analogue of listing every repo
+/// package. Selection installs through `mdots install <name>`.
 pub fn run(paths: &ConfigPaths) -> Result<()> {
+    let _ = paths;
     // Check if fzf is installed
     if which::which("fzf").is_err() {
         anyhow::bail!("fzf is not installed. Please install fzf to use the search command.");
     }
 
-    // Load config and create backend
-    let config = load_config(paths)?;
-    let backend = crate::backend::create_backend(&config)?;
-    let pm_type = crate::config::resolve_package_manager(&config)?;
+    let names =
+        list_all_package_names().context("Failed to list nixpkgs packages (is nix available?)")?;
+    if names.is_empty() {
+        anyhow::bail!("nixpkgs search returned no packages");
+    }
 
-    // List every package with the helper and pipe it into fzf. Both run as
-    // argv — the configured helper name never passes through `sh -c`.
-    let output = match pm_type {
-        PackageManagerType::Pacman => {
-            let helper = backend.package_info_command().to_string();
-            let (program, args) = list_command(&helper);
-            let mut list = Command::new(program)
-                .args(args)
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .spawn()
-                .with_context(|| format!("Failed to run {helper}"))?;
-            let list_out = list
-                .stdout
-                .take()
-                .context("Failed to capture the package list")?;
-            let output = Command::new("fzf")
-                .args(fzf_args(&helper))
-                .stdin(Stdio::from(list_out))
-                .output()
-                .context("Failed to run fzf")?;
-            let _ = list.wait();
-            output
+    let mut fzf = Command::new("fzf")
+        .args(fzf_args())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .context("Failed to run fzf")?;
+    if let Some(mut stdin) = fzf.stdin.take() {
+        for name in &names {
+            writeln!(stdin, "{name}").ok();
         }
-    };
+    }
+    let output = fzf.wait_with_output().context("Failed to run fzf")?;
 
     if !output.status.success() {
         println!("{} Search cancelled", "✗".yellow());
@@ -105,25 +99,45 @@ pub fn run(paths: &ConfigPaths) -> Result<()> {
     Ok(())
 }
 
-/// Program and arguments that list every installable package name.
-fn list_command(helper: &str) -> (&str, [&'static str; 2]) {
-    (helper, ["-Slq", "--color=never"])
+/// Every nixpkgs attribute name, via `nix search nixpkgs '^' --json`.
+fn list_all_package_names() -> Result<Vec<String>> {
+    let out = Command::new("nix")
+        .args(["search", "--no-update-lock-file", "--json", "nixpkgs", "^"])
+        .output()
+        .context("Failed to run nix search")?;
+    if !out.status.success() {
+        anyhow::bail!("nix search failed");
+    }
+    Ok(parse_search_names(&out.stdout))
 }
 
-/// Single-quote `s` for a POSIX shell.
-fn sh_quote(s: &str) -> String {
-    format!("'{}'", s.replace('\'', r"'\''"))
+/// Attribute names (final path segment, deduplicated, sorted) from a
+/// `nix search --json` result map.
+fn parse_search_names(bytes: &[u8]) -> Vec<String> {
+    let Ok(value) = serde_json::from_slice::<serde_json::Value>(bytes) else {
+        return Vec::new();
+    };
+    let Some(map) = value.as_object() else {
+        return Vec::new();
+    };
+    let mut names: Vec<String> = map
+        .keys()
+        .filter_map(|attr| attr.rsplit('.').next().map(str::to_string))
+        .collect();
+    names.sort();
+    names.dedup();
+    names
 }
 
-/// fzf arguments. `--preview` is the one place fzf itself runs a shell
-/// command, so the helper name is quoted there.
-fn fzf_args(helper: &str) -> Vec<String> {
-    let preview = format!("{} -Si {{1}} --color=never", sh_quote(helper));
+/// fzf arguments. The preview runs `nix search` for the selected name;
+/// `{1}` is fzf's own field placeholder (package names here are nixpkgs
+/// attributes, a safe charset — no shell text of ours is spliced in).
+fn fzf_args() -> Vec<String> {
     [
         "--multi",
         "--ansi",
         "--preview",
-        &preview,
+        "nix search nixpkgs {1}",
         "--preview-window=right:60%:wrap",
         "--header=→ Interactive package search\nℹ Use TAB to select multiple packages, ENTER to install",
         "--prompt=Search packages > ",
@@ -143,32 +157,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn helper_name_is_an_argv_element_not_shell_text() {
-        // A configured aur_helper used to be spliced into `sh -c`; a value with
-        // shell syntax would have run as a command.
-        let evil = "yay; touch pwned";
-        let (program, args) = list_command(evil);
-        assert_eq!(program, evil);
-        assert_eq!(args, ["-Slq", "--color=never"]);
+    fn search_names_parse_and_dedupe() {
+        let bytes = br#"{
+            "legacyPackages.x86_64-linux.vim": {},
+            "legacyPackages.x86_64-linux.ripgrep": {},
+            "vimPlugins.vim-go": {},
+            "legacyPackages.aarch64-linux.vim": {}
+        }"#;
+        assert_eq!(parse_search_names(bytes), ["ripgrep", "vim", "vim-go"]);
     }
 
     #[test]
-    fn fzf_preview_quotes_the_helper() {
-        let args = fzf_args("my helper'; touch pwned #");
+    fn fzf_preview_is_the_nix_search() {
+        let args = fzf_args();
         let preview = args
             .iter()
             .position(|a| a == "--preview")
             .map(|i| args[i + 1].clone())
             .unwrap();
-        assert_eq!(
-            preview,
-            r#"'my helper'\''; touch pwned #' -Si {1} --color=never"#
-        );
+        assert_eq!(preview, "nix search nixpkgs {1}");
         assert!(args.iter().any(|a| a == "--multi"));
-    }
-
-    #[test]
-    fn sh_quote_plain_word() {
-        assert_eq!(sh_quote("paru"), "'paru'");
     }
 }

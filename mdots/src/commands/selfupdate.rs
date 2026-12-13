@@ -19,9 +19,9 @@ const OLD_SELF_UPDATE_COPY: &str = "/usr/local/bin/mdots";
 fn update_advice(exe: Option<&Path>, old_copy_exists: bool) -> String {
     let mut advice = String::from(
         "mdots ships with mandir and is updated with it, not on its own:\n  \
-         Arch / CachyOS: update the mandir-git package (e.g. `paru -Syu mandir-git`, or \
-         `./install.sh` from a mandir checkout)\n  \
-         Debian / Ubuntu: re-run `./install.sh` from an updated mandir checkout",
+         NixOS: update the mandir flake input and rebuild (`nixos-rebuild switch`), or \
+         `nix profile install github:Sanatana-Linux/mandir#mdots`\n  \
+         From source: re-run `./install.sh` from an updated mandir checkout",
     );
     let running_old_copy = exe.is_some_and(|p| p == Path::new(OLD_SELF_UPDATE_COPY));
     if old_copy_exists || running_old_copy {
@@ -47,7 +47,7 @@ mod tests {
     #[test]
     fn points_at_the_package_and_never_at_a_git_build() {
         let advice = update_advice(Some(Path::new("/usr/bin/mdots")), false);
-        assert!(advice.contains("mandir-git"));
+        assert!(advice.contains("nixos-rebuild"));
         assert!(advice.contains("./install.sh"));
         assert!(!advice.contains("/usr/local/bin"));
         assert!(!advice.contains("cargo"));

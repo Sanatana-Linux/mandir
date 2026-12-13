@@ -201,7 +201,7 @@ system_backups:
 
 # Update hooks (optional - run scripts before/after system updates)
 # update_hooks:
-#   pre_update: "scripts/pre-update.sh"   # Run before yay -Syu
+#   pre_update: "scripts/pre-update.sh"   # Run before a system update
 #   post_update: "scripts/post-update.sh" # Run after flatpak update
 #   behavior: ask                          # Options: ask, always, once, skip
 #   devel: false                           # Set to true to always use --devel flag (updates -git packages)

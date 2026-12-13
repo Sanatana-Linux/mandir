@@ -56,14 +56,14 @@ pub(super) fn run_nix_config_init(paths: &ConfigPaths) -> Result<()> {
 
     let pkg_manager_type = crate::config::detect_package_manager_type().unwrap_or_else(|_| {
         println!(
-            "{} Could not auto-detect package manager, defaulting to pacman",
+            "{} Could not auto-detect package manager, defaulting to nix",
             "⚠".yellow()
         );
-        crate::config::PackageManagerType::Pacman
+        crate::config::PackageManagerType::Nix
     });
 
     let pkg_manager_str = match pkg_manager_type {
-        crate::config::PackageManagerType::Pacman => "pacman",
+        crate::config::PackageManagerType::Nix => "nix",
     };
 
     println!(
@@ -201,10 +201,8 @@ pub(super) fn run_nix_init(paths: &ConfigPaths) -> Result<()> {
             println!("{} nix-daemon started successfully", "✓".green());
         }
     } else {
-        // Autodetect package manager for nix installation (can't load config yet)
-        let pm_type = crate::config::detect_package_manager_type()?;
         println!("{} Installing Nix...", "→".blue());
-        crate::nix::install_nix(&pm_type)?;
+        crate::nix::install_nix()?;
         println!("{} Nix installed successfully", "✓".green());
         println!();
         println!(

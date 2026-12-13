@@ -25,9 +25,7 @@ pub use package::{
 pub use paths::{
     ConfigPaths, declared_packages_paths, is_lua_config, is_nix_config, resolve_config_path,
 };
-pub use resolve::{
-    detect_package_manager_type, resolve_aur_helper, resolve_editor, resolve_package_manager,
-};
+pub use resolve::{detect_package_manager_type, resolve_editor, resolve_package_manager};
 pub use settings::{
     ConfigBackupsSettings, CursorConfig, DefaultAppsConfig, DefaultsScope, FlatpakScope,
     FontConfig, GtkThemingConfig, ModuleProcessing, QtBackend, QtThemingConfig, RunHooksAsUser,
@@ -142,15 +140,10 @@ pub struct Config {
     #[serde(default)]
     pub editor: Option<String>,
 
-    /// Package manager type: pacman (Arch and Arch-based distros)
+    /// Package manager type: nix (the only backend; see PackageManagerType)
     /// Auto-detected during `mdots init`, can be overridden
     #[serde(default)]
     pub package_manager: Option<PackageManagerType>,
-
-    /// AUR helper to use for package management (paru, yay, etc.)
-    /// Only applicable when package_manager is "pacman"
-    #[serde(default)]
-    pub aur_helper: Option<String>,
 
     /// Run sync operations with sudo (default: false)
     #[serde(default)]
@@ -419,14 +412,14 @@ secrets:
     fn test_merge_package_manager_filled_when_main_unset() {
         let mut main = cfg("host: main");
         assert!(main.package_manager.is_none());
-        main.merge(cfg("host: other\npackage_manager: pacman"));
-        assert_eq!(main.package_manager, Some(PackageManagerType::Pacman));
+        main.merge(cfg("host: other\npackage_manager: nix"));
+        assert_eq!(main.package_manager, Some(PackageManagerType::Nix));
     }
 
     #[test]
     fn test_merge_package_manager_main_wins_when_set() {
-        let mut main = cfg("host: main\npackage_manager: pacman");
+        let mut main = cfg("host: main\npackage_manager: nix");
         main.merge(cfg("host: other")); // import leaves it unset
-        assert_eq!(main.package_manager, Some(PackageManagerType::Pacman));
+        assert_eq!(main.package_manager, Some(PackageManagerType::Nix));
     }
 }

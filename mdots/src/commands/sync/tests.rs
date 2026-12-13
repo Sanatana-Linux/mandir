@@ -9,7 +9,7 @@ fn test_partition_protected_separates_critical_packages() {
         "linux".to_string(),
         "steam".to_string(),
         "glibc".to_string(),
-        "pacman".to_string(),
+        "nix".to_string(),
     ]);
     // Ordinary packages stay removable, in order.
     assert_eq!(removable, vec!["firefox".to_string(), "steam".to_string()]);
@@ -18,11 +18,7 @@ fn test_partition_protected_separates_critical_packages() {
     p.sort();
     assert_eq!(
         p,
-        vec![
-            "glibc".to_string(),
-            "linux".to_string(),
-            "pacman".to_string()
-        ]
+        vec!["glibc".to_string(), "linux".to_string(), "nix".to_string()]
     );
 }
 
@@ -175,10 +171,10 @@ fn test_compute_installable_ignores_nix_packages() {
     assert!(flatpak.is_empty());
 }
 
-// --- Dry-run smoke: config-tree loading + plan computation (no pacman) ------
+// --- Dry-run smoke: config-tree loading + plan computation (no nix call) ------
 //
 // BOUNDARY: `compute_installable` and `compute_prune_preview` are pure
-// functions that take already-resolved package/installed sets. The pacman
+// functions that take already-resolved package/installed sets. The nix
 // query (`PackageManager::get_installed_native_packages`) is invoked by
 // `sync::run()` before the dry-run guard and is NOT called here. These tests
 // exercise config loading (pure file I/O) and plan computation (pure logic)
@@ -231,7 +227,7 @@ fn dry_run_plan_loads_minimal_config_tree_and_resolves_packages() {
     assert_eq!(config.host, "test-host");
     assert!(config.enabled_modules.contains(&"trivial".to_string()));
 
-    // Declared-package resolution reads YAML — no pacman call.
+    // Declared-package resolution reads YAML — no nix call.
     let pkg_manager = PackageManager::new(paths.clone());
     let declared = pkg_manager
         .get_declared_packages(&config)

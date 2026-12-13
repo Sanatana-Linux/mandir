@@ -293,7 +293,6 @@ pub(super) fn validate_config_table_detailed(table: &Table, result: &mut LuaVali
         "update_hooks",
         "default_apps",
         "editor",
-        "aur_helper",
     ];
 
     if let Ok(pairs) = table

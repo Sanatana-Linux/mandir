@@ -20,15 +20,15 @@ pub fn list(paths: &ConfigPaths) -> Result<()> {
     println!();
 
     for source in &sources {
-        let installed = builder::is_pacman_installed(&source.config.name);
+        let installed = builder::is_native_installed(&source.config.name);
         let status = if installed {
             "installed".green()
         } else {
             "not installed".yellow()
         };
 
-        let format_tag = if source.config.custom_pkgbuild.is_some() {
-            " [custom PKGBUILD]".dimmed()
+        let format_tag = if source.config.custom_nix.is_some() {
+            " [custom nix]".dimmed()
         } else {
             "".dimmed()
         };
@@ -146,7 +146,7 @@ pub fn rebuild(paths: &ConfigPaths, name: Option<&str>) -> Result<()> {
 
 /// Remove (uninstall) a source-built package
 pub fn remove(name: &str) -> Result<()> {
-    if !builder::is_pacman_installed(name) {
+    if !builder::is_native_installed(name) {
         println!("{} '{}' is not installed", "→".yellow(), name.bold());
         return Ok(());
     }
@@ -172,11 +172,11 @@ pub fn status(paths: &ConfigPaths) -> Result<()> {
 
     let installed_count = sources
         .iter()
-        .filter(|s| builder::is_pacman_installed(&s.config.name))
+        .filter(|s| builder::is_native_installed(&s.config.name))
         .count();
 
     for source in &sources {
-        let installed = builder::is_pacman_installed(&source.config.name);
+        let installed = builder::is_native_installed(&source.config.name);
         let marker = if installed {
             "✓".green()
         } else {
@@ -201,7 +201,7 @@ pub fn sync_sources(paths: &ConfigPaths) -> Result<()> {
 
     let uninstalled: Vec<_> = sources
         .iter()
-        .filter(|s| !builder::is_pacman_installed(&s.config.name))
+        .filter(|s| !builder::is_native_installed(&s.config.name))
         .collect();
 
     if uninstalled.is_empty() {

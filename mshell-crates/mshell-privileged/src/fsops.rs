@@ -19,8 +19,8 @@ use std::path::{Path, PathBuf};
 /// files, not data).
 pub const MAX_CONTENT: u64 = 16 * 1024 * 1024;
 
-/// Where the logical paths (`/etc/…`, `/var/cache/pacman/pkg/…`,
-/// `/proc/acpi/ibm/fan`, `/usr/bin/pacman`) live. `/` for every real
+/// Where the logical paths (`/etc/…`, `/var/cache/…`,
+/// `/proc/acpi/ibm/fan`, `/usr/bin/<tool>`) live. `/` for every real
 /// run; a fixture tree only for an unprivileged test run
 /// ([`crate::run::sysroot_from_env`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -139,7 +139,7 @@ pub fn open_parent(root: &Sysroot, top: &str, logical: &Path) -> Result<InDir, E
         )),
         _ => Error::Io(format!("{}: {e}", what.display())),
     };
-    // `top` itself (/etc, /var/cache/pacman/pkg) is opened from `/` the
+    // `top` itself (/etc, /var/cache/…) is opened from `/` the
     // same way, so a symlinked /etc is refused too.
     let base = root.phys(Path::new("/"));
     let c = cstr(base.as_os_str())?;

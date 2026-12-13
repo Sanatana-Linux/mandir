@@ -242,7 +242,7 @@ pub fn run(paths: &ConfigPaths, opts: SyncOptions) -> Result<()> {
     let declared = pkg_manager.get_declared_packages(&config)?;
 
     // Get installed packages
-    let installed_pacman = pkg_manager.get_installed_native_packages(&config)?;
+    let installed_native = pkg_manager.get_installed_native_packages(&config)?;
     let flatpak_scope = match config.flatpak_scope {
         FlatpakScope::User => "--user",
         FlatpakScope::System => "--system",
@@ -253,18 +253,18 @@ pub fn run(paths: &ConfigPaths, opts: SyncOptions) -> Result<()> {
         crate::ui::detail(&format!(
             "{} declared · {} installed",
             declared.len(),
-            installed_pacman.len()
+            installed_native.len()
         ));
     }
 
     // Create maps for quick lookup
-    let installed_pacman_map: HashMap<String, String> = installed_pacman.into_iter().collect();
+    let installed_native_map: HashMap<String, String> = installed_native.into_iter().collect();
 
     let installed_flatpak_set: HashSet<String> = installed_flatpaks.into_iter().collect();
 
     // Build sync plan: declared-but-not-installed packages.
     let (to_install, flatpak_to_install) =
-        compute_installable(&declared, &installed_pacman_map, &installed_flatpak_set);
+        compute_installable(&declared, &installed_native_map, &installed_flatpak_set);
 
     // Find packages to remove (if pruning): tracked in state, no longer
     // declared, and still installed.
@@ -277,7 +277,7 @@ pub fn run(paths: &ConfigPaths, opts: SyncOptions) -> Result<()> {
         let (native, flatpak) = compute_prunable(
             &state.packages,
             &declared_names,
-            &installed_pacman_map,
+            &installed_native_map,
             &installed_flatpak_set,
         );
         to_remove = native;

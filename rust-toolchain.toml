@@ -4,8 +4,8 @@
 # Tracks the project MSRV (Cargo.toml `rust-version`); bump it deliberately
 # (and run a clippy/fmt pass) rather than tracking `stable`.
 #
-# rustup honours this automatically; Arch's pacman `rust` ignores it and uses
-# the system toolchain, which is fine for the AUR -git package.
+# rustup honours this automatically; a distro-packaged rustc may ignore it
+# and use the system toolchain instead.
 [toolchain]
 # Pinned to a current stable. The dependency floor is 1.93 (the `fixed` crate;
 # relm4 needs 1.92), reflected in Cargo.toml `rust-version` — this pin sits at

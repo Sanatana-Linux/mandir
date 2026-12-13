@@ -316,7 +316,7 @@ pub(super) fn validate_module_content(
                             message: "Package table entry must have 'name' field".to_string(),
                             line: None,
                             hint: Some(
-                                "Use: { name = \"package-name\", type = \"pacman\" }".to_string(),
+                                "Use: { name = \"package-name\", type = \"nix\" }".to_string(),
                             ),
                         });
                     }

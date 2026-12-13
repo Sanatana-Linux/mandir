@@ -379,7 +379,7 @@ fn run_packages_merge(paths: &ConfigPaths, dry_run: bool, include_deps: bool) ->
     // Get all declared packages
     let declared = pkg_manager.get_declared_packages(&config)?;
 
-    let declared_pacman_names: HashSet<String> = declared
+    let declared_native_names: HashSet<String> = declared
         .iter()
         .filter(|p| matches!(p.package_type, crate::config::PackageType::Native))
         .map(|p| p.name.clone())
@@ -394,7 +394,7 @@ fn run_packages_merge(paths: &ConfigPaths, dry_run: bool, include_deps: bool) ->
     println!(
         "{} Found {} packages declared in config",
         "→".blue(),
-        (declared_pacman_names.len() + declared_flatpak_names.len())
+        (declared_native_names.len() + declared_flatpak_names.len())
             .to_string()
             .green()
     );
@@ -402,7 +402,7 @@ fn run_packages_merge(paths: &ConfigPaths, dry_run: bool, include_deps: bool) ->
     // Find unmanaged packages
     let unmanaged_packages: Vec<String> = installed_packages
         .iter()
-        .filter(|pkg| !declared_pacman_names.contains(*pkg))
+        .filter(|pkg| !declared_native_names.contains(*pkg))
         .cloned()
         .collect();
 
@@ -423,7 +423,7 @@ fn run_packages_merge(paths: &ConfigPaths, dry_run: bool, include_deps: bool) ->
 
         let all_installed: Vec<String> = backend.get_all_packages()?;
         let explicit_set: HashSet<String> = installed_packages.iter().cloned().collect();
-        let declared_set: HashSet<String> = declared_pacman_names.clone();
+        let declared_set: HashSet<String> = declared_native_names.clone();
 
         // Dependencies are packages that are:
         // 1. Installed (all packages)
@@ -478,7 +478,7 @@ fn run_packages_merge(paths: &ConfigPaths, dry_run: bool, include_deps: bool) ->
     println!("{}", "These are packages you installed manually:".dimmed());
     println!();
 
-    // Display pacman packages
+    // Display nix packages
     for pkg in &unmanaged_packages {
         println!("  • {}", pkg);
     }
@@ -518,7 +518,7 @@ fn run_packages_merge(paths: &ConfigPaths, dry_run: bool, include_deps: bool) ->
         println!("{}", "What is this module?".bold());
         println!("  • A module containing your manually installed packages");
         println!("  • Enable it in your host config to use these packages");
-        println!("  • Handles both pacman packages and flatpaks");
+        println!("  • Handles both nix packages and flatpaks");
         println!("  • You can gradually move packages to other modules");
         if include_deps {
             println!();
@@ -625,7 +625,7 @@ fn run_packages_merge(paths: &ConfigPaths, dry_run: bool, include_deps: bool) ->
         .map(|entry| entry.name().to_string())
         .collect();
 
-    // Add unmanaged pacman packages
+    // Add unmanaged native packages
     let mut added_count = 0;
     for pkg in &unmanaged_packages {
         if !existing_names.contains(pkg) {
@@ -1018,7 +1018,6 @@ fn run_services_merge(paths: &ConfigPaths, dry_run: bool, user_scope: bool) -> R
             strict_package_order: false,
             package_manager: config.package_manager.clone(),
             editor: None,
-            aur_helper: None,
             sync_sudo: false,
             auto_commit: false,
             nix: crate::config::NixConfig::default(),
@@ -1351,7 +1350,6 @@ fn run_defaults_merge(paths: &ConfigPaths, dry_run: bool) -> Result<()> {
             strict_package_order: false,
             package_manager: config.package_manager.clone(),
             editor: None,
-            aur_helper: None,
             sync_sudo: false,
             auto_commit: false,
             nix: crate::config::NixConfig::default(),

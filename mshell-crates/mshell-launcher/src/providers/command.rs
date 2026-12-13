@@ -132,9 +132,7 @@ const INTERACTIVE: &[&str] = &[
     "journalctl",
     "nmtui",
     "bluetoothctl",
-    "pacman",
-    "paru",
-    "yay",
+    "nixos-rebuild",
     "qalc",
     "bc",
     "claude",
@@ -787,7 +785,7 @@ mod tests {
     fn interactive_detection() {
         for e in [
             "htop",
-            "sudo pacman -Syu",
+            "sudo nixos-rebuild switch",
             "/usr/bin/nvim foo",
             "FOO=1 python3",
             "env TERM=x ssh vhay",

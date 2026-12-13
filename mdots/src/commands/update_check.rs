@@ -1,5 +1,5 @@
-//! `mdots update --check`: what an update would bring in, before anything is installed. Pacman (via `checkupdates`, else the
-//! cached databases), the AUR helper (`-Qua`) and Flatpak (`flatpak remote-ls --updates`, in the configured scope). All queries
+//! `mdots update --check`: what an update would bring in, before anything is installed. Nix profile packages (installed
+//! versions vs nixpkgs) and Flatpak (`flatpak remote-ls --updates`, in the configured scope). All queries
 //! are read-only; a source that cannot be checked is reported as a warning instead of failing the whole check.
 
 use anyhow::{Context, Result};
@@ -48,7 +48,7 @@ impl UpdateCheckReport {
     }
 }
 
-/// Collects the available updates from the native package manager (with the AUR) and Flatpak.
+/// Collects the available updates from the native (Nix) package manager and Flatpak.
 pub fn collect(config: &Config, backend: &dyn PkgBackend) -> UpdateCheckReport {
     UpdateCheckReport {
         package_manager: check_package_manager(backend),
@@ -148,18 +148,12 @@ fn version_text(update: &PackageUpdate) -> String {
 }
 
 fn check_package_manager(backend: &dyn PkgBackend) -> UpdateSection {
-    let mut section = UpdateSection::new("Package manager (pacman/AUR)");
+    let mut section = UpdateSection::new("Package manager (Nix)");
     match backend.check_updates() {
         Ok(updates) => section.updates = updates,
         Err(error) => section
             .warnings
             .push(format!("Update check failed: {}", error)),
-    }
-    if which::which("checkupdates").is_err() {
-        section.notes.push(
-            "checkupdates not found; used the cached pacman databases. Install pacman-contrib for a fresh check."
-                .to_string(),
-        );
     }
     section
 }

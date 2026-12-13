@@ -114,15 +114,9 @@ pub(super) fn run_advanced_lua(paths: &ConfigPaths) -> Result<()> {
 
     // Detect system settings
     let backup_tool = detect_backup_tool();
-    let aur_helper = detect_aur_helper();
     let default_apps = detect_default_apps();
 
     println!("  {} Detected hostname: {}", "→".blue(), hostname.green());
-    println!(
-        "  {} Detected AUR helper: {}",
-        "→".blue(),
-        aur_helper.green()
-    );
     println!(
         "  {} Detected default apps: browser={}, terminal={}, editor={}, file_manager={}",
         "→".blue(),
@@ -235,7 +229,7 @@ return {{
     flatpak_scope = "user",
     auto_prune = false,
     module_processing = "parallel",
-    aur_helper = "{aur_helper}",
+    package_manager = "nix",
 
     -- Backup settings
     config_backups = {{
@@ -255,7 +249,6 @@ return {{
                 hostname = hostname,
                 desc = machine_desc,
                 backup_tool = backup_tool,
-                aur_helper = aur_helper,
                 browser = default_apps.browser,
                 terminal = default_apps.terminal,
                 text_editor = default_apps.text_editor,
@@ -345,7 +338,7 @@ return {{
     flatpak_scope = "user",
     auto_prune = false,
     module_processing = "parallel",
-    aur_helper = "{aur_helper}",
+    package_manager = "nix",
 
     -- Backup settings
     config_backups = {{
@@ -364,7 +357,6 @@ return {{
 "#,
                 desc = machine_desc,
                 backup_tool = backup_tool,
-                aur_helper = aur_helper,
                 browser = default_apps.browser,
                 terminal = default_apps.terminal,
                 text_editor = default_apps.text_editor,
@@ -408,7 +400,7 @@ local packages = {{
     -- "htop",
 
     -- mdots dependencies (uncomment as needed)
-    -- "{aur_helper}",       -- AUR helper
+    -- "mdots",              -- mdots itself (built from source)
     -- "fzf",                -- Fuzzy finder (for mdots TUI)
 {backup_tool_line}
 }}
@@ -428,7 +420,6 @@ return {{
     packages = packages,
 }}
 "#,
-            aur_helper = aur_helper,
             backup_tool_line = if backup_tool == "timeshift" || backup_tool == "snapper" {
                 format!(
                     "    \"{}\",               -- System backup tool",

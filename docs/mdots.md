@@ -1,6 +1,6 @@
 # mdots — declarative dotfiles and package manager
 
-`mdots` is a declarative Arch Linux package + dotfiles manager that lives in the mandir workspace. It lets you describe the exact set of packages (pacman/AUR, Flatpak, Nix) and SOPS/age-encrypted secrets you want on each machine, then drives `paru`/`yay`/`flatpak`/`home-manager` to make reality match the declaration.
+`mdots` is a declarative dotfiles manager that lives in the mandir workspace. It lets you describe the exact set of packages (nixpkgs attributes installed into the user profile, Flatpak, and Nix/home-manager packages) and SOPS/age-encrypted secrets you want on each machine, then drives `nix profile`/`flatpak`/`home-manager` to make reality match the declaration. mandir is Nix-first: mdots' only native backend is Nix (there is no pacman/AUR backend).
 
 Key properties:
 
@@ -63,8 +63,8 @@ flatpak_scope: user              # "user" (default) or "system"
 flatpak_remote: flathub          # remote Flatpaks install from (default: flathub); a package's `remote:` wins
 auto_prune: false                # remove untracked packages on sync
 
-# AUR / pacman
-package_manager: pacman          # auto-detected; only "pacman" supported today
+# Native packages are nixpkgs attributes installed into the user profile
+package_manager: nix             # only "nix" is supported
 aur_helper: paru                 # paru, yay, …
 
 # Multi-host reuse

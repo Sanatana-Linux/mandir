@@ -178,7 +178,7 @@ pub struct UpdateHooksConfig {
     #[serde(default = "default_hook_behavior")]
     pub behavior: String,
 
-    /// Enable --devel flag for AUR helper to update VCS packages (e.g., -git packages)
+    /// Accepted for compatibility; ignored on Nix (profile upgrades are wholesale)
     #[serde(default)]
     pub devel: bool,
 

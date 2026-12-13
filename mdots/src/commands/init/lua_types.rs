@@ -72,12 +72,11 @@ mdots.system = {}
 ---@field version fun(name: string): string|nil Get package version
 ---@field is_available fun(name: string): boolean Check if package is in repos
 ---@field repo fun(name: string): string|nil Get package repository
----@field is_foreign fun(name: string): boolean Check if package is from AUR
+---@field is_foreign fun(name: string): boolean Check if package is in the profile but not in nixpkgs
 ---@field list_installed fun(): string[] Get all installed packages
 ---@field list_explicit fun(): string[] Get explicitly installed packages
 ---@field flatpak_installed fun(id: string): boolean Check if flatpak is installed
 ---@field flatpak_version fun(id: string): string|nil Get flatpak version
----@field aur_available fun(name: string): boolean Check if package is in AUR
 mdots.package = {}
 
 ---@class mdots.file

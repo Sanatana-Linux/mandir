@@ -29,9 +29,11 @@ pub fn run(paths: &ConfigPaths, package_name: &str, json: bool) -> Result<()> {
     let config_path = resolve_config_path(paths)?;
     let mut locations = Vec::new();
 
-    // Check if package is installed (check both pacman and flatpak)
+    // Check if package is installed (check both nix profile and flatpak)
     let pm = PackageManager::new(paths.clone());
-    let installed_pacman = pm.get_installed_pacman_packages().unwrap_or_default();
+    let installed_native = pm
+        .get_installed_native_packages(&config)
+        .unwrap_or_default();
 
     let flatpak_scope = match &config.flatpak_scope {
         crate::config::FlatpakScope::User => "--user",
@@ -39,7 +41,7 @@ pub fn run(paths: &ConfigPaths, package_name: &str, json: bool) -> Result<()> {
     };
     let installed_flatpaks = pm.get_installed_flatpaks(flatpak_scope).unwrap_or_default();
 
-    let is_installed = installed_pacman.contains_key(package_name)
+    let is_installed = installed_native.contains_key(package_name)
         || installed_flatpaks.contains(&package_name.to_string());
 
     // 1. Search in base.yaml

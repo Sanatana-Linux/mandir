@@ -158,7 +158,7 @@ in
     # The workspace tests want a live Wayland/D-Bus/GPU seat; CI runs them.
     doCheck = false;
 
-    # Mirrors the PKGBUILD's package(): binaries, the uwsm session entry +
+    # Mirrors install.sh's layout: binaries, the uwsm session entry +
     # its wrapper scripts, the user units, the mandir-portal backend, data
     # files and man pages — with every /usr path rewritten to $out.
     installPhase = ''
@@ -197,6 +197,20 @@ in
         "$out/share/wayland-sessions/mandir-uwsm.desktop"
       usr "$out/share/wayland-sessions/mandir-uwsm.desktop"
       install -Dm644 contrib/sessions/uwsm-env-mandir "$out/etc/xdg/uwsm/env-mandir"
+
+      # mlogind login manager: system unit + /etc assets for the NixOS
+      # module (programs.mandir.greeter) to link into place.
+      install -Dm644 mlogind/extra/mlogind.service "$out/lib/systemd/system/mlogind.service"
+      usr "$out/lib/systemd/system/mlogind.service"
+      install -Dm644 mlogind/extra/config.toml "$out/share/mlogind/config.toml"
+      install -Dm644 mlogind/extra/variables.toml "$out/share/mlogind/variables.toml"
+      install -Dm755 mlogind/extra/xsetup.sh "$out/share/mlogind/xsetup.sh"
+      install -Dm644 mlogind/extra/mlogind.pam "$out/share/mlogind/pam.d/mlogind"
+      install -Dm644 mlogind/extra/mlogind-greeter.pam "$out/share/mlogind/pam.d/mlogind-greeter"
+      install -Dm644 mlogind/extra/mlogind-autologin.pam "$out/share/mlogind/pam.d/mlogind-autologin"
+      install -Dm644 mlogind/extra/mlogind.sysusers "$out/lib/sysusers.d/mlogind.conf"
+      install -Dm644 mlogind/extra/60-mlogind-greeter.rules \
+        "$out/share/polkit-1/rules.d/60-mlogind-greeter.rules"
 
       # User units (NixOS: systemd.packages; the module adds the wants).
       install -Dm644 assets/mshell.service "$out/lib/systemd/user/mshell.service"

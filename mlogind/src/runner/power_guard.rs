@@ -127,7 +127,7 @@ mod tests {
     const CLOSING_SESSION: &str = "UID=1000\nSTATE=closing\nCLASS=user\n";
 
     fn inhibitor(what: &str, mode: &str) -> String {
-        format!("WHAT={what}\nMODE={mode}\nUID=0\nWHO=pacman\nWHY=\"Updating\"\n")
+        format!("WHAT={what}\nMODE={mode}\nUID=0\nWHO=nix-rebuild\nWHY=\"Updating\"\n")
     }
 
     fn s(v: &[&str]) -> Vec<String> {
@@ -156,7 +156,7 @@ mod tests {
         let inhibitors = vec![inhibitor("shutdown:idle", "block")];
         assert_eq!(
             refusal(&[], &inhibitors, PowerKind::Shutdown).as_deref(),
-            Some("Blocked by pacman")
+            Some("Blocked by nix-rebuild")
         );
         assert_eq!(refusal(&[], &inhibitors, PowerKind::Sleep), None);
     }

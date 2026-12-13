@@ -1,4 +1,4 @@
-//! Detect the user's tools (backup tool, AUR helper, default applications)
+//! Detect the user's tools (backup tool, default applications)
 //! for the generated templates.
 
 use super::*;
@@ -31,25 +31,9 @@ pub(super) fn detect_backup_tool() -> String {
         "→".yellow(),
         "timeshift".cyan()
     );
-    println!("    Install with: sudo pacman -S timeshift");
-    println!("    Or: sudo pacman -S snapper");
+    println!("    Install with: nix profile install nixpkgs#timeshift");
+    println!("    Or: nix profile install nixpkgs#snapper");
     "timeshift".to_string()
-}
-
-/// Detect which AUR helper is installed
-pub(super) fn detect_aur_helper() -> String {
-    // Check for paru first (preferred)
-    if which::which("paru").is_ok() {
-        return "paru".to_string();
-    }
-
-    // Check for yay
-    if which::which("yay").is_ok() {
-        return "yay".to_string();
-    }
-
-    // Default to paru if neither is found
-    "paru".to_string()
 }
 
 /// Detect default applications using xdg-mime

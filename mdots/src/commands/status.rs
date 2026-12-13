@@ -54,7 +54,7 @@ struct ConfigInfo {
 
 #[derive(Serialize)]
 struct PackageStats {
-    pacman: usize,
+    native: usize,
     flatpak: usize,
     nix: usize,
     total: usize,
@@ -80,7 +80,7 @@ pub fn run(paths: &ConfigPaths, json: bool) -> Result<()> {
     let pkg_manager = PackageManager::new(paths.clone());
     let declared = pkg_manager.get_declared_packages(&config)?;
 
-    let pacman_count = declared
+    let native_count = declared
         .iter()
         .filter(|p| matches!(p.package_type, crate::config::PackageType::Native))
         .count();
@@ -125,7 +125,7 @@ pub fn run(paths: &ConfigPaths, json: bool) -> Result<()> {
     // Detect package manager type for display
     let pm_type = crate::config::resolve_package_manager(&config)?;
     let pm_label = match pm_type {
-        PackageManagerType::Pacman => "Pacman packages",
+        PackageManagerType::Nix => "Nix packages",
     };
 
     // Check if default apps are configured
@@ -167,7 +167,7 @@ pub fn run(paths: &ConfigPaths, json: bool) -> Result<()> {
             },
             enabled_modules: config.enabled_modules.clone(),
             declared_packages: PackageStats {
-                pacman: pacman_count,
+                native: native_count,
                 flatpak: flatpak_count,
                 nix: nix_declared_count,
                 total: declared.len(),
@@ -282,7 +282,7 @@ pub fn run(paths: &ConfigPaths, json: bool) -> Result<()> {
         }
 
         println!("{}", "Declared packages:".cyan().bold());
-        println!("  {}: {}", pm_label, pacman_count.to_string().green());
+        println!("  {}: {}", pm_label, native_count.to_string().green());
         println!("  Flatpak packages: {}", flatpak_count.to_string().green());
         if nix_declared_count > 0 {
             println!("  Nix packages: {}", nix_declared_count.to_string().green());

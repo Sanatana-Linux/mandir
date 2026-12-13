@@ -4,7 +4,7 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 /// A one-shot piece of work run off the UI thread.
 ///
 /// The TUI is synchronous and single-threaded, so a screen that probes the
-/// system inline — `pacman`/`flatpak` shell-outs, config tree walks — freezes
+/// system inline — `nix`/`flatpak` shell-outs, config tree walks — freezes
 /// the entire interface (including `q`) for as long as the probe takes. `Job`
 /// moves that work onto a worker thread; the screen polls it once per frame
 /// with [`Job::take`] and keeps drawing meanwhile.
@@ -117,9 +117,9 @@ mod tests {
     #[test]
     fn job_error_is_propagated_to_the_screen() {
         let mut job: Job<u32> = Job::default();
-        job.spawn(|| Err(anyhow!("pacman exploded")));
+        job.spawn(|| Err(anyhow!("nix exploded")));
         let err = block_on(&mut job, Duration::from_secs(5)).expect_err("job failed");
-        assert!(err.to_string().contains("pacman exploded"));
+        assert!(err.to_string().contains("nix exploded"));
     }
 
     #[test]

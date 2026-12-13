@@ -736,26 +736,25 @@ fn get_screen_resolution() -> Option<String> {
 
 impl PackageFacts {
     fn collect() -> Self {
+        // The nix user profile has no explicit/implicit split: every
+        // profile package was installed explicitly.
+        let installed = list_nix_profile_packages();
         Self {
-            installed: list_pacman_packages(&["-Qq"]),
-            explicit: list_pacman_packages(&["-Qqe"]),
+            explicit: installed.clone(),
+            installed,
         }
     }
 }
 
-fn list_pacman_packages(args: &[&str]) -> Vec<String> {
-    Command::new("pacman")
-        .args(args)
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| {
-            String::from_utf8_lossy(&o.stdout)
-                .lines()
-                .map(|s| s.to_string())
-                .collect()
-        })
-        .unwrap_or_default()
+/// Names installed in the nix user profile (via `nix profile list`).
+fn list_nix_profile_packages() -> Vec<String> {
+    use crate::backend::{PkgBackend, nix::NixBackend};
+    let mut names: Vec<String> = NixBackend::new()
+        .get_installed_packages()
+        .map(|m| m.into_keys().collect())
+        .unwrap_or_default();
+    names.sort();
+    names
 }
 
 impl ServiceFacts {

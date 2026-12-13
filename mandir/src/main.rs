@@ -1615,7 +1615,9 @@ fn main() -> Result<()> {
             error!("udev backend failed: {e}");
             error!("");
             error!("Common fixes:");
-            error!("  • Install Mesa drivers: `sudo pacman -S mesa libglvnd`");
+            error!(
+                "  • Install Mesa drivers for your distro (on NixOS: `hardware.graphics.enable = true;`)"
+            );
             error!("  • Check /dev/dri/card* permission (user must be in the `video` seat group)");
             error!("  • In qemu, enable virtio-gpu with --enable-virgl");
             error!("");

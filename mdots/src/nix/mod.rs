@@ -5,7 +5,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process::Command;
 
-use crate::config::{Config, ConfigPaths, PackageManagerType, PackageType};
+use crate::config::{Config, ConfigPaths, PackageType};
 
 /// Check if nix is installed
 pub fn is_nix_installed() -> bool {
@@ -84,13 +84,6 @@ pub fn start_nix_daemon() -> Result<()> {
     Ok(())
 }
 
-/// Install nix based on the package manager type
-pub fn install_nix(pm_type: &PackageManagerType) -> Result<()> {
-    match pm_type {
-        PackageManagerType::Pacman => install_nix_arch(),
-    }
-}
-
 /// Detect system architecture for nix flake
 pub fn detect_system_arch() -> String {
     let arch = Command::new("uname")
@@ -120,37 +113,18 @@ pub fn use_per_host_structure(paths: &ConfigPaths) -> bool {
     paths.home_manager_dir().join("hosts").exists()
 }
 
-/// Install nix on Arch via pacman
-fn install_nix_arch() -> Result<()> {
-    println!("  {} Installing nix via pacman...", "→".blue());
-
-    let status = Command::new("sudo")
-        .args(["pacman", "-S", "--needed", "--noconfirm", "nix"])
-        .stdin(std::process::Stdio::inherit())
-        .stdout(std::process::Stdio::inherit())
-        .stderr(std::process::Stdio::inherit())
-        .status()
-        .context("Failed to install nix package")?;
-
-    if !status.success() {
-        anyhow::bail!("Failed to install nix via pacman");
+/// Install-signal for `mdots nix install`: mandir runs on NixOS, where Nix
+/// is the system itself, so there is no package-manager bootstrap step to
+/// perform. On a non-NixOS machine with no nix on PATH this fails with the
+/// official installer pointer instead of reaching for a distro package
+/// manager.
+pub fn install_nix() -> Result<()> {
+    if is_nix_installed() || is_nix_daemon_running() {
+        return Ok(());
     }
-
-    println!("  {} Enabling nix-daemon...", "→".blue());
-
-    let status = Command::new("sudo")
-        .args(["systemctl", "enable", "--now", "nix-daemon"])
-        .stdin(std::process::Stdio::inherit())
-        .stdout(std::process::Stdio::inherit())
-        .stderr(std::process::Stdio::inherit())
-        .status()
-        .context("Failed to enable nix-daemon")?;
-
-    if !status.success() {
-        anyhow::bail!("Failed to enable nix-daemon");
-    }
-
-    Ok(())
+    anyhow::bail!(
+        "Nix is not installed. On NixOS this cannot happen; elsewhere install it with the          official multi-user installer: https://nixos.org/download/#install-nix"
+    )
 }
 
 /// Setup nix channels (nixpkgs + home-manager)

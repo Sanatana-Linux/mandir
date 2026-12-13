@@ -19,41 +19,41 @@ pub fn register_package_helpers(lua: &Lua) -> Result<()> {
         .map_err(|e| anyhow!("Lua error: {}", e))?;
 
     // mdots.package.is_installed(name) -> boolean
-    // Check if a pacman package is installed
+    // Check if a nix profile package is installed
     package
         .set(
             "is_installed",
-            lua.create_function(|_, name: String| Ok(is_pacman_installed(&name)))
+            lua.create_function(|_, name: String| Ok(is_native_installed(&name)))
                 .map_err(|e| anyhow!("Lua error: {}", e))?,
         )
         .map_err(|e| anyhow!("Lua error: {}", e))?;
 
     // mdots.package.version(name) -> string or nil
-    // Get the installed version of a pacman package
+    // Get the installed version of a nix profile package
     package
         .set(
             "version",
-            lua.create_function(|_, name: String| Ok(get_pacman_version(&name)))
+            lua.create_function(|_, name: String| Ok(get_native_version(&name)))
                 .map_err(|e| anyhow!("Lua error: {}", e))?,
         )
         .map_err(|e| anyhow!("Lua error: {}", e))?;
 
     // mdots.package.is_available(name) -> boolean
-    // Check if a package is available in the repos (pacman -Ss)
+    // Check if a package is available in nixpkgs
     package
         .set(
             "is_available",
-            lua.create_function(|_, name: String| Ok(is_pacman_available(&name)))
+            lua.create_function(|_, name: String| Ok(is_native_available(&name)))
                 .map_err(|e| anyhow!("Lua error: {}", e))?,
         )
         .map_err(|e| anyhow!("Lua error: {}", e))?;
 
     // mdots.package.repo(name) -> string or nil
-    // Get the repository a package belongs to (core, extra, multilib, etc.)
+    // Get the repository a package belongs to ("nixpkgs" when available there)
     package
         .set(
             "repo",
-            lua.create_function(|_, name: String| Ok(get_pacman_repo(&name)))
+            lua.create_function(|_, name: String| Ok(get_native_repo(&name)))
                 .map_err(|e| anyhow!("Lua error: {}", e))?,
         )
         .map_err(|e| anyhow!("Lua error: {}", e))?;
@@ -78,19 +78,8 @@ pub fn register_package_helpers(lua: &Lua) -> Result<()> {
         )
         .map_err(|e| anyhow!("Lua error: {}", e))?;
 
-    // mdots.package.aur_available(name) -> boolean
-    // Check if a package is available in the AUR
-    // Note: This requires network access and may be slow
-    package
-        .set(
-            "aur_available",
-            lua.create_function(|_, name: String| Ok(is_aur_available(&name)))
-                .map_err(|e| anyhow!("Lua error: {}", e))?,
-        )
-        .map_err(|e| anyhow!("Lua error: {}", e))?;
-
     // mdots.package.list_installed() -> array of package names
-    // Get a list of all installed pacman packages
+    // Get a list of all installed nix profile packages
     package
         .set(
             "list_installed",
@@ -124,7 +113,7 @@ pub fn register_package_helpers(lua: &Lua) -> Result<()> {
         .map_err(|e| anyhow!("Lua error: {}", e))?;
 
     // mdots.package.is_foreign(name) -> boolean
-    // Check if a package is foreign (AUR/manual install, not in repos)
+    // Check if a package is in the profile but not in nixpkgs (manual/flake install)
     package
         .set(
             "is_foreign",
@@ -175,140 +164,101 @@ pub fn register_package_helpers(lua: &Lua) -> Result<()> {
 }
 
 // ============================================================================
-// Pacman helper functions
+// Nix profile helper functions
 // ============================================================================
 
-/// Check if a pacman package is installed
-fn is_pacman_installed(name: &str) -> bool {
-    Command::new("pacman")
-        .args(["-Q", name])
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+use crate::backend::{PkgBackend, nix::NixBackend};
+
+fn backend() -> NixBackend {
+    NixBackend::new()
 }
 
-/// Get the installed version of a pacman package
-fn get_pacman_version(name: &str) -> Option<String> {
-    let output = Command::new("pacman")
-        .args(["-Q", name])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())?;
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    // Output format: "package-name version"
-    stdout.split_whitespace().nth(1).map(|s| s.to_string())
+/// Check if a package is installed in the nix user profile.
+fn is_native_installed(name: &str) -> bool {
+    backend().get_package_version(name).ok().flatten().is_some()
 }
 
-/// Check if a package is available in the repos
-fn is_pacman_available(name: &str) -> bool {
-    Command::new("pacman")
-        .args(["-Si", name])
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+/// Get the installed version of a nix profile package.
+fn get_native_version(name: &str) -> Option<String> {
+    backend().get_package_version(name).ok().flatten()
 }
 
-/// Get the repository a package belongs to
-fn get_pacman_repo(name: &str) -> Option<String> {
-    let output = Command::new("pacman")
-        .args(["-Si", name])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())?;
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    for line in stdout.lines() {
-        if let Some(rest) = line.strip_prefix("Repository") {
-            // Format: "Repository      : extra"
-            return rest.trim().strip_prefix(':').map(|s| s.trim().to_string());
-        }
-    }
-    None
+/// Check if a package is available in nixpkgs.
+fn is_native_available(name: &str) -> bool {
+    backend().is_available(name)
 }
 
-/// List all installed packages
+/// Get the repository a package belongs to ("nixpkgs" when available there).
+fn get_native_repo(name: &str) -> Option<String> {
+    is_native_available(name).then(|| "nixpkgs".to_string())
+}
+
+/// List all installed packages (the user profile).
 fn list_installed_packages() -> Vec<String> {
-    let output = match Command::new("pacman").args(["-Qq"]).output() {
-        Ok(o) if o.status.success() => o,
-        _ => return Vec::new(),
-    };
-
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .map(|s| s.to_string())
-        .collect()
+    backend().get_explicit_packages().unwrap_or_default()
 }
 
-/// List explicitly installed packages
+/// List explicitly installed packages (identical set for a nix profile:
+/// every profile entry was installed explicitly).
 fn list_explicit_packages() -> Vec<String> {
-    let output = match Command::new("pacman").args(["-Qqe"]).output() {
+    list_installed_packages()
+}
+
+/// Check if a package is foreign: in the profile but not in nixpkgs
+/// (installed from a flake or a raw store path instead).
+fn is_foreign_package(name: &str) -> bool {
+    is_native_installed(name) && !is_native_available(name)
+}
+
+/// Store paths a profile package directly references, mapped back to
+/// profile names where known (raw `<hash>-<name>-<version>` basenames
+/// otherwise).
+fn store_refs(name: &str, referrers: bool) -> Vec<String> {
+    let profiles = crate::backend::nix::profile_store_paths();
+    let Some(path) = profiles.get(name) else {
+        return Vec::new();
+    };
+    let flag = if referrers {
+        "--referrers"
+    } else {
+        "--references"
+    };
+    let output = match Command::new("nix-store")
+        .args(["-q", flag, &path.to_string_lossy()])
+        .output()
+    {
         Ok(o) if o.status.success() => o,
         _ => return Vec::new(),
     };
-
+    let by_path: std::collections::HashMap<&std::path::Path, &String> =
+        profiles.iter().map(|(n, p)| (p.as_path(), n)).collect();
     String::from_utf8_lossy(&output.stdout)
         .lines()
-        .map(|s| s.to_string())
+        .map(|line| {
+            let p = std::path::Path::new(line.trim());
+            by_path.get(&p).map(|n| (*n).clone()).unwrap_or_else(|| {
+                p.file_name()
+                    .and_then(|f| f.to_str())
+                    .map(|base| {
+                        base.split_once('-')
+                            .map(|(_, rest)| rest.to_string())
+                            .unwrap_or_else(|| base.to_string())
+                    })
+                    .unwrap_or_default()
+            })
+        })
+        .filter(|s| !s.is_empty())
         .collect()
 }
 
-/// Check if a package is foreign (not in repos, e.g., AUR)
-fn is_foreign_package(name: &str) -> bool {
-    // -Qm lists foreign packages
-    let output = match Command::new("pacman").args(["-Qm", name]).output() {
-        Ok(o) => o,
-        _ => return false,
-    };
-    output.status.success()
-}
-
-/// Get dependencies of a package
+/// Get the direct dependencies of an installed package.
 fn get_package_depends(name: &str) -> Vec<String> {
-    let output = match Command::new("pacman").args(["-Qi", name]).output() {
-        Ok(o) if o.status.success() => o,
-        _ => return Vec::new(),
-    };
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    for line in stdout.lines() {
-        if let Some(rest) = line.strip_prefix("Depends On") {
-            // Format: "Depends On      : pkg1  pkg2  pkg3" or "None"
-            let deps_str = rest.trim().strip_prefix(':').unwrap_or("").trim();
-            if deps_str == "None" {
-                return Vec::new();
-            }
-            return deps_str
-                .split_whitespace()
-                .map(|s| {
-                    // Remove version constraints like ">=1.0"
-                    s.split(['>', '<', '=']).next().unwrap_or(s).to_string()
-                })
-                .collect();
-        }
-    }
-    Vec::new()
+    store_refs(name, false)
 }
 
-/// Get packages that require the given package
+/// Get packages that depend on the given package.
 fn get_required_by(name: &str) -> Vec<String> {
-    let output = match Command::new("pacman").args(["-Qi", name]).output() {
-        Ok(o) if o.status.success() => o,
-        _ => return Vec::new(),
-    };
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    for line in stdout.lines() {
-        if let Some(rest) = line.strip_prefix("Required By") {
-            // Format: "Required By     : pkg1  pkg2  pkg3" or "None"
-            let deps_str = rest.trim().strip_prefix(':').unwrap_or("").trim();
-            if deps_str == "None" {
-                return Vec::new();
-            }
-            return deps_str.split_whitespace().map(|s| s.to_string()).collect();
-        }
-    }
-    Vec::new()
+    store_refs(name, true)
 }
 
 // ============================================================================
@@ -359,32 +309,4 @@ fn get_flatpak_version(app_id: &str) -> Option<String> {
         }
     }
     None
-}
-
-// ============================================================================
-// AUR helper functions
-// ============================================================================
-
-/// Check if a package is available in the AUR
-/// Note: This uses a simple HTTPS request to the AUR RPC
-fn is_aur_available(name: &str) -> bool {
-    // Use curl to check AUR RPC (avoid adding HTTP dependencies)
-    // This is a simple check - just see if the package exists
-    let output = Command::new("curl")
-        .args([
-            "-s",
-            "-f",
-            &format!("https://aur.archlinux.org/rpc/?v=5&type=info&arg={}", name),
-        ])
-        .output();
-
-    match output {
-        Ok(o) if o.status.success() => {
-            let stdout = String::from_utf8_lossy(&o.stdout);
-            // Check if results are non-empty
-            // Response format: {"resultcount":1,"results":[...]}
-            stdout.contains("\"resultcount\":1") || stdout.contains("\"resultcount\": 1")
-        }
-        _ => false,
-    }
 }

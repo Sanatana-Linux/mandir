@@ -142,8 +142,6 @@ pub struct NixConfigRaw {
     #[serde(default)]
     pub package_manager: Option<String>,
     #[serde(default)]
-    pub aur_helper: Option<String>,
-    #[serde(default)]
     pub sync_sudo: bool,
     #[serde(default)]
     pub auto_commit: bool,
@@ -604,7 +602,7 @@ impl NixConfigRaw {
         };
 
         let package_manager = self.package_manager.and_then(|s| match s.as_str() {
-            "pacman" => Some(crate::config::PackageManagerType::Pacman),
+            "nix" => Some(crate::config::PackageManagerType::Nix),
             _ => None,
         });
 
@@ -639,7 +637,6 @@ impl NixConfigRaw {
             theming,
             editor: self.editor,
             package_manager,
-            aur_helper: self.aur_helper,
             sync_sudo: self.sync_sudo,
             auto_commit: self.auto_commit,
             nix,

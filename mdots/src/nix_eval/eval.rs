@@ -145,7 +145,6 @@ fn validate_config_structure(
         "theming",
         "editor",
         "package_manager",
-        "aur_helper",
         "sync_sudo",
         "auto_commit",
         "nix",

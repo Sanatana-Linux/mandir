@@ -194,7 +194,7 @@ pub fn keygen(paths: &ConfigPaths) -> Result<()> {
         .unwrap_or_else(|| default_age_key_path(&home));
 
     if which::which("age-keygen").is_err() {
-        bail!("age-keygen not found — install the `age` package (pacman -S age)");
+        bail!("age-keygen not found — install the `age` package (nix profile install nixpkgs#age)");
     }
 
     if key_path.exists() {

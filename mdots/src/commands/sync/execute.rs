@@ -425,9 +425,9 @@ pub(super) fn sync_modules_sequential(
             // Check which packages need to be installed
             let total_packages = module_packages.len();
             let pkg_manager = PackageManager::new(paths.clone());
-            let installed_pacman = pkg_manager.get_installed_native_packages(config)?;
-            let installed_pacman_map: HashMap<String, String> =
-                installed_pacman.into_iter().collect();
+            let installed_native = pkg_manager.get_installed_native_packages(config)?;
+            let installed_native_map: HashMap<String, String> =
+                installed_native.into_iter().collect();
 
             let flatpak_scope_str = match config.flatpak_scope {
                 FlatpakScope::User => "--user",
@@ -440,7 +440,7 @@ pub(super) fn sync_modules_sequential(
             let packages_to_install: Vec<Package> = module_packages
                 .into_iter()
                 .filter(|pkg| match pkg.package_type {
-                    PackageType::Native => !installed_pacman_map.contains_key(&pkg.name),
+                    PackageType::Native => !installed_native_map.contains_key(&pkg.name),
                     PackageType::Flatpak => !installed_flatpak_set.contains(&pkg.name),
                     PackageType::Nix => false,
                 })

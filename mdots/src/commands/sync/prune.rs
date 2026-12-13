@@ -25,8 +25,8 @@ pub(super) fn prune_undeclared_packages(paths: &ConfigPaths, config: &Config) ->
     let declared_names: HashSet<String> = declared.iter().map(|p| p.name.clone()).collect();
 
     // Get currently installed packages
-    let installed_pacman = pkg_manager.get_installed_native_packages(config)?;
-    let installed_pacman_map: HashMap<String, String> = installed_pacman.into_iter().collect();
+    let installed_native = pkg_manager.get_installed_native_packages(config)?;
+    let installed_native_map: HashMap<String, String> = installed_native.into_iter().collect();
 
     let flatpak_scope_str = match config.flatpak_scope {
         FlatpakScope::User => "--user",
@@ -37,16 +37,16 @@ pub(super) fn prune_undeclared_packages(paths: &ConfigPaths, config: &Config) ->
 
     // Packages tracked in state but no longer declared (and still
     // installed) are prune candidates.
-    let (pacman_to_remove, flatpak_to_remove) = compute_prunable(
+    let (native_to_remove, flatpak_to_remove) = compute_prunable(
         &state.packages,
         &declared_names,
-        &installed_pacman_map,
+        &installed_native_map,
         &installed_flatpak_set,
     );
 
     // Never auto-remove critical system packages, even if a disabled
     // module used to track them.
-    let (pacman_to_remove, protected_skipped) = partition_protected(pacman_to_remove);
+    let (native_to_remove, protected_skipped) = partition_protected(native_to_remove);
     if !protected_skipped.is_empty() {
         println!(
             "  {} Skipping protected package{} (remove manually if intended): {}",
@@ -61,17 +61,17 @@ pub(super) fn prune_undeclared_packages(paths: &ConfigPaths, config: &Config) ->
     }
 
     // Remove packages
-    if !pacman_to_remove.is_empty() {
+    if !native_to_remove.is_empty() {
         let backend = crate::backend::create_backend(config)?;
         println!(
             "  {} Removing {} native package{} from disabled modules: {}",
             "→".blue(),
-            pacman_to_remove.len(),
-            if pacman_to_remove.len() == 1 { "" } else { "s" },
-            pacman_to_remove.join(", ")
+            native_to_remove.len(),
+            if native_to_remove.len() == 1 { "" } else { "s" },
+            native_to_remove.join(", ")
         );
 
-        let pkg_refs: Vec<&str> = pacman_to_remove.iter().map(|s| s.as_str()).collect();
+        let pkg_refs: Vec<&str> = native_to_remove.iter().map(|s| s.as_str()).collect();
         let success = backend.remove_packages_batch(&pkg_refs)?;
 
         if !success {
@@ -109,7 +109,7 @@ pub(super) fn prune_undeclared_packages(paths: &ConfigPaths, config: &Config) ->
         }
     }
 
-    if pacman_to_remove.is_empty() && flatpak_to_remove.is_empty() {
+    if native_to_remove.is_empty() && flatpak_to_remove.is_empty() {
         crate::ui::detail("nothing to prune");
     }
 

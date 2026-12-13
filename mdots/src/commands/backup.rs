@@ -662,8 +662,8 @@ pub fn check_config(paths: &ConfigPaths) -> Result<()> {
             println!("{} {}", "✗".red(), e);
             println!();
             println!("Please install either timeshift or snapper:");
-            println!("  sudo pacman -S timeshift");
-            println!("  sudo pacman -S snapper");
+            println!("  nix profile install nixpkgs#timeshift");
+            println!("  nix profile install nixpkgs#snapper");
         }
     }
 

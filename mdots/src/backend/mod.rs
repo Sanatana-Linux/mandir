@@ -1,4 +1,4 @@
-pub mod pacman;
+pub mod nix;
 
 use anyhow::Result;
 use serde::Serialize;
@@ -60,9 +60,6 @@ pub trait PkgBackend {
 
     /// Check package info (for validation)
     fn check_package_exists(&self, package: &str) -> bool;
-
-    /// Get the package info command for fzf preview
-    fn package_info_command(&self) -> &str;
 }
 
 /// Create a PkgBackend instance based on the resolved package manager type.
@@ -70,9 +67,6 @@ pub fn create_backend(config: &Config) -> Result<Box<dyn PkgBackend>> {
     let pm_type = crate::config::resolve_package_manager(config)?;
 
     match pm_type {
-        PackageManagerType::Pacman => {
-            let aur_helper = crate::config::resolve_aur_helper(config)?;
-            Ok(Box::new(pacman::PacmanBackend::new(aur_helper)))
-        }
+        PackageManagerType::Nix => Ok(Box::new(nix::NixBackend::new())),
     }
 }

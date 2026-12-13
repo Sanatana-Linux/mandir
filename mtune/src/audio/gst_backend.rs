@@ -147,7 +147,7 @@ impl GstBackend {
         // on its own thread while that thread holds the Play's lock, and
         // glib aborts the whole test binary with "g_mutex_clear() called on
         // uninitialised or locked mutex" (seen under load: 3 of 30 parallel
-        // runs, and makepkg's check()). Keep every test Play alive for the
+        // runs, and the package build's checks). Keep every test Play alive for the
         // binary's lifetime. The app owns one backend for its whole life,
         // so this case never arises outside tests.
         #[cfg(test)]

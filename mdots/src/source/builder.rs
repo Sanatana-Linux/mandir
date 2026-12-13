@@ -3,7 +3,8 @@ use colored::*;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use super::{SourceInfo, pkgbuild::generate_pkgbuild};
+use super::SourceInfo;
+use super::nixexpr::{generate_default_nix, repo_dir_name};
 
 /// Result of a build operation
 pub struct BuildResult {
@@ -14,12 +15,15 @@ pub struct BuildResult {
     pub build_dir: PathBuf,
 }
 
-/// Build and install a source package using makepkg
+/// Build and install a source package with Nix: clone the configured repo
+/// into the build dir, build it with `nix-build` against the generated
+/// (or custom) `default.nix`, and install the output into the user
+/// profile (`nix profile install <out>`).
 pub fn build_source(source: &SourceInfo, force: bool) -> Result<BuildResult> {
     let name = &source.config.name;
 
     // Check if already installed (skip unless force rebuild)
-    if !force && is_pacman_installed(name) {
+    if !force && is_native_installed(name) {
         println!(
             "  {} {} (already installed, use rebuild to force)",
             "→".cyan(),
@@ -52,27 +56,36 @@ pub fn build_source(source: &SourceInfo, force: bool) -> Result<BuildResult> {
         tmp_dir
     };
 
-    // Write or copy PKGBUILD
-    let pkgbuild_path = build_dir.join("PKGBUILD");
-    if let Some(custom_pkgbuild) = source.custom_pkgbuild_path() {
-        if !custom_pkgbuild.exists() {
-            anyhow::bail!("Custom PKGBUILD not found: {}", custom_pkgbuild.display());
+    // Clone the source into <build_dir>/<repo>
+    let repo_name = repo_dir_name(&source.config)?;
+    let repo_dir = build_dir.join(&repo_name);
+    clone_source(
+        &source.config.url,
+        source.config.branch.as_deref(),
+        &repo_dir,
+    )?;
+
+    // Write or copy default.nix
+    let nix_path = build_dir.join("default.nix");
+    if let Some(custom_nix) = source.custom_nix_path() {
+        if !custom_nix.exists() {
+            anyhow::bail!("Custom default.nix not found: {}", custom_nix.display());
         }
-        std::fs::copy(&custom_pkgbuild, &pkgbuild_path).with_context(|| {
+        std::fs::copy(&custom_nix, &nix_path).with_context(|| {
             format!(
-                "Failed to copy custom PKGBUILD from {}",
-                custom_pkgbuild.display()
+                "Failed to copy custom default.nix from {}",
+                custom_nix.display()
             )
         })?;
-        println!("    Using custom PKGBUILD: {}", custom_pkgbuild.display());
+        println!("    Using custom default.nix: {}", custom_nix.display());
     } else {
-        let pkgbuild_content = generate_pkgbuild(&source.config)?;
-        std::fs::write(&pkgbuild_path, &pkgbuild_content)
-            .with_context(|| format!("Failed to write PKGBUILD to {}", pkgbuild_path.display()))?;
+        let nix_content = generate_default_nix(&source.config)?;
+        std::fs::write(&nix_path, &nix_content)
+            .with_context(|| format!("Failed to write default.nix to {}", nix_path.display()))?;
     }
 
-    // Run makepkg -si --noconfirm --rmdeps
-    let result = run_makepkg(&build_dir, force);
+    // Build with nix-build, then install the output into the user profile
+    let result = build_and_install(&build_dir, name, force);
 
     match result {
         Ok(()) => {
@@ -102,62 +115,115 @@ pub fn build_source(source: &SourceInfo, force: bool) -> Result<BuildResult> {
     }
 }
 
-fn run_makepkg(build_dir: &Path, force: bool) -> Result<()> {
-    let mut args = vec![
-        "-si",         // sync deps + install
-        "--noconfirm", // no prompts
-        "--rmdeps",    // remove makedepends after build
-    ];
-
-    if force {
-        args.push("-f"); // overwrite existing package
+fn clone_source(url: &str, branch: Option<&str>, dest: &Path) -> Result<()> {
+    if dest.exists() {
+        // Cached build dir: refresh in place instead of recloning.
+        let status = Command::new("git")
+            .args(["-C"])
+            .arg(dest)
+            .args(["pull", "--ff-only"])
+            .stdin(std::process::Stdio::inherit())
+            .stdout(std::process::Stdio::inherit())
+            .stderr(std::process::Stdio::inherit())
+            .status()
+            .context("Failed to run git pull in cached source dir")?;
+        if !status.success() {
+            anyhow::bail!("git pull failed in {}", dest.display());
+        }
+        return Ok(());
     }
-
-    let status = Command::new("makepkg")
+    let mut args = vec!["clone", "--depth", "1"];
+    if let Some(branch) = branch {
+        args.push("--branch");
+        args.push(branch);
+    }
+    args.push(url);
+    let dest_str = dest.to_string_lossy().into_owned();
+    args.push(&dest_str);
+    let status = Command::new("git")
         .args(&args)
-        .current_dir(build_dir)
         .stdin(std::process::Stdio::inherit())
         .stdout(std::process::Stdio::inherit())
         .stderr(std::process::Stdio::inherit())
         .status()
-        .context("Failed to run makepkg — is base-devel installed?")?;
-
-    if !status.success() {
-        anyhow::bail!("makepkg exited with code {}", status.code().unwrap_or(-1));
-    }
-
-    Ok(())
-}
-
-/// Check if a package is installed via pacman
-pub fn is_pacman_installed(name: &str) -> bool {
-    Command::new("pacman")
-        .args(["-Qi", name])
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
-}
-
-/// Uninstall a package via pacman -R
-pub fn remove_source_package(name: &str) -> Result<()> {
-    let status = Command::new("sudo")
-        .args(["pacman", "-R", "--noconfirm", name])
-        .stdin(std::process::Stdio::inherit())
-        .stdout(std::process::Stdio::inherit())
-        .stderr(std::process::Stdio::inherit())
-        .status()
-        .context("Failed to run pacman -R")?;
-
+        .context("Failed to run git clone — is git installed?")?;
     if !status.success() {
         anyhow::bail!(
-            "pacman -R {} exited with code {}",
-            name,
+            "git clone of {} exited with code {}",
+            url,
             status.code().unwrap_or(-1)
         );
     }
     Ok(())
+}
+
+fn build_and_install(build_dir: &Path, name: &str, force: bool) -> Result<()> {
+    // nix-build with an explicit -o link so the output path is known
+    // without parsing its stdout.
+    let result_link = build_dir.join("result");
+    let nix_file = build_dir.join("default.nix");
+    let status = Command::new("nix-build")
+        .arg(&nix_file)
+        .args(["-o", &result_link.to_string_lossy()])
+        .stdin(std::process::Stdio::inherit())
+        .stdout(std::process::Stdio::inherit())
+        .stderr(std::process::Stdio::inherit())
+        .status()
+        .context("Failed to run nix-build — is Nix installed?")?;
+    if !status.success() {
+        anyhow::bail!("nix-build exited with code {}", status.code().unwrap_or(-1));
+    }
+    let out = std::fs::read_link(&result_link).with_context(|| {
+        format!(
+            "nix-build produced no result link in {}",
+            build_dir.display()
+        )
+    })?;
+
+    // Replace any existing profile entry of the same name, then install.
+    if force || is_native_installed(name) {
+        let _ = Command::new("nix")
+            .args(["profile", "remove", name])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status();
+    }
+    let status = Command::new("nix")
+        .args(["profile", "install", &out.to_string_lossy()])
+        .stdin(std::process::Stdio::inherit())
+        .stdout(std::process::Stdio::inherit())
+        .stderr(std::process::Stdio::inherit())
+        .status()
+        .context("Failed to run nix profile install")?;
+    if !status.success() {
+        anyhow::bail!(
+            "nix profile install {} exited with code {}",
+            out.display(),
+            status.code().unwrap_or(-1)
+        );
+    }
+    Ok(())
+}
+
+/// Check if a package is installed in the nix user profile.
+pub fn is_native_installed(name: &str) -> bool {
+    use crate::backend::{PkgBackend, nix::NixBackend};
+    NixBackend::new()
+        .get_package_version(name)
+        .ok()
+        .flatten()
+        .is_some()
+}
+
+/// Uninstall a source package from the nix user profile.
+pub fn remove_source_package(name: &str) -> Result<()> {
+    use crate::backend::{PkgBackend, nix::NixBackend};
+    if NixBackend::new().remove_packages_batch(&[name])? {
+        Ok(())
+    } else {
+        anyhow::bail!("nix profile remove {name} failed")
+    }
 }
 
 fn dirs_build_cache(name: &str) -> Result<PathBuf> {

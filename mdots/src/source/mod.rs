@@ -1,5 +1,5 @@
 pub mod builder;
-pub mod pkgbuild;
+pub mod nixexpr;
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -11,7 +11,7 @@ use crate::config::ConfigPaths;
 /// A declarative build-from-source configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SourceConfig {
-    /// Package name (used as pacman package name after install)
+    /// Package name (used as the profile package name after install)
     pub name: String,
 
     /// Optional description
@@ -25,7 +25,7 @@ pub struct SourceConfig {
     #[serde(default)]
     pub branch: Option<String>,
 
-    /// Build-time dependencies (makedepends) — removed after build if --rmdeps
+    /// Build-time dependencies (nixpkgs attrs → nativeBuildInputs)
     #[serde(default)]
     pub dependencies: Vec<String>,
 
@@ -41,9 +41,9 @@ pub struct SourceConfig {
     #[serde(default)]
     pub package_commands: Vec<String>,
 
-    /// Path to a custom PKGBUILD to use instead of generating one (relative to source config dir)
-    #[serde(default)]
-    pub custom_pkgbuild: Option<String>,
+    /// Path to a custom default.nix to use instead of generating one (relative to source config dir)
+    #[serde(default, alias = "custom_pkgbuild")]
+    pub custom_nix: Option<String>,
 
     /// Keep build directory between builds for faster rebuilds (default: false = temp dir)
     #[serde(default)]
@@ -59,10 +59,10 @@ pub struct SourceInfo {
 }
 
 impl SourceInfo {
-    /// Resolve custom_pkgbuild path relative to the config directory
-    pub fn custom_pkgbuild_path(&self) -> Option<PathBuf> {
+    /// Resolve custom_nix path relative to the config directory
+    pub fn custom_nix_path(&self) -> Option<PathBuf> {
         self.config
-            .custom_pkgbuild
+            .custom_nix
             .as_ref()
             .map(|p| self.config_dir.join(p))
     }
@@ -77,8 +77,8 @@ struct SourceFileYaml {
     source: SourceSection,
     #[serde(default)]
     build: BuildSection,
-    #[serde(default)]
-    custom_pkgbuild: Option<String>,
+    #[serde(default, alias = "custom_pkgbuild")]
+    custom_nix: Option<String>,
     #[serde(default)]
     cache_builds: bool,
 }
@@ -113,7 +113,7 @@ impl From<SourceFileYaml> for SourceConfig {
             runtime_dependencies: f.build.runtime_dependencies,
             build_commands: f.build.build_commands,
             package_commands: f.build.package_commands,
-            custom_pkgbuild: f.custom_pkgbuild,
+            custom_nix: f.custom_nix,
             cache_builds: f.cache_builds,
         }
     }

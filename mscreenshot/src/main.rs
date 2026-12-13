@@ -427,7 +427,7 @@ fn run_ocr(
     translate: Option<Option<&str>>,
 ) -> Result<()> {
     if !mandir_fs::path::on_path("tesseract") {
-        bail!("OCR needs `tesseract` (pacman -S tesseract tesseract-data-eng)");
+        bail!("OCR needs `tesseract` (nix profile install nixpkgs#tesseract)");
     }
     require("wl-copy")?;
     let env_lang = std::env::var("MSCREENSHOT_OCR_LANG").ok();
@@ -440,7 +440,7 @@ fn run_ocr(
     let langs = ocr::resolve_langs(requested, &installed).map_err(|missing| {
         let pkgs: Vec<String> = missing.iter().map(|l| ocr::tessdata_package(l)).collect();
         anyhow!(
-            "OCR language data not installed: {} (pacman -S {})",
+            "OCR language data not installed: {} (nix profile install nixpkgs#{})",
             missing.join(", "),
             pkgs.join(" ")
         )
@@ -508,7 +508,7 @@ fn run_measure() -> Result<()> {
 
 fn run_qr(cli: &Cli) -> Result<()> {
     if !mandir_fs::path::on_path("zbarimg") {
-        bail!("QR / barcode scan needs `zbarimg` (pacman -S zbar)");
+        bail!("QR / barcode scan needs `zbarimg` (nix profile install nixpkgs#zbar)");
     }
     require("wl-copy")?;
     let shot = capture_for_tool(cli, CaptureSource::Region)?;

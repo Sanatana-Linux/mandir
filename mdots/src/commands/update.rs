@@ -78,15 +78,9 @@ pub fn run(
         }
     }
 
-    // Run system update
-    // Check if devel flag should be used (from CLI flag or config)
-    // Note: devel flag only applies to pacman/AUR helpers
+    // Run system update. The --devel flag has no Nix analogue (the
+    // user profile upgrades wholesale), so it is accepted and ignored.
     let use_devel = devel || config.update_hooks.devel;
-
-    if use_devel && config.package_manager == Some(crate::config::PackageManagerType::Pacman) {
-        println!("{}", "  Using --devel flag to update VCS packages".dimmed());
-        println!();
-    }
 
     // Execute system update via backend
     let success = backend.system_update(use_devel)?;

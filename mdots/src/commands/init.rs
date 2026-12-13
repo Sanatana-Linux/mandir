@@ -17,7 +17,7 @@ mod lua_types;
 mod nix;
 use advanced_lua::run_advanced_lua;
 use blackdon::bootstrap_blackdon_config;
-use detect::{detect_aur_helper, detect_backup_tool, detect_default_apps};
+use detect::{detect_backup_tool, detect_default_apps};
 use docs::{copy_dir_recursive, copy_user_docs};
 use lua_types::create_lua_type_definitions;
 use nix::{run_nix_config_init, run_nix_init};
@@ -119,14 +119,14 @@ pub fn run(
     // Detect package manager type
     let pkg_manager_type = crate::config::detect_package_manager_type().unwrap_or_else(|_| {
         println!(
-            "{} Could not auto-detect package manager, defaulting to pacman",
+            "{} Could not auto-detect package manager, defaulting to nix",
             "⚠".yellow()
         );
-        crate::config::PackageManagerType::Pacman
+        crate::config::PackageManagerType::Nix
     });
 
     let pkg_manager_str = match pkg_manager_type {
-        crate::config::PackageManagerType::Pacman => "pacman",
+        crate::config::PackageManagerType::Nix => "nix",
     };
 
     println!(
@@ -210,7 +210,7 @@ fn write_config_pointer(paths: &ConfigPaths, hostname: &str, pkg_manager_str: &s
 # Active host
 host: {hostname}
 
-# Package manager: pacman (Arch and Arch-based distros)
+# Package manager: nix (mandir is Nix-first; native entries are nixpkgs attributes)
 package_manager: {pkg_manager}
 "#,
         hostname = hostname,
@@ -236,7 +236,7 @@ fn write_base_module(
     println!("{} Creating modules/base.yaml...", "→".blue());
 
     let base_content = match pkg_manager_type {
-        crate::config::PackageManagerType::Pacman => r#"# Base packages installed on all systems
+        crate::config::PackageManagerType::Nix => r#"# Base packages installed on all systems
 # These packages are included regardless of host or modules
 
 description: Base system packages
@@ -262,7 +262,6 @@ packages:
   # - htop
 
   # mdots dependencies
-  - paru         # AUR helper (required for AUR package management)
   - fzf          # Fuzzy finder (required for mdots search/module/backup TUI)
   - timeshift    # System backup tool (required for mdots backup commands)
 "#
@@ -292,8 +291,8 @@ fn write_host_config(
     let backup_tool = detect_backup_tool();
 
     let pkg_manager_section = match pkg_manager_type {
-        crate::config::PackageManagerType::Pacman => r#"# AUR helper to use (auto-detects paru or yay if not specified)
-# aur_helper: paru   # Options: paru, yay, or any AUR helper
+        crate::config::PackageManagerType::Nix => r#"# Package manager (only "nix" is supported: native entries are nixpkgs attributes)
+# package_manager: nix
 
 # Update hooks (optional - run scripts before/after system updates)
 # update_hooks:

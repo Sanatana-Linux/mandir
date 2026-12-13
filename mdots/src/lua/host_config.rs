@@ -158,14 +158,11 @@ pub(super) fn extract_config(table: &Table) -> Result<Config> {
     // Editor
     let editor: Option<String> = table.get("editor").ok();
 
-    // AUR helper
-    let aur_helper: Option<String> = table.get("aur_helper").ok();
-
     // Package manager (auto-detect if not specified)
     let package_manager_str: Option<String> = table.get("package_manager").ok();
     let package_manager: Option<crate::config::PackageManagerType> =
         package_manager_str.and_then(|s| match s.as_str() {
-            "pacman" => Some(crate::config::PackageManagerType::Pacman),
+            "nix" => Some(crate::config::PackageManagerType::Nix),
             _ => None,
         });
 
@@ -232,7 +229,6 @@ pub(super) fn extract_config(table: &Table) -> Result<Config> {
         theming,
         editor,
         package_manager,
-        aur_helper,
         sync_sudo,
         auto_commit,
         nix,

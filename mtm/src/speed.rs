@@ -471,11 +471,11 @@ fn init() -> Result<()> {
         ),
         (
             "_system.update",
-            "#!/usr/bin/env bash\n# System update (Arch Linux)\nif command -v yay &>/dev/null; then\n    yay -Syu\nelif command -v pacman &>/dev/null; then\n    sudo pacman -Syu\nfi\n",
+            "#!/usr/bin/env bash\n# System update (NixOS)\nsudo nixos-rebuild switch\n",
         ),
         (
             "_system.clean",
-            "#!/usr/bin/env bash\n# Clean package cache\nif command -v yay &>/dev/null; then\n    yay -Sc\nelif command -v pacman &>/dev/null; then\n    sudo pacman -Sc\nfi\n",
+            "#!/usr/bin/env bash\n# Clean package cache\nnix-store --gc\n",
         ),
         (
             "_docker.ps",

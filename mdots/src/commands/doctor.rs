@@ -126,7 +126,7 @@ fn check_config(paths: &ConfigPaths, out: &mut Vec<Check>) {
 fn check_backend(config_opt: Option<&crate::config::Config>, out: &mut Vec<Check>) {
     const AREA: &str = "Backend";
 
-    let config = match config_opt {
+    let _config = match config_opt {
         Some(c) => c,
         None => {
             out.push(Check::fail(
@@ -138,43 +138,21 @@ fn check_backend(config_opt: Option<&crate::config::Config>, out: &mut Vec<Check
         }
     };
 
-    // Resolve pacman binary
-    match which::which("pacman") {
-        Ok(path) => out.push(Check::ok(
+    // Resolve the nix binary (the only supported backend).
+    let nix_path = which::which("nix").ok().or_else(|| {
+        let fallback = std::path::PathBuf::from("/nix/var/nix/profiles/default/bin/nix");
+        fallback.exists().then_some(fallback)
+    });
+    match nix_path {
+        Some(path) => out.push(Check::ok(
             AREA,
-            "pacman",
+            "nix",
             format!("found at {}", path.display()),
         )),
-        Err(_) => out.push(Check::fail(
+        None => out.push(Check::fail(
             AREA,
-            "pacman",
-            "pacman not found in PATH (mdots requires Arch/pacman-based distro)",
-        )),
-    }
-
-    // Resolve AUR helper. `resolve_aur_helper` can return Ok(name) for an
-    // auto-detected helper that is not actually on PATH, so verify with `which`
-    // and downgrade to a warning when the binary is missing.
-    match crate::config::resolve_aur_helper(config) {
-        Ok(helper) => match which::which(&helper) {
-            Ok(path) => out.push(Check::ok(
-                AREA,
-                "AUR helper",
-                format!("{} found at {}", helper, path.display()),
-            )),
-            Err(_) => out.push(Check::warn(
-                AREA,
-                "AUR helper",
-                format!(
-                    "{} configured but not in PATH — AUR packages will fail",
-                    helper
-                ),
-            )),
-        },
-        Err(e) => out.push(Check::warn(
-            AREA,
-            "AUR helper",
-            format!("not resolved: {} — AUR packages will fail", e),
+            "nix",
+            "nix not found in PATH (mdots' native backend requires Nix/NixOS)",
         )),
     }
 }

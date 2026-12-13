@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::Result;
 use std::collections::{HashMap, HashSet};
 use std::process::Command;
 
@@ -150,31 +150,6 @@ impl PackageManager {
         backend.get_installed_packages()
     }
 
-    /// Get installed native packages with versions (legacy name, uses pacman directly)
-    /// Prefer get_installed_native_packages() for new code
-    pub fn get_installed_pacman_packages(&self) -> Result<HashMap<String, String>> {
-        let output = std::process::Command::new("pacman")
-            .args(["-Q"])
-            .output()
-            .context("Failed to run pacman -Q")?;
-
-        if !output.status.success() {
-            anyhow::bail!("pacman -Q failed");
-        }
-
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let mut packages = HashMap::new();
-
-        for line in stdout.lines() {
-            let parts: Vec<&str> = line.split_whitespace().collect();
-            if parts.len() == 2 {
-                packages.insert(parts[0].to_string(), parts[1].to_string());
-            }
-        }
-
-        Ok(packages)
-    }
-
     /// Get installed flatpak packages
     pub fn get_installed_flatpaks(&self, scope: &str) -> Result<Vec<String>> {
         let output = Command::new("flatpak")
@@ -191,29 +166,17 @@ impl PackageManager {
     }
 }
 
-/// Compare two version strings using `vercmp` if available, falling back to lexicographic order.
+/// Compare two version strings lexicographically.
 /// Returns: -1 if v1 < v2, 0 if v1 == v2, 1 if v1 > v2
-// kept: tested utility; Lua helpers has an independent copy but this one delegates to `vercmp`
+// kept: tested utility; Lua helpers has an independent copy.
 #[allow(dead_code)]
 pub fn compare_versions(v1: &str, v2: &str) -> i32 {
-    // Use vercmp from pacman if available, otherwise do simple comparison
-    let output = Command::new("vercmp").args([v1, v2]).output();
-
-    match output {
-        Ok(output) if output.status.success() => {
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            stdout.trim().parse().unwrap_or(0)
-        }
-        _ => {
-            // Fallback: simple string comparison
-            if v1 == v2 {
-                0
-            } else if v1 < v2 {
-                -1
-            } else {
-                1
-            }
-        }
+    if v1 == v2 {
+        0
+    } else if v1 < v2 {
+        -1
+    } else {
+        1
     }
 }
 

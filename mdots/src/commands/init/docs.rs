@@ -35,8 +35,8 @@ pub(super) fn copy_user_docs(config_dir: &Path) -> Result<()> {
 
     // Compile-time path: embedded from CARGO_MANIFEST_DIR during build.
     // Debug builds only — baking the absolute manifest dir into a *release*
-    // binary leaks the build directory (makepkg's "reference to $srcdir"
-    // warning) and is useless off the build machine anyway. `env!` values
+    // binary leaks the build directory and is useless off the build
+    // machine anyway. `env!` values
     // are not touched by `--remap-path-prefix`, so gating it out is the only
     // way to keep the packaged binary clean. Dev iteration (`cargo run`) is
     // already covered by the exe-relative path above; system/local installs

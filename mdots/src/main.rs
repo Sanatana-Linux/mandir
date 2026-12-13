@@ -136,11 +136,11 @@ enum Commands {
         #[arg(long)]
         no_hooks: bool,
 
-        /// Update VCS packages (e.g., -git packages) by passing --devel to AUR helper
+        /// Accepted for compatibility; ignored on Nix (profile upgrades are wholesale)
         #[arg(long)]
         devel: bool,
 
-        /// List the available pacman, AUR and Flatpak updates, then ask whether to continue (with --json: report only)
+        /// List the available Nix and Flatpak updates, then ask whether to continue (with --json: report only)
         #[arg(long)]
         check: bool,
     },
@@ -251,7 +251,7 @@ enum Commands {
         action: GenerateAction,
     },
 
-    /// Build packages from source using makepkg
+    /// Build packages from source using Nix (generated default.nix + nix-build)
     Source {
         #[command(subcommand)]
         action: SourceAction,
@@ -507,7 +507,7 @@ enum SourceAction {
         name: Option<String>,
     },
 
-    /// Uninstall a source-built package via pacman
+    /// Uninstall a source-built package from the nix profile
     Remove {
         /// Source package name to remove
         name: String,

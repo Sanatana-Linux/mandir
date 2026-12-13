@@ -3,11 +3,9 @@
 #
 # Mandir post-install smoke test.
 #
-# Run after `pacman -U mandir-git-*.pkg.tar.zst` (or `makepkg -i`) to
-# confirm the package landed correctly and a fresh user session would
-# come up clean. Designed to be cheap (no Wayland session needed) so
-# packagers can wire it into a `.install` hook or the PKGBUILD's
-# `check()` phase.
+# Run after installing mandir (the Nix flake build or `./install.sh`) to
+# confirm the install landed correctly and a fresh user session would
+# come up clean. Designed to be cheap (no Wayland session needed).
 #
 # Checks:
 #   1. `/usr/bin/mandir` exists and prints --version cleanly.

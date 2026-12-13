@@ -21,8 +21,7 @@ in {
       default = true;
       description = ''
         Start mshell (bar, menus, notifications, lock screen) with every
-        mandir session, as the Arch package does. The unit only runs in a
-        mandir session.
+        mandir session. The unit only runs in a mandir session.
       '';
     };
 
@@ -34,6 +33,24 @@ in {
         Start mpower (automatic power profiles from CPU load and AC state)
         with every mandir session. It drives power-profiles-daemon.
       '';
+    };
+
+    greeter = {
+      enable = lib.mkEnableOption "mlogind as the display manager (the GTK4/TTY greeter on a bare VT; replaces greetd/lightdm/sddm — do not enable two display managers)";
+      autologinUser = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = ''
+          User logged in automatically once per boot, before any greeter
+          appears (both this and `greeter.autologinSession` must be set).
+          On logout the normal greeter takes over.
+        '';
+      };
+      autologinSession = lib.mkOption {
+        type = lib.types.str;
+        default = "mandir-uwsm";
+        description = "Session mlogind autologins into (a name from `mlogind envs`).";
+      };
     };
   };
 
@@ -64,6 +81,71 @@ in {
       enable = lib.mkDefault true;
       extraPortals = [cfg.package pkgs.xdg-desktop-portal-gtk];
       configPackages = [cfg.package];
+    };
+
+    # mlogind greeter (opt-in): the package ships the unit + /etc assets;
+    # the module links them in, points the session/PATH config at the
+    # NixOS system profile, and creates the greeter user. The GUI greeter
+    # falls back to the in-process TTY greeter if mandir/mgreet cannot
+    # start, so a broken graphical stack cannot lock the machine out.
+    systemd.services.mlogind = lib.mkIf cfg.greeter.enable {
+      wantedBy = ["graphical.target"];
+      # mlogind owns /dev/tty2 (its unit's TTYPath); a console getty there
+      # would fight it for the keyboard.
+      conflicts = ["getty@tty2.service"];
+      after = ["getty@tty2.service"];
+    };
+
+    users = lib.mkIf cfg.greeter.enable {
+      users.mlogind-greeter = {
+        isSystemUser = true;
+        group = "mlogind-greeter";
+        description = "mlogind greeter";
+        home = "/nonexistent";
+        createHome = false;
+        shell = "/bin/false";
+      };
+      groups.mlogind-greeter = {};
+    };
+
+    environment.etc = lib.mkIf cfg.greeter.enable {
+      "mlogind/config.toml".source = pkgs.writeText "mlogind-config.toml" (
+        let
+          upstream = builtins.readFile ../mlogind/extra/config.toml;
+          nixosPaths = builtins.replaceStrings [
+            "/usr/local/sbin:/usr/local/bin:/usr/bin:/bin"
+            "/usr/bin/xauth"
+            "/usr/bin/X"
+            "/usr/share/xsessions"
+            "/usr/share/wayland-sessions"
+          ] [
+            "/run/current-system/sw/bin"
+            "/run/current-system/sw/bin/xauth"
+            "/run/current-system/sw/bin/X"
+            "/run/current-system/sw/share/xsessions"
+            "/run/current-system/sw/share/wayland-sessions"
+          ] upstream;
+        in
+          if cfg.greeter.autologinUser != null
+          then
+            builtins.replaceStrings [
+              "user = \"\""
+              "session = \"\""
+            ] [
+              "user = \"${cfg.greeter.autologinUser}\""
+              "session = \"${cfg.greeter.autologinSession}\""
+            ] nixosPaths
+          else nixosPaths
+      );
+      "mlogind/variables.toml".source = "${cfg.package}/share/mlogind/variables.toml";
+      "mlogind/xsetup.sh" = {
+        source = "${cfg.package}/share/mlogind/xsetup.sh";
+        mode = "0755";
+      };
+      "pam.d/mlogind".source = "${cfg.package}/share/mlogind/pam.d/mlogind";
+      "pam.d/mlogind-greeter".source = "${cfg.package}/share/mlogind/pam.d/mlogind-greeter";
+      "pam.d/mlogind-autologin".source = "${cfg.package}/share/mlogind/pam.d/mlogind-autologin";
+      "polkit-1/rules.d/60-mlogind-greeter.rules".source = "${cfg.package}/share/polkit-1/rules.d/60-mlogind-greeter.rules";
     };
 
     # The lockers (mlock, mshell's lock screen) authenticate against the

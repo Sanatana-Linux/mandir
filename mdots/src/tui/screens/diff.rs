@@ -39,7 +39,7 @@ impl DiffData {
 }
 
 /// Gather package drift and dotfile drift together. Runs on a worker thread
-/// (see [`Job`]) — between `pacman`, `flatpak` and a stat of every declared
+/// (see [`Job`]) — between `nix`, `flatpak` and a stat of every declared
 /// dotfile this is by far the heaviest probe in the TUI.
 fn load_diff(paths: &ConfigPaths, config: &Config) -> Result<DiffData> {
     let pm = PackageManager::new(paths.clone());
@@ -539,8 +539,8 @@ mod tests {
     #[test]
     fn load_error_is_kept_for_display() {
         let mut screen = DiffScreenState::default();
-        screen.apply_load(Err(anyhow::anyhow!("pacman unavailable")));
-        assert!(screen.load_error.as_deref().unwrap().contains("pacman"));
+        screen.apply_load(Err(anyhow::anyhow!("nix unavailable")));
+        assert!(screen.load_error.as_deref().unwrap().contains("nix"));
         assert!(screen.loaded);
     }
 

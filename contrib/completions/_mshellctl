@@ -202,12 +202,6 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
-(system-update)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (valent)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -607,10 +601,6 @@ _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
 (audio-dashboard)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(system-update)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -4147,10 +4137,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(system-update)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (valent)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -6825,7 +6811,6 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
-'system-update:Toggle the System Updates menu (repo / AUR / Flatpak)' \
 'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'twilight:Toggle the Twilight menu (toggle + temperature + mode + presets)' \
@@ -7128,11 +7113,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__ssh-sessions_commands() {
 _mshellctl__subcmd__help__subcmd__menu__subcmd__storage_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu storage commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__system-update_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__system-update_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu system-update commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__translate_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__translate_commands() {
@@ -8343,7 +8323,6 @@ _mshellctl__subcmd__menu_commands() {
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
-'system-update:Toggle the System Updates menu (repo / AUR / Flatpak)' \
 'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'twilight:Toggle the Twilight menu (toggle + temperature + mode + presets)' \
@@ -8491,7 +8470,6 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
-'system-update:Toggle the System Updates menu (repo / AUR / Flatpak)' \
 'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'twilight:Toggle the Twilight menu (toggle + temperature + mode + presets)' \
@@ -8801,11 +8779,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__storage_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help storage commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__system-update_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__system-update_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help system-update commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__translate_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__translate_commands() {
     local commands; commands=()
@@ -9101,11 +9074,6 @@ _mshellctl__subcmd__menu__subcmd__ssh-sessions_commands() {
 _mshellctl__subcmd__menu__subcmd__storage_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu storage commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__system-update_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__system-update_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu system-update commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__translate_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__translate_commands() {

@@ -53,8 +53,8 @@ pub fn capture_via_wlr_randr() -> Result<Vec<CapturedOutput>> {
     let out = Command::new("wlr-randr").output().map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
             anyhow!(
-                "`wlr-randr` not found on PATH. Install it (Arch: \
-                     `pacman -S wlr-randr`) — mlayout needs it to read \
+                "`wlr-randr` not found on PATH. Install it (on NixOS: \
+                     `nix profile install nixpkgs#wlr-randr`) — mlayout needs it to read \
                      the live monitor configuration."
             )
         } else {

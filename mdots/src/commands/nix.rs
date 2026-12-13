@@ -10,12 +10,11 @@ pub fn install(paths: &ConfigPaths) -> Result<()> {
     println!();
 
     let config = load_config(paths)?;
-    let pm_type = crate::config::resolve_package_manager(&config)?;
 
     if crate::nix::is_nix_installed() {
         println!("{} Nix is already installed", "✓".green());
     } else {
-        crate::nix::install_nix(&pm_type)?;
+        crate::nix::install_nix()?;
         println!("{} Nix installed successfully", "✓".green());
     }
 

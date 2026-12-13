@@ -13,27 +13,21 @@ use super::*;
 /// fall out of the declared set. Removing any of these can make the system
 /// unbootable or break the package manager itself.
 pub(super) const PROTECTED_PACKAGES: &[&str] = &[
-    "base",
-    "filesystem",
     "glibc",
-    "gcc-libs",
     "bash",
     "coreutils",
     "shadow",
     "util-linux",
     "systemd",
-    "systemd-libs",
-    "pacman",
     "sudo",
-    "linux",
-    "linux-lts",
-    "linux-zen",
-    "linux-hardened",
+    "doas",
     "linux-firmware",
-    "mkinitcpio",
     "grub",
     "systemd-boot",
     "efibootmgr",
+    "nix",
+    "linux",
+    "git",
     "mdots",
 ];
 
@@ -77,7 +71,7 @@ pub(crate) fn compute_installable(
 /// still installed — the candidates for `--prune`. Returns `(native, flatpak)`.
 /// A package keeps being managed if it is still declared; one that is gone from
 /// config but already uninstalled needs no action. Unknown/absent `type` is
-/// treated as native (pacman). Protected-package filtering is applied by the
+/// treated as native (nix profile). Protected-package filtering is applied by the
 /// caller via [`partition_protected`].
 pub(super) fn compute_prunable(
     state_packages: &[StatePackage],

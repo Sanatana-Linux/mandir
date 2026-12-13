@@ -62,13 +62,13 @@ fn filter_package_rows(packages: &[PackageRow], query: &str) -> Vec<usize> {
 /// Gather every declared package and mark which ones are actually installed.
 ///
 /// Free function rather than a method because it runs on a worker thread
-/// (see [`Job`]): it shells out to `pacman` and `flatpak`, which on a large
+/// (see [`Job`]): it shells out to `nix` and `flatpak`, which on a large
 /// system takes long enough to be visible as a freeze if done inline.
 fn load_packages(paths: &ConfigPaths, config: &Config) -> Result<Vec<PackageRow>> {
     let pm = PackageManager::new(paths.clone());
     let declared = pm.get_declared_packages(config)?;
 
-    // Get installed native packages — tolerate failure (e.g. no pacman)
+    // Get installed native packages — tolerate failure (e.g. no nix)
     let installed_native: HashMap<String, String> =
         pm.get_installed_native_packages(config).unwrap_or_default();
 
@@ -115,7 +115,7 @@ pub struct PackagesScreenState {
     filter_active: bool,
     loaded: bool,
     load_error: Option<String>,
-    /// The off-thread `pacman`/`flatpak` probe backing this screen.
+    /// The off-thread `nix`/`flatpak` probe backing this screen.
     load_job: Job<Vec<PackageRow>>,
 }
 
