@@ -78,7 +78,7 @@ pub(crate) struct Live {
 /// One change to make.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Step {
-    /// Rewrite `gamemode.conf` and reload margo.
+    /// Rewrite `gamemode.conf` and reload mandir.
     WriteFragment(Fragment),
     Dnd(bool),
     IdleInhibit(bool),
@@ -382,7 +382,7 @@ mod tests {
         let mut held = Held::default();
         let steps = reconcile(&mut held, &cfg(), true, &Live::default());
         assert!(matches!(steps[0], Step::WriteFragment(f) if f.blur_off && !f.tearing_on));
-        // A power-profile edit must not reload margo.
+        // A power-profile edit must not reload mandir.
         let edited = GameMode {
             power_profile: "balanced".into(),
             ..cfg()

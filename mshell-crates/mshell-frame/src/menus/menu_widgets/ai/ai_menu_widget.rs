@@ -542,7 +542,7 @@ fn from_history(history: &History) -> Vec<Message> {
 }
 
 fn history_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("mshell/ai-session.json")
+    mandir_fs::xdg::state_home().join("mshell/ai-session.json")
 }
 
 /// "Provider · model" for the header subtitle, from the live config.

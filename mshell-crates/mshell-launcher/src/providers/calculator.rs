@@ -35,7 +35,7 @@ use crate::{
     notify::toast,
     provider::{Provider, RefreshNotifier},
 };
-use margo_fs::path::on_path as command_exists;
+use mandir_fs::path::on_path as command_exists;
 use regex::Regex;
 use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
@@ -193,8 +193,8 @@ impl QalcRunner {
 }
 
 fn history_path() -> PathBuf {
-    margo_fs::xdg::cache_home()
-        .join("margo")
+    mandir_fs::xdg::cache_home()
+        .join("mandir")
         .join("launcher_calc_history.json")
 }
 

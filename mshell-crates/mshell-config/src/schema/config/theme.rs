@@ -438,7 +438,7 @@ impl Default for HeliumProfileTarget {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
 pub struct HeliumTheme {
-    /// Follow margo/matugen by writing Helium's Chromium user-colour theme.
+    /// Follow mandir/matugen by writing Helium's Chromium user-colour theme.
     pub enabled: bool,
     /// Root containing Helium isolated browser instances. Each child with a
     /// `Local State` file is treated as one isolated Chromium user-data-dir.
@@ -477,8 +477,8 @@ pub struct Icons {
 impl Default for Icons {
     fn default() -> Self {
         Self {
-            shell_icon_theme: "MargoMaterial".to_string(),
-            app_icon_theme: "MargoMaterial".to_string(),
+            shell_icon_theme: "MandirMaterial".to_string(),
+            app_icon_theme: "MandirMaterial".to_string(),
             apply_theme_filter: false,
             filter_strength: ThemeFilterStrength::new(1.0),
             monochrome_strength: ThemeFilterStrength::new(0.0),

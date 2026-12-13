@@ -1,5 +1,5 @@
 //! Settings -> Guide -> Settings: every `config.conf` key from
-//! `margo/src/config.example.conf`, grouped by its own section dividers,
+//! `mandir/src/config.example.conf`, grouped by its own section dividers,
 //! searchable, click-to-expand.
 
 use super::config_parser::{self, ConfigKey};
@@ -14,7 +14,7 @@ struct Row {
 }
 
 pub fn build() -> gtk::Widget {
-    let source = include_str!("../../../../margo/src/config.example.conf");
+    let source = include_str!("../../../../mandir/src/config.example.conf");
     let sections = config_parser::parse(source);
 
     let store = gio::ListStore::new::<glib::BoxedAnyObject>();

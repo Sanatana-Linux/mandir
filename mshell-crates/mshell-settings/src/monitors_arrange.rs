@@ -34,7 +34,7 @@ impl Mode {
     }
 }
 
-/// wl_output transforms, in protocol order (also margo's `rr:` value).
+/// wl_output transforms, in protocol order (also mandir's `rr:` value).
 pub(crate) const TRANSFORMS: [&str; 8] = [
     "normal",
     "90",
@@ -349,8 +349,8 @@ fn format_scale(s: f64) -> String {
     t.to_string()
 }
 
-/// The `monitorrule = …` payload that makes margo start `h` the same way
-/// next session. Refresh is written rounded to whole Hz: margo matches it
+/// The `monitorrule = …` payload that makes mandir start `h` the same way
+/// next session. Refresh is written rounded to whole Hz: mandir matches it
 /// against the kernel's integer `vrefresh`.
 pub(crate) fn monitorrule_line(h: &Head) -> String {
     let mut parts = vec![format!("name:{}", h.name)];
@@ -478,8 +478,8 @@ impl ConfirmFlow {
 mod tests {
     use super::*;
 
-    /// `wlr-randr --json` captured on the owner's ThinkPad (margo 4.8.2,
-    /// before margo advertised every connector mode), plus a second
+    /// `wlr-randr --json` captured on the owner's ThinkPad (mandir 4.8.2,
+    /// before mandir advertised every connector mode), plus a second
     /// eDP-1 mode to exercise the dropdowns.
     const SAMPLE: &str = r#"[
       { "name": "DP-3", "description": "Unknown - Unknown - DP-3", "make": "Unknown",
@@ -621,7 +621,7 @@ mod tests {
     }
 
     #[test]
-    fn monitorrule_lines_round_trip_through_margos_parser() {
+    fn monitorrule_lines_round_trip_through_mandirs_parser() {
         let mut hs = heads();
         hs[1].transform = 1;
         hs[1].adaptive_sync = true;
@@ -630,7 +630,7 @@ mod tests {
             line,
             "name:eDP-1,width:1920,height:1200,refresh:60,x:320,y:1440,scale:1,rr:1,vrr:1"
         );
-        let cfg = margo_config::parse_config_str(&format!("monitorrule = {line}\n"), None).unwrap();
+        let cfg = mandir_config::parse_config_str(&format!("monitorrule = {line}\n"), None).unwrap();
         let r = &cfg.monitor_rules[0];
         assert_eq!(r.name.as_deref(), Some("eDP-1"));
         assert_eq!(

@@ -75,8 +75,8 @@ static STATE: LazyLock<watch::Sender<StorageState>> =
 static LAST_SCAN: Mutex<Option<Instant>> = Mutex::new(None);
 
 fn dirs() -> Dirs {
-    let home = margo_fs::xdg::home().unwrap_or_default();
-    let cache = margo_fs::xdg::cache_home();
+    let home = mandir_fs::xdg::home().unwrap_or_default();
+    let cache = mandir_fs::xdg::cache_home();
     let cargo_home = std::env::var_os("CARGO_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
@@ -86,7 +86,7 @@ fn dirs() -> Dirs {
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| cache.join("go-build"));
     Dirs {
-        data: margo_fs::xdg::data_home(),
+        data: mandir_fs::xdg::data_home(),
         home,
         cache,
         cargo_home,

@@ -58,15 +58,15 @@
 - [ ] `cargo run -p mplay -- media --help` works; `cargo test -p mplay` green. Commit.
 
 ### Task 9: docs + packaging + config + shim
-**Files:** `man/mplay.1`, `PKGBUILD`, `~/Work/aur/margo-git/PKGBUILD` (+`.SRCINFO`), `install.sh`, dotfiles `config.conf` + `osc-media.sh`.
+**Files:** `man/mplay.1`, `PKGBUILD`, `~/Work/aur/mandir-git/PKGBUILD` (+`.SRCINFO`), `install.sh`, dotfiles `config.conf` + `osc-media.sh`.
 - [ ] man: add `media` to COMMANDS + PLAYER list.
 - [ ] PKGBUILD (repo + AUR) + install.sh: `optdepends += playerctl, mpc`; AUR bump pkgver + regen .SRCINFO.
 - [ ] dotfiles config.conf: `alt,u`→`mplay media toggle mpv`, `alt+ctrl,e`→`mplay media toggle mpd`; add `super,m`→`mplay media toggle` (auto) if free. `mctl check-config` clean.
 - [ ] dotfiles `osc-media.sh` → thin shim `exec mplay media "$@"` (map `[player] cmd`).
-- [ ] Commit (margo) + commit/push (AUR) + commit/push (dotfiles).
+- [ ] Commit (mandir) + commit/push (AUR) + commit/push (dotfiles).
 
 ### Task 10: Final gates
-- [ ] `cargo fmt -p mplay`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test -p mplay`; `cargo build --release -p mplay`. Push margo.
+- [ ] `cargo fmt -p mplay`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test -p mplay`; `cargo build --release -p mplay`. Push mandir.
 
 ## Self-review
 - Spec coverage: status/scoring (T1-2), backends (T3-5), spotify (T6), notify+orchestration (T7), CLI (T8), docs/pkg/config/shim (T9), gates (T10). ✓

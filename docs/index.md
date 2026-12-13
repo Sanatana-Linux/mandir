@@ -3,12 +3,12 @@ hide:
   - navigation
 ---
 
-# margo
+# mandir
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/margo-banner.svg">
-    <img src="assets/margo-banner-dark.svg" alt="margo" width="600">
+    <source media="(prefers-color-scheme: light)" srcset="assets/mandir-banner.svg">
+    <img src="assets/mandir-banner-dark.svg" alt="mandir" width="600">
   </picture>
 </p>
 
@@ -17,44 +17,44 @@ hide:
 </p>
 
 <p align="center">
-  <a href="https://github.com/kenanpelit/margo/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License"></a>
+  <a href="https://github.com/kenanpelit/mandir/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License"></a>
   <a href="roadmap/"><img src="https://img.shields.io/badge/status-daily%20driver-success" alt="Status"></a>
-  <a href="https://github.com/kenanpelit/margo"><img src="https://img.shields.io/badge/built%20on-Smithay-blueviolet" alt="Smithay"></a>
-  <a href="https://github.com/kenanpelit/margo/actions"><img src="https://github.com/kenanpelit/margo/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/kenanpelit/mandir"><img src="https://img.shields.io/badge/built%20on-Smithay-blueviolet" alt="Smithay"></a>
+  <a href="https://github.com/kenanpelit/mandir/actions"><img src="https://github.com/kenanpelit/mandir/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
 <blockquote align="center">
-  <p><em>Margo is a deeply personal Linux desktop environment built by a single
+  <p><em>Mandir is a deeply personal Linux desktop environment built by a single
   human amplified by AI — an experiment in whether one person can design,
   implement, and maintain a complete modern desktop stack alone.</em></p>
 </blockquote>
 
-**margo** is a Wayland compositor in the dwl/dwm tradition — Rust + [Smithay],
-tags instead of workspaces, an 11-layout tiling catalogue. But margo ships
+**mandir** is a Wayland compositor in the dwl/dwm tradition — Rust + [Smithay],
+tags instead of workspaces, an 11-layout tiling catalogue. But mandir ships
 something the others don't: **[mshell](#the-shell-mshell)**, a complete GTK4
 desktop shell — bars, 50-plus widgets, an app launcher, a dashboard,
 quick-settings, notifications, OSD, a lock screen, and a settings app — all
 recoloured from your wallpaper with Material You. Plus a **native, GNOME-free
 screen-share and screenshot portal**.
 
-You don't assemble a desktop around margo. You install it and you have one.
+You don't assemble a desktop around mandir. You install it and you have one.
 
-![The margo desktop with the mshell top bar](assets/showcase-desktop.webp){ loading=lazy }
+![The mandir desktop with the mshell top bar](assets/showcase-desktop.webp){ loading=lazy }
 
 [Smithay]: https://github.com/Smithay/smithay
 [mango]: https://github.com/mangowm/mango
 
 ---
 
-## Why margo?
+## Why mandir?
 
 niri, Hyprland, and mango are excellent **compositors** — but each leaves the
 desktop to you: pick a bar (waybar), a launcher (rofi/fuzzel), a notification
 daemon (mako/swaync), a lock screen, an OSD, a portal, a theming pipeline, and
-wire them together. margo is a compositor **and** the desktop, designed as one
+wire them together. mandir is a compositor **and** the desktop, designed as one
 piece and themed as one piece.
 
-| | **margo + mshell** | niri | Hyprland | mango |
+| | **mandir + mshell** | niri | Hyprland | mango |
 |---|:---:|:---:|:---:|:---:|
 | Language | Rust | Rust | C++ | C |
 | **Bundled desktop shell** | ✅ mshell | ➖ BYO | ➖ BYO¹ | ➖ BYO |
@@ -62,8 +62,8 @@ piece and themed as one piece.
 | App launcher (15 providers) | ✅ | rofi | rofi | rofi |
 | Dashboard + quick-settings | ✅ | — | — | — |
 | Notifications / OSD / lock | ✅ | BYO | hypr* | BYO |
-| **GNOME-free window screen-share** | ✅ margo-portal | xdp-gnome | xdph | — |
-| Native screenshot portal | ✅ margo-portal | xdp-gnome | xdph | — |
+| **GNOME-free window screen-share** | ✅ mandir-portal | xdp-gnome | xdph | — |
+| Native screenshot portal | ✅ mandir-portal | xdp-gnome | xdph | — |
 | Material You from wallpaper | ✅ matugen | BYO | BYO | BYO |
 | Blue-light filter (built-in) | ✅ twilight | — | hyprsunset | — |
 | Tags (not workspaces) | ✅ 9 multi-select | columns | workspaces | ✅ dwm tags |
@@ -74,10 +74,10 @@ piece and themed as one piece.
 | Automated tests² | 1.2k unit + snapshot | 216 + proptest fuzzer | 269 + integration rig | — |
 
 <small>¹ Hyprland's desktop is a family of separate `hypr*` projects you install and configure individually.</small>
-<small>² Source-counted 2026-07-17 at margo 1.2.0, niri 26.04, Hyprland 0.55, mango 0.15.2.</small>
+<small>² Source-counted 2026-07-17 at mandir 1.2.0, niri 26.04, Hyprland 0.55, mango 0.15.2.</small>
 
 The honest pitch: niri's scrollable tiling and Hyprland's ecosystem are great.
-margo's bet is **one integrated, modern, Rust stack** — compositor + shell +
+mandir's bet is **one integrated, modern, Rust stack** — compositor + shell +
 login (`mlogind` with the GTK4 `mgreet` greeter) + portals — that looks polished
 and works out of the box.
 
@@ -90,13 +90,13 @@ and works out of the box.
 - **Animations done right.** Niri-style spring physics with mid-flight retarget for window movement; tuned bezier curves for open / close / tag / focus / layer transitions. Drop shadows, rounded corners, focus-fade opacity, optional rounded screen corners.
 - **Modern protocol stack.** DMA-BUF screencopy, `pointer_constraints` + `relative_pointer` for FPS games, `xdg_activation` with anti-focus-steal, runtime `wlr_output_management` (mode + position apply live), VBlank-accurate `presentation-time`, `wp_color_management_v1` for HDR-aware clients. See the [protocol comparison](protocol-comparison.md).
 - **Window rules with PCRE2.** Float password prompts, pin apps to tags, blackout password managers from screencasts, force CSD per-app — all by `app_id` / `title` regex.
-- **Embedded scripting.** Drop `~/.config/margo/init.rhai`; call any compositor action from a sandboxed Rhai interpreter and hook `on_focus_change` / `on_tag_switch` / `on_window_open` / `on_window_close`. Plugins via `~/.config/margo/plugins/<name>/`.
+- **Embedded scripting.** Drop `~/.config/mandir/init.rhai`; call any compositor action from a sandboxed Rhai interpreter and hook `on_focus_change` / `on_tag_switch` / `on_window_open` / `on_window_close`. Plugins via `~/.config/mandir/plugins/<name>/`.
 - **Hot-reload + DRM hotplug.** `mctl reload` (or Super+Ctrl+R) re-applies rules, keybinds, monitor topology, animation curves, and gestures with no logout. Dock / undock and multi-monitor hotplug work cleanly.
-- **Scriptable Unix-socket IPC.** A single control socket (`$MARGO_SOCKET`) speaks `get` / `watch` / `dispatch` as newline-delimited JSON — drive or observe the compositor from any language (`mctl`, `socat`, a script), no Wayland client needed. Third-party bars (sfwbar, ironbar) still get the standard `ext-workspace` + `foreign-toplevel-list` protocols. (The legacy `dwl-ipc-v2` + the polled `state.json` were removed.)
+- **Scriptable Unix-socket IPC.** A single control socket (`$MANDIR_SOCKET`) speaks `get` / `watch` / `dispatch` as newline-delimited JSON — drive or observe the compositor from any language (`mctl`, `socat`, a script), no Wayland client needed. Third-party bars (sfwbar, ironbar) still get the standard `ext-workspace` + `foreign-toplevel-list` protocols. (The legacy `dwl-ipc-v2` + the polled `state.json` were removed.)
 
 ## The shell (mshell)
 
-A GTK4 + relm4 desktop shell that subscribes to margo's IPC socket (`watch state`) and mirrors
+A GTK4 + relm4 desktop shell that subscribes to mandir's IPC socket (`watch state`) and mirrors
 its state live. Everything below is configured from a single YAML profile — no
 scripting glue.
 
@@ -106,12 +106,12 @@ scripting glue.
 - **Material You theming.** matugen extracts a palette from your wallpaper and recolours the whole shell **and** the compositor's window borders. Wallpaper rotation, dark/light, and a live theme picker are built in.
 - **Built-in twilight.** A blue-light filter with Auto / Manual / Static / Schedule modes, live temperature preview, and schedule presets — no `wlsunset`/`hyprsunset` needed.
 - **The essentials, integrated.** Corner-toast notifications with history, volume/brightness OSD pulses, a PAM lock screen, idle management (dim → lock → suspend), clipboard history with pinning, polkit auth dialogs, and a native settings window.
-- **A folder-first music player.** `mtune` — an Amberol fork re-themed to the margo look: point it at folders, MPRIS + tray + a dedicated bar pill and menu (seek bar, speed, playlists), pitch-preserving speed, and a `mshellctl mtune` CLI. See [Companion tools → mtune](companion-tools.md#mtune).
+- **A folder-first music player.** `mtune` — an Amberol fork re-themed to the mandir look: point it at folders, MPRIS + tray + a dedicated bar pill and menu (seek bar, speed, playlists), pitch-preserving speed, and a `mshellctl mtune` CLI. See [Companion tools → mtune](companion-tools.md#mtune).
 
 ## Screen sharing & screenshots — GNOME-free
 
-margo ships **`margo-portal`**, its own `xdg-desktop-portal` backend, so a
-margo session needs **no `xdg-desktop-portal-gnome`** at all:
+mandir ships **`mandir-portal`**, its own `xdg-desktop-portal` backend, so a
+mandir session needs **no `xdg-desktop-portal-gnome`** at all:
 
 - **Window & full-screen sharing** in Helium / Chromium / Firefox meeting
   clients (Meet, Jitsi, …). The source picker is mshell's own chooser; capture
@@ -129,18 +129,18 @@ margo session needs **no `xdg-desktop-portal-gnome`** at all:
 Arch / CachyOS — straight from the AUR:
 
 ```bash
-paru -S margo-git        # or: yay -S margo-git
+paru -S mandir-git        # or: yay -S mandir-git
 ```
 
 Any distro — the bundled installer:
 
 ```bash
-git clone https://github.com/kenanpelit/margo
-cd margo
+git clone https://github.com/kenanpelit/mandir
+cd mandir
 ./install.sh            # detects your distro: Arch/CachyOS or Ubuntu/Debian
 ```
 
-One installer builds, installs, and uninstalls margo. See the
+One installer builds, installs, and uninstalls mandir. See the
 [install guide](install.md) for the per-distro details (and the GTK ≥ 4.20
 requirement on Debian/Ubuntu).
 
@@ -160,7 +160,7 @@ requirement on Debian/Ubuntu).
 
     ---
 
-    `~/.config/margo/config.conf` — tags, rules, keys, animations.
+    `~/.config/mandir/config.conf` — tags, rules, keys, animations.
 
     [:octicons-arrow-right-24: Configuration](configuration.md) · [Full reference](config-reference.md)
 
@@ -168,7 +168,7 @@ requirement on Debian/Ubuntu).
 
     ---
 
-    `mctl`, `mlayout`, `mscreenshot`, `mpicker` — drive margo from the shell.
+    `mctl`, `mlayout`, `mscreenshot`, `mpicker` — drive mandir from the shell.
 
     [:octicons-arrow-right-24: Companion tools](companion-tools.md)
 
@@ -257,4 +257,4 @@ scripts. The whole shell recolours itself from your wallpaper.
 
 Built on [Smithay] (compositor toolkit). Patterns and inventory borrowed from [niri](https://github.com/YaLTeR/niri) (focus oracle, hotplug, screencast portal, transactional resize), [mango](https://github.com/mangowm/mango) (feature inventory, IPC surface, default keybinds), [dwl](https://codeberg.org/dwl/dwl) (the original dwm-on-wlroots), [anvil](https://github.com/Smithay/smithay/tree/master/anvil) (Smithay's reference compositor), and [Hyprland](https://hypr.land) (color-management protocol shape).
 
-Derived portions of mango, dwl, dwm, OkShell, niri, and noctalia are preserved under their respective licenses (see `licenses/`). margo is a pure-Smithay Rust compositor — it carries no wlroots, tinywl, or sway code.
+Derived portions of mango, dwl, dwm, OkShell, niri, and noctalia are preserved under their respective licenses (see `licenses/`). mandir is a pure-Smithay Rust compositor — it carries no wlroots, tinywl, or sway code.

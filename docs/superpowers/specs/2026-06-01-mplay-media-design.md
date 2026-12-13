@@ -105,7 +105,7 @@ poll `pick_best_mpris_for_target("spotify")` every 250 ms up to
 - Dotfiles `config.conf`: `alt,u` → `mplay media toggle mpv`, `alt+ctrl,e` →
   `mplay media toggle mpd`; keep them working (separate dotfiles commit).
 - `osc-media.sh` dotfiles script → thin compat shim → `mplay media` (separate
-  commit), mirroring the `margo-mpv.sh` shim.
+  commit), mirroring the `mandir-mpv.sh` shim.
 
 ## Risks
 - playerctl/mpc output format drift → parsing is defensive (status normalized,

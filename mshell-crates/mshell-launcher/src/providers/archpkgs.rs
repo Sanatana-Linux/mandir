@@ -80,7 +80,7 @@ impl ArchLinuxPkgsProvider {
     pub fn new() -> Self {
         let helper = ["yay", "paru", "pamac"]
             .iter()
-            .find(|h| margo_fs::path::on_path(h))
+            .find(|h| mandir_fs::path::on_path(h))
             .map(|h| h.to_string());
         Self {
             helper,

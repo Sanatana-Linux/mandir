@@ -1015,7 +1015,7 @@ impl Component for WallpaperMenuWidgetModel {
                     }
                 }
                 // Always (re)build — even with no/invalid dir — so the bundled
-                // margo default still shows as the first tile.
+                // mandir default still shows as the first tile.
                 sender.input(WallpaperMenuWidgetInput::FilesUpdated);
                 self.wallpaper_directory = wallpaper_dir;
             }
@@ -1055,7 +1055,7 @@ impl Component for WallpaperMenuWidgetModel {
 
             WallpaperMenuWidgetInput::FilesUpdated => {
                 self.list_store.remove_all();
-                // Bundled margo default first, so it's always reachable — even
+                // Bundled mandir default first, so it's always reachable — even
                 // before a wallpaper directory is configured.
                 if let Some(def) = default_wallpaper_path()
                     && !self.files.iter().any(|p| p == &def)

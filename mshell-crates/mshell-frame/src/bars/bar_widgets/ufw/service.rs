@@ -101,7 +101,7 @@ async fn run_reader(tx: watch::Sender<Arc<Snapshot>>, wake: Arc<Notify>) {
 /// `ufw` is installed: on `$PATH`, or in `/usr/sbin` (Debian puts it
 /// there, outside an ordinary user's `$PATH`).
 pub(crate) fn installed() -> bool {
-    margo_fs::path::on_path("ufw") || Path::new("/usr/sbin/ufw").is_file()
+    mandir_fs::path::on_path("ufw") || Path::new("/usr/sbin/ufw").is_file()
 }
 
 /// One full read, off the GTK thread.
@@ -145,7 +145,7 @@ fn with_root_rules(mut saved: Saved) -> Saved {
 }
 
 async fn read_unit() -> UnitRead {
-    if !margo_fs::path::on_path("systemctl") {
+    if !mandir_fs::path::on_path("systemctl") {
         return UnitRead::NoSystemctl;
     }
     let run = Command::new("systemctl")
@@ -207,7 +207,7 @@ pub(crate) async fn run(op: UfwOp) -> Result<String, String> {
     if !mshell_privileged::installed() {
         return Err(mshell_privileged::MISSING.to_string());
     }
-    if !margo_fs::path::on_path("pkexec") {
+    if !mandir_fs::path::on_path("pkexec") {
         return Err("pkexec isn't installed (package polkit)".into());
     }
     let Some(_busy) = Busy::take() else {

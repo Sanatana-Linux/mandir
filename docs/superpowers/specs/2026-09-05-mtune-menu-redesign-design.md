@@ -28,7 +28,7 @@ own interface," without losing anything the panel already does.
 
 ## 3. New cross-process surface
 
-`org.margo.Tune` currently exposes `QueueLength` (count) and
+`org.mandir.Tune` currently exposes `QueueLength` (count) and
 `CurrentIndex`, but never the queue's actual contents — the shell has no
 way to render song names. New read-only property:
 
@@ -111,5 +111,5 @@ mechanism already proven for Clipboard and Notifications (and, in its
   far as this menu is concerned — out of scope, not a regression).
 - No per-row cover art thumbnails (queue rows are text; the single
   hero cover above already carries the current track's art).
-- No changes to `org.margo.Tune`'s existing properties/methods beyond
+- No changes to `org.mandir.Tune`'s existing properties/methods beyond
   the one addition in §3.

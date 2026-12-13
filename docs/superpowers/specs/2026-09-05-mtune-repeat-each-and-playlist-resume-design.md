@@ -84,7 +84,7 @@ Two related playback-memory requests:
   reuses `media-playlist-repeat-song-symbolic` (the `RepeatOne` icon)
   with a distinguishing tooltip, `"Repeat Each Song {N} Times"` — user
   confirmed this is acceptable.
-- `org.margo.Tune` (`mtune/src/dbus.rs`): `RepeatMode` string gains
+- `org.mandir.Tune` (`mtune/src/dbus.rs`): `RepeatMode` string gains
   `"repeat-each"` (already string-passthrough on the shell side, no
   shell change needed for the mode name itself); new read-write
   `RepeatCount: u32` property + `SetRepeatCount(u32)` method.

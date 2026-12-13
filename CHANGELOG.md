@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **margo** are documented here.
+All notable changes to **mandir** are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -177,7 +177,7 @@ the program holding it.**
   `sleep_timer.fade` (default on) their volume is lowered over the last
   30 s and restored after the pause. A notification a minute before the end
   offers *+10 min*. A running timer survives an mshell restart (deadline in
-  `$XDG_STATE_HOME/margo/sleep-timer.json`). New optional `SleepTimer` bar
+  `$XDG_STATE_HOME/mandir/sleep-timer.json`). New optional `SleepTimer` bar
   pill (hidden while no timer runs), `mshellctl sleep-timer start 30 | add
   ±N | stop | status | action <a>`, and Settings → Widgets → Keep Awake rows.
 - **AI Agents: Antigravity plan limits** (idea from community-plugins
@@ -206,7 +206,7 @@ the program holding it.**
   marker (where an even burn would be now — a fill past it runs out early);
   Today / Week / Month token and cost tiles, a last-seven-days chart with
   today picked out, and the by-project list with share bars. Claude and
-  Codex symbolic marks (Lobe Icons, MIT) join the MargoMaterial theme.
+  Codex symbolic marks (Lobe Icons, MIT) join the MandirMaterial theme.
 
 ### Fixed
 
@@ -232,16 +232,16 @@ the program holding it.**
 
 ## [5.4.1] – 2026-11-20
 
-**mshell no longer spins at 100% CPU on Mesa 26.3.1: margo stops offering
+**mshell no longer spins at 100% CPU on Mesa 26.3.1: mandir stops offering
 Intel's compressed (CCS) buffers, which that Mesa sizes wrong. smithay is
 on its November master.**
 
 ### Fixed
 
-- **Intel compressed client buffers (Mesa 26.3.1):** margo no longer
+- **Intel compressed client buffers (Mesa 26.3.1):** mandir no longer
   offers clients Intel's aux-plane CCS dmabuf modifiers. Mesa 26.3.1 made
   such buffers smaller than linux-dmabuf allows (a 3×1440 Meteor Lake
-  surface: stride 512, its CCS plane at 724992 < 512 × 1440); margo
+  surface: stride 512, its CCS plane at 724992 < 512 × 1440); mandir
   rejected them, so mshell's Vulkan renderer retried a lost surface at
   100% CPU (`VK_ERROR_SURFACE_LOST`) and its GL renderer died with
   protocol error 71. `dmabuf_ccs = 1` offers them again (read at start-up).
@@ -260,10 +260,10 @@ a media downloader, wallpaper brightness and Flatpak background apps.**
 ### Added
 
 - **Screen Time** pill and menu (off by default, `screen_time.*`): how
-  long each app had the keyboard focus today and over 7 days, from margo's
+  long each app had the keyboard focus today and over 7 days, from mandir's
   focused window; pauses while you are away or the session is locked,
   splits at midnight, keeps `retention_days` of history in
-  `$XDG_STATE_HOME/margo/screen-time.json`. `mshellctl menu screen-time`.
+  `$XDG_STATE_HOME/mandir/screen-time.json`. `mshellctl menu screen-time`.
 - **Symbols launcher (`.`):** ~2900 math symbols from the mathsym plugin,
   found by description, LaTeX command (`.\leq`, `.mathbb{R}`), Lean input
   name (`.le`), code point (`.U+2264`, `.8804`) or a pasted character.
@@ -274,7 +274,7 @@ a media downloader, wallpaper brightness and Flatpak background apps.**
   for audio); a missing one is reported, never installed.
 - **Wallpaper brightness** (`wallpaper.brightness_percent`, 20–150): a
   slider in Settings → Theme → Wallpaper and the Wallpaper menu; applied
-  to the displayed pixels (windows, margo-drawn copy, lock screen,
+  to the displayed pixels (windows, mandir-drawn copy, lock screen,
   greeter), kept across wallpaper changes, image files untouched.
 - **Flatpak Background** pill and menu: Flatpak apps running without a
   window, with Stop (`flatpak kill`) and Ignore; hidden without flatpak.
@@ -306,7 +306,7 @@ redesigned app launcher.**
 
 - Opening one menu could pull the keyboard focus into another menu that
   was already closed, so the keys typed went nowhere.
-- A nested margo (`margo --winit`) no longer rewrites the session's
+- A nested mandir (`mandir --winit`) no longer rewrites the session's
   `WAYLAND_DISPLAY` / `DISPLAY` for systemd and D-Bus services.
 
 ## [5.2.0] – 2026-11-11
@@ -379,7 +379,7 @@ remembers its volume.**
 - Notifications were counted as unread after they had been seen; the
   unread count is now computed in one place.
 - Quick-settings tile subtitles lead with the percentage.
-- Installing `margo-git` could abort in `check()` with "g_mutex_clear()
+- Installing `mandir-git` could abort in `check()` with "g_mutex_clear()
   called on uninitialised or locked mutex" (an mtune test teardown race),
   and an mlogind test could fail under parallel load.
 - Deleting a UFW rule from the menu never worked (ufw rejected the status
@@ -482,7 +482,7 @@ network monitoring and file sharing.**
 
 ## [5.0.0] – 2026-11-05
 
-**The fifth deep review: margo now draws the shell's wallpaper (about
+**The fifth deep review: mandir now draws the shell's wallpaper (about
 100 MiB less GPU memory for mshell), every privileged action goes through
 one audited root helper with its own polkit message, a crashed locker can
 no longer unlock the session, and a long list of idle timers, per-frame
@@ -493,9 +493,9 @@ allocations and per-monitor duplicates is gone.**
 - **Runtime wallpaper in the compositor.** New `wallpaper_set`,
   `wallpaper_update` and `wallpaper_clear` actions and a `get wallpaper`
   topic: per output or `*`, every fit mode (now including `scale-down`), a
-  background colour and a crossfade. mshell hands its wallpaper to margo and
+  background colour and a crossfade. mshell hands its wallpaper to mandir and
   destroys its own four-buffer layer windows, falling back to them when
-  margo refuses (`wallpaper.compositor_draws`, on by default, with a
+  mandir refuses (`wallpaper.compositor_draws`, on by default, with a
   Settings toggle).
 - **`mshell-privileged`**, one small root helper with fixed verbs
   (pacnew install/merge/remove, kill, SMART read, fan level, upgrade,
@@ -518,8 +518,8 @@ allocations and per-monitor duplicates is gone.**
   and opening URLs, interface counters, the VPN status, segmented tabs and
   panel headers. Tabs and panel action buttons now show a keyboard focus
   ring.
-- The Control Center tiles come from one registry; the oversized margo,
-  mctl, margo-config, mdots and mtune source files are split into modules
+- The Control Center tiles come from one registry; the oversized mandir,
+  mctl, mandir-config, mdots and mtune source files are split into modules
   (no behaviour change).
 - The SSH sessions pill reads `~/.ssh/config` through the launcher's
   reader, so `Include` files and every alias on a `Host` line are listed.
@@ -598,7 +598,7 @@ after a reconnect.**
 ## [4.9.0] – 2026-11-04
 
 **The best ideas of the noctalia community plugins, built natively into
-margo and mshell: output mirroring, a USB drives menu, a process / ports /
+mandir and mshell: output mirroring, a USB drives menu, a process / ports /
 drives dashboard, OCR and QR from a region, Arch news, rollback and
 .pacnew review in System Updates, real Claude plan limits, GitHub, Discord
 voice, a hotspot, mic noise suppression and eight new launcher providers.**
@@ -635,7 +635,7 @@ Every new pill, tile and toast is opt-in; nothing changes until you add it.
 - **Compositor indicators:** Keymode pill (+ optional toast), Scroller ribbon
   showing columns outside the viewport, Scratchpad chips with
   `togglescratchpadid`, an X11 tag for XWayland windows, `resetmfact` with a
-  reset button in the Layout menu, optional window icons after Margo Tags.
+  reset button in the Layout menu, optional window icons after Mandir Tags.
 - **Agents** pill and menu replacing the model-usage plugin: real Claude plan
   limits with reset times and a burn-rate forecast, Codex limits, today's
   local usage, live Claude Code sessions (jump to the terminal, resume).
@@ -664,9 +664,9 @@ Every new pill, tile and toast is opt-in; nothing changes until you add it.
 
 - The VPN pill shows the exit city again; the status stream arrives before
   Mullvad knows the location.
-- margo advertised only the current mode of each output, so wlr-randr and
+- mandir advertised only the current mode of each output, so wlr-randr and
   kanshi could not switch modes; every mode is listed now.
-- margo reported pid 0 for every window.
+- mandir reported pid 0 for every window.
 - A screenshot region drawn on a monitor that is not at 0,0 captured the
   wrong monitor.
 - The launcher's "Screenshot: region / full screen" entries did nothing.
@@ -726,7 +726,7 @@ running without audio or media services.**
 ### Fixed
 
 - mshell starts when the audio or media service is unavailable: the
-  affected widgets are hidden and one notice explains why. A failed margo
+  affected widgets are hidden and one notice explains why. A failed mandir
   connection now reports a clear error.
 - Two simultaneous screenshot requests could receive each other's image.
 - Cancelling a monitor pick in the share chooser left the portal request
@@ -757,7 +757,7 @@ and configuration checks agree with the compositor.**
 ### Added
 
 - `mctl check-config --strict` treats warnings as failures;
-  `start-margo --strict-preflight` opts into blocking startup on config errors.
+  `start-mandir --strict-preflight` opts into blocking startup on config errors.
 - IPC state includes `session_locked` and `lock_keys`, so mshell can react to
   compositor events instead of repeatedly checking processes and sysfs.
 - Config source/include filename globs, accessible names for icon-only shell
@@ -810,13 +810,13 @@ and configuration checks agree with the compositor.**
 
 ## [4.6.1] – 2026-11-03
 
-**A reboot or logout is a clean shutdown again: margo stops properly on
+**A reboot or logout is a clean shutdown again: mandir stops properly on
 SIGTERM, so the next login no longer warns about a crash or replays the
 old session.**
 
 ### Fixed
 
-- **A reboot or logout no longer counts as a crash.** margo now stops
+- **A reboot or logout no longer counts as a crash.** mandir now stops
   cleanly on SIGTERM, SIGINT and SIGHUP, as `mctl dispatch quit` does.
   Before, the SIGTERM a reboot or logout sends killed it on the spot, so
   the crash autosave was never dropped: every next login warned
@@ -836,7 +836,7 @@ a third less memory.**
   `logical_width` / `logical_height` and whether it holds an exclusive
   fullscreen window; `transform` is the live wl_output transform (0–7)
   and `scale` the live scale.
-- A cargo-fuzz target for margo-config's parser (`fuzz/`, see
+- A cargo-fuzz target for mandir-config's parser (`fuzz/`, see
   `fuzz/README.md`).
 
 ### Fixed
@@ -867,7 +867,7 @@ a third less memory.**
   retired on install/upgrade, admin-written files are never touched.
 - The keybind editor no longer loses data on save: `hyper`, `super_l` /
   `code:N` spellings, flag suffixes and `bindc` lines are kept, binds
-  margo ignores are no longer written back as working ones, and lines it
+  mandir ignores are no longer written back as working ones, and lines it
   can't parse stay where they were.
 - The bar colour pickers start from the live theme.
 - Screenshots: full-desktop captures stitch mixed-scale outputs
@@ -881,7 +881,7 @@ a third less memory.**
 - Animations are sampled at the predicted presentation time; the space
   and popups refresh once per repaint batch; the compositor drops the
   wallpaper's CPU pixels after the GPU upload.
-- mshell sends its remaining `mctl` calls over margo's socket, decodes
+- mshell sends its remaining `mctl` calls over mandir's socket, decodes
   restored clipboard thumbnails on first display, and pauses the catwalk
   under exclusive fullscreen.
 
@@ -916,7 +916,7 @@ screen-sized wallpaper instead of several full-resolution copies.**
 - Sandboxed clients (security-context socket, e.g. Flatpak) no longer see
   privileged globals: screencopy, data-control, virtual keyboard/pointer,
   input method, output management, gamma, layer-shell and the like
-  (niri's set plus three margo-only ones). Screen capture goes through
+  (niri's set plus three mandir-only ones). Screen capture goes through
   the portal.
 - mlock has its own PAM service (`/etc/pam.d/mlock`, pam_unix only), so
   wrong passwords at the lock screen can't trip pam_faillock; only the
@@ -955,7 +955,7 @@ screen-sized wallpaper instead of several full-resolution copies.**
 - mshell: a profile that fails to load is kept (`.broken-<ts>` copy) and
   never overwritten with defaults; `mshellctl` exits non-zero on errors
   and unknown values; spawned helpers no longer leave zombie processes;
-  the wizard's keyboard-layout apply reloads margo again; sound effects
+  the wizard's keyboard-layout apply reloads mandir again; sound effects
   don't panic without an audio device; Settings → Lock patches
   `mlock.conf` instead of regenerating it.
 - Screenshots and the colour picker: `mscreenshot` window capture works
@@ -965,7 +965,7 @@ screen-sized wallpaper instead of several full-resolution copies.**
   (contrast 1.0 darkened 20 of 256 values).
 - Also: Valent device names with quotes, ignored/obsoleting packages
   counted as updates, the keybind cheatsheet (spawn flags, includes,
-  modifiers margo binds), repeated battery warnings, late lock screens
+  modifiers mandir binds), repeated battery warnings, late lock screens
   without a password entry, display profiles that would turn every
   output off, very large idle timeouts, the dock missing focus moves to
   another monitor, and `mctl plugin list` with inline comments.
@@ -1003,7 +1003,7 @@ screen-sized wallpaper instead of several full-resolution copies.**
 - mshell and mshellctl/mshellshare share one typed D-Bus proxy (new
   `mshell-ipc` crate; upgrade them together); child processes go through
   `mshell-process`.
-- `margo/src/state.rs` is split into grouped sub-structs and `state/`
+- `mandir/src/state.rs` is split into grouped sub-structs and `state/`
   modules (2986 → 1201 lines) and capped by `scripts/file-size-gate.sh`;
   mdots moved to edition 2024 and its sync command into modules.
 - Build: 34 unused dependencies removed, mlogind on the workspace
@@ -1050,7 +1050,7 @@ an app activates them, and a window title in the switcher.**
 ### Added
 
 - Ports from mango 0.18.1–0.18.3:
-  - `monitorrule … custom:1` now works: margo generates the exact
+  - `monitorrule … custom:1` now works: mandir generates the exact
     width × height @ refresh mode (CVT) even if the panel doesn't
     advertise it, and falls back to an advertised mode if the driver
     refuses it.
@@ -1107,9 +1107,9 @@ dark schemes.**
 
 - Colour-scheme catalogue trimmed to eleven: Kenp, Kanagawa Wave, Tokyo
   Night, İznik, Rosé Pine, Everforest Dark, One Dark, Catppuccin Mocha,
-  Gruvbox Material, Horizon and Margo (plus Wallpaper and Default). The
-  old "One Margo" is now simply **Margo** (a stored `OneMargo` still loads);
-  the brighter original Margo, Dracula, Ayu Dark, Flexoki, GitHub Dark, Gruvbox Dark Medium,
+  Gruvbox Material, Horizon and Mandir (plus Wallpaper and Default). The
+  old "One Mandir" is now simply **Mandir** (a stored `OneMandir` still loads);
+  the brighter original Mandir, Dracula, Ayu Dark, Flexoki, GitHub Dark, Gruvbox Dark Medium,
   Monokai Classic, Nord Dark, Oxocarbon, Solarized Dark and Vesper are gone;
   a profile still pinned to one moves to Kenp on load (config v4).
 
@@ -1122,7 +1122,7 @@ clipboard history keeps copied text instead of an app's private blob.**
 ### Fixed
 
 - Ctrl+Alt+F1…F12 never switched VT, on the desktop or the graphical login
-  screen: margo-config injected the `chvt` binds but the action was never
+  screen: mandir-config injected the `chvt` binds but the action was never
   implemented. It now asks logind/seatd for the switch.
 - Login screen power keys are now `Ctrl+F1/F2/F3` (Shutdown/Reboot/Suspend)
   instead of bare F1–F3, and modifiers match exactly in both mgreet and the
@@ -1162,7 +1162,7 @@ change?", a Defaults button and search that lands on the matching row.**
   confirmation, then rebuilds the page so every control shows the reset
   value. Shell settings return to their built-in defaults. Compositor
   keys are commented out in `config.conf` (kept, never deleted, so the
-  old value stays visible) and margo reloads. Lists you built yourself
+  old value stays visible) and mandir reloads. Lists you built yourself
   are never reset: bar widgets, autostart scripts, calendar
   subscriptions, notification blocklist, saved weather locations,
   window/layer/tag rules and per-tag layouts.
@@ -1189,7 +1189,7 @@ change?", a Defaults button and search that lands on the matching row.**
 
 - `mshell-settings/build.rs` generates which settings each page owns
   from the page sources (`update_config` field paths,
-  `reactive_settings!` bindings, margo option keys). Rows opt into
+  `reactive_settings!` bindings, mandir option keys). Rows opt into
   highlighting with `set_widget_name: "setting:<key>"`, and a test
   validates every tag. See `docs/config-conventions.md` §9.
 
@@ -1215,11 +1215,11 @@ Major bump because a few existing setups behave differently — see
   (`center_when_single_stack = 1`). Configs that don't set them see a
   different center-tile layout.
 - **Virtual keyboards are real input devices** (smithay HEAD): keys from
-  wtype, wayvnc, mkeys or an IME now pass margo's keyboard path and can
+  wtype, wayvnc, mkeys or an IME now pass mandir's keyboard path and can
   trigger bindings — except over the lock screen, and never `quit`,
   `force_unlock` or `chvt`.
 - **Power menu**: with the command fields empty, mshell's Reboot /
-  Shutdown / Logout use margo's new graceful `session_end`.
+  Shutdown / Logout use mandir's new graceful `session_end`.
 - The built-in defaults of `new_is_master` and `enable_hotarea` are 0;
   neither ever worked, so this keeps everyone's behaviour as it was.
 - Settings: the no-op "Tab mode" (Overview) and "Optimized blur"
@@ -1329,7 +1329,7 @@ plugin.**
 - Three-finger swipe tab-switching gestures (already wired for browsers)
   now also drive **tmux** window switching when the focused client's
   app-id matches — real `tmux next-window`/`tmux previous-window` dispatch
-  from margo's own `sendkey`, not an external script.
+  from mandir's own `sendkey`, not an external script.
 
 ## [3.7.0] – 2026-10-08
 
@@ -1350,7 +1350,7 @@ menus, and two niri ports.**
   Picture-in-Picture-style windows that re-activate themselves — and
   marks it **urgent** instead. `is_urgent` is now actually wired
   end-to-end: it previously drove the urgent border color and the
-  dock/pill state mirror, but nothing in margo ever set it.
+  dock/pill state mirror, but nothing in mandir ever set it.
 
 ### Fixed
 
@@ -1373,7 +1373,7 @@ atomic file writes, GTK main-thread blocking, and resource leaks.**
 ### Added
 
 - **mkeys (on-screen keyboard) cosmic-osk parity**: key legends now
-  derive from margo's real active xkb layout instead of a hardcoded
+  derive from mandir's real active xkb layout instead of a hardcoded
   keymap; floating mode with drag-to-move; function-row and numpad
   toggles; a toolbar (dock/undock/close); and a full visual redesign —
   near-transparent panel, neutral-dark keys — matching cosmic-osk's
@@ -1381,7 +1381,7 @@ atomic file writes, GTK main-thread blocking, and resource leaks.**
 - **Mango 0.17.3 ports**: a compositor dim overlay
   (`dim_enable`/`dim_focused_color`/`dim_unfocused_color`); `tag_gather`
   wraps `viewtoleft`/`viewtoright` at the last occupied tag + 1; `~/`
-  expands in `margo-config` env values; a new `get layers` IPC topic
+  expands in `mandir-config` env values; a new `get layers` IPC topic
   lists layer-shell surfaces; an explicit `env = XCURSOR_SIZE` now wins
   over `cursor_size` for XWayland; keybinds fall back to the
   layout-independent latin keysym when the active layout doesn't have
@@ -1390,7 +1390,7 @@ atomic file writes, GTK main-thread blocking, and resource leaks.**
   clipboard) are now shown in Settings → Plugins — previously enforced
   but completely invisible in the UI.
 - **`mdots`** now shares the workspace version instead of tracking its
-  own — it releases alongside margo/mshell going forward rather than on
+  own — it releases alongside mandir/mshell going forward rather than on
   a separate, easy-to-forget cadence.
 
 ### Fixed
@@ -1492,7 +1492,7 @@ two security-relevant fixes.**
 - **`focuslast`** dispatch action (dwl parity) — toggle focus back to
   the previously-focused window on the current monitor.
 - A complete, single-source dispatch-action catalogue
-  (`margo-config::actions`) — ~30 previously-uncatalogued actions
+  (`mandir-config::actions`) — ~30 previously-uncatalogued actions
   (`dpms`, `mru_next`/`mru_prev`, the `twilight_*` verbs, `focuswindow`
   and friends, the grid/scroller overview navigation verbs, and more)
   are now in `mctl actions`, the shell's layout menu, and the new
@@ -1516,7 +1516,7 @@ two security-relevant fixes.**
 - **IPC `dispatch` argument parsing now matches config-file `bind`
   parsing exactly**, instead of a second, subtly different
   implementation that could disagree with what a bind line would do.
-- **margo-portal screencast**: a `Start` request that fails partway
+- **mandir-portal screencast**: a `Start` request that fails partway
   through (timeout, race, error) no longer leaks the compositor-side
   capture session.
 
@@ -1585,9 +1585,9 @@ and the deck layout finally shows the card you focused.**
   straight through to the real lock flow. This is what let the new Guide
   page's Tools tab (which probes every tool with `--help`) trigger a real,
   unattended lock.
-- **margo no longer crashes if a session-lock client dies while the screen
+- **mandir no longer crashes if a session-lock client dies while the screen
   is locked** (e.g. mlock killed mid-lock, as above). The screen correctly
-  stays locked either way — margo just stops touching the dead client's
+  stays locked either way — mandir just stops touching the dead client's
   now-invalid resources every frame instead of crashing on them.
 - **A floating window's shadow now follows its actual size, not just its
   window-rule slot.** `mtune` switching between its full / mini / strip
@@ -1622,7 +1622,7 @@ and the deck layout finally shows the card you focused.**
 
 ### Docs
 
-- `config-reference.md` (rendered from `margo/src/config.example.conf`)
+- `config-reference.md` (rendered from `mandir/src/config.example.conf`)
   gained five real, previously-undocumented features: the MRU window
   switcher (`mru_next`/`mru_prev`, niri-style Super+Tab) and its 9 tuning
   keys, `focus_window_or_workspace`, `togglefullscreen_exclusive`,
@@ -1662,7 +1662,7 @@ and the deck layout finally shows the card you focused.**
     (tile, scroller, ...) happened to be active on the tag right before
     switching to Mosaic.
 
-- **One Margo theme.** A variant of the Margo palette with One Dark's
+- **One Mandir theme.** A variant of the Mandir palette with One Dark's
   text colour (`#ABB2BF` instead of `#CDD6F4`) — backgrounds, surfaces,
   and accents unchanged.
 
@@ -1704,7 +1704,7 @@ and the deck layout finally shows the card you focused.**
 ### Added
 
 - **mtune — embedded lyrics.** mtune reads synced/unsynced lyrics straight
-  from the audio file's own tags and publishes them on `org.margo.Tune`
+  from the audio file's own tags and publishes them on `org.mandir.Tune`
   (`EmbeddedLyrics`). The shell's Lyrics pill/menu prefer the file's own
   lyrics over an lrclib lookup whenever the active player is mtune.
 
@@ -1712,7 +1712,7 @@ and the deck layout finally shows the card you focused.**
   one: replay the current track a set number of times before moving on. The
   count is persisted in `mtune.toml`, adjustable from a `[-] N [+]` stepper
   in both the player window and the shell's Tune menu, and shown as a `×N`
-  badge on the bar pill. New `RepeatCount` on `org.margo.Tune` (mirrored
+  badge on the bar pill. New `RepeatCount` on `org.mandir.Tune` (mirrored
   into mshell), plus `mshellctl mtune repeat each` / `repeat-count [N]`.
 
 - **mtune — playlists resume where you left off.** A saved playlist records
@@ -1728,7 +1728,7 @@ and the deck layout finally shows the card you focused.**
 
 - The Lyrics menu's **Maximum Height** setting now actually caps the menu.
 - **smithay** bumped to master HEAD (`28c8e0fa`) — an `InputTime`
-  timestamp-wrapper migration across margo's input path — and
+  timestamp-wrapper migration across mandir's input path — and
   **wayland-backend** 0.3.15 → 0.3.17, which carries a fix to a
   `wl_client_destroy` race that could abort the compositor during rapid
   client teardown.
@@ -1746,14 +1746,14 @@ and the deck layout finally shows the card you focused.**
 ### Added
 
 - **`mtune` — a folder-first music player.** A de-branded fork of Amberol
-  (`org.margo.Tune`), vendored into the workspace and re-themed to the margo
+  (`org.mandir.Tune`), vendored into the workspace and re-themed to the mandir
   look with a live matugen palette.
-  - **Folder library**, not a database: point `~/.config/margo/mtune.toml`
+  - **Folder library**, not a database: point `~/.config/mandir/mtune.toml`
     `[library] roots` (or Settings → Tune) at one or more folders; recursive
     off-thread scan, an on-disk tag index with mtime invalidation, and a
     debounced inotify watcher keep the queue live.
   - **Interop** — MPRIS + MPRIS `TrackList`, a `StatusNotifierItem` tray, and a
-    supplementary `org.margo.Tune` D-Bus interface for the library / queue.
+    supplementary `org.mandir.Tune` D-Bus interface for the library / queue.
   - **Dedicated shell surface** — a **Tune bar pill** (queue position + elapsed
     / total) and a menu with a draggable seek bar, transport, shuffle / repeat,
     a speed control, and the folder / playlist actions (not the generic MPRIS
@@ -1776,7 +1776,7 @@ and the deck layout finally shows the card you focused.**
   re-tiles them when the tag switches back to a tiling layout (a per-client
   `floated_by_layout` flag keeps hand-floated windows untouched). Not part of
   the `cyclelayout` rotation — explicit selection only. Closes
-  [#1](https://github.com/kenanpelit/margo/issues/1).
+  [#1](https://github.com/kenanpelit/mandir/issues/1).
 
 ### Fixed
 
@@ -1800,14 +1800,14 @@ and the deck layout finally shows the card you focused.**
 
 - **`mctl config` — automatic history for `config.conf`.** Every time the
   config takes effect (boot or a successful `mctl reload`) a timestamped copy
-  is saved (`$XDG_STATE_HOME/margo/config-generations/`, last 20 kept).
+  is saved (`$XDG_STATE_HOME/mandir/config-generations/`, last 20 kept).
   `mctl config list` / `diff [N]` / `rollback [N] [--yes]` — a candidate
   generation is validated before it is written and a backup is kept;
   `--config <path>` is honoured throughout.
 - **`mshellctl` gains a full native mpv companion**, ported from `mplay`:
   window control, `play <target>` / `download` (clipboard / URL, YouTube via
   yt-dlp), and a native video-wallpaper engine (`play wallpaper start/stop`).
-  `mshellctl`'s IPC now goes straight to margo's Unix socket.
+  `mshellctl`'s IPC now goes straight to mandir's Unix socket.
 - **`mshellctl media` reaches native MPD parity** — a unified MPRIS + MPD
   player-scoring path, and `media toggle spotify` falls back to the browser
   player.
@@ -1818,7 +1818,7 @@ and the deck layout finally shows the card you focused.**
 
 ### Fixed
 
-- Boot-time config parse failures were silent — margo now tries the last
+- Boot-time config parse failures were silent — mandir now tries the last
   known-good generation first and always shows the on-screen banner;
   `mctl config-errors` reports what happened.
 - The app-launcher window switcher focuses windows by exact client id instead
@@ -1827,7 +1827,7 @@ and the deck layout finally shows the card you focused.**
 ## [1.2.0] – 2026-07-15 &nbsp;·&nbsp; [2.0.0] – 2026-08-11 &nbsp;·&nbsp; [2.1.0] – 2026-08-14
 
 Release notes for these tags live on the
-[GitHub Releases](https://github.com/kenanpelit/margo/releases) page.
+[GitHub Releases](https://github.com/kenanpelit/mandir/releases) page.
 
 ## [1.1.9] – 2026-07-13
 
@@ -1845,17 +1845,17 @@ Drop-in upgrade.
 
 - **P15 — `wp_fifo_v1` + `wp_commit_timing_v1`, driven for real.** The globals
   were briefly withdrawn because Smithay's managed implementations install
-  commit barriers margo never released, wedging any client that used them from
-  a hidden tag. `margo/src/state/pacing.rs` is the missing scheduler: FIFO
+  commit barriers mandir never released, wedging any client that used them from
+  a hidden tag. `mandir/src/state/pacing.rs` is the missing scheduler: FIFO
   barriers signal at every per-output present (real vblank, empty present,
   estimated vblank), hidden/locked/disabled surfaces release from the
   frame-callback fallback tick, and commit-timing deadlines are honoured up to
   the next refresh — plus an exact one-shot deadline wake armed from the
   surface pre-commit hook, so a timed commit on an otherwise idle output
   releases at its target time, not at the next unrelated frame. Mesa's Vulkan
-  WSI gets a real `VK_PRESENT_MODE_FIFO_KHR` on margo; video players get
+  WSI gets a real `VK_PRESENT_MODE_FIFO_KHR` on mandir; video players get
   compositor-driven frame pacing. The advertised protocol surface is back at
-  **57**. Regression-tested end to end in `margo/src/tests/pacing.rs`,
+  **57**. Regression-tested end to end in `mandir/src/tests/pacing.rs`,
   including the hidden-tag stall and the idle-output deadline wake.
 - **Callback-only liveness fallback.** A permanent 1 s timer (30 Hz during a
   freshly mapped hidden window's warm-up) delivers `wl_surface.frame` to
@@ -1903,7 +1903,7 @@ Drop-in upgrade.
   outputs they touch. A busy window on one monitor no longer wakes the other.
 - The shell's state-sync projection is indexed (per-tag counters and address
   lookups went from quadratic to linear in window count); `image` codecs
-  trimmed to the five margo decodes; `criterion` no longer compiles into test
+  trimmed to the five mandir decodes; `criterion` no longer compiles into test
   builds; dev/test profiles use line-tables-only debug info.
 
 ### Changed
@@ -1914,10 +1914,10 @@ Drop-in upgrade.
 ## [1.1.6] – 2026-07-09
 
 **A native login greeter, and a hardening pass over the whole workspace.**
-`mgreet` is a new binary: margo's own GTK4 greeter, drawing a login card on
+`mgreet` is a new binary: mandir's own GTK4 greeter, drawing a login card on
 *every* connected monitor. The greeter that shipped before could only ever
 appear on one screen — cage has no `zwlr_layer_shell_v1`, so a GUI can't get a
-per-output surface under it. The new one is hosted under a margo greeter-mode
+per-output surface under it. The new one is hosted under a mandir greeter-mode
 instance instead, which does. Alongside it, an audit pass closed a set of
 panics, unbounded inputs and non-durable writes across the compositor, the
 shell and the plugin host.
@@ -1937,11 +1937,11 @@ the new path working.
   A wrong password clears the field and stays up; it never tears the compositor
   down for a typo.
 - **`mlogind [display] host = "gui"`** selects the new greeter, and is now the
-  default. It launches `margo --config <generated> --startup-command "mgreet;
-  mctl dispatch quit"`, so margo tears itself down when the greeter exits. No
+  default. It launches `mandir --config <generated> --startup-command "mgreet;
+  mctl dispatch quit"`, so mandir tears itself down when the greeter exits. No
   compositor changes were needed — `--config`, `--startup-command` and the
   `quit` dispatch already existed. Falls back to `cage`, then to the TTY
-  greeter, if any of margo / mgreet / mctl is missing.
+  greeter, if any of mandir / mgreet / mctl is missing.
 - **Greeter conveniences:** an F-key power footer mirroring the TUI greeter's
   actions (inert under `--preview`, so a dry-run can never power the machine
   off), a battery indicator on laptops, a Caps Lock warning under the password
@@ -1992,7 +1992,7 @@ the new path working.
 - **`wayle-notification` rejects crafted `image-data` hints** — a malformed hint
   from any client on the bus could take the shell down.
 - **The compositor is hardened against panics and hangs** from driver and script
-  input, and `margo-config` guards three parser crash paths reachable from a
+  input, and `mandir-config` guards three parser crash paths reachable from a
   hand-edited config on reload.
 
 ## [1.1.5] – 2026-07-07
@@ -2109,7 +2109,7 @@ fixed. Drop-in upgrade — no feature removals.
   agenda), a tabbed Month/Agenda card in the mdash dashboard, a **Settings →
   Calendar** page (local dir + subscriptions + connected accounts), and a
   `mcal today|agenda|on` CLI plus `mcal account setup google|list|remove`.
-  Config lives under `~/.config/margo/mcal/`.
+  Config lives under `~/.config/mandir/mcal/`.
 - **mshellctl companion-tool proxies + top-level verbs.** New commands proxy the
   sibling tools — `calendar` (mcal), `vpn` (mvpn), `power` (mpower), `layout`
   (mlayout), `osk` (mkeys), `color` (mpicker), `play` (mplay) — and the
@@ -2125,7 +2125,7 @@ fixed. Drop-in upgrade — no feature removals.
 
 ### Changed
 
-- mcal config moved from `~/.config/mcal` to `~/.config/margo/mcal` (auto-migrated).
+- mcal config moved from `~/.config/mcal` to `~/.config/mandir/mcal` (auto-migrated).
 - mcal provider failures (dead token, offline, API error) are now surfaced on
   stderr instead of being silently swallowed, so an empty `today` is diagnosable.
 
@@ -2239,15 +2239,15 @@ drift summary, native file logging, and a hardening pass.
   installed system.
 - **Mouse + matugen theming in the TUI.** Wheel scrolling routes to whatever
   is focused (overlay, sidebar, or screen) and a left-click on the sidebar
-  navigates; accent borders and the sidebar selection follow margo's matugen
-  palette (read from `~/.cache/margo/mshell-colors.toml`), with a built-in
+  navigates; accent borders and the sidebar selection follow mandir's matugen
+  palette (read from `~/.cache/mandir/mshell-colors.toml`), with a built-in
   fallback when it is absent.
 - **User guide** for mdots covering the config model, secrets, nix, and the
   full command surface.
 
 ### Changed
 
-- **mdots logs through margo-logging.** Routine CLI runs now write to the
+- **mdots logs through mandir-logging.** Routine CLI runs now write to the
   shared durable file sink (per-start rotation, reloadable level) at warn
   level instead of going through `env_logger`.
 
@@ -2267,7 +2267,7 @@ drift summary, native file logging, and a hardening pass.
 A deep performance and robustness pass over the whole stack — the
 compositor's state egress, the render hot path, the shell's menus, and the
 streaming chat and launcher surfaces — plus a batch of concrete correctness
-fixes surfaced by the same review. Nothing changes about how margo looks or
+fixes surfaced by the same review. Nothing changes about how mandir looks or
 how you drive it; it just does less work to get there, holds the desktop
 asleep when nothing's happening, and no longer panics on a few hotplug and
 poison races.
@@ -2324,8 +2324,8 @@ poison races.
   with the `dist` profile (fat LTO + a single codegen unit) and installs from
   `target/dist`; the shipped binaries previously missed the optimisation that
   `just` / CI intentionally skip for dev-loop speed.
-- **The Margo layout menu is keyboard-navigable.** `mshellctl menu
-  margo-layout` (and the layout bar pill) now walks its rows with Tab /
+- **The Mandir layout menu is keyboard-navigable.** `mshellctl menu
+  mandir-layout` (and the layout bar pill) now walks its rows with Tab /
   Shift+Tab, the arrow keys, and Ctrl+N / Ctrl+P — the same focus-walk the
   session menu uses — with Enter / Space activating the focused layout.
 - **Internal: the frame's menu-toggle plumbing is consolidated.** The 34
@@ -2341,7 +2341,7 @@ poison races.
 - **Game Mode** — one toggle that drops compositor effects (animations, blur,
   shadows, optionally screen tearing), turns on Do Not Disturb, and holds the
   idle inhibitor so the session stays awake while gaming. Effects are dropped
-  via a managed `conf.d/gamemode.conf` fragment margo sources after
+  via a managed `conf.d/gamemode.conf` fragment mandir sources after
   `config.conf` (so it wins) while engaged, and cleared on exit — the original
   values come straight back, nothing in `config.conf` is rewritten. Toggle it
   live with `mshellctl gamemode on|off|toggle` (or `status`), or from
@@ -2387,19 +2387,19 @@ poison races.
   the OSD-style geometry knobs. `mshellctl toast "<title>" [body] [--icon NAME]
   [--severity calm|warn|danger|positive]` is the `notify-send` equivalent for
   scripts and startup services. Port of the caelestia-dots toast framework.
-- **`start-margo` is now an event-driven, hang-aware supervisor.** The session
+- **`start-mandir` is now an event-driven, hang-aware supervisor.** The session
   watchdog was rebuilt around a single `poll(2)` over a `signalfd`, the child's
-  `pidfd`, and margo's readiness pipe — it sleeps until something actually
+  `pidfd`, and mandir's readiness pipe — it sleeps until something actually
   happens instead of waking 20×/second for the whole session (zero idle CPU,
   instant shutdown/readiness handling). On top of that:
   - **systemd watchdog support.** When the unit sets `WatchdogSec=`,
-    start-margo forwards `WATCHDOG=1` keep-alives driven by a heartbeat margo
+    start-mandir forwards `WATCHDOG=1` keep-alives driven by a heartbeat mandir
     writes from its own event loop, so a *hung* (live-locked) compositor is
     now detected and recovered — previously only outright crashes were.
   - **Race-free signal forwarding.** SIGTERM/SIGINT/SIGHUP are blocked
     process-wide and drained from the `signalfd`, so a signal arriving in the
     window before the child is spawned is still delivered to it — with the
-    original signal preserved — and margo's graceful teardown always runs
+    original signal preserved — and mandir's graceful teardown always runs
     instead of being skipped in favour of a SIGKILL.
   - **Exponential restart backoff** (250 ms → 5 s) so a config that crashes on
     every start can't hammer the GPU init path.
@@ -2409,12 +2409,12 @@ poison races.
   - **A small readiness protocol** over the pipe (`READY=1`, `WATCHDOG=1`,
     `STATUS=…`, `FATAL=1`) forwarded to systemd; `FATAL=1` skips the restart
     loop for an unrecoverable init failure.
-  - **Durable logging** through the shared `margo-logging` file sink, so the
+  - **Durable logging** through the shared `mandir-logging` file sink, so the
     reason a session bounced back to the DM survives without a journal.
   - **Distinct exit codes** for the supervisor's own conditions (`78` config
     preflight, `69` crash budget, `127` spawn failure).
-- **margo readiness-pipe heartbeat.** When launched with `MARGO_HEARTBEAT_USEC`
-  (set by start-margo under a systemd watchdog), the compositor keeps the
+- **mandir readiness-pipe heartbeat.** When launched with `MANDIR_HEARTBEAT_USEC`
+  (set by start-mandir under a systemd watchdog), the compositor keeps the
   readiness pipe open and beats it from its calloop loop, proving the loop is
   still turning.
 - **Adjustable frameless bar gap (Settings → Bar).** With "Enable frame drawing"
@@ -2426,7 +2426,7 @@ poison races.
   in-code/`/etc/mlogind/variables.toml` default was a generic Dracula baseline;
   it's now baked from the active matugen wallpaper theme, so a fresh install (or
   a config reset before `mlogind sync-theme` runs) shows a login screen that
-  already matches margo's look instead of an off-palette fallback.
+  already matches mandir's look instead of an off-palette fallback.
 
 ### Fixed
 
@@ -2490,7 +2490,7 @@ poison races.
   `.primary()` for all three font slots, so the configured secondary and
   tertiary fonts never took effect.
 - **Bogus config warnings.** `mru_scope`, `mru_filter` and `mru_show_labels`
-  were validated as integers, so margo's own shipped string/bool defaults
+  were validated as integers, so mandir's own shipped string/bool defaults
   tripped a spurious "expected integer" warning. They're now validated as the
   enums / bool they are.
 - **Asymmetric tiling gaps were wrong.** The `tile` layout used the horizontal
@@ -2535,8 +2535,8 @@ poison races.
 - Config persistence is pinned: a customised profile round-trips through the
   diff-against-default serialiser unchanged, and a field left at its default is
   confirmed omitted from the written `active.yaml`.
-- `start-margo` gains end-to-end integration tests that drive the real binary
-  against a fake `margo` script — clean exit, crash-budget exhaustion,
+- `start-mandir` gains end-to-end integration tests that drive the real binary
+  against a fake `mandir` script — clean exit, crash-budget exhaustion,
   `--no-restart` propagation, `--safe-config` fallback, and race-free SIGTERM
   forwarding — plus unit coverage for the backoff curve, the readiness-line
   parser, and the poll-timeout computation.
@@ -2619,7 +2619,7 @@ a dock icon-override fix, plus an internal field rename.
   menus now respond to keys while open: **A** all · **M** monitor · **W**
   window · **R** area (S too), **Esc** to close; in the recorder, **S** / Space
   stop. A dim hint line at the bottom of each menu lists them. (Inspired by the
-  DMS ScreenCapture toolbar — margo already had photo + video capture as two
+  DMS ScreenCapture toolbar — mandir already had photo + video capture as two
   menus; this adds the in-menu keyboard control they lacked.)
 - **Settings → Display → Layout — quick display profiles + per-output power.**
   On top of the existing named-`mlayout` catalogue + drag-to-arrange editor,
@@ -2627,7 +2627,7 @@ a dock icon-override fix, plus an internal field rename.
   Extend · Mirror** — applied live via `mctl` (the laptop panel is detected by
   its eDP/LVDS connector; Mirror duplicates it onto an external monitor via
   `wl-mirror`). A per-output list adds a Toggle to flip any single display
-  on/off. (Inspired by the niri display-settings plugin, built on margo's
+  on/off. (Inspired by the niri display-settings plugin, built on mandir's
   native `mlayout` + `mctl dispatch`.)
 - **CPU dashboard menu — Storage section.** The dashboard menu now shows a
   **Storage** group: a per-mount usage bar (used / total + %, calm/warn/danger)
@@ -2706,7 +2706,7 @@ a dock icon-override fix, plus an internal field rename.
   so the old terms still find the pages.
 - Renamed the dock's pinned-app field `hyprland_class` → `app_id` (and the
   matching `set_icon`/`resolve_icon_candidates` parameter). The value is the
-  Wayland app-id margo reports for a window (`mctl clients` APP-ID), matched
+  Wayland app-id mandir reports for a window (`mctl clients` APP-ID), matched
   against running clients to decide focus-vs-launch; the old name was a
   leftover from the noctalia/hyprland port. Internal-only — the on-disk
   `pinned_apps.txt` format (`desktop_id<TAB>app_id`) is unchanged.
@@ -2723,7 +2723,7 @@ quieter startup logs.
   upstream commits, with three breaking APIs adapted:
   - **Dispatch2 rework.** Smithay replaced every per-protocol `delegate_*!`
     macro with a single blanket `delegate_dispatch2!`. The ~40
-    `delegate_X!(MargoState)` calls collapse to one; margo's own protocol
+    `delegate_X!(MandirState)` calls collapse to one; mandir's own protocol
     modules keep their hand-written `wayland_server::delegate_dispatch!` impls
     (their concrete user-data types don't implement `Dispatch2`, so there's no
     coherence overlap with the blanket).
@@ -2770,7 +2770,7 @@ quieter startup logs.
   no-op for some scripts, leaving only the "$ <name>" toast).
 - **No more spurious "failed to bind EGL Wayland display" warning on startup.**
   `EGL_WL_bind_wayland_display` is the legacy `wl_drm` buffer-sharing path;
-  modern Mesa drops it in favour of `linux-dmabuf` (which margo sets up right
+  modern Mesa drops it in favour of `linux-dmabuf` (which mandir sets up right
   after), so its absence is expected and harmless. The missing-extension case is
   now logged at `debug` instead of `warn` — genuine bind failures still warn.
 - **Quieter startup log: three benign dependency lines suppressed.** The shared
@@ -2852,7 +2852,7 @@ data structure retired and a permanent idle wakeup removed.
   migration. `mshellctl hidden-bar <verb>` now takes an optional drawer **name**:
   `mshellctl hidden-bar toggle media` toggles just that drawer, while the
   name-less form still reaches every drawer.
-- **`mshellctl menu margo-layout`** toggles the Margo Layout Switcher menu from
+- **`mshellctl menu mandir-layout`** toggles the Mandir Layout Switcher menu from
   the CLI. The pill + menu already existed (bar widget + Settings → Widgets) but
   had no IPC verb, so it was the one bar menu that couldn't be opened from a
   keybind / script — now wired through the same `com.mshell.Shell` path as every
@@ -2916,13 +2916,13 @@ data structure retired and a permanent idle wakeup removed.
   faster, smaller shipped binary, without slowing the `release` dev loop. Build
   with `cargo build --profile dist`.
 - **Only the uwsm-managed Wayland session is offered at the login chooser.**
-  The packages previously shipped two session entries — `margo.desktop`
-  (`Exec=margo`) and `margo-uwsm.desktop`. Picking the plain one from a display
+  The packages previously shipped two session entries — `mandir.desktop`
+  (`Exec=mandir`) and `mandir-uwsm.desktop`. Picking the plain one from a display
   manager brought up a bare compositor with no shell: nothing activates the
   systemd `graphical-session.target`, so `mshell.service` (and the rest of the
-  user session) was never pulled in, which read as "margo is broken". uwsm is a
+  user session) was never pulled in, which read as "mandir is broken". uwsm is a
   hard dependency and is what wires up that target, so the plain entry is now
-  installed under `doc/.../sessions/margo-bare.desktop` (for manual / no-systemd
+  installed under `doc/.../sessions/mandir-bare.desktop` (for manual / no-systemd
   launching) rather than as a session. `install.sh` also now installs the uwsm
   session + wrapper scripts + `uwsm` dependency, matching the Arch `PKGBUILD`.
 
@@ -2936,7 +2936,7 @@ data structure retired and a permanent idle wakeup removed.
   smithay logs an ERROR for a harmless race. These "missing from known
   {popups,toplevels}" lines are the only `error!`s in
   `smithay::wayland::shell::xdg` (confirmed against both the pinned rev and
-  upstream HEAD — bumping smithay does not change them), so margo-logging now
+  upstream HEAD — bumping smithay does not change them), so mandir-logging now
   drops ERROR-level events from that module while keeping its warn/info/debug.
 - **Active-window title marquee no longer wakes the main loop forever.** It
   armed a 30 ms timer for the widget's whole life — ~33 wakeups/second per
@@ -2971,7 +2971,7 @@ data structure retired and a permanent idle wakeup removed.
 ### Tests
 
 - **Criterion benches** for the two hottest pure-logic paths: layout arrange
-  (`margo-layouts`) and config parse (`margo-config`), as regression shields.
+  (`mandir-layouts`) and config parse (`mandir-config`), as regression shields.
 
 ## [1.0.6] – 2026-06-13
 
@@ -3018,13 +3018,13 @@ a menu-shortcut grid (it replaces the old `dashboard` outright).
   range (2200–2650 K): a warm+dim deep-night trough (2200 K / 86 %), a
   cool+bright midday peak (2650 K / 100 % late-morning), easing back down
   through the evening. Schedule times unchanged; only new installs are
-  affected — existing `~/.config/margo/twilight/presets/` files are
+  affected — existing `~/.config/mandir/twilight/presets/` files are
   user-owned and untouched.
 - **Kenp is the new default colour scheme.** The dusk palette that briefly
   shipped as "Eventide" — bioluminescent teal primary, twilight-violet / amber
   / rose accents over deep blue-violet surfaces — is promoted to the house
   theme and renamed **Kenp**; the previous Kenp / Kenp Light themes are
-  removed. The `Default` alias now resolves to Kenp (the `Margo` brand palette
+  removed. The `Default` alias now resolves to Kenp (the `Mandir` brand palette
   stays selectable), so a fresh profile, an absent theme key, and `theme: Kenp`
   all land on Kenp. A config **v1 → v2 migration** auto-rewrites any profile
   still selecting the dead `Eventide` / `KenpLight` variants onto `Kenp` (an
@@ -3035,7 +3035,7 @@ a menu-shortcut grid (it replaces the old `dashboard` outright).
   central file regrew past its Phase-2 `<3000` target; the window/tag-rule +
   placement cluster, the tiling-arrange cluster (incl. the ~526-line
   `arrange_monitor`), keyboard-focus + pointer-monitor methods, and DPMS +
-  monitor enable/disable moved into sibling `impl MargoState` modules
+  monitor enable/disable moved into sibling `impl MandirState` modules
   (`state/{window_rules,arrange,focus_methods,dpms}.rs`), and
   `apply_theme_preset` sits beside its `ThemeBaseline` in `state/theme.rs`.
   Pure lift-and-shift — no behaviour change.
@@ -3066,7 +3066,7 @@ a menu-shortcut grid (it replaces the old `dashboard` outright).
   the `mshellctl menu dashboard` verb. The bar pill widget moved to
   `bars/bar_widgets/mdash.rs` (`MdashModel`) so the bar surface is mdash-owned
   rather than borrowing the old dashboard pill. The default `Super + G`
-  keybind and the shipped `margo` profile now point at mdash; a leftover
+  keybind and the shipped `mandir` profile now point at mdash; a leftover
   `dashboard_menu:` block in an existing profile is harmlessly ignored.
   (`cpu_dashboard` / `audio_dashboard` are separate menus and unaffected.)
 
@@ -3098,24 +3098,24 @@ a menu-shortcut grid (it replaces the old `dashboard` outright).
   the first real transform (the dead-theme-variant rewrite above). 9 round-trip
   tests.
 - **`justfile` for the dev inner loop.** One source for build+install+restart:
-  `just shell` / `just margo` / `just cli` / `just all`, `just reload`
+  `just shell` / `just mandir` / `just cli` / `just all`, `just reload`
   (`mctl reload` — config only, never a binary swap), and `just check` (the
   exact pre-push CI gate). Complements `./install.sh` (the packaged installer).
 - **`mctl doctor` — one-shot compositor health check.** Unifies the scattered
   diagnostics: control-socket reachability, on-disk config validation, the
-  running compositor's rejected lines, margo↔mctl version sync (catches
-  "installed a new margo but haven't re-logged in"), GPU render nodes, matugen,
+  running compositor's rejected lines, mandir↔mctl version sync (catches
+  "installed a new mandir but haven't re-logged in"), GPU render nodes, matugen,
   and the mshell / portal D-Bus services. Prints a ✓ / ⚠ / ✗ line per check and
   exits non-zero on error, so it doubles as a scriptable smoke test. The
-  compositor snapshot now carries `margo_version` to feed the version check.
+  compositor snapshot now carries `mandir_version` to feed the version check.
 - **`mshellctl doctor` + `mshellctl completions`.** The shell-side health check
   (session-bus reachability, `com.mshell.Shell` ownership, mshell↔mshellctl
   version sync — backed by a new `Version` D-Bus method), plus clap-generated
   shell completions (bash / zsh / fish / …) matching the existing
   `mctl completions`.
 - **Branded `default.jpg` wallpaper.** A clean dark desktop default mirroring
-  margo-hero: the brand mark (coral bars + dark inner block) in the bottom-left
-  corner with a soft halo and the "margo" wordmark beneath. This is the file the
+  mandir-hero: the brand mark (coral bars + dark inner block) in the bottom-left
+  corner with a soft halo and the "mandir" wordmark beneath. This is the file the
   compositor + `mlock` fallbacks already resolve when no wallpaper is set.
 - **`mdash` — the dashboard, rebuilt.** Replaces the old `dashboard` menu
   entirely. Opened with `mshellctl menu mdash`, the default `Super + G`
@@ -3279,7 +3279,7 @@ CI gates.
   dwl-ipc-v2 references with the Unix control socket, and ledgers the
   beyond-roadmap additions (control center, AI assistant, mvpn, mkeys,
   mplay, dock, …). `docs/1.0-readiness.md` got a "Resolved — 1.0 shipped"
-  banner; `docs/protocol-comparison.md` re-audits margo's column at
+  banner; `docs/protocol-comparison.md` re-audits mandir's column at
   v1.0.3 (~60 globals); `docs/code-quality-roadmap.md` metrics refreshed
   (765 test fns; `state.rs` regrew to 4045 — flagged as the next ratchet).
 
@@ -3416,7 +3416,7 @@ the same surface, hover, height, and shape.
   `set_mode` maps onto the same recoverable `request_dpms` path, and `mode`
   events track every power change (whoever triggered it).
 - **Example compositor plugin.** Ships `app-workspaces` under
-  `margo/examples/plugins/` (app-id → home tag on open) and documents the
+  `mandir/examples/plugins/` (app-id → home tag on open) and documents the
   full `plugin.toml` + `init.rhai` format + `mctl plugin` workflow.
 
 ### Changed
@@ -3426,7 +3426,7 @@ the same surface, hover, height, and shape.
   centre alignment, so they all share the same surface, matugen hover wash,
   height, and rounded shape (no more per-widget drift or full-width
   ballooning). Adjustable from one place.
-- Wizard's full starter profile renamed **Nova → margo** (lowercase,
+- Wizard's full starter profile renamed **Nova → mandir** (lowercase,
   brand-consistent); the minimal one stays **default**.
 
 ### Fixed
@@ -3445,7 +3445,7 @@ the same surface, hover, height, and shape.
   standard had painted the Separator/Spacer helpers transparent); the frame
   Fill/Border colour pickers no longer drift apart in Settings → Bar.
 - `mctl plugin list` no longer errors when there's no
-  `~/.config/margo/plugins/` directory — it explains the difference between
+  `~/.config/mandir/plugins/` directory — it explains the difference between
   packaged compositor plugins, auto-loaded `init.rhai`, and shell plugins.
 
 ## [0.9.8] – 2026-06-04
@@ -3483,14 +3483,14 @@ expanded setup wizard.
   suggestions for unknown keys, incomplete-`bind` (E004), modifier /
   enum validation (E005/W002), and scalar type-checking (W003).
 - **Expanded setup wizard.** Hardware-aware steps + Display / Power /
-  Night-light pages, review-edit, keyboard navigation, and the margo
+  Night-light pages, review-edit, keyboard navigation, and the mandir
   logo on the Welcome step.
 
 ### Changed
 
 - Control Center SCSS moved fully onto tokens; volume / mic /
   brightness sliders gain a sensible scroll step.
-- `~/.config/margo` reorganised toward `~/.cachy/modules/margo`
+- `~/.config/mandir` reorganised toward `~/.cachy/modules/mandir`
   (dotfiles-managed) with `binds.conf` split out of `config.conf`.
 
 ### Fixed
@@ -3498,7 +3498,7 @@ expanded setup wizard.
 - App launcher Ctrl+N/K navigation no longer triggers a display-wide
   restyle per keystroke; dropped the unsupported GTK4 `gap` / `cursor`
   CSS that produced theme-parser errors.
-- Honour `$MARGO_SOCKET` in the compositor IPC socket path.
+- Honour `$MANDIR_SOCKET` in the compositor IPC socket path.
 - Dropped the removed `mshelldash` menu verb from the shell completions
   and docs.
 
@@ -3615,7 +3615,7 @@ binary, a synthetic-key `sendkey` action, and manual power-profile control.
 
 ### Added
 
-- **`mplay` — native mpv companion** (new binary). Replaces `margo-mpv.sh`:
+- **`mplay` — native mpv companion** (new binary). Replaces `mandir-mpv.sh`:
   - **Window control:** `start` / `toggle` / `play [URL]` / `download` / `snap`
     (corner cycle) / `pin` (all-tags) / `focus` / `stop`, over mpv's JSON IPC
     socket + `mctl`.
@@ -3664,9 +3664,9 @@ Unix-domain control socket.
 
 ### Changed
 
-- **New socket IPC (replaces dwl-ipc-v2 + `state.json`).** margo now serves a
+- **New socket IPC (replaces dwl-ipc-v2 + `state.json`).** mandir now serves a
   single newline-delimited control socket at
-  `$XDG_RUNTIME_DIR/margo/margo-ipc.sock` (exported as `MARGO_SOCKET`) speaking
+  `$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock` (exported as `MANDIR_SOCKET`) speaking
   `get <topic>`, `watch <topic>` (push-on-change), and
   `dispatch <action> [args…]`. mshell subscribes with `watch state` instead of
   inotify-watching a file, and `mctl` talks the same protocol — no Wayland
@@ -3714,14 +3714,14 @@ Unix-domain control socket.
 
 ### Added
 
-- **Man pages** for the core tools — `margo(1)`, `mctl(1)`, `mshellctl(1)`
+- **Man pages** for the core tools — `mandir(1)`, `mctl(1)`, `mshellctl(1)`
   (hand-written roff under `man/`, installed to `/usr/share/man/man1` by both
   the PKGBUILD and `install.sh`).
 
 ### Changed
 
 - **CLI help polish** — `mshellctl` now has a proper description + examples
-  (was a bare "MShell CLI"), and `margo --help` lists all companion binaries
+  (was a bare "MShell CLI"), and `mandir --help` lists all companion binaries
   with aligned columns plus a FILES section and `man` pointers.
 
 ## [0.9.1] – 2026-06-01
@@ -3761,8 +3761,8 @@ mshelldash surface.
   CPU load and AC/battery state (performance under load on AC, balanced /
   power-saver on battery), honours a manual override until the next AC change,
   and is fully configurable from Settings → Power → Automatic Power Profile and
-  `~/.config/margo/mpower.toml`. Replaces the external `ppp-auto-profile`;
-  gated to margo sessions so it never fights another compositor's tool.
+  `~/.config/mandir/mpower.toml`. Replaces the external `ppp-auto-profile`;
+  gated to mandir sessions so it never fights another compositor's tool.
 - **Hidden Bar** bar widget — a collapsible drawer (native port of the DMS
   hidden-bar plugin) that hides a configurable group of pills behind a trigger:
   hover or click to reveal, right-click to pin, auto-collapse on leave.
@@ -3827,7 +3827,7 @@ mshelldash surface.
 ### Added
 
 - **Control Center** — a noctalia/GNOME-style quick-settings menu (bar pill
-  with a new `margo-symbolic` icon). A header (avatar + username + uptime +
+  with a new `mandir-symbolic` icon). A header (avatar + username + uptime +
   lock / power / settings / edit actions), volume / mic / brightness sliders,
   and a configurable tile grid. Tiles: Wi-Fi, Bluetooth, Audio Out, Mic, VPN,
   Valent, Battery, Keep Awake, DND, Airplane Mode, Dark Mode, Twilight,
@@ -3908,7 +3908,7 @@ mshelldash surface.
   guards against demoting or deleting the last administrator.
 - **Daily Wallpaper** (Settings → Wallpaper) — opt-in Bing or NASA
   image-of-the-day, fetched on login and refreshed daily.
-- **Bundled default wallpaper** — a margo-branded `margo-hero.png` ships as
+- **Bundled default wallpaper** — a mandir-branded `mandir-hero.png` ships as
   the default desktop wallpaper (shown when no wallpaper directory is set)
   and is always the first tile in the Wallpaper menu.
 - **`mshellctl media`** — MPRIS player control: `toggle` / `next` / `prev` /
@@ -3925,7 +3925,7 @@ mshelldash surface.
   matches several.
 - **Audio device list** — stable ordering so `switch` cycles predictably, dead
   / monitor sinks filtered out, and friendly device names in the Sound page.
-- **Cursor shapes** — margo now honours named cursor shapes
+- **Cursor shapes** — mandir now honours named cursor shapes
   (pointer / text / grab / …).
 - **mlogind** — square (Plain) borders so corners join cleanly on a real TTY.
 - **Settings → Menus** — "Add widget" uses the same scrollable popover as the
@@ -3935,7 +3935,7 @@ mshelldash surface.
 
 ### Added
 
-- **Settings → Keybinds** — a full editor for margo's keyboard shortcuts:
+- **Settings → Keybinds** — a full editor for mandir's keyboard shortcuts:
   read every existing bind, add new ones, edit and delete. The editor owns a
   dedicated `binds.conf`; on the first edit it migrates every inline `bind*`
   line out of `config.conf` into `binds.conf` (grouped by category), leaves a
@@ -3955,10 +3955,10 @@ mshelldash surface.
 - **Settings → About / Date & Time / Region & Language** — three new
   system pages closing the gap with a conventional desktop settings app.
   *About* shows read-only system info (OS, kernel, host, CPU / GPU / memory,
-  desktop session, margo version, uptime). *Date & Time* wraps `timedatectl`
+  desktop session, mandir version, uptime). *Date & Time* wraps `timedatectl`
   (automatic time / NTP, searchable timezone, 24-hour clock). *Region &
   Language* wraps `localectl` (system `LANG`, searchable). The `timedatectl`
-  / `localectl` writes authenticate through margo's polkit agent.
+  / `localectl` writes authenticate through mandir's polkit agent.
 - **Settings → Users** — a read-only roster of the system's human accounts
   (username, full name, administrator status from `wheel`/`sudo`, and
   `~/.face` / AccountsService avatars), parsed from `/etc/passwd` +
@@ -3979,19 +3979,19 @@ mshelldash surface.
   fingers, action, argument, modifiers) right from the UI. Everything writes
   the compositor `config.conf` and applies live.
 - **Bundled shell profiles + a starting-profile picker in the setup wizard.**
-  margo now ships two example mshell profiles — **Default** (clean, minimal)
+  mandir now ships two example mshell profiles — **Default** (clean, minimal)
   and **Nova** (the full-featured showcase) — installed to
-  `/usr/share/margo/mshell/profiles/` and baked into the binary. The setup
+  `/usr/share/mandir/mshell/profiles/` and baked into the binary. The setup
   wizard's Welcome step now offers them with descriptions; picking one seeds
-  it into `~/.config/margo/mshell/profiles/` (only if absent — it never
+  it into `~/.config/mandir/mshell/profiles/` (only if absent — it never
   overwrites a profile you've customised) and activates it live. Both
   profiles are documented inline in English.
-- **mshell now starts automatically on a margo session (packaged).** The
+- **mshell now starts automatically on a mandir session (packaged).** The
   package ships a `mshell.service` systemd **user** unit and auto-enables it
   via a `graphical-session.target.wants` drop-in, so a fresh install brings
   up the bar / menus on login with no manual `systemctl --user enable` —
   and `systemctl --user status mshell` works out of the box. The unit is
-  guarded (`ConditionEnvironment=XDG_SESSION_DESKTOP=margo` + `WAYLAND_DISPLAY`)
+  guarded (`ConditionEnvironment=XDG_SESSION_DESKTOP=mandir` + `WAYLAND_DISPLAY`)
   so it never starts under another desktop, and a user's own
   `~/.config/systemd/user/mshell.service` still overrides it.
 
@@ -4021,7 +4021,7 @@ mshelldash surface.
   a short console, and the chips collapse from `[F1] Shutdown` to a compact
   `[F1] [F2] [F3]` when the row is too narrow — so the F-keys can never be
   clipped off-screen. The selected **session is drawn inline** next to its
-  label (`Session  Margo (UWSM) ›`, with `‹ ›` arrows and graceful
+  label (`Session  Mandir (UWSM) ›`, with `‹ ›` arrows and graceful
   truncation) instead of a fixed-width carousel that vanished at some
   widths. The credential card is wider (room for full session names + a
   comfortable password field) and the power keys read as bracketed accent
@@ -4051,22 +4051,22 @@ mshelldash surface.
 
 ### Added
 
-- **mlogind — margo's TTY login manager** (forked from lemurs). A
-  matugen-themed ratatui greeter that launches the margo session
-  supervised through `start-margo`, syncs its colours from the active
+- **mlogind — mandir's TTY login manager** (forked from lemurs). A
+  matugen-themed ratatui greeter that launches the mandir session
+  supervised through `start-mandir`, syncs its colours from the active
   wallpaper palette (11 theme variables, active session visually
   distinct), and offers F3 Suspend alongside the usual power controls.
   Optional fingerprint login via PAM (`pam_fprintd`). Packaged like a
   display manager — binary plus config / PAM / systemd unit installed to
   `/etc`. The bare-VT greeter now matches `--preview` by reprogramming the
   console palette (no truecolor on a raw Linux VT). Documented in the
-  README and project site, installable from the AUR (`margo-git`).
+  README and project site, installable from the AUR (`mandir-git`).
 - **`pass` launcher provider** — a password-store browser in the
   launcher, with a configurable store path (Settings → Launcher). Copy and
   type both honour `PASSWORD_STORE_DIR`.
 - **Configurable lock-screen background** — mlock can now use the desktop
   wallpaper (default), a flat solid colour, or a fixed custom image, set
-  from Settings → Session and read from `~/.config/margo/mlock.conf`.
+  from Settings → Session and read from `~/.config/mandir/mlock.conf`.
 - **Settings → Gestures** — a dedicated section for touchpad and swipe
   gesture settings.
 - **Dock settings page** (under Widgets) — configurable icon size, plus
@@ -4095,7 +4095,7 @@ mshelldash surface.
 - Notification history rebuilds and the SSH-sessions active poll are now
   gated on reveal (no idle CPU when the menus are closed).
 - The cellular icon recognizes 5G network-type variants (valent).
-- The session display name is capitalized (margo → **Margo**).
+- The session display name is capitalized (mandir → **Mandir**).
 
 ## [0.8.0] – 2026-05-24
 
@@ -4146,7 +4146,7 @@ mshelldash surface.
 - **The wizard's Wi-Fi dropdown spun the GTK main loop at ~100 % CPU.** A
   `#[watch] set_model` rebuilt the `StringList` every view pass, whose
   `selected-notify` fed back into the update cycle; it self-triggered at
-  startup and starved every other reactive update (the margo-tags pill
+  startup and starved every other reactive update (the mandir-tags pill
   stopped tracking the active tag and window occupancy). The dropdown model
   is now held and mutated in place, so CPU returns to idle.
 - The wizard menu now builds **lazily on first reveal** (its `nmcli` scan
@@ -4190,13 +4190,13 @@ mshelldash surface.
 
 ### Added
 
-- **uwsm session, shipped by the package** — `margo-uwsm.desktop` plus the
-  `margo-uwsm-session` / `margo-session` wrappers now install to
-  `/usr/share/wayland-sessions` and `/usr/bin`, and `/etc/xdg/uwsm/env-margo`
+- **uwsm session, shipped by the package** — `mandir-uwsm.desktop` plus the
+  `mandir-uwsm-session` / `mandir-session` wrappers now install to
+  `/usr/share/wayland-sessions` and `/usr/bin`, and `/etc/xdg/uwsm/env-mandir`
   restores the standard XDG user-bin dirs (`~/.local/bin`, `~/bin`) onto the
   session `PATH` (uwsm rebuilds it from a POSIX login shell and would
   otherwise drop them). uwsm moves from optional to the default way to run
-  margo; `uwsm` is now a runtime dependency.
+  mandir; `uwsm` is now a runtime dependency.
 - **Tracy profiling support** — building with `--features profile-with-tracy`
   now starts a Tracy client and marks frames, so the existing `span!`
   instrumentation actually records and a Tracy GUI can attach.
@@ -4251,14 +4251,14 @@ mshelldash surface.
 - **System Updates — its own Settings page** — menu size/position plus a
   "check every N hours" interval and per-source toggles
   (repo / AUR / Flatpak).
-- **New MargoMaterial symbolic icons** — refresh, copy, open-in-new,
+- **New MandirMaterial symbolic icons** — refresh, copy, open-in-new,
   and a cube glyph.
 
 ### Changed
 
 - **§12 panel header rolled out everywhere** — clipboard, dashboard, and
   every menu (UFW, DNS, Podman, Notes, Power, Valent, Network,
-  Bluetooth, Audio, CPU, Public IP, Keep Awake, Notifications, Margo
+  Bluetooth, Audio, CPU, Public IP, Keep Awake, Notifications, Mandir
   Layout, Twilight, Media Player, Weather, Screenshot, Wallpaper, Theme
   Picker, SSH Sessions, Keybinds, Session, Screen Record, Screen Share,
   System Updates) plus the Settings window sidebar, all sharing the
@@ -4285,7 +4285,7 @@ mshelldash surface.
 ### Added
 
 - **mshelldash** — a standalone tabbed dashboard
-  (Overview · Media · Weather · Wallpaper · System), rebuilt on margo's
+  (Overview · Media · Weather · Wallpaper · System), rebuilt on mandir's
   DESIGN.md language and coexisting with the classic dashboard. The
   Overview tab is a live mosaic (clock hero + a `/proc`-sampled system
   glance); the other tabs reuse the existing menu-widget components so
@@ -4294,7 +4294,7 @@ mshelldash surface.
 - **CPU dashboard enrichment** — current frequency, CPU model / core /
   thread identity, a history sparkline, a user vs. system load split,
   and memory detail; the bar pill gained per-metric glyphs (a new
-  processor-chip and RAM-module symbolic icon ship in MargoMaterial,
+  processor-chip and RAM-module symbolic icon ship in MandirMaterial,
   plus the thermometer), recoloured by the calm/warn/danger ladder.
 - **Weather** — a standalone bar pill + menu; the standalone menu is the
   full all-in-one Current / Hourly / Daily surface, today's high / low
@@ -4309,7 +4309,7 @@ mshelldash surface.
   pill gained a 24 h preset; the bluetooth pill shows the connected
   device name.
 - **Dashboard** — wallpaper + screenshot quick-action buttons.
-- **mlock** — consolidated as margo's single lock screen: always-visible
+- **mlock** — consolidated as mandir's single lock screen: always-visible
   matugen accent (card border + avatar ring), media keys and a
   keyboard-layout indicator on the lock surface, and a bare
   `mshellctl lock`.
@@ -4343,7 +4343,7 @@ mshelldash surface.
 ### Changed
 
 - **License set trimmed + reorganised to match the actual code lineage.**
-  Removed the wlroots / tinywl / sway license files — margo is a
+  Removed the wlroots / tinywl / sway license files — mandir is a
   pure-Smithay Rust compositor and carries no code derived from any of
   them (audit confirmed: 0 derived files; the only mentions are
   interop/behaviour comments, and the one shipped wlr protocol XML
@@ -4369,15 +4369,15 @@ mshelldash surface.
     and focuses it. The mshell active-window pill becomes clickable.
   - **`ext_workspace_v1`.** The standardized workspace protocol, so
     shells that don't speak dwl-ipc (sfwbar, ironbar, …) can show
-    margo's tags. Each output is a workspace group with 9 fixed
+    mandir's tags. Each output is a workspace group with 9 fixed
     tag-workspaces; "active" mirrors the monitor's tag bitmask. dwl-ipc
     still runs in parallel.
   - **`zwlr_virtual_pointer_manager_v1`.** Synthetic pointer injection —
     companion to the existing virtual-keyboard. `wtype --click`, remote
     desktop and accessibility tools can drive the cursor, buttons and
-    scroll through margo's normal input path.
+    scroll through mandir's normal input path.
 
-  margo now advertises **~57 Wayland globals — ahead of mango (~53) and
+  mandir now advertises **~57 Wayland globals — ahead of mango (~53) and
   niri (~41)**, pursuing Hyprland (~67). See `docs/protocol-comparison.md`.
 
 - **Configurable notification buttons.** Toast action buttons and the
@@ -4399,7 +4399,7 @@ mshelldash surface.
   multi-output placement. CI runs the full suite in an Arch container.
 - **Three protocols remain unadvertised** — `zwlr_output_power_management_v1`,
   `wp_tearing_control_v1`, `wp_drm_lease_device_v1` — blocked by smithay
-  capability (no tearing / async page-flip), margo's State/backend split
+  capability (no tearing / async page-flip), mandir's State/backend split
   (drm-lease), or untested-DRM risk (DPMS). Tracked in `road_map.md` §15.10.
 
 ## [0.7.3] – 2026-05-21
@@ -4408,9 +4408,9 @@ mshelldash surface.
 
 - **Cross-distro `install.sh`.** A single self-contained installer at
   the repo root that detects the distribution and builds, installs, and
-  uninstalls margo. On **Arch / CachyOS** it builds via the repo
+  uninstalls mandir. On **Arch / CachyOS** it builds via the repo
   `PKGBUILD` with `makepkg` and installs with `pacman` (uninstall =
-  `pacman -R margo-git`). On **Debian / Ubuntu** it installs the apt
+  `pacman -R mandir-git`). On **Debian / Ubuntu** it installs the apt
   build deps, bootstraps a current Rust via `rustup` when the system one
   is too old, builds `gtk4-layer-shell` from source when it isn't
   packaged, compiles the workspace, and installs to `/usr` — recording
@@ -4419,7 +4419,7 @@ mshelldash surface.
 
 ### Notes
 
-- **Ubuntu requires GTK ≥ 4.20.** margo's gtk4-rs (0.10) needs GTK 4.19+,
+- **Ubuntu requires GTK ≥ 4.20.** mandir's gtk4-rs (0.10) needs GTK 4.19+,
   so Ubuntu 24.04 LTS (GTK 4.14) cannot build the shell, and `apt
   upgrade` won't change that for the LTS lifetime. Use Ubuntu 25.10+ /
   26.04 LTS or any distro with GTK 4.20+. `install.sh` checks the GTK
@@ -4431,7 +4431,7 @@ mshelldash surface.
 
 ### Added
 
-- **Native Screenshot portal.** `margo-portal` now serves
+- **Native Screenshot portal.** `mandir-portal` now serves
   `org.freedesktop.impl.portal.Screenshot` in addition to
   `ScreenCast`, driving the compositor's `org.gnome.Shell.Screenshot`
   shim. The shim's screenshot path was previously a stub that always
@@ -4441,13 +4441,13 @@ mshelldash surface.
 
 ### Changed
 
-- **gnome-portal-free sessions.** `margo-portals.conf` no longer
+- **gnome-portal-free sessions.** `mandir-portals.conf` no longer
   routes any interface to `xdg-desktop-portal-gnome`:
-  `ScreenCast=margo`, `Screenshot=margo`, `RemoteDesktop=none`,
+  `ScreenCast=mandir`, `Screenshot=mandir`, `RemoteDesktop=none`,
   `default=gtk`. `Secret` stays on `gnome-keyring` (the standalone
-  freedesktop secret daemon — not the gnome portal). `margo.portal`
-  advertises `Screenshot` with `UseIn=margo`, and the wayland-session
-  entries declare `DesktopNames=margo` (dropping `mango;wlroots`) to
+  freedesktop secret daemon — not the gnome portal). `mandir.portal`
+  advertises `Screenshot` with `UseIn=mandir`, and the wayland-session
+  entries declare `DesktopNames=mandir` (dropping `mango;wlroots`) to
   keep portal config resolution unambiguous.
 - **Packaging.** `xdg-desktop-portal` and `xdg-desktop-portal-gtk`
   are now hard dependencies; the `xdg-desktop-portal-gnome` and
@@ -4500,7 +4500,7 @@ mshelldash surface.
 - **Bluetooth** standalone layer-shell menu.
 - **matugen-driven window borders.** The compositor's border
   colours now follow the shell's palette: mshell generates
-  `~/.config/margo/colors.conf` from the active scheme and
+  `~/.config/mandir/colors.conf` from the active scheme and
   `mctl reload`s on change. `source` it from `config.conf` to
   override the static border colours (`rootcolor` stays static).
 
@@ -4509,7 +4509,7 @@ mshelldash surface.
 - **Material-3 design language.** Sweep across bars, menus, the
   dashboard, and the Settings window, codified in
   `mshell-frame/DESIGN.md`.
-- **margo tag / layout widgets** redesigned to the M3 spec —
+- **mandir tag / layout widgets** redesigned to the M3 spec —
   active-indicator pill, tag occupancy as an accent digit.
 - De-`n`-prefixed the ported plugin widgets and removed six
   redundant standalone bar pills.
@@ -4535,13 +4535,13 @@ mshelldash surface.
 
 - **`mwizard` — first-launch setup wizard.** New top-level
   binary that opens when no
-  `~/.config/margo/mshell/profiles/default.yaml` exists and
+  `~/.config/mandir/mshell/profiles/default.yaml` exists and
   walks the user through 5 pages: Welcome → Theme
   (Dark/Light matugen + 24h/12h clock) → Keyboard (xkb
   layout from 14 common codes, defaults from `$LANG`, with
   free-form layout + variant overrides) → Wallpaper
   (FileDialog picker) → Done. Writes both `default.yaml`
-  (full shell profile) and `~/.config/margo/config.conf`
+  (full shell profile) and `~/.config/mandir/config.conf`
   (surgical `xkb_rules_*` line patch). `mwizard --force`
   re-runs even when a profile exists. No-flag `mwizard` is a
   no-op when a profile is already there, so it's safe to
@@ -4552,7 +4552,7 @@ mshelldash surface.
   Frozen wlr-screencopy + 10× zoom lens overlay + hex chip;
   CLI supports `--autocopy`, `--notify`, `--no-zoom`,
   `--format hex/rgb/hsl/cmyk`, `--lowercase-hex`,
-  `--quiet`. Bundled in the `margo-git` package; mshell's
+  `--quiet`. Bundled in the `mandir-git` package; mshell's
   launcher ColorPicker button calls `mpicker` directly with
   no hyprpicker fallback.
 
@@ -4583,7 +4583,7 @@ mshelldash surface.
 
 - **Launcher right-click context menu — Pin/Unpin +
   Hide/Unhide.** New `HiddenStore` mirrors `PinStore` at
-  `~/.cache/margo/launcher_hidden.json`. Hidden items only
+  `~/.cache/mandir/launcher_hidden.json`. Hidden items only
   appear in search results (non-empty query), suppressed
   from empty-query browse mode so the user can curate the
   at-a-glance app pile without losing the ability to type
@@ -4621,7 +4621,7 @@ mshelldash surface.
   ~250.
 
 - **HyprPicker → ColorPicker rename across the workspace.**
-  Drops the Hyprland brand from a margo-native helper that
+  Drops the Hyprland brand from a mandir-native helper that
   was never tied to Hyprland after the mpicker port. No
   serde aliases — user YAMLs need a one-time
   `s/HyprPicker/ColorPicker` sweep; the in-tree default
@@ -4643,7 +4643,7 @@ mshelldash surface.
 ### Fixed
 
 - **Compositor zbus/tokio panic at session start.**
-  Packaging bug: a single `cargo build -p margo -p ...`
+  Packaging bug: a single `cargo build -p mandir -p ...`
   invocation that included mpicker pulled in
   `mshell-screenshot` → `mshell-services` → `wayle-*` →
   `zbus[tokio]` via Cargo's per-invocation feature
@@ -4697,7 +4697,7 @@ mshelldash surface.
   - **Ctrl+1..Ctrl+9** — activate the Nth result (no arrow keys).
   - **Ctrl+Shift+P** — toggle pin on the selected item. Pinned
     items rank at the top of every browse pass with a ★ marker,
-    saved to `~/.cache/margo/launcher_pins.json`. Ctrl+Shift+P
+    saved to `~/.cache/mandir/launcher_pins.json`. Ctrl+Shift+P
     rather than plain Ctrl+P so the emacs "previous selection"
     binding stays intact.
   - **Tab / Shift+Tab** — cycle through provider categories
@@ -4758,10 +4758,10 @@ mshelldash surface.
   - Search header: bigger entry font, accent ring on focus (mirrors
     the calendar-hero day number tone), small chip-style fuzzy/exact
     badge.
-  - Result list: deep margo-tone card (`--surface-container-lowest`
+  - Result list: deep mandir-tone card (`--surface-container-lowest`
     + 1 px `--outline-variant` border) — clear "well inside the
     panel" effect instead of the previous mid-grey wash that
-    blended into the menu surface on the tight Margo palette.
+    blended into the menu surface on the tight Mandir palette.
   - Result rows: transparent default, hover picks up
     `--surface-container-high`, selected row flips to `--primary`
     with icon + label + quick-key + ★ all reflowing to
@@ -4778,8 +4778,8 @@ mshelldash surface.
 ### Fixed
 
 - **Insert tab icon** — switched from `format-text-symbolic`
-  (missing in MargoMaterial → rendered as missing-icon glyph) to
-  `input-keyboard-symbolic` which exists in MargoMaterial / kora
+  (missing in MandirMaterial → rendered as missing-icon glyph) to
+  `input-keyboard-symbolic` which exists in MandirMaterial / kora
   / breeze / Adwaita.
 
 - **Bind hint chips repaint contextually** — selecting a calculator
@@ -4816,17 +4816,17 @@ mshelldash surface.
   - **Ssh** (`ssh <host>`) — opens `$TERMINAL -e ssh <name>` against
     hosts in `~/.ssh/assh.yml` (assh format).
 
-  Compositor-aware (in `mshell-frame`, pull `mshell-margo-client`):
+  Compositor-aware (in `mshell-frame`, pull `mshell-mandir-client`):
   - **Windows** (`win [query]`) — alt-tab-style open-window switcher.
-  - **Mctl** — margo compositor quick-actions (wallpaper next, twilight,
+  - **Mctl** — mandir compositor quick-actions (wallpaper next, twilight,
     screenshot region, …).
   - **Tags** (`tag [N]`) — switch focused output to tag N (1–9), with
     glyph indicators ● active / ◐ occupied / ○ empty.
 
   Cross-cutting:
-  - Frecency cache at `~/.cache/margo/launcher_usage.json` (boost
+  - Frecency cache at `~/.cache/mandir/launcher_usage.json` (boost
     `5·log2(1+count)` applied in both browse and command-mode dispatch).
-  - Command history cache at `~/.cache/margo/launcher_command_history.json`.
+  - Command history cache at `~/.cache/mandir/launcher_command_history.json`.
   - Toast notification on activation (visual feedback).
   - `>` palette enumerates every provider's `commands()`.
   - **Launcher** settings page with cache-clear buttons + scripts list.
@@ -4837,7 +4837,7 @@ mshelldash surface.
   `mshell_auth::pam` module (avoids the bindgen/clang-sys problem the
   `pam-sys` crate has on Arch).
 
-- **Margo layout switcher — in-frame menu (rewrite).** Replaces the
+- **Mandir layout switcher — in-frame menu (rewrite).** Replaces the
   legacy in-bar `gtk::PopoverMenu` (xdg_popup, detached feel) with a
   regular menu surface that slides out from the bar like every other
   menu in mshell.
@@ -4848,24 +4848,24 @@ mshelldash surface.
 
 ### Changed
 
-- **mshell-margo-client: `Reactive::watch()` snapshot-on-subscribe.**
+- **mshell-mandir-client: `Reactive::watch()` snapshot-on-subscribe.**
   New subscribers receive the current value before any subsequent
   `set()` broadcasts (BehaviorSubject semantics). The old change-only
   stream missed the single startup `set()` for the workspaces vec
-  (margo's `tag_count = 9` is fixed, so the membership never changes
+  (mandir's `tag_count = 9` is fixed, so the membership never changes
   in steady state) — symptom was bar widgets that sat empty until the
   user opened a window. The watcher now fills in on the first scheduler
   tick.
 
-- **mshell-margo-client: inotify-based `state.json` watch.** Replaces
+- **mshell-mandir-client: inotify-based `state.json` watch.** Replaces
   the 250 ms steady-state poll with kernel-driven wakeups (notify v9,
   parent-dir watch so atomic-rename writes survive). A 2 s polling
   loop stays as a safety net (init failure, parent dir not yet
   created). Idle CPU drops since mshell is no longer waking up 4×
   per second forever.
 
-- **mshell-style: compile-time baseline = Margo brand palette.** SCSS
-  `_colors.scss` ships the Margo (Dracula-style) palette instead of
+- **mshell-style: compile-time baseline = Mandir brand palette.** SCSS
+  `_colors.scss` ships the Mandir (Dracula-style) palette instead of
   Everforest so the first paint on first login matches the steady
   state.
 
@@ -4875,7 +4875,7 @@ mshelldash surface.
   there's no theme flash — the cached palette paints from frame one
   and the async matugen run that follows is visually a no-op.
 
-- **margo: state.json `active_output` is now pointer-first.** Previously
+- **mandir: state.json `active_output` is now pointer-first.** Previously
   the field tracked the focused-client's monitor, which left it stuck on
   the old output when the user moved the cursor (or ran `focusmon`) to
   an empty monitor. Mshell's IPC handler then routed `Super+Space` to
@@ -4892,7 +4892,7 @@ mshelldash surface.
   `stow` / `chezmoi` symlinks no longer replaces the link with a
   regular file.
 
-- **margo_tags widget cleanup (~150 lines).** Now that the underlying
+- **mandir_tags widget cleanup (~150 lines).** Now that the underlying
   Reactive race is fixed (BehaviorSubject + inotify + `focused_idx`
   null-parse), the five-layer belt-and-suspender stack (cold-start
   poll, brute-force timer, bootstrap_rows fallback, …) is gone. One
@@ -4900,9 +4900,9 @@ mshelldash surface.
 
 ### Fixed
 
-- **The big one — mshell-margo-client parses `null` `focused_idx`.**
+- **The big one — mshell-mandir-client parses `null` `focused_idx`.**
   Root cause of "tag pills on the bar stay empty until the first
-  window opens, *every login*". At session start margo writes
+  window opens, *every login*". At session start mandir writes
   `focused_idx: null` (no client focused yet); the old schema required
   `i64` and rejected the whole document with `invalid type: null,
   expected i64`. `apply_snapshot()` never ran, `service.workspaces`
@@ -4927,7 +4927,7 @@ mshelldash surface.
 
 - **mshell-launcher: `lock` actually locks.** Session provider routes
   through `mshellctl menu session lock` (mshell's in-process session
-  dispatcher); the old `loginctl lock-session` is a no-op under margo
+  dispatcher); the old `loginctl lock-session` is a no-op under mandir
   (no logind session-locking integration).
 
 - **mshell-launcher: `;` cheatsheet click writes to the search entry.**
@@ -4994,7 +4994,7 @@ mshelldash surface.
   Fonts gets its own entry.
 - **Twilight Schedule mode** — multi-step time-of-day preset
   schedule with sunsetr-compatible TOML preset files under
-  `~/.config/margo/twilight/`. Reads `schedule.conf` (HH:MM →
+  `~/.config/mandir/twilight/`. Reads `schedule.conf` (HH:MM →
   preset name) and interpolates in mired space between
   consecutive presets. First-run seeds a starter set of six
   presets the user can edit.
@@ -5007,7 +5007,7 @@ mshelldash surface.
   `mode` field is now live-tweakable from the CLI (previously
   only the six numeric fields).
 - **mshell Settings → Twilight — Open presets folder** button
-  (xdg-open shortcut into `~/.config/margo/twilight/`), plus
+  (xdg-open shortcut into `~/.config/mandir/twilight/`), plus
   stronger hint text pointing at the new `mctl twilight preset`
   family.
 - **mscreenshot — three new options:**
@@ -5037,7 +5037,7 @@ mshelldash surface.
     tiled client swaps the two via `data.clients.swap`. Restores
     pre-grab float_geom on release so the thumbnail never
     lingers.
-- **MargoMaterial icon theme** — renamed from OkMaterial, +17 new
+- **MandirMaterial icon theme** — renamed from OkMaterial, +17 new
   glyphs covering the new pill set.
 
 ### Fixed
@@ -5088,11 +5088,11 @@ mshelldash surface.
 
 ### Changed
 
-- **mshell-matugen owns its own CLUT** — Margo's theme is
+- **mshell-matugen owns its own CLUT** — Mandir's theme is
   independent of Dracula references; previous wrapper around
-  matugen-pure for the Margo palette is now a first-class palette
+  matugen-pure for the Mandir palette is now a first-class palette
   inside mshell.
-- **Twilight owns `~/.config/margo/twilight/`** instead of
+- **Twilight owns `~/.config/mandir/twilight/`** instead of
   sharing sunsetr's directory. Migration is automatic — the
   first run of Schedule mode bootstraps the new directory.
 - **mshell-settings restructure** — Bar moves to top level;
@@ -5106,12 +5106,12 @@ mshelldash surface.
 ### Added
 
 - **Wayland protocol surface — 16 new globals advertised in one sweep.**
-  Cross-checked margo's smithay `delegate_*!` macros + hand-rolled
-  globals against niri and Hyprland on 2026-05-15. Margo's surface
+  Cross-checked mandir's smithay `delegate_*!` macros + hand-rolled
+  globals against niri and Hyprland on 2026-05-15. Mandir's surface
   grew from ~38 to ~54 advertised globals, passing niri (~41) and
   pursuing Hyprland (~62) on standard protocols. Three protocols
   (`zwp_xwayland_keyboard_grab_v1`, `xdg_toplevel_icon_v1`,
-  `xdg_toplevel_tag_v1`) are advertised by margo alone among the
+  `xdg_toplevel_tag_v1`) are advertised by mandir alone among the
   three. Full side-by-side audit lives in
   `docs/protocol-comparison.md`; work plan in `road_map.md` §15.10.
   Shipped in commits `dc44818` + `74a0edb` + `c146aac`:
@@ -5128,7 +5128,7 @@ mshelldash surface.
     the orphan `TabletSeatHandler` impl that was sitting unwired
     in state.rs into a proper handler module.
   - `wp_security_context_v1` — Flatpak / sandboxed clients. Handler
-    inserts the listener source into margo's calloop; restricted-
+    inserts the listener source into mandir's calloop; restricted-
     client enforcement is a follow-up.
   - `org_kde_kwin_server_decoration` — legacy KDE deco for older
     Qt5 / KDE apps. Default mode Server (matches SSD-first policy).
@@ -5143,7 +5143,7 @@ mshelldash surface.
   - `zwp_xwayland_keyboard_grab_v1` — XWayland-side keyboard grab.
     Direct complement to `keyboard_shortcuts_inhibit_v1` — same
     VNC / VM story via the X11 mechanism. Handler maps the
-    XWayland-managed wl_surface to its `MargoClient.window` so the
+    XWayland-managed wl_surface to its `MandirClient.window` so the
     grab attaches to the correct toplevel `FocusTarget`.
   - `xdg_toplevel_icon_v1` — toplevels ship inline PNG / SVG icons;
     smithay caches them on the surface as `ToplevelIconCachedState`.
@@ -5182,10 +5182,10 @@ mshelldash surface.
   worked but keys never reached the X11 client. Now
   `FocusTarget::Window` variants with an X11 underlying surface
   forward keyboard events to the `X11Surface` directly. Fixes
-  vncviewer / xfreerdp / X11 apps under margo not receiving
+  vncviewer / xfreerdp / X11 apps under mandir not receiving
   keyboard input while niri / Hyprland worked.
 - **mshell config directory rationalized.** Moved from
-  `~/.config/mshell/` to `~/.config/margo/mshell/` so all margo-
+  `~/.config/mshell/` to `~/.config/mandir/mshell/` so all mandir-
   related config lives under one tree. Affects `profiles/`,
   `styles/`, and `icons/` lookup paths.
 - **Session menu keyboard nav was unreachable.** The session menu's
@@ -5235,14 +5235,14 @@ mshelldash surface.
 
 ### Added
 
-- **In-tree `mshell` desktop shell.** margo now ships its own
+- **In-tree `mshell` desktop shell.** mandir now ships its own
   bar / shell / menu system (GTK4 + relm4 + gtk4-layer-shell),
   built from the same Cargo workspace — three binaries
   (`mshell`, `mshellctl`, `mshellshare`) plus helper crates
   under `mshell-crates/`. Replaces the need for a separate
   third-party panel.
-- **Margo-native widgets.** `MargoTags` (single-row capsule
-  workspace pills with occupancy dots), `MargoLayoutSwitcher`
+- **Mandir-native widgets.** `MandirTags` (single-row capsule
+  workspace pills with occupancy dots), `MandirLayoutSwitcher`
   (driven by `mctl layout`), media-player pill + rich menu
   (cover art, seek, controls, follows the playing player),
   battery pill (charge % + AC/battery state), and an
@@ -5259,7 +5259,7 @@ mshelldash surface.
   next/prev/random` to cycle from the CLI.
 - **Idle manager** — staged dim → lock → suspend on inactivity,
   timeouts configurable in Settings (built on `ext-idle-notify-v1`).
-- Bundled the MargoMaterial icon theme (margo-branded fork of
+- Bundled the MandirMaterial icon theme (mandir-branded fork of
   OkMaterial) + new plugin glyphs so the shell renders
   consistently without relying on the host icon theme.
 
@@ -5285,12 +5285,12 @@ mshelldash surface.
 
 ### Fixed
 
-- **margo bar flicker** — ported niri's render + frame-callback
+- **mandir bar flicker** — ported niri's render + frame-callback
   pacing, paced `frame_done` to VBlank, dropped the
   `wp_linux_drm_syncobj_v1` global, disabled DRM overlay-plane
-  scanout (Intel MTL quirk), and fixed margo-client `Arc`
+  scanout (Intel MTL quirk), and fixed mandir-client `Arc`
   identity churn.
-- **margo startup panic** — `zbus` was pulled in with its
+- **mandir startup panic** — `zbus` was pulled in with its
   `tokio` feature via workspace feature unification; the
   compositor drives `zbus` over `async-io` and has no Tokio
   runtime, so it panicked before the session came up.
@@ -5302,15 +5302,15 @@ mshelldash surface.
 
 ### Added
 
-- **Compositor-side wallpaper renderer.** margo now paints the
+- **Compositor-side wallpaper renderer.** mandir now paints the
   wallpaper itself, behind every window and layer surface, instead
   of waiting for an external daemon (`swaybg` / `swww` / a noctalia
   background widget) to cover the root color. New top-level config
   fields:
   * `wallpaper = PATH` — explicit image path. Resolution chain when
     unset:
-    1. `~/.local/share/margo/wallpapers/default.jpg` (user override)
-    2. `/usr/share/margo/wallpapers/default.jpg`     (package default)
+    1. `~/.local/share/mandir/wallpapers/default.jpg` (user override)
+    2. `/usr/share/mandir/wallpapers/default.jpg`     (package default)
   * `wallpaper_fit = cover|contain|fill|center` — only `cover`
     is wired through the renderer right now; the other variants
     parse cleanly so configs picking them don't fail validation.
@@ -5334,19 +5334,19 @@ mshelldash surface.
 
 - **Default lock-screen wallpaper.** A 4K JPG ships at
   `assets/wallpapers/default.jpg` and lands at
-  `/usr/share/margo/wallpapers/default.jpg` after install, so a fresh
-  margo session never falls through to a flat dark lock backdrop just
+  `/usr/share/mandir/wallpapers/default.jpg` after install, so a fresh
+  mandir session never falls through to a flat dark lock backdrop just
   because the user's external shell hasn't populated `state.json` yet.
 
 ### Changed
 
 - **`mlock` wallpaper resolution is now tiered.** Previous behaviour
   was state.json or nothing; new chain:
-  1. `state.json` active output's `wallpaper` field (margo tagrule
+  1. `state.json` active output's `wallpaper` field (mandir tagrule
      passthrough — unchanged primary path).
-  2. `~/.local/share/margo/wallpapers/default.jpg` — user override.
-  3. `/usr/share/margo/wallpapers/default.jpg` — package default
-     (shipped by `margo-git`).
+  2. `~/.local/share/mandir/wallpapers/default.jpg` — user override.
+  3. `/usr/share/mandir/wallpapers/default.jpg` — package default
+     (shipped by `mandir-git`).
   Every layer is `metadata().is_file()`-checked, so a stale path in
   state.json no longer wins against a real fallback. The candidate
   that lands is logged via `tracing::info!` so the source of the
@@ -5356,14 +5356,14 @@ mshelldash surface.
 
 ### Added
 
-- **`start-margo` watchdog supervisor.** New Rust binary in the
-  workspace — wraps margo with a rolling crash budget
+- **`start-mandir` watchdog supervisor.** New Rust binary in the
+  workspace — wraps mandir with a rolling crash budget
   (`--max-restarts 3 --restart-window-secs 60` by default), emits
   `sd_notify` `READY=1` after spawn and `STOPPING=1` on graceful
   shutdown, preserves the incoming signal when forwarding
   SIGTERM / SIGINT / SIGHUP to the compositor, and sets
-  `PR_SET_PDEATHSIG(SIGKILL)` so a `kill -9 start-margo` can never
-  leave an orphaned margo. Single source file (`start-margo/src/main.rs`,
+  `PR_SET_PDEATHSIG(SIGKILL)` so a `kill -9 start-mandir` can never
+  leave an orphaned mandir. Single source file (`start-mandir/src/main.rs`,
   ~230 lines), depends only on `anyhow` / `clap` / `tracing` /
   `tracing-subscriber` / `libc`. Three concrete improvements over
   Hyprland's `start-hyprland`: crash budget (vs. unbounded respawn),
@@ -5371,13 +5371,13 @@ mshelldash surface.
   forwarding (vs. always SIGTERM).
 - **`contrib/sessions/` integration examples.** Ready-to-copy
   Wayland-session glue:
-  * `margo-uwsm.desktop` — display-manager session entry.
-  * `margo-uwsm-session` — UWSM wrapper that resolves the best
-    compositor command (`margo-session` > `start-margo` > `margo`).
-  * `margo-session` — minimal launcher that prefers `start-margo`,
-    falls back to bare `margo`.
-  * `systemd/user/wayland-wm@margo-session.service.d/10-session-lifecycle.conf`
-    — drop-in that sets `MARGO_LOG`, fires the session target,
+  * `mandir-uwsm.desktop` — display-manager session entry.
+  * `mandir-uwsm-session` — UWSM wrapper that resolves the best
+    compositor command (`mandir-session` > `start-mandir` > `mandir`).
+  * `mandir-session` — minimal launcher that prefers `start-mandir`,
+    falls back to bare `mandir`.
+  * `systemd/user/wayland-wm@mandir-session.service.d/10-session-lifecycle.conf`
+    — drop-in that sets `MANDIR_LOG`, fires the session target,
     bumps Nice / CPUWeight.
   See `contrib/sessions/README.md` for the install recipe and the
   full session chain diagram.
@@ -5388,18 +5388,18 @@ mshelldash surface.
   `!strip`, so makepkg's outer strip pass was wiping the symbol
   table on every install — exactly the failure mode `CLAUDE.md`
   warns against ("mesa abort inside the render path on overview
-  trigger" coredumps were resolving to `?? ??:0` for every margo
+  trigger" coredumps were resolving to `?? ??:0` for every mandir
   frame). `options=(!lto !strip)` now matches the `strip = "none"`
   setting that's been in the Cargo release profile all along. The
-  next time margo trips an ABRT, `coredumpctl info` / `addr2line`
+  next time mandir trips an ABRT, `coredumpctl info` / `addr2line`
   will name the exact Rust source line instead of a hex offset.
 
 ### Changed
 
-- **README binary table + install loop.** `start-margo` is now in
-  the table (between `margo` and `mctl`), the source-install
+- **README binary table + install loop.** `start-mandir` is now in
+  the table (between `mandir` and `mctl`), the source-install
   one-liner installs seven binaries, and a new "Supervisor
-  (`start-margo`)" section + `contrib/sessions/` pointer explain
+  (`start-mandir`)" section + `contrib/sessions/` pointer explain
   the recommended session topology.
 
 ## [0.4.5] – 2026-05-13
@@ -5442,20 +5442,20 @@ mshelldash surface.
 ### Removed
 
 - **Stale `#[allow(dead_code)]` attributes.**
-  * `margo/src/screencasting/pw_utils.rs` lost its crate-level
+  * `mandir/src/screencasting/pw_utils.rs` lost its crate-level
     `#![allow(dead_code)]` — the niri-port scaffolding was fully
     wired up over Phases C / D / F.
   * `mlock/src/state.rs` field `conn`: the allow was a holdover;
     `Connection` is read every iteration via `state.conn.flush()`
     and `state.conn.backend().poll_fd()` in `main.rs`.
-  * `margo/src/state.rs`: orphaned attribute above
+  * `mandir/src/state.rs`: orphaned attribute above
     `DmabufImportHook` (blank line in between) moved onto the
     type alias so `empty_line_after_outer_attribute` stops firing.
 - **Unused dependencies pruned.** Manual audit confirmed zero
   source-level use sites:
-  * `margo`: `keyframe`, `nix`, `log` (the codebase standardised
+  * `mandir`: `keyframe`, `nix`, `log` (the codebase standardised
     on `tracing`).
-  * `margo-config`: `regex` (window-rule regexes are compiled in
+  * `mandir-config`: `regex` (window-rule regexes are compiled in
     the compositor crate, not the parser crate).
 
   Cargo.lock dropped 32 lines of now-unreferenced transitive deps.
@@ -5463,7 +5463,7 @@ mshelldash surface.
 ### Quality
 
 - `cargo clippy --workspace --all-targets`: **0** warnings
-  (previously 9 — 8 in `mlock/src/state.rs`, 1 in `margo/src/state.rs`).
+  (previously 9 — 8 in `mlock/src/state.rs`, 1 in `mandir/src/state.rs`).
 - `cargo test --workspace`: 244 tests, 0 failures.
 
 ## [0.4.4] – 2026-05-13
@@ -5471,7 +5471,7 @@ mshelldash surface.
 ### Removed
 
 - **`mshell` crate.** The iced-then-GTK4 bar / notifications / OSD /
-  settings / system-tray stack is gone. margo no longer paints any
+  settings / system-tray stack is gone. mandir no longer paints any
   shell chrome of its own; the bar, launcher, notification daemon,
   OSD, and settings panels are delegated to any `dwl-ipc-v2` client
   (noctalia, waybar-dwl, fnott, …). The compositor side of
@@ -5480,7 +5480,7 @@ mshelldash surface.
   Any `ext-idle-notify-v1` client (swayidle, hypridle, stasis, …)
   works as a drop-in.
 - **Matugen integration.** `mshell matugen`, the
-  `~/.cache/margo/margo-colors.conf` `source =` hook, and the
+  `~/.cache/mandir/mandir-colors.conf` `source =` hook, and the
   associated PKGBUILD wiring are removed. The Catppuccin Mocha
   default palette stands on its own; bring your own colour generator
   if you want Material You.
@@ -5539,7 +5539,7 @@ mshelldash surface.
 
 - **Bar layout no longer shakes when an mshell menu opens.** Menus
   now grab keyboard focus via `KeyboardInteractivity::Exclusive`
-  (see 0.4.1 ESC fix), which makes margo report the menu's layer
+  (see 0.4.1 ESC fix), which makes mandir report the menu's layer
   surface as focused — and the C client list only tracks toplevels,
   so `CompositorState.active_window` collapsed to `None`.
   `WindowTitle::recalculate_value` was overwriting its cached
@@ -5632,7 +5632,7 @@ themes:
 ### Fixed
 
 - **ESC inside an open menu now closes it.** Previously menus
-  opened with `KeyboardInteractivity::OnDemand`, which margo doesn't
+  opened with `KeyboardInteractivity::OnDemand`, which mandir doesn't
   auto-focus — the keypress went to the background app instead.
   Menus now open `Exclusive`; the compositor moves focus onto the
   menu surface as soon as it appears, ESC reaches mshell's
@@ -5650,11 +5650,11 @@ themes:
   here: size to `theme.bar_font_size`, drop the pointless wrapping
   container, tint the row with `palette.primary` when there are
   pending updates.
-- **midle daemon no longer panics margo at startup.** The `tokio`
+- **midle daemon no longer panics mandir at startup.** The `tokio`
   feature on midle's `zbus` dependency was getting unified across
-  the workspace, forcing margo's zbus (pulled via mctl) into a
+  the workspace, forcing mandir's zbus (pulled via mctl) into a
   tokio runtime that doesn't exist in the calloop loop. Dropped
-  to `default-features = false, features = ["async-io"]` — margo
+  to `default-features = false, features = ["async-io"]` — mandir
   stays on async-io, midle's own tokio runtime can still `.await`
   zbus futures regardless of the reactor.
 
@@ -5665,8 +5665,8 @@ themes:
 Phase 2 closing release. Three technical success criteria from
 §15.8 of the roadmap landed on this branch:
 
-* **Snapshot test count ≥ 200** — at **244** workspace-wide (margo
-  230, margo-config 14). T1 (window-rule matcher), T2 (animation
+* **Snapshot test count ≥ 200** — at **244** workspace-wide (mandir
+  230, mandir-config 14). T1 (window-rule matcher), T2 (animation
   curves), T6 (screenshot region), T8 (theme preset), T9 (session
   round-trip) drove the expansion.
 * **state.rs < 3k LOC** — at **2944** after eleven sibling-module
@@ -5768,13 +5768,13 @@ Phase 2 closing release. Three technical success criteria from
 
 - **state.rs split to <3k LOC (roadmap Q1).** Reduced from 6858 →
   **2944** LOC (−57 %) by lifting eleven self-contained pieces into
-  siblings under `margo/src/state/`:
+  siblings under `mandir/src/state/`:
 
   | File | LOC | Content |
   |---|---:|---|
   | `dispatch.rs` | 1274 | every keybind / IPC action: kill, focus_stack, view_tag, set_layout, toggle_floating, fullscreen, gaps, zoom, focus_mon, tag_mon, etc. |
   | `scratchpad.rs` | 496 | named + anonymous scratchpads, `summon`, `unscratchpad_focused` |
-  | `data.rs` | 450 | `MargoClient`, `MargoMonitor`, `ResizeSnapshot`, `ClosingClient`, `LayerSurfaceAnim`, `FullscreenMode`, `HotCorner`, rule-match helpers |
+  | `data.rs` | 450 | `MandirClient`, `MandirMonitor`, `ResizeSnapshot`, `ClosingClient`, `LayerSurfaceAnim`, `FullscreenMode`, `HotCorner`, rule-match helpers |
   | `overview.rs` | 445 | open / close / toggle, alt-Tab cycle, `overview_visible_clients_for_monitor` |
   | `focus_target.rs` | 295 | `FocusTarget` enum + every smithay trait impl (`IsAlive`, `WaylandFocus`, `Keyboard/Pointer/Touch/DndTarget`) |
   | `state_file.rs` | 247 | `write_state_file` + `build_state_snapshot` (the JSON mctl reads) |
@@ -5782,10 +5782,10 @@ Phase 2 closing release. Three technical success criteria from
   | `screencast.rs` | 217 | `on_pw_msg` + `stop_cast` + `start_cast`, all `#[cfg(feature = "xdp-gnome-screencast")]` |
   | `twilight_methods.rs` | 132 | `force_tick_twilight` + `tick_twilight` + `apply/clear_twilight_ramp` |
   | `theme.rs` | 102 | `ThemeBaseline` snapshot + tests |
-  | `debug_dump.rs` | 78 | `MargoState::debug_dump` (SIGUSR1 / mctl debug-dump) |
+  | `debug_dump.rs` | 78 | `MandirState::debug_dump` (SIGUSR1 / mctl debug-dump) |
 
   Pure lift-and-shift: every method is still an inherent impl on
-  `MargoState` and every call site is unchanged. Workspace test
+  `MandirState` and every call site is unchanged. Workspace test
   count holds at 244. Touching the overview cycle no longer
   recompiles the screencast path, twilight ramp, or state.json
   serializer — Phase 2 success criterion §15.8 ticked.
@@ -5796,7 +5796,7 @@ Phase 2 closing release. Three technical success criteria from
   `scripting.rs` (12 sites), `plugin.rs` (3 sites) now uses
   structured fields (`field = ?value, "msg"`) rather than
   format-string interpolation. Net wins:
-  * `journalctl -u margo --output=json | jq` slices cleanly:
+  * `journalctl -u mandir --output=json | jq` slices cleanly:
     e.g. `... | jq 'select(.fields.error)'` for every error
     record, or `select(.fields.cmd | test("nautilus"))` for
     every spawn of a specific command.
@@ -5827,11 +5827,11 @@ spread, end-of-file test modules).
   modern-idiom follow-up:
   * 7 collapsible nested `if let` blocks rewritten as
     `if let A && let B` (let_chains is stable in 2024).
-    Sites: `margo-config::parser`, `margo-ipc::migrate`,
-    `margo-ipc::bin::mctl` (×3), `mlayout::main`,
+    Sites: `mandir-config::parser`, `mandir-ipc::migrate`,
+    `mandir-ipc::bin::mctl` (×3), `mlayout::main`,
     `mscreenshot::main`.
   * 2 `let foo = …; foo` blocks collapsed to direct return
-    (`margo::input_handler`, `margo::state`).
+    (`mandir::input_handler`, `mandir::state`).
   * `theme_baseline_tests` rewrote `Config::default() + 9
     reassignments` into the
     `Config { borderpx: 3, ..Config::default() }` struct-init
@@ -5915,7 +5915,7 @@ touches and a fistful of bug fixes from live use.
     override stack. Workspace test count 123 → 144.
 
 - **Config validation with niri-style diagnostics.** Three pieces:
-  * **`margo-config::validator`** — new module that re-walks the
+  * **`mandir-config::validator`** — new module that re-walks the
     config file and emits structured `ConfigDiagnostic`s with file,
     line, column, severity, code, and the offending line snippet.
     Catches trailing/leading/doubled commas in CSV-shaped values
@@ -5964,7 +5964,7 @@ touches and a fistful of bug fixes from live use.
   `modifiers.alt = true`. The intersection check never went empty and
   overview stayed open until a second alt+Tab press happened. New
   approach reads the *released keysym* (`handle.raw_syms()`) and maps
-  it to its `margo_config::Modifiers` bit directly, subtracts that
+  it to its `mandir_config::Modifiers` bit directly, subtracts that
   bit from the pending-cycle snapshot, and commits when the snapshot
   empties. Works regardless of which order the user releases
   modifiers — Alt+Shift+Tab still needs both keys released, but in
@@ -6054,7 +6054,7 @@ most responsive.
   * `alt+shift+Tab` walks backwards: releasing Shift alone won't
     commit (Alt is still held); releasing both Alt and Shift
     will.
-  * Two new `MargoState` fields: `overview_cycle_pending` and
+  * Two new `MandirState` fields: `overview_cycle_pending` and
     `overview_cycle_modifier_mask`. Cleared by `open_overview`,
     `close_overview`, and `overview_activate`. `alt+Return` still
     works as the explicit commit path.
@@ -6113,7 +6113,7 @@ most responsive.
   effect: 1 window ≈ 90% × 90% of the screen, 2 → side-by-side
   halves, 4 → 2 × 2 quarters, 9 → 3 × 3 evenly. Cells shrink as
   window count grows, matching the native MangoWM feel.
-  * Removed `MargoState::arrange_overview_per_tag_grid` helper
+  * Removed `MandirState::arrange_overview_per_tag_grid` helper
     (~95 LOC including doc) and its `is_overview` branch in
     `arrange_monitor`.
   * The `is_overview` setup at the top of `arrange_monitor`
@@ -6138,7 +6138,7 @@ most responsive.
     spatial attempt — each Tab press lights `focuscolor` border
     on the new selection instantly, no animation kaos.
   * `spatial_overview` module + design doc + 7 dispatch actions +
-    `OverviewMode`/`overview_mode` config + `MargoState::spatial`/
+    `OverviewMode`/`overview_mode` config + `MandirState::spatial`/
     `spatial_panning` fields + `SpatialCamera` + frame-tick
     momentum + scroll-zoom intercept + LMB-drag pan handler all
     removed. ~600 LOC out, simpler render path, no spatial state
@@ -6161,7 +6161,7 @@ most responsive.
     snaps to active tag at config zoom. Bind any of them inside
     overview for accessibility / no-mouse flows.
   * **Frame tick:** the same `tick_animations` hop that drives
-    window animations now also ticks `MargoState::spatial`. While
+    window animations now also ticks `MandirState::spatial`. While
     momentum is non-zero or the camera is interpolating toward a
     target, `arrange_all` runs and the next frame schedules — so
     the camera keeps coasting until friction settles it
@@ -6201,18 +6201,18 @@ most responsive.
     transformed through `SpatialCamera::world_to_screen` to land
     its `geom` on screen. Render, border, hit-test paths all read
     `client.geom` unchanged — they don't know spatial mode is on.
-  * `open_overview` snaps `MargoState::spatial` to the active tag's
+  * `open_overview` snaps `MandirState::spatial` to the active tag's
     world centre at `overview_zoom` so the open transition reads
     as "stay where I was, zoom out".
 
   Camera is loaded at default centred-zero state from
-  `MargoState::new`; pan/zoom input handlers + frame-tick momentum
+  `MandirState::new`; pan/zoom input handlers + frame-tick momentum
   arrive in commit 3 (final slice). Until commit 3 ships, spatial
   overview displays correctly but is static — exactly the visual
   the design doc calls for, just without live navigation.
 
 - **Phase 3 — Infinite Spatial Overview, foundation (1 / 3).** New
-  module `margo/src/spatial_overview.rs` (~450 LOC, 12 unit tests)
+  module `mandir/src/spatial_overview.rs` (~450 LOC, 12 unit tests)
   carrying the foundation for the spatial canvas overview that
   replaces the legacy single-Grid overview as the default in
   commit 3 of this slice. Design doc at
@@ -6239,7 +6239,7 @@ most responsive.
     rect), `world_bounds`
   * `TAG_PADDING` const (64 logical px between tag slots)
 
-  Commit 2 (next) wires `MargoState::spatial`, `arrange_monitor`
+  Commit 2 (next) wires `MandirState::spatial`, `arrange_monitor`
   spatial branch, render path passthrough. Commit 3 adds input
   handlers (mouse pan, scroll zoom, keyboard dispatches),
   frame-tick momentum decay, and spatial-aware
@@ -6259,7 +6259,7 @@ most responsive.
 
 - **`overview_focus_next/_prev` border highlight tracks the
   selection.** The previous attempt called `focus_surface` on every
-  Tab press, which fired margo's focus-crossfade opacity animation
+  Tab press, which fired mandir's focus-crossfade opacity animation
   for each step. The crossfade re-painted all borders mid-cycle
   (interpolating between focuscolor and bordercolor), so the
   visible cue was "cursor warps but borders all look smudged".
@@ -6325,7 +6325,7 @@ most responsive.
   budget on empty tags; now a single-tag day uses the whole
   screen. While a drag is past the 5 px threshold every tag is
   shown so empty tags become valid drop targets — drag UX
-  unchanged. New `MargoState::compute_overview_grid_layout`
+  unchanged. New `MandirState::compute_overview_grid_layout`
   helper is the single source of truth for the cell list;
   `arrange_overview_per_tag_grid`, `overview_cell_rect`, and
   `overview_cell_at_cursor` all consume it. Three-way drift gone.
@@ -6339,7 +6339,7 @@ most responsive.
   things). Release below the 5 px threshold, or outside any cell,
   falls back to the legacy click-to-activate-and-close behaviour —
   so a quick click on a thumbnail still opens that window like
-  before. New `MargoState::overview_drag: Option<OverviewDrag>`
+  before. New `MandirState::overview_drag: Option<OverviewDrag>`
   state, plus `overview_cell_at_cursor` / `overview_cell_rect` /
   `overview_client_at_cursor` hit-test helpers (kept in math
   lock-step with `arrange_overview_per_tag_grid`). Visual feedback
@@ -6348,7 +6348,7 @@ most responsive.
   bar still wins z-order.
 
   niri's "drag a window across workspaces" feature, adapted: niri
-  inserts new workspaces between drop columns; margo doesn't
+  inserts new workspaces between drop columns; mandir doesn't
   (tags are abstract, no spatial "between"), so the drop simply
   retags onto the cell-tag.
 
@@ -6370,7 +6370,7 @@ most responsive.
   layout from `Pertag::ltidxs` flow through unchanged. Empty tags
   get an empty cell. Tag → cell mapping: tag 1 top-left, tag 9
   bottom-right (matches the 1-9 keypad mental model). New
-  `MargoState::arrange_overview_per_tag_grid` helper drives the
+  `MandirState::arrange_overview_per_tag_grid` helper drives the
   cell-by-cell arrange; `arrange_monitor` branches into it when
   `is_overview` is set. Round 3's drag-and-drop will hit-test
   against these cell rects to drop windows onto target tags.
@@ -6440,7 +6440,7 @@ across tags) ship as follow-up releases.
 
 ### Changed
 
-- `MargoState` gains `hot_corner_dwelling: Option<HotCorner>` +
+- `MandirState` gains `hot_corner_dwelling: Option<HotCorner>` +
   `hot_corner_armed_at: Option<Instant>` to drive the dwell timer.
   `update_hot_corner()` runs at the tail of every `pointer_motion`
   handler — cheap (4 corner checks per output, no allocation).
@@ -6486,7 +6486,7 @@ each on its own keybind.
   window resizes to `monitors[].work_area` (after layer-shell
   exclusion zones), so the bar stays visible and the window covers
   every other pixel below it. Standard `F11` feel.
-- **`MargoClient` gains a `fullscreen_mode: FullscreenMode { Off,
+- **`MandirClient` gains a `fullscreen_mode: FullscreenMode { Off,
   WorkArea, Exclusive }` field** alongside the existing
   `is_fullscreen: bool`. The bool is kept in lock-step
   (`is_fullscreen == fullscreen_mode != Off`) for backward-compat
@@ -6505,7 +6505,7 @@ single frame and exited — the design tool was unusable.
 
 - **`mvisual` window no longer flashes-and-quits.** GApplication
   registers itself on the session bus by default; if a stale
-  `dev.margo.visual` name was still claimed (most commonly: a previous
+  `dev.mandir.visual` name was still claimed (most commonly: a previous
   `cargo run` session whose dbus name hadn't been released), the
   second start registered as *remote*, forwarded the `activate` signal
   to the (now-dead) primary, and exited immediately. Symptom was a
@@ -6526,7 +6526,7 @@ slot-fix; everything user-facing actually works now.
 ### Fixed
 
 - **`mctl theme <preset>` payload now reaches the dispatch handler.**
-  dwl-ipc-v2's `dispatch` request takes 5 string slots; margo maps
+  dwl-ipc-v2's `dispatch` request takes 5 string slots; mandir maps
   them as `arg1 → arg.i` (numeric parse), `arg2 → arg.i2`,
   `arg3 → arg.f`, `arg4 → arg.v` (string), `arg5 → arg.v2`. The
   0.1.4 `Theme { preset }` clap variant was stuffing the preset
@@ -6564,7 +6564,7 @@ reorganisation that were already pending in `[Unreleased]`.
   keybinding-match log lines in `input_handler.rs` now emit per-event
   fields (`output = %name`, `reason = …`, `queued = …`, `error = ?e`)
   instead of pre-formatted strings. Run with `tracing-subscriber`'s
-  JSON formatter and `journalctl -u margo --output=json | jq` slices
+  JSON formatter and `journalctl -u mandir --output=json | jq` slices
   per-output traces cleanly. Cold-path callsites (state.rs focus /
   dispatch chatter, scripting, plugin loader) still use the old
   format-string shape and convert piecemeal as touched. Roadmap §16
@@ -6575,8 +6575,8 @@ reorganisation that were already pending in `[Unreleased]`.
 - **Roadmap §15 reorganised into "Outstanding work — external
   triggers"** with three sub-tables: upstream-blocked (smithay PRs),
   test-setup-deferred (live PipeWire), and hardware-driven (W2.2b
-  pixman, W2.3 tablet). All margo-internal long-tail items are
-  shipped — what's left is gated on something margo can't unblock by
+  pixman, W2.3 tablet). All mandir-internal long-tail items are
+  shipped — what's left is gated on something mandir can't unblock by
   itself. §16 do-over wishlist marks the WindowRuleReason and
   RenderTarget refactors as shipped/partial; structured logging note
   added.
@@ -6598,7 +6598,7 @@ out every internal long-tail item the road map flagged.
   parsed values. (`feat(theme)`)
 - **`mctl session save` / `mctl session load`.** JSON snapshot of
   every monitor's tag selection, per-tag layout / mfact / nmaster /
-  canvas-pan to `$XDG_STATE_HOME/margo/session.json`. Atomic write
+  canvas-pan to `$XDG_STATE_HOME/mandir/session.json`. Atomic write
   via temp + rename so a crash mid-write can't shadow a good file.
   Open windows aren't captured (clients are bound to processes — the
   spawn line lives in user-space). Snapshot entries for absent
@@ -6625,7 +6625,7 @@ out every internal long-tail item the road map flagged.
   with no shared signal of *why* a rule was firing. New
   `WindowRuleReason::{InitialMap, AppIdSettled, Reload}` is passed
   to a single `reapply_rules(idx, reason)` path; the debug log
-  records the trigger so a `RUST_LOG=margo::state::windowrule=debug`
+  records the trigger so a `RUST_LOG=mandir::state::windowrule=debug`
   trace tells you which call site landed. Roadmap §16 #4 do-over
   wishlist item. (`refactor(state)`)
 - **`RenderTarget` enum replaces `(include_cursor, for_screencast)`
@@ -6656,14 +6656,14 @@ clippy gate stay green at every step.
   focus index / scroller proportion). Wider than `niri-visual-tests`
   on two axes: every layout visible at once (no click-cycle), plus
   the per-tag pinning preview niri can't host since it has no tags.
-- **`margo-layouts` workspace crate.** Pure layout arithmetic
+- **`mandir-layouts` workspace crate.** Pure layout arithmetic
   (~1040 LOC, no smithay/wlroots deps) extracted from
-  `margo/src/layout/{mod,algorithms}.rs` so the compositor binary
+  `mandir/src/layout/{mod,algorithms}.rs` so the compositor binary
   and `mvisual` consume the exact same `arrange()`. The 38-snapshot
   layout regression suite stays in place, just retargeted at the new
   crate.
 - **HDR Phase 4 — per-output ICC profiles (scaffolding).**
-  `margo/src/render/icc_lut.rs` (~390 LOC, 6 unit tests). `colord`
+  `mandir/src/render/icc_lut.rs` (~390 LOC, 6 unit tests). `colord`
   D-Bus client (`org.freedesktop.ColorManager` + Device + Profile
   proxies) resolves a DRM connector name → assigned ICC path;
   `lcms2`-backed `bake_lut` runs an identity 33³ grid through
@@ -6671,7 +6671,7 @@ clippy gate stay green at every step.
   cube as a 1089 × 33 RGB texture so the GLES2 path can sample it
   without a `sampler3D`. CPU-side trilinear sampler doubles as the
   GLSL reference for the `ICC_LUT_FRAG` shader (ships as `const`).
-  `MARGO_HDR_ICC=1` env gate. Runtime activation upstream-blocked
+  `MANDIR_HDR_ICC=1` env gate. Runtime activation upstream-blocked
   on smithay's `compile_custom_texture_shader` exposing a
   second-sampler hook.
 
@@ -6691,7 +6691,7 @@ clippy gate stay green at every step.
   framing was rejected: niri's "7 backend crates" turn out to be
   smithay's *feature flags*, not crates, and the real wins
   (incremental compile + readability) land at sub-module granularity
-  without trait-abstracting `MargoState` (~3000 LOC churn for no
+  without trait-abstracting `MandirState` (~3000 LOC churn for no
   downstream consumer).
 
 ## [0.1.1] – 2026-05-10
@@ -6706,7 +6706,7 @@ xdg-shell client we've tested.
 
 ### Fixed
 
-- **Initial configure for xdg_popups.** Margo's commit handler
+- **Initial configure for xdg_popups.** Mandir's commit handler
   was pumping the initial `xdg_surface.configure` for toplevels
   and layer surfaces but never for popups. Without it, GTK and
   Chromium would create the popup, send a bufferless commit, and
@@ -6742,16 +6742,16 @@ xdg-shell client we've tested.
   context menus (Helium / Chromium right-click), Helium's 3-dot
   toolbar menu, Nemo's right-click context menu, GTK file-picker
   dropdowns, and any other popup that requests `xdg_popup.grab`
-  could open and instantly dismiss because margo was only
+  could open and instantly dismiss because mandir was only
   flipping keyboard focus to the popup wl_surface — pointer
   events kept being delivered to the parent toplevel, so the
   toplevel saw a click "outside" the popup it had just opened
   and tore the popup down. The visible symptom was "menu doesn't
   open" / "right-click doesn't work" / "double-click does
-  nothing". Margo now goes through the standard smithay path:
+  nothing". Mandir now goes through the standard smithay path:
   `PopupManager::grab_popup` validates the serial, ensures the
   popup is the topmost in its chain, and returns a `PopupGrab`;
-  margo then installs that grab on both the keyboard
+  mandir then installs that grab on both the keyboard
   (`PopupKeyboardGrab`) and pointer (`PopupPointerGrab`) so
   events drill through the popup hierarchy and clicks outside
   dismiss the chain. Implementing this required two trivial
@@ -6761,7 +6761,7 @@ xdg-shell client we've tested.
 
 ## [0.1.0] – 2026-05-10
 
-First public release. margo crosses from "in-progress Rust port of mango"
+First public release. mandir crosses from "in-progress Rust port of mango"
 into "daily-driver Wayland compositor with full modern-protocol parity,
 the dwm/dwl-style 9-tag workflow, 14-layout catalogue, niri-grade
 animations, embedded scripting, an in-compositor screencast portal,
@@ -6841,7 +6841,7 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
   event hooks (`on_focus_change`, `on_tag_switch`,
   `on_window_open`, `on_window_close`) that fire from the
   compositor mainloop with a re-entrancy guard. Plugin
-  packaging via `~/.config/margo/plugins/<name>/{plugin.toml,
+  packaging via `~/.config/mandir/plugins/<name>/{plugin.toml,
   init.rhai}` discovers and loads multiple scripts; per-plugin
   errors don't take down the loader. `mctl run <file>` evaluates
   a script against the live engine for hot-edit workflows.
@@ -6879,7 +6879,7 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
 - **`mlayout`** — named monitor-topology profiles for
   laptops with frequent dock changes. `mlayout suggest /
   list / set / save / edit`. Wraps `wlr-randr` against
-  margo's `wlr-output-management-v1` handler so changes
+  mandir's `wlr-output-management-v1` handler so changes
   apply live without logout.
 - **`mscreenshot`** — region / window / output capture.
   Wraps `grim` + `slurp` + `wl-copy` + an optional editor
@@ -6887,12 +6887,12 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
   `screen`, `window`, `open`, `dir`. The in-compositor
   region selector (Print key default) replaces slurp's
   separate window with a dim-overlay + drag-rect UI on the
-  margo render path itself.
+  mandir render path itself.
 
 ### Architecture
 
-- **State management** — `MargoState` lives in
-  `margo/src/state.rs` (~6,100 LOC after the W4.2 split,
+- **State management** — `MandirState` lives in
+  `mandir/src/state.rs` (~6,100 LOC after the W4.2 split,
   down from 7,651). 15 protocol-handler impls extracted into
   `state/handlers/` files for incremental-compile wins
   (`xdg_decoration`, `session_lock`, `xdg_activation`,
@@ -6900,8 +6900,8 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
   `pointer_constraints`, `input_method`, `selection`,
   `gamma_control`, `screencopy`, `dmabuf`,
   `output_management`, `x11`, `xdg_shell`).
-- **Workspace layout** — `margo` (compositor binary),
-  `margo-config` (parser + types), `margo-ipc` (mctl + the
+- **Workspace layout** — `mandir` (compositor binary),
+  `mandir-config` (parser + types), `mandir-ipc` (mctl + the
   dispatch action catalogue + Hyprland/Sway migrate),
   `mlayout`, `mscreenshot`. Pinned smithay revision
   `ff5fa7df`; Rust 1.85+.
@@ -6914,10 +6914,10 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
 - **AccessKit a11y** — `accesskit_unix` adapter on a
   dedicated thread (zbus-on-mainloop deadlock avoidance),
   publishes the window list as accessible nodes. Orca and
-  AT-SPI consumers can navigate margo's window state.
+  AT-SPI consumers can navigate mandir's window state.
 - **xwayland-satellite mode** — `--xwayland-satellite[=BIN]`
   spawns Supreeeme's xwayland-satellite as a separate
-  process so X11 crashes can't take margo down.
+  process so X11 crashes can't take mandir down.
   `--no-xwayland` disables X11 entirely. Default path stays
   in-tree (smithay `XWayland::spawn`).
 - **Tracy profiler hooks** — six hot-path spans
@@ -6962,7 +6962,7 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
 
 ### Documentation
 
-- **Published site** at <https://kenanpelit.github.io/margo/>
+- **Published site** at <https://kenanpelit.github.io/mandir/>
   (mkdocs-material; deploy automated via
   `.github/workflows/docs.yml`). Pages: Overview, Install
   (Arch / source / Nix flake), Configuration overview,
@@ -6972,7 +6972,7 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
   checklist, three design notes (HDR, Built-in portal,
   Scripting engine), Roadmap, Contributing.
 - **Annotated example config** — 1,028 lines at
-  `margo/src/config.example.conf`; every option documented
+  `mandir/src/config.example.conf`; every option documented
   inline.
 - **CONTRIBUTING.md + PR template** — quick-start build,
   code-layout map, lint posture, test workflow, conventional
@@ -6980,8 +6980,8 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
 
 ### Compatibility
 
-- **Display managers** — ships `margo.desktop` (direct
-  session) and `margo-uwsm.desktop` (UWSM-driven for
+- **Display managers** — ships `mandir.desktop` (direct
+  session) and `mandir-uwsm.desktop` (UWSM-driven for
   systemd graphical-session.target plumbing).
 - **Existing widgets / bars** — drop-in for noctalia,
   waybar-dwl, fnott via dwl-ipc-v2.
@@ -6994,26 +6994,26 @@ sway, tinywl, and wlroots — see `LICENSE.*`.
 ### Packaging
 
 - **Arch / makepkg** — PKGBUILD at the repo root installs
-  `margo`, `mctl`, `mlayout`, `mscreenshot`, the wayland-
+  `mandir`, `mctl`, `mlayout`, `mscreenshot`, the wayland-
   session entries, the example layouts, the XDG portal
   preference at `/usr/share/xdg-desktop-portal/`, shell
   completions for bash / zsh / fish, and license headers
   for the dwl/dwm/sway/tinywl/wlroots inheritance chain.
 - **Nix flake** — `flake.nix` exposes `packages.default`,
   `devShells.default` with `rust-analyzer` + `clippy`, plus
-  `nixosModules.margo` and `hmModules.margo`.
+  `nixosModules.mandir` and `hmModules.mandir`.
 - **GitHub Actions** — three workflows: `ci.yml`
   (build/test/clippy/check-config on every PR), `smoke.yml`
   (end-to-end nested-mode smoke under Xvfb), `docs.yml`
   (Pages deployment).
 
-[Unreleased]: https://github.com/kenanpelit/margo/compare/v0.8.3...HEAD
-[0.8.3]: https://github.com/kenanpelit/margo/compare/v0.8.2...v0.8.3
-[0.8.2]: https://github.com/kenanpelit/margo/compare/v0.8.1...v0.8.2
-[0.8.1]: https://github.com/kenanpelit/margo/compare/v0.8.0...v0.8.1
-[0.8.0]: https://github.com/kenanpelit/margo/compare/v0.7.9...v0.8.0
-[0.7.9]: https://github.com/kenanpelit/margo/compare/v0.7.8...v0.7.9
-[0.7.8]: https://github.com/kenanpelit/margo/compare/v0.7.7...v0.7.8
-[0.7.7]: https://github.com/kenanpelit/margo/compare/v0.7.6...v0.7.7
-[0.7.6]: https://github.com/kenanpelit/margo/releases/tag/v0.7.6
-[0.1.0]: https://github.com/kenanpelit/margo/releases/tag/v0.1.0
+[Unreleased]: https://github.com/kenanpelit/mandir/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/kenanpelit/mandir/compare/v0.8.2...v0.8.3
+[0.8.2]: https://github.com/kenanpelit/mandir/compare/v0.8.1...v0.8.2
+[0.8.1]: https://github.com/kenanpelit/mandir/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/kenanpelit/mandir/compare/v0.7.9...v0.8.0
+[0.7.9]: https://github.com/kenanpelit/mandir/compare/v0.7.8...v0.7.9
+[0.7.8]: https://github.com/kenanpelit/mandir/compare/v0.7.7...v0.7.8
+[0.7.7]: https://github.com/kenanpelit/mandir/compare/v0.7.6...v0.7.7
+[0.7.6]: https://github.com/kenanpelit/mandir/releases/tag/v0.7.6
+[0.1.0]: https://github.com/kenanpelit/mandir/releases/tag/v0.1.0

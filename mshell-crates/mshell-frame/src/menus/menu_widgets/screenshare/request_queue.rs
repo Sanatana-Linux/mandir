@@ -1,6 +1,6 @@
 //! The screen-share chooser's requests, one on screen at a time.
 //!
-//! Every `Screenshare` D-Bus call (margo-portal's ScreenCast / interactive
+//! Every `Screenshare` D-Bus call (mandir-portal's ScreenCast / interactive
 //! Screenshot, mshellshare) hands the chooser a reply channel. The chooser
 //! used to keep only the latest one: a second request arriving while the
 //! user was choosing for a meeting app took over the reply, so the monitor

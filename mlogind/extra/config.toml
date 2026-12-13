@@ -22,14 +22,14 @@ greeter_user = "mlogind-greeter"
 # PAM stack that opens the greeter's logind session (/etc/pam.d/mlogind-greeter).
 # It authenticates nothing — `pam_permit` — because the greeter user is not a
 # login. What it is for is `pam_systemd`, which registers the session with
-# class=greeter on the right seat and VT, so libseat can hand margo the DRM node.
+# class=greeter on the right seat and VT, so libseat can hand mandir the DRM node.
 greeter_pam_service = "mlogind-greeter"
 system_shell = "/bin/sh"
 initial_path = "/usr/local/sbin:/usr/local/bin:/usr/bin:/bin"
 shell_login_flag = "short"
 focus_behaviour = "default"
 
-# Colours are `$`-variables resolved from variables.toml (margo's matugen
+# Colours are `$`-variables resolved from variables.toml (mandir's matugen
 # palette). `mlogind sync-theme` repaints variables.toml from the active
 # wallpaper, so the greeter tracks the desktop theme.
 
@@ -103,7 +103,7 @@ selected_modifiers = "underlined"
 selected_color_focused = "$accent_soft"
 selected_modifiers_focused = "bold,underlined"
 # Width of each session-name slot; keep ≥ your longest session name
-# (e.g. "Margo (UWSM)" = 12). Long names truncate with an ellipsis.
+# (e.g. "Mandir (UWSM)" = 12). Long names truncate with an ellipsis.
 max_display_length = 24
 no_envs_text = "No sessions"
 no_envs_color = "$text"
@@ -163,9 +163,9 @@ wayland_sessions_path = "/usr/share/wayland-sessions"
 # the keyboard layout from /etc/vconsole.conf (XKBLAYOUT/XKBVARIANT/XKBOPTIONS).
 #
 #   "gui"  — a native GTK login card (mgreet) on EVERY connected monitor, hosted
-#            under a throwaway root margo instance. The richest greeter; needs
-#            `margo`, `mgreet` and `mctl` installed. Falls back to "cage", then
-#            "tty", if margo can't start.
+#            under a throwaway root mandir instance. The richest greeter; needs
+#            `mandir`, `mgreet` and `mctl` installed. Falls back to "cage", then
+#            "tty", if mandir can't start.
 #   "cage" — a cage+foot kiosk running the TUI greeter on a single monitor
 #            (the last-connected). Falls back to "tty" if cage/foot is missing.
 #   "tty"  — the classic in-process TTY greeter (always available).
@@ -200,7 +200,7 @@ osk = false
 
 # Log one user in automatically, once per boot, before any greeter appears.
 # Enabled when BOTH `user` and `session` are set. `session` must name an entry
-# from the session list (e.g. "Margo (UWSM)" — `mlogind envs` prints them).
+# from the session list (e.g. "Mandir (UWSM)" — `mlogind envs` prints them).
 # When the session ends (or fails to start) the normal greeter takes over, so
 # logging out re-greets rather than looping straight back in. The PAM stack's
 # auth phase is pam_permit — nobody is at the keyboard — and its session phase

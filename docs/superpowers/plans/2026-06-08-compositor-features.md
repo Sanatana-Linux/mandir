@@ -10,7 +10,7 @@
 ## A. Output power management (`zwlr_output_power_management_v1`)
 
 **Goal:** let external clients (wlr-randr, idle daemons) DPMS-off/on an output;
-margo already has an internal `mctl dispatch dpms` path.
+mandir already has an internal `mctl dispatch dpms` path.
 
 **Why it's last-touched / risky:** the DRM mode-off/on path is untested and a bug
 black-screens the live session. Must be iterated **on hardware**, with a watchdog
@@ -40,7 +40,7 @@ last vblank; the render loop renders only the outputs that are due. Smithay's
 `DrmCompositor` already gives per-surface vblank events — wire each output's
 `frame_submitted` → schedule its next tick at `last_present + refresh_interval`.
 
-**Tasks:** (1) move the frame-pacing state from global into `Output`/`MargoMonitor`.
+**Tasks:** (1) move the frame-pacing state from global into `Output`/`MandirMonitor`.
 (2) per-output present timer (calloop `Timer` per output, re-armed on vblank).
 (3) animation tick: sample animations per-output at that output's cadence (the
 spring/bezier clocks already carry per-instance state — feed them the per-output
@@ -85,7 +85,7 @@ DRM risk. Biggest visible payoff.
 ## D. Tabbed window groups
 
 **Goal:** Hyprland-style `togglegroup` — merge windows into one tile with a tab
-bar; cycle/move within the group. margo has `Deck` (stacked, no tabs).
+bar; cycle/move within the group. mandir has `Deck` (stacked, no tabs).
 
 **Architecture:** add group identity to the client model (`group_id: Option<u32>`
 + per-group `active` index + order). A grouped set occupies ONE layout slot
@@ -98,7 +98,7 @@ scroll on tab strip → cycle.
 
 **Tasks:** (1) state: `group_id` + group registry + active tracking. (2) layout:
 grouped clients collapse to one slot (Deck rect); arrange skips inactive members.
-(3) render: tab-strip chrome (margo SDF chrome pattern) + active highlight (matugen
+(3) render: tab-strip chrome (mandir SDF chrome pattern) + active highlight (matugen
 colours). (4) dispatch verbs + `mctl actions` docs. (5) input: tab click / scroll.
 (6) config: `group_*` knobs (bar height, colours via matugen). (7) windowrule:
 `group:1` to auto-group by class. (8) tests: group/ungroup invariants, single-slot

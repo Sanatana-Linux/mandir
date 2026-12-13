@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026  margo contributors
+// SPDX-FileCopyrightText: 2026  mandir contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Queueing radio stations and podcast episodes (from the Radio &

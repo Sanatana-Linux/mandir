@@ -1,4 +1,4 @@
-//! Authoring SDK for **margo WASM plugins** (the mplugins WASM tier).
+//! Authoring SDK for **mandir WASM plugins** (the mplugins WASM tier).
 //!
 //! The host/guest contract ([`wit/world.wit`]) speaks a *flat* node list — every
 //! node names its children by id, because the component model has no recursive
@@ -44,13 +44,13 @@ wit_bindgen::generate!({
 
 // Surface the protocol types + the generated guest trait so authors (and the
 // `export_component!` macro) can name them as `mplugin_sdk::…`.
-pub use crate::exports::margo::plugin::guest::Guest;
-pub use crate::margo::plugin::types::{Event, EventKind, Node, NodeKind};
+pub use crate::exports::mandir::plugin::guest::Guest;
+pub use crate::mandir::plugin::types::{Event, EventKind, Node, NodeKind};
 
 /// Host capabilities — the sandbox boundary. Everything a plugin can reach
 /// outside its own memory goes through one of these.
 pub mod host {
-    pub use crate::margo::plugin::host::{
+    pub use crate::mandir::plugin::host::{
         clipboard_read, copy, get_setting, http, http_start, log, media_now_playing, notify,
         process_start, read_file, run, system_state, write_file, HttpRequest, HttpResponse,
         MediaInfo, ProcessOutput, SystemInfo,
@@ -352,8 +352,8 @@ pub trait Component {
 #[macro_export]
 macro_rules! export_component {
     ($component:ty) => {
-        struct __MarGoPluginGuest;
-        impl $crate::Guest for __MarGoPluginGuest {
+        struct __MandirPluginGuest;
+        impl $crate::Guest for __MandirPluginGuest {
             fn view() -> ::std::vec::Vec<$crate::Node> {
                 $crate::render(<$component as $crate::Component>::view())
             }
@@ -361,6 +361,6 @@ macro_rules! export_component {
                 $crate::render(<$component as $crate::Component>::update(ev))
             }
         }
-        $crate::export!(__MarGoPluginGuest with_types_in $crate);
+        $crate::export!(__MandirPluginGuest with_types_in $crate);
     };
 }

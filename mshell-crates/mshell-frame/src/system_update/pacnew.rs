@@ -465,7 +465,7 @@ pub(crate) fn review_blocking(file: &ConfigFile) -> Review {
     let Some(i) = pick_base(&candidates, &theirs) else {
         return r;
     };
-    let Ok(base_path) = stage_base(&margo_fs::xdg::runtime_dir_or_tmp(), &candidates[i]) else {
+    let Ok(base_path) = stage_base(&mandir_fs::xdg::runtime_dir_or_tmp(), &candidates[i]) else {
         return r;
     };
     if let Ok(o) = Command::new("diff3")

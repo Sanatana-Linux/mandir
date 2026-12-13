@@ -100,7 +100,7 @@ impl Component for ScreenTimeSettingsModel {
                     Row {
                         set_widget_name: "setting:/screen_time/enabled",
                         #[template_child] title { set_label: "Record screen time" },
-                        #[template_child] desc { set_label: "Off by default. Nothing is recorded until this is on; history stays on this machine ($XDG_STATE_HOME/margo/screen-time.json)." },
+                        #[template_child] desc { set_label: "Off by default. Nothing is recorded until this is on; history stays on this machine ($XDG_STATE_HOME/mandir/screen-time.json)." },
                         gtk::Switch {
                             set_valign: gtk::Align::Center,
                             #[watch]

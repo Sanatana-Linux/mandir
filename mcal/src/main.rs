@@ -1,6 +1,6 @@
 //! `mcal` — a tiny read-only calendar CLI over the mcal domain crate.
 //!
-//! Shows events from a local `.ics` folder (default `~/.config/margo/calendars`,
+//! Shows events from a local `.ics` folder (default `~/.config/mandir/calendars`,
 //! override with `--dir`) plus any number of ad-hoc `--ics <url>` subscriptions.
 //! It intentionally does NOT read the shell's YAML config — that coupling lives
 //! in `mshell-frame`; this binary stays as pure/standalone as the library.
@@ -31,7 +31,7 @@ COMMANDS:
     account remove <id>      Disconnect an account
 
 OPTIONS:
-    --dir <PATH>        Local calendar folder (default ~/.config/margo/calendars)
+    --dir <PATH>        Local calendar folder (default ~/.config/mandir/calendars)
     --ics <URL>         Add a remote .ics subscription (may repeat)
     --no-browser        (account setup) print the URL instead of launching a
                         browser — open it yourself in the profile / private
@@ -306,7 +306,7 @@ fn expand_tilde(path: String) -> std::path::PathBuf {
 fn init_logging() {
     use tracing_subscriber::EnvFilter;
     // mcal's own warnings must always reach stderr — even when RUST_LOG is
-    // aimed at another crate (users often export RUST_LOG=margo=debug for the
+    // aimed at another crate (users often export RUST_LOG=mandir=debug for the
     // compositor, which would otherwise silence us). Seed `mcal=warn`, then
     // layer any RUST_LOG directives on top so `RUST_LOG=mcal=debug` still
     // raises verbosity.

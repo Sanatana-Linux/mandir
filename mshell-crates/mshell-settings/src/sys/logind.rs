@@ -41,7 +41,7 @@ pub(crate) fn parse_handlers(fragments: &[String]) -> LogindHandlers {
     h
 }
 
-/// The managed drop-in body margo writes to /etc/systemd/logind.conf.d/99-margo.conf.
+/// The managed drop-in body mandir writes to /etc/systemd/logind.conf.d/99-mandir.conf.
 ///
 /// `HandleLidSwitchDocked` is written to the same value as `HandleLidSwitch`
 /// so the lid action applies even when "docked" — i.e. when an external
@@ -50,7 +50,7 @@ pub(crate) fn parse_handlers(fragments: &[String]) -> LogindHandlers {
 /// `HandleLidSwitch=suspend`.
 pub(crate) fn render_dropin(h: &LogindHandlers) -> String {
     format!(
-        "# Managed by margo Settings — do not edit by hand.\n[Login]\nHandlePowerKey={}\nHandleLidSwitch={}\nHandleLidSwitchExternalPower={}\nHandleLidSwitchDocked={}\n",
+        "# Managed by mandir Settings — do not edit by hand.\n[Login]\nHandlePowerKey={}\nHandleLidSwitch={}\nHandleLidSwitchExternalPower={}\nHandleLidSwitchDocked={}\n",
         h.power_key, h.lid, h.lid_external, h.lid
     )
 }

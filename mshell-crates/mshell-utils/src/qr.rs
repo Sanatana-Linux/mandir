@@ -192,7 +192,7 @@ pub async fn render(payload: &str) -> Result<QrMatrix, String> {
 /// [`render`] against an explicit binary (tests point it at fakes).
 pub async fn render_with(bin: &str, payload: &str) -> Result<QrMatrix, String> {
     check_payload(payload)?;
-    if !margo_fs::path::on_path(bin) && !std::path::Path::new(bin).is_file() {
+    if !mandir_fs::path::on_path(bin) && !std::path::Path::new(bin).is_file() {
         return Err("qrencode is not installed (package qrencode)".to_string());
     }
     let mut child = tokio::process::Command::new(bin)
@@ -335,7 +335,7 @@ mod tests {
     /// byte-exact round trip.
     #[tokio::test]
     async fn round_trips_through_qrencode_and_zbarimg() {
-        if !margo_fs::path::on_path("qrencode") || !margo_fs::path::on_path("zbarimg") {
+        if !mandir_fs::path::on_path("qrencode") || !mandir_fs::path::on_path("zbarimg") {
             eprintln!("skipped: qrencode / zbarimg not installed");
             return;
         }

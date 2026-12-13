@@ -817,9 +817,9 @@ mod tests {
         assert!(h.set_favorite("9", false, None));
         assert!(!h.is_favorite("9"));
         assert!(!h.set_favorite("9", false, None));
-        assert!(h.set_guild_name("1", "Margo"));
-        assert!(h.recent.iter().all(|c| c.guild_name == "Margo"));
-        assert!(!h.set_guild_name("1", "Margo"));
+        assert!(h.set_guild_name("1", "Mandir"));
+        assert!(h.recent.iter().all(|c| c.guild_name == "Mandir"));
+        assert!(!h.set_guild_name("1", "Mandir"));
     }
 
     #[test]
@@ -852,12 +852,12 @@ mod tests {
     fn entering_a_channel_keeps_its_server() {
         let mut s = DiscordState::default();
         s.history.remember(SavedChannel {
-            guild_name: "Margo".into(),
+            guild_name: "Mandir".into(),
             ..saved("7", 1)
         });
         s.set_channel(&channel());
         assert_eq!(s.guild_id, "1");
-        assert_eq!(s.guild_name, "Margo", "known before GET_GUILD answers");
+        assert_eq!(s.guild_name, "Mandir", "known before GET_GUILD answers");
         let cur = s.current_channel(42).unwrap();
         assert_eq!(
             (cur.id.as_str(), cur.last_joined),

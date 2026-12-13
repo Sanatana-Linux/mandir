@@ -1,4 +1,4 @@
-//! Settings → Layer Rules. List editor over margo's `layerrule = …` lines —
+//! Settings → Layer Rules. List editor over mandir's `layerrule = …` lines —
 //! tweak layer-shell surfaces (bar / menus / notifications / osd) by namespace.
 
 use crate::compositor_conf::{read_block, write_block};

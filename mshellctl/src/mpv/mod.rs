@@ -7,7 +7,7 @@
 pub mod control;
 pub mod geometry;
 pub mod ipc;
-pub mod margo_client;
+pub mod mandir_client;
 pub mod paper;
 pub mod track;
 pub mod youtube;

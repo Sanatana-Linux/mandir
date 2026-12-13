@@ -67,7 +67,7 @@ fn mute_is_remembered() {
 /// Compile the shipped schema into a temp dir and open it on a memory
 /// backend — never touches the user's dconf.
 fn memory_settings() -> Option<(tempfile::TempDir, gio::Settings)> {
-    if !margo_fs::path::on_path("glib-compile-schemas") {
+    if !mandir_fs::path::on_path("glib-compile-schemas") {
         eprintln!("glib-compile-schemas not installed; skipping gsettings test");
         return None;
     }
@@ -75,9 +75,9 @@ fn memory_settings() -> Option<(tempfile::TempDir, gio::Settings)> {
     std::fs::copy(
         concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/data/org.margo.Tune.gschema.xml"
+            "/data/org.mandir.Tune.gschema.xml"
         ),
-        dir.path().join("org.margo.Tune.gschema.xml"),
+        dir.path().join("org.mandir.Tune.gschema.xml"),
     )
     .unwrap();
     let status = std::process::Command::new("glib-compile-schemas")
@@ -92,7 +92,7 @@ fn memory_settings() -> Option<(tempfile::TempDir, gio::Settings)> {
         false,
     )
     .unwrap();
-    let schema = source.lookup("org.margo.Tune", false).unwrap();
+    let schema = source.lookup("org.mandir.Tune", false).unwrap();
     let backend = gio::functions::memory_settings_backend_new();
     let settings = gio::Settings::new_full(&schema, Some(&backend), None);
     Some((dir, settings))

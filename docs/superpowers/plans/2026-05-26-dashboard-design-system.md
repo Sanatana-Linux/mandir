@@ -37,7 +37,7 @@
 - Modify: `mshell-crates/mshell-style/scss/01-tokens/_sizing.scss`
 - Modify: `mshell-crates/mshell-style/scss/01-tokens/_colors.scss`
 - Modify: `mshell-crates/mshell-frame/DESIGN.md`
-- Modify: `mshell-crates/mshell-matugen/src/static_themes/margo.rs` (only if it mirrors the surface slots — verify)
+- Modify: `mshell-crates/mshell-matugen/src/static_themes/mandir.rs` (only if it mirrors the surface slots — verify)
 
 - [ ] **Step 1: Add the spacing scale to `_sizing.scss`**
 
@@ -80,10 +80,10 @@ Replace the collapsed surface-container values with three distinct steps:
 
 - [ ] **Step 4: Sync the static theme mirror (if present)**
 
-Read `mshell-crates/mshell-matugen/src/static_themes/margo.rs`. If it declares the same
+Read `mshell-crates/mshell-matugen/src/static_themes/mandir.rs`. If it declares the same
 surface-container slots with the old collapsed values, update them to match Step 3 (so the Rust
 static-theme path and the SCSS baseline agree — the `_colors.scss` comment says they're slot-for-slot).
-If `margo.rs` does not carry these slots, skip this step and note it.
+If `mandir.rs` does not carry these slots, skip this step and note it.
 
 - [ ] **Step 5: Document in DESIGN.md**
 
@@ -97,10 +97,10 @@ recognizability. Keep edits surgical (don't rewrite the sections).
 
 Run: `cargo build -p mshell-style` → must succeed (grass compiles).
 ```bash
-git add mshell-crates/mshell-style/scss/01-tokens/_sizing.scss mshell-crates/mshell-style/scss/01-tokens/_colors.scss mshell-crates/mshell-frame/DESIGN.md mshell-crates/mshell-matugen/src/static_themes/margo.rs
+git add mshell-crates/mshell-style/scss/01-tokens/_sizing.scss mshell-crates/mshell-style/scss/01-tokens/_colors.scss mshell-crates/mshell-frame/DESIGN.md mshell-crates/mshell-matugen/src/static_themes/mandir.rs
 git commit -m "feat(style): spacing scale + semantic warning/success colours + stepped surface tiers"
 ```
-(If `margo.rs` was untouched, drop it from the `git add`.) Do NOT push.
+(If `mandir.rs` was untouched, drop it from the `git add`.) Do NOT push.
 
 ---
 

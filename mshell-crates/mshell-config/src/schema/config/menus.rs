@@ -124,11 +124,11 @@ pub struct Menus {
         deserialize_with = "deserialize_mdash_menu"
     )]
     pub mdash_menu: Menu,
-    /// Margo layout switcher — replaces the legacy bar-popover
+    /// Mandir layout switcher — replaces the legacy bar-popover
     /// variant. Anchored to whichever side the user pins it to;
-    /// content is a single `MargoLayout` widget rendering a
+    /// content is a single `MandirLayout` widget rendering a
     /// vertical list of compositor layouts.
-    pub margo_layout_menu: Menu,
+    pub mandir_layout_menu: Menu,
     /// First-class surface for plugin-provided WASM panels (mplugins WASM
     /// tier). One menu hosts whichever plugin panel is opened (by key), so an
     /// installed plugin's panel is as position/size-configurable as any
@@ -451,7 +451,7 @@ pub(super) fn default_alarmclock_menu() -> Menu {
 pub(super) fn default_dock_menu() -> Menu {
     Menu {
         position: Position::Bottom,
-        widgets: vec![MenuWidget::MargoDock],
+        widgets: vec![MenuWidget::MandirDock],
         minimum_width: 0,
         maximum_height: 0,
     }
@@ -756,16 +756,16 @@ impl Default for Menus {
                 maximum_height: 0,
             },
             mdash_menu: default_mdash_menu(),
-            margo_layout_menu: Menu {
+            mandir_layout_menu: Menu {
                 // Replaces the legacy `gtk::PopoverMenu` that
                 // opened as a separate `xdg_popup` window. Lives
                 // in the frame's menu stack now so it slides out
                 // contiguous with the bar like every other menu.
-                // The single `MargoLayout` widget renders the
+                // The single `MandirLayout` widget renders the
                 // full list of compositor layouts with the
                 // currently-active row highlighted.
                 position: Position::Top,
-                widgets: vec![MenuWidget::MargoLayout],
+                widgets: vec![MenuWidget::MandirLayout],
                 minimum_width: 280,
                 maximum_height: 0,
             },

@@ -1,8 +1,8 @@
 //! The `yt` provider's saved state, both under
-//! `$XDG_STATE_HOME/margo/youtube/`:
+//! `$XDG_STATE_HOME/mandir/youtube/`:
 //!
 //! * `library.json` — **Watch later** and **favourite channels**; owned
-//!   (read + written) by the launcher, through `margo_fs::side_file` so a
+//!   (read + written) by the launcher, through `mandir_fs::side_file` so a
 //!   file that stops parsing is backed up and never reset.
 //! * `progress.json` — history + resume positions; written only by
 //!   `mshellctl` (its `play` command and the `__track` tracker, under a
@@ -21,7 +21,7 @@ const MIN_RESUME_SECS: f64 = 10.0;
 const END_MARGIN_SECS: f64 = 15.0;
 
 pub fn state_dir() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo").join("youtube")
+    mandir_fs::xdg::state_home().join("mandir").join("youtube")
 }
 
 /// A saved video.
@@ -129,18 +129,18 @@ impl LibraryFile {
     }
 
     pub fn load(&self) -> Loaded {
-        match margo_fs::side_file::load(&self.path, |raw: &str| {
+        match mandir_fs::side_file::load(&self.path, |raw: &str| {
             serde_json::from_str::<Library>(raw)
         }) {
-            margo_fs::side_file::SideLoad::Loaded(library) => Loaded {
+            mandir_fs::side_file::SideLoad::Loaded(library) => Loaded {
                 library,
                 broken: None,
             },
-            margo_fs::side_file::SideLoad::Missing => Loaded {
+            mandir_fs::side_file::SideLoad::Missing => Loaded {
                 library: Library::default(),
                 broken: None,
             },
-            margo_fs::side_file::SideLoad::Broken { error, .. } => Loaded {
+            mandir_fs::side_file::SideLoad::Broken { error, .. } => Loaded {
                 library: Library::default(),
                 broken: Some(error),
             },
@@ -149,7 +149,7 @@ impl LibraryFile {
 
     pub fn save(&self, library: &Library) -> Result<(), String> {
         let body = serde_json::to_vec_pretty(library).map_err(|e| e.to_string())?;
-        margo_fs::side_file::save(&self.path, &body, |raw| {
+        mandir_fs::side_file::save(&self.path, &body, |raw| {
             serde_json::from_str::<Library>(raw).map(|_| ())
         })
         .map_err(|e| e.to_string())

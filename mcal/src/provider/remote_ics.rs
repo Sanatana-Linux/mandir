@@ -24,11 +24,11 @@ pub struct RemoteIcsProvider {
 
 impl RemoteIcsProvider {
     /// Build a provider over `subscriptions`, caching bodies under
-    /// `$XDG_CACHE_HOME/margo/mcal`.
+    /// `$XDG_CACHE_HOME/mandir/mcal`.
     pub fn new(account_id: impl Into<String>, subscriptions: Vec<Subscription>) -> Self {
         let cache_dir = dirs::cache_dir()
-            .map(|c| c.join("margo").join("mcal"))
-            .unwrap_or_else(|| PathBuf::from("/tmp/margo-mcal"));
+            .map(|c| c.join("mandir").join("mcal"))
+            .unwrap_or_else(|| PathBuf::from("/tmp/mandir-mcal"));
         Self {
             account_id: account_id.into(),
             subscriptions,

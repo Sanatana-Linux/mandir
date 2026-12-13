@@ -36,7 +36,7 @@ impl ConfigManager {
         crate::plugin_bridge::on_secrets_loaded(|| config_manager().refresh_plugin_widgets());
         let mut active_profile = read_active_profile_from_cache();
         // Drop a stale cached name whose profile file no longer exists. The
-        // cache lives in ~/.cache/mshell, so it survives a `~/.config/margo`
+        // cache lives in ~/.cache/mshell, so it survives a `~/.config/mandir`
         // wipe — without this, a leftover name (e.g. "Nova" from an earlier
         // setup) pins a ghost profile and mshell regenerates an empty YAML
         // under it instead of falling back to the default. Clear it so a fresh

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Playlist files — read `.m3u` / `.m3u8` / `.pls`, write extended `.m3u`,
-//! and a small on-disk library under `~/.config/margo/mtune/playlists/`.
+//! and a small on-disk library under `~/.config/mandir/mtune/playlists/`.
 
 use std::fs;
 use std::io::Write;
@@ -12,11 +12,11 @@ use log::debug;
 
 use crate::audio::Queue;
 
-/// `~/.config/margo/mtune/playlists/` — where "Save Playlist" writes and
+/// `~/.config/mandir/mtune/playlists/` — where "Save Playlist" writes and
 /// the shell's playlist list reads. Created on demand.
 pub fn library_dir() -> PathBuf {
     let mut d = glib::user_config_dir();
-    d.push("margo");
+    d.push("mandir");
     d.push("mtune");
     d.push("playlists");
     d

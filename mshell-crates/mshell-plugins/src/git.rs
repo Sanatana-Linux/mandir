@@ -113,7 +113,7 @@ fn scratch_dir(tag: &str) -> PathBuf {
 /// `true` for entries that are plugin *source*, not runtime — the shell only
 /// needs `manifest.toml`, the `entry` wasm, and any scripts/assets the
 /// manifest references (e.g. `*.sh`, `sounds/`). Copying the Rust source tree
-/// into `~/.config/margo/mshell/plugins/<key>/` just bloats the config dir
+/// into `~/.config/mandir/mshell/plugins/<key>/` just bloats the config dir
 /// (the source already lives in the plugin repo), so skip it on install.
 fn is_source_only(name: &std::ffi::OsStr, is_dir: bool) -> bool {
     let n = name.to_string_lossy();

@@ -96,7 +96,7 @@ fn decode_icon(path: &Path, px: u32) -> Option<Pixels> {
 fn search_roots() -> (Roots, Vec<PathBuf>) {
     let roots = Roots::from_env();
     let data_dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_default();
-    let dirs = icon_dirs(&roots.home, &margo_fs::xdg::data_home(), &data_dirs);
+    let dirs = icon_dirs(&roots.home, &mandir_fs::xdg::data_home(), &data_dirs);
     (roots, dirs)
 }
 
@@ -367,7 +367,7 @@ impl Component for IconSettingsModel {
                 self.loading = true;
                 self.status = format!("Installing from {}…", path.display());
                 sender.spawn_oneshot_command(move || {
-                    let dest = margo_fs::xdg::data_home().join("icons");
+                    let dest = mandir_fs::xdg::data_home().join("icons");
                     IconSettingsCommandOutput::Installed(install_from(&path, &dest))
                 });
             }

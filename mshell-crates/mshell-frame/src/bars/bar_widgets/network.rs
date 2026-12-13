@@ -364,7 +364,7 @@ impl Component for NetworkModel {
 }
 
 /// Map a signal % to one of the 5 `network-wireless-signal-*`
-/// glyphs that ship in the bundled MargoMaterial set.
+/// glyphs that ship in the bundled MandirMaterial set.
 pub(crate) fn wifi_signal_icon(signal: u8) -> &'static str {
     match signal {
         0 => "network-wireless-signal-none-symbolic",

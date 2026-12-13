@@ -202,13 +202,13 @@
 // surrounding menu surface so the list reads as a focused "well"
 // rather than blending into the chrome.
 //
-// Margo's brand palette has a tight value range (#282A36 surface,
+// Mandir's brand palette has a tight value range (#282A36 surface,
 // #44475A surface-variant, #6272A4 outline) — picking surface-
 // container-lowest gives the deepest tone, then a subtle primary
 // outline-tint border establishes the card edge without competing
 // with the row hover/selection treatments below. The combination
 // keeps the same calendar-grid-card "tile inside the panel" shape
-// while feeling distinctly margo (the Dracula-style dark cool
+// while feeling distinctly mandir (the Dracula-style dark cool
 // palette) rather than the previous mid-grey wash.
 .app-launcher-menu-widget > scrolledwindow,
 .app-launcher-content > scrolledwindow,

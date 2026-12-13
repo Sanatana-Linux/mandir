@@ -1,9 +1,9 @@
 # Maintainer: Kenan Pelit <kenanpelit@gmail.com>
 #
-# margo — a Rust + Smithay Wayland tiling compositor in the dwl/mango
+# mandir — a Rust + Smithay Wayland tiling compositor in the dwl/mango
 # tradition, bundled with its first-party desktop. Ships:
-#   * compositor `margo` + the `start-margo` watchdog launcher, the uwsm
-#     session entry, and the native `margo-portal` (ScreenCast /
+#   * compositor `mandir` + the `start-mandir` watchdog launcher, the uwsm
+#     session entry, and the native `mandir-portal` (ScreenCast /
 #     Screenshot) backend
 #   * `mshell` desktop shell (GTK4 + relm4 + layer-shell: bar, menus,
 #     notifications, settings) with `mshellctl` / `mshellshare`, and the
@@ -17,15 +17,15 @@
 #   * `mlogind` TUI login manager (fork of lemurs) + `mgreet` GTK
 #     greeter — installed but never auto-enabled (see NOTE)
 #
-# mshell talks to margo over margo's own Unix control socket
-# (`MARGO_SOCKET`, the same one `mctl` uses). Users who prefer another
+# mshell talks to mandir over mandir's own Unix control socket
+# (`MANDIR_SOCKET`, the same one `mctl` uses). Users who prefer another
 # bar can simply not run mshell; the helpers stay useful on their own.
 
-pkgname=margo-git
+pkgname=mandir-git
 pkgver=r2591.904a1813
 pkgrel=1
 pkgdesc="Rust/Smithay Wayland tiling compositor with a first-party GTK4 desktop shell (mshell)"
-url="https://github.com/kenanpelit/margo"
+url="https://github.com/kenanpelit/mandir"
 arch=("x86_64")
 license=("GPL-3.0-or-later")
 
@@ -46,13 +46,13 @@ depends=(
   pixman
   libdrm
   systemd-libs    # libudev, libsystemd
-  libpipewire     # margo's PipeWire screencast streams
+  libpipewire     # mandir's PipeWire screencast streams
   glib2
   pam             # `mlock` / `mlogind` / mshell authenticate the user
   cairo           # `mlock` software renderer
   pango           # `mlock` + mshell text shaping
   dbus            # session bus for the portal / Mutter D-Bus shims
-  uwsm            # the installed wayland-session entry launches margo via uwsm
+  uwsm            # the installed wayland-session entry launches mandir via uwsm
   # ── mlogind greeter host (native per-monitor login resolution) ──
   # `[display] host = "cage"` (the default) runs the login greeter inside
   # a cage+foot kiosk so every connected monitor lights up at its own
@@ -63,8 +63,8 @@ depends=(
   cage            # wlroots kiosk compositor that hosts the greeter
   foot            # Wayland terminal the greeter renders into
   # ── Portals (gnome-free) ────────────────────────────────────────
-  # Frontend daemon reads our margo.portal + margo-portals.conf and
-  # activates margo-portal for ScreenCast/Screenshot; the gtk backend
+  # Frontend daemon reads our mandir.portal + mandir-portals.conf and
+  # activates mandir-portal for ScreenCast/Screenshot; the gtk backend
   # serves the FileChooser/OpenURI/Notification/etc routes.
   xdg-desktop-portal
   xdg-desktop-portal-gtk
@@ -116,10 +116,10 @@ optdepends=(
   # program that has no row there, or a row's package is missing below.
   # Each feature degrades gracefully (a hint or an error toast) without it.
   # Sessions & XDG plumbing
-  "xdg-desktop-portal-wlr: alternative wlroots-native screencast backend (not used by default; margo-portal serves ScreenCast/Screenshot natively)"
+  "xdg-desktop-portal-wlr: alternative wlroots-native screencast backend (not used by default; mandir-portal serves ScreenCast/Screenshot natively)"
   "xdg-utils: xdg-open / xdg-mime for opening links, files and default apps"
   "polkit: pkexec for privileged actions (power menu, firewall widget, update/pacnew/rollback, CPU dashboard)"
-  # Toolkit Wayland backends (for non-GTK apps under margo)
+  # Toolkit Wayland backends (for non-GTK apps under mandir)
   "qt5-wayland: Qt5 native Wayland backend"
   "qt6-wayland: Qt6 native Wayland backend"
   # Capture & recording (beyond grim+slurp+wl-clipboard above)
@@ -201,14 +201,14 @@ optdepends=(
 # previous "shell-bundled" variants installable as drop-in
 # replacements.
 provides=(
-  "margo=$pkgver"
+  "mandir=$pkgver"
   "wayland-compositor"
   "mshell=$pkgver"
-  "margo-mshell-git=$pkgver"
+  "mandir-mshell-git=$pkgver"
 )
 conflicts=(
-  "margo"
-  "margo-mshell-git"
+  "mandir"
+  "mandir-mshell-git"
   "mshell"
 )
 # mlogind's config / PAM / xsetup are real config files (like any
@@ -230,9 +230,9 @@ backup=(
 # `debug` (with makepkg's default `strip`) splits the debug info out:
 # the installed binaries are stripped (measured on r2960: 1144 MB of ELF
 # -> 214 MB; /usr/bin/mshell 644 -> 113 MB) and the symbols + line
-# tables go to a separate `margo-git-debug` package under
+# tables go to a separate `mandir-git-debug` package under
 # /usr/lib/debug (build-id + .gnu_debuglink). Install that package to
-# keep symbolized backtraces: `coredumpctl info`/gdb and margo's own
+# keep symbolized backtraces: `coredumpctl info`/gdb and mandir's own
 # panic-hook backtrace both find the split debug info there; without it
 # a panic still names its file:line, but the frames are addresses. The
 # Cargo release profile keeps `strip = "none"` so the symbols survive
@@ -242,19 +242,19 @@ options=(!lto debug)
 # pre-4.5.1 `mlogind sync-theme` wrote (post_install/post_upgrade run the
 # helper installed below). It also refreshes mtune's GSettings schema,
 # desktop and icon caches, which the system pacman hooks cover as well.
-install=margo-git.install
+install=mandir-git.install
 source=("git+${url}.git#branch=main")
 sha256sums=("SKIP")
 
 pkgver() {
-  cd "$srcdir/margo"
+  cd "$srcdir/mandir"
   printf "r%s.%s" \
     "$(git rev-list --count HEAD)" \
     "$(git rev-parse --short HEAD)"
 }
 
 prepare() {
-  cd "$srcdir/margo"
+  cd "$srcdir/mandir"
   # With rustup (which provides `rust`/`cargo` too), build with the toolchain
   # pinned in rust-toolchain.toml — the one CI builds, tests and lints with —
   # installing it if it is missing. Arch's plain `rust` package ignores the
@@ -270,10 +270,10 @@ prepare() {
 }
 
 build() {
-  cd "$srcdir/margo"
+  cd "$srcdir/mandir"
 
   # The debug strings point at the sources the `debug` option ships in
-  # margo-git-debug (/usr/src/debug/margo-git), not at `$srcdir`, or
+  # mandir-git-debug (/usr/src/debug/mandir-git), not at `$srcdir`, or
   # pacman warns about a reference to `$srcdir` in the installed binary.
   # makepkg's `debug` option adds this same remap itself; repeating it
   # keeps builders that skip makepkg's build environment clean too.
@@ -301,7 +301,7 @@ build() {
   # invocation that mixes shell-side crates with the compositor
   # — Cargo's per-invocation feature unification turns on
   # `zbus/tokio` for the shared zbus artifact, and the compositor
-  # links against it. margo drives zbus over `async-io` and
+  # links against it. mandir drives zbus over `async-io` and
   # never enters a Tokio runtime, so zbus's tokio executor
   # panics at startup ("there is no reactor running, must be
   # called from the context of a Tokio 1.x runtime") and the
@@ -313,24 +313,24 @@ build() {
   # the compositor one. mpicker depends on `mshell-screenshot`,
   # which depends on `mshell-services` → `wayle-*` → zbus/tokio.
   # Putting it in the compositor build group re-contaminates
-  # margo via feature unification even though mpicker itself
+  # mandir via feature unification even though mpicker itself
   # doesn't talk to D-Bus.
   # mlogind joins the compositor group: it's a TUI (ratatui + pam +
   # uzers) with NO zbus/tokio in its graph, so it can't contaminate
-  # margo's zbus(async-io) artifact via feature unification.
+  # mandir's zbus(async-io) artifact via feature unification.
   # mpower likewise: it's a tiny poller (serde + toml + anyhow, shells
   # out to powerprofilesctl) with no zbus/tokio, so it's safe here too.
   # mtm (native tmux manager) is the same shape — clap + serde + toml +
   # anyhow, shells out to tmux/fzf/git/tar, no zbus/tokio/gtk — safe here.
   cargo build --frozen --release \
-    -p margo -p start-margo \
+    -p mandir -p start-mandir \
     -p mctl -p mlock -p mlayout -p mscreenshot -p mvisual -p mlogind -p mpower \
     -p mdots -p mcal -p mtm
 
   # mshell trio + mpicker + mwizard. mpicker pulls
   # mshell-screenshot (→ wayle-* → zbus/tokio), so it has to
   # live with the rest of the tokio-using stack to keep
-  # feature unification from leaking back into margo's build.
+  # feature unification from leaking back into mandir's build.
   # mwizard depends on mshell-config to write the shell
   # profile, so it builds alongside the rest of the shell stack.
   #
@@ -339,15 +339,15 @@ build() {
   # assistant-panel chat). It pulls wasmtime, so it's opt-in upstream;
   # we turn it on here so the packaged shell ships the panels. The
   # feature lives only in mshell's graph (mshell → mshell-core →
-  # mshell-frame), so mpicker/mwizard/margo-portal are unaffected.
+  # mshell-frame), so mpicker/mwizard/mandir-portal are unaffected.
   #
   # mvpn (Mullvad VPN CLI + GTK4 layer-shell panel) builds here too — it
   # links gtk4/gtk4-layer-shell like the rest of the shell stack, so it
-  # shares that feature resolution rather than leaking GTK into margo's graph.
+  # shares that feature resolution rather than leaking GTK into mandir's graph.
   # mgreet (native GTK4 + gtk4-layer-shell login greeter, launched by
   # mlogind's `[display] host = "gui"`) builds here too — it links the same
   # gtk4/gtk4-layer-shell stack as the shell, so it shares that resolution
-  # rather than leaking GTK into margo's (zbus-only, no-tokio) graph.
+  # rather than leaking GTK into mandir's (zbus-only, no-tokio) graph.
   # mshellctl also links libmpv directly now (its native mpv-companion +
   # video-wallpaper engine, formerly the separate `mplay` binary — see
   # the `mpv` makedepends/depends entries above) and pulls in
@@ -360,11 +360,11 @@ build() {
     --features mshell/wasm-plugins \
     -p mshell -p mshellctl -p mshellshare -p mpicker -p mwizard \
     -p mkeys -p mvpn -p mgreet \
-    -p margo-portal -p mshell-privileged
+    -p mandir-portal -p mshell-privileged
 
   # mtune (folder-first music player) gets its OWN invocation. Its
   # `mpris-server` dep pulls zbus on the `async-io` executor (same as
-  # margo, NOT the shell group's tokio), and it's the only consumer of
+  # mandir, NOT the shell group's tokio), and it's the only consumer of
   # libadwaita + gstreamer-play in the tree — so isolating it keeps its
   # feature graph from unifying with either the compositor's zbus rlib
   # or the shell's tokio one. Shared crates (gtk4, glib, …) are already
@@ -374,7 +374,7 @@ build() {
 }
 
 check() {
-  cd "$srcdir/margo"
+  cd "$srcdir/mandir"
 
   # The library + CLI crates whose unit tests run without a live
   # Wayland session (the compositor + mshell want one). The same tests
@@ -384,8 +384,8 @@ check() {
   # would be rebuilt with LTO on top. A failure stops the package like any
   # other check(); `makepkg --nocheck` skips it.
   cargo test --frozen \
-    --package margo-config \
-    --package margo-layouts \
+    --package mandir-config \
+    --package mandir-layouts \
     --package mctl \
     --package mlayout \
     --package mdots \
@@ -394,11 +394,11 @@ check() {
 }
 
 package() {
-  cd "$srcdir/margo"
+  cd "$srcdir/mandir"
 
   # ── Binaries ─────────────────────────────────────────────────────
   # All binaries land in the same target dir; the split in
-  # `build()` is about isolating the *feature graphs* (so margo
+  # `build()` is about isolating the *feature graphs* (so mandir
   # stays linked against a zbus without tokio), not the output
   # paths. Cargo's per-invocation rlib hashing means the second
   # invocation builds its own zbus(async-io+tokio) artifact
@@ -415,7 +415,7 @@ package() {
   # the one path every builder agrees on.
   local bin
   for bin in \
-      margo start-margo \
+      mandir start-mandir \
       mctl mlock mlayout mscreenshot mvisual mlogind mgreet mpower \
       mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mdots mcal mtm \
       mtune; do
@@ -433,29 +433,29 @@ package() {
   # graphical-session.target wiring — and it is that target activating
   # which starts mshell + the rest of the user session).
   #
-  # The plain `Exec=margo` entry is deliberately NOT installed as a
+  # The plain `Exec=mandir` entry is deliberately NOT installed as a
   # session: picked from the DM it brings up a bare compositor with no
   # shell (nothing activates graphical-session.target, so mshell.service
-  # is never pulled in), which reads to users as "margo is broken". It
+  # is never pulled in), which reads to users as "mandir is broken". It
   # is kept under doc/ for manual / no-systemd launching only.
-  install -Dm644 "margo.desktop" \
-    "$pkgdir/usr/share/doc/$pkgname/sessions/margo-bare.desktop"
+  install -Dm644 "mandir.desktop" \
+    "$pkgdir/usr/share/doc/$pkgname/sessions/mandir-bare.desktop"
 
   # uwsm session entry + the two wrapper scripts it chains through:
-  #   margo-uwsm-session  → uwsm start … -- margo-session
-  #   margo-session       → start-margo (watchdog) → margo
-  # Both resolve each other (and start-margo / margo) via PATH, so
+  #   mandir-uwsm-session  → uwsm start … -- mandir-session
+  #   mandir-session       → start-mandir (watchdog) → mandir
+  # Both resolve each other (and start-mandir / mandir) via PATH, so
   # /usr/bin is enough. The contrib .desktop's Exec= uses the
   # manual-install /usr/local/bin path; rewrite it to the packaged
   # /usr/bin location.
-  install -Dm755 "contrib/sessions/margo-uwsm-session" \
-    "$pkgdir/usr/bin/margo-uwsm-session"
-  install -Dm755 "contrib/sessions/margo-session" \
-    "$pkgdir/usr/bin/margo-session"
-  sed 's|/usr/local/bin/|/usr/bin/|' "contrib/sessions/margo-uwsm.desktop" \
-    > "margo-uwsm.desktop.pkg"
-  install -Dm644 "margo-uwsm.desktop.pkg" \
-    "$pkgdir/usr/share/wayland-sessions/margo-uwsm.desktop"
+  install -Dm755 "contrib/sessions/mandir-uwsm-session" \
+    "$pkgdir/usr/bin/mandir-uwsm-session"
+  install -Dm755 "contrib/sessions/mandir-session" \
+    "$pkgdir/usr/bin/mandir-session"
+  sed 's|/usr/local/bin/|/usr/bin/|' "contrib/sessions/mandir-uwsm.desktop" \
+    > "mandir-uwsm.desktop.pkg"
+  install -Dm644 "mandir-uwsm.desktop.pkg" \
+    "$pkgdir/usr/share/wayland-sessions/mandir-uwsm.desktop"
 
   # uwsm session env: restore the standard XDG user-binary dirs that
   # uwsm's POSIX-login-shell env rebuild drops. uwsm searches the XDG
@@ -463,55 +463,55 @@ package() {
   # and exports it into the activation environment, so `uwsm app`
   # launches (keybinds, autostarts) can resolve ~/.local/bin tools.
   # Per-user overrides still go in ~/.config/uwsm/env (higher priority).
-  install -Dm644 "contrib/sessions/uwsm-env-margo" \
-    "$pkgdir/etc/xdg/uwsm/env-margo"
+  install -Dm644 "contrib/sessions/uwsm-env-mandir" \
+    "$pkgdir/etc/xdg/uwsm/env-mandir"
 
   # ── Icon ───────────────────────────────────────────────────────
-  if [[ -f "docs/assets/margo-icon.svg" ]]; then
-    install -Dm644 "docs/assets/margo-icon.svg" \
-      "$pkgdir/usr/share/icons/hicolor/scalable/apps/margo.svg"
-    install -Dm644 "docs/assets/margo-icon.svg" \
-      "$pkgdir/usr/share/pixmaps/margo.svg"
+  if [[ -f "docs/assets/mandir-icon.svg" ]]; then
+    install -Dm644 "docs/assets/mandir-icon.svg" \
+      "$pkgdir/usr/share/icons/hicolor/scalable/apps/mandir.svg"
+    install -Dm644 "docs/assets/mandir-icon.svg" \
+      "$pkgdir/usr/share/pixmaps/mandir.svg"
   fi
 
-  # ── MargoMaterial icon theme bundle ────────────────────────────
-  # mshell's default `theme.icons.shell_icon_theme = "MargoMaterial"`
-  # is a margo-branded Material Design symbolic icon set. The base
+  # ── MandirMaterial icon theme bundle ────────────────────────────
+  # mshell's default `theme.icons.shell_icon_theme = "MandirMaterial"`
+  # is a mandir-branded Material Design symbolic icon set. The base
   # set was forked from the now-defunct `okshell` project (MIT-
   # licensed) and renamed when the bundle grew beyond what OkShell
   # shipped — bar pills now need firewall, vpn, shield-check,
   # globe, package, server, software-update, drive-harddisk,
   # temperature etc., none of which exist in Adwaita / kora /
   # Papirus by default.
-  if [[ -d "assets/icons/MargoMaterial" ]]; then
-    install -d "$pkgdir/usr/share/icons/MargoMaterial"
-    cp -a assets/icons/MargoMaterial/. \
-      "$pkgdir/usr/share/icons/MargoMaterial/"
+  if [[ -d "assets/icons/MandirMaterial" ]]; then
+    install -d "$pkgdir/usr/share/icons/MandirMaterial"
+    cp -a assets/icons/MandirMaterial/. \
+      "$pkgdir/usr/share/icons/MandirMaterial/"
   fi
 
   # ── mtune (music player) data files ────────────────────────────
   # Desktop entry, AppStream metainfo, D-Bus activation service,
   # GSettings schema (compiled by the .install scriptlet), and the
   # hicolor app icons. The schema is load-bearing: mtune calls
-  # `gio::Settings::new("org.margo.Tune")` at startup.
-  if [[ -f "mtune/data/org.margo.Tune.desktop.in" ]]; then
-    install -Dm644 "mtune/data/org.margo.Tune.desktop.in" \
-      "$pkgdir/usr/share/applications/org.margo.Tune.desktop"
-    install -Dm644 "mtune/data/org.margo.Tune.metainfo.xml" \
-      "$pkgdir/usr/share/metainfo/org.margo.Tune.metainfo.xml"
-    install -Dm644 "mtune/data/org.margo.Tune.service" \
-      "$pkgdir/usr/share/dbus-1/services/org.margo.Tune.service"
-    install -Dm644 "mtune/data/org.margo.Tune.gschema.xml" \
-      "$pkgdir/usr/share/glib-2.0/schemas/org.margo.Tune.gschema.xml"
-    install -Dm644 "mtune/data/icons/hicolor/scalable/apps/org.margo.Tune.svg" \
-      "$pkgdir/usr/share/icons/hicolor/scalable/apps/org.margo.Tune.svg"
-    install -Dm644 "mtune/data/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg" \
-      "$pkgdir/usr/share/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg"
+  # `gio::Settings::new("org.mandir.Tune")` at startup.
+  if [[ -f "mtune/data/org.mandir.Tune.desktop.in" ]]; then
+    install -Dm644 "mtune/data/org.mandir.Tune.desktop.in" \
+      "$pkgdir/usr/share/applications/org.mandir.Tune.desktop"
+    install -Dm644 "mtune/data/org.mandir.Tune.metainfo.xml" \
+      "$pkgdir/usr/share/metainfo/org.mandir.Tune.metainfo.xml"
+    install -Dm644 "mtune/data/org.mandir.Tune.service" \
+      "$pkgdir/usr/share/dbus-1/services/org.mandir.Tune.service"
+    install -Dm644 "mtune/data/org.mandir.Tune.gschema.xml" \
+      "$pkgdir/usr/share/glib-2.0/schemas/org.mandir.Tune.gschema.xml"
+    install -Dm644 "mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg" \
+      "$pkgdir/usr/share/icons/hicolor/scalable/apps/org.mandir.Tune.svg"
+    install -Dm644 "mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg" \
+      "$pkgdir/usr/share/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg"
   fi
 
   # ── Man pages ──────────────────────────────────────────────────
   # Hand-written roff for the compositor + the two IPC clients
-  # (margo / mctl / mshellctl). Section 1.
+  # (mandir / mctl / mshellctl). Section 1.
   local manpage
   for manpage in man/*.1; do
     [[ -f "$manpage" ]] || continue
@@ -520,7 +520,7 @@ package() {
   done
 
   # ── Example compositor configs / docs ──────────────────────────
-  install -Dm644 "margo/src/config.example.conf" \
+  install -Dm644 "mandir/src/config.example.conf" \
     "$pkgdir/usr/share/doc/$pkgname/config.example.conf"
   if [[ -f "contrib/scripts/init.example.rhai" ]]; then
     install -Dm644 "contrib/scripts/init.example.rhai" \
@@ -528,7 +528,7 @@ package() {
   fi
 
   # ── mlayout example profiles ───────────────────────────────────
-  # `mlayout set <name>` resolves `~/.config/margo/layout_<name>
+  # `mlayout set <name>` resolves `~/.config/mandir/layout_<name>
   # .conf` — these are starter profiles users can copy + tweak.
   if [[ -f "mlayout/README.md" ]]; then
     install -Dm644 "mlayout/README.md" \
@@ -544,57 +544,57 @@ package() {
   # ── mshell starter profiles (Default / Nova) ───────────────────
   # Shipped to a stable runtime path so the setup wizard can offer
   # them on first run and copy the chosen one into the user's
-  # `~/.config/margo/mshell/profiles/`. "default" is a clean minimal
+  # `~/.config/mandir/mshell/profiles/`. "default" is a clean minimal
   # base; "Nova" is the full-featured showcase.
   local profile
   for profile in mshell/examples/profiles/*.yaml; do
     [[ -f "$profile" ]] || continue
     install -Dm644 "$profile" \
-      "$pkgdir/usr/share/margo/mshell/profiles/$(basename "$profile")"
+      "$pkgdir/usr/share/mandir/mshell/profiles/$(basename "$profile")"
   done
 
   # ── Default wallpaper (mlock fallback) ─────────────────────────
   # `mlock` resolves the lock-screen wallpaper from state.json
-  # first, then `~/.local/share/margo/wallpapers/default.jpg`,
+  # first, then `~/.local/share/mandir/wallpapers/default.jpg`,
   # then this system-wide default.
   if [[ -f "assets/wallpapers/default.jpg" ]]; then
     install -Dm644 "assets/wallpapers/default.jpg" \
-      "$pkgdir/usr/share/margo/wallpapers/default.jpg"
+      "$pkgdir/usr/share/mandir/wallpapers/default.jpg"
   fi
 
-  # ── Bundled default desktop wallpaper (margo brand) ────────────
+  # ── Bundled default desktop wallpaper (mandir brand) ────────────
   # Shown by the shell when no wallpaper directory is configured
   # yet (and offered as the first tile in the Wallpaper menu);
-  # resolved at runtime from /usr/share/margo/wallpapers/.
-  if [[ -f "assets/wallpapers/margo-hero.png" ]]; then
-    install -Dm644 "assets/wallpapers/margo-hero.png" \
-      "$pkgdir/usr/share/margo/wallpapers/margo-hero.png"
+  # resolved at runtime from /usr/share/mandir/wallpapers/.
+  if [[ -f "assets/wallpapers/mandir-hero.png" ]]; then
+    install -Dm644 "assets/wallpapers/mandir-hero.png" \
+      "$pkgdir/usr/share/mandir/wallpapers/mandir-hero.png"
   fi
 
   # ── XDG desktop-portal preferences ─────────────────────────────
   # xdg-desktop-portal reads `<desktop>-portals.conf` when
   # XDG_CURRENT_DESKTOP matches the file's stem. Path is
   # canonical — /usr/share/doc/ does NOT work as a fallback.
-  if [[ -f "assets/margo-portals.conf" ]]; then
-    install -Dm644 "assets/margo-portals.conf" \
-      "$pkgdir/usr/share/xdg-desktop-portal/margo-portals.conf"
+  if [[ -f "assets/mandir-portals.conf" ]]; then
+    install -Dm644 "assets/mandir-portals.conf" \
+      "$pkgdir/usr/share/xdg-desktop-portal/mandir-portals.conf"
   fi
 
-  # ── Native portal backend (margo-portal) ───────────────────────
+  # ── Native portal backend (mandir-portal) ───────────────────────
   # Serves ScreenCast (window + monitor share) and Screenshot, so
-  # margo-portals.conf routes both to `margo` with no GNOME portal.
+  # mandir-portals.conf routes both to `mandir` with no GNOME portal.
   # Capture is the compositor's own (Mutter / Shell.Screenshot shim
   # → PipeWire / PNG). Binary lives under /usr/lib (D-Bus-activated,
   # not a user-facing CLI); ships its `.portal` registration, D-Bus
   # activation service, and systemd user unit.
-  install -Dm755 "target/release/margo-portal" \
-    "$pkgdir/usr/lib/margo/margo-portal"
-  install -Dm644 "assets/margo.portal" \
-    "$pkgdir/usr/share/xdg-desktop-portal/portals/margo.portal"
-  install -Dm644 "assets/dbus/org.freedesktop.impl.portal.desktop.margo.service" \
-    "$pkgdir/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.margo.service"
-  install -Dm644 "assets/margo-portal.service" \
-    "$pkgdir/usr/lib/systemd/user/margo-portal.service"
+  install -Dm755 "target/release/mandir-portal" \
+    "$pkgdir/usr/lib/mandir/mandir-portal"
+  install -Dm644 "assets/mandir.portal" \
+    "$pkgdir/usr/share/xdg-desktop-portal/portals/mandir.portal"
+  install -Dm644 "assets/dbus/org.freedesktop.impl.portal.desktop.mandir.service" \
+    "$pkgdir/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service"
+  install -Dm644 "assets/mandir-portal.service" \
+    "$pkgdir/usr/lib/systemd/user/mandir-portal.service"
 
   # ── mshell's root helper + its polkit actions ───────────────────
   # Every privileged action mshell offers (pacnew review, rollback,
@@ -606,22 +606,22 @@ package() {
   # (mshell_privileged::HELPER) and the policy file.
   install -Dm755 "target/release/mshell-privileged" \
     "$pkgdir/usr/lib/mshell/mshell-privileged"
-  install -Dm644 "mshell-crates/mshell-privileged/data/org.margo.mshell.privileged.policy" \
-    "$pkgdir/usr/share/polkit-1/actions/org.margo.mshell.privileged.policy"
+  install -Dm644 "mshell-crates/mshell-privileged/data/org.mandir.mshell.privileged.policy" \
+    "$pkgdir/usr/share/polkit-1/actions/org.mandir.mshell.privileged.policy"
 
   # ── mshell desktop-shell user service ──────────────────────────
-  # Starts mshell (the bar / menus / notifications) when a margo
+  # Starts mshell (the bar / menus / notifications) when a mandir
   # graphical session comes up. uwsm reaches graphical-session.target
-  # once the compositor is live (margo imports WAYLAND_DISPLAY into the
+  # once the compositor is live (mandir imports WAYLAND_DISPLAY into the
   # systemd user env); the unit's ConditionEnvironment gates it to a
-  # margo session so the auto-start drop-in below can't fire under
+  # mandir session so the auto-start drop-in below can't fire under
   # other desktops. A user's own ~/.config/systemd/user/mshell.service
   # still overrides this packaged one.
   install -Dm644 "assets/mshell.service" \
     "$pkgdir/usr/lib/systemd/user/mshell.service"
   # Auto-enable: pull mshell into graphical-session.target for every user
   # without a per-user `systemctl --user enable` (the ConditionEnvironment
-  # guards keep it margo-only).
+  # guards keep it mandir-only).
   install -d "$pkgdir/usr/lib/systemd/user/graphical-session.target.wants"
   ln -sf "../mshell.service" \
     "$pkgdir/usr/lib/systemd/user/graphical-session.target.wants/mshell.service"
@@ -629,8 +629,8 @@ package() {
   # ── mpower auto power-profile user service ─────────────────────
   # Drives power-profiles-daemon from CPU load + AC/battery. Same
   # auto-enable + gating pattern as mshell: shipped enabled into
-  # graphical-session.target, with ConditionEnvironment=XDG_CURRENT_DESKTOP=margo
-  # keeping it margo-only so it never fights another compositor's
+  # graphical-session.target, with ConditionEnvironment=XDG_CURRENT_DESKTOP=mandir
+  # keeping it mandir-only so it never fights another compositor's
   # auto-profile tool over powerprofilesctl. A user's own
   # ~/.config/systemd/user/mpower.service still overrides this one.
   install -Dm644 "mpower/mpower.service" \
@@ -642,9 +642,9 @@ package() {
   # The uwsm .desktop + wrapper scripts above are installed live (to
   # wayland-sessions and /usr/bin). The full set is also dropped
   # under /usr/share/doc as reference — including the README and the
-  # optional `wayland-wm@margo-session.service.d/10-session-lifecycle
+  # optional `wayland-wm@mandir-session.service.d/10-session-lifecycle
   # .conf` drop-in, which is left for the user to opt into (it sets
-  # MARGO_LOG + the session-target fan-out and is environment-specific).
+  # MANDIR_LOG + the session-target fan-out and is environment-specific).
   if [[ -d "contrib/sessions" ]]; then
     install -d "$pkgdir/usr/share/doc/$pkgname/sessions"
     cp -a contrib/sessions/. "$pkgdir/usr/share/doc/$pkgname/sessions/"
@@ -782,15 +782,15 @@ package() {
   # NOT enabled by the package.
   install -Dm644 "mlogind/extra/mlogind.service" \
     "$pkgdir/usr/lib/systemd/system/mlogind.service"
-  # Supervised margo session entry (Exec=start-margo) — optional,
-  # kept under doc/ so it doesn't duplicate the bare margo.desktop.
-  install -Dm644 "mlogind/extra/sessions/margo.desktop" \
-    "$pkgdir/usr/share/doc/$pkgname/mlogind/margo-supervised.desktop"
+  # Supervised mandir session entry (Exec=start-mandir) — optional,
+  # kept under doc/ so it doesn't duplicate the bare mandir.desktop.
+  install -Dm644 "mlogind/extra/sessions/mandir.desktop" \
+    "$pkgdir/usr/share/doc/$pkgname/mlogind/mandir-supervised.desktop"
   install -Dm644 "mlogind/README.md" \
     "$pkgdir/usr/share/doc/$pkgname/mlogind/README.md"
 
   # ── Licenses ───────────────────────────────────────────────────
-  # margo's own license at the root; upstream attributions in
+  # mandir's own license at the root; upstream attributions in
   # licenses/ (mango/dwl/dwm — compositor lineage; OkShell — shell
   # fork; niri/noctalia — ported code). All are shipped so downstream
   # attribution is preserved on every install.

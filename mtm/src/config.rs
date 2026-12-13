@@ -1,7 +1,7 @@
-//! mtm config — `~/.config/margo/mtm.toml`.
+//! mtm config — `~/.config/mandir/mtm.toml`.
 //!
 //! `mtm` is a standalone tool (like `mpower`/`mvpn`), not part of either
-//! `margo-config` or `mshell-config` (docs/config-conventions.md §1) — its
+//! `mandir-config` or `mshell-config` (docs/config-conventions.md §1) — its
 //! own small TOML file, hand-edited, read once at startup.
 //!
 //! `#[serde(default)]` on the struct means a missing or partial file is
@@ -91,7 +91,7 @@ impl Config {
     }
 }
 
-/// Absolute path to `mtm.toml` under the margo config dir, honouring
+/// Absolute path to `mtm.toml` under the mandir config dir, honouring
 /// `XDG_CONFIG_HOME` then `HOME`.
 pub fn config_path() -> PathBuf {
     let base = std::env::var_os("XDG_CONFIG_HOME")
@@ -103,7 +103,7 @@ pub fn config_path() -> PathBuf {
                 .unwrap_or_default();
             home.join(".config")
         });
-    base.join("margo").join("mtm.toml")
+    base.join("mandir").join("mtm.toml")
 }
 
 /// `~/.config/tmux` — same constant `tm.sh` used for `CONFIG_DIR`, home to

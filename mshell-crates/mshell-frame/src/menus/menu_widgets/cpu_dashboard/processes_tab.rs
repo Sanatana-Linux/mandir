@@ -1,6 +1,6 @@
 //! Processes tab of the CPU dashboard: a sortable, searchable process table
 //! read from `/proc` (CPU, RAM, swap, disk IO), optionally grouped by the
-//! margo window each process descends from, with a confirmed
+//! mandir window each process descends from, with a confirmed
 //! terminate / force-kill and a pause / resume (SIGSTOP / SIGCONT; a
 //! paused row says so and offers Resume). Polls every 2 s only while the menu is revealed
 //! AND this tab is the visible one; the `/proc` sweep runs on a blocking
@@ -14,7 +14,7 @@ use super::procs::{
 use super::ui;
 use crate::common_widgets::segmented::{Segmented, SegmentedStyle};
 use crate::menus::reveal_poll::RevealPoll;
-use mshell_services::margo_service;
+use mshell_services::mandir_service;
 use mshell_utils::units;
 use relm4::gtk::prelude::{
     AccessibleExtManual, BoxExt, ButtonExt, EditableExt, OrientableExt, ToggleButtonExt, WidgetExt,
@@ -396,7 +396,7 @@ impl Component for ProcessesTabModel {
 impl ProcessesTabModel {
     fn render(&mut self, sender: &ComponentSender<Self>) {
         let clients: Option<Vec<(i32, String)>> = self.group.then(|| {
-            margo_service()
+            mandir_service()
                 .clients
                 .get()
                 .iter()

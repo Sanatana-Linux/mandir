@@ -27,11 +27,11 @@ wasmtime::component::bindgen!({
 
 // The protocol types live in the `types` interface; the host capability trait
 // + its records in `host`.
-use margo::plugin::host::{
+use mandir::plugin::host::{
     Host, HttpRequest, HttpResponse, MediaInfo as WitMediaInfo, ProcessOutput,
     SystemInfo as WitSystemInfo,
 };
-use margo::plugin::types::{Event, EventKind, Node, NodeKind};
+use mandir::plugin::types::{Event, EventKind, Node, NodeKind};
 
 // ── Public, GTK-free UI types ────────────────────────────────────────────────
 
@@ -696,7 +696,7 @@ fn read_capped_body(resp: ureq::Response) -> Result<String, String> {
 
 // The `types` interface is types-only, but the generated linker bound still
 // requires its (empty) host trait.
-impl margo::plugin::types::Host for HostState {}
+impl mandir::plugin::types::Host for HostState {}
 
 /// Max wasm linear memory a single plugin instance may grow to. Comfortably
 /// above any real UI plugin's needs; caps the blast radius of a
@@ -814,7 +814,7 @@ impl PluginInstance {
         self.store.set_fuel(CALL_FUEL)?;
         let nodes = self
             .bindings
-            .margo_plugin_guest()
+            .mandir_plugin_guest()
             .call_view(&mut self.store)?;
         Ok(nodes.into_iter().map(to_ui_node).collect())
     }
@@ -824,7 +824,7 @@ impl PluginInstance {
         self.store.set_fuel(CALL_FUEL)?;
         let nodes = self
             .bindings
-            .margo_plugin_guest()
+            .mandir_plugin_guest()
             .call_update(&mut self.store, &to_wit_event(event))?;
         Ok(nodes.into_iter().map(to_ui_node).collect())
     }

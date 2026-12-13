@@ -1,6 +1,6 @@
 use crate::OutputInfo;
 use gtk4::prelude::{Cast, ListModelExt, MonitorExt};
-use mshell_services::margo_service;
+use mshell_services::mandir_service;
 use relm4::gtk::gdk;
 use std::path::PathBuf;
 
@@ -21,9 +21,9 @@ pub(crate) fn find_gdk_monitor(
 }
 
 /// `YYYY_MM_DD_HH_MM_SS` in local time (what the user's clock shows, like
-/// `mscreenshot` and the log files — see `margo_logging::local_timestamp`).
+/// `mscreenshot` and the log files — see `mandir_logging::local_timestamp`).
 fn file_stamp() -> String {
-    margo_logging::local_timestamp("%Y_%m_%d_%H_%M_%S")
+    mandir_logging::local_timestamp("%Y_%m_%d_%H_%M_%S")
 }
 
 pub(crate) fn default_screenshot_path() -> PathBuf {
@@ -43,7 +43,7 @@ pub(crate) fn default_recording_path() -> PathBuf {
 /// The compositor's outputs, in layout (logical) coordinates — position
 /// *and* size, see [`OutputInfo`].
 pub fn query_outputs() -> crate::common::Result<Vec<OutputInfo>> {
-    let monitors = margo_service().monitors.get();
+    let monitors = mandir_service().monitors.get();
 
     Ok(monitors
         .into_iter()
@@ -97,9 +97,9 @@ mod tests {
     #[test]
     fn file_names_use_local_time() {
         let fmt = "%Y_%m_%d_%H_%M_%S";
-        let before = margo_logging::local_timestamp(fmt);
+        let before = mandir_logging::local_timestamp(fmt);
         let shot = default_screenshot_path();
-        let after = margo_logging::local_timestamp(fmt);
+        let after = mandir_logging::local_timestamp(fmt);
         let name = shot.file_name().unwrap().to_str().unwrap();
         let stamp = name.strip_suffix("_screenshot.png").unwrap();
         assert!(

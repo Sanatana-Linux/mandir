@@ -10,7 +10,7 @@
 //! Bottom card: an **agenda** for the selected day (title · time · location),
 //! fed by the `mcal` calendar core. Selecting a day on the grid refills it.
 //!
-//! Data: `mcal::load_all` reads the local calendar dir (`~/.config/margo/
+//! Data: `mcal::load_all` reads the local calendar dir (`~/.config/mandir/
 //! calendars`) — and, once configured, remote ICS subscriptions — off the GTK
 //! thread via a relm4 command; the result comes back as `EventsLoaded`. The
 //! load is (re)kicked on menu reveal so newly-dropped `.ics` files show up.

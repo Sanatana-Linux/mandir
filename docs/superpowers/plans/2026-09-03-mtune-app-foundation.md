@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Fork the upstream GPL-3.0 GTK music player at `~/.kod/amberol` into a new, fully de-branded margo workspace crate `mtune` that builds with `cargo`, then add the folder-first library subsystem (persistent roots, recursive scan, inotify watch, tag-index cache) so `mtune` auto-plays everything under the configured music folders on launch.
+**Goal:** Fork the upstream GPL-3.0 GTK music player at `~/.kod/amberol` into a new, fully de-branded mandir workspace crate `mtune` that builds with `cargo`, then add the folder-first library subsystem (persistent roots, recursive scan, inotify watch, tag-index cache) so `mtune` auto-plays everything under the configured music folders on launch.
 
-**Architecture:** `mtune` is a top-level workspace member alongside `margo/`, `mkeys/`, `mvpn/`. The upstream `audio/` engine and all UI widget modules are copied verbatim and only *renamed* (no relm4 rewrite). The meson build is replaced by a `build.rs` + `glib-build-tools` gresource compile; Blueprint `.blp` templates are compiled to `.ui` once and committed. The new `src/library/` subsystem (config, scanner, watcher, index) plugs into the existing `Queue` / `Song` API — `Song::from_uri` + `Queue::add_song` — and into `Application` startup.
+**Architecture:** `mtune` is a top-level workspace member alongside `mandir/`, `mkeys/`, `mvpn/`. The upstream `audio/` engine and all UI widget modules are copied verbatim and only *renamed* (no relm4 rewrite). The meson build is replaced by a `build.rs` + `glib-build-tools` gresource compile; Blueprint `.blp` templates are compiled to `.ui` once and committed. The new `src/library/` subsystem (config, scanner, watcher, index) plugs into the existing `Queue` / `Song` API — `Song::from_uri` + `Queue::add_song` — and into `Application` startup.
 
 **Tech Stack:** Rust (edition 2024), gtk4 0.11 + libadwaita 0.9 + gtk-rs (mtune-local, current generation), gstreamer / gstreamer-play / gstreamer-audio 0.25, `lofty` 0.24, `mpris-server` 0.10, `serde` + `toml`, `notify` (inotify), `ignore` or `walkdir` (scan), `glib-build-tools` (build). Cargo workspace, `just`, `install.sh`.
 
@@ -12,12 +12,12 @@
 
 ## Global Constraints
 
-- **Crate / binary name:** `mtune`. **Display name:** `Tune`. **App-ID / `app_id` / gschema id:** `org.margo.Tune`. **gresource / gschema path:** `/org/margo/Tune/`. **D-Bus names:** `org.margo.Tune` and `org.mpris.MediaPlayer2.org.margo.Tune`. Copy these verbatim.
+- **Crate / binary name:** `mtune`. **Display name:** `Tune`. **App-ID / `app_id` / gschema id:** `org.mandir.Tune`. **gresource / gschema path:** `/org/mandir/Tune/`. **D-Bus names:** `org.mandir.Tune` and `org.mpris.MediaPlayer2.org.mandir.Tune`. Copy these verbatim.
 - **De-brand rule:** after the fork, `mtune/` must contain **zero** case-insensitive occurrences of `amberol`, `io.bassi`, `bassi`, `ebassi`, or the upstream `AmberolXxx` glib type-name prefix. A CI grep-gate (`scripts/mtune-debrand-gate.sh`) enforces this and runs inside `just check`. The upstream GPL-3.0 licence text and a name-free author-copyright attribution line are kept in `mtune/licenses/`.
 - **No relm4 rewrite** of the app UI — keep the fork's raw gtk-rs subclassing + composite templates.
-- **Dependency split:** non-GUI deps → `workspace = true` (exact match with margo: `serde`, `serde_json`, `toml`, `zbus`, `tracing`, `tracing-subscriber`, `anyhow`, `regex`, `sha2`, `clap` if used). GUI stack → mtune-local, current generation (`gtk4`/`gdk4` 0.11, `libadwaita` 0.9, `gstreamer*` 0.25, `gdk-pixbuf` 0.22, `lofty` 0.24, `mpris-server` 0.10, `color-thief`, `fuzzy-matcher`, plus `notify`, `ignore`). **`ashpd` is dropped.**
+- **Dependency split:** non-GUI deps → `workspace = true` (exact match with mandir: `serde`, `serde_json`, `toml`, `zbus`, `tracing`, `tracing-subscriber`, `anyhow`, `regex`, `sha2`, `clap` if used). GUI stack → mtune-local, current generation (`gtk4`/`gdk4` 0.11, `libadwaita` 0.9, `gstreamer*` 0.25, `gdk-pixbuf` 0.22, `lofty` 0.24, `mpris-server` 0.10, `color-thief`, `fuzzy-matcher`, plus `notify`, `ignore`). **`ashpd` is dropped.**
 - **`Cargo.lock` must be regenerated and committed** in the same commit as any dependency change (AUR `makepkg --locked` breaks otherwise — see `reference_cargo_lock_locked_packaging`).
-- **Config world:** `~/.config/margo/mtune.toml` is mtune's own file at the config-dir root (like `mpower.toml`). It is **not** `margo-config` and **not** `mshell-config` / `config_manager()`. Re-read on change.
+- **Config world:** `~/.config/mandir/mtune.toml` is mtune's own file at the config-dir root (like `mpower.toml`). It is **not** `mandir-config` and **not** `mshell-config` / `config_manager()`. Re-read on change.
 - **Panic ratchet:** the repo-wide `.unwrap()/.expect()/panic!(…)` count (`scripts/panic-baseline.txt`, currently `315`) may only grow with a commit-message justification. Harden `audio/` where practical; raise the baseline for the rest with the rationale "mtune is a standalone application binary — a panic kills only the music player, not the compositor or the bar."
 - **No live key injection** to test the GUI (see `feedback_no_live_key_injection`). GUI verification is: it builds, it opens, `cargo run` plays a folder; the user drives the keyboard.
 - **Network:** the first `cargo build -p mtune` fetches gtk4 0.11 / gstreamer / libadwaita — run build/test steps on a networked machine.
@@ -44,16 +44,16 @@
 | `mtune/src/assets/icons/*.svg` | in-app action icons — copied verbatim (reskin is Phase 5) |
 | `mtune/src/mtune.gresource.xml` | gresource manifest (was `amberol.gresource.xml`) |
 | `mtune/src/library/mod.rs` | `pub mod config; pub mod scanner; pub mod watcher; pub mod index;` + `LibraryEvent` enum |
-| `mtune/src/library/config.rs` | parse/write `~/.config/margo/mtune.toml`; `MtuneConfig` struct + defaults + `~` expansion + a `notify` watch on the file |
+| `mtune/src/library/config.rs` | parse/write `~/.config/mandir/mtune.toml`; `MtuneConfig` struct + defaults + `~` expansion + a `notify` watch on the file |
 | `mtune/src/library/scanner.rs` | off-thread recursive folder scan streaming playable file paths over a channel |
 | `mtune/src/library/watcher.rs` | debounced inotify watcher on the roots → `LibraryEvent::{Added,Removed}` |
-| `mtune/src/library/index.rs` | on-disk tag cache `~/.cache/margo/mtune/index.json` with per-file mtime invalidation |
-| `mtune/data/org.margo.Tune.desktop.in` | desktop entry (no meson `.in.in` double-template — a single `@bindir@`-free file, icons by app-id) |
-| `mtune/data/org.margo.Tune.metainfo.xml` | AppStream metainfo — Tune, margo URLs, attribution |
-| `mtune/data/org.margo.Tune.service` | D-Bus service file (`Exec=/usr/bin/mtune --gapplication-service`) |
-| `mtune/data/org.margo.Tune.gschema.xml` | GSettings schema (window geometry, recolouring, replay-gain, background-play, resume state) |
-| `mtune/data/icons/hicolor/scalable/apps/org.margo.Tune.svg` | colour app icon (placeholder until Phase 5) |
-| `mtune/data/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg` | symbolic app icon = tray logo (placeholder until Phase 5) |
+| `mtune/src/library/index.rs` | on-disk tag cache `~/.cache/mandir/mtune/index.json` with per-file mtime invalidation |
+| `mtune/data/org.mandir.Tune.desktop.in` | desktop entry (no meson `.in.in` double-template — a single `@bindir@`-free file, icons by app-id) |
+| `mtune/data/org.mandir.Tune.metainfo.xml` | AppStream metainfo — Tune, mandir URLs, attribution |
+| `mtune/data/org.mandir.Tune.service` | D-Bus service file (`Exec=/usr/bin/mtune --gapplication-service`) |
+| `mtune/data/org.mandir.Tune.gschema.xml` | GSettings schema (window geometry, recolouring, replay-gain, background-play, resume state) |
+| `mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg` | colour app icon (placeholder until Phase 5) |
+| `mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg` | symbolic app icon = tray logo (placeholder until Phase 5) |
 | `mtune/po/**` | translations — infra kept, project name scrubbed |
 | `mtune/licenses/GPL-3.0-or-later.txt` + `mtune/licenses/ATTRIBUTION` | licence + name-free attribution |
 
@@ -87,14 +87,14 @@
 - [ ] **Step 1: Copy the upstream tree**
 
 ```bash
-cd /repo/archive/.kod/margo
+cd /repo/archive/.kod/mandir
 rsync -a --exclude='.git' --exclude='target' ~/.kod/amberol/ mtune/
 ```
 
 - [ ] **Step 2: Strip upstream infra files**
 
 ```bash
-cd /repo/archive/.kod/margo/mtune
+cd /repo/archive/.kod/mandir/mtune
 rm -rf build-aux subprojects data/screenshots .reuse
 rm -f meson.build meson_options.txt src/meson.build src/gtk/meson.build \
       data/meson.build data/icons/meson.build po/meson.build \
@@ -128,7 +128,7 @@ edition.workspace = true
 license = "GPL-3.0-or-later"
 repository.workspace = true
 rust-version.workspace = true
-description = "Folder-first music player for the margo desktop"
+description = "Folder-first music player for the mandir desktop"
 
 [[bin]]
 name = "mtune"
@@ -156,7 +156,7 @@ once_cell = "1"
 # Library subsystem (Phase 2)
 notify = "8"
 ignore = "0.4"
-# Shared with margo — pinned to the workspace
+# Shared with mandir — pinned to the workspace
 serde = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }
@@ -177,7 +177,7 @@ workspace = true
 
 - [ ] **Step 5: Register the crate**
 
-In `/repo/archive/.kod/margo/Cargo.toml`, add `"mtune",` to `[workspace] members` (keep the list's ordering style — put it after `"mtm",` alphabetically, or wherever the m-crates sit).
+In `/repo/archive/.kod/mandir/Cargo.toml`, add `"mtune",` to `[workspace] members` (keep the list's ordering style — put it after `"mtm",` alphabetically, or wherever the m-crates sit).
 
 - [ ] **Step 6: Verify the workspace sees it**
 
@@ -187,7 +187,7 @@ Expected: the list contains `mtune`. (A full `cargo build` will still fail — `
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /repo/archive/.kod/margo
+cd /repo/archive/.kod/mandir
 git add mtune Cargo.toml
 git commit -m "feat(mtune): vendor the upstream player source as a workspace crate
 
@@ -206,11 +206,11 @@ Claude-Session: https://claude.ai/code/session_01QtWkq4eTWDHYM32zyD8vdZ"
 **Files:**
 - Modify: every file under `mtune/src/`, `mtune/data/`, `mtune/po/`
 - Create: `mtune/src/config.rs`, `scripts/mtune-debrand-gate.sh`
-- Rename: `mtune/src/amberol.gresource.xml` → `mtune/src/mtune.gresource.xml`; `mtune/data/io.bassi.Amberol.*` → `mtune/data/org.margo.Tune.*`; `mtune/data/icons/**/io.bassi.Amberol*.svg` → `org.margo.Tune*.svg`
+- Rename: `mtune/src/amberol.gresource.xml` → `mtune/src/mtune.gresource.xml`; `mtune/data/io.bassi.Amberol.*` → `mtune/data/org.mandir.Tune.*`; `mtune/data/icons/**/io.bassi.Amberol*.svg` → `org.mandir.Tune*.svg`
 - Delete: `mtune/src/config.rs.in`
 
 **Interfaces:**
-- Produces: `APPLICATION_ID = "org.margo.Tune"` and friends in `mtune/src/config.rs`; a de-branded tree with zero `amberol`/`io.bassi` strings; `scripts/mtune-debrand-gate.sh` exiting 0.
+- Produces: `APPLICATION_ID = "org.mandir.Tune"` and friends in `mtune/src/config.rs`; a de-branded tree with zero `amberol`/`io.bassi` strings; `scripts/mtune-debrand-gate.sh` exiting 0.
 
 - [ ] **Step 1: Write the grep-gate first (it should FAIL now)**
 
@@ -248,7 +248,7 @@ Delete `mtune/src/config.rs.in`. Create `mtune/src/config.rs`:
 
 pub static VERSION: &str = env!("CARGO_PKG_VERSION");
 pub static GETTEXT_PACKAGE: &str = "mtune";
-pub static APPLICATION_ID: &str = "org.margo.Tune";
+pub static APPLICATION_ID: &str = "org.mandir.Tune";
 pub static PROFILE: &str = "";
 
 /// Localedir: the system dir in a packaged build, the source `po/` tree in dev.
@@ -273,16 +273,16 @@ pub fn pkgdatadir() -> String {
 Run these in order (GNU `sed` in-place):
 
 ```bash
-cd /repo/archive/.kod/margo/mtune
+cd /repo/archive/.kod/mandir/mtune
 
 # glib type-name prefixes and the crate/domain word
 grep -rlZ 'Amberol' src/ | xargs -0 sed -i 's/Amberol/Tune/g'
 grep -rlZ 'amberol' src/ | xargs -0 sed -i 's/amberol/mtune/g'
 
 # app-id / dbus / gresource path
-grep -rlZ 'io\.bassi\.Amberol' src/ | xargs -0 sed -i 's/io\.bassi\.Amberol/org.margo.Tune/g'
-grep -rlZ 'io/bassi/Amberol'   src/ | xargs -0 sed -i 's#io/bassi/Amberol#org/margo/Tune#g'
-grep -rlZ '/io/bassi/'         src/ | xargs -0 sed -i 's#/io/bassi/#/org/margo/#g'
+grep -rlZ 'io\.bassi\.Amberol' src/ | xargs -0 sed -i 's/io\.bassi\.Amberol/org.mandir.Tune/g'
+grep -rlZ 'io/bassi/Amberol'   src/ | xargs -0 sed -i 's#io/bassi/Amberol#org/mandir/Tune#g'
+grep -rlZ '/io/bassi/'         src/ | xargs -0 sed -i 's#/io/bassi/#/org/mandir/#g'
 
 # rename the gresource manifest
 git mv src/amberol.gresource.xml src/mtune.gresource.xml 2>/dev/null || mv src/amberol.gresource.xml src/mtune.gresource.xml
@@ -292,7 +292,7 @@ Then **manually review** these files for leftovers the blanket rename can mangle
 - `src/main.rs` — `glib::set_application_name("Tune")`, `glib::set_program_name(Some("mtune"))`, `PULSE_PROP_application.name` → `"Tune"`, `PULSE_PROP_media.role` stays `"music"`, `PULSE_PROP_application.icon_name` → app-id. The log-domain filter `builder.filter(Some("mtune"), …)` must match the crate name. Resource load: `PKGDATADIR.to_owned() + "/mtune.gresource"`.
 - `src/audio/player.rs` — `#[enum_type(name = "TuneRepeatMode")]`, `#[enum_type(name = "TuneReplayGainMode")]` (the blanket sed already did this; confirm).
 - `src/audio/mpris_controller.rs` — `Player::builder(APPLICATION_ID).identity("Tune").desktop_entry(APPLICATION_ID)`.
-- `src/config.rs` — untouched by the sed (it's the new file); confirm `APPLICATION_ID = "org.margo.Tune"`.
+- `src/config.rs` — untouched by the sed (it's the new file); confirm `APPLICATION_ID = "org.mandir.Tune"`.
 
 - [ ] **Step 4: Fix the `main.rs` config call sites**
 
@@ -301,29 +301,29 @@ In `mtune/src/main.rs`, the `use config::{APPLICATION_ID, GETTEXT_PACKAGE, LOCAL
 - [ ] **Step 5: Rename + scrub the `data/` files**
 
 ```bash
-cd /repo/archive/.kod/margo/mtune/data
-for f in io.bassi.Amberol.*; do git mv "$f" "${f/io.bassi.Amberol/org.margo.Tune}" 2>/dev/null || mv "$f" "${f/io.bassi.Amberol/org.margo.Tune}"; done
+cd /repo/archive/.kod/mandir/mtune/data
+for f in io.bassi.Amberol.*; do git mv "$f" "${f/io.bassi.Amberol/org.mandir.Tune}" 2>/dev/null || mv "$f" "${f/io.bassi.Amberol/org.mandir.Tune}"; done
 cd icons
-find . -name 'io.bassi.Amberol*' | while read -r p; do mv "$p" "${p/io.bassi.Amberol/org.margo.Tune}"; done
+find . -name 'io.bassi.Amberol*' | while read -r p; do mv "$p" "${p/io.bassi.Amberol/org.mandir.Tune}"; done
 ```
 
-Then rewrite each `data/org.margo.Tune.*` file:
+Then rewrite each `data/org.mandir.Tune.*` file:
 
-`data/org.margo.Tune.gschema.xml`:
+`data/org.mandir.Tune.gschema.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist gettext-domain="mtune">
-  <enum id="org.margo.Tune.ReplayGainMode">
+  <enum id="org.mandir.Tune.ReplayGainMode">
     <value nick="album" value="0"/>
     <value nick="track" value="1"/>
     <value nick="off" value="2"/>
   </enum>
-  <schema id="org.margo.Tune" path="/org/margo/Tune/">
+  <schema id="org.mandir.Tune" path="/org/mandir/Tune/">
     <key name="window-width" type="i"><default>600</default></key>
     <key name="window-height" type="i"><default>300</default></key>
     <key name="enable-recoloring" type="b"><default>true</default></key>
-    <key name="replay-gain" enum="org.margo.Tune.ReplayGainMode"><default>'off'</default></key>
+    <key name="replay-gain" enum="org.mandir.Tune.ReplayGainMode"><default>'off'</default></key>
     <key name="background-play" type="b"><default>true</default></key>
     <key name="resume-uri" type="s"><default>''</default></key>
     <key name="resume-position" type="t"><default>0</default></key>
@@ -331,7 +331,7 @@ Then rewrite each `data/org.margo.Tune.*` file:
 </schemalist>
 ```
 
-`data/org.margo.Tune.desktop.in` (drop the meson `.in.in` double-template; keep one `.in` for gettext `Name`/`Comment` only, or make it plain — plain is simpler):
+`data/org.mandir.Tune.desktop.in` (drop the meson `.in.in` double-template; keep one `.in` for gettext `Name`/`Comment` only, or make it plain — plain is simpler):
 
 ```ini
 [Desktop Entry]
@@ -340,7 +340,7 @@ GenericName=Music Player
 Comment=Play everything in a folder
 TryExec=mtune
 Exec=mtune %U
-Icon=org.margo.Tune
+Icon=org.mandir.Tune
 Terminal=false
 Type=Application
 Categories=GTK;Music;Audio;AudioVideo;
@@ -351,29 +351,29 @@ DBusActivatable=true
 MimeType=audio/mpeg;audio/wav;audio/x-aac;audio/x-aiff;audio/x-ape;audio/x-flac;audio/x-m4a;audio/x-m4b;audio/x-mp1;audio/x-mp2;audio/x-mp3;audio/x-mpg;audio/x-mpeg;audio/x-mpegurl;audio/x-opus+ogg;audio/x-pn-aiff;audio/x-pn-au;audio/x-pn-wav;audio/x-speex;audio/x-vorbis;audio/x-vorbis+ogg;audio/x-wavpack;inode/directory;
 ```
 
-`data/org.margo.Tune.service`:
+`data/org.mandir.Tune.service`:
 
 ```ini
 [D-BUS Service]
-Name=org.margo.Tune
+Name=org.mandir.Tune
 Exec=/usr/bin/mtune --gapplication-service
 ```
 
-`data/org.margo.Tune.metainfo.xml` — hand-write a minimal AppStream file: `<id>org.margo.Tune</id>`, `<name>Tune</name>`, `<summary>Folder-first music player for the margo desktop</summary>`, `<project_license>GPL-3.0-or-later</project_license>`, `<metadata_license>CC0-1.0</metadata_license>`, `<developer id="org.margo"><name>margo</name></developer>`, a `<description>` paragraph, `<url type="homepage">https://github.com/kenanpelit/margo</url>`, `<launchable type="desktop-id">org.margo.Tune.desktop</launchable>`. No screenshots yet.
+`data/org.mandir.Tune.metainfo.xml` — hand-write a minimal AppStream file: `<id>org.mandir.Tune</id>`, `<name>Tune</name>`, `<summary>Folder-first music player for the mandir desktop</summary>`, `<project_license>GPL-3.0-or-later</project_license>`, `<metadata_license>CC0-1.0</metadata_license>`, `<developer id="org.mandir"><name>mandir</name></developer>`, a `<description>` paragraph, `<url type="homepage">https://github.com/kenanpelit/mandir</url>`, `<launchable type="desktop-id">org.mandir.Tune.desktop</launchable>`. No screenshots yet.
 
 - [ ] **Step 6: Fix the gresource manifest**
 
-Edit `mtune/src/mtune.gresource.xml`: the `prefix` attributes are now `/org/margo/Tune/icons/scalable/actions/` and `/org/margo/Tune` (the sed did this — confirm). Leave the `.ui` `<file>` entries as-is (Task 3 produces those `.ui` files).
+Edit `mtune/src/mtune.gresource.xml`: the `prefix` attributes are now `/org/mandir/Tune/icons/scalable/actions/` and `/org/mandir/Tune` (the sed did this — confirm). Leave the `.ui` `<file>` entries as-is (Task 3 produces those `.ui` files).
 
 - [ ] **Step 7: Scrub `po/`**
 
 ```bash
-cd /repo/archive/.kod/margo/mtune/po
+cd /repo/archive/.kod/mandir/mtune/po
 # POTFILES.in: repoint at the renamed data files and the .ui (not .blp — Task 3 converts them)
 cat > POTFILES.in <<'EOF'
-data/org.margo.Tune.desktop.in
-data/org.margo.Tune.gschema.xml
-data/org.margo.Tune.metainfo.xml
+data/org.mandir.Tune.desktop.in
+data/org.mandir.Tune.gschema.xml
+data/org.mandir.Tune.metainfo.xml
 src/gtk/playback-control.ui
 src/gtk/playlist-view.ui
 src/gtk/queue-row.ui
@@ -404,7 +404,7 @@ In `justfile`, the `check:` recipe — add a line `./scripts/mtune-debrand-gate.
 
 ```bash
 git add -A
-git commit -m "feat(mtune): de-brand — org.margo.Tune identity, no upstream strings
+git commit -m "feat(mtune): de-brand — org.mandir.Tune identity, no upstream strings
 
 Global identifier rename (AmberolXxx -> TuneXxx, app-id, gresource/gschema
 path, dbus names), data files renamed + rewritten, config.rs.in -> plain
@@ -431,7 +431,7 @@ Claude-Session: https://claude.ai/code/session_01QtWkq4eTWDHYM32zyD8vdZ"
 - [ ] **Step 1: Compile every `.blp` to `.ui`**
 
 ```bash
-cd /repo/archive/.kod/margo/mtune/src/gtk
+cd /repo/archive/.kod/mandir/mtune/src/gtk
 for f in *.blp; do
   blueprint-compiler compile "$f" --output "${f%.blp}.ui"
 done
@@ -447,7 +447,7 @@ If any `Amberol` slipped through, `sed -i 's/Amberol/Tune/g' *.ui` and re-run th
 - [ ] **Step 3: Delete the `.blp` sources**
 
 ```bash
-cd /repo/archive/.kod/margo/mtune/src/gtk
+cd /repo/archive/.kod/mandir/mtune/src/gtk
 rm -f *.blp
 ```
 
@@ -588,7 +588,7 @@ let _ = self.app_sender.send_blocking(ApplicationAction::BackgroundHold(
 - [ ] **Step 4: Build + manual check**
 
 Run: `cargo build -p mtune && cargo run -p mtune`
-Manual: open a folder, start playback, close the window → the process stays alive and audio continues (check `pgrep -a mtune` and that sound keeps playing). Stop playback with no window (via `playerctl --player=org.margo.Tune stop` or by reopening and pausing) → process exits. Toggle the `background-play` GSetting off → closing the window while playing exits immediately.
+Manual: open a folder, start playback, close the window → the process stays alive and audio continues (check `pgrep -a mtune` and that sound keeps playing). Stop playback with no window (via `playerctl --player=org.mandir.Tune stop` or by reopening and pausing) → process exits. Toggle the `background-play` GSetting off → closing the window while playing exits immediately.
 
 - [ ] **Step 5: Commit**
 
@@ -596,7 +596,7 @@ Manual: open a folder, start playback, close the window → the process stays al
 git add -A
 git commit -m "feat(mtune): drop ashpd; keep-alive via gio hold guard
 
-The upstream Background portal call is removed (margo does not service it).
+The upstream Background portal call is removed (mandir does not service it).
 Windowless playback is now a gio::Application::hold() guard, held while
 playback != stopped and background-play is enabled, released otherwise.
 
@@ -623,38 +623,38 @@ Add after the `dots:` recipe:
 mtune:
     cargo build --release -p mtune
     sudo install -m755 target/release/mtune {{bindir}}/mtune
-    sudo install -Dm644 mtune/data/org.margo.Tune.desktop.in /usr/share/applications/org.margo.Tune.desktop
-    sudo install -Dm644 mtune/data/org.margo.Tune.gschema.xml /usr/share/glib-2.0/schemas/org.margo.Tune.gschema.xml
+    sudo install -Dm644 mtune/data/org.mandir.Tune.desktop.in /usr/share/applications/org.mandir.Tune.desktop
+    sudo install -Dm644 mtune/data/org.mandir.Tune.gschema.xml /usr/share/glib-2.0/schemas/org.mandir.Tune.gschema.xml
     sudo glib-compile-schemas /usr/share/glib-2.0/schemas
-    sudo install -Dm644 mtune/data/icons/hicolor/scalable/apps/org.margo.Tune.svg /usr/share/icons/hicolor/scalable/apps/org.margo.Tune.svg
-    sudo install -Dm644 mtune/data/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg /usr/share/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg
+    sudo install -Dm644 mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg /usr/share/icons/hicolor/scalable/apps/org.mandir.Tune.svg
+    sudo install -Dm644 mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg /usr/share/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg
     @echo "mtune installed"
 ```
 
-Change `all: margo shell cli dots` → `all: margo shell cli dots mtune`.
+Change `all: mandir shell cli dots` → `all: mandir shell cli dots mtune`.
 
 - [ ] **Step 2: `install.sh`**
 
-In the binary loop (`for bin in margo start-margo mctl … mcal; do`), append `mtune`. After the man-pages block, add an mtune assets block mirroring the margo `.desktop` / icon install already there:
+In the binary loop (`for bin in mandir start-mandir mctl … mcal; do`), append `mtune`. After the man-pages block, add an mtune assets block mirroring the mandir `.desktop` / icon install already there:
 
 ```bash
   # ── mtune (music player) assets ──
-  install_file 644 "${REPO_ROOT}/mtune/data/org.margo.Tune.desktop.in" \
-    "/usr/share/applications/org.margo.Tune.desktop"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.margo.Tune.metainfo.xml" \
-    "/usr/share/metainfo/org.margo.Tune.metainfo.xml"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.margo.Tune.service" \
-    "/usr/share/dbus-1/services/org.margo.Tune.service"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.margo.Tune.gschema.xml" \
-    "/usr/share/glib-2.0/schemas/org.margo.Tune.gschema.xml"
-  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/scalable/apps/org.margo.Tune.svg" \
-    "/usr/share/icons/hicolor/scalable/apps/org.margo.Tune.svg"
-  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg" \
-    "/usr/share/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg"
+  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.desktop.in" \
+    "/usr/share/applications/org.mandir.Tune.desktop"
+  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.metainfo.xml" \
+    "/usr/share/metainfo/org.mandir.Tune.metainfo.xml"
+  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.service" \
+    "/usr/share/dbus-1/services/org.mandir.Tune.service"
+  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.gschema.xml" \
+    "/usr/share/glib-2.0/schemas/org.mandir.Tune.gschema.xml"
+  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg" \
+    "/usr/share/icons/hicolor/scalable/apps/org.mandir.Tune.svg"
+  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg" \
+    "/usr/share/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg"
   $SUDO glib-compile-schemas /usr/share/glib-2.0/schemas || true
 ```
 
-Add the same paths to the uninstall list near the end (grep for `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.margo.service` and add the mtune paths alongside).
+Add the same paths to the uninstall list near the end (grep for `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service` and add the mtune paths alongside).
 
 - [ ] **Step 3: Regenerate `Cargo.lock`**
 
@@ -715,7 +715,7 @@ git push
   - `struct LibrarySection { roots: Vec<PathBuf>, scan_on_start: bool, watch: bool, recursive: bool, extensions: Vec<String> }`
   - `struct PlaybackSection { on_start: OnStart }` where `enum OnStart { Resume, Library, Nothing }` (`#[serde(rename_all = "lowercase")]`, default `Resume`)
   - `struct BehaviourSection { close_to_tray: bool, single_instance: bool }`
-  - `fn MtuneConfig::path() -> PathBuf` → `~/.config/margo/mtune.toml` (respects `XDG_CONFIG_HOME`)
+  - `fn MtuneConfig::path() -> PathBuf` → `~/.config/mandir/mtune.toml` (respects `XDG_CONFIG_HOME`)
   - `fn MtuneConfig::load() -> MtuneConfig` (missing/broken file → `Default`, logs a warning on parse error)
   - `fn MtuneConfig::save(&self) -> anyhow::Result<()>` (creates parent dir, atomic write via temp + rename)
   - `fn LibrarySection::resolved_roots(&self) -> Vec<PathBuf>` (each root `~`- and `$HOME`-expanded, non-existent dropped with a warning)
@@ -905,7 +905,7 @@ impl MtuneConfig {
             .unwrap_or_else(|_| {
                 PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".config")
             });
-        base.join("margo").join("mtune.toml")
+        base.join("mandir").join("mtune.toml")
     }
     pub fn load() -> Self { Self::load_from(&Self::path()) }
     pub fn load_from(p: &Path) -> Self {
@@ -1167,7 +1167,7 @@ Claude-Session: https://claude.ai/code/session_01QtWkq4eTWDHYM32zyD8vdZ"
 - Produces:
   - `struct IndexEntry { path: PathBuf, mtime: u64, title: String, artist: String, album: String, duration_secs: u64 }` (`Serialize, Deserialize, Clone`)
   - `struct LibraryIndex { entries: Vec<IndexEntry> }` (`Default`)
-  - `fn LibraryIndex::path() -> PathBuf` → `~/.cache/margo/mtune/index.json` (respects `XDG_CACHE_HOME`)
+  - `fn LibraryIndex::path() -> PathBuf` → `~/.cache/mandir/mtune/index.json` (respects `XDG_CACHE_HOME`)
   - `fn LibraryIndex::load() -> LibraryIndex` / `load_from(&Path)` (missing/corrupt → empty)
   - `fn LibraryIndex::save(&self) -> anyhow::Result<()>` / `save_to(&Path)` (atomic)
   - `fn LibraryIndex::fresh_paths(&self) -> Vec<PathBuf>` — entries whose file still exists with an unchanged mtime
@@ -1290,7 +1290,7 @@ impl LibraryIndex {
             .unwrap_or_else(|_| {
                 PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".cache")
             });
-        base.join("margo").join("mtune").join("index.json")
+        base.join("mandir").join("mtune").join("index.json")
     }
     pub fn load() -> Self { Self::load_from(&Self::path()) }
     pub fn load_from(p: &Path) -> Self {
@@ -1351,7 +1351,7 @@ Expected: PASS.
 git add mtune/src/library/index.rs
 git commit -m "feat(mtune): on-disk tag index with mtime invalidation
 
-LibraryIndex <-> ~/.cache/margo/mtune/index.json (atomic write, corrupt
+LibraryIndex <-> ~/.cache/mandir/mtune/index.json (atomic write, corrupt
 -> empty). reconcile() classifies found paths into added/removed/stale
 by mtime. 4 tests.
 
@@ -1748,7 +1748,7 @@ Expected: PASS. The panic baseline may tick up by a couple from the new `.expect
 
 Manual checklist:
 1. `mkdir -p /tmp/mtune-lib && cp <a few .mp3/.flac> /tmp/mtune-lib/` (include a subfolder).
-2. `printf '[library]\nroots = ["/tmp/mtune-lib"]\n' > ~/.config/margo/mtune.toml`
+2. `printf '[library]\nroots = ["/tmp/mtune-lib"]\n' > ~/.config/mandir/mtune.toml`
 3. `cargo run -p mtune` → window opens, "library scan done, N tracks" in the log, queue is populated, playback resumes/starts per `on_start`.
 4. `cp another.flac /tmp/mtune-lib/sub/` → within ~1s it appears in the queue.
 5. `rm /tmp/mtune-lib/sub/another.flac` → it disappears from the queue.
@@ -1800,7 +1800,7 @@ git push
 | §4 Ad-hoc "add folder" kept | inherited from upstream (untouched) — verified in Task 3 step 7 |
 | §4 Load order folder→album→track | Task 7 (sort) + upstream `sort.rs` |
 | Reskin (§3 style.css, icons, font), matugen (§8) | **deferred to Phase 5 — own plan** |
-| MPRIS `TrackList`, `org.margo.Tune` iface, tray (§5, §6) | **deferred to Phase 3 — own plan** |
+| MPRIS `TrackList`, `org.mandir.Tune` iface, tray (§5, §6) | **deferred to Phase 3 — own plan** |
 | Shell pill + menu + Settings (§7) | **deferred to Phase 4 — own plan** |
 
 Deferred items are explicitly out of this plan's scope (stated in the header). No in-scope spec item is unaddressed.

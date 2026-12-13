@@ -144,7 +144,7 @@ impl AuditState {
 }
 
 pub(crate) async fn probe() -> AuditState {
-    if !margo_fs::path::on_path("arch-audit") {
+    if !mandir_fs::path::on_path("arch-audit") {
         return AuditState::Missing;
     }
     match tokio::process::Command::new("arch-audit")

@@ -1,7 +1,7 @@
 //! The GUI greeter's startup command: launch mgreet with the greeter socket,
 //! everything around it without.
 //!
-//! margo hands the runner's PAM conversation socket (`$MLOGIND_SOCK_FD`) to
+//! mandir hands the runner's PAM conversation socket (`$MLOGIND_SOCK_FD`) to
 //! the one command it is told to start and to nothing else it spawns. That
 //! command used to be a shell line, `mkeys & …; mgreet; kill …; mctl dispatch
 //! quit`, so the shell and every program it ran inherited the socket that
@@ -13,7 +13,7 @@
 //! So the startup command is this binary instead, run as the greeter user:
 //!
 //! ```text
-//! margo ──(fd inheritable in this child only)──▶ mlogind __greeter-startup
+//! mandir ──(fd inheritable in this child only)──▶ mlogind __greeter-startup
 //!   adopt the fd, close-on-exec
 //!   spawn mkeys                          (no fd, no MLOGIND_SOCK_FD)
 //!   spawn mgreet  pre_exec: clear CLOEXEC on the fd, MLOGIND_SOCK_FD=<n>
@@ -27,7 +27,7 @@
 //!
 //! It runs before any config is parsed or log opened (like the theme-sync
 //! reader): there is nothing here to configure, and the greeter user cannot
-//! write mlogind's logs. Errors go to stderr, which margo's log captures.
+//! write mlogind's logs. Errors go to stderr, which mandir's log captures.
 
 use std::ffi::OsString;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
@@ -40,7 +40,7 @@ use std::time::{Duration, Instant};
 /// mgreet path, the mctl path and, with an on-screen keyboard, the mkeys path.
 pub const ARG: &str = "__greeter-startup";
 
-/// The variable the socket's number travels in, runner → margo → us → mgreet.
+/// The variable the socket's number travels in, runner → mandir → us → mgreet.
 pub const SOCK_ENV: &str = "MLOGIND_SOCK_FD";
 
 const EXIT_BAD_ARGS: i32 = 64;
@@ -92,7 +92,7 @@ fn adopt(value: Option<&str>) -> Option<OwnedFd> {
     if unsafe { libc::fcntl(raw, libc::F_SETFD, flags | libc::FD_CLOEXEC) } < 0 {
         return None;
     }
-    // SAFETY: margo handed us this open descriptor for exactly this purpose;
+    // SAFETY: mandir handed us this open descriptor for exactly this purpose;
     // nothing else in this process refers to it.
     Some(unsafe { OwnedFd::from_raw_fd(raw) })
 }
@@ -165,7 +165,7 @@ pub(crate) fn run(plan: &Plan, sock: Option<OwnedFd>) -> i32 {
     if let Some(osk) = osk {
         stop(osk);
     }
-    // However mgreet ended, quit margo so the runner's greeter host returns.
+    // However mgreet ended, quit mandir so the runner's greeter host returns.
     if let Err(err) = without_socket(&plan.mctl)
         .args(["dispatch", "quit"])
         .status()

@@ -1,8 +1,8 @@
-//! mshell's own paths. All resolve through `margo_fs::xdg` (the one XDG
-//! rule margo and mshell share): profiles live in
-//! `<config_home>/margo/mshell/profiles`, next to margo's `config.conf`.
+//! mshell's own paths. All resolve through `mandir_fs::xdg` (the one XDG
+//! rule mandir and mshell share): profiles live in
+//! `<config_home>/mandir/mshell/profiles`, next to mandir's `config.conf`.
 
-use margo_fs::xdg;
+use mandir_fs::xdg;
 use std::path::PathBuf;
 
 pub const DEFAULT_PROFILE_NAME: &str = "default";
@@ -12,7 +12,7 @@ pub fn default_config_path() -> PathBuf {
 }
 
 pub fn profiles_dir() -> PathBuf {
-    xdg::margo_config_dir().join("mshell").join("profiles")
+    xdg::mandir_config_dir().join("mshell").join("profiles")
 }
 
 pub fn active_profile_cache_path() -> PathBuf {
@@ -46,7 +46,7 @@ pub fn is_safe_profile_name(name: &str) -> bool {
 /// auto-open stops nagging. Re-opening from Settings / `mshellctl
 /// wizard` always works regardless of this file.
 pub fn wizard_sentinel_path() -> PathBuf {
-    xdg::margo_config_dir().join(".wizard-done")
+    xdg::mandir_config_dir().join(".wizard-done")
 }
 
 #[cfg(test)]

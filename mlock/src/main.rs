@@ -1,9 +1,9 @@
-//! mlock — margo's screen locker.
+//! mlock — mandir's screen locker.
 //!
 //! Uses `ext-session-lock-v1`, the Wayland protocol designed for session
-//! locking. The compositor (margo) cooperates: while a lock is active it
+//! locking. The compositor (mandir) cooperates: while a lock is active it
 //! hides *every* surface that isn't ours, and if our process dies the
-//! session stays locked until margo's `force_unlock` is invoked.
+//! session stays locked until mandir's `force_unlock` is invoked.
 //!
 //! Stack:
 //!   • wayland-client + wayland-protocols (staging — ext-session-lock-v1)
@@ -46,7 +46,7 @@ use crate::state::MlockState;
 /// locking. mlock never had any argument parsing at all -- `mlock --help`
 /// (or any other flag) fell straight through to `run()` and genuinely
 /// locked the session, same as a bare `mlock`. That's surprising and
-/// dangerous CLI behavior on its own, and it's also what let margo's
+/// dangerous CLI behavior on its own, and it's also what let mandir's
 /// Settings -> Guide page crash the compositor: its Tools tab runs
 /// `<binary> --help` on every companion tool assuming that's always a
 /// quick, side-effect-free no-op, which was false here.
@@ -94,7 +94,7 @@ fn main() -> std::process::ExitCode {
 
 fn print_usage() {
     println!(
-        "mlock {}\nmargo's screen locker.\n\nUSAGE:\n    mlock\n\nTakes no arguments -- running it (with or without flags) locks the\ncurrent session via ext-session-lock-v1. Configuration is via config\nfiles under $XDG_CONFIG_HOME/mlock, not CLI flags.\n\nOPTIONS:\n    -h, --help       Print this message and exit\n    -V, --version    Print version information and exit\n\nENVIRONMENT:\n    MLOCK_LOG        Log filter (default: info)\n    MLOCK_LOG_FILE   Log file path (default: $XDG_RUNTIME_DIR/mlock-debug.log)",
+        "mlock {}\nmandir's screen locker.\n\nUSAGE:\n    mlock\n\nTakes no arguments -- running it (with or without flags) locks the\ncurrent session via ext-session-lock-v1. Configuration is via config\nfiles under $XDG_CONFIG_HOME/mlock, not CLI flags.\n\nOPTIONS:\n    -h, --help       Print this message and exit\n    -V, --version    Print version information and exit\n\nENVIRONMENT:\n    MLOCK_LOG        Log filter (default: info)\n    MLOCK_LOG_FILE   Log file path (default: $XDG_RUNTIME_DIR/mlock-debug.log)",
         env!("CARGO_PKG_VERSION")
     );
 }
@@ -227,7 +227,7 @@ fn run() -> Result<()> {
     // spec, if the client disconnects *without* this request having
     // reached the compositor, the session stays locked — and there
     // is no way to recover except via the compositor's emergency
-    // keybind (margo's `force_unlock`).
+    // keybind (mandir's `force_unlock`).
     //
     // We must therefore roundtrip to the compositor before exiting
     // so the unlock takes effect. Without this the user gets a

@@ -1,8 +1,8 @@
-//! mpower — automatic power-profile manager for margo (daemon + CLI).
+//! mpower — automatic power-profile manager for mandir (daemon + CLI).
 //!
 //! Replaces the external `ppp-auto-profile` timer/script. A long-lived user
 //! daemon: every tick it samples CPU load + AC/battery state and drives
-//! power-profiles-daemon per `~/.config/margo/mpower.toml`.
+//! power-profiles-daemon per `~/.config/mandir/mpower.toml`.
 //!
 //! Policy:
 //!   * **On AC** — go to *performance* on sustained high load (aggregate or a
@@ -390,7 +390,7 @@ fn apply_profile(profile: &str) {
 
 fn print_help() {
     println!(
-        "mpower — automatic power-profile manager for margo
+        "mpower — automatic power-profile manager for mandir
 
 USAGE:
     mpower [run]        Run the daemon (default).

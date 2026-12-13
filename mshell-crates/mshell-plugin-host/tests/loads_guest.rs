@@ -9,7 +9,7 @@
 //!
 //! A fixture that isn't built makes its test print `skip:` and pass, so a
 //! plain local `cargo test` works without the wasm target. CI sets
-//! `MARGO_REQUIRE_WASM_FIXTURES=1`, which turns a missing fixture into a
+//! `MANDIR_REQUIRE_WASM_FIXTURES=1`, which turns a missing fixture into a
 //! failure: the host/guest contract must never go green untested there.
 #![cfg(feature = "wasm")]
 
@@ -22,7 +22,7 @@ use std::time::Duration;
 
 /// Env var that makes a missing guest fixture fail the test instead of
 /// skipping it (set by CI and `just check`).
-const REQUIRE_FIXTURES_ENV: &str = "MARGO_REQUIRE_WASM_FIXTURES";
+const REQUIRE_FIXTURES_ENV: &str = "MANDIR_REQUIRE_WASM_FIXTURES";
 
 /// True when `value` (the [`REQUIRE_FIXTURES_ENV`] value) asks for the
 /// fixtures to be required: set, non-empty and not `0`.

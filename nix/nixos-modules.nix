@@ -4,16 +4,16 @@ self: {
   pkgs,
   ...
 }: let
-  cfg = config.programs.margo;
+  cfg = config.programs.mandir;
 in {
-  options.programs.margo = {
-    enable = lib.mkEnableOption "margo, a Rust/Smithay Wayland compositor with the mshell desktop shell";
+  options.programs.mandir = {
+    enable = lib.mkEnableOption "mandir, a Rust/Smithay Wayland compositor with the mshell desktop shell";
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = self.packages.${pkgs.stdenv.hostPlatform.system}.margo;
-      defaultText = lib.literalExpression "margo.packages.\${pkgs.stdenv.hostPlatform.system}.margo";
-      description = "The margo package to use.";
+      default = self.packages.${pkgs.stdenv.hostPlatform.system}.mandir;
+      defaultText = lib.literalExpression "mandir.packages.\${pkgs.stdenv.hostPlatform.system}.mandir";
+      description = "The mandir package to use.";
     };
 
     shell.enable = lib.mkOption {
@@ -21,8 +21,8 @@ in {
       default = true;
       description = ''
         Start mshell (bar, menus, notifications, lock screen) with every
-        margo session, as the Arch package does. The unit only runs in a
-        margo session.
+        mandir session, as the Arch package does. The unit only runs in a
+        mandir session.
       '';
     };
 
@@ -32,33 +32,33 @@ in {
       defaultText = lib.literalExpression "config.services.power-profiles-daemon.enable";
       description = ''
         Start mpower (automatic power profiles from CPU load and AC state)
-        with every margo session. It drives power-profiles-daemon.
+        with every mandir session. It drives power-profiles-daemon.
       '';
     };
   };
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [cfg.package];
-    # Wallpapers and starter profiles (share/margo) and the shell's data
+    # Wallpapers and starter profiles (share/mandir) and the shell's data
     # (share/mshell) are looked up through XDG_DATA_DIRS.
-    environment.pathsToLink = ["/share/margo" "/share/mshell"];
+    environment.pathsToLink = ["/share/mandir" "/share/mshell"];
 
     # The login entry is the uwsm-managed session (share/wayland-sessions/
-    # margo-uwsm.desktop); uwsm activates graphical-session.target, which
+    # mandir-uwsm.desktop); uwsm activates graphical-session.target, which
     # starts mshell. uwsm's own units come from its module.
     services.displayManager.sessionPackages = [cfg.package];
     programs.uwsm.enable = lib.mkDefault true;
 
-    # mshell.service, mpower.service and margo-portal.service ship in the
+    # mshell.service, mpower.service and mandir-portal.service ship in the
     # package; NixOS ignores their [Install] sections, so the wants are
     # declared here.
     systemd.packages = [cfg.package];
     systemd.user.services.mshell.wantedBy = lib.mkIf cfg.shell.enable ["graphical-session.target"];
     systemd.user.services.mpower.wantedBy = lib.mkIf cfg.mpower.enable ["graphical-session.target"];
 
-    # margo-portal serves ScreenCast / Screenshot / GlobalShortcuts; the gtk
+    # mandir-portal serves ScreenCast / Screenshot / GlobalShortcuts; the gtk
     # backend serves the rest. The routing is the package's
-    # margo-portals.conf (XDG_CURRENT_DESKTOP=margo).
+    # mandir-portals.conf (XDG_CURRENT_DESKTOP=mandir).
     services.dbus.packages = [cfg.package];
     xdg.portal = {
       enable = lib.mkDefault true;

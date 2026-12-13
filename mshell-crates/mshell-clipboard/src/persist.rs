@@ -32,7 +32,7 @@ use crate::entry::{ClipboardEntry, EntryPreview, PersistedEntry};
 use crate::settings::PersistMode;
 
 fn data_dir() -> PathBuf {
-    let base = margo_fs::xdg::data_home();
+    let base = mandir_fs::xdg::data_home();
     base.join("mshell/clipboard")
 }
 

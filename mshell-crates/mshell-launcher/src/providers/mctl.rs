@@ -1,9 +1,9 @@
-//! Margo-native quick actions exposed through the launcher.
+//! Mandir-native quick actions exposed through the launcher.
 //!
 //! Every entry here is a one-shot `mctl` / `mshellctl` /
 //! `mscreenshot` invocation that the user would otherwise have to
 //! type into a terminal or rig up as a keybind. The `mctl` ones are
-//! sent straight to margo's IPC socket instead of forking `mctl`. Surfacing them in
+//! sent straight to mandir's IPC socket instead of forking `mctl`. Surfacing them in
 //! the launcher means a single search box drives the whole
 //! compositor without remembering CLI flags.
 //!
@@ -158,7 +158,7 @@ const ACTIONS: &[McAction] = &[
     },
 ];
 
-/// The 10 margo layouts, in registry-bind order so the index
+/// The 10 mandir layouts, in registry-bind order so the index
 /// matches `mctl layout <N>`. Pulled from `mctl status` —
 /// hardcoded here so the launcher works even when state.json
 /// isn't readable (very early in the session).
@@ -229,7 +229,7 @@ fn match_score(label: &str, keywords: &[&str], query: &str) -> f64 {
 
 impl Provider for MctlProvider {
     fn name(&self) -> &str {
-        "Margo"
+        "Mandir"
     }
 
     fn category(&self) -> &str {
@@ -239,12 +239,12 @@ impl Provider for MctlProvider {
     fn commands(&self) -> Vec<LauncherItem> {
         vec![LauncherItem {
             id: "mctl:palette".into(),
-            name: "Margo actions".into(),
+            name: "Mandir actions".into(),
             description: "Type wallpaper / night / layout / screenshot / …".into(),
             icon: "preferences-desktop-symbolic".into(),
             icon_is_path: false,
             score: 0.0,
-            provider_name: "Margo".into(),
+            provider_name: "Mandir".into(),
             usage_key: None,
             on_activate: Rc::new(|| {}),
         }]
@@ -276,7 +276,7 @@ impl Provider for MctlProvider {
                 icon: action.icon.into(),
                 icon_is_path: false,
                 score,
-                provider_name: "Margo".into(),
+                provider_name: "Mandir".into(),
                 usage_key: Some(action.id.into()),
                 on_activate: Rc::new(move || {
                     run(&command);
@@ -311,7 +311,7 @@ impl Provider for MctlProvider {
                 icon: icon_for_layout(&canonical).into(),
                 icon_is_path: false,
                 score,
-                provider_name: "Margo".into(),
+                provider_name: "Mandir".into(),
                 usage_key: Some(usage_key),
                 on_activate: Rc::new(move || run(&command)),
             });
@@ -321,7 +321,7 @@ impl Provider for MctlProvider {
     }
 }
 
-/// Map a canonical layout name to a MargoMaterial icon. Falls
+/// Map a canonical layout name to a MandirMaterial icon. Falls
 /// back to `view-list-symbolic` for the few layouts that don't
 /// have a dedicated icon yet.
 fn icon_for_layout(canonical: &str) -> &'static str {
@@ -339,22 +339,22 @@ fn icon_for_layout(canonical: &str) -> &'static str {
     }
 }
 
-/// The margo socket request for an `mctl …` command vector, when `mctl`
+/// The mandir socket request for an `mctl …` command vector, when `mctl`
 /// would only forward it as a dispatch. `None` for other binaries
 /// (`mshellctl`, `mscreenshot`) and non-dispatch `mctl` verbs.
 fn socket_request(command: &[String]) -> Option<(String, Vec<String>)> {
     match command.split_first() {
-        Some((bin, args)) if bin == "mctl" => mshell_margo_client::ctl::mctl_dispatch_for(args),
+        Some((bin, args)) if bin == "mctl" => mshell_mandir_client::ctl::mctl_dispatch_for(args),
         _ => None,
     }
 }
 
-/// Activate an action: `mctl` dispatches go straight over margo's IPC
+/// Activate an action: `mctl` dispatches go straight over mandir's IPC
 /// socket (no fork from the shell); everything else is spawned and reaped.
 fn run(command: &[String]) {
     if let Some((action, args)) = socket_request(command) {
         let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-        mshell_margo_client::ctl::dispatch_detached(&action, &refs);
+        mshell_mandir_client::ctl::dispatch_detached(&action, &refs);
         return;
     }
     let Some((bin, args)) = command.split_first() else {

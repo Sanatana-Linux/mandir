@@ -51,7 +51,7 @@ pub(super) const LYRICS_MENU: &str = "lyrics";
 pub(super) const SESSION_MENU: &str = "session";
 pub(super) const SETTINGS_MENU: &str = "settings";
 pub(super) const MDASH_MENU: &str = "mdash";
-pub(super) const MARGO_LAYOUT_MENU: &str = "margo_layout";
+pub(super) const MANDIR_LAYOUT_MENU: &str = "mandir_layout";
 pub(super) const TRANSLATE_MENU: &str = "translate";
 pub(super) const COLOR_PICKER_MENU: &str = "color_picker";
 pub(super) const NAGENTS_MENU: &str = "agents";
@@ -118,7 +118,7 @@ pub enum MenuId {
     Lyrics,
     Session,
     Mdash,
-    MargoLayout,
+    MandirLayout,
     Translate,
     ColorPicker,
 }
@@ -168,7 +168,7 @@ impl MenuId {
         MenuId::Lyrics,
         MenuId::Session,
         MenuId::Mdash,
-        MenuId::MargoLayout,
+        MenuId::MandirLayout,
         MenuId::Translate,
         MenuId::ColorPicker,
     ];
@@ -225,7 +225,7 @@ impl MenuId {
             MenuId::Lyrics => LYRICS_MENU,
             MenuId::Session => SESSION_MENU,
             MenuId::Mdash => MDASH_MENU,
-            MenuId::MargoLayout => MARGO_LAYOUT_MENU,
+            MenuId::MandirLayout => MANDIR_LAYOUT_MENU,
             MenuId::Translate => TRANSLATE_MENU,
             MenuId::ColorPicker => COLOR_PICKER_MENU,
         }
@@ -284,7 +284,7 @@ impl MenuId {
             MenuId::Lyrics => MenuType::Lyrics,
             MenuId::Session => MenuType::Session,
             MenuId::Mdash => MenuType::Mdash,
-            MenuId::MargoLayout => MenuType::MargoLayout,
+            MenuId::MandirLayout => MenuType::MandirLayout,
             MenuId::Translate => MenuType::Translate,
             MenuId::ColorPicker => MenuType::ColorPicker,
         }

@@ -30,7 +30,7 @@ check "a crate missing from a build group fails" 1 "$(run)"
 fresh; sed -i 's/mvpn,mcal,mtm,mtune}/mvpn,mcal,mtune}/' "$tmp/install.sh"
 check "a binary missing from the uninstall fallback fails" 1 "$(run)"
 
-fresh; sed -i 's#"\$pkgdir/usr/share/pixmaps/margo.svg"#"$pkgdir/usr/share/pixmaps/margo2.svg"#' "$tmp/PKGBUILD"
+fresh; sed -i 's#"\$pkgdir/usr/share/pixmaps/mandir.svg"#"$pkgdir/usr/share/pixmaps/mandir2.svg"#' "$tmp/PKGBUILD"
 check "a path new in the PKGBUILD fails" 1 "$(run)"
 
 fresh; sed -i 's/ mpower mtm mshellshare/ mpower mshellshare/' "$tmp/justfile"
@@ -39,10 +39,10 @@ check "a binary missing from the justfile fails" 1 "$(run)"
 fresh; sed -i '\#/usr/lib/mshell/mshell-privileged#d' "$tmp/justfile"
 check "the root helper missing from the justfile fails" 1 "$(run)"
 
-fresh; sed -i '\#polkit-1/actions/org.margo.mshell.privileged.policy#d' "$tmp/justfile"
+fresh; sed -i '\#polkit-1/actions/org.mandir.mshell.privileged.policy#d' "$tmp/justfile"
 check "the helper's polkit policy missing from the justfile fails" 1 "$(run)"
 
-fresh; sed -i '\#/usr/lib/margo/margo-portal#d' "$tmp/justfile"
+fresh; sed -i '\#/usr/lib/mandir/mandir-portal#d' "$tmp/justfile"
 check "the portal missing from the justfile fails" 1 "$(run)"
 
 fresh; sed -i 's#^\(  cargo build .*\) --features mshell/wasm-plugins#\1#' "$tmp/install.sh"

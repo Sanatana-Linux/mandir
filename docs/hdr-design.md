@@ -1,6 +1,6 @@
 # HDR + colour management — design notes
 
-> Status: **planning**. Margo currently runs a single 8-bit-per-channel
+> Status: **planning**. Mandir currently runs a single 8-bit-per-channel
 > sRGB pipeline. HDR / WCG content is delivered tone-mapped at the
 > client (Chromium / mpv) and presents as SDR. This document is the
 > migration plan toward `wp_color_management_v1` + KMS HDR scan-out.
@@ -39,7 +39,7 @@ What a "done" release looks like, user-side:
 * Chromium reporting an HDR-capable display (`screen.colorGamut === "p3"`,
   `window.matchMedia('(dynamic-range: high)').matches === true`).
 * `colormgr get-display-profile <output>` returns a profile, and
-  margo applies it as a pre-scan-out 3D LUT. Switching profiles
+  mandir applies it as a pre-scan-out 3D LUT. Switching profiles
   takes effect within one frame.
 * Clients that don't speak `wp_color_management_v1` keep getting
   the same sRGB experience they have today — no regressions.
@@ -50,7 +50,7 @@ What a "done" release looks like, user-side:
 
 * Hand-generate Rust bindings for `wp_color_management_v1` from
   `/usr/share/wayland-protocols/staging/color-management/color-management-v1.xml`
-  using `wayland-scanner` (margo already does this for dwl-ipc-v2 and
+  using `wayland-scanner` (mandir already does this for dwl-ipc-v2 and
   several other protocols — same machinery applies).
 * Register the manager global. For now, accept every well-known
   named primary set (sRGB, BT.2020, Display-P3) and every transfer
@@ -70,10 +70,10 @@ What a "done" release looks like, user-side:
 ### Phase 2 — Linear-light composite path
 
 **Status: scaffolding shipped; the upstream reformat gate lifted in the
-2026-07-02 smithay HEAD bump — margo wiring + HDR-hardware verification
+2026-07-02 smithay HEAD bump — mandir wiring + HDR-hardware verification
 are what remain.**
 
-* `MARGO_COLOR_LINEAR=1` env gate is honored at startup
+* `MANDIR_COLOR_LINEAR=1` env gate is honored at startup
   (`render::linear_composite::is_linear_composite_enabled`). Toggling
   it eagerly compiles the encode/decode shader programs on the live
   renderer so a driver that rejects the GLSL fails loudly at session
@@ -100,7 +100,7 @@ are what remain.**
   swapchain and assigns a new color format" at runtime — exactly
   the format-swap this was gated on.
 
-  Remaining margo work is larger than a bool flip, and all-or-nothing.
+  Remaining mandir work is larger than a bool flip, and all-or-nothing.
   `DrmCompositor::render_frame` (udev/frame.rs) composites an element
   *slice* straight into the swapchain with no post-composite hook, so
   you cannot just "add one encoder element": over-compositing

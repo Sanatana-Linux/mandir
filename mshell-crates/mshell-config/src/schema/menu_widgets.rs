@@ -51,17 +51,17 @@ pub enum MenuWidget {
     /// `cpu_dashboard` bar pill.
     CpuDashboard,
     Divider,
-    /// Margo layout switcher — a vertical list of the 11 layouts
+    /// Mandir layout switcher — a vertical list of the 11 layouts
     /// the compositor knows about (tile / scroller / grid /
     /// monocle / deck / dwindle / etc.) with the currently-active
     /// row highlighted. Lives in the LayoutMenu surface so it
     /// opens contiguous with the bar instead of as a separate
     /// xdg_popup window.
-    MargoLayout,
+    MandirLayout,
     /// mdock as a Frame menu — the pinned/running app strip rendered inside the
     /// bar's frame (the "layer-shell", bar-attached mdock style). Toggled by
     /// `mshellctl dock`.
-    MargoDock,
+    MandirDock,
     MediaPlayer,
     /// Tune menu content — now-playing + transport + the folder-first
     /// library controls (folder picker, scan status, rescan).
@@ -139,7 +139,7 @@ pub enum MenuWidget {
     /// phase, mode selector, temperature slider, schedule presets.
     Twilight,
     /// `keybinds` bar pill's panel — searchable cheatsheet of every
-    /// shortcut parsed live from margo's `config.conf`, grouped by
+    /// shortcut parsed live from mandir's `config.conf`, grouped by
     /// action category.
     Keybinds,
     /// `ssh_sessions` bar pill's panel — searchable host list parsed
@@ -215,8 +215,8 @@ impl MenuWidget {
             MenuWidget::Dashboard(_) => "Dashboard",
             MenuWidget::CpuDashboard => "CPU Dashboard",
             MenuWidget::Divider => "Divider",
-            MenuWidget::MargoLayout => "Margo Layout",
-            MenuWidget::MargoDock => "mdock",
+            MenuWidget::MandirLayout => "Mandir Layout",
+            MenuWidget::MandirDock => "mdock",
             MenuWidget::MediaPlayer => "Media Player",
             MenuWidget::Mtune => "Tune",
             MenuWidget::Lyrics => "Lyrics",
@@ -300,7 +300,7 @@ impl MenuWidget {
             MenuWidget::Dashboard(DashboardConfig::default()),
             MenuWidget::CpuDashboard,
             MenuWidget::Divider,
-            MenuWidget::MargoLayout,
+            MenuWidget::MandirLayout,
             MenuWidget::MediaPlayer,
             MenuWidget::Mtune,
             MenuWidget::Lyrics,

@@ -3,7 +3,7 @@ name = "mtm"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Native tmux session/layout/buffer/clipboard/plugin manager for margo — Rust port of tm.sh."
+description = "Native tmux session/layout/buffer/clipboard/plugin manager for mandir — Rust port of tm.sh."
 repository.workspace = true
 
 [[bin]]
@@ -11,7 +11,7 @@ name = "mtm"
 path = "src/main.rs"
 
 [dependencies]
-margo-fs.workspace = true
+mandir-fs.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 serde.workspace = true

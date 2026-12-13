@@ -1,6 +1,6 @@
-//! `mlayout` — quick-switch helper for margo's monitor layout.
+//! `mlayout` — quick-switch helper for mandir's monitor layout.
 //!
-//! Drop one `layout_<name>.conf` file per setup into the margo
+//! Drop one `layout_<name>.conf` file per setup into the mandir
 //! config's `layouts/` subdir (each containing the `monitorrule`
 //! lines that describe that arrangement), point your main
 //! `config.conf` at `source = mlayout.conf`, and use this binary to
@@ -38,7 +38,7 @@ mod preview;
 
 use parser::Layout;
 
-/// Default link basename inside the margo config directory. The
+/// Default link basename inside the mandir config directory. The
 /// user's `config.conf` should `source = mlayout.conf` so this
 /// path gets pulled into the active config on every reload.
 const ACTIVE_LINK: &str = "conf.d/mlayout.conf";
@@ -47,14 +47,14 @@ const ACTIVE_LINK: &str = "conf.d/mlayout.conf";
 #[command(
     name = "mlayout",
     version,
-    about = "Switch margo's monitor layout between named profiles",
+    about = "Switch mandir's monitor layout between named profiles",
     long_about = "Maintain a catalogue of named monitor arrangements as \
-        layout_<name>.conf files in margo's config directory and flip \
+        layout_<name>.conf files in mandir's config directory and flip \
         between them with one command. Drives `mctl reload` automatically."
 )]
 struct Cli {
-    /// Margo config directory. Defaults to `$XDG_CONFIG_HOME/margo`
-    /// or `~/.config/margo`.
+    /// Mandir config directory. Defaults to `$XDG_CONFIG_HOME/mandir`
+    /// or `~/.config/mandir`.
     #[arg(short, long)]
     config_dir: Option<PathBuf>,
 
@@ -167,7 +167,7 @@ enum Cmd {
 
     /// Switch to layout `<name>` (matched against the file slug,
     /// the `#@ name` directive, or any `#@ shortcut`). Re-runs
-    /// `mctl reload` after the swap so margo picks up the change
+    /// `mctl reload` after the swap so mandir picks up the change
     /// without a logout.
     Set {
         name: String,
@@ -284,13 +284,13 @@ fn resolve_config_dir(arg: Option<&Path>) -> Result<PathBuf> {
         return Ok(path.to_path_buf());
     }
     if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME") {
-        let p = PathBuf::from(xdg).join("margo");
+        let p = PathBuf::from(xdg).join("mandir");
         if p.exists() {
             return Ok(p);
         }
     }
     let home = std::env::var_os("HOME").ok_or_else(|| anyhow!("$HOME not set"))?;
-    Ok(PathBuf::from(home).join(".config").join("margo"))
+    Ok(PathBuf::from(home).join(".config").join("mandir"))
 }
 
 /// First-time setup. The user has the binary installed but no
@@ -761,14 +761,14 @@ fn wire_config_file(path: &Path) -> Result<()> {
     write_file(path, &existing)
 }
 
-/// Crash-safe write of `body` to `path` (see `margo_fs::atomic_write`: an
+/// Crash-safe write of `body` to `path` (see `mandir_fs::atomic_write`: an
 /// interrupted write can never truncate a layout file or `config.conf`).
 fn write_file(path: &Path, body: &str) -> Result<()> {
-    margo_fs::atomic_write::atomic_write(path, body.as_bytes())
+    mandir_fs::atomic_write::atomic_write(path, body.as_bytes())
         .with_context(|| format!("write {}", path.display()))
 }
 
-/// The `layouts/` subdir under the margo config dir. All named
+/// The `layouts/` subdir under the mandir config dir. All named
 /// `layout_<slug>.conf` snapshots live here; the active-layout symlink
 /// lives at `conf.d/mlayout.conf` (a sibling dir) and `config.conf`
 /// `source`s `conf.d/mlayout.conf`.
@@ -1118,13 +1118,13 @@ struct PickerCmd {
 /// native, fast) → wofi (also Wayland) → rofi (X11/Wayland via
 /// xdg-portal). First match wins.
 fn detect_graphical_picker() -> Option<PickerCmd> {
-    if margo_fs::path::on_path("fuzzel") {
+    if mandir_fs::path::on_path("fuzzel") {
         return Some(PickerCmd {
             binary: "fuzzel",
             args: vec!["--dmenu".into(), "--prompt".into(), "layout: ".into()],
         });
     }
-    if margo_fs::path::on_path("wofi") {
+    if mandir_fs::path::on_path("wofi") {
         return Some(PickerCmd {
             binary: "wofi",
             args: vec![
@@ -1135,7 +1135,7 @@ fn detect_graphical_picker() -> Option<PickerCmd> {
             ],
         });
     }
-    if margo_fs::path::on_path("rofi") {
+    if mandir_fs::path::on_path("rofi") {
         return Some(PickerCmd {
             binary: "rofi",
             args: vec!["-dmenu".into(), "-p".into(), "layout".into(), "-i".into()],
@@ -1222,7 +1222,7 @@ fn current_slug(config_dir: &Path) -> Option<String> {
 }
 
 /// Best-effort `mctl reload`. Failure is non-fatal — the user
-/// might be running `mlayout` outside a margo session, or
+/// might be running `mlayout` outside a mandir session, or
 /// they may have set `--no-reload` for scripting reasons.
 fn trigger_reload() {
     match Command::new("mctl")
@@ -1234,11 +1234,11 @@ fn trigger_reload() {
         Ok(status) if status.success() => {
             // Quiet success — `mctl reload` already echoes its own
             // confirmation line to stderr if it has anything to
-            // say. Adding "Reloaded margo." here would just be
+            // say. Adding "Reloaded mandir." here would just be
             // noise.
         }
         Ok(_) => {
-            eprintln!("(mctl reload exited non-zero — margo may need a manual reload)");
+            eprintln!("(mctl reload exited non-zero — mandir may need a manual reload)");
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             eprintln!("(mctl not on PATH — run `mctl reload` manually to apply)");

@@ -1,7 +1,7 @@
 # docs/
 
 This folder is the source of the documentation site
-(<https://kenanpelit.github.io/margo/>, built by `mkdocs build --strict` in
+(<https://kenanpelit.github.io/mandir/>, built by `mkdocs build --strict` in
 `.github/workflows/docs.yml`; the page list is `nav:` in `mkdocs.yml`). This
 README is the one file the site leaves out — it is the "what's in this folder"
 index GitHub shows when you browse `/docs/`.
@@ -19,7 +19,7 @@ index GitHub shows when you browse `/docs/`.
 ## Generated or gated content
 
 - The dispatch-action tables in `configuration.md` (and `wiki/Configuration.md`)
-  are generated from `margo-config/src/actions.rs`; `cargo test -p mctl` fails
+  are generated from `mandir-config/src/actions.rs`; `cargo test -p mctl` fails
   when they drift — run `just docs-actions`.
 - `widgets.md` must list every `BarWidget` variant (`scripts/docs-drift.py`,
   part of `just check` and CI).

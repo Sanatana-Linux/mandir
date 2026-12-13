@@ -24,7 +24,7 @@ use crate::application::ApplicationAction;
 use crate::audio::{AudioPlayer, Controller, PlaybackState, RepeatMode, Song};
 use crate::config::APPLICATION_ID;
 
-const TRACK_PREFIX: &str = "/org/margo/Tune/Track/";
+const TRACK_PREFIX: &str = "/org/mandir/Tune/Track/";
 
 fn track_id(index: usize) -> TrackId {
     TrackId::try_from(format!("{TRACK_PREFIX}{index}")).unwrap_or(TrackId::NO_TRACK)
@@ -427,8 +427,8 @@ impl MprisController {
     }
 
     /// The MPRIS server's D-Bus connection, once it is up. mtune's
-    /// supplementary `org.margo.Tune` interface is served on this same
-    /// connection: the GApplication owns the bare `org.margo.Tune` bus
+    /// supplementary `org.mandir.Tune` interface is served on this same
+    /// connection: the GApplication owns the bare `org.mandir.Tune` bus
     /// name outright, so a second zbus connection could never claim it.
     pub fn connection(&self) -> Option<zbus::Connection> {
         self.0

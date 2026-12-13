@@ -10,8 +10,8 @@ use clap_complete::Shell;
 #[command(
     name = "mctl",
     version,
-    about = "margo compositor control",
-    long_about = "Query and control the margo Wayland compositor over its Unix-socket IPC.\n\
+    about = "mandir compositor control",
+    long_about = "Query and control the mandir Wayland compositor over its Unix-socket IPC.\n\
                   \n\
                   EXAMPLES:\n  \
                     mctl doctor                         # one-shot health check (config, socket, GPU, services)\n  \
@@ -25,7 +25,7 @@ use clap_complete::Shell;
                     mctl actions                        # list every dispatch action\n  \
                     mctl completions bash               # emit bash completion script\n  \
                   \n\
-                  Bind-line equivalent in `~/.config/margo/config.conf`:\n  \
+                  Bind-line equivalent in `~/.config/mandir/config.conf`:\n  \
                     bind = super+ctrl,Escape,unscratchpad\n  \
                     bind = super,Return,spawn,kitty\n  \
                     bind = super,1,view,1\n  \
@@ -45,7 +45,7 @@ pub(super) struct Args {
 
 #[derive(Subcommand, Debug)]
 pub(super) enum Command {
-    /// Dispatch a compositor command by name (margo's internal dispatch table)
+    /// Dispatch a compositor command by name (mandir's internal dispatch table)
     #[command(
         alias = "d",
         display_order = 20,
@@ -62,7 +62,7 @@ pub(super) enum Command {
                       \n  \
                       String-taking actions (`spawn`, `theme`, `run_script`, scratchpad commands) \
                       read from slot 4, so the string goes in position 3 (with slots 1-3 left empty). \
-                      See `margo_config::Arg` doc comment for the full wire-↔-field table.\n\
+                      See `mandir_config::Arg` doc comment for the full wire-↔-field table.\n\
                       \n\
                       EXAMPLES:\n  \
                         mctl dispatch killclient                       # close focused window\n  \
@@ -89,10 +89,10 @@ pub(super) enum Command {
         args: Vec<String>,
     },
 
-    /// File-logging controls (~/.local/state/margo/logs/margo-*.log).
-    #[command(long_about = "Control margo's file logging. Logs live flat in \
-                      ~/.local/state/margo/logs as margo-YYYYMMDD-HHMMSS.log \
-                      (last `log_keep_sessions` kept; a margo-latest.log \
+    /// File-logging controls (~/.local/state/mandir/logs/mandir-*.log).
+    #[command(long_about = "Control mandir's file logging. Logs live flat in \
+                      ~/.local/state/mandir/logs as mandir-YYYYMMDD-HHMMSS.log \
+                      (last `log_keep_sessions` kept; a mandir-latest.log \
                       symlink points at the current one).\n\
                       \n\
                       `level`/`enable`/`disable` retune the *running* \
@@ -110,12 +110,12 @@ pub(super) enum Command {
         action: LogCmd,
     },
 
-    /// List / enable / disable plugins (~/.config/margo/plugins/<name>/).
+    /// List / enable / disable plugins (~/.config/mandir/plugins/<name>/).
     #[command(long_about = "Inspect and toggle plugins discovered under \
-                      ~/.config/margo/plugins/<name>/plugin.toml. `list` shows each \
+                      ~/.config/mandir/plugins/<name>/plugin.toml. `list` shows each \
                       plugin's name / version / enabled flag (on-disk state). \
                       `enable` / `disable` flip the manifest's `enabled` key; the \
-                      change takes effect on the next margo start (plugins load once \
+                      change takes effect on the next mandir start (plugins load once \
                       at startup, so there is no live toggle).\n\
                       \n\
                       EXAMPLES:\n  \
@@ -130,9 +130,9 @@ pub(super) enum Command {
     /// One-shot Rhai script execution against the live compositor (W3.2).
     #[command(
         display_order = 22,
-        long_about = "Evaluate a Rhai script once against the live margo \
+        long_about = "Evaluate a Rhai script once against the live mandir \
                       session. Same binding surface + sandbox as \
-                      ~/.config/margo/init.rhai; works whether or not \
+                      ~/.config/mandir/init.rhai; works whether or not \
                       init.rhai exists. Hook registrations inside the \
                       script (on_focus_change(...) etc.) persist after \
                       the run.\n\
@@ -148,10 +148,10 @@ pub(super) enum Command {
         file: std::path::PathBuf,
     },
 
-    /// Translate a Hyprland or Sway/i3 config to margo (W4.4).
+    /// Translate a Hyprland or Sway/i3 config to mandir (W4.4).
     #[command(
         display_order = 23,
-        long_about = "Translate a Hyprland or Sway/i3 config file to a margo \
+        long_about = "Translate a Hyprland or Sway/i3 config file to a mandir \
                       `config.conf`. Reads <FILE>, emits the translated config \
                       to stdout (or `-o OUT`). Only keybinds + spawn lines are \
                       auto-translated; window rules / animations / monitor \
@@ -164,13 +164,13 @@ pub(super) enum Command {
                       \n\
                       Niri's KDL config is intentionally out-of-scope: niri's \
                       workspaces+scrolling model doesn't map cleanly onto \
-                      margo's tag-based one — auto-translating it would \
+                      mandir's tag-based one — auto-translating it would \
                       invent semantics niri users wouldn't expect.\n\
                       \n\
                       EXAMPLES:\n  \
-                        mctl migrate ~/.config/hypr/hyprland.conf > ~/.config/margo/config.conf\n  \
-                        mctl migrate --from sway ~/.config/sway/config -o /tmp/margo.conf\n  \
-                        mctl check-config /tmp/margo.conf  # validate the result"
+                        mctl migrate ~/.config/hypr/hyprland.conf > ~/.config/mandir/config.conf\n  \
+                        mctl migrate --from sway ~/.config/sway/config -o /tmp/mandir.conf\n  \
+                        mctl check-config /tmp/mandir.conf  # validate the result"
     )]
     Migrate {
         /// Source config file.
@@ -243,15 +243,15 @@ pub(super) enum Command {
     #[command(display_order = 31)]
     Quit,
 
-    /// Reload `~/.config/margo/config.conf`
+    /// Reload `~/.config/mandir/config.conf`
     ///
     /// By default runs `check-config` first and refuses to reload when
-    /// the file has errors; margo checks again and keeps the running
+    /// the file has errors; mandir checks again and keeps the running
     /// config too. `--force` applies it anyway.
     #[command(display_order = 30)]
     Reload {
         /// Apply the config even when it has errors: skip mctl's pre-check
-        /// and ask margo to load what it can. margo still refuses a file
+        /// and ask mandir to load what it can. mandir still refuses a file
         /// it can't read, keeps the error banner up, and doesn't save the
         /// config as the last-good generation (the boot fallback).
         #[arg(long)]
@@ -273,8 +273,8 @@ pub(super) enum Command {
 
     /// Save per-monitor tag/layout state to session.json
     ///
-    /// Writes to `$XDG_STATE_HOME/margo/session.json` (defaults to
-    /// `~/.local/state/margo/session.json`). Captures every
+    /// Writes to `$XDG_STATE_HOME/mandir/session.json` (defaults to
+    /// `~/.local/state/mandir/session.json`). Captures every
     /// monitor's seltags, tagset, per-tag layout/mfact/nmaster, and
     /// currently-parked scratchpad entries. Open windows are not
     /// captured — clients are bound to processes, the spawn line
@@ -293,7 +293,7 @@ pub(super) enum Command {
     /// Raw IPC query — print one JSON reply and exit.
     #[command(
         display_order = 2,
-        long_about = "Send a `get <topic> [args…]` request over margo's IPC socket and \
+        long_about = "Send a `get <topic> [args…]` request over mandir's IPC socket and \
                       pretty-print the single JSON reply.\n\n\
                       TOPICS: state | clients | client <id> | monitors | monitor <name> | \
                       tags <monitor> | focused | layouts | keyboard-layout | twilight | \
@@ -309,10 +309,10 @@ pub(super) enum Command {
         topic: Vec<String>,
     },
 
-    /// Stream state updates from margo (runs until Ctrl-C)
+    /// Stream state updates from mandir (runs until Ctrl-C)
     #[command(
         display_order = 2,
-        long_about = "Subscribe to a `watch <topic>` stream over margo's IPC socket and \
+        long_about = "Subscribe to a `watch <topic>` stream over mandir's IPC socket and \
                       print a fresh JSON frame on every change. With no topic this watches \
                       `state` (the full snapshot) and renders the human status block; with \
                       a topic it prints raw JSON frames.\n\n\
@@ -353,10 +353,10 @@ pub(super) enum Command {
         json: bool,
     },
 
-    /// List every dispatch action margo accepts (for binds and `mctl dispatch`)
+    /// List every dispatch action mandir accepts (for binds and `mctl dispatch`)
     #[command(
         display_order = 40,
-        long_about = "Print every dispatch action margo accepts, grouped by purpose, with \
+        long_about = "Print every dispatch action mandir accepts, grouped by purpose, with \
                       argument-shape hints. Use `--verbose` for inline detail / examples, \
                       `--group <name>` to filter to a single section, `--names` for a flat \
                       newline-separated list (drives shell completion).\n\
@@ -417,7 +417,7 @@ pub(super) enum Command {
     },
 
     /// Config generation history — list, diff, or roll back
-    /// `~/.config/margo/config.conf`
+    /// `~/.config/mandir/config.conf`
     ///
     /// A copy of config.conf is saved every time it successfully takes
     /// effect (compositor boot, or a successful `mctl reload`). `list`
@@ -431,7 +431,7 @@ pub(super) enum Command {
 
     /// Show the running compositor's config diagnostics (niri-style)
     ///
-    /// Hyprland's `hyprctl configerrors` analogue: what margo's config
+    /// Hyprland's `hyprctl configerrors` analogue: what mandir's config
     /// check found at startup, then after each reload. Empty when the
     /// config is clean. Reads from the live compositor (via
     /// the same state snapshot IPC `mctl status` uses), so it reflects
@@ -446,7 +446,7 @@ pub(super) enum Command {
     /// source files, lone-mango leftovers. `--help` prints the full
     /// rule list + exit-code semantics.
     #[command(
-        long_about = "Sanity-check a margo config file without launching the compositor.\n\
+        long_about = "Sanity-check a mandir config file without launching the compositor.\n\
                       \n\
                       Catches:\n  \
                         * Unknown top-level keys (not in the documented schema).\n  \
@@ -454,20 +454,20 @@ pub(super) enum Command {
                         * Invalid regex patterns in `appid:`, `title:`, `exclude_*:`, `layer_name:` slots.\n  \
                         * Duplicate `bind = MODS,KEY,…` lines in the same keymode (the first one wins).\n  \
                         * Unresolvable `source = …` / `include = …` includes.\n  \
-                        * Lone-mango option carry-overs that margo doesn't yet implement (warning).\n  \
+                        * Lone-mango option carry-overs that mandir doesn't yet implement (warning).\n  \
                       \n\
                       Exits 0 on a clean parse, 1 on errors (or on any warning with --strict), \
                       2 if the file itself can't be read.\n\
                       \n\
                       EXAMPLES:\n  \
                         mctl check-config\n  \
-                        mctl check-config --config ~/dotfiles/margo/config.conf\n  \
+                        mctl check-config --config ~/dotfiles/mandir/config.conf\n  \
                         mctl check-config --strict      # CI: warnings fail too\n  \
                         mctl check-config 2>&1 | grep ERROR"
     )]
     #[command(display_order = 42)]
     CheckConfig {
-        /// Path to inspect. Defaults to `~/.config/margo/config.conf`.
+        /// Path to inspect. Defaults to `~/.config/mandir/config.conf`.
         #[arg(long)]
         config: Option<std::path::PathBuf>,
         /// Treat warnings as errors: exit 1 when there is any diagnostic
@@ -482,7 +482,7 @@ pub(super) enum Command {
     /// compositor. Useful for sanity-checking `windowrule` patterns
     /// without launching the app.
     #[command(
-        long_about = "Walk `~/.config/margo/config.conf` (or the file passed via \
+        long_about = "Walk `~/.config/mandir/config.conf` (or the file passed via \
                       `--config`) and print the windowrules that match a given \
                       app_id / title.\n\
                       \n\
@@ -501,8 +501,8 @@ pub(super) enum Command {
     #[command(display_order = 41)]
     Rules {
         /// Path to the config to inspect. Defaults to
-        /// `$XDG_CONFIG_HOME/margo/config.conf`, falling back to
-        /// `~/.config/margo/config.conf`.
+        /// `$XDG_CONFIG_HOME/mandir/config.conf`, falling back to
+        /// `~/.config/mandir/config.conf`.
         #[arg(long)]
         config: Option<std::path::PathBuf>,
         /// app_id pattern to test rules against.
@@ -540,13 +540,13 @@ pub(super) enum Command {
     /// Health check — config, socket, version sync, GPU, services in one pass.
     #[command(
         display_order = 2,
-        long_about = "Run a one-shot health check over a margo install and print a \
+        long_about = "Run a one-shot health check over a mandir install and print a \
                       ✓ / ⚠ / ✗ line per check, then a summary.\n\
                       \n\
                       Unifies the scattered diagnostics — config validation \
                       (`check-config`), the running compositor's rejected lines \
-                      (`config-errors`), socket reachability, margo↔mctl version \
-                      sync (catches 'installed a new margo but haven't re-logged \
+                      (`config-errors`), socket reachability, mandir↔mctl version \
+                      sync (catches 'installed a new mandir but haven't re-logged \
                       in'), GPU render nodes, matugen, and the mshell / portal \
                       D-Bus services.\n\
                       \n\
@@ -558,16 +558,16 @@ pub(super) enum Command {
 
     /// List every open window with tag, monitor, app_id, title.
     ///
-    /// Reads `the margo IPC socket` (margo refreshes
+    /// Reads `the mandir IPC socket` (mandir refreshes
     /// it on every arrange/focus/output-change event). Same data
-    /// you'd get from triggering `pkill -USR1 margo` and grepping
+    /// you'd get from triggering `pkill -USR1 mandir` and grepping
     /// the journal, but live and parseable.
     #[command(
         alias = "client",
         display_order = 3,
         long_about = "List every open window the compositor knows about — tag, \
                       monitor, app_id, title, geometry, focus, floating/fullscreen \
-                      state. Reads the compositor state snapshot over the IPC socket which margo \
+                      state. Reads the compositor state snapshot over the IPC socket which mandir \
                       refreshes on every relevant event.\n\
                       \n\
                       EXAMPLES:\n  \
@@ -700,12 +700,12 @@ pub(super) enum LogCmd {
 pub(super) enum PluginCmd {
     /// List discovered plugins + their enabled state (on-disk).
     List,
-    /// Enable a plugin by name (takes effect on the next margo start).
+    /// Enable a plugin by name (takes effect on the next mandir start).
     Enable {
         /// Plugin directory name or manifest `name`.
         name: String,
     },
-    /// Disable a plugin by name (takes effect on the next margo start).
+    /// Disable a plugin by name (takes effect on the next mandir start).
     Disable {
         /// Plugin directory name or manifest `name`.
         name: String,
@@ -717,7 +717,7 @@ pub(super) enum ConfigCmd {
     /// List saved config.conf generations, newest first (index 0 = most recent).
     List {
         /// Path to the live config to compare each generation against.
-        /// Defaults to `~/.config/margo/config.conf`.
+        /// Defaults to `~/.config/mandir/config.conf`.
         #[arg(long)]
         config: Option<std::path::PathBuf>,
     },
@@ -725,7 +725,7 @@ pub(super) enum ConfigCmd {
     Diff {
         /// Generation index (0 = most recent). Default: 0.
         n: Option<usize>,
-        /// Path to the live config. Defaults to `~/.config/margo/config.conf`.
+        /// Path to the live config. Defaults to `~/.config/mandir/config.conf`.
         #[arg(long)]
         config: Option<std::path::PathBuf>,
     },
@@ -739,7 +739,7 @@ pub(super) enum ConfigCmd {
         /// Skip the symlink/overwrite confirmation prompt.
         #[arg(long)]
         yes: bool,
-        /// Path to the live config. Defaults to `~/.config/margo/config.conf`.
+        /// Path to the live config. Defaults to `~/.config/mandir/config.conf`.
         #[arg(long)]
         config: Option<std::path::PathBuf>,
     },
@@ -826,7 +826,7 @@ pub(super) enum TwilightCmd {
     /// uses the current `state.config.twilight` flag.
     Toggle,
     /// Manage Schedule-mode presets (the TOML files under
-    /// `~/.config/margo/twilight/presets/`) and the schedule
+    /// `~/.config/mandir/twilight/presets/`) and the schedule
     /// table that maps `HH:MM` to preset names. Writes the
     /// on-disk files directly, then asks the compositor to
     /// reload so the change is live.

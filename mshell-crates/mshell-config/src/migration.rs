@@ -1,7 +1,7 @@
 //! Profile schema versioning + stepped migration.
 //!
 //! `config_version` is a **file-format meta key**, not a runtime-config field:
-//! it lives at the top of each `~/.config/margo/mshell/profiles/<name>.yaml`
+//! it lives at the top of each `~/.config/mandir/mshell/profiles/<name>.yaml`
 //! but is deliberately absent from the [`Config`](crate::schema::config::Config)
 //! struct (serde ignores the extra key on read). That keeps the reactive
 //! `Store`/`Patch` derives on `Config` untouched while still letting us reshape
@@ -85,14 +85,14 @@ fn apply_step(from: u32, doc: &mut Mapping) {
     }
     if from == 3 {
         // v3 → v4: the catalogue was culled again to eleven schemes (Dracula,
-        // Nord, Solarized, … dropped; "One Margo" took over the Margo name, and
-        // a stored `OneMargo` still loads via a serde alias). Same liveness
+        // Nord, Solarized, … dropped; "One Mandir" took over the Mandir name, and
+        // a stored `OneMandir` still loads via a serde alias). Same liveness
         // rule as v2 → v3.
         migrate_v2_to_v3(doc);
     }
 }
 
-/// v1 → v2: the "Eventide" scheme was promoted to margo's house theme and
+/// v1 → v2: the "Eventide" scheme was promoted to mandir's house theme and
 /// renamed "Kenp", and the old `Kenp` / `KenpLight` themes were dropped.
 /// Rewrite any profile still selecting a now-dead variant onto the surviving
 /// `Kenp` — otherwise the unknown enum value fails to deserialize and the
@@ -307,7 +307,7 @@ idle:
             let theme = out.get("theme").and_then(|t| t.get("theme")).unwrap();
             assert_eq!(theme.as_str(), Some("Kenp"), "{dead} rewritten to Kenp");
         }
-        for live in ["Margo", "Iznik", "GruvboxMaterial", "Horizon"] {
+        for live in ["Mandir", "Iznik", "GruvboxMaterial", "Horizon"] {
             let old = format!("config_version: 3\ntheme:\n  theme: {live}\n");
             let m = migrate_yaml(&old).unwrap();
             let out: Value = yaml_serde::from_str(&m.yaml).unwrap();
@@ -317,12 +317,12 @@ idle:
     }
 
     #[test]
-    fn one_margo_profile_loads_as_margo() {
+    fn one_mandir_profile_loads_as_mandir() {
         for version in [3, CONFIG_VERSION] {
-            let yaml = format!("config_version: {version}\ntheme:\n  theme: OneMargo\n");
+            let yaml = format!("config_version: {version}\ntheme:\n  theme: OneMandir\n");
             let m = migrate_yaml(&yaml).unwrap();
             let cfg: crate::schema::config::Config = yaml_serde::from_str(&m.yaml).unwrap();
-            assert_eq!(cfg.theme.theme, Themes::Margo, "from v{version}");
+            assert_eq!(cfg.theme.theme, Themes::Mandir, "from v{version}");
         }
     }
 
@@ -388,7 +388,7 @@ idle:
 
     #[test]
     fn bundled_profiles_migrate_clean_and_still_parse_as_config() {
-        for name in ["default", "margo"] {
+        for name in ["default", "mandir"] {
             let yaml = crate::config_utils::bundled_profile_yaml(name)
                 .unwrap_or_else(|| panic!("bundled profile {name} missing"));
             let m = migrate_yaml(yaml).expect("bundled profile migrates");

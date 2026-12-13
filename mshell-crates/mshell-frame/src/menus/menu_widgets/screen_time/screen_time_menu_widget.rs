@@ -68,7 +68,7 @@ impl Component for ScreenTimeMenuWidgetModel {
                 set_spacing: 8,
                 gtk::Label {
                     set_css_classes: &["label-small", "dim-label"],
-                    set_label: "Screen time is off. When on, mshell counts how long each app has the keyboard focus (paused while you are away or the session is locked) and keeps the days in $XDG_STATE_HOME/margo/screen-time.json.",
+                    set_label: "Screen time is off. When on, mshell counts how long each app has the keyboard focus (paused while you are away or the session is locked) and keeps the days in $XDG_STATE_HOME/mandir/screen-time.json.",
                     set_wrap: true,
                     set_xalign: 0.0,
                 },

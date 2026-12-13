@@ -1,6 +1,6 @@
 # mvisual
 
-A **renderer visual debugger** for margo — a helper for inspecting what the
+A **renderer visual debugger** for mandir — a helper for inspecting what the
 compositor's scene graph / render path is doing. Development tooling, not a
 user-facing daily-driver binary.
 
@@ -11,7 +11,7 @@ mvisual --help
 ```
 
 It overlays/visualises renderer state to make damage tracking, scene
-composition, and layout geometry observable while hacking on margo's render
+composition, and layout geometry observable while hacking on mandir's render
 code.
 
 ## Build

@@ -1,7 +1,7 @@
-//! mgreet — margo's native GTK4 login greeter.
+//! mgreet — mandir's native GTK4 login greeter.
 //!
 //! Covers EVERY connected monitor with a layer-shell surface via
-//! gtk4-layer-shell, hosted under a margo "greeter" compositor instance
+//! gtk4-layer-shell, hosted under a mandir "greeter" compositor instance
 //! (cage could never do this — it has no layer-shell). Plain gtk4-rs, no
 //! relm4: a login gate must be maximally robust, and fewer layers means
 //! fewer ways to abort.
@@ -16,7 +16,7 @@
 //! actually asks — which is what makes a fingerprint reader prompt once instead
 //! of twice, and an OTP module work at all. The shared last-login cache, the
 //! power-action F-key footer and a battery indicator are all live. Run
-//! `mgreet --preview` under a live margo session for a non-destructive dry-run
+//! `mgreet --preview` under a live mandir session for a non-destructive dry-run
 //! (no socket, no login, power keys inert); the mlogind orchestrator runs it for
 //! real via `[display] host = "gui"`.
 
@@ -92,7 +92,7 @@ pub struct State {
     /// `["tr(f)", "us"]`. Group 0 — the group the compositor starts in — first.
     pub layouts: Vec<String>,
     /// Which of `layouts` the compositor is in. The badge steps it in lock
-    /// step with margo's `cyclekblayout` dispatch.
+    /// step with mandir's `cyclekblayout` dispatch.
     pub layout_index: Cell<usize>,
 
     /// Seconds of inactivity before the greeter blanks itself. `0` never blanks.
@@ -117,7 +117,7 @@ fn runner_socket() -> Option<OwnedFd> {
     let raw: RawFd = std::env::var("MLOGIND_SOCK_FD").ok()?.parse().ok()?;
     // SAFETY: the descriptor was inherited for exactly this purpose and nothing
     // else in this process refers to it. The runner keeps its end of the pair;
-    // ours exists only here. margo passes it to its startup command alone and
+    // ours exists only here. mandir passes it to its startup command alone and
     // drops its copy, and that command (`mlogind __greeter-startup`) hands it
     // to us alone — not to mkeys or mctl — and closes its own copy as soon as
     // we are spawned.
@@ -168,7 +168,7 @@ fn main() -> glib::ExitCode {
     };
 
     let app = gtk::Application::builder()
-        .application_id("com.margo.mgreet")
+        .application_id("com.mandir.mgreet")
         .build();
 
     // Register our one flag so `--help` documents it and GApplication accepts it
@@ -176,7 +176,7 @@ fn main() -> glib::ExitCode {
     // read from argv above (before the GTK main loop) so it's available when the
     // windows are built.
     app.set_option_context_summary(Some(
-        "margo's native login greeter — a login card on every connected monitor.",
+        "mandir's native login greeter — a login card on every connected monitor.",
     ));
     app.add_main_option(
         "preview",

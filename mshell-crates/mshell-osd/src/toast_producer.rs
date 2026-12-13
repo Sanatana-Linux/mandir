@@ -22,7 +22,7 @@ use mshell_common::{WatcherToken, watch_cancellable};
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{ConfigStoreFields, GameModeStoreFields, Toasts};
 use mshell_services::{
-    audio_service, battery_service, bluetooth_service, line_power_service, margo_service,
+    audio_service, battery_service, bluetooth_service, line_power_service, mandir_service,
     media_service, notification_service, power_profile_service,
 };
 use mshell_utils::audio::{spawn_default_input_watcher, spawn_default_output_watcher};
@@ -56,7 +56,7 @@ pub struct ToastProducerModel {
     line_power_first: bool,
     prev_online: Option<bool>,
     prev_layout: Option<String>,
-    /// Last seen margo keymode (`None` = not yet baselined).
+    /// Last seen mandir keymode (`None` = not yet baselined).
     prev_keymode: Option<String>,
     /// Last seen built-in keyboard off-state (`None` = not yet baselined).
     prev_internal_kb: Option<bool>,
@@ -110,12 +110,12 @@ pub enum ToastProducerCmd {
     Charging,
     Battery,
     Layout(String),
-    /// margo's keymode (`None` on a margo that doesn't report it).
+    /// mandir's keymode (`None` on a mandir that doesn't report it).
     Keymode(Option<String>),
-    /// margo's built-in keyboard toggle (`None` on an older margo).
-    InternalKeyboard(Option<mshell_margo_client::state_json::RawInternalKeyboard>),
-    /// margo's touchpad toggle (`None` on an older margo).
-    Touchpad(Option<mshell_margo_client::state_json::RawTouchpad>),
+    /// mandir's built-in keyboard toggle (`None` on an older mandir).
+    InternalKeyboard(Option<mshell_mandir_client::state_json::RawInternalKeyboard>),
+    /// mandir's touchpad toggle (`None` on an older mandir).
+    Touchpad(Option<mshell_mandir_client::state_json::RawTouchpad>),
     OutputDevice,
     InputDevice,
     Vpn(bool),
@@ -134,12 +134,12 @@ pub enum ToastProducerCmd {
     PowerProfile,
     Dnd,
     Idle,
-    /// margo's pushed (Caps, Num) lock state; `None` when the running margo
+    /// mandir's pushed (Caps, Num) lock state; `None` when the running mandir
     /// doesn't report it (then the sysfs poll takes over).
     LockKeys(Option<(bool, bool)>),
 }
 
-/// Fallback sysfs poll for a margo that doesn't publish `lock_keys`. Lock
+/// Fallback sysfs poll for a mandir that doesn't publish `lock_keys`. Lock
 /// keys never toggle fast; a slow tick keeps CPU at zero.
 const LOCK_KEYS_TICK: Duration = Duration::from_millis(700);
 
@@ -154,19 +154,19 @@ fn lock_keys_wanted() -> bool {
 
 thread_local! {
     static LOCK_KEYS_TIMER_RUNNING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-    /// margo publishes the lock-key state, so no sysfs poll is needed.
-    static MARGO_REPORTS_LOCK_KEYS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// mandir publishes the lock-key state, so no sysfs poll is needed.
+    static MANDIR_REPORTS_LOCK_KEYS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// The sysfs poll runs only as a fallback: when the toast is on and margo
+/// The sysfs poll runs only as a fallback: when the toast is on and mandir
 /// doesn't push the lock-key state itself.
-fn sysfs_lock_keys_poll_needed(margo_reports: bool, toast_wanted: bool) -> bool {
-    !margo_reports && toast_wanted
+fn sysfs_lock_keys_poll_needed(mandir_reports: bool, toast_wanted: bool) -> bool {
+    !mandir_reports && toast_wanted
 }
 
 fn lock_keys_poll_needed() -> bool {
     sysfs_lock_keys_poll_needed(
-        MARGO_REPORTS_LOCK_KEYS.with(|m| m.get()),
+        MANDIR_REPORTS_LOCK_KEYS.with(|m| m.get()),
         lock_keys_wanted(),
     )
 }
@@ -255,7 +255,7 @@ impl Component for ToastProducerModel {
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().keyboard_layout.watch();
+            let mut stream = mandir_service().keyboard_layout.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -267,11 +267,11 @@ impl Component for ToastProducerModel {
             }
         });
 
-        // Keymode — reactive mirror of margo's `setkeymode` state.
+        // Keymode — reactive mirror of mandir's `setkeymode` state.
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().keymode.watch();
+            let mut stream = mandir_service().keymode.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -283,11 +283,11 @@ impl Component for ToastProducerModel {
             }
         });
 
-        // Built-in keyboard — margo's `internal_keyboard` toggle.
+        // Built-in keyboard — mandir's `internal_keyboard` toggle.
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().internal_keyboard.watch();
+            let mut stream = mandir_service().internal_keyboard.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -299,11 +299,11 @@ impl Component for ToastProducerModel {
             }
         });
 
-        // Touchpad — margo's `toggle_touchpad`.
+        // Touchpad — mandir's `toggle_touchpad`.
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().touchpad.watch();
+            let mut stream = mandir_service().touchpad.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -349,12 +349,12 @@ impl Component for ToastProducerModel {
             }
         });
 
-        // Lock keys — pushed by margo in `watch state`. Only a margo that
+        // Lock keys — pushed by mandir in `watch state`. Only a mandir that
         // doesn't report them (`None`) arms the sysfs fallback poll below.
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().lock_keys.watch();
+            let mut stream = mandir_service().lock_keys.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -370,7 +370,7 @@ impl Component for ToastProducerModel {
         });
 
         // Fallback lock-key sysfs LED poll on the glib main loop, armed only
-        // while the toast is enabled and margo doesn't report the state. The
+        // while the toast is enabled and mandir doesn't report the state. The
         // tracked read of `toasts()` re-runs this effect when the switch
         // flips, which is what brings the poller back.
         {
@@ -486,11 +486,11 @@ impl Component for ToastProducerModel {
             ToastProducerCmd::Dnd => self.on_dnd(),
             ToastProducerCmd::Idle => self.on_idle(),
             ToastProducerCmd::LockKeys(Some((caps, num))) => {
-                MARGO_REPORTS_LOCK_KEYS.with(|m| m.set(true));
+                MANDIR_REPORTS_LOCK_KEYS.with(|m| m.set(true));
                 self.on_lock_keys(caps, num);
             }
             ToastProducerCmd::LockKeys(None) => {
-                MARGO_REPORTS_LOCK_KEYS.with(|m| m.set(false));
+                MANDIR_REPORTS_LOCK_KEYS.with(|m| m.set(false));
                 ensure_lock_keys_timer(&sender);
             }
         }
@@ -637,7 +637,7 @@ impl ToastProducerModel {
             return;
         };
         let changed =
-            mshell_margo_client::indicators::keymode_change(self.prev_keymode.as_deref(), &mode)
+            mshell_mandir_client::indicators::keymode_change(self.prev_keymode.as_deref(), &mode)
                 .map(str::to_string);
         self.prev_keymode = Some(mode);
         let cfg = toasts_cfg();
@@ -660,9 +660,9 @@ impl ToastProducerModel {
     /// master toast switch only.
     fn on_internal_keyboard(
         &mut self,
-        state: Option<mshell_margo_client::state_json::RawInternalKeyboard>,
+        state: Option<mshell_mandir_client::state_json::RawInternalKeyboard>,
     ) {
-        let changed = mshell_margo_client::indicators::internal_keyboard_change(
+        let changed = mshell_mandir_client::indicators::internal_keyboard_change(
             self.prev_internal_kb,
             state.as_ref(),
         );
@@ -691,8 +691,8 @@ impl ToastProducerModel {
     /// Toast the touchpad going off / on (`XF86TouchpadToggle`, a bind):
     /// the laptop key has no light of its own on most machines. The first
     /// value only baselines.
-    fn on_touchpad(&mut self, state: Option<mshell_margo_client::state_json::RawTouchpad>) {
-        let changed = mshell_margo_client::indicators::touchpad_change(
+    fn on_touchpad(&mut self, state: Option<mshell_mandir_client::state_json::RawTouchpad>) {
+        let changed = mshell_mandir_client::indicators::touchpad_change(
             self.prev_touchpad_off,
             state.as_ref(),
         );
@@ -1342,7 +1342,7 @@ mod tests {
     #[test]
     fn sysfs_lock_keys_poll_is_only_a_fallback() {
         assert!(sysfs_lock_keys_poll_needed(false, true));
-        assert!(!sysfs_lock_keys_poll_needed(true, true), "margo pushes it");
+        assert!(!sysfs_lock_keys_poll_needed(true, true), "mandir pushes it");
         assert!(!sysfs_lock_keys_poll_needed(false, false), "toast off");
         assert!(!sysfs_lock_keys_poll_needed(true, false));
     }

@@ -143,7 +143,7 @@ impl DashboardFixture {
                 (
                     "GitHub",
                     "software-update-available-symbolic",
-                    "margo: CI passed on cp3/mdash",
+                    "mandir: CI passed on cp3/mdash",
                 ),
                 (
                     "System update",
@@ -740,8 +740,8 @@ fn native_mdash_render_fixture() {
     }
     if let Ok(icons) = std::env::var("MDASH_RENDER_ICONS") {
         // The scratch HOME has no icon theme configured: point the
-        // display's theme at the repo's MargoMaterial set.
-        gtk::Settings::for_display(&display).set_gtk_icon_theme_name(Some("MargoMaterial"));
+        // display's theme at the repo's MandirMaterial set.
+        gtk::Settings::for_display(&display).set_gtk_icon_theme_name(Some("MandirMaterial"));
         gtk::IconTheme::for_display(&display).add_search_path(icons);
     }
     mshell_services::init_absent_services_for_fixtures();

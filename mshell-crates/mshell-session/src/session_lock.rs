@@ -11,9 +11,9 @@ thread_local! {
     static SESSION_LOCK: RefCell<Option<session_lock::Instance>> = const { RefCell::new(None) };
 }
 
-/// The compositor's lock state, as margo publishes it in `watch state`
+/// The compositor's lock state, as mandir publishes it in `watch state`
 /// (`session_locked`). `None` until the first snapshot, or when the running
-/// margo predates the field; then [`session_locked`] falls back to looking
+/// mandir predates the field; then [`session_locked`] falls back to looking
 /// for our own `mlock` process.
 static COMPOSITOR_LOCKED: LazyLock<watch::Sender<Option<bool>>> =
     LazyLock::new(|| watch::channel(None).0);
@@ -31,7 +31,7 @@ pub fn session_lock() -> session_lock::Instance {
     })
 }
 
-/// Feed the compositor's lock state (the margo service's `session_locked`).
+/// Feed the compositor's lock state (the mandir service's `session_locked`).
 /// The shell calls this whenever that changes.
 pub fn set_compositor_locked(locked: Option<bool>) {
     COMPOSITOR_LOCKED.send_if_modified(|cur| {
@@ -77,7 +77,7 @@ pub fn lock_session() {
 
 /// Whether the screen is currently locked. The compositor's own state when
 /// it reports one (a cheap read, fine on the main thread); otherwise (an
-/// older margo) whether an `mlock` owned by this user is running. The
+/// older mandir) whether an `mlock` owned by this user is running. The
 /// shell's own `session_lock` client is not the locker, so its
 /// `is_locked()` can't answer this.
 pub fn session_locked() -> bool {
@@ -135,7 +135,7 @@ fn own_mlock_running() -> bool {
 }
 
 /// True if a live process named exactly `mlock` and owned by `uid` is
-/// running under `proc_root`. Only the fallback for a margo that doesn't
+/// running under `proc_root`. Only the fallback for a mandir that doesn't
 /// report its lock state. Another user's `mlock` (any binary renamed so)
 /// must not count: it would make lock-before-sleep and "lock now" skip
 /// locking this session.
@@ -261,7 +261,7 @@ mod tests {
 
     #[test]
     fn compositor_state_wins_over_the_process_scan() {
-        let scan_panics = || -> bool { panic!("must not scan /proc when margo reports") };
+        let scan_panics = || -> bool { panic!("must not scan /proc when mandir reports") };
         assert!(locked_from(Some(true), scan_panics));
         assert!(!locked_from(Some(false), scan_panics));
         assert!(locked_from(None, || true));

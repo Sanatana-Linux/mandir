@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! StatusNotifierItem tray icon for Tune. Registers via `ksni` on the
-//! session bus; margo's shell `system_tray` widget (an SNI host) picks it up
+//! session bus; mandir's shell `system_tray` widget (an SNI host) picks it up
 //! automatically, as does any other SNI-capable tray.
 //!
 //! The tray is `Send` (ksni requirement) so it holds only plain data — a

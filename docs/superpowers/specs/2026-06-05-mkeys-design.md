@@ -1,16 +1,16 @@
 # mkeys — On-Screen Keyboard (Phase 1) Design
 
-**Goal:** Port `~/.kod/wkeys` (ptazithos/wkeys, MIT) into the margo workspace as
+**Goal:** Port `~/.kod/wkeys` (ptazithos/wkeys, MIT) into the mandir workspace as
 a new standalone crate `mkeys` — a Wayland on-screen keyboard — and make it
-margo-native through mshell integration (bar pill, Settings page, margo bind).
+mandir-native through mshell integration (bar pill, Settings page, mandir bind).
 
 **Architecture:** Standalone GTK4 + `gtk4-layer-shell` + `relm4` binary that
 draws a keyboard from a TOML layout and injects keystrokes via
-`zwp_virtual_keyboard_v1` (margo already implements this manager). A
+`zwp_virtual_keyboard_v1` (mandir already implements this manager). A
 single-instance Unix-socket IPC gives it `toggle` / `show` / `hide` verbs (the
 mlock/mplay pattern — the binary owns its own verbs, no mshellctl change).
 mshell gets a thin bar pill that runs `mkeys toggle` and a Settings page that
-writes `~/.config/margo/mkeys.toml`, which mkeys re-reads on each `show`.
+writes `~/.config/mandir/mkeys.toml`, which mkeys re-reads on each `show`.
 
 **Tech stack:** Rust (edition 2024, workspace), gtk4 + gtk4-layer-shell 0.7.x +
 relm4 0.9 (workspace generation — bumped from wkeys' 0.5/gdk4-0.9),
@@ -29,7 +29,7 @@ relm4 0.9 (workspace generation — bumped from wkeys' 0.5/gdk4-0.9),
 - Modifiers: Shift / Ctrl / Alt / Super / Caps (wkeys `button_ex` model).
 - Single-instance IPC verbs: `mkeys toggle | show | hide`.
 - mshell bar pill (`BarWidget::Keyboard`) → `mkeys toggle`.
-- mshell Settings page → writes `~/.config/margo/mkeys.toml`.
+- mshell Settings page → writes `~/.config/mandir/mkeys.toml`.
 - Workspace + PKGBUILD wiring (gtk4/gtk4-layer-shell deps already present).
 
 **Out (later / separate specs):**
@@ -53,7 +53,7 @@ relm4 0.9 (workspace generation — bumped from wkeys' 0.5/gdk4-0.9),
 | `src/native/{virtual_keyboard,session,mod}.rs` | `zwp_virtual_keyboard_v1` injection (ported ~as-is). |
 | `src/ui/{main_view,mod}.rs` + `ui/components/button_ex.rs` + `ui/style/` | relm4 keyboard grid + key button (modifier state) + CSS asset. |
 | `src/layout/{parse,assets,mod}.rs` | TOML layout parse + embedded `en.toml` / `tr.toml`. |
-| `src/config.rs` | Reads `~/.config/margo/mkeys.toml` (layout, scale, position, opacity, margin). |
+| `src/config.rs` | Reads `~/.config/mandir/mkeys.toml` (layout, scale, position, opacity, margin). |
 | `assets/layouts/{en,tr}.toml`, `assets/style/default.css` | Embedded via `rust-embed`. |
 
 ### mshell changes (thin)
@@ -76,21 +76,21 @@ relm4 0.9 (workspace generation — bumped from wkeys' 0.5/gdk4-0.9),
 
 ## Data flow
 
-1. **Toggle:** bar pill / margo bind runs `mkeys toggle`. If no instance →
+1. **Toggle:** bar pill / mandir bind runs `mkeys toggle`. If no instance →
    first process becomes the app service (shows the keyboard). If an instance
    exists → the second process is a message client that sends `toggle` over the
    socket and exits; the service shows/hides its layer surface.
-2. **Show:** on show, the service **re-reads `~/.config/margo/mkeys.toml`**
+2. **Show:** on show, the service **re-reads `~/.config/mandir/mkeys.toml`**
    (so Settings changes apply next open), rebuilds layout/size/position, maps
    the bottom-anchored `gtk4-layer-shell` surface (overlay layer, no keyboard
    interactivity so it never steals focus from the target app).
 3. **Keypress:** a key button press → `KeyboardHandle::key_press/release` →
-   `zwp_virtual_keyboard_v1.key()` with the evdev keycode → margo delivers to
+   `zwp_virtual_keyboard_v1.key()` with the evdev keycode → mandir delivers to
    the focused client. Modifiers latch via the button_ex model.
 4. **Config write:** mshell Settings page edits `mkeys.toml` on disk; no live
    IPC reload needed — picked up on next `show`.
 
-## Config schema (`~/.config/margo/mkeys.toml`)
+## Config schema (`~/.config/mandir/mkeys.toml`)
 ```toml
 layout   = "tr"        # "en" | "tr"  (embedded; or a path to a custom toml)
 scale    = 1.0         # key size multiplier
@@ -103,7 +103,7 @@ mkeys owns/reads this; mshell Settings writes it (serde + toml, defaults for
 every field so a missing/partial file is valid).
 
 ## Error handling
-- No `zwp_virtual_keyboard_manager` advertised → log + exit non-zero (margo
+- No `zwp_virtual_keyboard_manager` advertised → log + exit non-zero (mandir
   ships it, so this is a "wrong compositor" guard).
 - Missing/garbage `mkeys.toml` → fall back to compiled defaults (serde
   `#[serde(default)]` per field), never panic.

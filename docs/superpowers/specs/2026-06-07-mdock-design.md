@@ -4,7 +4,7 @@
 **Status:** Approved (design); implementation plan to follow.
 **Source port:** `~/.kod/dock/hydock` (Sergey Desyatkov, GPL-3.0) — a 545-line
 Rust + GTK4 + gtk4-layer-shell dock driven by Hyprland IPC. We port its
-UX/feature set but back it with **margo's** IPC and ship it as a far more
+UX/feature set but back it with **mandir's** IPC and ship it as a far more
 capable, dual-mode, Settings-driven dock.
 
 ## Goal
@@ -12,7 +12,7 @@ capable, dual-mode, Settings-driven dock.
 One dock component, **two display modes**, fully config-driven, branded
 **mdock**, superseding the current bar-only dock:
 
-1. **Bar widget** — a pill embedded in an mshell bar (today's `MargoDock`).
+1. **Bar widget** — a pill embedded in an mshell bar (today's `MandirDock`).
 2. **Standalone surface** — its own per-output layer-shell window that can be an
    always-visible edge dock, an auto-hide edge dock (hydock-style), or a
    toggle-on-demand surface (opened like a menu via command/keybind).
@@ -22,12 +22,12 @@ Both modes share one rendering core, one config, one Settings page.
 ## Current state
 
 - `mshell-config`: a `dock: Dock` config section.
-- `mshell-frame/bars/bar_widgets/margo_dock.rs` (container) + `margo_dock_item.rs`
+- `mshell-frame/bars/bar_widgets/mandir_dock.rs` (container) + `mandir_dock_item.rs`
   (per-app item, ~889 lines): the **bar-only** dock. Item already does
   click→focus/launch, middle-click→new instance, scroll→cycle windows,
   per-class icon override, context menu, running state.
 - `mshell-settings/dock_settings.rs`: the (limited) Settings page.
-- Running windows come from margo IPC via `mshell-margo-client`
+- Running windows come from mandir IPC via `mshell-mandir-client`
   (`clients`, `Address`, `focuswindow` dispatch).
 - mshell builds layer-shell surfaces with `init_layer_shell` / `Layer` /
   `set_anchor` / `KeyboardMode` (see `frame.rs`); menus are on-demand layer
@@ -39,12 +39,12 @@ Both modes share one rendering core, one config, one Settings page.
 
 | Question | Decision |
 |---|---|
-| Where standalone runs | **mshell-hosted** layer-shell surface (reuse margo IPC, icons, theme, config, Settings) — not a separate binary. |
+| Where standalone runs | **mshell-hosted** layer-shell surface (reuse mandir IPC, icons, theme, config, Settings) — not a separate binary. |
 | Relation to bar widget | **Upgrade** the existing dock into mdock: one core, two modes. No second dock. |
 | Standalone behavior | **All three, config-selectable**: `always` / `autohide` / `toggle`. |
 | Feature set | Full: click=focus/launch, middle=new instance, scroll=cycle, pin/ignore lists, per-class icon override, running dots, launcher button, separator, 4-edge position, auto-hide; **hover preview** (see below). |
-| Hover preview | v1 = a **rich card** (large icon + window title(s) + workspace). Live pixel thumbnails are a *future enhancement* — they need per-toplevel capture from margo, which isn't available yet (output capture exists; per-window is "Step 2.5"). |
-| Naming | **User-facing = "mdock"** (Settings title, `mshellctl dock`, docs). Internal Rust identifiers (`Dock`, `MargoDock`, `dock_*`) and the config key `dock` are kept to avoid churn + a config break. |
+| Hover preview | v1 = a **rich card** (large icon + window title(s) + workspace). Live pixel thumbnails are a *future enhancement* — they need per-toplevel capture from mandir, which isn't available yet (output capture exists; per-window is "Step 2.5"). |
+| Naming | **User-facing = "mdock"** (Settings title, `mshellctl dock`, docs). Internal Rust identifiers (`Dock`, `MandirDock`, `dock_*`) and the config key `dock` are kept to avoid churn + a config break. |
 | Standalone outputs | v1 shows on the **active output** only (avoid N simultaneous docks). |
 
 ## Architecture
@@ -92,12 +92,12 @@ via the `Store` derive.
 
 ### Component 2 — dock core (`mshell-frame`)
 
-A reusable **dock strip**: given the live `clients` (margo store) + `Dock`
+A reusable **dock strip**: given the live `clients` (mandir store) + `Dock`
 config, it builds the ordered item list (pinned first, then running not in
 pinned, minus `ignore`, optional output/workspace filters), plus the optional
-separator + launcher button. Refactor `margo_dock.rs`'s container into this
+separator + launcher button. Refactor `mandir_dock.rs`'s container into this
 strip so **both modes embed the same widget**. The per-app item
-(`margo_dock_item.rs`) is reused/upgraded:
+(`mandir_dock_item.rs`) is reused/upgraded:
 
 - click → focus the app's window by `Address` (**fix task #13**), or launch if
   none running;
@@ -112,7 +112,7 @@ Ordering, pin/ignore filtering, and class→icon resolution are **pure functions
 
 ### Component 3 — bar widget mode
 
-`BarWidget::MargoDock` (unchanged enum) renders the dock strip horizontally
+`BarWidget::MandirDock` (unchanged enum) renders the dock strip horizontally
 inside the bar, gated by `in_bar`.
 
 ### Component 4 — standalone surface (`mshell-frame`)
@@ -159,7 +159,7 @@ store) — the strip and surface re-read reactively. Buttons follow the compact
 ## Data flow
 
 ```
-margo IPC (clients store)  ─┐
+mandir IPC (clients store)  ─┐
 Dock config (reactive)     ─┴─► dock_strip.rebuild()
                                   ├─ bar widget (in_bar)
                                   └─ standalone surface (standalone + behavior)
@@ -193,7 +193,7 @@ Settings ─► update_config(dock.*) ─► reactive rebuild + surface re-ancho
 
 ## Out of scope (deferred)
 
-- **Live pixel window thumbnails** in the hover preview — needs margo
+- **Live pixel window thumbnails** in the hover preview — needs mandir
   per-toplevel capture (compositor work, "Step 2.5"); v1 preview is the rich
   card. Revisit when per-window capture lands.
 - Per-output standalone docks on *all* outputs simultaneously (v1 = active
@@ -203,4 +203,4 @@ Settings ─► update_config(dock.*) ─► reactive rebuild + surface re-ancho
 ## Attribution
 
 Port of hydock (https://github.com/desyatkoff/hydock), GPL-3.0-or-later — same
-licence as margo. Credit the upstream author in the module header.
+licence as mandir. Credit the upstream author in the module header.

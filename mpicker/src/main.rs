@@ -1,4 +1,4 @@
-//! `mpicker` — margo's native color picker.
+//! `mpicker` — mandir's native color picker.
 //!
 //! Replaces the `hyprpicker` invocation the quick-settings color
 //! picker used to spawn. Spirit + UX cloned from hyprpicker:
@@ -14,7 +14,7 @@
 //!
 //! Built on top of `mshell_screenshot::CaptureBackend` (wlr-
 //! screencopy) so screen grab is a single dep with the rest of
-//! margo's screenshot pipeline.
+//! mandir's screenshot pipeline.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -34,7 +34,7 @@ use mshell_screenshot::{CaptureBackend, OutputInfo};
 #[command(
     name = "mpicker",
     version,
-    about = "Margo color picker — freezes the screen, tracks the cursor, prints the clicked pixel."
+    about = "Mandir color picker — freezes the screen, tracks the cursor, prints the clicked pixel."
 )]
 struct Cli {
     /// Auto-copy the picked color to the clipboard via wl-copy.
@@ -81,7 +81,7 @@ fn main() -> Result<()> {
         // Output enumeration + capture happens here, AFTER GTK is
         // initialised, so we can rely on `gdk::Display` for the
         // monitor list. We can't call `mshell_screenshot::query_outputs`
-        // — that path goes through margo_service which only exists
+        // — that path goes through mandir_service which only exists
         // inside the mshell process. Capture itself (wlr-screencopy
         // via CaptureBackend) is process-independent and works fine
         // from a standalone CLI like ours.
@@ -333,7 +333,7 @@ fn find_gdk_monitor(monitors: &gtk4::gio::ListModel, output: &OutputInfo) -> Opt
 
 /// Enumerate outputs via GDK monitors. Used in place of
 /// `mshell_screenshot::query_outputs` because that helper depends
-/// on `margo_service`, which is only initialised inside the
+/// on `mandir_service`, which is only initialised inside the
 /// mshell process — calling it from a standalone CLI panics. GDK
 /// gives us the monitor connector name (which is what wlr-
 /// screencopy keys on inside `CaptureBackend::capture_output`)

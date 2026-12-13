@@ -1,4 +1,4 @@
-//! Scroller ribbon — a slim viewport indicator for margo's scroller layout.
+//! Scroller ribbon — a slim viewport indicator for mandir's scroller layout.
 //!
 //! One small segment per column of the focused output's scroller strip,
 //! in strip order: columns inside the viewport are lit, the focused one
@@ -7,7 +7,7 @@
 //! segment to focus (and scroll to) that column (`focuswindowid`); scroll
 //! over the pill to move focus one column left / right (`focusdir`).
 //!
-//! The geometry is exact, not estimated: margo publishes each column's
+//! The geometry is exact, not estimated: mandir publishes each column's
 //! target rect relative to the work area in the output's `scroller`
 //! object (`watch state`). The pill hides itself outside the scroller
 //! layout and with fewer than two columns (nothing to orient by).
@@ -16,9 +16,9 @@
 //! widgets carry no output of their own).
 
 use futures::StreamExt;
-use mshell_margo_client::indicators::{ColumnPlace, Ribbon, ribbon};
-use mshell_margo_client::state_json::RawScroller;
-use mshell_services::margo_service;
+use mshell_mandir_client::indicators::{ColumnPlace, Ribbon, ribbon};
+use mshell_mandir_client::state_json::RawScroller;
+use mshell_services::mandir_service;
 use mshell_utils::hover_scroll::attach_hover_scroll;
 use relm4::gtk::Orientation;
 use relm4::gtk::prelude::*;
@@ -80,7 +80,7 @@ impl Component for ScrollerRibbonModel {
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().scroller.watch();
+            let mut stream = mandir_service().scroller.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -95,7 +95,7 @@ impl Component for ScrollerRibbonModel {
         });
 
         let model = ScrollerRibbonModel {
-            ribbon: ribbon(margo_service().scroller.get().as_ref()),
+            ribbon: ribbon(mandir_service().scroller.get().as_ref()),
             orientation: params.orientation,
         };
         let widgets = view_output!();
@@ -104,9 +104,9 @@ impl Component for ScrollerRibbonModel {
         let _handles = attach_hover_scroll(&widgets.root, move |dx, dy, _hovered, _| {
             let step = if dy != 0.0 { dy } else { dx };
             if step < 0.0 {
-                mshell_margo_client::ctl::dispatch_detached("focusdir", &["left"]);
+                mshell_mandir_client::ctl::dispatch_detached("focusdir", &["left"]);
             } else if step > 0.0 {
-                mshell_margo_client::ctl::dispatch_detached("focusdir", &["right"]);
+                mshell_mandir_client::ctl::dispatch_detached("focusdir", &["right"]);
             }
         });
 
@@ -172,7 +172,7 @@ fn render(widgets: &ScrollerRibbonModelWidgets, model: &ScrollerRibbonModel) {
         mshell_common::a11y::name(&button, &name);
         let id = seg.id.to_string();
         button.connect_clicked(move |_| {
-            mshell_margo_client::ctl::dispatch_detached("focuswindowid", &[&id]);
+            mshell_mandir_client::ctl::dispatch_detached("focuswindowid", &[&id]);
         });
         strip.append(&button);
     }

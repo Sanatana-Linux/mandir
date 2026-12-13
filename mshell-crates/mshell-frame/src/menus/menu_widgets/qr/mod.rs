@@ -81,7 +81,7 @@ pub(crate) async fn wifi_code(
 
 /// The clipboard's text (`wl-paste`, so it works without keyboard focus).
 pub(crate) async fn clipboard_text() -> Result<String, String> {
-    if !margo_fs::path::on_path("wl-paste") {
+    if !mandir_fs::path::on_path("wl-paste") {
         return Err("wl-paste is not installed (package wl-clipboard)".to_string());
     }
     let out = tokio::time::timeout(

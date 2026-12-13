@@ -82,7 +82,7 @@ pub enum FrameInput {
     ReloadPlugin(String),
     /// A global keybind for `(plugin-key, bind-id)` fired: open (or
     /// reveal) the plugin's panel and deliver a `Keybind` event to the
-    /// guest with the bind id. Margo binds in the generated
+    /// guest with the bind id. Mandir binds in the generated
     /// `binds.d/mshell-plugins.conf` spawn `mshellctl plugin keybind …`
     /// which lands here.
     FirePluginKeybind(String, String),

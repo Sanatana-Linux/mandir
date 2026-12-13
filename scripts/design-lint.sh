@@ -118,9 +118,9 @@ hits=$(find mshell-crates -path '*/target' -prune -o -name '*.rs' -print 2>/dev/
         }' || true)
 report "L10" "hardcoded colour in mshell Rust (use a theme colour)" "$hits"
 
-# L11 — no hand-rolled XDG base-dir lookups; use margo_fs::xdg (one rule:
-# absolute + non-empty, else the $HOME default — the one margo uses too).
-# Exceptions: margo-fs itself, test-only items (their span only),
+# L11 — no hand-rolled XDG base-dir lookups; use mandir_fs::xdg (one rule:
+# absolute + non-empty, else the $HOME default — the one mandir uses too).
+# Exceptions: mandir-fs itself, test-only items (their span only),
 # comments, a `design-lint: allow-xdg <why>` marker on the
 # line above (testable `_from(var, home)` seams).
 hits=$(find mshell-crates mshell mshellctl mshellshare -path '*/target' -prune -o -name '*.rs' -print 2>/dev/null \
@@ -131,7 +131,7 @@ hits=$(find mshell-crates mshell mshellctl mshellshare -path '*/target' -prune -
             if (!allow) print FILENAME ":" FNR ":" $0
         }
         { allow = 0 }' || true)
-report "L11" "hand-rolled XDG lookup (use margo_fs::xdg)" "$hits"
+report "L11" "hand-rolled XDG lookup (use mandir_fs::xdg)" "$hits"
 
 # L12 — an icon-only `Button::from_icon_name(…)` in mshell-frame needs an
 # accessible name (DESIGN.md §13.8): `mshell_common::a11y::name(&btn, …)`

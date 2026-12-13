@@ -10,7 +10,7 @@ pub(super) fn install_key_handlers(root: &gtk::Window, sender: &ComponentSender<
     // maps. The `set_keyboard_mode(None)` in `Frame::init` is queued before
     // the layer surface exists; in practice the frame has been
     // observed committing `Exclusive` at login anyway, which traps
-    // keyboard focus into this invisible full-screen layer (margo's
+    // keyboard focus into this invisible full-screen layer (mandir's
     // `compute_desired_focus` honours any Exclusive Top/Overlay
     // layer) until the user's first menu toggle finally runs
     // `sync_keyboard_mode`. Firing it here closes that gap: at first

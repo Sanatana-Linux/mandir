@@ -1,8 +1,8 @@
 # Configuration
 
-`~/.config/margo/config.conf` — plain `key = value`, hot-reloadable.
+`~/.config/mandir/config.conf` — plain `key = value`, hot-reloadable.
 
-This page is a **curated walkthrough** of the high-traffic options. For the complete annotated reference (every knob, every default, with inline commentary), see [Full reference](config-reference.md). The same content ships at `/usr/share/doc/margo-git/config.example.conf` after installation.
+This page is a **curated walkthrough** of the high-traffic options. For the complete annotated reference (every knob, every default, with inline commentary), see [Full reference](config-reference.md). The same content ships at `/usr/share/doc/mandir-git/config.example.conf` after installation.
 
 ## A minimal config
 
@@ -54,7 +54,7 @@ mctl check-config
 # main config.conf
 include = keybinds.conf
 include = rules.conf
-source  = ~/.config/margo/conf.d/*.conf
+source  = ~/.config/mandir/conf.d/*.conf
 ```
 
 `include` and `source` are the same directive. A `*` or `?` in the **file name** is a wildcard: every matching regular file in that directory loads, in lexical order (`*` skips dot-files; a wildcard in a directory name is not expanded; no match is not an error). A plain path that doesn't exist is reported by `mctl check-config` (E003) and skipped. Relative paths resolve against the file that contains the line; `~/` and `$var`s work. Re-applying via `mctl reload` re-reads the entire tree.
@@ -78,17 +78,17 @@ cursor_theme = Bibata-Modern-Ice   # a theme dir in ~/.icons, ~/.local/share/ico
 cursor_size  = 32                  # logical px, 8–256
 ```
 
-Both keys apply at startup **and on `mctl reload`**: margo reloads the theme
+Both keys apply at startup **and on `mctl reload`**: mandir reloads the theme
 and redraws its own pointer, sets `XCURSOR_THEME` / `XCURSOR_SIZE` for every
 app it starts from then on (and pushes them to the systemd / D-Bus activation
 environment), and tells XWayland (XSETTINGS `Gtk/CursorThemeName` /
 `Gtk/CursorThemeSize` plus the root-window cursor), so a cursor picker only
 has to write the two keys and run `mctl reload`. Apps that are already
 running keep the cursor they loaded, except Wayland apps that use the
-cursor-shape protocol (margo draws those) and GTK apps on XWayland.
+cursor-shape protocol (mandir draws those) and GTK apps on XWayland.
 
 Each value comes from the first of: the key; an `env = XCURSOR_THEME,…` /
-`env = XCURSOR_SIZE,…` line; the `XCURSOR_*` margo was started with; no theme
+`env = XCURSOR_SIZE,…` line; the `XCURSOR_*` mandir was started with; no theme
 (libXcursor's `default`) and 24 px. A key left empty counts as unset.
 
 ## Startup apps on background tags
@@ -117,7 +117,7 @@ surface a frame callback at once (`mctl dispatch force_send_frame_callbacks`).
 
 ## Layouts
 
-margo ships **11 layouts** — 9 partition-style tiling algorithms plus **floating** and **mosaic** for non-partition desktops — and a separate zoom-out **overview** mode. Each tag remembers its own layout choice. Set one by name with the `setlayout` action, or cycle with `switch_layout`.
+mandir ships **11 layouts** — 9 partition-style tiling algorithms plus **floating** and **mosaic** for non-partition desktops — and a separate zoom-out **overview** mode. Each tag remembers its own layout choice. Set one by name with the `setlayout` action, or cycle with `switch_layout`.
 
 | `setlayout` name | Layout | Description |
 | --- | --- | --- |
@@ -271,7 +271,7 @@ windowrule = is_maximized:1, appid:^org\.gnome\.Nautilus$
 windowrule = isnoborder:1, csd:1
 ```
 
-`mctl rules --appid X --title Y --verbose` — debug rules **without** running margo. Match / Reject(reason) per rule.
+`mctl rules --appid X --title Y --verbose` — debug rules **without** running mandir. Match / Reject(reason) per rule.
 
 ## Tag rules
 
@@ -302,7 +302,7 @@ layerrule = noanim:1, layer_name:^waybar$
 layerrule = animation_type_open:slide_left, animation_type_close:slide_left, layer_name:^rofi$
 ```
 
-An option margo doesn't know is reported by `mctl check-config` (W008). A window or
+An option mandir doesn't know is reported by `mctl check-config` (W008). A window or
 layer rule whose selector is misspelled (`class:`, `namespace:`) and so has no
 recognised selector is ignored (W009) — it is not applied to every window.
 
@@ -405,8 +405,8 @@ keep working over the lock screen whatever mode was active when it locked.
 ### When the lock screen crashes
 
 If the locker (mlock) dies while the session is locked — OOM-killed,
-crashed — the session **stays locked** and margo starts `mlock` again on its
-own, which asks for the password as usual. Margo retries up to 3 times within
+crashed — the session **stays locked** and mandir starts `mlock` again on its
+own, which asks for the password as usual. Mandir retries up to 3 times within
 a minute (giving each start 5 s to take the lock), then waits a minute and
 tries again; until a locker is back the screen stays black. A `force_unlock`
 bind (allowed over the lock screen) restarts the locker right away; it never
@@ -420,7 +420,7 @@ loginctl list-sessions          # find the graphical session's id
 loginctl unlock-session <ID>    # or: loginctl unlock-sessions
 ```
 
-margo listens for logind's `Unlock` signal on its session and ends the lock;
+mandir listens for logind's `Unlock` signal on its session and ends the lock;
 a still-running locker is told to exit.
 
 ## Gestures
@@ -492,7 +492,7 @@ switchbind = tablet_on,  spawn, mkeys
 
 On a touchscreen every finger goes to the app under it (taps, drags, pinch
 zoom), and a first finger focuses the window it lands on. Once as many fingers
-are down as some `gesturebind` uses, margo takes the touch for the gesture:
+are down as some `gesturebind` uses, mandir takes the touch for the gesture:
 the app's touch sequence is cancelled and the swipe runs its bind when the
 last finger lifts. Without a matching bind (two-finger pinch with only 3/4
 finger binds) the touches stay the app's. The touchscreen maps to the built-in
@@ -509,9 +509,9 @@ axisbind  = super, UP,        focusdir,   left      # Super + wheel → roam col
 
 ## Dispatch actions
 
-Every action below can be bound to a key (`bind`), a mouse button (`mousebind`), a gesture (`gesturebind`), or run live with `mctl dispatch <action> [args]`. Comma-separated aliases are interchangeable. The tables are generated from the action catalogue (`margo-config/src/actions.rs`) — the same source as **`mctl actions --verbose`** and the shell completions — and a test fails when they fall behind it, so every action margo accepts is listed here.
+Every action below can be bound to a key (`bind`), a mouse button (`mousebind`), a gesture (`gesturebind`), or run live with `mctl dispatch <action> [args]`. Comma-separated aliases are interchangeable. The tables are generated from the action catalogue (`mandir-config/src/actions.rs`) — the same source as **`mctl actions --verbose`** and the shell completions — and a test fails when they fall behind it, so every action mandir accepts is listed here.
 
-<!-- BEGIN dispatch-actions: generated from margo-config/src/actions.rs by `just docs-actions`; do not edit by hand -->
+<!-- BEGIN dispatch-actions: generated from mandir-config/src/actions.rs by `just docs-actions`; do not edit by hand -->
 
 ### Tag / Workspace
 
@@ -540,7 +540,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | `focuslast`, `focus_last`, `focus-last` |  | Toggle focus back to the previously-focused window on this monitor. dwl's `focuslast`: jumps to the window you were on before the current one; press again to return. No-op when there is no prior window, or it has since closed or left the tag. |
 | `focus_window_or_workspace`, `focuswindoworworkspace` | `<DIRECTION>` | Focus the window in a direction, or switch to the adjacent workspace if there is none that way. Spatial directional focus with an edge fallback (mango 0.15.5): if a window lies `left`/`right`/`up`/`down` of the focused one it gains focus; otherwise the compositor views the previous tag (left/up) or next tag (right/down). Unlike `focusdir` (which cycles the stack and never runs out), this uses true geometry so it can fall through at a tag edge. |
 | `exchange_client`, `smartmovewin` | `<DIRECTION>` | Swap the focused window with the next/previous one in stacking order. Despite the `<DIRECTION>` argument this is list-order cycling (`direction_arg` collapses left/up to prev, right/down to next), not true spatial neighbour selection — see `move_client` for that. |
-| `move_client` | `<DIRECTION>` | Move the focused window toward a direction, displacing its neighbour. True spatial neighbour selection (same geometry `focus_window_or_workspace` uses), unlike `exchange_client`'s list-order cycling. Removes the focused window from its slot in the layout's client order and re-inserts it next to the neighbour in that direction, shifting whatever was in between — every margo layout (dwindle included) derives its geometry purely from that order, so one reorder covers all of them. No-op on a floating/fullscreen focus or when there's no neighbour that way (mango 0.17 port, c844a107; no cross-monitor edge case — margo has no directional monitor-selection primitive to jump through). |
+| `move_client` | `<DIRECTION>` | Move the focused window toward a direction, displacing its neighbour. True spatial neighbour selection (same geometry `focus_window_or_workspace` uses), unlike `exchange_client`'s list-order cycling. Removes the focused window from its slot in the layout's client order and re-inserts it next to the neighbour in that direction, shifting whatever was in between — every mandir layout (dwindle included) derives its geometry purely from that order, so one reorder covers all of them. No-op on a floating/fullscreen focus or when there's no neighbour that way (mango 0.17 port, c844a107; no cross-monitor edge case — mandir has no directional monitor-selection primitive to jump through). |
 | `focusmon` | `<DIRECTION>` | Move keyboard focus to another monitor. Direction: left/right/up/down or 1/-1. |
 | `zoom` |  | Promote the focused window to the layout's master slot (dwm zoom). |
 | `focuswindow`, `activatewindow`, `focusclient` | `<INDEX>` | Focus a window by its positional index (arg 1). The index is the client's slot in the state snapshot's `clients` array. Racy if a window closes between the snapshot and the dispatch — prefer `focuswindowid`. |
@@ -637,7 +637,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | --- | --- | --- |
 | `spawn` | `<COMMAND>` | Run a shell command (passes through `sh -c`). |
 | `sendkey` | `<COMBO>[,<APPID-REGEX>][,<FALLBACK>]` | Inject a synthetic key combo into the focused window. COMBO is `+`-joined modifiers + one key (xkb names): `ctrl+Tab`, `ctrl+shift+Tab`, `ctrl+Page_Up`. With an optional anchored APPID-REGEX the combo is sent only when the focused window's app_id matches; otherwise the optional FALLBACK action (`action[:arg]`, e.g. `focusdir:up`) runs. Handy on a touchpad gesture for browser tab switching. Layout-independent keys only (Tab, Page_Up/Down, arrows, F-keys, Home/End, Esc, Return, Space, digits). |
-| `run_script`, `run-script`, `rhai-eval` | `<PATH>` | Evaluate a Rhai script against the live compositor (W3.2). Same binding surface + sandbox as ~/.config/margo/init.rhai; works whether or not init.rhai exists. Hooks registered inside the script persist after the run. User-facing wrapper: `mctl run <file>`. |
+| `run_script`, `run-script`, `rhai-eval` | `<PATH>` | Evaluate a Rhai script against the live compositor (W3.2). Same binding surface + sandbox as ~/.config/mandir/init.rhai; works whether or not init.rhai exists. Hooks registered inside the script persist after the run. User-facing wrapper: `mctl run <file>`. |
 | `dpms` | <code>&lt;on&#124;off&#124;toggle&gt; [OUTPUT]</code> | Real panel power off / on via DPMS. Arg 1 defaults to `toggle`; arg 2 is an optional connector name (`eDP-1`), otherwise all outputs. Any input afterwards wakes the screen, so an off is always recoverable. `mctl dispatch dpms off eDP-1`. |
 | `force_send_frame_callbacks`, `force-send-frame-callbacks` |  | Send every window and layer surface a frame callback now. For an app that seems frozen because it waits for a frame callback (niri's action of the same name): a quick way to tell a compositor stall from an app bug. `mctl dispatch force_send_frame_callbacks`. |
 | `loglevel`, `log_level` | `<LEVEL>` | Set the file-log level live (error / warn / info / debug / trace). Wrapper: `mctl log level <lvl>`. Defaults to `info`. |
@@ -647,7 +647,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | `twilight_test` | `[SECONDS]` | Sweep twilight day→night over a few seconds, then restore. Arg 1 = duration in seconds (default 5, CLI clamps 1–60). |
 | `twilight_reset` |  | Drop any twilight preview/test and return to the schedule. |
 | `twilight_set` | `<field=value>` | Live-tweak a twilight config field (e.g. `day_temp=5500`). Not persisted — lasts until the next `mctl reload`. |
-| `global_shortcuts_bind` | `<SPEC>` | Register an xdg-desktop-portal GlobalShortcuts binding. Sent by margo-portal over the control socket — not meant for a `bind =` line. |
+| `global_shortcuts_bind` | `<SPEC>` | Register an xdg-desktop-portal GlobalShortcuts binding. Sent by mandir-portal over the control socket — not meant for a `bind =` line. |
 | `global_shortcuts_unbind` | `<SPEC>` | Drop an xdg-desktop-portal GlobalShortcuts binding. Portal-internal, like `global_shortcuts_bind`. |
 | `screenshot`, `screenshot-screen`, `screenshot_screen` | `[window]` | Capture the focused output → editor → file. Spawns `mscreenshot screen` (or `window` when arg is `window`). Saves under $SCREENSHOT_SAVE_DIR or $XDG_PICTURES_DIR/Screenshots as screenshot_TIMESTAMP.png. If swappy/satty is installed, the saved file opens for quick edits before being committed. |
 | `screenshot-window`, `screenshot_window` |  | Capture the focused window → editor → file. Spawns `mscreenshot window`. |
@@ -656,18 +656,18 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | `screenshot-ocr`, `screenshot_ocr` | `[LANGS]` | Drag a region → OCR (tesseract) → copy the text. Spawns `mscreenshot ocr`. Optional arg = tesseract languages joined with `+` (e.g. `eng+tur`); default is $MSCREENSHOT_OCR_LANG, else eng+tur narrowed to the installed tesseract-data-* packs. |
 | `screenshot-qr`, `screenshot_qr` |  | Drag a region → decode QR codes / barcodes → copy. Spawns `mscreenshot qr` (needs `zbarimg`, package zbar). A single http(s) link gets an "Open link" notification button; other payloads are only copied. |
 | `screenshot-palette`, `screenshot_palette` |  | Drag a region → extract its dominant colours → copy. Spawns `mscreenshot palette`: 8 colours by median cut, copied as hex codes (one per line) with a swatch strip in the notification. |
-| `reload`, `reload_config` | `[force]` | Reload `~/.config/margo/config.conf`. Re-reads keybinds, animation params, window rules, layer rules. Also invalidates the runtime theme baseline so `theme default` resets to the freshly-parsed values. A config with errors (`mctl check-config`) is refused and the running one kept; `force` applies it anyway (not saved as the last-good generation, banner stays up). A file that can't be read is always refused. |
+| `reload`, `reload_config` | `[force]` | Reload `~/.config/mandir/config.conf`. Re-reads keybinds, animation params, window rules, layer rules. Also invalidates the runtime theme baseline so `theme default` resets to the freshly-parsed values. A config with errors (`mctl check-config`) is refused and the running one kept; `force` applies it anyway (not saved as the last-good generation, banner stays up). A file that can't be read is always refused. |
 | `theme`, `set_theme` | `<preset>` | Live-swap the visual theme preset (no config reload). Built-in presets: `default` (restore the values from config.conf), `minimal` (no shadows/blur, thin square borders), `gaudy` (chunky rounded borders, deep drop shadows). Borders, shadows, blur all re-render on the next frame. |
-| `session_save`, `save_session` |  | Save per-monitor tag/layout state and per-tag app lists to disk. Writes a JSON snapshot to `$XDG_STATE_HOME/margo/session.json` (defaults to `~/.local/state/margo/session.json`). Captures every monitor's seltags, tagset, and per-tag layout/mfact/nmaster, plus every open window's app id, output, tags and launch command (`/proc/<pid>/cmdline`) — the app lists `session_restore_windows` restores. |
-| `session_load`, `load_session` |  | Restore per-monitor tag/layout state from disk. Reads `$XDG_STATE_HOME/margo/session.json` and re-applies it to whatever monitors are present today (matched by output name). Snapshot entries for monitors that aren't connected get skipped (logged, not an error). Triggers an arrange + repaint so the new state is visible on the next frame. With `session_restore_windows = 1` it also moves open windows back to their saved output and tag and relaunches saved apps that aren't open (each window they open lands on its saved tag). Never closes windows. `session_restore_at_login = 1` runs this at startup. |
+| `session_save`, `save_session` |  | Save per-monitor tag/layout state and per-tag app lists to disk. Writes a JSON snapshot to `$XDG_STATE_HOME/mandir/session.json` (defaults to `~/.local/state/mandir/session.json`). Captures every monitor's seltags, tagset, and per-tag layout/mfact/nmaster, plus every open window's app id, output, tags and launch command (`/proc/<pid>/cmdline`) — the app lists `session_restore_windows` restores. |
+| `session_load`, `load_session` |  | Restore per-monitor tag/layout state from disk. Reads `$XDG_STATE_HOME/mandir/session.json` and re-applies it to whatever monitors are present today (matched by output name). Snapshot entries for monitors that aren't connected get skipped (logged, not an error). Triggers an arrange + repaint so the new state is visible on the next frame. With `session_restore_windows = 1` it also moves open windows back to their saved output and tag and relaunches saved apps that aren't open (each window they open lands on its saved tag). Never closes windows. `session_restore_at_login = 1` runs this at startup. |
 | `session_end` | <code>&lt;reboot&#124;poweroff&#124;logout&#124;cancel&gt;</code> | Close every window gracefully, then reboot / power off / log out. Windows get a normal close request so browsers exit cleanly. Windows still open after `session_end_grace_ms` get a notification with a Cancel button; the action runs after `session_end_countdown_ms` or as soon as they close. `cancel` aborts a pending one. |
 | `quit` |  | Exit the compositor cleanly. |
 | `setkeymode` | `<MODE>` | Switch keymode (per-mode bind sets, like vim's modes). |
 | `cyclekblayout`, `cycle_kb_layout`, `cycle-kb-layout` |  | Cycle the keyboard to the next configured xkb layout. No-op when a single `xkb_rules_layout` is configured. Wraps at the end of the list. The active layout name is published in the state snapshot (`keyboard_layout`) for the shell's keyboard-layout pill. |
 | `internal_keyboard`, `internalkeyboard`, `toggle_internal_keyboard` | <code>[on&#124;off&#124;toggle]</code> | Turn the built-in keyboard off / on (default: toggle). For typing on an external keyboard over a laptop's own. The device is `internal_keyboard = <name>` (default: the i8042 keyboard). Turning it off is refused while it is the only keyboard, and unplugging the last other keyboard turns it back on. `internal_keyboard_auto = 1` turns it off when an external keyboard is plugged in. TTY consoles are not affected. |
 | `toggle_touchpad`, `toggletouchpad`, `touchpad` | <code>[on&#124;off&#124;toggle]</code> | Turn the touchpad off / on (default: toggle). Every touchpad, until the next toggle or a reload that changes `disable_trackpad` (the configured state). Bind it to `XF86TouchpadToggle` with `bindl` so it also works on the lock screen (niri `toggle-touchpad`). |
-| `force_unlock`, `force-unlock` |  | Restart a crashed lock screen (never unlocks). With the session locked and the locker gone, starts `mlock` again; the session stays locked until the password is typed. Ignored while a locker lives and while unlocked. margo also restarts a dead locker on its own. The only unlock without the locker is `loginctl unlock-session` from a TTY or ssh. Not bound by default. |
-| `chvt` | `<vt>` | Switch to virtual terminal &lt;vt> (default bind: Ctrl+Alt+F1…F12). Bound automatically on every config; the session pauses and resumes through logind/seatd. Ignored when margo runs nested (winit). |
+| `force_unlock`, `force-unlock` |  | Restart a crashed lock screen (never unlocks). With the session locked and the locker gone, starts `mlock` again; the session stays locked until the password is typed. Ignored while a locker lives and while unlocked. mandir also restarts a dead locker on its own. The only unlock without the locker is `loginctl unlock-session` from a TTY or ssh. Not bound by default. |
+| `chvt` | `<vt>` | Switch to virtual terminal &lt;vt> (default bind: Ctrl+Alt+F1…F12). Bound automatically on every config; the session pauses and resumes through logind/seatd. Ignored when mandir runs nested (winit). |
 | `debug_dump`, `debug-dump`, `diagnose` |  | Dump compositor state (clients, monitors, layouts) to the log. |
 | `wallpaper_set` | <code>&lt;*&#124;OUTPUT[,…]&gt; [fit=…] [bg=#rrggbb[aa]&#124;none] [fade=MS] [owner=TAG] &lt;PATH&gt;</code> | Draw an image as the compositor wallpaper on some or every output. Replaces the configured `wallpaper` there until `wallpaper_clear`. PATH is absolute: a headed `.raw` is read before the reply, other images decode in the background. fit is cover\|contain\|fill\|center\|scale-down; bg paints around a contained image; fade crossfades from the previous image. `get wallpaper` shows what is set. |
 | `wallpaper_update` | <code>&lt;*&#124;OUTPUT[,…]&gt; [fit=…] [bg=#rrggbb[aa]&#124;none]</code> | Change the fit or background of a runtime wallpaper. Fails when nothing was set there with `wallpaper_set`. |
@@ -680,7 +680,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 The shell launcher's `fs <text>` prefix fuzzy-searches file and folder
 names (Enter opens, Ctrl+Enter shows it in the file manager). Where it
 looks is set in **Settings → Launcher → File search**, stored in the shell
-profile (`~/.config/margo/mshell/profiles/<profile>.yaml`):
+profile (`~/.config/mandir/mshell/profiles/<profile>.yaml`):
 
 ```yaml
 launcher:
@@ -703,7 +703,7 @@ launcher:
   the `/run/media/<user>/…` and `/media/…` mounts) to any scope. Nothing is
   mounted for you.
 - Every combination (scope, folder list, USB on/off) keeps its own index in
-  `~/.cache/margo/file-search/` (private, newest 8 kept), so switching back
+  `~/.cache/mandir/file-search/` (private, newest 8 kept), so switching back
   never walks again. Without USB disks the index rebuilds itself in the
   background — every 5 minutes for home and folders, every 30 minutes for
   the whole system. **With USB disks on it is built only by
@@ -724,7 +724,7 @@ launcher:
 ## Shell dashboard (mdash)
 
 The shell's settings live in its profile
-(`~/.config/margo/mshell/profiles/active.yaml`), not in `config.conf`. The
+(`~/.config/mandir/mshell/profiles/active.yaml`), not in `config.conf`. The
 dashboard is `menus.mdash_menu`; while it is the code default it is not
 written to the profile, so a new release's default reaches you. The default:
 
@@ -758,11 +758,11 @@ merely saved the old default is read as the new tabbed default.
 `mshellctl menu mdash` toggles the dashboard; `mshellctl menu mdash <tab>`
 (`today`, `controls`, `system`, `tools`) opens it on that tab, or closes it
 when it is already showing that tab. The last tab used is remembered in
-`$XDG_STATE_HOME/margo/mdash-tab` (state, not config).
+`$XDG_STATE_HOME/mandir/mdash-tab` (state, not config).
 
 ## See also
 
 - [**Full config reference**](config-reference.md) — every option with inline commentary, the complete `config.example.conf` rendered in-page.
 - [Companion tools](companion-tools.md) — `mctl`, `mlayout`, `mscreenshot`.
-- [Scripting](scripting.md) — `~/.config/margo/init.rhai` for what window rules and keybinds can't express.
+- [Scripting](scripting.md) — `~/.config/mandir/init.rhai` for what window rules and keybinds can't express.
 - [Manual checklist](manual-checklist.md) — what to verify after a fresh install.

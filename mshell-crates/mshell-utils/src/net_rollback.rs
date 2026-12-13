@@ -100,7 +100,7 @@ pub fn check_uuid(uuid: &str) -> Result<(), String> {
 /// The transient unit that holds the rollback for `uuid`.
 pub fn unit_name(uuid: &str) -> String {
     let short: String = uuid.chars().filter(|c| *c != '-').take(12).collect();
-    format!("margo-net-rollback-{short}")
+    format!("mandir-net-rollback-{short}")
 }
 
 /// `nmcli` argv restoring `saved` on `uuid` (every IP property set
@@ -130,7 +130,7 @@ pub fn arm_args(uuid: &str, saved: &IpSettings, secs: u32) -> Result<Vec<String>
         &format!("--unit={}", unit_name(uuid)),
         &format!("--on-active={}s", secs.max(1)),
         "--timer-property=AccuracySec=1s",
-        "--description=margo: roll back unconfirmed network settings",
+        "--description=mandir: roll back unconfirmed network settings",
         // oneshot: ExecStartPost (the re-activation) runs only after the
         // modify finished and succeeded — with the default `simple` type it
         // would race it.
@@ -193,7 +193,7 @@ async fn run(bin: &str, args: &[String]) -> Result<(), String> {
 /// Arm the rollback (before the edit is applied, so a failure to arm means
 /// the edit is never made).
 pub async fn arm(uuid: &str, saved: &IpSettings, secs: u32) -> Result<(), String> {
-    if !margo_fs::path::on_path("systemd-run") {
+    if !mandir_fs::path::on_path("systemd-run") {
         return Err("systemd-run is not available, so the change can't be guarded".into());
     }
     // A leftover rollback for this connection (from a crash) would collide.
@@ -289,7 +289,7 @@ mod tests {
             ..IpSettings::default()
         };
         let args = arm_args(UUID, &saved, 30).unwrap();
-        let unit = "margo-net-rollback-7d1c3b0e5a39";
+        let unit = "mandir-net-rollback-7d1c3b0e5a39";
         assert_eq!(unit_name(UUID), unit);
         assert_eq!(
             &args[..12],
@@ -300,7 +300,7 @@ mod tests {
                 &format!("--unit={unit}"),
                 "--on-active=30s",
                 "--timer-property=AccuracySec=1s",
-                "--description=margo: roll back unconfirmed network settings",
+                "--description=mandir: roll back unconfirmed network settings",
                 "--property=Type=oneshot",
                 &format!("--property=ExecStartPost=/usr/bin/env nmcli connection up {UUID}"),
                 "--",

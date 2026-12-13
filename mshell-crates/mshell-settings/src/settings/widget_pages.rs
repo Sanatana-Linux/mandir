@@ -189,7 +189,7 @@ impl WidgetEntry {
         match self {
             Self::Clipboard => "Clipboard",
             Self::SystemUpdate => "System Updates",
-            Self::Dock => "Margo Dock",
+            Self::Dock => "Mandir Dock",
             Self::SystemTray => "System Tray",
             Self::Menu { label, .. } | Self::Pill { label, .. } | Self::Composite { label, .. } => {
                 label
@@ -478,9 +478,9 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             icon: "dialog-warning-symbolic",
         },
         WidgetEntry::Menu {
-            kind: MenuKind::MargoLayout,
-            stack_name: "margo_layout",
-            label: "Margo Layout Switcher",
+            kind: MenuKind::MandirLayout,
+            stack_name: "mandir_layout",
+            label: "Mandir Layout Switcher",
             icon: "view-grid-symbolic",
         },
         // Bar-only pills (no menu surface — just info pages).
@@ -534,9 +534,9 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
         },
         WidgetEntry::Dock,
         WidgetEntry::Pill {
-            kind: BarPillKind::MargoTags,
-            stack_name: "pill_margo_tags",
-            label: "Margo Tags",
+            kind: BarPillKind::MandirTags,
+            stack_name: "pill_mandir_tags",
+            label: "Mandir Tags",
             icon: "square-symbolic",
         },
         WidgetEntry::Pill {
@@ -808,7 +808,7 @@ pub(super) fn register_widget_entries(
             WidgetEntry::Tune => {
                 let btn = make_sub_btn(
                     "Tune",
-                    "org.margo.Tune-symbolic",
+                    "org.mandir.Tune-symbolic",
                     "tune",
                     group_anchor.as_ref(),
                 );
@@ -1073,7 +1073,7 @@ pub(super) fn register_widget_entries(
             }
             WidgetEntry::Dock => {
                 let btn = make_sub_btn(
-                    "Margo Dock",
+                    "Mandir Dock",
                     "view-grid-symbolic",
                     "dock",
                     group_anchor.as_ref(),

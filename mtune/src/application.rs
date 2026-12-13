@@ -56,7 +56,7 @@ mod imp {
         pub cmd_rx: RefCell<Option<CommandReceiver>>,
         pub dbus_conn: RefCell<Option<zbus::Connection>>,
         pub tray: RefCell<Option<ksni::Handle<TuneTray>>>,
-        /// Overlays the margo matugen palette (`~/.cache/mshell/last_theme.css`)
+        /// Overlays the mandir matugen palette (`~/.cache/mshell/last_theme.css`)
         /// on top of the baked stylesheet; reloaded when matugen rewrites it.
         /// Built lazily in `setup_matugen_palette` — `CssProvider::new()`
         /// aborts if called before `gtk::init` (i.e. at object construction).
@@ -258,7 +258,7 @@ impl Default for Application {
         glib::Object::builder::<Application>()
             .property("application-id", APPLICATION_ID)
             .property("flags", gio::ApplicationFlags::HANDLES_OPEN)
-            .property("resource-base-path", "/org/margo/Tune")
+            .property("resource-base-path", "/org/mandir/Tune")
             .build()
     }
 }
@@ -430,7 +430,7 @@ impl Application {
         });
     }
 
-    /// The margo matugen palette file (`:root { --surface: …; --primary: …; }`),
+    /// The mandir matugen palette file (`:root { --surface: …; --primary: …; }`),
     /// shared with the shell + `mlock` / `mgreet`.
     fn matugen_palette_path() -> std::path::PathBuf {
         let base = std::env::var_os("XDG_CACHE_HOME")
@@ -479,9 +479,9 @@ impl Application {
         }
     }
 
-    // ── tray + `org.margo.Tune` bridge ──────────────────────────────
+    // ── tray + `org.mandir.Tune` bridge ──────────────────────────────
 
-    /// Spawn the command-receiver loop, the `org.margo.Tune` D-Bus service,
+    /// Spawn the command-receiver loop, the `org.mandir.Tune` D-Bus service,
     /// and the tray; wire player/queue change signals to refresh both.
     fn setup_bridge(&self) {
         let imp = self.imp();
@@ -496,9 +496,9 @@ impl Application {
             });
         }
 
-        // 2. Serve the supplementary org.margo.Tune interface. It rides
+        // 2. Serve the supplementary org.mandir.Tune interface. It rides
         //    on the MPRIS server's connection (the GApplication owns the
-        //    bare `org.margo.Tune` name, so a fresh zbus connection can't
+        //    bare `org.mandir.Tune` name, so a fresh zbus connection can't
         //    claim it) — wait for that connection to come up first.
         {
             let this = self.clone();
@@ -516,7 +516,7 @@ impl Application {
                 }
                 let Some(conn) = conn else {
                     log::warn!(
-                        "mtune: MPRIS connection never came up — org.margo.Tune interface unavailable"
+                        "mtune: MPRIS connection never came up — org.mandir.Tune interface unavailable"
                     );
                     return;
                 };
@@ -790,7 +790,7 @@ impl Application {
 
     /// Hold the GApplication alive with no visible window while playback is
     /// active (and `background-play` is enabled), release it otherwise. This
-    /// replaces the upstream `ashpd` Background-portal request — margo does
+    /// replaces the upstream `ashpd` Background-portal request — mandir does
     /// not service that portal; the `gio` hold guard is the real mechanism.
     pub fn set_background_hold(&self, active: bool) {
         let imp = self.imp();
@@ -1122,12 +1122,12 @@ impl Application {
         let dialog = adw::AboutDialog::builder()
             .application_icon(APPLICATION_ID)
             .application_name("Tune")
-            .developer_name("the margo project")
+            .developer_name("the mandir project")
             .version(VERSION)
             .developers(vec!["Kenan Pelit", "Emmanuele Bassi (original work)"])
             .copyright("© 2026 Kenan Pelit · original work © 2022–2025 Emmanuele Bassi")
-            .website("https://github.com/kenanpelit/margo")
-            .issue_url("https://github.com/kenanpelit/margo/issues/new")
+            .website("https://github.com/kenanpelit/mandir")
+            .issue_url("https://github.com/kenanpelit/mandir/issues/new")
             .license_type(gtk::License::Gpl30)
             // Translators: Replace "translator-credits" with your names, one name per line
             .translator_credits(i18n("translator-credits"))
@@ -1137,7 +1137,7 @@ impl Application {
     }
 
     fn show_shortcuts(&self) {
-        let builder = gtk::Builder::from_resource("/org/margo/Tune/shortcuts-dialog.ui");
+        let builder = gtk::Builder::from_resource("/org/mandir/Tune/shortcuts-dialog.ui");
         if let Some(dialog) = builder.object::<adw::Dialog>("shortcuts_dialog") {
             dialog.present(self.active_window().as_ref());
         }

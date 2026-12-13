@@ -2,28 +2,28 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add a `floating` layout to margo that gives a classic stacking / floating desktop (GNOME / Plasma / XFCE style), selectable per-tag or globally, alongside the existing tiling layouts.
+**Goal:** Add a `floating` layout to mandir that gives a classic stacking / floating desktop (GNOME / Plasma / XFCE style), selectable per-tag or globally, alongside the existing tiling layouts.
 
-**Architecture:** `floating` is a `LayoutId` variant whose arrange function returns nothing (like `Canvas`). A new `MargoState::reconcile_floating_layout` runs at the top of every `arrange_monitor` pass: on a tag whose layout is `Floating` it auto-floats every governed tiled client and seeds a cascaded `float_geom`; on any other layout it re-tiles the clients it previously auto-floated. Hand-floated windows are never touched. The existing float-apply pass in `arrange_monitor` then writes each `float_geom` to `geom` unchanged.
+**Architecture:** `floating` is a `LayoutId` variant whose arrange function returns nothing (like `Canvas`). A new `MandirState::reconcile_floating_layout` runs at the top of every `arrange_monitor` pass: on a tag whose layout is `Floating` it auto-floats every governed tiled client and seeds a cascaded `float_geom`; on any other layout it re-tiles the clients it previously auto-floated. Hand-floated windows are never touched. The existing float-apply pass in `arrange_monitor` then writes each `float_geom` to `geom` unchanged.
 
-**Tech Stack:** Rust (edition 2024, rustc pinned 1.95.0), the `margo-layouts` pure-function crate, the `margo` compositor crate, the `margo/src/tests` fixture harness (real `MargoState` + headless outputs + Wayland clients), `insta` text snapshots, GTK4 (`mvisual`, `mshell-settings`).
+**Tech Stack:** Rust (edition 2024, rustc pinned 1.95.0), the `mandir-layouts` pure-function crate, the `mandir` compositor crate, the `mandir/src/tests` fixture harness (real `MandirState` + headless outputs + Wayland clients), `insta` text snapshots, GTK4 (`mvisual`, `mshell-settings`).
 
 **Spec:** `docs/superpowers/specs/2026-09-04-floating-layout-design.md`
 
 ## Global Constraints
 
 - **rustc pinned 1.95.0.** CI fmt uses `cargo +1.95.0 fmt --all` (pacman rust ignores `rust-toolchain.toml`).
-- **CI gate before push (`just check`):** `cargo +1.95.0 fmt --all` + `cargo clippy --all-targets -D warnings` + `./scripts/panic-ratchet.sh` + `./scripts/design-lint.sh` + `cargo test`. Per repo workflow the **human runs the full compile/test/`just check` cycle and the push**; each task below lists the exact targeted `cargo test -p <crate>` command — run it if you have build access, otherwise hand the batch to the human. Never run a full `cargo build --release -p margo` as a verification step.
-- **panic-ratchet:** `.unwrap()` / `.expect(` / `panic!(` / `unreachable!(` / `todo!(` / `unimplemented!(` in **non-test** Rust may not grow past `scripts/panic-baseline.txt`. Files under any `/tests/` path, `#[test]` fn bodies, and `#[cfg(test)] mod foo;` gated files are exempt — `margo/src/tests/*` and `margo/src/layout/snapshot_tests.rs` are all exempt.
+- **CI gate before push (`just check`):** `cargo +1.95.0 fmt --all` + `cargo clippy --all-targets -D warnings` + `./scripts/panic-ratchet.sh` + `./scripts/design-lint.sh` + `cargo test`. Per repo workflow the **human runs the full compile/test/`just check` cycle and the push**; each task below lists the exact targeted `cargo test -p <crate>` command — run it if you have build access, otherwise hand the batch to the human. Never run a full `cargo build --release -p mandir` as a verification step.
+- **panic-ratchet:** `.unwrap()` / `.expect(` / `panic!(` / `unreachable!(` / `todo!(` / `unimplemented!(` in **non-test** Rust may not grow past `scripts/panic-baseline.txt`. Files under any `/tests/` path, `#[test]` fn bodies, and `#[cfg(test)] mod foo;` gated files are exempt — `mandir/src/tests/*` and `mandir/src/layout/snapshot_tests.rs` are all exempt.
 - **design-lint:** SCSS must not hardcode colours or `border-radius: <px>` — not relevant here (no SCSS changes), but keep it in mind if you touch style.
 - **Commits:** English. End every commit message with:
   ```
   Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
   Claude-Session: https://claude.ai/code/session_01QtWkq4eTWDHYM32zyD8vdZ
   ```
-  The **Task 3 commit** (feature functionally complete) MUST contain `Closes #1` in its body — this closes <https://github.com/kenanpelit/margo/issues/1> on push to `main`. Other commits may add `Refs #1`.
+  The **Task 3 commit** (feature functionally complete) MUST contain `Closes #1` in its body — this closes <https://github.com/kenanpelit/mandir/issues/1> on push to `main`. Other commits may add `Refs #1`.
 - **`LayoutId` is `#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]`** — no numeric discriminant is relied on anywhere; `Pertag.ltidxs` stores `LayoutId` values directly, never indices.
-- **The only exhaustive `match` on `LayoutId` variants in the whole workspace** are: `margo-layouts/src/lib.rs` `symbol()` + `name()`, `margo-layouts/src/algorithms.rs` `arrange()`, and `margo/src/layout/snapshot_tests.rs::arrange_dispatcher_matches_direct_call_all_layouts`. Every other `match` on a layout has a `_` arm or matches a `String`. Task 1 fixes all four.
+- **The only exhaustive `match` on `LayoutId` variants in the whole workspace** are: `mandir-layouts/src/lib.rs` `symbol()` + `name()`, `mandir-layouts/src/algorithms.rs` `arrange()`, and `mandir/src/layout/snapshot_tests.rs::arrange_dispatcher_matches_direct_call_all_layouts`. Every other `match` on a layout has a `_` arm or matches a `String`. Task 1 fixes all four.
 
 ---
 
@@ -31,17 +31,17 @@
 
 | File | Responsibility | Task |
 |---|---|---|
-| `margo-layouts/src/lib.rs` | `LayoutId::Floating` variant + `symbol`/`name`/`from_symbol`/`from_name`/`all_tileable` metadata | 1 |
-| `margo-layouts/src/algorithms.rs` | `floating()` no-op arrange fn + `arrange()` dispatch arm + `place_floating_cascade()` pure helper | 1, 2 |
-| `margo-layouts/tests/layouts.rs` | `floating()` returns empty; `place_floating_cascade()` cascade math; metadata round-trips; `all_tileable` count → 11 | 1, 2 |
-| `margo/src/layout/snapshot_tests.rs` | exhaustive-match fix; `floating` no-op snapshot scenario | 1 |
-| `margo/src/state/data.rs` | `MargoClient.floated_by_layout: bool` field + `new()` init | 3 |
-| `margo/src/state/groups.rs` | `pub(crate) fn dissolve_group(&mut self, gid: u32)` | 3 |
-| `margo/src/state/arrange.rs` | `reconcile_floating_layout(mon_idx)` method; call site in `arrange_monitor`; `smartgaps`/`monly` guards | 3 |
-| `margo/src/state/debug_dump.rs` | `floated_by_layout` in the per-client dump line | 3 |
-| `margo/src/state/state_file.rs` | `"floated_by_layout"` in the per-client JSON; `"floating"` in `LAYOUT_NAMES` | 3, 5 |
-| `margo/src/tests/floating_layout.rs` (new) + `margo/src/tests/mod.rs` | integration tests for `reconcile_floating_layout` via the fixture | 3 |
-| `margo/src/dispatch/mod.rs` | `LayoutId::Floating` in `ALL_LAYOUTS` (index space for `setlayoutindex` + snapshot `layouts[]`) | 5 |
+| `mandir-layouts/src/lib.rs` | `LayoutId::Floating` variant + `symbol`/`name`/`from_symbol`/`from_name`/`all_tileable` metadata | 1 |
+| `mandir-layouts/src/algorithms.rs` | `floating()` no-op arrange fn + `arrange()` dispatch arm + `place_floating_cascade()` pure helper | 1, 2 |
+| `mandir-layouts/tests/layouts.rs` | `floating()` returns empty; `place_floating_cascade()` cascade math; metadata round-trips; `all_tileable` count → 11 | 1, 2 |
+| `mandir/src/layout/snapshot_tests.rs` | exhaustive-match fix; `floating` no-op snapshot scenario | 1 |
+| `mandir/src/state/data.rs` | `MandirClient.floated_by_layout: bool` field + `new()` init | 3 |
+| `mandir/src/state/groups.rs` | `pub(crate) fn dissolve_group(&mut self, gid: u32)` | 3 |
+| `mandir/src/state/arrange.rs` | `reconcile_floating_layout(mon_idx)` method; call site in `arrange_monitor`; `smartgaps`/`monly` guards | 3 |
+| `mandir/src/state/debug_dump.rs` | `floated_by_layout` in the per-client dump line | 3 |
+| `mandir/src/state/state_file.rs` | `"floated_by_layout"` in the per-client JSON; `"floating"` in `LAYOUT_NAMES` | 3, 5 |
+| `mandir/src/tests/floating_layout.rs` (new) + `mandir/src/tests/mod.rs` | integration tests for `reconcile_floating_layout` via the fixture | 3 |
+| `mandir/src/dispatch/mod.rs` | `LayoutId::Floating` in `ALL_LAYOUTS` (index space for `setlayoutindex` + snapshot `layouts[]`) | 5 |
 | `mctl/src/actions.rs` | `"floating"` in `LAYOUT_NAMES` + the `setlayout` detail string | 5 |
 | `mvisual/src/main.rs` | `render_layout` special-case: draw 3 cascade rects for `LayoutId::Floating` | 4 |
 | `mshell-crates/mshell-settings/src/tag_layout_settings.rs` | `"floating"` appended to `LAYOUTS` | 4 |
@@ -52,10 +52,10 @@
 ## Task 1: `LayoutId::Floating` variant + no-op arrange + metadata
 
 **Files:**
-- Modify: `margo-layouts/src/lib.rs` (enum ~L124; `symbol()` ~L140; `name()` ~L156; `from_symbol()` ~L172; `from_name()` ~L188; `all_tileable()` ~L207)
-- Modify: `margo-layouts/src/algorithms.rs` (add `floating()` after `canvas()` ~L480; `arrange()` dispatch ~L534)
-- Modify: `margo-layouts/tests/layouts.rs` (`ALL_LAYOUTS` ~L42; `each_layout_places_every_client_exactly_once` ~L98; `all_tileable_has_10_entries_and_excludes_overview` ~L265; new test)
-- Modify: `margo/src/layout/snapshot_tests.rs` (`arrange_dispatcher_matches_direct_call_all_layouts` match ~L509; `empty_input_yields_empty_output_for_every_layout` ~L694; new test)
+- Modify: `mandir-layouts/src/lib.rs` (enum ~L124; `symbol()` ~L140; `name()` ~L156; `from_symbol()` ~L172; `from_name()` ~L188; `all_tileable()` ~L207)
+- Modify: `mandir-layouts/src/algorithms.rs` (add `floating()` after `canvas()` ~L480; `arrange()` dispatch ~L534)
+- Modify: `mandir-layouts/tests/layouts.rs` (`ALL_LAYOUTS` ~L42; `each_layout_places_every_client_exactly_once` ~L98; `all_tileable_has_10_entries_and_excludes_overview` ~L265; new test)
+- Modify: `mandir/src/layout/snapshot_tests.rs` (`arrange_dispatcher_matches_direct_call_all_layouts` match ~L509; `empty_input_yields_empty_output_for_every_layout` ~L694; new test)
 
 **Interfaces:**
 - Produces:
@@ -63,10 +63,10 @@
   - `LayoutId::Floating.name() == "floating"`, `LayoutId::Floating.symbol() == "F"`.
   - `LayoutId::from_name("floating") == Some(LayoutId::Floating)`, `LayoutId::from_symbol("F") == Some(LayoutId::Floating)`.
   - `LayoutId::all_tileable()` now has 11 entries, `Floating` last, still excludes `Overview`.
-  - `margo_layouts::floating(ctx: &ArrangeCtx) -> ArrangeResult` — always `vec![]`.
-  - `margo_layouts::arrange(LayoutId::Floating, _) == vec![]`.
+  - `mandir_layouts::floating(ctx: &ArrangeCtx) -> ArrangeResult` — always `vec![]`.
+  - `mandir_layouts::arrange(LayoutId::Floating, _) == vec![]`.
 
-- [ ] **Step 1: Write the failing tests in `margo-layouts/tests/layouts.rs`**
+- [ ] **Step 1: Write the failing tests in `mandir-layouts/tests/layouts.rs`**
 
 Add a new test and update the count assertion:
 
@@ -120,10 +120,10 @@ In `each_layout_places_every_client_exactly_once` (~L98), widen the Canvas skip:
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `cargo test -p margo-layouts`
+Run: `cargo test -p mandir-layouts`
 Expected: FAIL — `LayoutId::Floating` does not exist (compile error), `all_tileable` len is 10.
 
-- [ ] **Step 3: Add the `LayoutId::Floating` variant + metadata in `margo-layouts/src/lib.rs`**
+- [ ] **Step 3: Add the `LayoutId::Floating` variant + metadata in `mandir-layouts/src/lib.rs`**
 
 Enum (~L124) — insert before `Overview`:
 
@@ -157,7 +157,7 @@ Enum (~L124) — insert before `Overview`:
 
 `all_tileable()` (~L218) — add `LayoutId::Floating,` after `LayoutId::Dwindle,`.
 
-- [ ] **Step 4: Add `floating()` + the dispatch arm in `margo-layouts/src/algorithms.rs`**
+- [ ] **Step 4: Add `floating()` + the dispatch arm in `mandir-layouts/src/algorithms.rs`**
 
 After `canvas()` (~L480):
 
@@ -182,7 +182,7 @@ pub fn floating(_ctx: &ArrangeCtx) -> ArrangeResult {
         LayoutId::Overview => monocle(ctx), // overview handled elsewhere
 ```
 
-- [ ] **Step 5: Fix the exhaustive match in `margo/src/layout/snapshot_tests.rs`**
+- [ ] **Step 5: Fix the exhaustive match in `mandir/src/layout/snapshot_tests.rs`**
 
 In `arrange_dispatcher_matches_direct_call_all_layouts` (~L509) change the Canvas arm:
 
@@ -216,19 +216,19 @@ fn floating_three_windows_arranges_nothing() {
 
 - [ ] **Step 6: Write the new snapshot baseline**
 
-Run: `INSTA_UPDATE=always cargo test -p margo --lib layout::snapshot_tests::floating_three_windows_arranges_nothing`
-Then: `git diff -- margo/src/layout/snapshots/` — confirm `floating_three_windows_arranges_nothing.snap` contains an empty arrange body (header only, no rect lines).
+Run: `INSTA_UPDATE=always cargo test -p mandir --lib layout::snapshot_tests::floating_three_windows_arranges_nothing`
+Then: `git diff -- mandir/src/layout/snapshots/` — confirm `floating_three_windows_arranges_nothing.snap` contains an empty arrange body (header only, no rect lines).
 
 - [ ] **Step 7: Run the tests to verify they pass**
 
-Run: `cargo test -p margo-layouts` and `cargo test -p margo --lib layout::snapshot_tests`
+Run: `cargo test -p mandir-layouts` and `cargo test -p mandir --lib layout::snapshot_tests`
 Expected: PASS — including `floating_arranges_nothing_through_the_normal_path`, `floating_name_and_symbol_round_trip`, `all_tileable_has_11_entries_and_excludes_overview`, `layout_names_round_trip`, `layout_symbols_round_trip`, `arrange_dispatcher_matches_direct_call_all_layouts`.
 
 - [ ] **Step 8: Commit**
 
 ```bash
-git add margo-layouts/src/lib.rs margo-layouts/src/algorithms.rs margo-layouts/tests/layouts.rs \
-        margo/src/layout/snapshot_tests.rs margo/src/layout/snapshots/
+git add mandir-layouts/src/lib.rs mandir-layouts/src/algorithms.rs mandir-layouts/tests/layouts.rs \
+        mandir/src/layout/snapshot_tests.rs mandir/src/layout/snapshots/
 git commit -m "$(cat <<'EOF'
 feat(layouts): add LayoutId::Floating (no-op tiler)
 
@@ -250,11 +250,11 @@ EOF
 ## Task 2: `place_floating_cascade()` pure helper
 
 **Files:**
-- Modify: `margo-layouts/src/algorithms.rs` (add after `floating()`)
-- Modify: `margo-layouts/tests/layouts.rs` (new tests)
+- Modify: `mandir-layouts/src/algorithms.rs` (add after `floating()`)
+- Modify: `mandir-layouts/tests/layouts.rs` (new tests)
 
 **Interfaces:**
-- Consumes: `Rect` (from `margo_layouts`).
+- Consumes: `Rect` (from `mandir_layouts`).
 - Produces:
   ```rust
   pub fn place_floating_cascade(
@@ -267,10 +267,10 @@ EOF
   ```
   Rules: size = `preferred` when both dims > 0 and it fits `work_area`, else 60% of `work_area`; then clamp to `min`/`max` (ignoring 0s) and to `[1, work_area dim]`. Position = `work_area` top-left + a 24px inset + `cascade_index * 32` px down-right, the diagonal offset wrapping as a unit before the window's bottom-right would leave `work_area`. Final rect clamped fully inside `work_area`. Deterministic and idempotent (same inputs → same rect).
 
-- [ ] **Step 1: Write the failing tests in `margo-layouts/tests/layouts.rs`**
+- [ ] **Step 1: Write the failing tests in `mandir-layouts/tests/layouts.rs`**
 
 ```rust
-use margo_layouts::place_floating_cascade;
+use mandir_layouts::place_floating_cascade;
 
 const FWA: Rect = Rect { x: 0, y: 0, width: 1000, height: 600 };
 
@@ -331,10 +331,10 @@ fn place_floating_respects_a_non_zero_work_area_origin() {
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: `cargo test -p margo-layouts place_floating`
+Run: `cargo test -p mandir-layouts place_floating`
 Expected: FAIL — `place_floating_cascade` not found.
 
-- [ ] **Step 3: Implement `place_floating_cascade()` in `margo-layouts/src/algorithms.rs`**
+- [ ] **Step 3: Implement `place_floating_cascade()` in `mandir-layouts/src/algorithms.rs`**
 
 Add directly after `floating()`:
 
@@ -406,13 +406,13 @@ pub fn place_floating_cascade(
 
 - [ ] **Step 4: Run to verify pass**
 
-Run: `cargo test -p margo-layouts place_floating`
+Run: `cargo test -p mandir-layouts place_floating`
 Expected: PASS — all 8 tests.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add margo-layouts/src/algorithms.rs margo-layouts/tests/layouts.rs
+git add mandir-layouts/src/algorithms.rs mandir-layouts/tests/layouts.rs
 git commit -m "$(cat <<'EOF'
 feat(layouts): add place_floating_cascade() pure helper
 
@@ -435,24 +435,24 @@ EOF
 ## Task 3: `reconcile_floating_layout` — auto-float / re-tile
 
 **Files:**
-- Modify: `margo/src/state/data.rs` (`MargoClient` struct ~L184 after `group_active`; `MargoClient::new` ~L286 after `group_active: false,`)
-- Modify: `margo/src/state/groups.rs` (add `dissolve_group` near `dissolve_if_degenerate` ~L98)
-- Modify: `margo/src/state/arrange.rs` (new method before `arrange_monitor` ~L67; call site ~L106; `smartgaps` guard ~L206; `monly` guard ~L241)
-- Modify: `margo/src/state/debug_dump.rs` (per-client `tracing::info!` ~L43)
-- Modify: `margo/src/state/state_file.rs` (per-client `json!` ~L180)
-- Create: `margo/src/tests/floating_layout.rs`
-- Modify: `margo/src/tests/mod.rs` (add `mod floating_layout;`)
+- Modify: `mandir/src/state/data.rs` (`MandirClient` struct ~L184 after `group_active`; `MandirClient::new` ~L286 after `group_active: false,`)
+- Modify: `mandir/src/state/groups.rs` (add `dissolve_group` near `dissolve_if_degenerate` ~L98)
+- Modify: `mandir/src/state/arrange.rs` (new method before `arrange_monitor` ~L67; call site ~L106; `smartgaps` guard ~L206; `monly` guard ~L241)
+- Modify: `mandir/src/state/debug_dump.rs` (per-client `tracing::info!` ~L43)
+- Modify: `mandir/src/state/state_file.rs` (per-client `json!` ~L180)
+- Create: `mandir/src/tests/floating_layout.rs`
+- Modify: `mandir/src/tests/mod.rs` (add `mod floating_layout;`)
 
 **Interfaces:**
-- Consumes: `margo_layouts::place_floating_cascade` (Task 2); `LayoutId::Floating` (Task 1); `FullscreenMode` (already imported in `arrange.rs`); `MargoClient` (already imported in `arrange.rs`).
+- Consumes: `mandir_layouts::place_floating_cascade` (Task 2); `LayoutId::Floating` (Task 1); `FullscreenMode` (already imported in `arrange.rs`); `MandirClient` (already imported in `arrange.rs`).
 - Produces:
-  - `MargoClient.floated_by_layout: bool` — `false` by default; `true` only while the `Floating` layout is auto-floating this client. A client with `is_floating && !floated_by_layout` was floated by the user (`togglefloating` / `isfloating:1` rule) and is never touched by the reconcile.
-  - `MargoState::reconcile_floating_layout(&mut self, mon_idx: usize)` — private; called once at the top of `arrange_monitor`, after `maybe_apply_adaptive_layout`, before `let mon = &self.monitors[mon_idx]`. Idempotent.
-  - `MargoState::dissolve_group(&mut self, gid: u32)` — `pub(crate)`; clears `group_id` / `group_active` on every member of `gid`.
+  - `MandirClient.floated_by_layout: bool` — `false` by default; `true` only while the `Floating` layout is auto-floating this client. A client with `is_floating && !floated_by_layout` was floated by the user (`togglefloating` / `isfloating:1` rule) and is never touched by the reconcile.
+  - `MandirState::reconcile_floating_layout(&mut self, mon_idx: usize)` — private; called once at the top of `arrange_monitor`, after `maybe_apply_adaptive_layout`, before `let mon = &self.monitors[mon_idx]`. Idempotent.
+  - `MandirState::dissolve_group(&mut self, gid: u32)` — `pub(crate)`; clears `group_id` / `group_active` on every member of `gid`.
 
 - [ ] **Step 1: Write the failing integration tests**
 
-Create `margo/src/tests/floating_layout.rs`:
+Create `mandir/src/tests/floating_layout.rs`:
 
 ```rust
 //! `floating` layout — auto-float / re-tile reconciliation (issue #1).
@@ -600,7 +600,7 @@ fn floating_layout_dissolves_tabbed_groups() {
 }
 ```
 
-Add to `margo/src/tests/mod.rs` in the alphabetical block (after `mod focus_mon;`):
+Add to `mandir/src/tests/mod.rs` in the alphabetical block (after `mod focus_mon;`):
 
 ```rust
 mod floating_layout;
@@ -608,10 +608,10 @@ mod floating_layout;
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: `cargo test -p margo --lib tests::floating_layout`
+Run: `cargo test -p mandir --lib tests::floating_layout`
 Expected: FAIL — `floated_by_layout` field does not exist; `reconcile_floating_layout` never runs.
 
-- [ ] **Step 3: Add the `floated_by_layout` field in `margo/src/state/data.rs`**
+- [ ] **Step 3: Add the `floated_by_layout` field in `mandir/src/state/data.rs`**
 
 Struct — after `pub group_active: bool,` (~L184):
 
@@ -625,14 +625,14 @@ Struct — after `pub group_active: bool,` (~L184):
     pub floated_by_layout: bool,
 ```
 
-`MargoClient::new` — after `group_active: false,` (~L286):
+`MandirClient::new` — after `group_active: false,` (~L286):
 
 ```rust
             group_active: false,
             floated_by_layout: false,
 ```
 
-- [ ] **Step 4: Add `dissolve_group` in `margo/src/state/groups.rs`**
+- [ ] **Step 4: Add `dissolve_group` in `mandir/src/state/groups.rs`**
 
 After `dissolve_if_degenerate` (~L98):
 
@@ -651,9 +651,9 @@ After `dissolve_if_degenerate` (~L98):
     }
 ```
 
-- [ ] **Step 5: Add `reconcile_floating_layout` + call site + guards in `margo/src/state/arrange.rs`**
+- [ ] **Step 5: Add `reconcile_floating_layout` + call site + guards in `mandir/src/state/arrange.rs`**
 
-Add the method immediately before `pub fn arrange_monitor` (~L67), inside the same `impl MargoState` block:
+Add the method immediately before `pub fn arrange_monitor` (~L67), inside the same `impl MandirState` block:
 
 ```rust
     /// Auto-float / re-tile clients for the `Floating` layout. Runs at
@@ -797,7 +797,7 @@ Call site — between the `maybe_apply_adaptive_layout` `if` block and `let mon 
 
 - [ ] **Step 6: Add `floated_by_layout` to `debug_dump` and the state snapshot**
 
-`margo/src/state/debug_dump.rs` (~L43) — extend the per-client line:
+`mandir/src/state/debug_dump.rs` (~L43) — extend the per-client line:
 
 ```rust
             tracing::info!(
@@ -816,7 +816,7 @@ Call site — between the `maybe_apply_adaptive_layout` `if` block and `let mon 
             );
 ```
 
-`margo/src/state/state_file.rs` per-client `json!` (~L180) — add after `"floating"`:
+`mandir/src/state/state_file.rs` per-client `json!` (~L180) — add after `"floating"`:
 
 ```rust
                     "floating": c.is_floating,
@@ -825,20 +825,20 @@ Call site — between the `maybe_apply_adaptive_layout` `if` block and `let mon 
 
 - [ ] **Step 7: Run to verify pass**
 
-Run: `cargo test -p margo --lib tests::floating_layout`
+Run: `cargo test -p mandir --lib tests::floating_layout`
 Expected: PASS — all 6 tests.
-Also run: `cargo test -p margo --lib tests::groups tests::arrange` (nothing regressed).
+Also run: `cargo test -p mandir --lib tests::groups tests::arrange` (nothing regressed).
 
 - [ ] **Step 8: Clippy the touched crate**
 
-Run: `cargo clippy -p margo --all-targets` — expect no new warnings. (`reconcile_floating_layout` uses `get()` / `let else` / saturating math — no new `unwrap`/`expect`.)
+Run: `cargo clippy -p mandir --all-targets` — expect no new warnings. (`reconcile_floating_layout` uses `get()` / `let else` / saturating math — no new `unwrap`/`expect`.)
 
 - [ ] **Step 9: Commit**
 
 ```bash
-git add margo/src/state/data.rs margo/src/state/groups.rs margo/src/state/arrange.rs \
-        margo/src/state/debug_dump.rs margo/src/state/state_file.rs \
-        margo/src/tests/floating_layout.rs margo/src/tests/mod.rs
+git add mandir/src/state/data.rs mandir/src/state/groups.rs mandir/src/state/arrange.rs \
+        mandir/src/state/debug_dump.rs mandir/src/state/state_file.rs \
+        mandir/src/tests/floating_layout.rs mandir/src/tests/mod.rs
 git commit -m "$(cat <<'EOF'
 feat(compositor): auto-float / re-tile for the Floating layout
 
@@ -954,19 +954,19 @@ EOF
 ## Task 5: Layout-name list parity (`mctl` + snapshot `layouts[]`)
 
 **Files:**
-- Modify: `margo/src/dispatch/mod.rs` (`ALL_LAYOUTS` ~L54)
-- Modify: `margo/src/state/state_file.rs` (`LAYOUT_NAMES` OnceLock ~L204)
+- Modify: `mandir/src/dispatch/mod.rs` (`ALL_LAYOUTS` ~L54)
+- Modify: `mandir/src/state/state_file.rs` (`LAYOUT_NAMES` OnceLock ~L204)
 - Modify: `mctl/src/actions.rs` (`LAYOUT_NAMES` ~L713; `setlayout` action `detail` ~L221)
 
 **Interfaces:**
 - Consumes: `LayoutId::Floating` (Task 1).
 - Produces: `floating` is the 11th entry of the canonical layout list everywhere it is enumerated — `mctl status --json`'s `layouts[]`, `mctl layout 10` / `setlayoutindex 10`, and `mctl`'s `setlayout` help. `switch_layout` (cyclelayout) is unaffected — it uses the separate `config.circle_layouts` list, so `floating` stays out of the rotation as the spec requires.
 
-- [ ] **Step 1: `ALL_LAYOUTS` in `margo/src/dispatch/mod.rs`**
+- [ ] **Step 1: `ALL_LAYOUTS` in `mandir/src/dispatch/mod.rs`**
 
 Add `LayoutId::Floating,` after `LayoutId::Dwindle,` (~L64). Update the doc comment count if it names one.
 
-- [ ] **Step 2: `LAYOUT_NAMES` OnceLock in `margo/src/state/state_file.rs`**
+- [ ] **Step 2: `LAYOUT_NAMES` OnceLock in `mandir/src/state/state_file.rs`**
 
 Add `crate::layout::LayoutId::Floating,` after `crate::layout::LayoutId::Dwindle,` (~L215). Update the "10-element" comment to "11-element".
 
@@ -983,13 +983,13 @@ Add `crate::layout::LayoutId::Floating,` after `crate::layout::LayoutId::Dwindle
 
 - [ ] **Step 4: Test**
 
-Run: `cargo test -p margo -p mctl`
+Run: `cargo test -p mandir -p mctl`
 Expected: PASS. (No test binds these list lengths; `arrange_dispatcher_matches_direct_call_all_layouts` was already handled in Task 1.)
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add margo/src/dispatch/mod.rs margo/src/state/state_file.rs mctl/src/actions.rs
+git add mandir/src/dispatch/mod.rs mandir/src/state/state_file.rs mctl/src/actions.rs
 git commit -m "$(cat <<'EOF'
 feat(mctl): floating in the canonical layout-name list
 
@@ -1091,7 +1091,7 @@ git push origin main
 
 ---
 
-## On-device verification (human, after push + `just margo && just shell && just cli` + re-login)
+## On-device verification (human, after push + `just mandir && just shell && just cli` + re-login)
 
 - `mctl dispatch setlayout floating` on a tag with 3 tiled windows → all three float, cascaded from the top-left; bar layout pill shows `F`.
 - `mctl dispatch setlayout tile` → the same three re-tile.
@@ -1110,15 +1110,15 @@ git push origin main
 | Spec section | Task |
 |---|---|
 | §1 `LayoutId::Floating` (`name`/`symbol`/`from_name`/`from_symbol`/`all_tileable`; not in cyclelayout) | 1 (+ Task 5 notes cyclelayout untouched — uses `circle_layouts`) |
-| §1 "add to `all()`" | N/A — `margo-layouts` has **no** `LayoutId::all()`; only `all_tileable()`. Corrected here. |
+| §1 "add to `all()`" | N/A — `mandir-layouts` has **no** `LayoutId::all()`; only `all_tileable()`. Corrected here. |
 | §2 `floating()` + dispatch arm | 1 |
-| §3 `floated_by_layout` field (+ default, + serialized in snapshot/`debug_dump`) | 3 (spec says `ClientData` — the struct is **`MargoClient`**; corrected) |
+| §3 `floated_by_layout` field (+ default, + serialized in snapshot/`debug_dump`) | 3 (spec says `ClientData` — the struct is **`MandirClient`**; corrected) |
 | §4 `reconcile_floating_layout` + `place_floating` cascade + call site | 2 (pure helper) + 3 (method + wiring) |
 | §5 `smartgaps` / `monly` guards | 3 |
-| §6 no `margo-config` change; `mvisual` special-case; `tag_layout_settings` `LAYOUTS += "floating"` | 4 (+ Task 5 for the `mctl` / snapshot lists, which the spec's "Files touched" omitted but its intent — "if they enumerate layout names" — covers) |
+| §6 no `mandir-config` change; `mvisual` special-case; `tag_layout_settings` `LAYOUTS += "floating"` | 4 (+ Task 5 for the `mctl` / snapshot lists, which the spec's "Files touched" omitted but its intent — "if they enumerate layout names" — covers) |
 | §7 no dedicated keybind | honoured — no task adds one |
 | Edge cases: fullscreen / scratchpad / overlay / minimized / killing / overview / XWayland-OR / tabbed group / multi-monitor / moved-to-tag / auto_layout / reload / preserved `float_geom` | 3 — the `governed` filter + `is_overview` early-return + group dissolve + "leave `float_geom` intact" all encode these; `hand_floated_client_survives_switch_to_tiling`, `floating_layout_dissolves_tabbed_groups`, `reconcile_is_idempotent` are the tests |
-| Testing: `margo-layouts` `floating()` empty; snapshot scenario; `reconcile` unit test | 1 (`floating_arranges_nothing…` + `floating_three_windows_arranges_nothing` snapshot), 2 (cascade math), 3 (`floating_layout.rs` integration suite via the real fixture — richer than the spec's sketch, which predated confirming `margo/src/tests/fixture.rs` exists) |
+| Testing: `mandir-layouts` `floating()` empty; snapshot scenario; `reconcile` unit test | 1 (`floating_arranges_nothing…` + `floating_three_windows_arranges_nothing` snapshot), 2 (cascade math), 3 (`floating_layout.rs` integration suite via the real fixture — richer than the spec's sketch, which predated confirming `mandir/src/tests/fixture.rs` exists) |
 | Docs: road_map / README / protocol-comparison / config-conventions §6 / mctl help | 6 (+ mctl help in Task 5) |
 | Commit `Closes #1` | Task 3 (feature-complete commit); other commits `Refs #1` |
 
@@ -1126,8 +1126,8 @@ git push origin main
 
 **3. Type consistency**
 - `place_floating_cascade(work_area: Rect, preferred: Option<(i32,i32)>, min: (i32,i32), max: (i32,i32), cascade_index: usize) -> Rect` — defined identically in Task 2 Step 3 and called identically in Task 3 Step 5.
-- `MargoClient.floated_by_layout: bool` — field name identical in data.rs, groups.rs (not referenced), arrange.rs, debug_dump.rs, state_file.rs, and all Task 3 tests.
+- `MandirClient.floated_by_layout: bool` — field name identical in data.rs, groups.rs (not referenced), arrange.rs, debug_dump.rs, state_file.rs, and all Task 3 tests.
 - `dissolve_group(&mut self, gid: u32)` — defined in groups.rs, called in `reconcile_floating_layout`.
 - `reconcile_floating_layout(&mut self, mon_idx: usize)` — defined + called once, both in arrange.rs.
-- `LayoutId::Floating` — one variant, referenced by that exact path everywhere (`crate::layout::LayoutId::Floating` inside `margo`, `LayoutId::Floating` inside `margo-layouts` tests / `mvisual`).
+- `LayoutId::Floating` — one variant, referenced by that exact path everywhere (`crate::layout::LayoutId::Floating` inside `mandir`, `LayoutId::Floating` inside `mandir-layouts` tests / `mvisual`).
 - Cascade constants `INSET = 24`, `STEP = 32` live only in `place_floating_cascade`; the compositor never re-derives them.

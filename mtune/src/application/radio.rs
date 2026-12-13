@@ -100,9 +100,9 @@ mod tests {
     #[ignore = "requires xvfb-run, a private D-Bus session and isolated XDG directories"]
     fn hidden_radio_uses_shared_library_and_queue_without_saving_preview() {
         assert_eq!(
-            std::env::var("MARGO_MTUNE_TEST_ISOLATED").as_deref(),
+            std::env::var("MANDIR_MTUNE_TEST_ISOLATED").as_deref(),
             Ok("1"),
-            "Set MARGO_MTUNE_TEST_ISOLATED=1 only with fresh isolated XDG directories"
+            "Set MANDIR_MTUNE_TEST_ISOLATED=1 only with fresh isolated XDG directories"
         );
         adw::init().unwrap();
         gst::init().unwrap();

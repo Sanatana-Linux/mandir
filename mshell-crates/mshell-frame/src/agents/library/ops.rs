@@ -114,7 +114,7 @@ fn write_title_sidecar(folder: &Path, id: &str, title: &str) -> std::io::Result<
         return Ok(());
     }
     let json = serde_json::json!({ "customTitle": title }).to_string();
-    margo_fs::atomic_write::atomic_write(&file, json.as_bytes())?;
+    mandir_fs::atomic_write::atomic_write(&file, json.as_bytes())?;
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600))
 }
 

@@ -302,14 +302,14 @@ struct Store {
 static STORE: Mutex<Option<Store>> = Mutex::new(None);
 
 fn dir() -> PathBuf {
-    margo_fs::xdg::state_home()
+    mandir_fs::xdg::state_home()
         .join("mshell")
         .join("drive-health")
 }
 
 fn load<T: serde::de::DeserializeOwned + Default>(path: &Path) -> (T, bool) {
-    use margo_fs::side_file::SideLoad;
-    match margo_fs::side_file::load(path, |raw| serde_json::from_str::<T>(raw)) {
+    use mandir_fs::side_file::SideLoad;
+    match mandir_fs::side_file::load(path, |raw| serde_json::from_str::<T>(raw)) {
         SideLoad::Loaded(v) => (v, false),
         SideLoad::Missing => (T::default(), false),
         SideLoad::Broken { error, .. } => {
@@ -329,7 +329,7 @@ fn save<T: Serialize>(path: &Path, value: &T) {
     if let Some(d) = path.parent() {
         let _ = std::fs::create_dir_all(d);
     }
-    if let Err(e) = margo_fs::side_file::save(path, &body, |raw| {
+    if let Err(e) = mandir_fs::side_file::save(path, &body, |raw| {
         serde_json::from_str::<serde_json::Value>(raw).map(|_| ())
     }) {
         tracing::warn!("drive-health: {e}");

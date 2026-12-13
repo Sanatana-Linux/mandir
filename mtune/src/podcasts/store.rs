@@ -2,7 +2,7 @@
 
 //! Subscriptions and per-episode progress, in
 //! `$XDG_DATA_HOME/mtune/podcasts.json` (guarded load/save via
-//! `margo_fs::side_file`, like the radio library).
+//! `mandir_fs::side_file`, like the radio library).
 
 use std::{collections::BTreeMap, path::PathBuf};
 
@@ -36,7 +36,7 @@ const RESUME_MIN: u64 = 15;
 
 impl PodcastLibrary {
     pub fn path() -> PathBuf {
-        margo_fs::xdg::data_home()
+        mandir_fs::xdg::data_home()
             .join("mtune")
             .join("podcasts.json")
     }
@@ -44,10 +44,10 @@ impl PodcastLibrary {
     /// The saved library (`false` with defaults when the file is broken;
     /// it is then kept and never saved over).
     pub fn load() -> (Self, bool) {
-        match margo_fs::side_file::load(&Self::path(), |s| serde_json::from_str::<Self>(s)) {
-            margo_fs::side_file::SideLoad::Loaded(l) => (l, true),
-            margo_fs::side_file::SideLoad::Missing => (Self::default(), true),
-            margo_fs::side_file::SideLoad::Broken { error, .. } => {
+        match mandir_fs::side_file::load(&Self::path(), |s| serde_json::from_str::<Self>(s)) {
+            mandir_fs::side_file::SideLoad::Loaded(l) => (l, true),
+            mandir_fs::side_file::SideLoad::Missing => (Self::default(), true),
+            mandir_fs::side_file::SideLoad::Broken { error, .. } => {
                 log::warn!("mtune: {} does not parse: {error}", Self::path().display());
                 (Self::default(), false)
             }
@@ -60,7 +60,7 @@ impl PodcastLibrary {
             std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         }
         let body = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
-        margo_fs::side_file::save(&path, &body, |s| {
+        mandir_fs::side_file::save(&path, &body, |s| {
             serde_json::from_str::<Self>(s).map(|_| ())
         })
         .map_err(|e| e.to_string())

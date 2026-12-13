@@ -9,7 +9,7 @@
 //!   20 s timeout, 4 MiB cap) with a conditional GET (`If-None-Match` /
 //!   `If-Modified-Since` from the last answer), so an unchanged feed costs
 //!   one 304.
-//! * Seen item ids + validators persist in `$XDG_STATE_HOME/margo/
+//! * Seen item ids + validators persist in `$XDG_STATE_HOME/mandir/
 //!   rss-seen.json` ([`seen::SeenStore`]); the first fetch of a feed only
 //!   marks its items seen.
 //! * Notifications go straight to `org.freedesktop.Notifications` over
@@ -35,13 +35,13 @@ use std::time::Duration;
 use tokio::sync::{mpsc, watch};
 use tracing::{debug, warn};
 
-const USER_AGENT: &str = concat!("mshell-rss/", env!("CARGO_PKG_VERSION"), " (margo)");
+const USER_AGENT: &str = concat!("mshell-rss/", env!("CARGO_PKG_VERSION"), " (mandir)");
 const TIMEOUT: Duration = Duration::from_secs(20);
 const MAX_BODY: u64 = 4 * 1024 * 1024;
 const ICON: &str = "application-rss+xml-symbolic";
 
 fn seen_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo/rss-seen.json")
+    mandir_fs::xdg::state_home().join("mandir/rss-seen.json")
 }
 
 fn now_secs() -> i64 {
@@ -58,10 +58,10 @@ fn host(url: &str) -> &str {
 // ── Store I/O (blocking) ───────────────────────────────────────────────────
 
 fn load_store(path: &Path) -> SeenStore {
-    match margo_fs::side_file::load(path, SeenStore::from_json) {
-        margo_fs::side_file::SideLoad::Loaded(s) => s,
-        margo_fs::side_file::SideLoad::Missing => SeenStore::default(),
-        margo_fs::side_file::SideLoad::Broken { error, backup } => {
+    match mandir_fs::side_file::load(path, SeenStore::from_json) {
+        mandir_fs::side_file::SideLoad::Loaded(s) => s,
+        mandir_fs::side_file::SideLoad::Missing => SeenStore::default(),
+        mandir_fs::side_file::SideLoad::Broken { error, backup } => {
             // Only a cache: start over (every feed re-primes silently).
             warn!(%error, ?backup, "rss: seen-items file unreadable, starting fresh");
             SeenStore::default()
@@ -70,7 +70,7 @@ fn load_store(path: &Path) -> SeenStore {
 }
 
 fn save_store(path: &Path, store: &SeenStore) {
-    if let Err(e) = margo_fs::atomic_write::atomic_write(path, store.to_json().as_bytes()) {
+    if let Err(e) = mandir_fs::atomic_write::atomic_write(path, store.to_json().as_bytes()) {
         warn!(error = %e, "rss: could not save the seen items");
     }
 }

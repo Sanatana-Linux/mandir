@@ -25,7 +25,7 @@ pub enum PluginCommands {
     /// Fire a registered plugin keybind — opens the plugin's panel and
     /// delivers a `Keybind` event with the given `id`. Invoked from the
     /// `bind = …, spawn, mshellctl plugin keybind …` line mshell writes
-    /// to `~/.config/margo/binds.d/mshell-plugins.conf`.
+    /// to `~/.config/mandir/binds.d/mshell-plugins.conf`.
     Keybind {
         /// Composite plugin key.
         key: String,

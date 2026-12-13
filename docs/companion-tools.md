@@ -1,10 +1,10 @@
 # Companion tools
 
-Margo ships several binaries that share its workspace:
+Mandir ships several binaries that share its workspace:
 
 | Binary | Role |
 |---|---|
-| **`margo`** | the compositor itself |
+| **`mandir`** | the compositor itself |
 | **`mctl`** | IPC + dispatch (Swiss-army CLI) |
 | **`mlayout`** | named monitor profiles |
 | **`mscreenshot`** | screen / region / window capture |
@@ -18,18 +18,18 @@ Margo ships several binaries that share its workspace:
 | **`mdots`** | declarative Arch package + dotfiles manager (pacman/AUR/Flatpak/Nix, Lua modules, SOPS/age secrets) |
 | **`mpicker`** | native screen colour picker (frozen overlay + zoom lens) |
 | **`mlock`** | lock screen (PAM + `ext-session-lock-v1`) |
-| **`start-margo`** | TTY launcher for a margo session |
+| **`start-mandir`** | TTY launcher for a mandir session |
 | **`mtm`** | tmux session / layout / buffer / clipboard manager |
 | **`mvisual`** | GTK4 layout previewer — every layout side by side, per-tag pinning rehearsal |
 | **`mwizard`** | opens the in-shell setup wizard (compatibility shim) |
-| **`margo-portal`** | margo's own xdg-desktop-portal backend (ScreenCast, Screenshot, GlobalShortcuts) |
+| **`mandir-portal`** | mandir's own xdg-desktop-portal backend (ScreenCast, Screenshot, GlobalShortcuts) |
 | **`mshellshare`** | window/monitor picker helper for portal screen sharing |
 
 Run any of them with `--help` for the full command surface.
 
 ## `mctl`
 
-Drives the compositor over its Unix control socket (`$MARGO_SOCKET`,
+Drives the compositor over its Unix control socket (`$MANDIR_SOCKET`,
 `get` / `watch` / `dispatch`). The old `dwl-ipc-unstable-v2` Wayland protocol
 and the polled `state.json` sidecar were removed in favour of this single
 socket — see [the IPC protocol](ipc.md).
@@ -51,7 +51,7 @@ mctl watch                               # streaming state on stdout
 
 ```bash
 mctl check-config                            # exit 1 on any error
-mctl check-config ~/.config/margo/test.conf
+mctl check-config ~/.config/mandir/test.conf
 mctl rules --appid X --title Y --verbose     # which rules match, which reject
 mctl actions --verbose                       # the full dispatch catalogue
 ```
@@ -73,14 +73,14 @@ mctl dispatch killclient
 ```bash
 mctl reload                              # re-read config tree, re-apply
 mctl run path/to/oneshot.rhai            # eval a script against the live engine
-mctl spawn kitty                         # spawn a process under margo's session
+mctl spawn kitty                         # spawn a process under mandir's session
 ```
 
 ### Migrate from another compositor
 
 ```bash
-mctl migrate --from hyprland ~/.config/hypr/hyprland.conf > ~/.config/margo/config.conf
-mctl migrate --from sway     ~/.config/sway/config         > ~/.config/margo/config.conf
+mctl migrate --from hyprland ~/.config/hypr/hyprland.conf > ~/.config/mandir/config.conf
+mctl migrate --from sway     ~/.config/sway/config         > ~/.config/mandir/config.conf
 mctl migrate ~/.config/sway/config                         > out.conf  # auto-detect
 ```
 
@@ -98,7 +98,7 @@ mlayout save my-desk                     # save the current topology under that 
 mlayout edit my-desk                     # open the profile in $EDITOR
 ```
 
-Profiles live at `~/.config/margo/layouts/<name>.conf`. Internally `mlayout set` re-positions outputs via `wlr-randr` (which routes through margo's `wlr-output-management-v1` handler — runtime mode + position changes apply live, no logout).
+Profiles live at `~/.config/mandir/layouts/<name>.conf`. Internally `mlayout set` re-positions outputs via `wlr-randr` (which routes through mandir's `wlr-output-management-v1` handler — runtime mode + position changes apply live, no logout).
 
 ## Screenshots & recording — `mshellctl screenshot` / `screenrecord`
 
@@ -174,7 +174,7 @@ temporary file that is deleted as soon as the tool has read it.
 
 OCR languages: `--lang` / the action argument, else
 `MSCREENSHOT_OCR_LANG` (set it once with `env = MSCREENSHOT_OCR_LANG,eng+tur`
-in the margo config), else `eng+tur` narrowed to the installed tessdata
+in the mandir config), else `eng+tur` narrowed to the installed tessdata
 packs (plain `eng` without `tesseract-data-tur`). Asking for a language
 whose pack is missing fails with the package to install instead of
 silently falling back to English. `MSCREENSHOT_OCR_PSM` / `--psm` sets
@@ -241,7 +241,7 @@ Another single front door: the mpv companion (window control + playback +
 yt-dlp downloads + a native video-wallpaper engine) and smart cross-player
 media control both live natively in `mshellctl` — no separate binary, no
 `playerctl`/`mpc` subprocess shellouts. Media picking talks to MPRIS players
-and native MPD directly; the mpv companion talks to margo via `mctl`'s IPC
+and native MPD directly; the mpv companion talks to mandir via `mctl`'s IPC
 library and to mpv's own JSON IPC socket.
 
 ```sh
@@ -274,7 +274,7 @@ YouTube videos started with `play` / `queue` resume where you stopped
 (unless the URL carries its own `t=`, or the video was watched to the end):
 a small tracker (`mshellctl play __track`, started alongside mpv) records
 the position every few seconds, on pause and when a video ends, into
-`~/.local/state/margo/youtube/progress.json` — the history the launcher's
+`~/.local/state/mandir/youtube/progress.json` — the history the launcher's
 `yt` provider lists. `--title` / `--channel` / `--channel-id` /
 `--duration` attach metadata to that history entry.
 
@@ -287,15 +287,15 @@ required, build- and runtime-side, for the companion + wallpaper commands.
 
 A native **folder-first** music player — a de-branded fork of
 [Amberol](https://gitlab.gnome.org/World/amberol), vendored into the workspace
-and re-themed to the margo look with a live matugen palette. Where `mshellctl
+and re-themed to the mandir look with a live matugen palette. Where `mshellctl
 media` *controls* other players, `mtune` *is* one.
 
 - **Folder library, not a database.** Point `[library] roots` in
-  `~/.config/margo/mtune.toml` (or Settings → Tune) at one or more folders;
+  `~/.config/mandir/mtune.toml` (or Settings → Tune) at one or more folders;
   recursive off-thread scan, an on-disk tag index, and a debounced inotify
   watcher keep the queue live as files come and go.
 - **Interop.** MPRIS + MPRIS `TrackList`, a `StatusNotifierItem` tray icon, and
-  a supplementary `org.margo.Tune` D-Bus interface for the library / queue that
+  a supplementary `org.mandir.Tune` D-Bus interface for the library / queue that
   MPRIS can't express.
 - **Shell surface.** A dedicated **Tune bar pill** (queue position + elapsed /
   total) and a menu with a draggable seek bar, transport, shuffle / repeat, a
@@ -354,15 +354,15 @@ and HLS radio streams.
 
 ## `mlogind`
 
-A first-party **login / display manager**, forked from [lemurs](https://github.com/coastalwhite/lemurs) (MIT/Apache-2.0). It runs as a systemd service on a bare VT — no compositor needed to log in — presents a greeter (user + session switcher + password), authenticates through PAM, sets up the environment + utmpx, and launches the chosen X11 / Wayland session (margo included). The greeter renders either as a GTK4 multi-monitor surface (`mgreet`, the default) or a built-in `ratatui` TUI — see [`mgreet`](#mgreet) below. margo appears as a session out of the box (`/usr/share/wayland-sessions/margo.desktop`).
+A first-party **login / display manager**, forked from [lemurs](https://github.com/coastalwhite/lemurs) (MIT/Apache-2.0). It runs as a systemd service on a bare VT — no compositor needed to log in — presents a greeter (user + session switcher + password), authenticates through PAM, sets up the environment + utmpx, and launches the chosen X11 / Wayland session (mandir included). The greeter renders either as a GTK4 multi-monitor surface (`mgreet`, the default) or a built-in `ratatui` TUI — see [`mgreet`](#mgreet) below. mandir appears as a session out of the box (`/usr/share/wayland-sessions/mandir.desktop`).
 
 ```bash
 mlogind --preview        # draw the greeter in the current session (no login, no root)
 sudo mlogind sync-theme   # publish the active wallpaper palette to /var/lib/mgreet/variables.toml
 ```
 
-- **Greeter host.** `[display] host` in `/etc/mlogind/config.toml` picks how the greeter reaches the screen: `gui` (the shipped default — the GTK4 [`mgreet`](#mgreet) greeter under a throwaway root `margo`, a login card on every monitor at its own native mode), `cage` (a `cage` wlroots kiosk hosting a terminal greeter), or `tty` (the in-process `ratatui` greeter straight to the VT). `gui` auto-falls back to `cage`, then `tty`, if `margo` / `mgreet` / `mctl` can't start — so it never locks you out.
-- **Theming.** Colours are `$`-variables resolved from `/etc/mlogind/variables.toml`, mapped from the margo **matugen** palette — the active session stands out in the accent colour. `mlogind sync-theme` (also run after every login) validates the live wallpaper palette (margo writes it to `~/.config/margo/mlogind-variables.toml` on every theme change) and publishes it as `/var/lib/mgreet/variables.toml`, which overlays the admin's file, so the login screen tracks the desktop.
+- **Greeter host.** `[display] host` in `/etc/mlogind/config.toml` picks how the greeter reaches the screen: `gui` (the shipped default — the GTK4 [`mgreet`](#mgreet) greeter under a throwaway root `mandir`, a login card on every monitor at its own native mode), `cage` (a `cage` wlroots kiosk hosting a terminal greeter), or `tty` (the in-process `ratatui` greeter straight to the VT). `gui` auto-falls back to `cage`, then `tty`, if `mandir` / `mgreet` / `mctl` can't start — so it never locks you out.
+- **Theming.** Colours are `$`-variables resolved from `/etc/mlogind/variables.toml`, mapped from the mandir **matugen** palette — the active session stands out in the accent colour. `mlogind sync-theme` (also run after every login) validates the live wallpaper palette (mandir writes it to `~/.config/mandir/mlogind-variables.toml` on every theme change) and publishes it as `/var/lib/mgreet/variables.toml`, which overlays the admin's file, so the login screen tracks the desktop.
 - **Power controls.** `F1` Shutdown · `F2` Reboot · `F3` Suspend.
 - **Fingerprint (opt-in).** Handled at the PAM level — uncomment `pam_fprintd.so` in `/etc/pam.d/mlogind` after `fprintd-enroll`.
 - **Packaging.** Config + PAM + the systemd unit install to `/etc/mlogind/`, `/etc/pam.d/mlogind`, and `/usr/lib/systemd/system/mlogind.service`, but the package never enables it — switching login managers is a deliberate `systemctl disable --now <old-dm> && systemctl enable mlogind`. Defaults to `tty2`; for another VT add a drop-in under `/etc/systemd/system/mlogind.service.d/`.
@@ -371,7 +371,7 @@ sudo mlogind sync-theme   # publish the active wallpaper palette to /var/lib/mgr
 
 The GTK4 **graphical login greeter** for [`mlogind`](#mlogind), and its default
 greeter host. Where the TUI greeter is a `ratatui` VT surface, `mgreet` renders
-one `gtk4-layer-shell` card per output under a throwaway root `margo` instance —
+one `gtk4-layer-shell` card per output under a throwaway root `mandir` instance —
 so a login prompt lands on *every* connected monitor at its own native mode
 (something the older `cage` host could not do). It wears the same **matugen**
 palette as the desktop, shows the wallpaper as a blurred backdrop and the
@@ -391,7 +391,7 @@ non-destructively.
 
 ## `mpower`
 
-A small **automatic power-profile manager** — a long-lived `systemd --user` daemon that picks the [power-profiles-daemon](https://gitlab.freedesktop.org/upower/power-profiles-daemon) profile (`performance` / `balanced` / `power-saver`) from live CPU load and AC/battery state. It replaces an external auto-profile script: the mechanism now ships with margo, and every knob is exposed in the shell under **Settings → Power → Automatic Power Profile**.
+A small **automatic power-profile manager** — a long-lived `systemd --user` daemon that picks the [power-profiles-daemon](https://gitlab.freedesktop.org/upower/power-profiles-daemon) profile (`performance` / `balanced` / `power-saver`) from live CPU load and AC/battery state. It replaces an external auto-profile script: the mechanism now ships with mandir, and every knob is exposed in the shell under **Settings → Power → Automatic Power Profile**.
 
 ```bash
 mpower status        # live state: power source, current profile, CPU now, thresholds
@@ -411,8 +411,8 @@ Each tick (default 5 s) it reads the active profile, AC/battery from `/sys`, and
 - **On battery** — **balanced**, or **power-saver** at/under a configurable charge floor. Performance is never selected on battery.
 - **Manual override** — a profile you set by hand (the bar pill, the Settings dropdown, `powerprofilesctl`) is honoured until the next AC transition, then auto resumes.
 
-- **Config.** `~/.config/margo/mpower.toml`, re-read every tick — edits (from the settings page or by hand) go live with no restart. A missing or partial file is filled from the defaults, so you only write the keys you want to change. The full key table is in [`mpower/README.md`](https://github.com/kenanpelit/margo/blob/main/mpower/README.md).
-- **margo-only.** The shipped `mpower.service` carries `ConditionEnvironment=XDG_CURRENT_DESKTOP=margo`, so it only runs under a margo session and never fights another compositor's auto-profile tool over `powerprofilesctl`. Other compositors can keep their own daemon with the inverse condition.
+- **Config.** `~/.config/mandir/mpower.toml`, re-read every tick — edits (from the settings page or by hand) go live with no restart. A missing or partial file is filled from the defaults, so you only write the keys you want to change. The full key table is in [`mpower/README.md`](https://github.com/kenanpelit/mandir/blob/main/mpower/README.md).
+- **mandir-only.** The shipped `mpower.service` carries `ConditionEnvironment=XDG_CURRENT_DESKTOP=mandir`, so it only runs under a mandir session and never fights another compositor's auto-profile tool over `powerprofilesctl`. Other compositors can keep their own daemon with the inverse condition.
 - **Lean.** No D-Bus/UPower client — sysfs polling + a `powerprofilesctl` shell-out, with in-memory state (no state file).
 
 ## `mvpn`
@@ -512,7 +512,7 @@ mcal account setup google            # connect a Google account (OAuth)
 mcal account list                    # list connected accounts (remove with: account remove <id>)
 ```
 
-Local calendars live under `~/.config/margo/calendars` by default (`--dir`
+Local calendars live under `~/.config/mandir/calendars` by default (`--dir`
 overrides). It's a viewer for now — creating and editing events is not yet
 supported.
 
@@ -528,7 +528,7 @@ mkeys toggle     # show / hide — bind this, or use the bar pill / Settings pag
 mkeys hide
 ```
 
-Config lives in `~/.config/margo/mkeys.toml`; a bar pill and a **Settings →
+Config lives in `~/.config/mandir/mkeys.toml`; a bar pill and a **Settings →
 On-screen keyboard** page expose the toggle + layout.
 
 ## `mpicker`
@@ -554,13 +554,13 @@ resolve to. Matugen-themed, with media-key + keyboard-layout support.
 mlock             # lock now (usually invoked for you, not by hand)
 ```
 
-## `start-margo`
+## `start-mandir`
 
 The **TTY session launcher / supervisor**. Forks the compositor, forwards
 signals, sets `PR_SET_PDEATHSIG` so nothing is orphaned if it dies, and pairs
 with the systemd watchdog + restart backoff so a hung compositor is recovered
-rather than left frozen. This is what a display manager (or `exec start-margo`
-from a TTY) runs — not `margo` directly.
+rather than left frozen. This is what a display manager (or `exec start-mandir`
+from a TTY) runs — not `mandir` directly.
 
 ## `mtm`
 
@@ -577,7 +577,7 @@ session name to create or attach to.
 An interactive GTK4 design tool for the layouts: every layout renders side by
 side at the current parameters, a tag rail rehearses per-tag layout pinning,
 and every tweak (window count, `mfact`, `nmaster`, gaps, focus, scroller
-proportion) re-runs the same `margo-layouts` arithmetic the compositor uses.
+proportion) re-runs the same `mandir-layouts` arithmetic the compositor uses.
 
 ## `mwizard`
 
@@ -585,12 +585,12 @@ A thin shim kept for old keybinds and autostart entries: it asks the running
 shell to open the in-shell setup wizard over D-Bus, exactly like
 `mshellctl wizard`. Legacy flags such as `--force` are accepted and ignored.
 
-## `margo-portal` and `mshellshare`
+## `mandir-portal` and `mshellshare`
 
-`margo-portal` is margo's own xdg-desktop-portal backend. It serves
-**ScreenCast** (share a window or a monitor — capture is margo's own PipeWire
+`mandir-portal` is mandir's own xdg-desktop-portal backend. It serves
+**ScreenCast** (share a window or a monitor — capture is mandir's own PipeWire
 path), **Screenshot** and **GlobalShortcuts**, is D-Bus-activated on the first
-portal call, and is selected in `margo-portals.conf`. `mshellshare` is the
+portal call, and is selected in `mandir-portals.conf`. `mshellshare` is the
 picker helper behind screen sharing: it asks the shell (`com.mshell.Shell`)
 for the window/monitor choice and prints it for the portal. Neither is run by
 hand. Design notes: [Built-in portal](portal-design.md).
@@ -607,5 +607,5 @@ Full user guide: **[mdots](mdots.md)**
 
 ## See also
 
-- The full per-action reference is generated from the action catalogue: [Configuration → Dispatch actions](configuration.md#dispatch-actions) and `mctl actions --verbose` both list everything margo accepts.
+- The full per-action reference is generated from the action catalogue: [Configuration → Dispatch actions](configuration.md#dispatch-actions) and `mctl actions --verbose` both list everything mandir accepts.
 - `mctl rules --verbose` is the right tool for "why didn't my windowrule fire?" — runs offline against the same rule engine.

@@ -6,8 +6,8 @@
 //!    Run-now button, and a found/missing-on-`$PATH` badge. Round-tripped
 //!    through `config.launcher.autostart_scripts` (the same list the launcher's
 //!    `>start` provider and the boot runner read).
-//! 2. **Startup commands** — margo's `exec = …` lines in `config.conf`.
-//! 3. **Environment variables** — margo's `env = KEY, VALUE` lines.
+//! 2. **Startup commands** — mandir's `exec = …` lines in `config.conf`.
+//! 3. **Environment variables** — mandir's `env = KEY, VALUE` lines.
 
 use mshell_process::SpawnReaped;
 use std::collections::BTreeSet;
@@ -529,7 +529,7 @@ impl Component for StartupEnvModel {
                     set_xalign: 0.0,
                     set_wrap: true,
                     set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                    set_label: "Compositor `exec` — run once when margo launches, before the shell. For a delay or a Login-only / Every-start trigger, use Autostart above instead.",
+                    set_label: "Compositor `exec` — run once when mandir launches, before the shell. For a delay or a Login-only / Every-start trigger, use Autostart above instead.",
                 },
 
                 gtk::Box {

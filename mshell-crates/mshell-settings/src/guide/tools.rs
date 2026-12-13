@@ -1,4 +1,4 @@
-//! Settings -> Guide -> Tools: live `--help` output for margo's companion
+//! Settings -> Guide -> Tools: live `--help` output for mandir's companion
 //! binaries. None of these expose a structured catalogue the way
 //! `mctl::actions` does, and several aren't confirmed to use `clap`, so
 //! this runs the real binary and shows its output verbatim rather than
@@ -8,8 +8,8 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 /// The companion binaries a user would actually run themselves --
-/// excludes `margo`/`mshell` (not standalone CLI tools), `margo-portal`/
-/// `mshellshare` (backend daemons, no user-facing CLI), `start-margo` (a
+/// excludes `mandir`/`mshell` (not standalone CLI tools), `mandir-portal`/
+/// `mshellshare` (backend daemons, no user-facing CLI), `start-mandir` (a
 /// supervisor process), `mgreet` (a graphical greeter with no desktop
 /// session to run it from), and `mvisual` (an internal debugging helper).
 pub const TOOLS: &[&str] = &[

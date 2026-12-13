@@ -105,7 +105,7 @@ impl CommandHistory {
         }
         match serde_json::to_string_pretty(&self.inner) {
             Ok(text) => {
-                if let Err(err) = margo_fs::atomic_write::atomic_write(&self.path, text.as_bytes())
+                if let Err(err) = mandir_fs::atomic_write::atomic_write(&self.path, text.as_bytes())
                 {
                     tracing::warn!(?err, path = ?self.path, "command history write failed");
                 } else {
@@ -127,8 +127,8 @@ impl Drop for CommandHistory {
 
 fn default_path() -> PathBuf {
     // Per-user XDG cache, like `frecency.rs`.
-    margo_fs::xdg::cache_home()
-        .join("margo")
+    mandir_fs::xdg::cache_home()
+        .join("mandir")
         .join("launcher_command_history.json")
 }
 

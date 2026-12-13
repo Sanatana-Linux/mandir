@@ -1,4 +1,4 @@
-use crate::css_mapping::{to_css, to_margo_colors, to_mlogind_variables, to_mshell_colors};
+use crate::css_mapping::{to_css, to_mandir_colors, to_mlogind_variables, to_mshell_colors};
 use crate::json_struct::{MatugenTheme, MatugenThemeCustomOnly};
 use mshell_config::schema::config::Matugen;
 use relm4::gtk::glib;
@@ -347,7 +347,7 @@ fn read_json_from_child(mut child: std::process::Child) -> MatugenResult {
 
     let css = match serde_json::from_str::<MatugenTheme>(&json_buf) {
         Ok(theme) => {
-            write_margo_colors(&theme);
+            write_mandir_colors(&theme);
             write_mlogind_variables(&theme);
             write_mshell_colors(&theme);
             Ok(to_css(&theme))
@@ -365,27 +365,27 @@ fn read_json_from_child(mut child: std::process::Child) -> MatugenResult {
     }
 }
 
-/// Mirror the palette into margo's window-border colours: write
-/// `~/.config/margo/colors.conf` (which the user's `config.conf`
+/// Mirror the palette into mandir's window-border colours: write
+/// `~/.config/mandir/colors.conf` (which the user's `config.conf`
 /// `source`s) and hot-reload the compositor so borders track the
-/// scheme live. No-ops when there's no margo config to drive — and
+/// scheme live. No-ops when there's no mandir config to drive — and
 /// since the reload is idempotent, it's harmless if the file isn't
 /// sourced. Failures are swallowed: this is a best-effort side channel,
 /// never a reason to fail the shell's own theme apply.
-fn write_margo_colors(theme: &MatugenTheme) {
+fn write_mandir_colors(theme: &MatugenTheme) {
     let Some(home) = std::env::var_os("HOME") else {
         return;
     };
-    let margo_dir = PathBuf::from(home).join(".config/margo");
-    // Only touch a real margo setup.
-    if !margo_dir.join("config.conf").exists() {
+    let mandir_dir = PathBuf::from(home).join(".config/mandir");
+    // Only touch a real mandir setup.
+    if !mandir_dir.join("config.conf").exists() {
         return;
     }
 
-    let body = to_margo_colors(theme);
-    // Margo config fragments live under `conf.d/` (config.conf sources
+    let body = to_mandir_colors(theme);
+    // Mandir config fragments live under `conf.d/` (config.conf sources
     // `conf.d/colors.conf`). Ensure the dir exists before writing.
-    let conf_d = margo_dir.join("conf.d");
+    let conf_d = mandir_dir.join("conf.d");
     let _ = std::fs::create_dir_all(&conf_d);
     let path = conf_d.join("colors.conf");
     // Skip the write + reload when nothing changed (avoids a needless
@@ -395,30 +395,30 @@ fn write_margo_colors(theme: &MatugenTheme) {
         return;
     }
     if let Err(e) = std::fs::write(&path, &body) {
-        debug!(error = %e, "matugen: failed to write margo colors.conf");
+        debug!(error = %e, "matugen: failed to write mandir colors.conf");
         return;
     }
 
-    mshell_margo_client::ctl::reload_config_detached();
-    info!("matugen: wrote margo colors.conf + triggered reload");
+    mshell_mandir_client::ctl::reload_config_detached();
+    info!("matugen: wrote mandir colors.conf + triggered reload");
 }
 
-/// Mirror the palette into `~/.config/margo/mlogind-variables.toml` so the
+/// Mirror the palette into `~/.config/mandir/mlogind-variables.toml` so the
 /// TUI login manager can match the wallpaper. mlogind runs pre-login as
 /// root and can't read this user file directly, so `mlogind sync-theme`
 /// (run privileged, and after every login) validates it and publishes it as
 /// `/var/lib/mgreet/variables.toml`.
-/// Best-effort + idempotent, exactly like [`write_margo_colors`].
+/// Best-effort + idempotent, exactly like [`write_mandir_colors`].
 fn write_mlogind_variables(theme: &MatugenTheme) {
     let Some(home) = std::env::var_os("HOME") else {
         return;
     };
-    let margo_dir = PathBuf::from(home).join(".config/margo");
-    if !margo_dir.join("config.conf").exists() {
+    let mandir_dir = PathBuf::from(home).join(".config/mandir");
+    if !mandir_dir.join("config.conf").exists() {
         return;
     }
     let body = to_mlogind_variables(theme);
-    let path = margo_dir.join("mlogind-variables.toml");
+    let path = mandir_dir.join("mlogind-variables.toml");
     if std::fs::read_to_string(&path).ok().as_deref() == Some(body.as_str()) {
         return;
     }
@@ -427,14 +427,14 @@ fn write_mlogind_variables(theme: &MatugenTheme) {
     }
 }
 
-/// Mirror the palette into `~/.cache/margo/mshell-colors.toml`, the sidecar
+/// Mirror the palette into `~/.cache/mandir/mshell-colors.toml`, the sidecar
 /// that out-of-process panels (today: the standalone `mvpn menu`) read so
 /// they track the wallpaper scheme without linking to mshell. Previously
 /// nothing wrote this file, so panels rendered whatever stale palette was
 /// last hand-placed there. Best-effort + idempotent, like the siblings.
 fn write_mshell_colors(theme: &MatugenTheme) {
-    let cache = margo_fs::xdg::cache_home();
-    let dir = cache.join("margo");
+    let cache = mandir_fs::xdg::cache_home();
+    let dir = cache.join("mandir");
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("mshell-colors.toml");
     let body = to_mshell_colors(theme);

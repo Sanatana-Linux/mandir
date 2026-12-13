@@ -27,7 +27,7 @@ so a new widget looks like it always belonged.
 - **§11** Build / SCSS / verify loop.
 - **§12** Panel archetype — spacious browse-and-filter surfaces.
 - **§13** Interaction philosophy — how the system should *feel*.
-- **§14** Visual restraint & Margo identity.
+- **§14** Visual restraint & Mandir identity.
 - **§15** Design lint — the quality gate (CI-checkable rules + grep recipes).
 - **§16** Component state matrix — rest/hover/pressed/focus/selected/disabled/loading/error per component.
 - **§17** Async states — loading / empty / error / no-permission / no-service.
@@ -48,9 +48,9 @@ layout** in §8b; **config migration** in §9; **performance budget**,
 
 ## 0. Design philosophy
 
-Margo should feel **calm, intelligent, adaptive, composable, and
+Mandir should feel **calm, intelligent, adaptive, composable, and
 keyboard-first** — workstation-grade, not flashy. Fast and breathable;
-focused and distraction-free. Margo **adopts GNOME HIG / libadwaita
+focused and distraction-free. Mandir **adopts GNOME HIG / libadwaita
 metrics and component anatomy** — a proven, calm system — as its
 geometric language; its identity lives in matugen adaptivity, the
 severity ladder, keyboard-first interaction, and layer-shell surfaces,
@@ -88,7 +88,7 @@ The launcher is the heart of the desktop: it must open instantly, feel
 lightweight, stay visually calm, and keep search primary.
 
 These rules set the *visual* intent; §1–§12 are the binding detail. The
-**behavioural** intent — how Margo should feel in use (cognitive load,
+**behavioural** intent — how Mandir should feel in use (cognitive load,
 attention, spatial memory, responsiveness, restraint) — lives in §13–§14
 and is **equally binding**: design for *mental efficiency*, not for the
 screenshot.
@@ -131,7 +131,7 @@ Express depth by stepping up the surface tier, darkest → brightest:
 
 Prefer one tier of separation between a container and its parent. **Add
 a border only when the runtime palette's two adjacent tiers are too
-close to read** (the static Margo baseline collapses several tiers — at
+close to read** (the static Mandir baseline collapses several tiers — at
 runtime matugen separates them, so a border that looks needed in the
 first-paint baseline is often redundant once themed; verify before
 adding `--outline-variant`).
@@ -636,12 +636,12 @@ won't route:
   and write through the **`config_manager()` reactive store**; the live
   profile updates and every surface re-reads. This is the default
   (`idle_settings`, animations, …).
-- **Compositor-owned setting** (a margo `.conf` directive) → mshell
-  **cannot** reach margo's config through the store; they are separate
+- **Compositor-owned setting** (a mandir `.conf` directive) → mshell
+  **cannot** reach mandir's config through the store; they are separate
   worlds (§9, CLAUDE.md). The page instead **writes a managed fragment**
-  `~/.config/margo/<name>.conf`, ensures the user's `config.conf`
+  `~/.config/mandir/<name>.conf`, ensures the user's `config.conf`
   `source`s it (append-once, whitespace-tolerant check), then runs
-  **`mctl reload`**. margo seeds itself from the fragment on (re)start.
+  **`mctl reload`**. mandir seeds itself from the fragment on (re)start.
   Reference: the Tiling Layout page (`tag_layout_settings.rs` →
   `taglayouts.conf`); same shape as the plugin-binds and Keybinds-editor
   fragments. Caveat: mshell runs under `systemd --user` and does **not**
@@ -677,7 +677,7 @@ shape; copy a Net/BT page for form/switch rows.
   user with a saved profile won't pick up a new flag's intended value
   by changing the Rust `Default` alone — their YAML must be migrated
   (add the key) or the block removed to fall back to defaults.
-- Both `margo-config` (compositor) and `mshell-config` (shell) export
+- Both `mandir-config` (compositor) and `mshell-config` (shell) export
   types named `Config`/`Menu`/`Position` — verify the import path.
 
 **Versioned migration (when a serde default is the wrong answer).** A
@@ -738,7 +738,7 @@ unknown verbs / missing files with `InvalidArgs` (never fall back silently) so
   cargo build --release -p mshell && sudo install -m755 target/release/mshell /usr/bin/mshell
   systemctl --user restart mshell
   ```
-  (or `~/.kod/margo_build/rebuild.sh`).
+  (or `~/.kod/mandir_build/rebuild.sh`).
 - **Verify before claiming done:** after restart, confirm mshell is
   healthy with *instantaneous* CPU (`top -bn2 -d 1 -p $(pgrep -x
   mshell)` — the second sample; `ps`'s %CPU is a cumulative average
@@ -821,7 +821,7 @@ track**, not N separate buttons.
 - **Track**: `--radius-pill` (999) capsule with a `--surface-container-low`
   fill and `--padding-sm` (4) inset around the segments. That fill
   collapses into `--surface` on palettes where the two tiers coincide
-  (the Margo baseline does — both `#282A36`), so the capsule also carries
+  (the Mandir baseline does — both `#282A36`), so the capsule also carries
   a `--outline-variant` hairline (`--border-width`) to read as one unit
   on any palette. This is the §1-sanctioned "border when adjacent tiers
   are too close" case. The 4px inset keeps the active fill clear of the
@@ -906,15 +906,15 @@ dashboard, whose header is the reusable `MenuWidget::PanelHeader`
 
 ## 13. Interaction philosophy (how the system should *feel*)
 
-§0–§12 define how Margo *looks*; this section defines how it should
+§0–§12 define how Mandir *looks*; this section defines how it should
 *behave in the user's mind*. Tokens and components are the "how"; this is
 the "why" — and it is **binding intent**, checkable in review. When a
 component rule and a principle here conflict, the component rule is the
 one that's wrong.
 
-Margo's benchmark is not "more components". It is the quiet competence of
+Mandir's benchmark is not "more components". It is the quiet competence of
 GNOME HIG + Material 3, whose real strength is not how they look but that
-**they do not tax the user's attention.** Margo is designed to be *used*,
+**they do not tax the user's attention.** Mandir is designed to be *used*,
 for hours, not admired for a screenshot.
 
 **Precedence (resolve tensions in this order):**
@@ -929,7 +929,7 @@ regression, not an improvement.
 
 ### 13.1 Cognitive load
 
-Margo prioritises sustained focus and low mental overhead: minimise the
+Mandir prioritises sustained focus and low mental overhead: minimise the
 interpretation an interface demands. The user should rarely have to ask
 *where do I look? · what changed? · which element is active? · is this
 interactive? · why is this moving? · why is this highlighted?*
@@ -1126,15 +1126,15 @@ Keyboard-first (§0) is a concrete contract, not a slogan:
 - **Every drag/reorder has a keyboard equivalent** (§5: the ↑/↓ buttons
   stay). Nothing is mouse-only.
 
-## 14. Visual restraint & Margo identity
+## 14. Visual restraint & Mandir identity
 
 (This is the tone §12's "Emotional tone" refers back to.)
 
 ### 14.1 Visual restraint
 
-Margo avoids unnecessary visual intensity. The interface should feel
+Mandir avoids unnecessary visual intensity. The interface should feel
 **composed and intentional**, not expressive or decorative. Restraint is
-what keeps a desktop usable for years — and Margo's defence against the
+what keeps a desktop usable for years — and Mandir's defence against the
 slow entropy of rice culture.
 
 **Avoid:** excessive saturation · glow · oversized headers · ornamental
@@ -1147,13 +1147,13 @@ subtle motion · predictable alignment · restrained colour.
 
 > Restraint creates longevity.
 
-### 14.2 Margo identity
+### 14.2 Mandir identity
 
-Margo is not built to impress at first glance. It is built to get *better
+Mandir is not built to impress at first glance. It is built to get *better
 over time, through prolonged use.* It should feel **calm · reliable ·
 focused · lightweight · intentional · efficient · spatially coherent.**
 
-Margo favours sustained usability over novelty. **The desktop supports
+Mandir favours sustained usability over novelty. **The desktop supports
 work; it never competes with it.**
 
 ---
@@ -1180,7 +1180,7 @@ NOT appear" with the grep that finds it.
 | L8 | warn | No sync shell-out / blocking read on the GTK main thread (§13.4) | grep-assisted **manual** review (`block_on` / `.recv()` / `Stdio::inherit` / sync socket read reachable from a widget callback). Not a hard gate — grep can't prove the thread; keep it advisory. |
 | L9 | hard | fmt/clippy clean (§11) | `cargo fmt --all -- --check` (exit 0, **not** piped) + `cargo clippy --workspace --all-targets -- -D warnings`. |
 | L10 | hard | No hardcoded colour in mshell **Rust** (§1) | `RGBA::new(<literal>`, a `"#rrggbb[aa]"` literal or cairo `set_source_rgb[a](<literals>)` outside `mshell-matugen` / `mshell-style`. Exceptions: unit tests, comments, and a same-line `// design-lint: allow-colour <why>` marker for colours that must not theme (a neutral scrim over arbitrary screen content, a value written to another tool's config). Read theme colours from CSS instead. |
-| L11 | hard | No hand-rolled XDG base-dir lookup in mshell Rust | `env::var[_os]("XDG_{CONFIG,DATA,STATE,CACHE}_HOME" / "XDG_RUNTIME_DIR")` outside `margo-fs`. Use `margo_fs::xdg` (one rule for margo and mshell; see docs/config-conventions.md §1). Exceptions: unit tests, comments, a `// design-lint: allow-xdg <why>` marker on the line above (testable `_from(var, home)` seams). |
+| L11 | hard | No hand-rolled XDG base-dir lookup in mshell Rust | `env::var[_os]("XDG_{CONFIG,DATA,STATE,CACHE}_HOME" / "XDG_RUNTIME_DIR")` outside `mandir-fs`. Use `mandir_fs::xdg` (one rule for mandir and mshell; see docs/config-conventions.md §1). Exceptions: unit tests, comments, a `// design-lint: allow-xdg <why>` marker on the line above (testable `_from(var, home)` seams). |
 | L12 | hard | Icon-only buttons have an accessible name (§13.8) | `Button::from_icon_name(` in mshell-frame with no `mshell_common::a11y::name(&btn, …)` within 8 lines, and a view! `gtk::Button { … gtk::Image … }` block with no text child, tooltip or `update_property: &[gtk::accessible::Property::Label(…)]`. Bar pills are named centrally (`a11y::name_pill` with the pill's display name in `bar.rs`). Exception: a same-line `// design-lint: allow-unnamed <why>`. |
 | L13 | hard | A bar pill root never re-applies its whole class list (§4) | `#[watch] set_css_classes` among a `bars/bar_widgets` view's `#[root]` properties: it replaces every class on each update and drops the `.bar-pill-std` class `bar.rs` adds after init (the pill then loses the standard height / hover / islands surface after its first state change). Toggle state classes instead: `#[watch] set_class_active: ("active", cond)`, or `bars::pill_classes::PillClasses::set_state_classes` for a set. |
 | L14 | hard | A menu search is the menu's own compact entry (§1) | `"settings-search"` anywhere in `mshell-frame/src`: menus use `.menu-search` (`03-primitives/_entries.scss`), never the Settings window's class, so restyling Settings can't restyle a menu. |
@@ -1264,12 +1264,12 @@ existing part. Reuse keeps the system coherent (§0) and is faster.
 | **Dynamic box** | `mshell-common/.../dynamic_box` | animated add/remove/reorder in a `Box` (dock) | a static or relm4-factory list |
 | **Severity class** | Rust `severity_class` + §2 SCSS | any thresholded metric | binary on/off (use §3 active tint) |
 | **`spawn_reaped`** | `mshell-process` (`SpawnReaped` trait) | any fire-and-forget `std::process::Command` (xdg-open, a terminal, `sh -c`) — the child is reaped when it exits | you need its output/status (`.output()` / `.status()` / tokio) |
-| **`margo_fs::path::on_path` / `find_in_path`** | `margo-fs/src/path.rs` | "is this tool installed?" — an executable file on `$PATH` (a stat walk, no fork) | — never fork `which` / `sh -c "command -v"`, never a hand-rolled `split_paths` loop |
-| **`margo_fs::atomic_write`** | `margo-fs/src/atomic_write.rs` | every config / state / cache file write (fsynced unique tmp + rename, symlink-preserving, tmp removed on failure) | — never `fs::write` a file a crash must not truncate, never a local tmp+rename copy |
+| **`mandir_fs::path::on_path` / `find_in_path`** | `mandir-fs/src/path.rs` | "is this tool installed?" — an executable file on `$PATH` (a stat walk, no fork) | — never fork `which` / `sh -c "command -v"`, never a hand-rolled `split_paths` loop |
+| **`mandir_fs::atomic_write`** | `mandir-fs/src/atomic_write.rs` | every config / state / cache file write (fsynced unique tmp + rename, symlink-preserving, tmp removed on failure) | — never `fs::write` a file a crash must not truncate, never a local tmp+rename copy |
 | **`mshell_process::terminal::command`** | `mshell-process/src/terminal.rs` | open the user's terminal running a command: `$TERMINAL`, else the first installed of kitty/alacritty/foot/wezterm/ghostty/konsole/gnome-terminal/xterm; the per-emulator lead-in (`-e`, `--`, `start --`) lives there; spawned in its own scope so it outlives a shell restart | — never a local candidate list or a hard-coded `-e` |
 | **`mshell_utils::netstat`** | `mshell-utils/src/netstat.rs` | interface byte counters: the one `/proc/net/dev` parser, `is_virtual` (no `/sys/class/net/<if>/device` = tunnel/bridge/veth/lo), `physical_totals` (machine traffic, each byte once), `busiest_rates`, per-interface sysfs `iface_counters` | — never sum tunnels with the link that carries them |
 | **`mshell_process::desktop::{notify, open}`** | `mshell-process/src/desktop.rs` | a fire-and-forget notification (`Notice::new(app, summary, body)` + icon / urgency / timeout / replace tag; D-Bus off the calling thread) and opening a URL / file / folder in the default app (`xdg-open` in its own scope) | a notification with actions you wait on (use `notify_rust` directly on a thread); never fork `notify-send` or a bare `xdg-open` |
-| **`mshell_margo_client::ctl`** | `mshell-margo-client/src/ctl.rs` | compositor control from the shell: `dispatch`, `reload_config_detached`, `twilight_status` | — never fork `mctl` / `mshellctl` from inside mshell |
+| **`mshell_mandir_client::ctl`** | `mshell-mandir-client/src/ctl.rs` | compositor control from the shell: `dispatch`, `reload_config_detached`, `twilight_status` | — never fork `mctl` / `mshellctl` from inside mshell |
 | **OSD window / level OSD** | `mshell-osd/src/osd_window.rs`, `level_osd.rs` | a new on-screen capsule: `osd_window` for the layer-shell window + auto-hide, `LevelOsdModel<S: LevelSource>` for an icon + bar + value readout (volume / mic / brightness) | a persistent surface (use a menu or toast) |
 | **Audio device row** | `menus/menu_widgets/audio_device_revealer_button.rs` | a sink/source row (make default, hide, rename) — implement `AudioDeviceKind` for the side | non-audio device lists |
 | **`CssVars`** | `mshell-common/src/css_vars.rs` | reading a theme colour (`--surface`, `--frame-bg`, …) in Rust for cairo or a colour-picker seed (§15 L10) | styling a widget (use SCSS tokens) |
@@ -1314,7 +1314,7 @@ a percentage 60–100, default 100 = fully opaque).
 **The matugen-alpha rule.** Translucency only ever scales a surface's **alpha**
 — never recolours it. Colours stay matugen tokens; opacity is a separate
 multiplier so the palette still tracks the wallpaper. Two application points,
-because margo paints surfaces two ways:
+because mandir paints surfaces two ways:
 
 - **Framed (default):** `FrameDrawWidget` fills the bar+menu shape; it reads
   `--surface-opacity` and scales its fill alpha (border stays at full alpha
@@ -1389,10 +1389,10 @@ menus / dashboards / bar widgets are untouched. Don't reintroduce a bare
 **mdock** is one dock core with two display modes, driven by `config.dock`
 (serde key stays `dock`; user-facing name is "mdock"):
 
-- **Bar widget** — `BarWidget::MargoDock`, the pill embedded in a bar
-  (`margo_dock.rs` strip + `margo_dock_item.rs` items).
+- **Bar widget** — `BarWidget::MandirDock`, the pill embedded in a bar
+  (`mandir_dock.rs` strip + `mandir_dock_item.rs` items).
 - **Standalone surface** — `mdock_surface.rs`: a per-output layer-shell window
-  (`namespace = "mdock"`) hosting the *same* `MargoDockModel` strip inside a
+  (`namespace = "mdock"`) hosting the *same* `MandirDockModel` strip inside a
   `Revealer`. Three behaviours (`config.dock.behavior`): **Always** (visible,
   `auto_exclusive_zone_enable`), **AutoHide** (hidden; a 1px
   `namespace = "mdock-trigger"` edge strip reveals it on pointer-enter, a
@@ -1407,7 +1407,7 @@ unit-tested. Pins use the `pinned_apps_store` cache (not config). Click focuses
 the exact window by `Address` → `dispatch focuswindow <idx>` →
 `activate_window_idx` (jumps to the window's tag); `focus_command` returns
 `Option` (no dead Hyprland fallback). Hover preview = a Pango-markup tooltip
-card (app name + window titles); live pixel thumbnails are deferred (need margo
+card (app name + window titles); live pixel thumbnails are deferred (need mandir
 per-toplevel capture). Settings → Widgets → mdock owns every knob. Port of
 hydock (GPL-3.0).
 
@@ -1469,7 +1469,7 @@ points (`mod` in `lib.rs` + use / field / sidebar `ToggleButton` /
 builder / section-table row / `ComponentParts` assign / `add_titled` /
 `ActivateSection` arm in `settings.rs`). Backend: shell-owned setting →
 `config_manager()` store; compositor-owned `.conf` → write a managed
-`~/.config/margo/<name>.conf`, `source` it from `config.conf`, run
+`~/.config/mandir/<name>.conf`, `source` it from `config.conf`, run
 `mctl reload`.
 
 **Philosophy self-check (every new surface):** §13 — at a glance, can the

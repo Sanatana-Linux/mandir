@@ -286,7 +286,7 @@ pub(crate) fn project_root(cwd: &str) -> &str {
 }
 
 fn cache_path() -> PathBuf {
-    margo_fs::xdg::cache_home()
+    mandir_fs::xdg::cache_home()
         .join("mshell")
         .join("agents-usage.json")
 }
@@ -305,7 +305,7 @@ pub(crate) fn save(h: &UsageHistory) {
     }
     match serde_json::to_vec(h) {
         Ok(json) => {
-            if let Err(e) = margo_fs::atomic_write::atomic_write(&path, &json) {
+            if let Err(e) = mandir_fs::atomic_write::atomic_write(&path, &json) {
                 tracing::debug!(error = %e, "agents: usage cache not written");
             }
         }

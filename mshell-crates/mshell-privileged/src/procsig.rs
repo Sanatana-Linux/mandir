@@ -262,7 +262,7 @@ mod tests {
     fn session_processes_are_never_paused() {
         let root = tree(
             "protected",
-            &[(40, "polkitd", 1), (41, "margo", 1), (42, "firefox", 41)],
+            &[(40, "polkitd", 1), (41, "mandir", 1), (42, "firefox", 41)],
         );
         for pid in [40, 41] {
             assert!(

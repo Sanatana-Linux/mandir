@@ -2,7 +2,7 @@
 //!
 //! Each call to [`FrecencyStore::bump`] increments a per-key
 //! counter and (lazily) writes the whole map back to
-//! `$XDG_CACHE_HOME/margo/launcher_usage.json`. Reads return 0 for
+//! `$XDG_CACHE_HOME/mandir/launcher_usage.json`. Reads return 0 for
 //! unknown keys so providers can call [`FrecencyStore::count`] on
 //! every item without branching.
 //!
@@ -111,7 +111,7 @@ impl FrecencyStore {
         }
         match serde_json::to_string_pretty(&self.inner) {
             Ok(text) => {
-                if let Err(err) = margo_fs::atomic_write::atomic_write(&self.path, text.as_bytes())
+                if let Err(err) = mandir_fs::atomic_write::atomic_write(&self.path, text.as_bytes())
                 {
                     tracing::warn!(?err, path = ?self.path, "frecency store write failed");
                 } else {
@@ -143,8 +143,8 @@ pub(crate) fn now_unix() -> u64 {
 
 fn default_path() -> PathBuf {
     // Per-user XDG cache is the right home for usage stats.
-    margo_fs::xdg::cache_home()
-        .join("margo")
+    mandir_fs::xdg::cache_home()
+        .join("mandir")
         .join("launcher_usage.json")
 }
 

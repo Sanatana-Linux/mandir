@@ -444,7 +444,7 @@ impl Component for ToastSettingsModel {
                             gtk::Label {
                                 add_css_class: "label-small",
                                 set_halign: gtk::Align::Start,
-                                set_label: "When margo enters or leaves a keymode (setkeymode).",
+                                set_label: "When mandir enters or leaves a keymode (setkeymode).",
                                 set_hexpand: true,
                                 set_xalign: 0.0,
                                 set_wrap: true,

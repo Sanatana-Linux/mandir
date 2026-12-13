@@ -1,6 +1,6 @@
 //! Crash-safe replacement of the active-layout symlink.
 //!
-//! File contents go through `margo_fs::atomic_write` (fsynced tmp + rename,
+//! File contents go through `mandir_fs::atomic_write` (fsynced tmp + rename,
 //! symlink-preserving — a stow-managed `config.conf` keeps its link). The
 //! active-layout symlink itself is swapped the same way here: build the new
 //! link at a sibling temp path, then `rename` it over the old one.
@@ -15,7 +15,7 @@ use anyhow::{Context, Result};
 /// sibling temp path and rename it over `link`, so a reader (a racing
 /// `mctl reload`) sees either the old link or the new one, never none.
 pub fn replace_symlink(target: &Path, link: &Path) -> Result<()> {
-    let tmp = margo_fs::atomic_write::tmp_sibling(link);
+    let tmp = mandir_fs::atomic_write::tmp_sibling(link);
     // Clean any leftover from a previous crash.
     let _ = std::fs::remove_file(&tmp);
     std::os::unix::fs::symlink(target, &tmp)

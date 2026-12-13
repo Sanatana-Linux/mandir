@@ -14,7 +14,7 @@ mod imp {
     use super::*;
 
     #[derive(Debug, Default, CompositeTemplate)]
-    #[template(resource = "/org/margo/Tune/playback-control.ui")]
+    #[template(resource = "/org/mandir/Tune/playback-control.ui")]
     pub struct PlaybackControl {
         // Template widgets
         #[template_child]

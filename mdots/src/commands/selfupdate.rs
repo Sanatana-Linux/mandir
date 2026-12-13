@@ -3,7 +3,7 @@
 //! This used to rebuild mdots from a git checkout (`~/mdots`, … and a
 //! hardcoded upstream `/home/don/mdots`) and `sudo install` the result to
 //! /usr/local/bin. That is left over from the upstream project. mdots now
-//! lives in the margo workspace and the margo package installs it as
+//! lives in the mandir workspace and the mandir package installs it as
 //! /usr/bin/mdots. A self-built copy in /usr/local/bin comes first on PATH,
 //! so it would hide every later packaged update. The subcommand is kept so
 //! old muscle memory gets an answer instead of a clap error.
@@ -18,10 +18,10 @@ const OLD_SELF_UPDATE_COPY: &str = "/usr/local/bin/mdots";
 /// `old_copy_exists` says whether [`OLD_SELF_UPDATE_COPY`] is on disk.
 fn update_advice(exe: Option<&Path>, old_copy_exists: bool) -> String {
     let mut advice = String::from(
-        "mdots ships with margo and is updated with it, not on its own:\n  \
-         Arch / CachyOS: update the margo-git package (e.g. `paru -Syu margo-git`, or \
-         `./install.sh` from a margo checkout)\n  \
-         Debian / Ubuntu: re-run `./install.sh` from an updated margo checkout",
+        "mdots ships with mandir and is updated with it, not on its own:\n  \
+         Arch / CachyOS: update the mandir-git package (e.g. `paru -Syu mandir-git`, or \
+         `./install.sh` from a mandir checkout)\n  \
+         Debian / Ubuntu: re-run `./install.sh` from an updated mandir checkout",
     );
     let running_old_copy = exe.is_some_and(|p| p == Path::new(OLD_SELF_UPDATE_COPY));
     if old_copy_exists || running_old_copy {
@@ -47,7 +47,7 @@ mod tests {
     #[test]
     fn points_at_the_package_and_never_at_a_git_build() {
         let advice = update_advice(Some(Path::new("/usr/bin/mdots")), false);
-        assert!(advice.contains("margo-git"));
+        assert!(advice.contains("mandir-git"));
         assert!(advice.contains("./install.sh"));
         assert!(!advice.contains("/usr/local/bin"));
         assert!(!advice.contains("cargo"));

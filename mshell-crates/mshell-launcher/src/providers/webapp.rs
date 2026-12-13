@@ -12,15 +12,15 @@
 //! | `webapp <Name> <url>` | one "Create" row per installed Chromium browser (Helium, Chrome, Chromium, Brave, …) |
 //! | `webapp <url>` | same, named after the domain |
 //!
-//! Files: `~/.local/share/applications/margo-webapp-<slug>.desktop` and the
-//! icon in `~/.local/share/margo/webapps/<slug>.png` (referenced by
+//! Files: `~/.local/share/applications/mandir-webapp-<slug>.desktop` and the
+//! icon in `~/.local/share/mandir/webapps/<slug>.png` (referenced by
 //! absolute path, so no icon-theme cache needs refreshing). Entries carry
-//! `X-Margo-WebApp=true`; listing and removal only ever touch files with
+//! `X-Mandir-WebApp=true`; listing and removal only ever touch files with
 //! that marker, so a name clash can never delete a real application.
 
 use crate::providers::websearch::{download_png, favicon_url_sized, url_domain};
 use crate::{item::LauncherItem, notify::toast, provider::Provider};
-use margo_fs::path::find_in_path;
+use mandir_fs::path::find_in_path;
 use mshell_process::SpawnReaped;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -29,8 +29,8 @@ use std::rc::Rc;
 
 const NAME: &str = "Web apps";
 const PREFIX: &str = "webapp";
-const MARKER: &str = "X-Margo-WebApp";
-const FILE_PREFIX: &str = "margo-webapp-";
+const MARKER: &str = "X-Mandir-WebApp";
+const FILE_PREFIX: &str = "mandir-webapp-";
 
 /// Chromium-family browsers with an `--app` mode, in preference order
 /// (binary, display name).
@@ -242,11 +242,11 @@ pub fn parse_webapp(content: &str, desktop: PathBuf) -> Option<WebApp> {
 }
 
 fn applications_dir() -> PathBuf {
-    margo_fs::xdg::data_home().join("applications")
+    mandir_fs::xdg::data_home().join("applications")
 }
 
 fn icons_dir() -> PathBuf {
-    margo_fs::xdg::data_home().join("margo").join("webapps")
+    mandir_fs::xdg::data_home().join("mandir").join("webapps")
 }
 
 /// Every web app under `dir` (sorted by name).
@@ -270,7 +270,7 @@ pub fn list_webapps(dir: &Path) -> Vec<WebApp> {
     out
 }
 
-/// First free `margo-webapp-<slug>[-N].desktop` path in `dir`.
+/// First free `mandir-webapp-<slug>[-N].desktop` path in `dir`.
 fn free_desktop_path(dir: &Path, slug: &str) -> PathBuf {
     let mut n = 1;
     loop {
@@ -328,7 +328,7 @@ pub fn create_webapp(
 pub fn remove_webapp(desktop: &Path, icons_dir: &Path) -> Result<(), String> {
     let content = std::fs::read_to_string(desktop).map_err(|e| e.to_string())?;
     let app = parse_webapp(&content, desktop.to_path_buf())
-        .ok_or_else(|| format!("{} is not a margo web app", desktop.display()))?;
+        .ok_or_else(|| format!("{} is not a mandir web app", desktop.display()))?;
     std::fs::remove_file(desktop).map_err(|e| e.to_string())?;
     let icon = Path::new(&app.icon);
     if icon.starts_with(icons_dir) {
@@ -661,12 +661,12 @@ mod tests {
             &req,
             Path::new("/usr/bin/helium-browser"),
             "Helium",
-            Some(Path::new("/home/u/.local/share/margo/webapps/x.png")),
+            Some(Path::new("/home/u/.local/share/mandir/webapps/x.png")),
         );
         assert!(
             content.contains("Exec=/usr/bin/helium-browser \"--app=https://github.com/?tab=1\"\n")
         );
-        assert!(content.contains("Icon=/home/u/.local/share/margo/webapps/x.png\n"));
+        assert!(content.contains("Icon=/home/u/.local/share/mandir/webapps/x.png\n"));
         let app = parse_webapp(&content, PathBuf::from("/x.desktop")).unwrap();
         assert_eq!(app.name, "Git Hub");
         assert_eq!(app.url, "https://github.com/?tab=1");
@@ -686,7 +686,7 @@ mod tests {
         let apps = temp("apps");
         let icons = temp("icons");
         std::fs::write(
-            apps.join("margo-webapp-foreign.desktop"),
+            apps.join("mandir-webapp-foreign.desktop"),
             "[Desktop Entry]\nName=Real\nExec=real\n",
         )
         .unwrap();
@@ -694,13 +694,13 @@ mod tests {
         let bin = Path::new("/usr/bin/chromium");
         let first = create_webapp(&req, bin, "Chromium", &apps, &icons, false).unwrap();
         let second = create_webapp(&req, bin, "Chromium", &apps, &icons, false).unwrap();
-        assert_eq!(first.file_name().unwrap(), "margo-webapp-docs.desktop");
-        assert_eq!(second.file_name().unwrap(), "margo-webapp-docs-2.desktop");
+        assert_eq!(first.file_name().unwrap(), "mandir-webapp-docs.desktop");
+        assert_eq!(second.file_name().unwrap(), "mandir-webapp-docs-2.desktop");
         let listed = list_webapps(&apps);
         assert_eq!(listed.len(), 2, "foreign file without marker is ignored");
         // Removal refuses files without the marker.
-        assert!(remove_webapp(&apps.join("margo-webapp-foreign.desktop"), &icons).is_err());
-        assert!(apps.join("margo-webapp-foreign.desktop").exists());
+        assert!(remove_webapp(&apps.join("mandir-webapp-foreign.desktop"), &icons).is_err());
+        assert!(apps.join("mandir-webapp-foreign.desktop").exists());
         remove_webapp(&first, &icons).unwrap();
         assert!(!first.exists());
         assert_eq!(list_webapps(&apps).len(), 1);
@@ -789,7 +789,7 @@ mod tests {
         (row.on_activate)();
         assert_eq!(reads.get(), before + 1, "setting not read on activation");
 
-        let desktop = apps.join("margo-webapp-mail.desktop");
+        let desktop = apps.join("mandir-webapp-mail.desktop");
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while !desktop.exists() && std::time::Instant::now() < deadline {
             std::thread::sleep(std::time::Duration::from_millis(20));

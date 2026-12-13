@@ -102,7 +102,7 @@ pub fn run(program: &str, args: &[&str], input: Option<&str>) -> Output {
 
 /// Write `body` to `path` through a temp file in the same directory and
 /// a rename, so a crash never leaves a truncated file. (mvpn is MIT and
-/// stays free of the GPL `margo-fs`, hence its own small copy.)
+/// stays free of the GPL `mandir-fs`, hence its own small copy.)
 pub fn write_atomic(path: &std::path::Path, body: &str) -> std::io::Result<()> {
     let dir = path.parent().unwrap_or_else(|| std::path::Path::new("."));
     std::fs::create_dir_all(dir)?;

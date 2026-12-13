@@ -1,21 +1,21 @@
 //! Layout-file parser.
 //!
-//! A *layout* is a self-contained margo config snippet (one or more
+//! A *layout* is a self-contained mandir config snippet (one or more
 //! `monitorrule = ...` lines) describing one specific multi-monitor
-//! arrangement. Each layout lives in its own file under the margo
+//! arrangement. Each layout lives in its own file under the mandir
 //! config's `layouts/` subdir:
 //!
-//!     ~/.config/margo/layouts/layout_<name>.conf
+//!     ~/.config/mandir/layouts/layout_<name>.conf
 //!
-//! Every line that margo's parser reads as a comment (`#` prefix)
+//! Every line that mandir's parser reads as a comment (`#` prefix)
 //! is normal — but lines beginning with `#@` are *meta-directives*
 //! consumed by `mlayout` itself. They configure the picker
 //! UX: layout title, keyboard shortcut, per-output display name +
 //! color hint for the preview rectangles.
 //!
 //! When the active layout is switched (`mlayout set <name>`),
-//! the chosen file is symlinked to `~/.config/margo/mlayout.conf`
-//! and a `mctl reload` triggers margo to re-read its config without
+//! the chosen file is symlinked to `~/.config/mandir/mlayout.conf`
+//! and a `mctl reload` triggers mandir to re-read its config without
 //! a logout. The user's main `config.conf` is expected to contain a
 //! `source = mlayout.conf` line picking up the active layout.
 //!
@@ -38,7 +38,7 @@
 //!     of the connector name picks a colour automatically.
 //!
 //! Anything else after `#@` is silently ignored — the prefix is
-//! reserved for `mlayout` and won't collide with margo's
+//! reserved for `mlayout` and won't collide with mandir's
 //! parser, which treats every `#`-prefixed line as a comment.
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -100,7 +100,7 @@ pub struct LayoutOutput {
     /// The preview draws against these directly.
     pub width: i32,
     pub height: i32,
-    /// Transform code (margo: 0 = normal, 1 = 90°, 2 = 180°, 3 =
+    /// Transform code (mandir: 0 = normal, 1 = 90°, 2 = 180°, 3 =
     /// 270°, 4..7 = flipped variants). Used by the preview to swap
     /// width / height for 90°/270° rotations.
     pub transform: i32,
@@ -128,8 +128,8 @@ pub fn gather_layouts(dir: &Path) -> Result<Vec<Layout>> {
             continue;
         }
         let path = entry.path();
-        // Follow symlinks: users often keep their margo configs in a
-        // dotfiles repo and symlink them under `~/.config/margo/`.
+        // Follow symlinks: users often keep their mandir configs in a
+        // dotfiles repo and symlink them under `~/.config/mandir/`.
         // `entry.file_type()` reports the link itself, not its
         // target — `metadata()` traverses the link.
         match std::fs::metadata(&path) {
@@ -205,7 +205,7 @@ pub fn parse_file(path: &Path) -> Result<Layout> {
         // Active line. We only act on `monitorrule = ...`; anything
         // else (`source =`, blank assignments, stray text) is the
         // user's responsibility — they can put whatever they want
-        // in the layout file as long as it parses with margo.
+        // in the layout file as long as it parses with mandir.
         let Some(rule_val) = strip_kv(line, "monitorrule") else {
             continue;
         };
@@ -218,7 +218,7 @@ pub fn parse_file(path: &Path) -> Result<Layout> {
         // Drop output entries with no usable geometry — the
         // picker can't preview them. Reasonable: an `vrr-only`
         // rule against the fallback connector geometry tells
-        // margo to enable VRR but leaves the output's shape to
+        // mandir to enable VRR but leaves the output's shape to
         // its EDID-preferred mode, which we don't know offline.
         if output.width > 0 && output.height > 0 {
             layout.outputs.push(output);
@@ -275,9 +275,9 @@ fn apply_directive(
     Ok(())
 }
 
-/// Margo's `monitorrule` value uses comma-separated `key:value`
+/// Mandir's `monitorrule` value uses comma-separated `key:value`
 /// pairs. Direct-port the relevant subset; ignore unknown keys so
-/// margo can grow new options without breaking us.
+/// mandir can grow new options without breaking us.
 fn parse_monitorrule(val: &str) -> Result<LayoutOutput> {
     let mut out = LayoutOutput {
         connector: String::new(),

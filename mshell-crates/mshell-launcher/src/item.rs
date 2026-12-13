@@ -83,7 +83,7 @@ pub struct DisplayItem {
 
     /// Visual hint label for the **Ctrl+N** quick-activate shortcut:
     /// `"1"` through `"9"` for the first nine results, empty string
-    /// for the rest. Ctrl+N rather than Alt+N because margo's
+    /// for the rest. Ctrl+N rather than Alt+N because mandir's
     /// compositor config already uses Alt+N for user dispatches.
     pub quick_key: String,
 

@@ -53,7 +53,7 @@ use crate::{
 };
 pub use index::{Backend, Entry, Index, choose_backend};
 use index::{BuildSpec, Cancel, MAX_INDEX, MAX_INDEX_SYSTEM, build_index};
-use margo_fs::path::on_path as command_exists;
+use mandir_fs::path::on_path as command_exists;
 use nucleo_matcher::{
     Utf32Str,
     pattern::{CaseMatching, Normalization, Pattern},

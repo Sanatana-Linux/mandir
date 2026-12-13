@@ -1,9 +1,9 @@
-.\" mctl(1) — margo compositor IPC client
+.\" mctl(1) — mandir compositor IPC client
 .\" Command list mirrors `mctl --help`; the exhaustive flag surface
 .\" lives in `mctl <CMD> --help` and `mctl actions`.
-.TH MCTL 1 "2026-11-05" "margo" "Margo Manual"
+.TH MCTL 1 "2026-11-05" "mandir" "Mandir Manual"
 .SH NAME
-mctl \- query and control the margo Wayland compositor
+mctl \- query and control the mandir Wayland compositor
 .SH SYNOPSIS
 .B mctl
 .RI [ \-o " " OUTPUT ]
@@ -12,9 +12,9 @@ mctl \- query and control the margo Wayland compositor
 .SH DESCRIPTION
 .B mctl
 talks to a running
-.BR margo (1)
+.BR mandir (1)
 compositor over its Unix-domain-socket IPC
-.RI ( $MARGO_SOCKET ", default " $XDG_RUNTIME_DIR/margo/margo-ipc.sock )
+.RI ( $MANDIR_SOCKET ", default " $XDG_RUNTIME_DIR/mandir/mandir-ipc.sock )
 \(em newline-delimited text requests, newline-delimited JSON replies.
 It controls the
 .IR compositor "\(em"
@@ -57,7 +57,7 @@ Print the focused window's app_id + title (terse, scriptable).
 .TP
 .B config-errors
 Show the running compositor's config diagnostics (niri-style): from the
-check margo runs at startup, then from the last reload. Exits 1 when any is
+check mandir runs at startup, then from the last reload. Exits 1 when any is
 an error.
 .TP
 .B get \fITOPIC\fR.\|.\|.
@@ -75,8 +75,8 @@ adds lifetime totals and every window.
 .TP
 .B doctor
 One-shot health check: socket reachability, on-disk config validation,
-the running compositor's rejected lines, margo\(->mctl version sync
-(catches "installed a new margo but haven't re-logged in"), GPU render
+the running compositor's rejected lines, mandir\(->mctl version sync
+(catches "installed a new mandir but haven't re-logged in"), GPU render
 nodes, matugen, and the mshell / portal D-Bus services. Prints a
 \(haOK / warn / fail line per check and exits non-zero on error. Run
 .B mshellctl doctor
@@ -101,13 +101,13 @@ Mutate the focused client's tag bitmask (advanced).
 .TP
 .B reload \fR[\fB\-\-force\fR]
 Reload
-.IR ~/.config/margo/config.conf .
-Checks the config first and refuses one with errors (margo checks again
+.IR ~/.config/mandir/config.conf .
+Checks the config first and refuses one with errors (mandir checks again
 and keeps the running config).
 .B \-\-force
-applies it anyway: margo loads what it can, keeps the error banner up,
-and does not save it as the last-good generation. A file margo can't read
-is refused either way. Exits non-zero when margo did not apply it.
+applies it anyway: mandir loads what it can, keeps the error banner up,
+and does not save it as the last-good generation. A file mandir can't read
+is refused either way. Exits non-zero when mandir did not apply it.
 .TP
 .B theme \fIPRESET\fR
 Live-swap the visual theme preset.
@@ -128,19 +128,19 @@ Quit the compositor cleanly.
 .TP
 .B log \fR{ \fBlevel\fR \fILEVEL\fR | \fBenable\fR | \fBdisable\fR | \fBpath\fR | \fBopen\fR }
 File-logging controls for
-.IR ~/.local/state/margo/logs/margo\-*.log :
+.IR ~/.local/state/mandir/logs/mandir\-*.log :
 set the level or turn logging on/off live, print the paths, open the
 directory.
 .TP
 .B plugin \fR{ \fBlist\fR | \fBenable\fR \fINAME\fR | \fBdisable\fR \fINAME\fR }
 Inspect and toggle compositor plugins under
-.IR ~/.config/margo/plugins/<name>/plugin.toml .
+.IR ~/.config/mandir/plugins/<name>/plugin.toml .
 .B enable
 and
 .B disable
 flip the manifest's
 .I enabled
-key; the change takes effect on the next margo start. (Shell WASM plugins
+key; the change takes effect on the next mandir start. (Shell WASM plugins
 are separate: Settings \(-> Plugins.)
 .SS "Session"
 .TP
@@ -157,7 +157,7 @@ Restore per-monitor tag/layout state from
 One-shot Rhai script execution against the live compositor.
 .TP
 .B actions " " [\fB\-\-group\fR \fIGROUP\fR] [\fB\-\-names\fR] [\fB\-\-verbose\fR]
-List every dispatch action margo accepts (for binds and
+List every dispatch action mandir accepts (for binds and
 .BR "mctl dispatch" ).
 .TP
 .B rules \fIAPP_ID\fR \fITITLE\fR
@@ -199,7 +199,7 @@ and
 for the full flag surface.
 .TP
 .B migrate \fIFILE\fR
-Translate a Hyprland or Sway/i3 config to margo.
+Translate a Hyprland or Sway/i3 config to mandir.
 .TP
 .B completions \fISHELL\fR
 Emit a shell-completion script
@@ -245,18 +245,18 @@ mctl \-o DP-2 layout 0          # target a specific output
 .in
 .SH FILES
 .TP
-.I ~/.config/margo/config.conf
+.I ~/.config/mandir/config.conf
 Compositor configuration that
 .B reload
 re-reads.
 .TP
-.I $XDG_RUNTIME_DIR/margo/margo-ipc.sock
-margo's control IPC socket (\fBMARGO_SOCKET\fR).
+.I $XDG_RUNTIME_DIR/mandir/mandir-ipc.sock
+mandir's control IPC socket (\fBMANDIR_SOCKET\fR).
 .SH "SEE ALSO"
-.BR margo (1),
+.BR mandir (1),
 .BR mshellctl (1),
 .BR mdots (1)
 .SH AUTHORS
-Part of margo, by Kenan Pelit and contributors \(em
-.UR https://github.com/kenanpelit/margo
+Part of mandir, by Kenan Pelit and contributors \(em
+.UR https://github.com/kenanpelit/mandir
 .UE .

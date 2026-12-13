@@ -4,7 +4,7 @@ self: {
   pkgs,
   ...
 }: let
-  cfg = config.wayland.windowManager.margo;
+  cfg = config.wayland.windowManager.mandir;
   selflib = import ./lib.nix lib;
 
   configText =
@@ -12,7 +12,7 @@ self: {
       exec-once = ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd ${lib.concatStringsSep " " cfg.systemd.variables}
     ''
     + lib.optionalString (cfg.settings != {}) (
-      selflib.toMargo {
+      selflib.toMandir {
         topCommandsPrefixes = cfg.topPrefixes;
         bottomCommandsPrefixes = cfg.bottomPrefixes;
       }
@@ -23,7 +23,7 @@ self: {
   # The config file, rejected at build time when `mctl check-config` finds
   # an error in it (the same check `mctl reload` runs).
   configFile =
-    pkgs.runCommand "margo-config.conf" {
+    pkgs.runCommand "mandir-config.conf" {
       text = configText;
       passAsFile = ["text"];
     } ''
@@ -34,17 +34,17 @@ self: {
       ''}
     '';
 in {
-  options.wayland.windowManager.margo = with lib; {
-    enable = mkEnableOption "margo, a Rust/Smithay Wayland compositor with the mshell desktop shell";
+  options.wayland.windowManager.mandir = with lib; {
+    enable = mkEnableOption "mandir, a Rust/Smithay Wayland compositor with the mshell desktop shell";
 
     package = mkOption {
       type = types.package;
-      default = self.packages.${pkgs.stdenv.hostPlatform.system}.margo;
-      defaultText = literalExpression "margo.packages.\${pkgs.stdenv.hostPlatform.system}.margo";
+      default = self.packages.${pkgs.stdenv.hostPlatform.system}.mandir;
+      defaultText = literalExpression "mandir.packages.\${pkgs.stdenv.hostPlatform.system}.mandir";
       description = ''
-        The margo package to use. The login session, the PAM service the
+        The mandir package to use. The login session, the PAM service the
         lock screen needs and the portal come from the NixOS module
-        (`programs.margo`) or the distribution package; this module
+        (`programs.mandir`) or the distribution package; this module
         installs the package for the user and writes the compositor config.
       '';
     };
@@ -62,18 +62,18 @@ in {
             (listOf valueType)
           ])
           // {
-            description = "margo configuration value";
+            description = "mandir configuration value";
           };
       in
         attrsOf valueType;
       default = {};
       description = ''
-        margo configuration (`~/.config/margo/config.conf`) written in Nix.
+        mandir configuration (`~/.config/mandir/config.conf`) written in Nix.
         Nested attributes are flattened with `_` (`animation.duration_open =
         400` becomes `animation_duration_open = 400`), lists become repeated
         keys (`bind`, `windowrule`, …), and the special `keymode` attribute
         holds one attribute set of bindings per key mode. See
-        `config.example.conf` in the package's `share/doc/margo`.
+        `config.example.conf` in the package's `share/doc/mandir`.
       '';
       example = literalExpression ''
         {
@@ -96,9 +96,9 @@ in {
     extraConfig = mkOption {
       type = types.lines;
       default = "";
-      description = "Lines appended verbatim to `~/.config/margo/config.conf`.";
+      description = "Lines appended verbatim to `~/.config/mandir/config.conf`.";
       example = ''
-        source = ~/.config/margo/binds.conf
+        source = ~/.config/mandir/binds.conf
       '';
     };
 
@@ -123,10 +123,10 @@ in {
         example = false;
         description = ''
           Import {option}`systemd.variables` into the systemd and D-Bus user
-          environment when margo starts (an `exec-once` line in the
+          environment when mandir starts (an `exec-once` line in the
           generated config), so user services and D-Bus-activated apps see
           the session. The uwsm session entry does this as well; this
-          covers a margo started without uwsm.
+          covers a mandir started without uwsm.
         '';
       };
       variables = mkOption {
@@ -158,7 +158,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     home.packages = [cfg.package];
-    xdg.configFile."margo/config.conf" = lib.mkIf (cfg.settings != {} || cfg.extraConfig != "" || cfg.systemd.enable) {
+    xdg.configFile."mandir/config.conf" = lib.mkIf (cfg.settings != {} || cfg.extraConfig != "" || cfg.systemd.enable) {
       source = configFile;
     };
   };

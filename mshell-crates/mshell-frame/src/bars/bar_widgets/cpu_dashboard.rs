@@ -14,7 +14,7 @@
 //!
 //! **Data.** CPU, memory, disks and network come from the shared
 //! `sys_info_service()` (`wayle-sysinfo`) watch streams — one poll pass
-//! feeds every consumer. Temperature falls back to margo's hwmon discovery
+//! feeds every consumer. Temperature falls back to mandir's hwmon discovery
 //! (`sysstat`) when the service has none. The iGPU sampler (the CPU
 //! dashboard's sysfs reader) runs only while that metric is on. The hover
 //! table's extras (frequency, load, top processes) are sampled only while

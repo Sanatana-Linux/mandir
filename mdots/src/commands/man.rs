@@ -17,8 +17,8 @@ pub fn write_man<W: Write>(out: &mut W) -> Result<()> {
     let cmd = crate::Cli::command();
     let mut roff = Vec::new();
     clap_mangen::Man::new(cmd)
-        .source("margo")
-        .manual("Margo Manual")
+        .source("mandir")
+        .manual("Mandir Manual")
         .render(&mut roff)?;
     out.write_all(without_section(&String::from_utf8(roff)?, "VERSION").as_bytes())?;
     Ok(())

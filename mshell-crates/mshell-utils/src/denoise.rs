@@ -13,7 +13,7 @@
 //!
 //! The filter runs in its own `app-mshell-rnnoise-….scope`, so it outlives
 //! a shell restart. Its pid and kernel start time live in
-//! `$XDG_RUNTIME_DIR/margo/rnnoise.pid` (with the raw mic name beside it);
+//! `$XDG_RUNTIME_DIR/mandir/rnnoise.pid` (with the raw mic name beside it);
 //! a restarted shell adopts that process instead of starting a second
 //! one, and only signals it after its uid, start time and `/proc/<pid>/
 //! cmdline` (our `pipewire -c <conf>`) match. Without a pid file it looks
@@ -37,10 +37,10 @@ use std::time::Duration;
 use tokio::process::Command;
 
 /// `node.name` of the denoised virtual source.
-pub const SOURCE_NAME: &str = "margo_rnnoise_source";
+pub const SOURCE_NAME: &str = "mandir_rnnoise_source";
 /// `node.name` of the filter's capture stream (must never be moved onto
 /// our own source — that would feed the filter its own output).
-pub const CAPTURE_NAME: &str = "margo_rnnoise_capture";
+pub const CAPTURE_NAME: &str = "mandir_rnnoise_capture";
 /// RNNoise LADSPA library file name.
 pub const PLUGIN_FILE: &str = "librnnoise_ladspa.so";
 /// Arch package that ships [`PLUGIN_FILE`].
@@ -369,7 +369,7 @@ impl DenoiseStatus {
 // ── Runtime ────────────────────────────────────────────────────────────────
 
 fn state_dir() -> PathBuf {
-    margo_fs::xdg::runtime_dir_or_tmp().join("margo")
+    mandir_fs::xdg::runtime_dir_or_tmp().join("mandir")
 }
 
 fn conf_path() -> PathBuf {
@@ -385,7 +385,7 @@ fn mic_path() -> PathBuf {
 }
 
 fn wanted_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("mshell/noise-suppression")
+    mandir_fs::xdg::state_home().join("mshell/noise-suppression")
 }
 
 fn load_wanted() -> Option<bool> {
@@ -398,7 +398,7 @@ fn load_wanted() -> Option<bool> {
 fn save_wanted(on: bool) {
     let path = wanted_path();
     let text: &[u8] = if on { b"on\n" } else { b"off\n" };
-    if let Err(error) = margo_fs::atomic_write::atomic_write(&path, text) {
+    if let Err(error) = mandir_fs::atomic_write::atomic_write(&path, text) {
         tracing::warn!(%error, path = %path.display(), "noise suppression: could not save state");
     }
 }
@@ -449,7 +449,7 @@ fn remembered_mic() -> Option<String> {
 
 /// Cheap state probe (two `pactl` calls).
 pub async fn probe() -> DenoiseStatus {
-    let tools = margo_fs::path::on_path("pactl") && margo_fs::path::on_path("pipewire");
+    let tools = mandir_fs::path::on_path("pactl") && mandir_fs::path::on_path("pipewire");
     let plugin = find_plugin();
     if !tools {
         return DenoiseStatus {
@@ -694,7 +694,7 @@ mod tests {
     // `pactl -f json list source-outputs` shape (pipewire-pulse 17).
     const OUTPUTS: &str = r#"[
       {"index":201,"driver":"PipeWire","owner_module":"","client":"88","source":70,"properties":{"application.name":"Discord","node.name":"Discord"}},
-      {"index":202,"source":70,"properties":{"node.name":"margo_rnnoise_capture"}},
+      {"index":202,"source":70,"properties":{"node.name":"mandir_rnnoise_capture"}},
       {"index":203,"source":70,"properties":{"application.name":"pavucontrol","stream.dont-move":"true"}},
       {"index":204,"source":69,"properties":{"application.name":"Chromium"}}
     ]"#;
@@ -713,19 +713,19 @@ mod tests {
 
     #[test]
     fn pid_is_only_ours_when_cmdline_matches() {
-        let conf = Path::new("/run/user/1000/margo/rnnoise.conf");
+        let conf = Path::new("/run/user/1000/mandir/rnnoise.conf");
         assert!(cmdline_is_ours(
-            b"/usr/bin/pipewire\0-c\0/run/user/1000/margo/rnnoise.conf\0",
+            b"/usr/bin/pipewire\0-c\0/run/user/1000/mandir/rnnoise.conf\0",
             conf
         ));
         assert!(cmdline_is_ours(
-            b"pipewire\0-c\0/run/user/1000/margo/rnnoise.conf\0",
+            b"pipewire\0-c\0/run/user/1000/mandir/rnnoise.conf\0",
             conf
         ));
         // The main daemon or an unrelated reused pid is never signalled.
         assert!(!cmdline_is_ours(b"/usr/bin/pipewire\0", conf));
         assert!(!cmdline_is_ours(
-            b"/usr/bin/vim\0/run/user/1000/margo/rnnoise.conf\0",
+            b"/usr/bin/vim\0/run/user/1000/mandir/rnnoise.conf\0",
             conf
         ));
         assert!(!cmdline_is_ours(b"", conf));
@@ -801,8 +801,8 @@ mod tests {
     fn filter_is_found_by_pid_file_or_exact_scope_and_never_foreign() {
         let root = tempfile::tempdir().unwrap();
         let root = root.path();
-        let conf = Path::new("/run/user/1000/margo/rnnoise.conf");
-        let ours = ["pipewire", "-c", "/run/user/1000/margo/rnnoise.conf"];
+        let conf = Path::new("/run/user/1000/mandir/rnnoise.conf");
+        let ours = ["pipewire", "-c", "/run/user/1000/mandir/rnnoise.conf"];
         fake_proc(root, 50, 500, 1000, &ours, "app-mshell-rnnoise-9-0.scope");
         let id = Identity {
             pid: 50,

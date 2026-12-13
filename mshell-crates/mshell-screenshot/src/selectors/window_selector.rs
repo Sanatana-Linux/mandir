@@ -6,7 +6,7 @@ use crate::utils::find_gdk_monitor;
 use gtk4::prelude::*;
 use gtk4::{cairo, gdk, glib};
 use gtk4_layer_shell::LayerShell;
-use mshell_services::margo_service;
+use mshell_services::mandir_service;
 
 /// One window's geometry for selectors that need to reason
 /// about open windows (window_selector for picking, area_selector
@@ -102,7 +102,7 @@ where
 
     // Pre-populate hovered with the focused window.
     let focused_address = {
-        let hyprland = margo_service();
+        let hyprland = mandir_service();
         most_recently_focused(
             hyprland
                 .clients
@@ -146,7 +146,7 @@ fn most_recently_focused(clients: impl Iterator<Item = (String, i32)>) -> Option
 }
 
 pub(crate) fn build_window_rects() -> Vec<WindowRect> {
-    let hyprland = margo_service();
+    let hyprland = mandir_service();
     let clients = hyprland.clients.get();
     let monitors = hyprland.monitors.get();
 

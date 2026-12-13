@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.mandir
+Exec=/usr/lib/mandir/mandir-portal
+SystemdService=mandir-portal.service

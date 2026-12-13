@@ -61,7 +61,7 @@ const SWITCHES: &[(Key, &str, &str, &str)] = &[
         Key::DisableWallpaper,
         "setting:/game_mode/disable_wallpaper",
         "Stop drawing the wallpaper",
-        "Close the shell's wallpaper windows to free their graphics memory; they come back afterwards. A wallpaper margo draws itself is left alone.",
+        "Close the shell's wallpaper windows to free their graphics memory; they come back afterwards. A wallpaper mandir draws itself is left alone.",
     ),
 ];
 

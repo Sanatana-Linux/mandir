@@ -65,14 +65,14 @@ thread_local! {
     static CONF_IS_DEFAULT: RefCell<HashMap<(String, String), bool>> = RefCell::default();
 }
 
-/// margo's parsed config for `body`, as JSON.
+/// mandir's parsed config for `body`, as JSON.
 fn conf_value(body: &str) -> Option<Value> {
     let path = crate::compositor_conf::conf_path();
-    let cfg = margo_config::parse_config_str(body, Some(&path)).ok()?;
+    let cfg = mandir_config::parse_config_str(body, Some(&path)).ok()?;
     serde_json::to_value(cfg).ok()
 }
 
-/// Does `key = value` leave margo's config exactly as the built-in default?
+/// Does `key = value` leave mandir's config exactly as the built-in default?
 /// Parsing the single line is the only way that is right for every key
 /// (enums, aliases, colours), so the answer is cached per `(key, value)`.
 fn conf_value_is_default(key: &str, value: &str) -> bool {
@@ -230,7 +230,7 @@ thread_local! {
 }
 
 fn highlight_state_path() -> std::path::PathBuf {
-    let base = margo_fs::xdg::cache_home();
+    let base = mandir_fs::xdg::cache_home();
     base.join("mshell").join("settings_highlight_changed")
 }
 
@@ -665,7 +665,7 @@ mod tests {
 
     #[test]
     fn conf_default_detection_parses_the_line() {
-        let default_border = margo_config::Config::default().borderpx;
+        let default_border = mandir_config::Config::default().borderpx;
         assert!(conf_value_is_default(
             "borderpx",
             &default_border.to_string()

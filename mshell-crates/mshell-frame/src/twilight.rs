@@ -1,13 +1,13 @@
-//! Shared client for margo's built-in **twilight** blue-light
+//! Shared client for mandir's built-in **twilight** blue-light
 //! filter. Both the bar pill and the Twilight menu drive it through
-//! `mctl` — margo owns the output gamma ramps (geo / schedule /
+//! `mctl` — mandir owns the output gamma ramps (geo / schedule /
 //! phases), so going through `mctl` keeps a single source of truth
 //! rather than a second gamma writer in the shell. State is read by
 //! polling `mctl twilight status --json`.
 
 use tracing::warn;
 
-/// Snapshot of margo's state.json `twilight` object.
+/// Snapshot of mandir's state.json `twilight` object.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct TwilightStatus {
     pub enabled: bool,
@@ -43,11 +43,11 @@ impl TwilightStatus {
     }
 }
 
-/// Read margo's twilight state (what `mctl twilight status --json` prints)
+/// Read mandir's twilight state (what `mctl twilight status --json` prints)
 /// over the IPC socket, off the async workers. `None` when the compositor
 /// is unreachable or doesn't advertise twilight.
 pub(crate) async fn probe() -> Option<TwilightStatus> {
-    let v = tokio::task::spawn_blocking(mshell_margo_client::ctl::twilight_status)
+    let v = tokio::task::spawn_blocking(mshell_mandir_client::ctl::twilight_status)
         .await
         .ok()?
         .ok()
@@ -76,16 +76,16 @@ pub(crate) async fn probe() -> Option<TwilightStatus> {
 }
 
 /// One schedule preset (name + temperature/brightness, optional
-/// time-of-day from `schedule.conf`) — margo-config's shared parser.
-pub(crate) use margo_config::twilight::Preset;
+/// time-of-day from `schedule.conf`) — mandir-config's shared parser.
+pub(crate) use mandir_config::twilight::Preset;
 
-/// margo's `twilight_schedule_dir` (empty = `<config_home>/margo/twilight`),
+/// mandir's `twilight_schedule_dir` (empty = `<config_home>/mandir/twilight`),
 /// read from the compositor config so a moved schedule shows up here too.
 fn schedule_dir() -> std::path::PathBuf {
-    let configured = margo_config::parse_config(None)
+    let configured = mandir_config::parse_config(None)
         .map(|c| c.twilight_schedule_dir)
         .unwrap_or_default();
-    margo_config::twilight::resolve_schedule_dir(&configured)
+    mandir_config::twilight::resolve_schedule_dir(&configured)
 }
 
 /// Load the schedule presets in time order. Falls back to listing
@@ -93,20 +93,20 @@ fn schedule_dir() -> std::path::PathBuf {
 /// references nothing readable).
 pub(crate) fn load_presets() -> Vec<Preset> {
     let dir = schedule_dir();
-    let scheduled = margo_config::twilight::load_schedule(&dir);
+    let scheduled = mandir_config::twilight::load_schedule(&dir);
     if !scheduled.is_empty() {
         return scheduled;
     }
-    margo_config::twilight::list_presets(&dir)
+    mandir_config::twilight::list_presets(&dir)
 }
 
 /// Run an `mctl twilight …` command, fire-and-forget. Used for the menu's
 /// toggle / mode / temperature / preset actions; these are all plain
-/// dispatches, so they go over margo's socket
-/// ([`mshell_margo_client::ctl::run_mctl`]).
+/// dispatches, so they go over mandir's socket
+/// ([`mshell_mandir_client::ctl::run_mctl`]).
 pub(crate) fn run(args: Vec<String>) {
     relm4::spawn(async move {
-        if let Err(e) = mshell_margo_client::ctl::run_mctl(args).await {
+        if let Err(e) = mshell_mandir_client::ctl::run_mctl(args).await {
             warn!(error = %e, "twilight request failed");
         }
     });

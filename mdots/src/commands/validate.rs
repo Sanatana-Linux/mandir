@@ -533,7 +533,7 @@ fn run_internal(paths: &ConfigPaths, check_packages: bool, json: bool, quiet: bo
             }
         } else {
             // Validate that systemctl is available
-            let systemctl_available = margo_fs::path::on_path("systemctl");
+            let systemctl_available = mandir_fs::path::on_path("systemctl");
 
             if !systemctl_available {
                 errors += 1;
@@ -606,7 +606,7 @@ fn run_internal(paths: &ConfigPaths, check_packages: bool, json: bool, quiet: bo
             }
         } else {
             // Validate that xdg-mime is available
-            let xdg_mime_available = margo_fs::path::on_path("xdg-mime");
+            let xdg_mime_available = mandir_fs::path::on_path("xdg-mime");
 
             if !xdg_mime_available {
                 warnings += 1;

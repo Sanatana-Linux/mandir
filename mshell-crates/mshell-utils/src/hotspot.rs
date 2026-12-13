@@ -13,7 +13,7 @@
 //! `802-11-wireless` connection whose mode is `ap` counts.
 //!
 //! The password is never in the shell config or on an argv: it is a
-//! secret of the `margo-hotspot` NetworkManager profile, set over D-Bus
+//! secret of the `mandir-hotspot` NetworkManager profile, set over D-Bus
 //! ([`crate::hotspot_secret`], Settings → Network → Hotspot). Starting
 //! activates that profile (`nmcli connection up`, no secret involved);
 //! without a profile `nmcli device wifi hotspot` creates one and
@@ -25,8 +25,8 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 use tokio::process::Command;
 
-/// NetworkManager connection name of the AP profile margo creates.
-pub const CONNECTION_NAME: &str = "margo-hotspot";
+/// NetworkManager connection name of the AP profile mandir creates.
+pub const CONNECTION_NAME: &str = "mandir-hotspot";
 
 /// A `nmcli -t -f DEVICE,TYPE,STATE device status` row.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -270,7 +270,7 @@ pub fn effective_ssid(configured: &str, hostname: &str) -> String {
     }
     let host = hostname.trim();
     if host.is_empty() {
-        "margo-hotspot".to_string()
+        "mandir-hotspot".to_string()
     } else {
         format!("{host}-hotspot")
     }
@@ -290,7 +290,7 @@ pub fn validate(ssid: &str, password: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// `nmcli` argv creating and starting the AP when no `margo-hotspot`
+/// `nmcli` argv creating and starting the AP when no `mandir-hotspot`
 /// profile exists yet: NetworkManager generates the key.
 pub fn create_args(iface: &str, ssid: &str) -> Vec<String> {
     [
@@ -432,14 +432,14 @@ async fn find_active() -> Option<ActiveHotspot> {
 
 /// Connected clients of the AP on `iface` (empty when `iw` is missing).
 pub async fn fetch_clients(iface: &str) -> Vec<HotspotClient> {
-    if !margo_fs::path::on_path("iw") {
+    if !mandir_fs::path::on_path("iw") {
         return Vec::new();
     }
     let stations = run("iw", &["dev", iface, "station", "dump"], NMCLI_TIMEOUT)
         .await
         .map(|o| parse_iw_stations(&o))
         .unwrap_or_default();
-    let neigh = if margo_fs::path::on_path("ip") {
+    let neigh = if mandir_fs::path::on_path("ip") {
         run("ip", &["neigh", "show", "dev", iface], NMCLI_TIMEOUT)
             .await
             .map(|o| parse_ip_neigh(&o))
@@ -452,7 +452,7 @@ pub async fn fetch_clients(iface: &str) -> Vec<HotspotClient> {
 
 /// One full refresh: availability, interface, active AP and its clients.
 pub async fn probe(configured_iface: &str) -> HotspotStatus {
-    if !margo_fs::path::on_path("nmcli") {
+    if !mandir_fs::path::on_path("nmcli") {
         return HotspotStatus::default();
     }
     let devices = run(
@@ -477,7 +477,7 @@ pub async fn probe(configured_iface: &str) -> HotspotStatus {
 }
 
 /// Start the AP. `ssid` should already be [`effective_ssid`]-resolved.
-/// An existing `margo-hotspot` profile is retargeted to `ssid` and started
+/// An existing `mandir-hotspot` profile is retargeted to `ssid` and started
 /// with its stored key; otherwise nmcli creates one (generated key). The
 /// profile is set to not auto-connect, so a reboot doesn't silently turn
 /// the laptop into an access point.
@@ -769,7 +769,7 @@ fe80::1 lladdr aa:bb:cc:dd:ee:01 router REACHABLE\n";
     fn ssid_default_and_validation() {
         assert_eq!(effective_ssid("", "thinkpad"), "thinkpad-hotspot");
         assert_eq!(effective_ssid("  Mine ", "thinkpad"), "Mine");
-        assert_eq!(effective_ssid("", ""), "margo-hotspot");
+        assert_eq!(effective_ssid("", ""), "mandir-hotspot");
         assert!(validate("x", "").is_ok());
         assert!(validate("x", "12345678").is_ok());
         assert!(validate("x", "short").is_err());

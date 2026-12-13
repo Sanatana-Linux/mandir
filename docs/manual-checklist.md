@@ -1,7 +1,7 @@
-# Margo manual session checklist
+# Mandir manual session checklist
 
 A reproducible set of post-install / post-reboot checks that exercise the
-parts of margo nested-smoke can't reach: real DRM output paths, layer
+parts of mandir nested-smoke can't reach: real DRM output paths, layer
 shells, portal handshakes, multi-monitor cursor warping, the lock screen,
 clipboard managers, day/night colour shifts, and notification daemons.
 
@@ -9,7 +9,7 @@ Run each section in order; the order matters because later steps rely
 on earlier ones (e.g. notifications need a working dbus + portal
 session).
 
-If any step fails, capture `journalctl --user -u margo-session.service
+If any step fails, capture `journalctl --user -u mandir-session.service
 -n 200` plus `mctl status` and file an issue. The "expected" lines under
 each step are exact substring matches; if the actual output differs,
 that's the regression.
@@ -19,7 +19,7 @@ that's the regression.
 ## 0. Bring-up
 
 * [ ] Reboot to a clean session via your DM (greetd / sddm / lemurs).
-* [ ] Pick the **margo** session from the DM session list.
+* [ ] Pick the **mandir** session from the DM session list.
 * [ ] Type your password — see [§ 5 Lock screen](#5-lock-screen) for the
       keyboard-input regression history; this first login exercises the
       same `text_input_v3` / `input_method_v2` plumbing.
@@ -55,7 +55,7 @@ Expected lines (substring match):
 
 ## 2. Notifications
 
-* [ ] `notify-send -a Test "Hello" "from margo"` displays a toast.
+* [ ] `notify-send -a Test "Hello" "from mandir"` displays a toast.
 * [ ] Toast slides in / out per the `noctalia-notification` layer rule
       (or fades silently if `noanim:1` is in your layerrule for the OSD).
 * [ ] Toast doesn't steal focus from the active window (no keyboard
@@ -81,7 +81,7 @@ Expected lines (substring match):
       right` (or your `tagmon` bind). Window jumps to the primary; cursor
       can stay where it is.
 * [ ] On the primary, tag-switch to a tag pinned to the secondary
-      (`tagrule = id:N,monitor_name:eDP-1` for some N). margo warps the
+      (`tagrule = id:N,monitor_name:eDP-1` for some N). mandir warps the
       focus to that monitor — you're now on the secondary.
 * [ ] `mctl dispatch focusmon left` and `right` toggle between outputs.
 
@@ -185,12 +185,12 @@ The user has four named scratchpads: `dropdown-terminal`,
 
 After 30 s of doing nothing:
 
-* [ ] `top -bn1 -p $(pgrep -d, margo)` shows margo around 0–1 % CPU.
+* [ ] `top -bn1 -p $(pgrep -d, mandir)` shows mandir around 0–1 % CPU.
 * [ ] `intel_gpu_top` (or `nvtop` / `radeontop`) shows the GPU at
       idle / low render rate when nothing is animating.
 
-If margo CPU is pinned at >5 % idle, that's the hot-loop regression
-class — capture `journalctl --user -u margo-session.service -n 1000 |
+If mandir CPU is pinned at >5 % idle, that's the hot-loop regression
+class — capture `journalctl --user -u mandir-session.service -n 1000 |
 grep border` and investigate.
 
 ---

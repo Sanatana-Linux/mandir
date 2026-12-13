@@ -1,7 +1,7 @@
 //! Capture the current monitor configuration into a layout file.
 //!
 //! Strategy: run `wlr-randr` (already a recommended optional
-//! dependency of margo) and parse its plain-text output. We don't
+//! dependency of mandir) and parse its plain-text output. We don't
 //! talk Wayland directly — that would require pulling in a full
 //! `wayland-client` stack to read `wl_output` / `zxdg_output_v1`
 //! listeners, just to get geometry that wlr-randr already prints.
@@ -64,7 +64,7 @@ pub fn capture_via_wlr_randr() -> Result<Vec<CapturedOutput>> {
     if !out.status.success() {
         bail!(
             "wlr-randr exited non-zero — are you running this from inside \
-             a margo session? (Wayland socket required.)\n\nstderr:\n{}",
+             a mandir session? (Wayland socket required.)\n\nstderr:\n{}",
             String::from_utf8_lossy(&out.stderr)
         );
     }
@@ -192,7 +192,7 @@ fn parse_wlr_randr(text: &str) -> Result<Vec<CapturedOutput>> {
     if outputs.is_empty() {
         bail!(
             "wlr-randr returned no enabled outputs. Are you running this \
-             outside a margo session?"
+             outside a mandir session?"
         );
     }
 
@@ -253,7 +253,7 @@ fn parse_transform(s: &str) -> i32 {
     }
 }
 
-/// Convert one `CapturedOutput` to the corresponding margo
+/// Convert one `CapturedOutput` to the corresponding mandir
 /// `monitorrule` value (everything after the `=` sign). Mirrors
 /// the format users hand-write in `config.conf` so the generated
 /// file is something they'd recognise as their own.
@@ -271,7 +271,7 @@ pub fn to_monitorrule_value(o: &CapturedOutput) -> String {
     parts.push(format!("x:{}", o.x));
     parts.push(format!("y:{}", o.y));
     if (o.scale - 1.0).abs() > 0.001 {
-        // Match the trailing-zero style margo's own example file
+        // Match the trailing-zero style mandir's own example file
         // uses (`scale:1.5` not `scale:1.500000`).
         parts.push(format!("scale:{}", trim_trailing_zeros(o.scale)));
     } else {

@@ -1,9 +1,9 @@
-//! Settings → Monitors. A live display editor over margo's outputs:
+//! Settings → Monitors. A live display editor over mandir's outputs:
 //!
 //! * an **arrangement map** — drag a screen next to another, or use the
 //!   Left / Right / Above / Below buttons, instead of typing X/Y;
 //! * per-output **resolution / refresh** dropdowns filled from the modes
-//!   the output advertises, **rotation** and scale (no VRR switch: margo
+//!   the output advertises, **rotation** and scale (no VRR switch: mandir
 //!   has no variable refresh and refuses `adaptive_sync`);
 //! * **validate → apply → confirm**: the compositor test-applies the
 //!   arrangement first (`wlr-randr --dryrun`), then it goes live and

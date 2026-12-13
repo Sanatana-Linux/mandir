@@ -93,7 +93,7 @@ pub enum GreeterIdentity {
 /// `systemd-sysusers` never ran) is [`GreeterIdentity::Unresolved`]: the
 /// greeter session refuses to start and the daemon falls down the host ladder
 /// to the TTY greeter. That still lets people log in, without silently putting
-/// margo, mgreet and the whole GTK stack — the most exposed code on the machine
+/// mandir, mgreet and the whole GTK stack — the most exposed code on the machine
 /// — under uid 0 because of a missing user.
 pub fn lookup_greeter(greeter_user: &str) -> GreeterIdentity {
     if greeter_user.is_empty() {

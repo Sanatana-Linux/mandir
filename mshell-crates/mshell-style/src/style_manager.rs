@@ -34,7 +34,7 @@ const AUTO_POLARITY_THRESHOLD: f64 = 0.5;
 /// unset). The file is overwritten atomically (write to .tmp, then
 /// rename) so a half-written cache can never load.
 fn cached_theme_path() -> PathBuf {
-    let base = margo_fs::xdg::cache_home();
+    let base = mandir_fs::xdg::cache_home();
     base.join("mshell").join("last_theme.css")
 }
 
@@ -124,7 +124,7 @@ fn restrict_to_owner(path: &Path) {
     }
 }
 
-/// Propagate margo's light/dark choice to GTK apps so they follow the
+/// Propagate mandir's light/dark choice to GTK apps so they follow the
 /// shell: the GNOME `color-scheme` (libadwaita + the xdg-desktop-portal
 /// `org.freedesktop.appearance` slot read this) plus the GTK3/GTK4
 /// `gtk-application-prefer-dark-theme` flag. Idempotent — a process-global
@@ -284,7 +284,7 @@ impl Component for StyleManagerModel {
         // didn't change), so when MatugenComplete fires later the
         // CssProvider reload is visually a no-op. First-ever login
         // pays the flash once because the cache file doesn't exist
-        // yet — covered by the margo-aligned compile-time baseline
+        // yet — covered by the mandir-aligned compile-time baseline
         // in `_colors.scss` so even that flash is barely visible.
         if let Some(cached) = read_cached_theme() {
             theme_css_provider.load_from_string(&cached);

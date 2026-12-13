@@ -132,7 +132,7 @@ fn target_is_the_destination_not_the_remote_command() {
     assert_eq!(parse_targets("1 ssh -4 -A -- draco\n"), ["draco"]);
     assert_eq!(parse_targets("1 ssh -p2222 draco ls\n"), ["draco"]);
     assert_eq!(
-        parse_targets("1 ssh git@github.com git-upload-pack 'k/margo.git'\n"),
+        parse_targets("1 ssh git@github.com git-upload-pack 'k/mandir.git'\n"),
         ["git@github.com"]
     );
     assert!(parse_targets("1 ssh -V\n").is_empty());

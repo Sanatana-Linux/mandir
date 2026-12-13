@@ -190,7 +190,7 @@ impl AudioPlayer {
     }
 
     /// The MPRIS server's zbus connection, once it is up — the
-    /// supplementary `org.margo.Tune` interface rides on it (see
+    /// supplementary `org.mandir.Tune` interface rides on it (see
     /// [`MprisController::connection`]).
     pub(crate) fn mpris_connection(&self) -> Option<zbus::Connection> {
         self.mpris.connection()
@@ -637,7 +637,7 @@ impl AudioPlayer {
 
     /// Re-publish `song`'s metadata after it changed in place (a new
     /// programme title, the real length, fetched artwork): the window, the
-    /// `org.margo.Tune` bridge and MPRIS — so the shell's media widget
+    /// `org.mandir.Tune` bridge and MPRIS — so the shell's media widget
     /// follows the station.
     pub fn announce_metadata(&self, song: &Song) {
         if self.state.current_song().as_ref() == Some(song) {

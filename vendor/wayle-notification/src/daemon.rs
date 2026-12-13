@@ -116,7 +116,7 @@ impl NotificationDaemon {
             Capabilities::Actions.to_string(),
             Capabilities::IconStatic.to_string(),
             Capabilities::Persistence.to_string(),
-            // margo additions: the shell plays notification sounds (and
+            // mandir additions: the shell plays notification sounds (and
             // honours sound-file / suppress-sound hints) and renders a
             // KDE-style reply entry for "inline-reply" actions, answering
             // with the NotificationReplied(id, text) signal.

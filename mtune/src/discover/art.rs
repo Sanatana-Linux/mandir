@@ -24,7 +24,7 @@ pub fn url_hash(url: &str) -> String {
 }
 
 fn disk_path(url: &str) -> PathBuf {
-    margo_fs::xdg::cache_home()
+    mandir_fs::xdg::cache_home()
         .join("mtune")
         .join("art")
         .join(url_hash(url))
@@ -42,7 +42,7 @@ fn fetch_bytes(url: &str) -> Option<Vec<u8>> {
     if let Some(dir) = path.parent()
         && std::fs::create_dir_all(dir).is_ok()
     {
-        let _ = margo_fs::atomic_write::atomic_write(&path, &bytes);
+        let _ = mandir_fs::atomic_write::atomic_write(&path, &bytes);
     }
     Some(bytes)
 }

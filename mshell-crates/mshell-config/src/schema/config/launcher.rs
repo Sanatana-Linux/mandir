@@ -30,7 +30,7 @@ pub struct Launcher {
     pub web_sites: Vec<String>,
     /// Fetch favicons for `web_sites` and for web apps made with `webapp`
     /// (the domain is sent to Google's favicon service; icons are cached
-    /// in ~/.cache/margo/favicons and ~/.local/share/margo/webapps).
+    /// in ~/.cache/mandir/favicons and ~/.local/share/mandir/webapps).
     pub web_site_favicons: bool,
     /// Folder whose sub-directories the launcher's `nv` provider lists as
     /// Neovim projects next to the saved sessions. Empty = sessions only.

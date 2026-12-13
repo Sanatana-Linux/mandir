@@ -23,7 +23,7 @@ pub(crate) mod pacnew;
 pub(crate) mod run;
 pub(crate) mod size;
 
-use margo_fs::path::on_path;
+use mandir_fs::path::on_path;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
     BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, SystemUpdateBarWidgetStoreFields,
@@ -120,7 +120,7 @@ struct UpdateCache {
 
 /// `~/.cache/mshell/system_update.json` (honours `$XDG_CACHE_HOME`).
 fn cache_path() -> std::path::PathBuf {
-    let base = margo_fs::xdg::cache_home();
+    let base = mandir_fs::xdg::cache_home();
     base.join("mshell").join("system_update.json")
 }
 

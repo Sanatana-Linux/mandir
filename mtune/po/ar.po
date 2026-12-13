@@ -9,7 +9,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: mtune main\n"
-"Report-Msgid-Bugs-To: https://github.com/kenanpelit/margo/-/issues/\n"
+"Report-Msgid-Bugs-To: https://github.com/kenanpelit/mandir/-/issues/\n"
 "POT-Creation-Date: 2024-10-25 17:17+0000\n"
 "PO-Revision-Date: 2025-05-03 21:23+0300\n"
 "Last-Translator: Ahmed Najmawi <iramosu@protonmail.com>\n"
@@ -27,26 +27,26 @@ msgstr ""
 "X-DL-State: Translating\n"
 "X-Generator: Poedit 3.4.4\n"
 
-#: data/org.margo.Tune.desktop.in.in:3 data/org.margo.Tune.metainfo.xml.in.in:6
+#: data/org.mandir.Tune.desktop.in.in:3 data/org.mandir.Tune.metainfo.xml.in.in:6
 msgid "Tune"
 msgstr "أمبرول"
 
-#: data/org.margo.Tune.desktop.in.in:4
+#: data/org.mandir.Tune.desktop.in.in:4
 msgid "Music Player"
 msgstr "مُشَغِّل موسيقى"
 
 #. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/org.margo.Tune.desktop.in.in:12
+#: data/org.mandir.Tune.desktop.in.in:12
 msgid "music;player;media;audio;playlist;"
 msgstr ""
 "موسيقى;مشغل;وسائط;صوتيات;سمعيات;قائمة تشغيل;music;player;media;audio;playlist;"
 "mtune;"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:7
+#: data/org.mandir.Tune.metainfo.xml.in.in:7
 msgid "Plays music, and nothing else"
 msgstr "شَغِّل الموسيقى، ولا شيء آخر"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:9
+#: data/org.mandir.Tune.metainfo.xml.in.in:9
 msgid ""
 "Tune is a music player with no delusions of grandeur. If you just want to play "
 "music available on your local system then Tune is the music player you are "
@@ -55,31 +55,31 @@ msgstr ""
 "أمبِرول هو مُشغِّل موسيقى خالٍ من وهم العظمة. إذا كنتَ ترغبُ فقط في تشغيل الموسيقى "
 "المتوفرة على نظامك المحلي، فإنَّ أمبِرول هو مُشغِّل الموسيقى الذي تبحث عنه."
 
-#: data/org.margo.Tune.metainfo.xml.in.in:14
+#: data/org.mandir.Tune.metainfo.xml.in.in:14
 msgid "Current features:"
 msgstr "الميزات الحالية:"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:16
+#: data/org.mandir.Tune.metainfo.xml.in.in:16
 msgid "adaptive UI"
 msgstr "واجهة متكيفة"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:17
+#: data/org.mandir.Tune.metainfo.xml.in.in:17
 msgid "UI recoloring using the album art"
 msgstr "تلوين الواجهة من صور الألبوم"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:18
+#: data/org.mandir.Tune.metainfo.xml.in.in:18
 msgid "drag and drop support to queue songs"
 msgstr "دعم صفِّ الأغاني بالسحب والإفلات"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:19
+#: data/org.mandir.Tune.metainfo.xml.in.in:19
 msgid "shuffle and repeat"
 msgstr "الإعادة والخلط"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:20
+#: data/org.mandir.Tune.metainfo.xml.in.in:20
 msgid "MPRIS integration"
 msgstr "إِدْمَاج MPRIS"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:48
+#: data/org.mandir.Tune.metainfo.xml.in.in:48
 msgid "Emmanuele Bassi"
 msgstr "إمانويل باسّي"
 

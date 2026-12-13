@@ -16,13 +16,13 @@ lib: let
     ;
 
   /**
-  Convert a structured Nix attribute set into margo's configuration format.
+  Convert a structured Nix attribute set into mandir's configuration format.
 
-  This function takes a nested attribute set and converts it into margo-compatible
+  This function takes a nested attribute set and converts it into mandir-compatible
   configuration syntax, supporting top, bottom, and regular command sections.
 
   Commands are flattened using the `flattenAttrs` function, and attributes are formatted as
-  `key = value` pairs. Lists are expanded as duplicate keys to match margo's expected format.
+  `key = value` pairs. Lists are expanded as duplicate keys to match mandir's expected format.
 
   Configuration:
 
@@ -32,8 +32,8 @@ lib: let
   Attention:
 
   - The function ensures top commands appear **first** and bottom commands **last**.
-  - The generated configuration is a **single string**, suitable for writing to ~/.config/margo/config.conf.
-  - Lists are converted into multiple entries, ensuring compatibility with margo.
+  - The generated configuration is a **single string**, suitable for writing to ~/.config/mandir/config.conf.
+  - Lists are converted into multiple entries, ensuring compatibility with mandir.
 
   # Inputs
 
@@ -48,18 +48,18 @@ lib: let
 
   Value:
 
-  : The attribute set to be converted to margo configuration format.
+  : The attribute set to be converted to mandir configuration format.
 
   # Type
 
   ```
-  toMargo :: AttrSet -> AttrSet -> String
+  toMandir :: AttrSet -> AttrSet -> String
   ```
 
   # Examples
   :::{.example}
 
-  ## Basic margo configuration
+  ## Basic mandir configuration
 
   ```nix
   let
@@ -70,7 +70,7 @@ lib: let
       animations = 1;
       animation_duration_open = 400;
     };
-  in lib.toMargo {} config
+  in lib.toMandir {} config
   ```
 
   **Output:**
@@ -98,7 +98,7 @@ lib: let
         close = "0.08,0.92,0,1";
       };
     };
-  in lib.toMargo {} config
+  in lib.toMandir {} config
   ```
 
   **Output:**
@@ -126,7 +126,7 @@ lib: let
         "id:2,layout_name:scroller"
       ];
     };
-  in lib.toMargo {} config
+  in lib.toMandir {} config
   ```
 
   **Output:**
@@ -157,7 +157,7 @@ lib: let
         };
       };
     };
-  in lib.toMargo {} config
+  in lib.toMandir {} config
   ```
 
   **Output:**
@@ -175,11 +175,11 @@ lib: let
 
   :::
   */
-  toMargo = {
+  toMandir = {
     topCommandsPrefixes ? [],
     bottomCommandsPrefixes ? [],
   }: attrs: let
-    toMargo' = attrs: let
+    toMandir' = attrs: let
       # Specially configured `toKeyValue` generator with support for duplicate keys
       # and a legible key-value separator.
       mkCommands = generators.toKeyValue {
@@ -234,7 +234,7 @@ lib: let
       ]
       + keymodeBlocks;
   in
-    toMargo' attrs;
+    toMandir' attrs;
 
   /**
   Flatten a nested attribute set into a flat attribute set, using a custom key separator function.
@@ -310,5 +310,5 @@ lib: let
   in
     flattenAttrs' "" attrs;
 in {
-  inherit flattenAttrs toMargo;
+  inherit flattenAttrs toMandir;
 }

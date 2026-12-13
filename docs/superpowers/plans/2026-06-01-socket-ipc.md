@@ -1,10 +1,10 @@
-# margo Socket IPC Implementation Plan
+# mandir Socket IPC Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace margo's compositor IPC (the `dwl-ipc-unstable-v2` Wayland protocol + the polled `state.json` file) with a single, scriptable Unix-domain-socket JSON protocol exposing `get` / `watch` / `dispatch`, and migrate every consumer (mctl, the shell, mlock, launcher providers) onto it. No backwards compatibility — the old paths are removed entirely.
+**Goal:** Replace mandir's compositor IPC (the `dwl-ipc-unstable-v2` Wayland protocol + the polled `state.json` file) with a single, scriptable Unix-domain-socket JSON protocol exposing `get` / `watch` / `dispatch`, and migrate every consumer (mctl, the shell, mlock, launcher providers) onto it. No backwards compatibility — the old paths are removed entirely.
 
-**Architecture:** margo opens a `SOCK_STREAM` Unix socket on its calloop event loop. Clients send newline-delimited text requests (`get state`, `watch state`, `dispatch view 4`, `get clients`, …) and receive newline-delimited JSON replies. `get` returns one reply and the connection stays usable; `watch` returns an initial frame then streams a frame on every state change; `dispatch` runs a compositor action. The existing `build_state_snapshot()` serde_json builder is reused verbatim as the `state` payload, so mctl and the shell keep their current JSON parsing and only swap transport. `watch` push hooks into the existing once-per-loop "state dirty" flush point. `mctl` becomes a plain `UnixStream` client; the shell's `mshell-margo-client` replaces its inotify/file-poll loop with a `watch state` subscription feeding the same `apply_snapshot`.
+**Architecture:** mandir opens a `SOCK_STREAM` Unix socket on its calloop event loop. Clients send newline-delimited text requests (`get state`, `watch state`, `dispatch view 4`, `get clients`, …) and receive newline-delimited JSON replies. `get` returns one reply and the connection stays usable; `watch` returns an initial frame then streams a frame on every state change; `dispatch` runs a compositor action. The existing `build_state_snapshot()` serde_json builder is reused verbatim as the `state` payload, so mctl and the shell keep their current JSON parsing and only swap transport. `watch` push hooks into the existing once-per-loop "state dirty" flush point. `mctl` becomes a plain `UnixStream` client; the shell's `mshell-mandir-client` replaces its inotify/file-poll loop with a `watch state` subscription feeding the same `apply_snapshot`.
 
 **Tech Stack:** Rust, Smithay, calloop (`Generic` event source), `serde_json`, `tokio` (shell side), Unix domain sockets (`std::os::unix::net` server-side, `tokio::net::UnixStream` shell-side).
 
@@ -14,7 +14,7 @@
 
 Authoritative reference for every task below.
 
-**Socket path:** `$XDG_RUNTIME_DIR/margo/margo-ipc.sock` (fallback `/run/user/<uid>/margo/margo-ipc.sock`). margo exports `MARGO_SOCKET=<path>` into its own environment and into spawned children so scripts and clients can find it without re-deriving the path.
+**Socket path:** `$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock` (fallback `/run/user/<uid>/mandir/mandir-ipc.sock`). mandir exports `MANDIR_SOCKET=<path>` into its own environment and into spawned children so scripts and clients can find it without re-deriving the path.
 
 **Transport:** `AF_UNIX` / `SOCK_STREAM`. Requests are UTF-8, one request per `\n`-terminated line. Replies are one JSON object per `\n`-terminated line.
 
@@ -50,19 +50,19 @@ Authoritative reference for every task below.
 
 ## File Structure
 
-**margo (compositor) — new:**
-- `margo/src/ipc/mod.rs` — module root; socket path resolver, `MARGO_SOCKET` export, server setup entry `insert_ipc_source()`.
-- `margo/src/ipc/server.rs` — `UnixListener` accept loop as a calloop `Generic` source; per-client `IpcConn` read-buffer state; line framing; request dispatch.
-- `margo/src/ipc/protocol.rs` — request parsing (`Request` enum + `parse_request`), reply serialization helpers.
-- `margo/src/ipc/topics.rs` — topic → `serde_json::Value` builders (reuse `build_state_snapshot`; add per-topic projections).
-- `margo/src/ipc/watch.rs` — watch-subscription registry + `push_to_watchers()` fan-out.
+**mandir (compositor) — new:**
+- `mandir/src/ipc/mod.rs` — module root; socket path resolver, `MANDIR_SOCKET` export, server setup entry `insert_ipc_source()`.
+- `mandir/src/ipc/server.rs` — `UnixListener` accept loop as a calloop `Generic` source; per-client `IpcConn` read-buffer state; line framing; request dispatch.
+- `mandir/src/ipc/protocol.rs` — request parsing (`Request` enum + `parse_request`), reply serialization helpers.
+- `mandir/src/ipc/topics.rs` — topic → `serde_json::Value` builders (reuse `build_state_snapshot`; add per-topic projections).
+- `mandir/src/ipc/watch.rs` — watch-subscription registry + `push_to_watchers()` fan-out.
 
-**margo — modified:**
-- `margo/src/state/state_file.rs` → renamed/repurposed: keep `build_state_snapshot()` (move into `ipc/topics.rs`), delete the file-writing (`write_state_file_inner`, `flush_state_file_if_dirty` becomes `flush_ipc_if_dirty`).
-- `margo/src/state.rs` — `state_dirty` flag stays; `write_state_file()` renamed `mark_state_dirty()`; the per-loop flush now pushes to watchers instead of writing a file. Remove `dwl_ipc` field on `Monitor`.
-- `margo/src/main.rs` — register the IPC source; stop creating dwl-ipc global; export `MARGO_SOCKET`.
-- `margo/src/protocols/mod.rs` — drop `dwl_ipc`.
-- **Delete:** `margo/src/protocols/dwl_ipc.rs`, the dwl-ipc entries in `margo/src/protocols/generated.rs`, `protocols/dwl-ipc-unstable-v2.xml`.
+**mandir — modified:**
+- `mandir/src/state/state_file.rs` → renamed/repurposed: keep `build_state_snapshot()` (move into `ipc/topics.rs`), delete the file-writing (`write_state_file_inner`, `flush_state_file_if_dirty` becomes `flush_ipc_if_dirty`).
+- `mandir/src/state.rs` — `state_dirty` flag stays; `write_state_file()` renamed `mark_state_dirty()`; the per-loop flush now pushes to watchers instead of writing a file. Remove `dwl_ipc` field on `Monitor`.
+- `mandir/src/main.rs` — register the IPC source; stop creating dwl-ipc global; export `MANDIR_SOCKET`.
+- `mandir/src/protocols/mod.rs` — drop `dwl_ipc`.
+- **Delete:** `mandir/src/protocols/dwl_ipc.rs`, the dwl-ipc entries in `mandir/src/protocols/generated.rs`, `protocols/dwl-ipc-unstable-v2.xml`.
 
 **mctl — rewritten transport:**
 - `mctl/src/ipc_client.rs` — new: `UnixStream` client (`request_once`, `watch_stream`), socket-path resolver.
@@ -70,28 +70,28 @@ Authoritative reference for every task below.
 - **Delete:** `mctl/src/protocols/mod.rs` (wayland bindings), dwl-ipc bits in `mctl/src/lib.rs`.
 
 **shell — modified:**
-- `mshell-crates/mshell-margo-client/src/sync.rs` — replace inotify/file loop with a `watch state` socket subscription.
-- `mshell-crates/mshell-margo-client/src/state_json.rs` — keep the `StateJson` types + parsing; replace `read()`/`read_raw()`/`state_json_path()` with a `connect()` + socket read.
-- `mshell-crates/mshell-utils/src/margo.rs`, `mshell-crates/mshell-launcher/src/providers/mctl.rs` — read via the socket (shell out to `mctl get state` or the new client helper).
+- `mshell-crates/mshell-mandir-client/src/sync.rs` — replace inotify/file loop with a `watch state` socket subscription.
+- `mshell-crates/mshell-mandir-client/src/state_json.rs` — keep the `StateJson` types + parsing; replace `read()`/`read_raw()`/`state_json_path()` with a `connect()` + socket read.
+- `mshell-crates/mshell-utils/src/mandir.rs`, `mshell-crates/mshell-launcher/src/providers/mctl.rs` — read via the socket (shell out to `mctl get state` or the new client helper).
 
 **other consumers — modified:**
 - `mlock/src/wallpaper.rs` — resolve wallpaper via `mctl get state` (one-shot) instead of reading `state.json`.
 
 ---
 
-## Phase 0 — Protocol crate-local module + parser (margo, no socket yet)
+## Phase 0 — Protocol crate-local module + parser (mandir, no socket yet)
 
 ### Task 0.1: IPC module skeleton + socket path
 
 **Files:**
-- Create: `margo/src/ipc/mod.rs`
-- Modify: `margo/src/lib.rs` or `margo/src/main.rs` (add `mod ipc;`)
+- Create: `mandir/src/ipc/mod.rs`
+- Modify: `mandir/src/lib.rs` or `mandir/src/main.rs` (add `mod ipc;`)
 
 - [ ] **Step 1: Create the module with the path resolver + env export**
 
 ```rust
-// margo/src/ipc/mod.rs
-//! margo's Unix-domain-socket IPC. A newline-delimited text request /
+// mandir/src/ipc/mod.rs
+//! mandir's Unix-domain-socket IPC. A newline-delimited text request /
 //! JSON reply protocol exposing `get`, `watch`, and `dispatch`.
 //! Replaces the legacy dwl-ipc-v2 Wayland protocol and the polled
 //! state.json file — there is no backwards-compatible path.
@@ -103,8 +103,8 @@ pub mod watch;
 
 use std::path::PathBuf;
 
-/// Conventional socket path: `$XDG_RUNTIME_DIR/margo/margo-ipc.sock`,
-/// falling back to `/run/user/<uid>/margo/...` when XDG is unset —
+/// Conventional socket path: `$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock`,
+/// falling back to `/run/user/<uid>/mandir/...` when XDG is unset —
 /// same base dir the old state.json used.
 pub fn socket_path() -> PathBuf {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
@@ -113,42 +113,42 @@ pub fn socket_path() -> PathBuf {
             let uid = unsafe { libc::getuid() };
             PathBuf::from(format!("/run/user/{uid}"))
         });
-    runtime.join("margo").join("margo-ipc.sock")
+    runtime.join("mandir").join("mandir-ipc.sock")
 }
 
-/// Export `MARGO_SOCKET` so clients and spawned children can find the
+/// Export `MANDIR_SOCKET` so clients and spawned children can find the
 /// socket without re-deriving the path.
 pub fn export_socket_env() {
     // SAFETY: called once during single-threaded startup, before any
     // threads that read the environment are spawned.
-    unsafe { std::env::set_var("MARGO_SOCKET", socket_path()) };
+    unsafe { std::env::set_var("MANDIR_SOCKET", socket_path()) };
 }
 ```
 
 - [ ] **Step 2: Register the module**
 
-Add `mod ipc;` near the other `mod` declarations in `margo/src/main.rs` (check whether modules are declared in `main.rs` or a `lib.rs`; match the existing style).
+Add `mod ipc;` near the other `mod` declarations in `mandir/src/main.rs` (check whether modules are declared in `main.rs` or a `lib.rs`; match the existing style).
 
 - [ ] **Step 3: Verify it compiles (stubs for submodules first)**
 
-Create empty `margo/src/ipc/{protocol,server,topics,watch}.rs` with a `// placeholder` line so `cargo check -p margo` resolves the `pub mod` lines. Run: `cargo check -p margo` — Expected: compiles (unused-warnings OK).
+Create empty `mandir/src/ipc/{protocol,server,topics,watch}.rs` with a `// placeholder` line so `cargo check -p mandir` resolves the `pub mod` lines. Run: `cargo check -p mandir` — Expected: compiles (unused-warnings OK).
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add margo/src/ipc/ margo/src/main.rs
+git add mandir/src/ipc/ mandir/src/main.rs
 git commit -m "feat(ipc): scaffold socket-IPC module + path/env"
 ```
 
 ### Task 0.2: Request grammar + parser (TDD)
 
 **Files:**
-- Modify: `margo/src/ipc/protocol.rs`
+- Modify: `mandir/src/ipc/protocol.rs`
 
 - [ ] **Step 1: Write the failing test**
 
 ```rust
-// margo/src/ipc/protocol.rs
+// mandir/src/ipc/protocol.rs
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub enum Verb {
     Get,
@@ -199,7 +199,7 @@ mod tests {
 
 - [ ] **Step 2: Run it to verify failure**
 
-Run: `cargo test -p margo ipc::protocol -- --nocapture`
+Run: `cargo test -p mandir ipc::protocol -- --nocapture`
 Expected: FAIL — `parse_request` not found.
 
 - [ ] **Step 3: Implement the parser**
@@ -225,13 +225,13 @@ pub fn parse_request(line: &str) -> Result<Request, String> {
 
 - [ ] **Step 4: Run tests to verify pass**
 
-Run: `cargo test -p margo ipc::protocol`
+Run: `cargo test -p mandir ipc::protocol`
 Expected: PASS (4 tests).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add margo/src/ipc/protocol.rs
+git add mandir/src/ipc/protocol.rs
 git commit -m "feat(ipc): request grammar + parser (get/watch/dispatch)"
 ```
 
@@ -242,19 +242,19 @@ git commit -m "feat(ipc): request grammar + parser (get/watch/dispatch)"
 ### Task 1.1: Move `build_state_snapshot` into `ipc/topics.rs`
 
 **Files:**
-- Modify: `margo/src/ipc/topics.rs`
-- Modify: `margo/src/state/state_file.rs:61-289` (the `build_state_snapshot` method)
+- Modify: `mandir/src/ipc/topics.rs`
+- Modify: `mandir/src/state/state_file.rs:61-289` (the `build_state_snapshot` method)
 
 - [ ] **Step 1: Move the method**
 
-Cut the entire `fn build_state_snapshot(&self) -> serde_json::Value` body from `margo/src/state/state_file.rs` and paste it into `margo/src/ipc/topics.rs` inside an `impl MargoState` block:
+Cut the entire `fn build_state_snapshot(&self) -> serde_json::Value` body from `mandir/src/state/state_file.rs` and paste it into `mandir/src/ipc/topics.rs` inside an `impl MandirState` block:
 
 ```rust
-// margo/src/ipc/topics.rs
-use crate::state::MargoState;
+// mandir/src/ipc/topics.rs
+use crate::state::MandirState;
 use serde_json::{Value, json};
 
-impl MargoState {
+impl MandirState {
     /// The full state snapshot — the `state` topic payload. (Moved
     /// verbatim from the old state_file.rs; this is the same document
     /// the shell + mctl already parse.)
@@ -268,25 +268,25 @@ Rename the method `ipc_state_snapshot`. Update its one caller (the old `write_st
 
 - [ ] **Step 2: Verify compile**
 
-Run: `cargo check -p margo`
+Run: `cargo check -p mandir`
 Expected: compiles.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add margo/src/ipc/topics.rs margo/src/state/state_file.rs
+git add mandir/src/ipc/topics.rs mandir/src/state/state_file.rs
 git commit -m "refactor(ipc): move snapshot builder into ipc::topics"
 ```
 
 ### Task 1.2: Per-topic projections
 
 **Files:**
-- Modify: `margo/src/ipc/topics.rs`
+- Modify: `mandir/src/ipc/topics.rs`
 
 - [ ] **Step 1: Add the topic dispatcher**
 
 ```rust
-impl MargoState {
+impl MandirState {
     /// Build the JSON payload for a `get`/`watch` topic. Returns an
     /// error frame value (`{"error":…}`) for unknown topics / bad args.
     pub fn ipc_topic(&self, topic: &str, args: &[String]) -> Value {
@@ -337,13 +337,13 @@ impl MargoState {
 
 - [ ] **Step 2: Compile check**
 
-Run: `cargo check -p margo`
+Run: `cargo check -p mandir`
 Expected: compiles.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add margo/src/ipc/topics.rs
+git add mandir/src/ipc/topics.rs
 git commit -m "feat(ipc): per-topic JSON projections (clients/monitors/tags/…)"
 ```
 
@@ -354,12 +354,12 @@ git commit -m "feat(ipc): per-topic JSON projections (clients/monitors/tags/…)
 ### Task 2.1: Watch registry
 
 **Files:**
-- Modify: `margo/src/ipc/watch.rs`
+- Modify: `mandir/src/ipc/watch.rs`
 
 - [ ] **Step 1: Implement the registry**
 
 ```rust
-// margo/src/ipc/watch.rs
+// mandir/src/ipc/watch.rs
 //! Tracks `watch`-mode client connections so a single state change can
 //! be fanned out to every subscriber.
 
@@ -388,9 +388,9 @@ impl WatchRegistry {
 }
 ```
 
-- [ ] **Step 2: Hold a `WatchRegistry` + connection map on `MargoState`**
+- [ ] **Step 2: Hold a `WatchRegistry` + connection map on `MandirState`**
 
-In `margo/src/state.rs`, add fields near `state_dirty`:
+In `mandir/src/state.rs`, add fields near `state_dirty`:
 
 ```rust
     /// Active IPC connections, keyed by a monotonic token.
@@ -405,24 +405,24 @@ Initialize in the constructor (`Self { … }`): `ipc_conns: Default::default(), 
 
 - [ ] **Step 3: Compile check + commit**
 
-Run: `cargo check -p margo` (will fail until `IpcConn` exists — define a placeholder `pub struct IpcConn;` in server.rs for now). Expected: compiles.
+Run: `cargo check -p mandir` (will fail until `IpcConn` exists — define a placeholder `pub struct IpcConn;` in server.rs for now). Expected: compiles.
 
 ```bash
-git add margo/src/ipc/watch.rs margo/src/ipc/server.rs margo/src/state.rs
-git commit -m "feat(ipc): watch registry + per-connection state on MargoState"
+git add mandir/src/ipc/watch.rs mandir/src/ipc/server.rs mandir/src/state.rs
+git commit -m "feat(ipc): watch registry + per-connection state on MandirState"
 ```
 
 ### Task 2.2: Listener + accept as a calloop source
 
 **Files:**
-- Modify: `margo/src/ipc/server.rs`
-- Modify: `margo/src/ipc/mod.rs` (export `insert_ipc_source`)
+- Modify: `mandir/src/ipc/server.rs`
+- Modify: `mandir/src/ipc/mod.rs` (export `insert_ipc_source`)
 
 - [ ] **Step 1: Implement the connection struct + listener insertion**
 
 ```rust
-// margo/src/ipc/server.rs
-use crate::state::MargoState;
+// mandir/src/ipc/server.rs
+use crate::state::MandirState;
 use calloop::generic::Generic;
 use calloop::{Interest, LoopHandle, Mode, PostAction};
 use std::io::{ErrorKind, Read, Write};
@@ -440,7 +440,7 @@ pub struct IpcConn {
 /// Bind the socket and register accept + per-client sources on the loop.
 /// Removes any stale socket file first. Best-effort: a bind failure is
 /// logged but never fatal (the compositor still runs).
-pub fn insert_ipc_source(handle: &LoopHandle<'static, MargoState>) {
+pub fn insert_ipc_source(handle: &LoopHandle<'static, MandirState>) {
     let path = super::socket_path();
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
@@ -455,7 +455,7 @@ pub fn insert_ipc_source(handle: &LoopHandle<'static, MargoState>) {
     };
     listener.set_nonblocking(true).ok();
     let source = Generic::new(listener, Interest::READ, Mode::Level);
-    let res = handle.insert_source(source, |_, listener, state: &mut MargoState| {
+    let res = handle.insert_source(source, |_, listener, state: &mut MandirState| {
         loop {
             match listener.accept() {
                 Ok((stream, _)) => state.ipc_accept(stream),
@@ -474,28 +474,28 @@ pub fn insert_ipc_source(handle: &LoopHandle<'static, MargoState>) {
 - [ ] **Step 2: Re-export from mod.rs**
 
 ```rust
-// in margo/src/ipc/mod.rs
+// in mandir/src/ipc/mod.rs
 pub use server::insert_ipc_source;
 ```
 
 - [ ] **Step 3: Compile check + commit**
 
-Run: `cargo check -p margo` (fails until `ipc_accept` exists — implement in next task; for now stub `impl MargoState { pub fn ipc_accept(&mut self, _s: UnixStream) {} }` in server.rs). Expected: compiles.
+Run: `cargo check -p mandir` (fails until `ipc_accept` exists — implement in next task; for now stub `impl MandirState { pub fn ipc_accept(&mut self, _s: UnixStream) {} }` in server.rs). Expected: compiles.
 
 ```bash
-git add margo/src/ipc/server.rs margo/src/ipc/mod.rs
+git add mandir/src/ipc/server.rs mandir/src/ipc/mod.rs
 git commit -m "feat(ipc): bind socket + accept loop as calloop source"
 ```
 
 ### Task 2.3: Accept → per-client read source → request handling
 
 **Files:**
-- Modify: `margo/src/ipc/server.rs`
+- Modify: `mandir/src/ipc/server.rs`
 
 - [ ] **Step 1: Implement accept, read framing, and request handling**
 
 ```rust
-impl MargoState {
+impl MandirState {
     /// Register a freshly-accepted connection: stash it under a new
     /// token and add a calloop READ source that drains complete lines.
     pub fn ipc_accept(&mut self, stream: UnixStream) {
@@ -508,7 +508,7 @@ impl MargoState {
             IpcConn { stream, buf: Vec::new(), watching: false },
         );
         let source = Generic::new(raw_fd, Interest::READ, Mode::Level);
-        let res = self.loop_handle.insert_source(source, move |_, fd, state: &mut MargoState| {
+        let res = self.loop_handle.insert_source(source, move |_, fd, state: &mut MandirState| {
             Ok(state.ipc_readable(token, fd))
         });
         if let Err(e) = res {
@@ -610,10 +610,10 @@ impl MargoState {
 - [ ] **Step 2: Add the dispatch-arg helper**
 
 ```rust
-// margo/src/ipc/server.rs (free fn)
-use margo_config::Arg;
+// mandir/src/ipc/server.rs (free fn)
+use mandir_config::Arg;
 
-/// Map up to 5 positional dispatch args onto margo's `Arg` struct,
+/// Map up to 5 positional dispatch args onto mandir's `Arg` struct,
 /// mirroring the old dwl-ipc dispatch slot semantics: slots 1-3 parse
 /// as integers (i / i2 / f), slot 4 is the primary string (`v`),
 /// slot 5 the secondary string (`v2`).
@@ -646,52 +646,52 @@ pub fn args_to_dispatch_arg(args: &[String]) -> Arg {
 }
 ```
 
-> Verify the `Arg` field names against `margo-config/src/types.rs` before implementing (`i`, `i2`, `f`, `v`, `v2`); adjust if the struct differs.
+> Verify the `Arg` field names against `mandir-config/src/types.rs` before implementing (`i`, `i2`, `f`, `v`, `v2`); adjust if the struct differs.
 
 - [ ] **Step 3: Compile check**
 
-Run: `cargo check -p margo`
-Expected: compiles (`self.loop_handle` must exist on `MargoState` — it does; confirm field name).
+Run: `cargo check -p mandir`
+Expected: compiles (`self.loop_handle` must exist on `MandirState` — it does; confirm field name).
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add margo/src/ipc/server.rs
+git add mandir/src/ipc/server.rs
 git commit -m "feat(ipc): per-client read framing + get/dispatch/watch handling"
 ```
 
 ### Task 2.4: Register the IPC source at startup + export env
 
 **Files:**
-- Modify: `margo/src/main.rs:268-335` (after the event loop + loop_handle exist, alongside the wayland socket source)
+- Modify: `mandir/src/main.rs:268-335` (after the event loop + loop_handle exist, alongside the wayland socket source)
 
 - [ ] **Step 1: Insert the source + export env**
 
-After `let loop_handle = event_loop.handle();` and once `MargoState` is constructed (the `margo` value), add:
+After `let loop_handle = event_loop.handle();` and once `MandirState` is constructed (the `mandir` value), add:
 
 ```rust
 crate::ipc::export_socket_env();
 crate::ipc::insert_ipc_source(&loop_handle);
 ```
 
-Place `export_socket_env()` BEFORE any child process is spawned (so `MARGO_SOCKET` is inherited). `insert_ipc_source` needs the loop handle that is stored on the state as `loop_handle` — confirm the state already holds a clone (`state.loop_handle`); the accept closure uses `self.loop_handle` to add per-client sources.
+Place `export_socket_env()` BEFORE any child process is spawned (so `MANDIR_SOCKET` is inherited). `insert_ipc_source` needs the loop handle that is stored on the state as `loop_handle` — confirm the state already holds a clone (`state.loop_handle`); the accept closure uses `self.loop_handle` to add per-client sources.
 
 - [ ] **Step 2: Build + smoke test manually**
 
 ```bash
-cargo build -p margo -p mctl
+cargo build -p mandir -p mctl
 # In a nested session:
-cargo run -p margo -- --winit &
+cargo run -p mandir -- --winit &
 sleep 2
-printf 'get state\n' | socat - "UNIX-CONNECT:$XDG_RUNTIME_DIR/margo/margo-ipc.sock"
+printf 'get state\n' | socat - "UNIX-CONNECT:$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock"
 ```
 Expected: one line of JSON containing `"tag_count"`, `"clients"`, `"outputs"`.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add margo/src/main.rs
-git commit -m "feat(ipc): bind socket + export MARGO_SOCKET at startup"
+git add mandir/src/main.rs
+git commit -m "feat(ipc): bind socket + export MANDIR_SOCKET at startup"
 ```
 
 ---
@@ -701,15 +701,15 @@ git commit -m "feat(ipc): bind socket + export MARGO_SOCKET at startup"
 ### Task 3.1: Fan out frames when state is marked dirty
 
 **Files:**
-- Modify: `margo/src/state.rs` (the `state_dirty` flush point)
-- Modify: `margo/src/ipc/watch.rs`
+- Modify: `mandir/src/state.rs` (the `state_dirty` flush point)
+- Modify: `mandir/src/ipc/watch.rs`
 
 - [ ] **Step 1: Rename `write_state_file` → `mark_state_dirty`**
 
-In `margo/src/state.rs` / `state/state_file.rs`, rename the public `write_state_file(&self)` setter to `mark_state_dirty(&self)` (it still just sets `state_dirty`). Update all call sites (grep `write_state_file`):
+In `mandir/src/state.rs` / `state/state_file.rs`, rename the public `write_state_file(&self)` setter to `mark_state_dirty(&self)` (it still just sets `state_dirty`). Update all call sites (grep `write_state_file`):
 
 ```bash
-rg -l 'write_state_file' margo/src | xargs sed -i 's/write_state_file/mark_state_dirty/g'
+rg -l 'write_state_file' mandir/src | xargs sed -i 's/write_state_file/mark_state_dirty/g'
 ```
 (Leave `flush_state_file_if_dirty` for the next step.)
 
@@ -718,7 +718,7 @@ rg -l 'write_state_file' margo/src | xargs sed -i 's/write_state_file/mark_state
 Rename `flush_state_file_if_dirty` → `flush_ipc_if_dirty` and change the body:
 
 ```rust
-// margo/src/state/state_file.rs (or wherever the flush lives)
+// mandir/src/state/state_file.rs (or wherever the flush lives)
 pub fn flush_ipc_if_dirty(&mut self) {
     if !self.state_dirty.replace(false) {
         return;
@@ -730,8 +730,8 @@ pub fn flush_ipc_if_dirty(&mut self) {
 Add the fan-out:
 
 ```rust
-// margo/src/ipc/watch.rs (impl on MargoState)
-impl crate::state::MargoState {
+// mandir/src/ipc/watch.rs (impl on MandirState)
+impl crate::state::MandirState {
     /// Push a fresh frame to every active watch subscription. Called
     /// once per loop iteration when state changed.
     pub fn ipc_push_watches(&mut self) {
@@ -760,9 +760,9 @@ Find where `flush_state_file_if_dirty()` was called once per loop iteration (gre
 - [ ] **Step 4: Build + manual watch test**
 
 ```bash
-cargo run -p margo -- --winit &
+cargo run -p mandir -- --winit &
 sleep 2
-socat - "UNIX-CONNECT:$XDG_RUNTIME_DIR/margo/margo-ipc.sock" <<< 'watch state' &
+socat - "UNIX-CONNECT:$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock" <<< 'watch state' &
 # In another terminal, open/close a window or switch tags; the socat
 # stream should print a fresh JSON line per change.
 ```
@@ -771,20 +771,20 @@ Expected: initial frame, then a frame on each change.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add margo/src/state.rs margo/src/state/state_file.rs margo/src/ipc/watch.rs
+git add mandir/src/state.rs mandir/src/state/state_file.rs mandir/src/ipc/watch.rs
 git commit -m "feat(ipc): push watch frames on state change (replaces file write)"
 ```
 
-### Task 3.2: Integration test in margo's test fixture
+### Task 3.2: Integration test in mandir's test fixture
 
 **Files:**
-- Create: `margo/src/tests/ipc.rs`
-- Modify: `margo/src/tests/mod.rs` (add `mod ipc;`)
+- Create: `mandir/src/tests/ipc.rs`
+- Modify: `mandir/src/tests/mod.rs` (add `mod ipc;`)
 
 - [ ] **Step 1: Write the test**
 
 ```rust
-// margo/src/tests/ipc.rs
+// mandir/src/tests/ipc.rs
 //! Drives the real socket server through the test Fixture: connect a
 //! UnixStream, send `get state`, assert a well-formed snapshot comes
 //! back; send `dispatch view 2`, assert the active tag changes on a
@@ -811,17 +811,17 @@ fn get_state_returns_snapshot() {
 }
 ```
 
-> Confirm the Fixture spins the real event loop (so `insert_ipc_source` ran). If the Fixture uses a headless test loop that doesn't call `insert_ipc_source`, add a `Fixture::enable_ipc()` helper that calls it, and invoke it in the test. Mirror the existing `margo/src/tests/` patterns (see `fixture.rs`).
+> Confirm the Fixture spins the real event loop (so `insert_ipc_source` ran). If the Fixture uses a headless test loop that doesn't call `insert_ipc_source`, add a `Fixture::enable_ipc()` helper that calls it, and invoke it in the test. Mirror the existing `mandir/src/tests/` patterns (see `fixture.rs`).
 
 - [ ] **Step 2: Run it**
 
-Run: `cargo test -p margo ipc::get_state_returns_snapshot`
+Run: `cargo test -p mandir ipc::get_state_returns_snapshot`
 Expected: PASS.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add margo/src/tests/ipc.rs margo/src/tests/mod.rs
+git add mandir/src/tests/ipc.rs mandir/src/tests/mod.rs
 git commit -m "test(ipc): end-to-end get state over the socket via fixture"
 ```
 
@@ -839,14 +839,14 @@ git commit -m "test(ipc): end-to-end get state over the socket via fixture"
 
 ```rust
 // mctl/src/ipc_client.rs
-//! Talks to margo's Unix-socket IPC. One request per line; replies are
+//! Talks to mandir's Unix-socket IPC. One request per line; replies are
 //! newline-delimited JSON.
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 
 pub fn socket_path() -> PathBuf {
-    if let Some(p) = std::env::var_os("MARGO_SOCKET") {
+    if let Some(p) = std::env::var_os("MANDIR_SOCKET") {
         return PathBuf::from(p);
     }
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
@@ -855,7 +855,7 @@ pub fn socket_path() -> PathBuf {
             let uid = unsafe { libc::getuid() };
             PathBuf::from(format!("/run/user/{uid}"))
         });
-    runtime.join("margo").join("margo-ipc.sock")
+    runtime.join("mandir").join("mandir-ipc.sock")
 }
 
 pub fn connect() -> std::io::Result<UnixStream> {
@@ -999,19 +999,19 @@ git commit -m "feat(mctl): route all commands over the socket + add get/watch"
 ### Task 5.1: Replace the file loop with a socket `watch state` subscription
 
 **Files:**
-- Modify: `mshell-crates/mshell-margo-client/src/state_json.rs`
-- Modify: `mshell-crates/mshell-margo-client/src/sync.rs`
+- Modify: `mshell-crates/mshell-mandir-client/src/state_json.rs`
+- Modify: `mshell-crates/mshell-mandir-client/src/sync.rs`
 
 - [ ] **Step 1: Add a socket reader to state_json.rs (keep the `StateJson` types)**
 
 Keep the `StateJson` / `RawClient` / `RawOutput` structs + `serde` parsing. Replace `read()` / `read_raw()` / `state_json_path()` with:
 
 ```rust
-// mshell-crates/mshell-margo-client/src/state_json.rs
+// mshell-crates/mshell-mandir-client/src/state_json.rs
 use std::path::PathBuf;
 
 pub fn socket_path() -> PathBuf {
-    if let Some(p) = std::env::var_os("MARGO_SOCKET") {
+    if let Some(p) = std::env::var_os("MANDIR_SOCKET") {
         return PathBuf::from(p);
     }
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
@@ -1020,15 +1020,15 @@ pub fn socket_path() -> PathBuf {
             let uid = unsafe { libc::getuid() };
             PathBuf::from(format!("/run/user/{uid}"))
         });
-    runtime.join("margo").join("margo-ipc.sock")
+    runtime.join("mandir").join("mandir-ipc.sock")
 }
 ```
 
 - [ ] **Step 2: Rewrite `sync::spawn` to connect + `watch state`**
 
 ```rust
-// mshell-crates/mshell-margo-client/src/sync.rs
-pub(crate) fn spawn(service: &Arc<MargoService>) {
+// mshell-crates/mshell-mandir-client/src/sync.rs
+pub(crate) fn spawn(service: &Arc<MandirService>) {
     let weak = Arc::downgrade(service);
     tokio::spawn(async move {
         use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -1063,17 +1063,17 @@ Delete the inotify watcher + `FALLBACK_POLL_INTERVAL` ticker + `read_raw` usage.
 
 - [ ] **Step 3: Drop the inotify dependency if now unused**
 
-Check `mshell-crates/mshell-margo-client/Cargo.toml` — if `inotify`/`notify` was only used by sync.rs, remove it.
+Check `mshell-crates/mshell-mandir-client/Cargo.toml` — if `inotify`/`notify` was only used by sync.rs, remove it.
 
-- [ ] **Step 4: Build + run the shell against a live margo**
+- [ ] **Step 4: Build + run the shell against a live mandir**
 
-Run: `cargo build -p mshell` then restart mshell against a margo built from this branch. Expected: bar/tags/active-window update live with no file polling.
+Run: `cargo build -p mshell` then restart mshell against a mandir built from this branch. Expected: bar/tags/active-window update live with no file polling.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add mshell-crates/mshell-margo-client/
-git commit -m "feat(shell): subscribe to margo IPC socket (drop state.json polling)"
+git add mshell-crates/mshell-mandir-client/
+git commit -m "feat(shell): subscribe to mandir IPC socket (drop state.json polling)"
 ```
 
 ---
@@ -1091,7 +1091,7 @@ Where mlock read `state.json` to find the per-tag wallpaper, shell out to mctl (
 
 ```rust
 // mlock/src/wallpaper.rs
-fn margo_state() -> Option<serde_json::Value> {
+fn mandir_state() -> Option<serde_json::Value> {
     let out = std::process::Command::new("mctl").args(["get", "state"]).output().ok()?;
     if !out.status.success() {
         return None;
@@ -1100,7 +1100,7 @@ fn margo_state() -> Option<serde_json::Value> {
 }
 ```
 
-Replace the previous file-read call with `margo_state()` and keep the same field access (`outputs[..].wallpaper`).
+Replace the previous file-read call with `mandir_state()` and keep the same field access (`outputs[..].wallpaper`).
 
 - [ ] **Step 2: Build + commit**
 
@@ -1110,23 +1110,23 @@ git add mlock/src/wallpaper.rs
 git commit -m "refactor(mlock): resolve wallpaper via mctl get state"
 ```
 
-### Task 6.2: launcher providers + mshell-utils margo helper
+### Task 6.2: launcher providers + mshell-utils mandir helper
 
 **Files:**
 - Modify: `mshell-crates/mshell-launcher/src/providers/mctl.rs`
-- Modify: `mshell-crates/mshell-utils/src/margo.rs`
+- Modify: `mshell-crates/mshell-utils/src/mandir.rs`
 - Modify: `mshell-crates/mshell-frame/src/menus/menu_widgets/app_launcher/{tags_provider,windows_provider}.rs`
 
 - [ ] **Step 1: Audit each reader**
 
-For each file, find the `read_state_json()` / state.json file read and replace with the in-process `MargoService` reactive where one already exists (preferred — these run inside the shell, which already holds `margo_service()`), or `mctl get state` for out-of-process helpers. Prefer reading `margo_service().clients.get()` / `.monitors.get()` over re-reading the socket: the shell already mirrors the full snapshot.
+For each file, find the `read_state_json()` / state.json file read and replace with the in-process `MandirService` reactive where one already exists (preferred — these run inside the shell, which already holds `mandir_service()`), or `mctl get state` for out-of-process helpers. Prefer reading `mandir_service().clients.get()` / `.monitors.get()` over re-reading the socket: the shell already mirrors the full snapshot.
 
 - [ ] **Step 2: Build + commit**
 
 Run: `cargo check -p mshell-launcher -p mshell-utils -p mshell-frame`
 ```bash
 git add mshell-crates/
-git commit -m "refactor(shell): read compositor state from MargoService, not state.json"
+git commit -m "refactor(shell): read compositor state from MandirService, not state.json"
 ```
 
 ---
@@ -1136,32 +1136,32 @@ git commit -m "refactor(shell): read compositor state from MargoService, not sta
 ### Task 7.1: Delete the dwl-ipc Wayland protocol (server)
 
 **Files:**
-- Delete: `margo/src/protocols/dwl_ipc.rs`
+- Delete: `mandir/src/protocols/dwl_ipc.rs`
 - Delete: `protocols/dwl-ipc-unstable-v2.xml`
-- Modify: `margo/src/protocols/mod.rs`, `margo/src/protocols/generated.rs`
-- Modify: `margo/src/state.rs` (remove `Monitor.dwl_ipc` field + its updates)
-- Modify: `margo/src/main.rs` (stop creating the `ZdwlIpcManagerV2` global)
+- Modify: `mandir/src/protocols/mod.rs`, `mandir/src/protocols/generated.rs`
+- Modify: `mandir/src/state.rs` (remove `Monitor.dwl_ipc` field + its updates)
+- Modify: `mandir/src/main.rs` (stop creating the `ZdwlIpcManagerV2` global)
 
 - [ ] **Step 1: Remove registration + global**
 
-Grep for `dwl_ipc`, `DwlIpc`, `ZdwlIpc` across `margo/src` and remove: the `delegate`/`GlobalDispatch`/`Dispatch` impls, the global creation in `main.rs`, the `Monitor.dwl_ipc` field and every `state.monitors[..].dwl_ipc…` mutation, and the `mod dwl_ipc;` line. Remove the dwl-ipc block from `generated.rs`.
+Grep for `dwl_ipc`, `DwlIpc`, `ZdwlIpc` across `mandir/src` and remove: the `delegate`/`GlobalDispatch`/`Dispatch` impls, the global creation in `main.rs`, the `Monitor.dwl_ipc` field and every `state.monitors[..].dwl_ipc…` mutation, and the `mod dwl_ipc;` line. Remove the dwl-ipc block from `generated.rs`.
 
 - [ ] **Step 2: Delete files**
 
 ```bash
-git rm margo/src/protocols/dwl_ipc.rs protocols/dwl-ipc-unstable-v2.xml
+git rm mandir/src/protocols/dwl_ipc.rs protocols/dwl-ipc-unstable-v2.xml
 ```
 
 - [ ] **Step 3: Compile**
 
-Run: `cargo check -p margo`
-Expected: compiles with no `dwl_ipc` references remaining (`rg dwl_ipc margo/src` → empty).
+Run: `cargo check -p mandir`
+Expected: compiles with no `dwl_ipc` references remaining (`rg dwl_ipc mandir/src` → empty).
 
 - [ ] **Step 4: Commit**
 
 ```bash
 git add -A
-git commit -m "refactor(margo): remove dwl-ipc-unstable-v2 protocol entirely"
+git commit -m "refactor(mandir): remove dwl-ipc-unstable-v2 protocol entirely"
 ```
 
 ### Task 7.2: Delete the dwl-ipc client bindings from mctl
@@ -1187,12 +1187,12 @@ git commit -m "refactor(mctl): drop dwl-ipc Wayland client bindings"
 ### Task 7.3: Delete the state.json file writer + readers
 
 **Files:**
-- Modify: `margo/src/state/state_file.rs` (remove `write_state_file_inner`, `state_file_path`, the temporary `build_state_snapshot` shim)
-- Modify: `mshell-crates/mshell-margo-client/src/state_json.rs` (remove any leftover `read()`/`read_raw()`)
+- Modify: `mandir/src/state/state_file.rs` (remove `write_state_file_inner`, `state_file_path`, the temporary `build_state_snapshot` shim)
+- Modify: `mshell-crates/mshell-mandir-client/src/state_json.rs` (remove any leftover `read()`/`read_raw()`)
 
 - [ ] **Step 1: Remove file I/O**
 
-Delete `write_state_file_inner`, `state_file_path()`, and the `build_state_snapshot` shim (now that `ipc_state_snapshot` is canonical). Run `rg 'state\.json|state_file_path|write_state_file_inner' margo/src` → expected empty (only doc-comment mentions remain, which you should update).
+Delete `write_state_file_inner`, `state_file_path()`, and the `build_state_snapshot` shim (now that `ipc_state_snapshot` is canonical). Run `rg 'state\.json|state_file_path|write_state_file_inner' mandir/src` → expected empty (only doc-comment mentions remain, which you should update).
 
 - [ ] **Step 2: Compile the whole workspace**
 
@@ -1203,7 +1203,7 @@ Expected: compiles. `rg -l 'state_json|state\.json' --type rust` should now only
 
 ```bash
 git add -A
-git commit -m "refactor(margo): delete state.json file writer (socket is the only IPC)"
+git commit -m "refactor(mandir): delete state.json file writer (socket is the only IPC)"
 ```
 
 ---
@@ -1227,12 +1227,12 @@ git commit -m "docs(mctl): describe socket IPC, drop dwl-ipc references"
 ### Task 8.2: Man pages + protocol doc
 
 **Files:**
-- Modify: `man/margo.1`, `man/mctl.1` (the IPC sections)
+- Modify: `man/mandir.1`, `man/mctl.1` (the IPC sections)
 - Create: `docs/ipc.md` (the protocol spec from the top of this plan)
 - Modify: `docs/protocol-matrix.md` (remove dwl-ipc-v2 advertised line; note it's gone)
 
-- [ ] **Step 1:** Rewrite the IPC sections of `margo.1` and `mctl.1` to document the socket (path, `MARGO_SOCKET`, `get`/`watch`/`dispatch`, topics). Add `mctl get`/`mctl watch` to `mctl.1` COMMANDS. Copy the protocol spec into `docs/ipc.md`.
-- [ ] **Step 2:** Lint: `groff -man -z man/margo.1 man/mctl.1` → no warnings.
+- [ ] **Step 1:** Rewrite the IPC sections of `mandir.1` and `mctl.1` to document the socket (path, `MANDIR_SOCKET`, `get`/`watch`/`dispatch`, topics). Add `mctl get`/`mctl watch` to `mctl.1` COMMANDS. Copy the protocol spec into `docs/ipc.md`.
+- [ ] **Step 2:** Lint: `groff -man -z man/mandir.1 man/mctl.1` → no warnings.
 - [ ] **Step 3: Commit**
 
 ```bash
@@ -1244,8 +1244,8 @@ git commit -m "docs(ipc): document the socket protocol (man + docs/ipc.md)"
 
 - [ ] **Step 1:** `cargo fmt --all && cargo fmt --all -- --check` → clean.
 - [ ] **Step 2:** `cargo clippy --workspace -- -D warnings` → clean (fix any lints inline).
-- [ ] **Step 3:** `cargo test -p margo` → green (incl. the new `ipc` test).
-- [ ] **Step 4:** Manual end-to-end: build margo + mctl + mshell from this branch, run a session, verify: bar updates live, `mctl get state` works, `mctl dispatch view 3` switches tags, `mctl watch tags <mon>` streams, lock screen wallpaper resolves.
+- [ ] **Step 3:** `cargo test -p mandir` → green (incl. the new `ipc` test).
+- [ ] **Step 4:** Manual end-to-end: build mandir + mctl + mshell from this branch, run a session, verify: bar updates live, `mctl get state` works, `mctl dispatch view 3` switches tags, `mctl watch tags <mon>` streams, lock screen wallpaper resolves.
 - [ ] **Step 5: Commit any fixups + push**
 
 ```bash
@@ -1265,10 +1265,10 @@ git push origin main
 - "Start from scratch, may break things" → no compat layer anywhere; old paths deleted in Phase 7. ✓
 
 **Open verification points flagged for the implementer (not gaps — confirm against code):**
-- `Arg` field names in `margo-config/src/types.rs` (Task 2.3).
-- `MargoState.loop_handle` field name (Task 2.3 / 2.4).
+- `Arg` field names in `mandir-config/src/types.rs` (Task 2.3).
+- `MandirState.loop_handle` field name (Task 2.3 / 2.4).
 - Whether the test `Fixture` runs `insert_ipc_source` (Task 3.2 — add `enable_ipc()` if not).
 - Exact dispatch action names for the repointed typed subcommands (Task 4.2 — cross-check `mctl actions --names`).
 - inotify/notify dependency removal (Task 5.1 step 3).
 
-**Type consistency:** `ipc_state_snapshot` (1.1) is used by `ipc_topic` (1.2), `ipc_push_watches` (3.1), and the test (3.2). `request_once`/`watch_stream` (4.1) are used in 4.2. `socket_path()` defined in margo (0.1), mctl (4.1), and shell (5.1) — three copies by design (no shared crate dependency between compositor and shell); all resolve `MARGO_SOCKET` → `$XDG_RUNTIME_DIR/margo/margo-ipc.sock`. Consistent.
+**Type consistency:** `ipc_state_snapshot` (1.1) is used by `ipc_topic` (1.2), `ipc_push_watches` (3.1), and the test (3.2). `request_once`/`watch_stream` (4.1) are used in 4.2. `socket_path()` defined in mandir (0.1), mctl (4.1), and shell (5.1) — three copies by design (no shared crate dependency between compositor and shell); all resolve `MANDIR_SOCKET` → `$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock`. Consistent.

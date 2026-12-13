@@ -36,8 +36,8 @@ pub(crate) const PLAN: &str = "Google Antigravity";
 /// `agy` on PATH, else the installer's `~/.local/bin/agy` (mshell runs
 /// under systemd and may not see the login shell's PATH).
 pub(crate) fn agy_binary() -> Option<PathBuf> {
-    margo_fs::path::find_in_path("agy").or_else(|| {
-        let p = margo_fs::xdg::home()?.join(".local/bin/agy");
+    mandir_fs::path::find_in_path("agy").or_else(|| {
+        let p = mandir_fs::xdg::home()?.join(".local/bin/agy");
         p.is_file().then_some(p)
     })
 }

@@ -1,10 +1,10 @@
-# community-plugins (noctalia) vs margo/mshell — review 2026-11-05 (margo 5.0.0)
+# community-plugins (noctalia) vs mandir/mshell — review 2026-11-05 (mandir 5.0.0)
 
 351 plugins: PORT 20, IMPROVE 36, HAVE 106, SKIP 189 (2026-12-02: sleep_timer and storage-manager ported; 9 more found already covered, 19 skipped) (2026-11 ports added five more to HAVE: screen-time, mathsym, media-downloader, wallpaper-brightness, flatpak-bg. global-menu was ported and removed again: on Wayland only XWayland GTK 3 apps with appmenu-gtk-module and KDE-themed Qt apps export a menu, so it stayed empty for the apps in use; do not port it again).
 Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT items were implemented in 4.9.0–5.0.0.
 `new` / `changed` mark plugins added or changed upstream since the 2026-11-04 review.
 
-## Port (no equivalent in margo/mshell)
+## Port (no equivalent in mandir/mshell)
 
 - **nextboot-selector** [medium] — Session menu "Reboot into…" submenu (+ mshellctl session reboot-into <entry>) via efibootmgr --bootnext through mshell-privileged/pkexec
   - Owner's firmware has two CachyOS installs (cachyos-nvme0 / cachyos-nvme1) plus fwupd with Timeout 0, so picking the other install today needs the firmware menu; nothing in mshell touches BootNext.
@@ -13,8 +13,8 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
   - Owner uses nvim with ~250 saved sessions in ~/.local/state/nvim/sessions; the launcher has tmux/ssh providers but nothing for nvim sessions.
   - missing: decode session files in ~/.local/state/nvim/sessions (%-encoded paths) into project dirs, sorted by mtime; open with `nvim -S <session>` (or `nvim -c "cd <dir>"`) in the default terminal; optional projects_dir scan
 - **qr-share** [medium] — network menu Hotspot/Wi-Fi "Show QR" + mshellctl qr (clipboard → QR popup)
-  - margo only decodes QR (mscreenshot scan via zbar); no QR generation exists. Pairs naturally with the new hotspot feature.
-  - missing: Wi-Fi QR (WIFI:T:WPA;S:..;P:..;;) for current network / margo-hotspot profile; clipboard text → QR popup to scan from phone; qrencode PNG rendering in a GTK popover
+  - mandir only decodes QR (mscreenshot scan via zbar); no QR generation exists. Pairs naturally with the new hotspot feature.
+  - missing: Wi-Fi QR (WIFI:T:WPA;S:..;P:..;;) for current network / mandir-hotspot profile; clipboard text → QR popup to scan from phone; qrencode PNG rendering in a GTK popover
 - **youtube-explorer** (new) [medium] — launcher provider `yt` feeding mshellctl play (mpv companion)
   - New plugin; no YouTube provider in our launcher, while yt-dlp + mpv and our mpv companion (mshellctl/src/mpv/ytdl.rs) already exist, so a native provider is cheap.
   - missing: `yt <query>` search via yt-dlp flat-playlist with thumbnails, channel results; play in mpv via existing mshellctl play/ytdl, queue into one mpv window; watch-later list and favourite channels feed; resume from saved position
@@ -33,8 +33,8 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **github-activity** [low] — mdash card / Github menu tab (+ optional bar count) (ours: mshell-frame/src/github.rs (no contributions))
   - Nothing shows the contribution heat-map; nice-to-have dashboard card, reuses the existing gh plumbing.
   - missing: contribution calendar via gh api graphql contributionsCollection; today / current-streak / year-total metric in the pill
-- **internal-keyboard** [low] — margo per-device input disable (config/mctl) + CC tile (ours: margo/src/libinput_config.rs (send_events only global / disable_trackpad))
-  - margo only has a global send_events_mode and disable_trackpad; no way to turn off the laptop keyboard alone. Useful only if the owner types on an external keyboard over the ThinkPad.
+- **internal-keyboard** [low] — mandir per-device input disable (config/mctl) + CC tile (ours: mandir/src/libinput_config.rs (send_events only global / disable_trackpad))
+  - mandir only has a global send_events_mode and disable_trackpad; no way to turn off the laptop keyboard alone. Useful only if the owner types on an external keyboard over the ThinkPad.
   - missing: disable just the built-in keyboard (match device name/sysname) while an external keyboard is used; toggle from CC tile / mctl with OSD; optional auto-disable when an external keyboard is plugged
 - **link-ip-monitor** [low] — bar widget + menu (or Network menu section)
   - No host-reachability monitor exists (only speed test); handy for home server/VPN endpoints but not essential.
@@ -46,10 +46,10 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
   - Text→QR generator; fold into the qr-share port rather than a separate widget.
   - missing: arbitrary text/URL → QR code display
 - **radio** [low] — mtune feature (internet radio: radio-browser.info search + favorites)
-  - No internet radio anywhere in margo/mtune; mtune's GStreamer backend can play streams directly.
+  - No internet radio anywhere in mandir/mtune; mtune's GStreamer backend can play streams directly.
   - missing: radio-browser.info station search; favorite stations; play HTTP streams in mtune (GStreamer backend)
 - **rss-notifier** [low] — mshell service + notifications (feeds in settings, optional menu)
-  - Nothing in margo reads RSS/Atom; useful for release feeds (e.g. upstream projects).
+  - Nothing in mandir reads RSS/Atom; useful for release feeds (e.g. upstream projects).
   - missing: poll RSS/Atom feeds; notify on new items with open-in-browser action; seen-item persistence
 - **shelf** [low] — native menu (GTK4 drop target) + bar pill
   - No drag-and-drop file shelf exists in mshell; GTK4 DnD makes it a natural native menu.
@@ -73,13 +73,13 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
   - Ours (4.9.0) has real plan limits + forecast, Codex limits, live sessions with jump/resume; the operator's reading, search and management features are the remaining gap.
   - missing: Read the session's last assistant reply inside the menu without switching windows; Full-text search across saved sessions (ours only lists recent ones from history.jsonl); Start a new session in a recent project from the menu; Usage history: when/where usage goes (per-project, per-hour) and an activity chart; CLAUDE.md file list with open-in-editor, and Claude Code plugin/skill management tab; Remote Control sessions (claude.ai/code links, sessions on other machines)
 - **claude-sessions** (changed) [medium] — Agents pill/menu + notification + launcher provider (ours: mshell-frame/src/agents/{limits,sessions,local_stats}.rs + menus/menu_widgets/agents/ + bars/bar_widgets/agents.rs)
-  - CHANGED (v1.7.0: focus on Umbriel and inside tmux) — not relevant, we already select tmux panes and use margo focuswindowid. The needs-you notification and per-session details are useful gaps.
+  - CHANGED (v1.7.0: focus on Umbriel and inside tmux) — not relevant, we already select tmux panes and use mandir focuswindowid. The needs-you notification and per-session details are useful gaps.
   - missing: Desktop notification (and red bell on the pill) when a session starts waiting for a permission/answer — ours only colours the lamp; Per-session detail: current tool (`Bash: npm test`), todo progress, model, permission mode, context size and estimated cost; Multiple accounts: sessions from several CLAUDE_CONFIG_DIRs, each with its own limits (ours reads one config dir); Launcher search of sessions (`/cs` equivalent); Remote Control chip / Elsewhere sessions
 - **crashes** [medium] — Crashes menu row action (ours: mshell-frame/src/crashes + menus/menu_widgets/crashes)
   - 4.9.0 ported the plugin minus its AI diagnosis (crashes/mod.rs says so). The owner develops a compositor/shell and uses Claude Code + Codex, so this is worth adding.
   - missing: One-click AI diagnosis: open a terminal running Claude Code/Codex on the dump (coredumpctl info/gdb + debuginfod guide), trying agents in order and skipping one that is out of quota
-- **hyprland-minimize** (new) [medium] — compositor feature (minimize = anonymous scratchpad) + Scratchpads widget/menu (ours: margo/src/state/scratchpad.rs, protocols/wlr_foreign_toplevel.rs, Scratchpads bar widget)
-  - Margo already hides windows via scratchpads (is_minimized) and the Scratchpads widget restores them, but real minimize requests from apps/taskbars are ignored. New in catalog.
+- **hyprland-minimize** (new) [medium] — compositor feature (minimize = anonymous scratchpad) + Scratchpads widget/menu (ours: mandir/src/state/scratchpad.rs, protocols/wlr_foreign_toplevel.rs, Scratchpads bar widget)
+  - Mandir already hides windows via scratchpads (is_minimized) and the Scratchpads widget restores them, but real minimize requests from apps/taskbars are ignored. New in catalog.
   - missing: honour xdg_toplevel set_minimized (app/CSD minimize buttons do nothing today: no minimize_request handler); honour wlr-foreign-toplevel SetMinimized/UnsetMinimized (currently a no-op) so dock/taskbar minimize works; explicit minimize / restore-last / restore-all actions (mctl + binds) instead of only toggle_scratchpad; list of minimized windows with restore-all in a menu
 - **mullvad** (new) [medium] — mvpn engine + mshell Vpn menu (ours: mvpn/src (engine/actions.rs, slot.rs, status.rs) + mshell-crates/mshell-frame/src/menus/menu_widgets/vpn/vpn_menu_widget.rs)
   - New plugin. mvpn already has far more (fastest/favorites/obfuscation/timer/leak test/lockdown/auto-connect/quantum), but multihop, daemon recovery, kernel-mismatch diagnosis and redeem are concrete gaps for the owner's daily VPN.
@@ -96,9 +96,9 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **containers** [low] — podman menu (ours: menus/menu_widgets/podman/podman_menu_widget.rs)
   - Our podman menu already has shell, logs, ports and lifecycle actions; opening web UIs is the useful gap.
   - missing: Click a container/port chip to open http://localhost:<port> in the browser; right-click copies the URL (our port_chip is a plain label); Host listening services with web UIs listed alongside containers; Docker runtime support (podman only today)
-- **cursor** [low] — Settings → Appearance cursor picker (ours: margo-config cursor_theme/cursor_size + mdots/src/theming.rs (apply_cursor_theme))
+- **cursor** [low] — Settings → Appearance cursor picker (ours: mandir-config cursor_theme/cursor_size + mdots/src/theming.rs (apply_cursor_theme))
   - Config keys and mdots theming exist, but mshell settings have no cursor picker (no cursor_theme in mshell-crates).
-  - missing: GUI theme + size picker that applies to margo, GTK, Qt/XWayland and the session env in one step; Warning when those settings disagree; Import Windows .cur/.ani packs / build Xcursor themes
+  - missing: GUI theme + size picker that applies to mandir, GTK, Qt/XWayland and the session env in one step; Warning when those settings disagree; Import Windows .cur/.ani packs / build Xcursor themes
 - **daily-wallpaper** [low] — wallpaper menu / settings (ours: mshell-cache/src/wallpaper.rs fetch_daily_wallpaper + config daily_wallpaper_*)
   - Bing/NASA daily wallpaper with locale is already native; only the caption and link are missing.
   - missing: Show the image caption/credit (Bing copyright, NASA title) in the wallpaper menu or a tooltip; "Learn more" link to Bing's page or the NASA article
@@ -117,9 +117,9 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **launcher-pass** [low] — launcher provider (ours: mshell-launcher/src/providers/pass.rs)
   - Native pass provider already copies/types password, OTP and any field; only the combined autotype and edit actions are missing.
   - missing: autotype login sequence (username, separator Tab, password, optional Enter) in one action; configurable clip timeout / type delays; open entry in terminal/editor (pass edit) action
-- **lunar-workspaces** [low] — MargoTags bar widget options (ours: mshell-crates/mshell-frame/src/bars/bar_widgets/margo_tags.rs (MargoTagsConfig in mshell-config/src/schema/config/bars.rs))
-  - Hyprland/Niri widget, but its presentation options map onto MargoTags, which today exposes only window_icons.
-  - missing: display mode: all tags / only active+occupied tags (MargoTagsConfig has only window_icons); per-state (focused/urgent/occupied/empty) custom glyph and pill colour
+- **lunar-workspaces** [low] — MandirTags bar widget options (ours: mshell-crates/mshell-frame/src/bars/bar_widgets/mandir_tags.rs (MandirTagsConfig in mshell-config/src/schema/config/bars.rs))
+  - Hyprland/Niri widget, but its presentation options map onto MandirTags, which today exposes only window_icons.
+  - missing: display mode: all tags / only active+occupied tags (MandirTagsConfig has only window_icons); per-state (focused/urgent/occupied/empty) custom glyph and pill colour
 - **lyrics** (changed) [low] — 1.8.0's candidate check (artist + length before taking an lrclib search hit) ported 2026-11-21; per-track timing nudges already native (lyrics/offsets.rs). Lyrics engine + Lyrics menu/pill (ours: mshell-crates/mshell-frame/src/lyrics.rs, mshell-crates/mshell-frame/src/menus/menu_widgets/lyrics/, mshell-crates/mshell-frame/src/bars/bar_widgets/lyrics.rs)
   - Changed (1.6.0): adds word-synced karaoke rendering, a format-priority chain across many (mostly Chinese) sources, translation/romanization pairing and categorized settings. Ours is lrclib-only and line-synced; only the offset/word-sync/fallback bits matter for this owner.
   - missing: word-level (enhanced LRC/karaoke) highlighting; ours parses only line-synced LRC; fallback lyric sources beyond lrclib (plugin chains NetEase/QQ/Kugou/Spotify/SPlayer with format priority); translation/romanization layer under each line; global timing offset setting; retry with backoff when every source fails (ours caches "none" only on a definitive miss)
@@ -132,8 +132,8 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **network-monitor** [low] — CPU dashboard Ports tab / Network pill (ours: mshell-crates/mshell-frame/src/menus/menu_widgets/cpu_dashboard/ports_tab.rs)
   - Listening ports (ss -tulpn) with confirmed kill and live throughput already exist; only the open-in-browser shortcut is missing.
   - missing: "Open" action that launches http://localhost:<port> for a listener; optional listening-port count next to throughput in the Network pill
-- **niri-workspace-preview** [low] — MargoTags option: proportional minimap per tag (ours: mshell-crates/mshell-frame/src/bars/bar_widgets/margo_tag_windows.rs)
-  - Niri-only plugin, but the minimap idea maps onto margo tags; ours shows only icons (window_icons) and the scroller ribbon.
+- **niri-workspace-preview** [low] — MandirTags option: proportional minimap per tag (ours: mshell-crates/mshell-frame/src/bars/bar_widgets/mandir_tag_windows.rs)
+  - Niri-only plugin, but the minimap idea maps onto mandir tags; ours shows only icons (window_icons) and the scroller ribbon.
   - missing: draw each tag as a tiny proportional map of its windows' geometry (active/urgent/floating colours, viewport outline) instead of icons
 - **paged-todo** [low] — notes menu Todos tab (ours: mshell-frame/src/menus/menu_widgets/notes/notes_menu_widget.rs)
   - Our Notes hub has a single flat Todos list (checkbox+text+delete); the plugin adds pages, details, reorder and export.
@@ -174,7 +174,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **wallpaper-widget** [low] — wallpaper bar widget gestures + wallpaper menu keyboard nav (ours: bar_widgets/wallpaper.rs + menus/wallpaper)
   - Same gap as wallpaper-switcher plus richer gestures; all wiring onto existing mshellctl wallpaper next/prev/random.
   - missing: scroll on pill = next/previous wallpaper; right-click = random wallpaper; tooltip shows current wallpaper filename; carousel keyboard nav (arrows/Enter, Space=random)
-- **workspace-restore** [low] — margo session_save/session_load extension (+ settings page) (ours: margo-config actions session_save/session_load)
+- **workspace-restore** [low] — mandir session_save/session_load extension (+ settings page) (ours: mandir-config actions session_save/session_load)
   - Hyprland-only plugin, but the idea maps: our session snapshot explicitly excludes windows, relying on spawn lines + window rules.
   - missing: per-tag saved app lists (app-id + launch command) relaunched at login; move already-open windows back to their saved tag/output on restore; optional auto-add of new apps to the current tag's list
 
@@ -197,10 +197,10 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **currency-exchange** — ours: mshell-launcher providers/calculator.rs (qalc currency conversion) — Currency conversion goes through the qalc backend (`100 $ to ₺`); a live rate pill is niche.
 - **default-apps** — ours: mshell-settings/src/default_apps_settings.rs — Native default-apps settings page already views/changes XDG defaults.
 - **dns-switcher** — ours: menus/menu_widgets/dns/dns_menu_widget.rs (Dns widget/menu) — Dns menu has the same Google/Cloudflare/OpenDNS/AdGuard/Quad9 presets plus Mullvad/Blocky/default modes.
-- **dropkitty** — ours: margo summon/focusapp + named scratchpads (margo/src/state/scratchpad.rs) — Drop-down terminal = named scratchpad/summon bind in margo; finished-command badge is kitty-specific polish.
+- **dropkitty** — ours: mandir summon/focusapp + named scratchpads (mandir/src/state/scratchpad.rs) — Drop-down terminal = named scratchpad/summon bind in mandir; finished-command badge is kitty-specific polish.
 - **emoji-picker** — ours: mshell-launcher providers emoji.rs + symbols.rs (launcher history frecency) — Launcher emoji (:) and symbols providers copy to clipboard with frecency ranking; a separate panel adds nothing material.
 - **file-search** — ours: mshell-launcher/src/providers/file_search/ — Native fs provider (fd/plocate index + nucleo, open/reveal) is a port of this plugin, with its search scopes (home / home + folders / whole system), extra folders and USB disks (indexed on command, one index per combination); the ncdu 'Space' tab is not ported.
-- **flatpak-bg** — ours: mshell-frame/src/flatpak_bg.rs + FlatpakBackground pill/menu — Ported 2026-11: `flatpak ps` vs margo windows (app id, last id segment, sandbox pid), stop via `flatpak kill`, ignore list; hidden without flatpak.
+- **flatpak-bg** — ours: mshell-frame/src/flatpak_bg.rs + FlatpakBackground pill/menu — Ported 2026-11: `flatpak ps` vs mandir windows (app id, last id segment, sandbox pid), stop via `flatpak kill`, ignore list; hidden without flatpak.
 - **flexa** — ours: mtune — Audio/system tuning app covers it.
 - **gamer-mode** — ours: mshell-core/src/game_mode.rs (+ CpuDashboard) — Game mode exists (effects off, DND, idle inhibit); plugin's SIGSTOP of background hogs/containers and power-profile switch aren't needed by this owner.
 - **geoip-monitor** — ours: bars/bar_widgets/ip.rs + menus/menu_widgets/ip (ipinfo.io city/region/country) — Ip widget already shows external IP with geo location.
@@ -209,20 +209,20 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **gslapper** — ours: mshell-wallpaper + mshellctl/src/mpv/paper (per-output video wallpaper) — Image + mpv video wallpapers per output already exist; gSlapper/GStreamer backend is just an alternative engine.
 - **headroom** — ours: mshell-frame/src/agents/limits.rs (Agents widget/menu) — Claude + Codex plan limits via the same OAuth usage endpoints with pace forecast are native; Antigravity limits are native too (via `agy /quota`).
 - **hotspot** — ours: mshell-utils/src/hotspot.rs + CC Hotspot tile + network menu — nmcli hotspot start/stop with iw/ip-neigh client list is native (ported from this plugin).
-- **hypr-layout-switcher** — ours: MargoLayoutSwitcher bar widget / MargoLayout menu — Per-tag layout display and cycling is native.
-- **hypr-screen-mirror** — ours: margo mirror_output/toggle_mirror actions (mctl mirror) + CC Mirror tile — Output mirroring is a compositor feature with a CC tile.
-- **hypr-submap** — ours: Keymode bar widget (+ toasts.keymode) — Shows margo keymode, hidden in default, click resets.
+- **hypr-layout-switcher** — ours: MandirLayoutSwitcher bar widget / MandirLayout menu — Per-tag layout display and cycling is native.
+- **hypr-screen-mirror** — ours: mandir mirror_output/toggle_mirror actions (mctl mirror) + CC Mirror tile — Output mirroring is a compositor feature with a CC tile.
+- **hypr-submap** — ours: Keymode bar widget (+ toasts.keymode) — Shows mandir keymode, hidden in default, click resets.
 - **hyprland-settings** — ours: mshell-settings (monitors/input/look pages) — Displays, input and look settings are native; the 15 s keep/revert idea is Hyprland-config-specific.
-- **hyprland-visual-editor** (changed) — ours: mshell-settings animations_settings / effects_settings + margo animation presets — Animation/border/effects editing exists natively; the change (2.0.4: border presets follow the applied palette, survive apply_theme, no global animation reset) is Hyprland-Lua-specific — our borders already follow matugen.
+- **hyprland-visual-editor** (changed) — ours: mshell-settings animations_settings / effects_settings + mandir animation presets — Animation/border/effects editing exists natively; the change (2.0.4: border presets follow the applied palette, survive apply_theme, no global animation reset) is Hyprland-Lua-specific — our borders already follow matugen.
 - **ideapad-conservation-mode** — ours: bar_widgets/power.rs + power menu (charge_control_end_threshold via mshell-privileged) — ThinkPad charge thresholds already handled; ideapad_acpi itself doesn't apply.
 - **input-echo-bar** — ours: show-keys mshell plugin (mshellctl plugin show-keys) — Key-combo display already covered by show-keys.
 - **ip-monitor** — ours: Ip bar widget + ip menu — Public/local IP already native; custom-command/IPC IP sources are niche.
-- **keybind-cheatsheet** — ours: Keybinds bar widget/menu + mkeys — Searchable margo keybinds already native; Fcitx5 doesn't apply.
+- **keybind-cheatsheet** — ours: Keybinds bar widget/menu + mkeys — Searchable mandir keybinds already native; Fcitx5 doesn't apply.
 - **keyboard-state** — ours: LockKeys bar widget — Caps/Num lock state already shown.
 - **keyviz** — ours: show-keys mshell plugin — Floating keystroke HUD already covered by show-keys.
 - **lid-guard** — ours: mshell-idle/src/lid_guard.rs (idle.inhibit_lid_switch with Keep Awake) — Logind handle-lid-switch inhibitor is native (in-process fd, ported from this plugin).
 - **mango-displays** — ours: mshell-crates/mshell-settings/src/monitors_settings.rs + Mirror CC tile (control_center/tiles) — Per-output resolution/refresh/scale/rotation with a revert countdown is in Settings → Monitors, and mirroring is a CC tile; the plugin goes through mango monitorrule files.
-- **mango_layouts** — ours: mshell-crates/mshell-frame/src/bars/bar_widgets/margo_layout.rs + menus/menu_widgets/margo_layout — MargoLayoutSwitcher widget + layout menu picks any of the 11 layouts per tag.
+- **mango_layouts** — ours: mshell-crates/mshell-frame/src/bars/bar_widgets/mandir_layout.rs + menus/menu_widgets/mandir_layout — MandirLayoutSwitcher widget + layout menu picks any of the 11 layouts per tag.
 - **mathsym** — ours: mshell-launcher/src/providers/symbols_math.rs (+ symbols_math.tsv) — Ported 2026-11: the full ~2900-symbol math table in the `.` provider, by description, LaTeX, Lean name, code point or pasted character; no fzf needed.
 - **mangowm-keymode** — ours: mshell-crates/mshell-frame/src/bars/bar_widgets/keymode.rs (+ toasts.keymode) — Keymode pill hides in default mode, click returns to default, optional toast on change: same as the plugin (hide_on_default/notify_change).
 - **media-island** — ours: mshell-crates/mshell-frame/src/menus/menu_widgets/media_player + mshell-osd toast_producer (now-playing toast) — Art/metadata/transport is the MediaPlayer menu, and the auto-preview on track change is covered by the now-playing state-change toast.
@@ -234,12 +234,12 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **niri-animations** — ours: mshell-crates/mshell-settings/src/animations_settings.rs — Settings → Animations has curated presets and master toggles applied via mctl reload.
 - **niri-displays** — ours: mshell-crates/mshell-settings/src/monitors_settings.rs + toggle_output dispatch — Output enable/disable, mode, scale, rotation and position with revert are native.
 - **niri-media-idle** — ours: mshell-crates/mshell-frame/src/audio_inhibit.rs (idle.inhibit_while_media) — Idle inhibit while MPRIS media plays is built in.
-- **niri-ribbon** — ours: mshell-crates/mshell-frame/src/bars/bar_widgets/scroller_ribbon.rs — ScrollerRibbon shows columns, viewport and hidden counts for margo's scroller.
+- **niri-ribbon** — ours: mshell-crates/mshell-frame/src/bars/bar_widgets/scroller_ribbon.rs — ScrollerRibbon shows columns, viewport and hidden counts for mandir's scroller.
 - **niri-rules-studio** — ours: mshell-crates/mshell-settings/src/window_rules_settings.rs (+ mctl config validation) — Window-rule GUI and validation exist natively.
-- **niri-workspace-stack** — ours: mshell-crates/mshell-frame/src/bars/bar_widgets/margo_tag_windows.rs (margo_tags.window_icons) — Active tag windows as clickable app icons already exist.
+- **niri-workspace-stack** — ours: mshell-crates/mshell-frame/src/bars/bar_widgets/mandir_tag_windows.rs (mandir_tags.window_icons) — Active tag windows as clickable app icons already exist.
 - **nvtop** — ours: mshell-crates/mshell-frame/src/menus/menu_widgets/cpu_dashboard/gpu_section.rs — CPU dashboard already has the iGPU section with process list; nvtop is not installed.
 - **ocr** — ours: mscreenshot/src/ocr.rs (mshellctl screenshot ocr, screenshot-ocr dispatch) — Region or --screen OCR via tesseract to clipboard with eng+tur default, psm and notification preview: covers the plugin fully.
-- **overview** — ours: margo compositor overview — Workspace overview lives in the compositor.
+- **overview** — ours: mandir compositor overview — Workspace overview lives in the compositor.
 - **pass** — ours: mshell-launcher/src/providers/pass.rs — Native pass provider with wl-copy --sensitive, 45 s clear, field copy and pass-otp OTP support.
 - **phone-connect** — ours: mshell-frame/src/valent/mod.rs + valent bar widget/menu — Valent integration covers battery, ring, ping, share, clipboard, sftp browse and pairing; owner uses Valent, not kdeconnect.
 - **phone-operate** — ours: mshell-frame/src/valent/scrcpy.rs (Valent menu mirror section) — Already ported: adb device list, scrcpy start/stop per device surviving restarts, wireless pair/connect, screen-off + extra args.
@@ -255,16 +255,16 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **resurrect** — ours: mdots — Declarative package/dotfiles restore covers it.
 - **run-path** — ours: mshell-launcher/src/providers/command.rs (+ file_search) — Command provider runs commands with PATH completion/history; file_search opens paths.
 - **screen-control** — ours: Settings → Monitors + twilight — Brightness, night light and monitor layout covered.
-- **screen-mirror** — ours: margo-config/src/actions.rs mirror_output/toggle_mirror + CC Mirror tile — Native compositor output mirroring (mctl mirror) with a control-center tile; no wl-mirror needed.
-- **screen-time** — ours: mshell-frame/src/screen_time + ScreenTime pill/menu — Ported 2026-11: native focused-app time from margo focus events, idle/lock aware, per-day JSON history with retention, Today / 7 days menu.
-- **scroll-indicator** (changed) — ours: mshell-frame/src/bars/bar_widgets/scroller_ribbon.rs (ScrollerRibbon) — Changed upstream but still Hyprland-only; margo's ScrollerRibbon already shows scroller column position.
+- **screen-mirror** — ours: mandir-config/src/actions.rs mirror_output/toggle_mirror + CC Mirror tile — Native compositor output mirroring (mctl mirror) with a control-center tile; no wl-mirror needed.
+- **screen-time** — ours: mshell-frame/src/screen_time + ScreenTime pill/menu — Ported 2026-11: native focused-app time from mandir focus events, idle/lock aware, per-day JSON history with retention, Today / 7 days menu.
+- **scroll-indicator** (changed) — ours: mshell-frame/src/bars/bar_widgets/scroller_ribbon.rs (ScrollerRibbon) — Changed upstream but still Hyprland-only; mandir's ScrollerRibbon already shows scroller column position.
 - **sharednd** — ours: mshell-frame/src/bars/bar_widgets/privacy/auto_dnd.rs — Already ported: auto DND while a PipeWire screencast is active, with ownership-aware restore.
 - **shell-command** — ours: mshell-launcher/src/providers/command.rs — Launcher command provider runs shell commands (plus terminal via scripts/tools).
 - **shelly** — ours: bar_widgets/system_update.rs + system_update menu — Update info for the shelly package manager; our system_update covers pacman/AUR/flatpak.
 - **sleep_timer** — ours: mshell-frame/src/sleep_timer + Keep Awake menu section + SleepTimer pill — Ported 2026-12-02: presets 15–90 min, ±5 min, pause every MPRIS/MPD player, then nothing/suspend/poweroff, 30 s fade, 1-minute "+10 min" notice, survives an mshell restart, `mshellctl sleep-timer`.
-- **special-workspaces** — ours: mshell-frame/src/bars/bar_widgets/scratchpads.rs + margo scratchpad actions — Hyprland special-workspace indicator; margo's Scratchpads bar widget is the equivalent.
+- **special-workspaces** — ours: mshell-frame/src/bars/bar_widgets/scratchpads.rs + mandir scratchpad actions — Hyprland special-workspace indicator; mandir's Scratchpads bar widget is the equivalent.
 - **speedtest-meter** — ours: mshell-utils/src/speedtest.rs + network menu — Already ported: Ookla/speedtest-cli with live gauge, ping/jitter/loss in the Network menu.
-- **split-reset** — ours: margo_layout menu reset_split button (resetmfact) — Reset split ratio via resetmfact already in the layout menu.
+- **split-reset** — ours: mandir_layout menu reset_split button (resetmfact) — Reset split ratio via resetmfact already in the layout menu.
 - **spotify-lyrics** — ours: bar_widgets/lyrics.rs + lyrics menu — Synced lyrics bar widget and menu already exist for any MPRIS player.
 - **spotify-media** — ours: bar_widgets/media_player.rs + media_player menu — Generic MPRIS media widget covers it; Spotify not used.
 - **ssh-launcher** — ours: mshell-launcher/src/providers/ssh.rs + ssh_sessions — Launcher ssh provider parses ~/.ssh/config.
@@ -281,16 +281,16 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **udiskie** — ours: bar_widgets/usb.rs + menus/usb (udisks2 watcher removable_drives) — Native udisks2 drive manager covers it; udiskie not installed.
 - **umbriel-displays** — ours: mshell-settings/src/monitors_settings.rs + monitors_arrange.rs — Umbriel-only; our monitors page has drag arrangement map, mode/refresh/rotation/scale with confirm-revert.
 - **umbriel-monitor-control** — ours: mshell-settings/src/monitors_arrange.rs — Umbriel-only; arrangement left/right/above/below + rotation already native.
-- **umbriel-submap** — ours: bar_widgets/keymode.rs + mshell-osd toast_producer (toasts.keymode) — Keymode pill hidden in default mode plus change toast is the margo equivalent.
+- **umbriel-submap** — ours: bar_widgets/keymode.rs + mshell-osd toast_producer (toasts.keymode) — Keymode pill hidden in default mode plus change toast is the mandir equivalent.
 - **usb-manager** — ours: bar_widgets/usb.rs + menus/usb + crate::removable_drives — Native port: mount/open, LUKS, safe-remove, auto-hide, right-click eject all; read-only fallback when the kernel refuses read-write (dirty NTFS) ported 2026-11-21; busy-drive toast names the holding processes (/proc walk) ported 2026-12-02.
 - **usbeehive** — ours: menus/power/usb_c_power.rs — USB-C PD role/wattage read natively from sysfs typec; connected-USB-device list is not useful enough to add.
 - **visualizerp** — ours: bar_widgets/audio_visualizer.rs (cava spectrum) — Bar visualizer exists; phase-locked oscilloscope needs a C PipeWire helper — cosmetic alternative, not worth it.
 - **web-launcher** — ours: mshell-launcher/src/providers/websearch.rs (favourite sites `web`) — Favourite-sites mode already in websearch provider.
 - **web-search** — ours: mshell-launcher/src/providers/websearch.rs — Engine prefixes + favourite sites cover it.
 - **webapp-maker** — ours: mshell-launcher/src/providers/webapp.rs — Native port: create/list/remove Chromium --app web apps with favicon.
-- **wallpaper-brightness** — ours: mshell-cache/src/wallpaper.rs apply_brightness + mshell-settings/src/wallpaper_brightness.rs — Ported 2026-11: `wallpaper.brightness_percent` (20–150) multiplied into the decoded display pixels (windows, margo-drawn copy, lock, greeter); slider in Settings and the Wallpaper menu; source files untouched.
-- **wl-screen-mirror** — ours: margo/src/mirror.rs + mirror_output action (mctl mirror) + CC Mirror tile — Compositor-native output mirroring with auto-stop and a CC tile; no wl-mirror needed.
-- **xwayland** — ours: bar_widgets/active_window.rs (XWayland badge from margo per-client flag) — Active-window pill already flags XWayland clients.
+- **wallpaper-brightness** — ours: mshell-cache/src/wallpaper.rs apply_brightness + mshell-settings/src/wallpaper_brightness.rs — Ported 2026-11: `wallpaper.brightness_percent` (20–150) multiplied into the decoded display pixels (windows, mandir-drawn copy, lock, greeter); slider in Settings and the Wallpaper menu; source files untouched.
+- **wl-screen-mirror** — ours: mandir/src/mirror.rs + mirror_output action (mctl mirror) + CC Mirror tile — Compositor-native output mirroring with auto-stop and a CC tile; no wl-mirror needed.
+- **xwayland** — ours: bar_widgets/active_window.rs (XWayland badge from mandir per-client flag) — Active-window pill already flags XWayland clients.
 
 ## SKIP
 
@@ -364,7 +364,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **jalali_calendar** — Iranian calendar; owner uses Gregorian.
 - **jetbrains-provider** — No JetBrains IDE in the owner's setup.
 - **k8s-status** — Owner uses podman, not Kubernetes.
-- **kanshi-profile** — margo has its own monitor profiles (mlayout).
+- **kanshi-profile** — mandir has its own monitor profiles (mlayout).
 - **keychron-battery** — Keychron mouse hardware.
 - **keymap** — Deprecated; keybinding editing already in keybinds_settings/mkeys.
 - **keysmith** — Password/JWT generator panel is a niche dev toy; pass and terminal cover it.
@@ -395,7 +395,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **nectarlink** — Service not used.
 - **neuralwatt** — Neuralwatt energy/LLM service not used.
 - **nightscout-monitor** — Glucose monitoring; not relevant.
-- **niri-active-workspace** — Niri-only; showing just the focused tag is a MargoTags display-mode tweak (see lunar-workspaces).
+- **niri-active-workspace** — Niri-only; showing just the focused tag is a MandirTags display-mode tweak (see lunar-workspaces).
 - **nix-monitor** — NixOS-only; owner is on Arch.
 - **nix-search** — Nixpkgs search; Arch package provider covers the Arch equivalent.
 - **nix-status** — NixOS generations; owner is on Arch.
@@ -404,7 +404,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **noctes** — Desktop sticky-note widgets; mshell has no desktop-widget layer and the Notes menu covers notes.
 - **noctwhspr** — Companion for hyprwhspr dictation, which is not installed.
 - **nothing-ear** — Nothing/CMF earbuds over RFCOMM; owner's paired devices are not Nothing.
-- **nwg-displays** — Profiles belong to nwg-displays (not used); margo is kanshi-compatible via wlr-output-management.
+- **nwg-displays** — Profiles belong to nwg-displays (not used); mandir is kanshi-compatible via wlr-output-management.
 - **obs-control** — OBS not in the stack; native screen recording covers it.
 - **obs-integration** — openSUSE Build Service; irrelevant on Arch.
 - **obsidian** — The only vault (~/.obsidian/english) is a small English-study reference set with no git and no daily notes, so daily capture + git sync would go unused.
@@ -446,8 +446,8 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **soundcore-buds** — Anker Soundcore hardware the owner does not have.
 - **spotify** — Spotify/spotify_player not used.
 - **super-productivity** — Super Productivity app not used by owner; todos live in the notes Todos tab.
-- **sway-mode** — Sway-only; margo equivalent (keymode pill + change toast) already exists.
-- **sway-scratchpad** — Sway-only; margo has a Scratchpads bar widget.
+- **sway-mode** — Sway-only; mandir equivalent (keymode pill + change toast) already exists.
+- **sway-scratchpad** — Sway-only; mandir has a Scratchpads bar widget.
 - **syncthing** — Syncthing not installed on owner machine.
 - **taildrop** — Tailscale not installed; phone file transfer covered by Valent.
 - **tailnet** — Tailscale not installed; owner uses Mullvad via mvpn.

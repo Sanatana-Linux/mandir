@@ -1,14 +1,14 @@
-//! Keybind cheatsheet source — parses margo's `config.conf` `bind =`
+//! Keybind cheatsheet source — parses mandir's `config.conf` `bind =`
 //! lines into grouped, display-ready shortcuts. Port of the noctalia
-//! `keybind-cheatsheet` plugin adapted to margo's Hyprland-shaped
+//! `keybind-cheatsheet` plugin adapted to mandir's Hyprland-shaped
 //! config: `bind = MODS,KEY,ACTION,ARGS  # optional description`.
 //!
 //! `source = <path>` / `include = <path>` are followed (tilde + relative
 //! resolution, loop-guarded) and `var = name,value` references expanded,
-//! as margo does. Descriptions come from a trailing
+//! as mandir does. Descriptions come from a trailing
 //! `#"quoted"` or plain `# comment`; otherwise we humanise the
 //! action/command. Binds are grouped into a few action-type
-//! categories since margo configs don't carry category headers.
+//! categories since mandir configs don't carry category headers.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -45,14 +45,14 @@ const CATEGORIES: &[&str] = &[
     "General",
 ];
 
-/// `~/.config/margo/config.conf` (or `$XDG_CONFIG_HOME/margo/...`).
+/// `~/.config/mandir/config.conf` (or `$XDG_CONFIG_HOME/mandir/...`).
 fn config_path() -> PathBuf {
-    margo_fs::xdg::margo_config_dir().join("config.conf")
+    mandir_fs::xdg::mandir_config_dir().join("config.conf")
 }
 
-/// The path of a `source = …` / `include = …` line (margo treats the two
+/// The path of a `source = …` / `include = …` line (mandir treats the two
 /// alike), with a whitespace-led `# comment` and one pair of enclosing
-/// quotes removed the way margo's parser does. `None` for other lines.
+/// quotes removed the way mandir's parser does. `None` for other lines.
 fn include_target(line: &str) -> Option<&str> {
     let (key, val) = line.split_once('=')?;
     if !matches!(key.trim(), "source" | "include") {
@@ -150,14 +150,14 @@ fn load_sections_from(path: &Path) -> Vec<Section> {
 /// non-bind lines.
 fn parse_bind(line: &str) -> Option<(&'static str, Keybind)> {
     let t = line.trim();
-    // `bind` plus margo's flag suffixes (`bindr`, `bindl`, `bindsp`, …).
+    // `bind` plus mandir's flag suffixes (`bindr`, `bindl`, `bindsp`, …).
     let rest = t.strip_prefix("bind")?;
     let flags_end = rest
         .find(|c: char| !c.is_ascii_alphabetic())
         .unwrap_or(rest.len());
     let (flags, rest) = rest.split_at(flags_end);
-    // Only the flags margo's parser accepts (`is_bind_key`: s/l/r/p/c).
-    // Hyprland's `binde`/`bindm` are not margo binds — margo skips them, so
+    // Only the flags mandir's parser accepts (`is_bind_key`: s/l/r/p/c).
+    // Hyprland's `binde`/`bindm` are not mandir binds — mandir skips them, so
     // the cheatsheet must not list them.
     if !flags
         .chars()
@@ -173,7 +173,7 @@ fn parse_bind(line: &str) -> Option<(&'static str, Keybind)> {
     let mut parts = body.splitn(3, ',');
     let mod_part = parts.next()?.trim();
     let key_raw = parts.next()?.trim();
-    // margo needs at least MODS,KEY,ACTION (the action may be empty).
+    // mandir needs at least MODS,KEY,ACTION (the action may be empty).
     let action_rest = parts.next()?.trim();
     if key_raw.is_empty() && mod_part.is_empty() {
         return None;
@@ -218,11 +218,11 @@ fn split_comment(body: &str) -> (&str, Option<String>) {
 /// Modifier display names in the order the cheatsheet shows them.
 const MOD_ORDER: &[&str] = &["Super", "Ctrl", "Shift", "Alt", "Hyper"];
 
-/// The modifiers of a bind's MODS field, in [`MOD_ORDER`]. Mirrors margo's
+/// The modifiers of a bind's MODS field, in [`MOD_ORDER`]. Mirrors mandir's
 /// `parse_modifiers`: case-insensitive `super`/`ctrl`/`shift`/`alt`/`hyper`
 /// (with optional `_l`/`_r`), `code:N` keycodes and `none`; unknown names are
-/// skipped, but a non-empty field with nothing margo recognises is `None`
-/// because margo drops that bind.
+/// skipped, but a non-empty field with nothing mandir recognises is `None`
+/// because mandir drops that bind.
 fn parse_mods(mod_part: &str) -> Option<Vec<&'static str>> {
     let mod_part = mod_part.trim();
     if mod_part.is_empty() || mod_part.eq_ignore_ascii_case("none") {
@@ -236,7 +236,7 @@ fn parse_mods(mod_part: &str) -> Option<Vec<&'static str>> {
             continue;
         }
         let name = if let Some(code) = t.strip_prefix("code:") {
-            // margo counts any `code:` token as a modifier, known or not.
+            // mandir counts any `code:` token as a modifier, known or not.
             matched = true;
             match code.trim().parse::<u32>().unwrap_or(0) {
                 133 | 134 => Some("Super"),
@@ -280,7 +280,7 @@ fn parse_mods(mod_part: &str) -> Option<Vec<&'static str>> {
     )
 }
 
-/// Record a `var = name,value` line (margo's config variables). Returns
+/// Record a `var = name,value` line (mandir's config variables). Returns
 /// `false` for any other line.
 fn read_var(line: &str, vars: &mut HashMap<String, String>) -> bool {
     let Some((key, val)) = line.split_once('=') else {
@@ -312,7 +312,7 @@ fn read_var(line: &str, vars: &mut HashMap<String, String>) -> bool {
 }
 
 /// Expand `$name` / `${name}` for names defined by an earlier `var =`;
-/// anything else (`$HOME`, `$1`, `$(…)`) is left untouched, as in margo.
+/// anything else (`$HOME`, `$1`, `$(…)`) is left untouched, as in mandir.
 fn expand_vars(value: &str, vars: &HashMap<String, String>) -> String {
     if vars.is_empty() || !value.contains('$') {
         return value.to_string();
@@ -472,7 +472,7 @@ fn categorise(action: &str, args: &str) -> &'static str {
 mod tests {
     use super::*;
 
-    /// A config tree exercising `source =` the way margo resolves it: a bare
+    /// A config tree exercising `source =` the way mandir resolves it: a bare
     /// relative path, a nested include, a self-include loop, a commented-out
     /// source, plus bind flag variants and descriptions.
     fn fixture() -> tempfile::TempDir {
@@ -513,33 +513,33 @@ mod tests {
         let sections = load_sections_from(&dir.path().join("config.conf"));
         let binds = all_binds(&sections);
         // 6 bind lines in the tree, one is a commented-out source's and one
-        // is a Hyprland-only `binde` margo doesn't load.
+        // is a Hyprland-only `binde` mandir doesn't load.
         assert_eq!(binds.len(), 4, "{binds:#?}");
         assert!(binds.iter().any(|b| b.desc == "Terminal"));
         assert!(binds.iter().any(|b| b.desc == "launcher"));
     }
 
-    /// Golden check against margo's own parser: the cheatsheet must see
-    /// exactly the key binds margo loads from the same include tree (minus
-    /// the chvt binds margo injects into every config).
+    /// Golden check against mandir's own parser: the cheatsheet must see
+    /// exactly the key binds mandir loads from the same include tree (minus
+    /// the chvt binds mandir injects into every config).
     #[test]
-    fn sees_the_same_binds_as_margo() {
+    fn sees_the_same_binds_as_mandir() {
         let dir = fixture();
         let injected = {
             let empty = dir.path().join("empty.conf");
             std::fs::write(&empty, "").unwrap();
-            margo_config::parse_config(Some(&empty))
+            mandir_config::parse_config(Some(&empty))
                 .unwrap()
                 .key_bindings
                 .len()
         };
-        let margo = margo_config::parse_config(Some(&dir.path().join("config.conf")))
+        let mandir = mandir_config::parse_config(Some(&dir.path().join("config.conf")))
             .unwrap()
             .key_bindings
             .len()
             - injected;
         let ours = all_binds(&load_sections_from(&dir.path().join("config.conf"))).len();
-        assert_eq!(ours, margo);
+        assert_eq!(ours, mandir);
     }
     fn bind(line: &str) -> Keybind {
         parse_bind(line)
@@ -548,7 +548,7 @@ mod tests {
     }
 
     #[test]
-    fn bind_flag_suffixes_follow_margo() {
+    fn bind_flag_suffixes_follow_mandir() {
         for ok in [
             "bind", "binds", "bindl", "bindr", "bindp", "bindc", "bindsl", "bindlr",
         ] {
@@ -741,8 +741,8 @@ mod tests {
     }
 
     #[test]
-    fn include_and_commented_or_quoted_sources_match_margo() {
-        // margo treats `include` like `source`, strips a ` # comment` after
+    fn include_and_commented_or_quoted_sources_match_mandir() {
+        // mandir treats `include` like `source`, strips a ` # comment` after
         // the path and one pair of enclosing quotes (either kind).
         let dir = tempfile::tempdir().unwrap();
         let conf = dir.path().join("config.conf");
@@ -771,18 +771,18 @@ mod tests {
             .map(|b| b.key.clone())
             .collect();
         assert_eq!(keys, ["A", "B", "C", "D"]);
-        assert_eq!(keys.len(), margo_bind_count(&conf, dir.path()));
+        assert_eq!(keys.len(), mandir_bind_count(&conf, dir.path()));
     }
 
-    /// Binds margo itself loads from `conf`, minus the ones it injects.
-    fn margo_bind_count(conf: &Path, dir: &Path) -> usize {
-        let empty = dir.join("margo-empty.conf");
+    /// Binds mandir itself loads from `conf`, minus the ones it injects.
+    fn mandir_bind_count(conf: &Path, dir: &Path) -> usize {
+        let empty = dir.join("mandir-empty.conf");
         std::fs::write(&empty, "").unwrap();
-        let injected = margo_config::parse_config(Some(&empty))
+        let injected = mandir_config::parse_config(Some(&empty))
             .unwrap()
             .key_bindings
             .len();
-        margo_config::parse_config(Some(conf))
+        mandir_config::parse_config(Some(conf))
             .unwrap()
             .key_bindings
             .len()
@@ -802,7 +802,7 @@ mod tests {
     }
 
     #[test]
-    fn modifier_vocabulary_matches_margo() {
+    fn modifier_vocabulary_matches_mandir() {
         assert_eq!(
             bind("bind = SUPER_L+ctrl_r,q,killclient").mods,
             ["Super", "Ctrl"]
@@ -812,22 +812,22 @@ mod tests {
             ["Super", "Shift"]
         );
         assert_eq!(bind("bind = HYPER,q,killclient").mods, ["Hyper"]);
-        // Names margo doesn't know are ignored next to known ones…
+        // Names mandir doesn't know are ignored next to known ones…
         assert_eq!(bind("bind = LOGO+SHIFT,q,killclient").mods, ["Shift"]);
-        // …and a field with none it knows makes margo drop the bind.
+        // …and a field with none it knows makes mandir drop the bind.
         assert!(parse_bind("bind = MOD,q,killclient").is_none());
         assert!(parse_bind("bind = win+mod4,q,killclient").is_none());
     }
 
     #[test]
     fn binds_need_mods_key_and_action() {
-        // margo rejects a bind with fewer than three fields.
+        // mandir rejects a bind with fewer than three fields.
         assert!(parse_bind("bind = SUPER,q").is_none());
         assert!(parse_bind("bind = SUPER").is_none());
     }
 
     #[test]
-    fn var_references_expand_like_margo() {
+    fn var_references_expand_like_mandir() {
         let dir = tempfile::tempdir().unwrap();
         let conf = dir.path().join("config.conf");
         std::fs::write(
@@ -849,9 +849,9 @@ mod tests {
     }
 
     /// Per-bind golden check: the modifiers the cheatsheet shows are exactly
-    /// the ones margo binds, for every spelling margo accepts or rejects.
+    /// the ones mandir binds, for every spelling mandir accepts or rejects.
     #[test]
-    fn modifiers_match_margo_bind_for_bind() {
+    fn modifiers_match_mandir_bind_for_bind() {
         let dir = tempfile::tempdir().unwrap();
         let conf = dir.path().join("config.conf");
         std::fs::write(
@@ -869,13 +869,13 @@ mod tests {
              bind = SUPER,j\n",
         )
         .unwrap();
-        let margo: Vec<Vec<&str>> = margo_config::parse_config(Some(&conf))
+        let mandir: Vec<Vec<&str>> = mandir_config::parse_config(Some(&conf))
             .unwrap()
             .key_bindings
             .iter()
             .filter(|b| b.action != "chvt")
             .map(|b| {
-                use margo_config::Modifiers as M;
+                use mandir_config::Modifiers as M;
                 [
                     (M::LOGO, "Super"),
                     (M::CTRL, "Ctrl"),
@@ -893,6 +893,6 @@ mod tests {
             .iter()
             .map(|b| b.mods.clone())
             .collect();
-        assert_eq!(ours, margo);
+        assert_eq!(ours, mandir);
     }
 }

@@ -18,7 +18,7 @@
 //! most recently opened first, then never-opened ones in configured
 //! order. Enter opens the site with `xdg-open`; Ctrl+Enter copies its
 //! URL. Favicons are fetched once per domain from Google's s2 favicon
-//! service on a worker thread and cached in `~/.cache/margo/favicons/`
+//! service on a worker thread and cached in `~/.cache/mandir/favicons/`
 //! (the setting can turn fetching off; rows then use the generic browser
 //! icon).
 
@@ -308,12 +308,12 @@ impl Favicons {
 }
 
 fn favicon_dir() -> PathBuf {
-    margo_fs::xdg::cache_home().join("margo").join("favicons")
+    mandir_fs::xdg::cache_home().join("mandir").join("favicons")
 }
 
 fn site_mru_path() -> PathBuf {
-    margo_fs::xdg::cache_home()
-        .join("margo")
+    mandir_fs::xdg::cache_home()
+        .join("mandir")
         .join("launcher_web_mru.json")
 }
 

@@ -1,11 +1,11 @@
-# mcal — calendar for margo (design)
+# mcal — calendar for mandir (design)
 
 Status: **approved to plan** (user delegated the open decisions: "sen karar ver haydi", 2026-07-03)
 Port source: `~/.kod/dankcalendar` (danklinux/DankCalendar — Go core + Quickshell QML)
 
 ## 1. Goal
 
-Bring real calendar **events** into margo. Today margo's clock pill opens a
+Bring real calendar **events** into mandir. Today mandir's clock pill opens a
 calendar menu (`mshell-frame/.../menus/menu_widgets/calendar.rs`) that is a
 hero card + a bare `gtk::Calendar` month grid — **no events, no accounts, no
 sync**. mcal grows that surface into an event-aware calendar backed by a
@@ -23,7 +23,7 @@ the daemon/OAuth/tray machinery.
 ### In (slice 1)
 - **`mcal`** — new GTK-free crate: domain types, ICS parsing, RRULE
   recurrence expansion, local + remote-ICS providers, a reactive event store.
-- **Local provider** — read `~/.config/margo/calendars/*.ics` and directories
+- **Local provider** — read `~/.config/mandir/calendars/*.ics` and directories
   of `.ics` files (mirrors dankcalendar's `internal/providers/local`).
 - **Remote ICS provider** — fetch subscription URLs (e.g. a Google Calendar
   "secret iCal address", a shared `.ics`) over `ureq`, disk-cached (mirrors
@@ -43,7 +43,7 @@ two (write-back, reminders) are the natural slice-2 candidates.
 ## 3. Architecture
 
 ```
-                    ~/.config/margo/calendars/*.ics   (local files/dirs)
+                    ~/.config/mandir/calendars/*.ics   (local files/dirs)
                     subscription URLs (config)         (remote .ics over ureq)
                               │
                               ▼
@@ -67,7 +67,7 @@ two (write-back, reminders) are the natural slice-2 candidates.
 
 **Why the core is GTK-free** (the decision the user delegated): testability
 (`cargo test --workspace` — the CI gate — exercises ICS/RRULE headlessly),
-reuse (a future `mcal` CLI or daemon links the core without GTK), and margo's
+reuse (a future `mcal` CLI or daemon links the core without GTK), and mandir's
 existing non-GTK-core / GTK-UI split. The reactive glue is `reactive_graph`
 (already a workspace dep, used across mshell) — not GTK — so the GTK UI
 subscribes to it the same way other menu widgets subscribe to services.
@@ -143,7 +143,7 @@ pub trait Provider {
 - `provider/local.rs` — read `.ics` files/dirs under the configured root
   (create the root if missing, like the Go local provider).
 - `provider/remote_ics.rs` — `ureq` GET each subscription URL, cache the body
-  under `mshell-cache` (or `~/.cache/margo/mcal/`), parse, expand. Network runs
+  under `mshell-cache` (or `~/.cache/mandir/mcal/`), parse, expand. Network runs
   off the GTK thread (spawned), results pushed into the store.
 
 ### 4.5 Reactive store (`store.rs`)
@@ -155,7 +155,7 @@ fetches (async). The UI reads a derived "events for day D" via `reactive_graph`.
 ### 4.6 Config (`mshell-config`)
 ```yaml
 calendars:
-  local_dir: ~/.config/margo/calendars   # default
+  local_dir: ~/.config/mandir/calendars   # default
   subscriptions:
     - name: Work
       url: https://calendar.google.com/…/basic.ics

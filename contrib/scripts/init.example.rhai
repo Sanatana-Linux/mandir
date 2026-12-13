@@ -1,13 +1,13 @@
-// Example ~/.config/margo/init.rhai
+// Example ~/.config/mandir/init.rhai
 //
-// Drop this at $XDG_CONFIG_HOME/margo/init.rhai (typically
-// ~/.config/margo/init.rhai) and margo will evaluate it once at
+// Drop this at $XDG_CONFIG_HOME/mandir/init.rhai (typically
+// ~/.config/mandir/init.rhai) and mandir will evaluate it once at
 // compositor startup, after exec_once and before the event loop.
 //
 // What you can do today (Phase 2):
 //
 //   * Inspect compositor state via read-only bindings.
-//   * Invoke any registered margo dispatch action via dispatch().
+//   * Invoke any registered mandir dispatch action via dispatch().
 //   * Combine several actions into one logical operation that runs
 //     atomically without round-tripping through `mctl`.
 //
@@ -76,7 +76,7 @@ fn focus_mode_on() {
 
 // ── Phase 3 forward-compat (registers but does not fire today) ──────
 //
-// These calls are recognized but log-only until margo Phase 3 wires
+// These calls are recognized but log-only until mandir Phase 3 wires
 // the event sites. Writing them today is harmless — when Phase 3
 // ships, your handlers light up automatically.
 

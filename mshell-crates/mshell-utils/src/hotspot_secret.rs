@@ -5,7 +5,7 @@
 //! went to NetworkManager on the `nmcli … password <pw>` argv, which every
 //! local user can read from `/proc/<pid>/cmdline`.
 //!
-//! Now it is a secret of the `margo-hotspot` connection profile
+//! Now it is a secret of the `mandir-hotspot` connection profile
 //! (`802-11-wireless-security.psk`, system-owned, so NetworkManager keeps
 //! it in its root-only `system-connections` store). It travels to
 //! NetworkManager only in the settings dict of a D-Bus `Update2` /
@@ -53,7 +53,7 @@ pub fn with_psk(mut settings: Settings, psk: &str) -> Result<Settings, String> {
     Ok(settings)
 }
 
-/// A new `margo-hotspot` profile: what `nmcli device wifi hotspot` creates
+/// A new `mandir-hotspot` profile: what `nmcli device wifi hotspot` creates
 /// (AP mode, IPv4 shared, IPv6 ignored, never autoconnect) with `psk` as
 /// its WPA2 key.
 pub fn new_profile(ssid: &str, psk: &str, uuid: &str) -> Result<Settings, String> {
@@ -91,7 +91,7 @@ async fn system_bus() -> Result<zbus::Connection, String> {
         .map_err(|e| format!("system bus: {e}"))
 }
 
-/// The `margo-hotspot` profile's object path and (secret-free) settings.
+/// The `mandir-hotspot` profile's object path and (secret-free) settings.
 async fn find_profile(
     bus: &zbus::Connection,
 ) -> Result<Option<(OwnedObjectPath, Settings)>, String> {
@@ -116,14 +116,14 @@ async fn find_profile(
     Ok(None)
 }
 
-/// Whether NetworkManager has a `margo-hotspot` profile.
+/// Whether NetworkManager has a `mandir-hotspot` profile.
 pub async fn profile_exists() -> Result<bool, String> {
     let bus = system_bus().await?;
     Ok(find_profile(&bus).await?.is_some())
 }
 
 /// Store `password` as the hotspot's WPA2 key in NetworkManager: into the
-/// existing `margo-hotspot` profile, or a new one named `ssid`. The secret
+/// existing `mandir-hotspot` profile, or a new one named `ssid`. The secret
 /// goes over D-Bus only (never an argv, never the shell config).
 pub async fn store_password(ssid: &str, password: &str) -> Result<(), String> {
     tokio::time::timeout(

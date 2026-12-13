@@ -4,7 +4,7 @@
 //!
 //! * [`Snapshot`] — a plain-data mirror of playback + library state. The
 //!   main thread writes it on every `PlayerState` change; the tray and the
-//!   `org.margo.Tune` interface read it.
+//!   `org.mandir.Tune` interface read it.
 //! * [`AppCommand`] — actions the tray / interface send back; a
 //!   main-context receiver in `Application` applies each to the player.
 
@@ -46,7 +46,7 @@ pub struct Snapshot {
     /// whole snapshot already goes out together on `Changed`.
     pub queue_entries: Vec<(String, String, u64)>,
     pub library_roots: Vec<String>,
-    /// Names of the saved playlists (`~/.config/margo/mtune/playlists/`).
+    /// Names of the saved playlists (`~/.config/mandir/mtune/playlists/`).
     pub playlists: Vec<String>,
     pub scanning: bool,
     pub scan_done: u32,
@@ -93,7 +93,7 @@ pub fn new_shared() -> SharedSnapshot {
     Arc::new(Mutex::new(Snapshot::default()))
 }
 
-/// An action from the tray or the `org.margo.Tune` interface, applied on the
+/// An action from the tray or the `org.mandir.Tune` interface, applied on the
 /// main context by `Application`.
 #[derive(Debug, Clone)]
 pub enum AppCommand {

@@ -90,7 +90,7 @@ static SIDE_SAVE_TOASTED: std::sync::Mutex<Vec<std::path::PathBuf>> =
 /// `mtune.toml`, …): a failure is logged every time and toasted once per
 /// file until a save to it succeeds again, so a slider drag over a broken
 /// file doesn't stack toasts.
-pub fn report_side_save(path: &std::path::Path, res: Result<(), margo_fs::side_file::SaveError>) {
+pub fn report_side_save(path: &std::path::Path, res: Result<(), mandir_fs::side_file::SaveError>) {
     let mut toasted = SIDE_SAVE_TOASTED.lock().unwrap_or_else(|e| e.into_inner());
     match res {
         Ok(()) => toasted.retain(|p| p != path),
@@ -121,7 +121,7 @@ mod tests {
         let mut rx = subscribe();
         let path = std::path::Path::new("/nonexistent/side-save-test.json");
         let fail = || {
-            Err(margo_fs::side_file::SaveError::Unparseable {
+            Err(mandir_fs::side_file::SaveError::Unparseable {
                 path: path.to_path_buf(),
                 error: "oops".into(),
             })

@@ -73,7 +73,7 @@ const ENTRIES: &[Entry] = &[
     Entry {
         prefix: "",
         example: "wallpaper next / night / screenshot region",
-        description: "Margo — compositor quick-actions",
+        description: "Mandir — compositor quick-actions",
         icon: "preferences-desktop-symbolic",
     },
     Entry {
@@ -168,7 +168,7 @@ const ENTRIES: &[Entry] = &[
     },
     Entry {
         prefix: "nv <project>",
-        example: "nv margo",
+        example: "nv mandir",
         description: "Neovim — reopen a saved session / project in the terminal",
         icon: "nvim",
     },
@@ -228,7 +228,7 @@ const ENTRIES: &[Entry] = &[
     },
     Entry {
         prefix: "cc [query]",
-        example: "cc margo",
+        example: "cc mandir",
         description: "Claude Code sessions — jump to a running one, resume a recent one",
         icon: "ai-agents-symbolic",
     },
@@ -408,11 +408,11 @@ mod tests {
         (session.on_activate)();
         assert_eq!(*captured.borrow(), "lock");
 
-        let margo = items
+        let mandir = items
             .iter()
-            .find(|i| i.description.starts_with("Margo"))
+            .find(|i| i.description.starts_with("Mandir"))
             .unwrap();
-        (margo.on_activate)();
+        (mandir.on_activate)();
         assert_eq!(*captured.borrow(), "wallpaper next");
 
         let settings = items
@@ -461,7 +461,7 @@ mod tests {
         let p = make(captured.clone());
         let items = p.search(";claude");
         for (prefix, expected) in [
-            ("cc [query]", "cc margo"),
+            ("cc [query]", "cc mandir"),
             ("ai <question>", "ai what does set -euo pipefail do"),
         ] {
             let row = items.iter().find(|i| i.name.starts_with(prefix)).unwrap();

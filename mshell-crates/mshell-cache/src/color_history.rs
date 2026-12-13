@@ -159,7 +159,7 @@ fn save_to(path: &Path, colors: &[Rgba]) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir)?;
     }
-    margo_fs::atomic_write::atomic_write(path, &bytes)
+    mandir_fs::atomic_write::atomic_write(path, &bytes)
 }
 
 fn persist() {

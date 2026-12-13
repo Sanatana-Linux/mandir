@@ -79,7 +79,7 @@ pub fn wind_speed_unit_short(temperature_unit: &TemperatureUnit) -> &'static str
 }
 
 /// Human-readable condition summary — the worded description GNOME's
-/// OpenWeather shows next to the icon (margo previously rendered the
+/// OpenWeather shows next to the icon (mandir previously rendered the
 /// icon only). `is_day` only affects the clear-sky wording.
 pub fn condition_label(condition: &WeatherCondition, is_day: bool) -> &'static str {
     match condition {
@@ -173,8 +173,8 @@ pub fn spawn_weather_watcher<C>(
 /// the provider is unreachable or rate-limited — including across restarts,
 /// where the in-memory `weather_service().weather` starts empty.
 fn weather_cache_path() -> std::path::PathBuf {
-    let base = margo_fs::xdg::cache_home();
-    base.join("margo").join("weather.json")
+    let base = mandir_fs::xdg::cache_home();
+    base.join("mandir").join("weather.json")
 }
 
 /// Persist the last good weather snapshot (called on every successful fetch).

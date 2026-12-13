@@ -2,7 +2,7 @@
 //! and the dashboard calendar grid (both consumed by the `mcal` core):
 //!
 //! 1. **Local folder** — a directory of `.ics` files / sub-directories.
-//!    Blank resolves to `~/.config/margo/calendars`.
+//!    Blank resolves to `~/.config/mandir/calendars`.
 //! 2. **Refresh interval** — how often remote subscriptions are re-fetched.
 //! 3. **Subscriptions** — remote iCal (`.ics`) URLs. Read-only, no OAuth:
 //!    paste a public or "secret address in iCal format" URL. Each has an
@@ -275,7 +275,7 @@ impl Component for CalendarSettingsModel {
                     set_xalign: 0.0,
                     set_wrap: true,
                     set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                    set_label: "Online calendars connected via OAuth (Google). Adding one opens your browser to sign in; it needs ~/.config/margo/mcal/credentials.toml first. Events merge into the agenda and grid.",
+                    set_label: "Online calendars connected via OAuth (Google). Adding one opens your browser to sign in; it needs ~/.config/mandir/mcal/credentials.toml first. Events merge into the agenda and grid.",
                 },
 
                 #[local_ref]
@@ -308,7 +308,7 @@ impl Component for CalendarSettingsModel {
                     set_xalign: 0.0,
                     set_wrap: true,
                     set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                    set_label: "A folder of .ics files. Each file is one calendar; a sub-directory groups several files into one. Blank uses ~/.config/margo/calendars.",
+                    set_label: "A folder of .ics files. Each file is one calendar; a sub-directory groups several files into one. Blank uses ~/.config/mandir/calendars.",
                 },
 
                 gtk::Box {
@@ -322,7 +322,7 @@ impl Component for CalendarSettingsModel {
                         local_entry -> gtk::Entry {
                             set_valign: gtk::Align::Center,
                             set_hexpand: true,
-                            set_placeholder_text: Some("~/.config/margo/calendars"),
+                            set_placeholder_text: Some("~/.config/mandir/calendars"),
                             connect_changed[sender] => move |e| sender.input(CalendarSettingsInput::SetLocalDir(e.text().to_string())),
                         },
                     },
@@ -461,7 +461,7 @@ impl Component for CalendarSettingsModel {
                 }
                 Ok(None) => mshell_launcher::notify::toast(
                     "Calendar",
-                    "Add your Google OAuth client to ~/.config/margo/mcal/credentials.toml first.",
+                    "Add your Google OAuth client to ~/.config/mandir/mcal/credentials.toml first.",
                 ),
                 Err(e) => {
                     mshell_launcher::notify::toast("Calendar", format!("Credentials error: {e}"))

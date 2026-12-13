@@ -8,7 +8,7 @@ card to a DESIGN.md §12 "panel" surface with a real queue browser
 (now-playing, seek, transport, shuffle/repeat, speed, library root,
 playlists, launch/open).
 
-**Architecture:** One new read-only `org.margo.Tune` property
+**Architecture:** One new read-only `org.mandir.Tune` property
 (`QueueEntries`) carries the queue's song list to the shell, mirrored
 into `MtunePlayer` the same way every other property already is. The
 menu widget itself is restructured (not rewritten from scratch): the
@@ -19,7 +19,7 @@ a hand-rolled §12 header + a scrollable queue section using the
 Clipboard/Notifications "cap the inner list, not the outer scroller"
 pattern.
 
-**Tech Stack:** Rust, relm4 0.11 (GTK4), zbus 5.15 (`org.margo.Tune`),
+**Tech Stack:** Rust, relm4 0.11 (GTK4), zbus 5.15 (`org.mandir.Tune`),
 `wayle_core::Property<T>`, `grass`-compiled SCSS.
 
 **Spec:** `docs/superpowers/specs/2026-09-05-mtune-menu-redesign-design.md`
@@ -44,7 +44,7 @@ pattern.
 
 | File | Responsibility | Task |
 |---|---|---|
-| `mtune/src/dbus.rs` | `QueueEntries` read-only property on `org.margo.Tune` | 1 |
+| `mtune/src/dbus.rs` | `QueueEntries` read-only property on `org.mandir.Tune` | 1 |
 | `mtune/src/bridge.rs` | `Snapshot.queue_entries: Vec<(String,String,u64)>` | 1 |
 | `mtune/src/application.rs` | `refresh_bridge()` populates it from `queue.song_at(i)` | 1 |
 | `mshell-crates/mshell-services/src/mtune.rs` | `MtunePlayer.queue_entries: Property<...>`; `remove_index()` proxy | 2 |
@@ -56,7 +56,7 @@ pattern.
 
 ---
 
-## Task 1: mtune exposes `QueueEntries` on `org.margo.Tune`
+## Task 1: mtune exposes `QueueEntries` on `org.mandir.Tune`
 
 **Files:**
 - Modify: `mtune/src/bridge.rs` (`Snapshot` struct ~L16-41, `Default` impl ~L44-68)
@@ -68,7 +68,7 @@ pattern.
   (`mtune/src/audio/queue.rs`, unchanged), `Song::title()/artist() -> String`,
   `Song::duration() -> u64` (`mtune/src/audio/song.rs`, unchanged).
 - Produces: `Snapshot.queue_entries: Vec<(String, String, u64)>` (title,
-  artist, duration_secs); `org.margo.Tune`'s `QueueEntries` property of
+  artist, duration_secs); `org.mandir.Tune`'s `QueueEntries` property of
   the same shape. Task 2 mirrors this exact tuple shape — do not add a
   4th field or a wrapper struct without updating Task 2 too.
 
@@ -141,7 +141,7 @@ already-tested `Queue::song_at`; nothing new to unit-test in isolation
 ```bash
 git add mtune/src/bridge.rs mtune/src/application.rs mtune/src/dbus.rs
 git commit -m "$(cat <<'EOF'
-feat(mtune): expose the queue's song list on org.margo.Tune
+feat(mtune): expose the queue's song list on org.mandir.Tune
 
 QueueLength/CurrentIndex already told a consumer how big the queue
 is and where playback sits in it, but never what's actually in it --
@@ -163,8 +163,8 @@ EOF
   ~L30-58, constructor ~L61-83, `refresh()` ~L285-346, method list ~L111-155)
 
 **Interfaces:**
-- Consumes: `org.margo.Tune::QueueEntries` (Task 1),
-  `org.margo.Tune::RemoveIndex(u32)` method (already exists, unused by
+- Consumes: `org.mandir.Tune::QueueEntries` (Task 1),
+  `org.mandir.Tune::RemoveIndex(u32)` method (already exists, unused by
   the shell until now).
 - Produces: `MtunePlayer.queue_entries: Property<Vec<(String, String, u64)>>`;
   `MtunePlayer::remove_index(&self, index: u32)`. Task 5 consumes both by
@@ -225,7 +225,7 @@ git add mshell-crates/mshell-services/src/mtune.rs
 git commit -m "$(cat <<'EOF'
 feat(mshell-services): mirror mtune's QueueEntries + add remove_index
 
-Same Property<T> mirror shape as every other org.margo.Tune field.
+Same Property<T> mirror shape as every other org.mandir.Tune field.
 remove_index() was already a D-Bus method and an mtune-side
 AppCommand (used internally for the queue-numbers work); only the
 shell-side proxy caller was missing.
@@ -354,7 +354,7 @@ Before the existing `// ── Now playing ──` box, insert:
                 gtk::Image {
                     add_css_class: "panel-header-icon",
                     set_valign: gtk::Align::Center,
-                    set_icon_name: Some("org.margo.Tune-symbolic"),
+                    set_icon_name: Some("org.mandir.Tune-symbolic"),
                 },
                 gtk::Label {
                     add_css_class: "panel-title",
@@ -1156,7 +1156,7 @@ above.
 
 **3. Type consistency:** `Vec<(String, String, u64)>` is the one shape
 used end-to-end — `Snapshot.queue_entries` (Task 1) →
-`org.margo.Tune::QueueEntries` (Task 1) → `MtunePlayer.queue_entries`
+`org.mandir.Tune::QueueEntries` (Task 1) → `MtunePlayer.queue_entries`
 (Task 2) → `MtuneMenuWidgetModel.queue_entries` (Task 5) →
 `queue_row_matches(title: &str, artist: &str, query: &str) -> bool`
 (Task 5, consumes the tuple's first two fields by reference) →

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `~/.config/margo/mtune.toml` — mtune's own config file (not `margo-config`,
+//! `~/.config/mandir/mtune.toml` — mtune's own config file (not `mandir-config`,
 //! not `mshell-config`). Hand-editable and GUI-writable; re-read on change.
 
 use log::warn;
@@ -135,14 +135,14 @@ pub fn expand_tilde(p: &Path) -> PathBuf {
 }
 
 impl MtuneConfig {
-    /// `$XDG_CONFIG_HOME/margo/mtune.toml`, falling back to `~/.config/…`.
+    /// `$XDG_CONFIG_HOME/mandir/mtune.toml`, falling back to `~/.config/…`.
     pub fn path() -> PathBuf {
         let base = std::env::var("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .unwrap_or_else(|_| {
                 PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".config")
             });
-        base.join("margo").join("mtune.toml")
+        base.join("mandir").join("mtune.toml")
     }
 
     pub fn load() -> Self {

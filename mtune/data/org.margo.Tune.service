@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.margo.Tune
-Exec=/usr/bin/mtune --gapplication-service

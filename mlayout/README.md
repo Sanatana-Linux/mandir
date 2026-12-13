@@ -1,13 +1,13 @@
 # mlayout
 
-Switch margo's monitor layout between named profiles. Useful for laptop users who plug into different setups (office monitor, home dock, projector) and don't want to keep rewriting `monitorrule` lines by hand.
+Switch mandir's monitor layout between named profiles. Useful for laptop users who plug into different setups (office monitor, home dock, projector) and don't want to keep rewriting `monitorrule` lines by hand.
 
 ## How it works
 
-Drop one file per setup into the margo config directory:
+Drop one file per setup into the mandir config directory:
 
 ```
-~/.config/margo/
+~/.config/mandir/
 ├── config.conf
 ├── layout_solo.conf
 ├── layout_dock.conf
@@ -17,7 +17,7 @@ Drop one file per setup into the margo config directory:
 Each `layout_<name>.conf` contains the `monitorrule` lines for that arrangement, plus `#@` meta-directives describing the layout to `mlayout`'s picker. The active layout is published as a symlink:
 
 ```
-~/.config/margo/mlayout.conf  →  layout_dock.conf
+~/.config/mandir/mlayout.conf  →  layout_dock.conf
 ```
 
 Your `config.conf` does `source = mlayout.conf` once, and a `mctl reload` re-reads it on every switch.
@@ -42,7 +42,7 @@ This snapshots the new geometry as `layout_dock.conf` without activating it. Fro
 
 ## Layout file format
 
-A layout file is a regular margo config snippet. Lines beginning with `#@` are picked up by `mlayout` itself (margo treats them as comments).
+A layout file is a regular mandir config snippet. Lines beginning with `#@` are picked up by `mlayout` itself (mandir treats them as comments).
 
 ### Top-level directives
 
@@ -91,7 +91,7 @@ monitorrule = name:eDP-1,width:1920,height:1200,refresh:60,x:2560,y:240,scale:1
 
 ## Bind it to a key
 
-Margo config:
+Mandir config:
 
 ```
 bind = SUPER+SHIFT,L,spawn,mlayout pick
@@ -104,4 +104,4 @@ The `layout_*.conf` files are your hand-edited catalogue — they belong in vers
 
 ## License
 
-GPL-3.0-or-later, same as the rest of margo.
+GPL-3.0-or-later, same as the rest of mandir.

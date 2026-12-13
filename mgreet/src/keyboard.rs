@@ -7,7 +7,7 @@
 //!
 //! `mlogind`'s runner translates `/etc/vconsole.conf` into `XKB_DEFAULT_*` and
 //! puts them in the greeter compositor's environment, which we inherit; that is
-//! the same keymap margo hands us, so reading the environment is reading the
+//! the same keymap mandir hands us, so reading the environment is reading the
 //! truth rather than guessing at it. Under `--preview` there is no such
 //! environment, and we fall back to the console config the runner would have
 //! read.
@@ -19,7 +19,7 @@ const VCONSOLE: &str = "/etc/vconsole.conf";
 /// nothing configured a layout, in which case the card says nothing rather
 /// than asserting a default it did not verify.
 ///
-/// With more than one entry the badge becomes a switcher: margo's
+/// With more than one entry the badge becomes a switcher: mandir's
 /// `cyclekblayout` dispatch steps through exactly this list in this order.
 pub fn layouts() -> Vec<String> {
     let (layout, variant) = match env("XKB_DEFAULT_LAYOUT") {
@@ -127,7 +127,7 @@ mod tests {
 
     #[test]
     fn every_group_is_listed_in_compositor_order() {
-        // This order IS the switcher contract: margo's cyclekblayout steps
+        // This order IS the switcher contract: mandir's cyclekblayout steps
         // through the same list, so index i here is xkb group i there.
         assert_eq!(all_groups("tr,us", Some("f,")), vec!["tr(f)", "us"]);
         assert_eq!(all_groups("us", None), vec!["us"]);

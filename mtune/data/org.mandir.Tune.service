@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.mandir.Tune
+Exec=/usr/bin/mtune --gapplication-service

@@ -1,7 +1,7 @@
 //! Settings → Theme → Cursor: pick a pointer theme (with its real cursor
 //! images) and a size, and apply both everywhere a desktop reads the
-//! cursor from in one step: margo (`cursor_theme` / `cursor_size` +
-//! reload, which also reaches XWayland and apps margo starts), GNOME
+//! cursor from in one step: mandir (`cursor_theme` / `cursor_size` +
+//! reload, which also reaches XWayland and apps mandir starts), GNOME
 //! settings, GTK 3/4, the X11 default theme, the session environment, and
 //! KDE / mdots files when present. A warning lists the places that are out
 //! of step.
@@ -65,15 +65,15 @@ pub(crate) enum CursorSettingsCommandOutput {
     Applied(Vec<String>, Vec<Reading>),
 }
 
-/// margo's `config.conf` cursor keys, raw.
-fn margo_reading() -> (Option<String>, Option<String>) {
+/// mandir's `config.conf` cursor keys, raw.
+fn mandir_reading() -> (Option<String>, Option<String>) {
     (read_raw("cursor_theme"), read_raw("cursor_size"))
 }
 
 fn load_all() -> CursorSettingsCommandOutput {
     let roots = Roots::from_env();
     let data_dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_default();
-    let dirs = icon_dirs(&roots.home, &margo_fs::xdg::data_home(), &data_dirs);
+    let dirs = icon_dirs(&roots.home, &mandir_fs::xdg::data_home(), &data_dirs);
     let themes = discover(&dirs)
         .into_iter()
         .map(|theme| {
@@ -85,7 +85,7 @@ fn load_all() -> CursorSettingsCommandOutput {
             }
         })
         .collect();
-    let readings = read_all(&roots, margo_reading(), &run_command);
+    let readings = read_all(&roots, mandir_reading(), &run_command);
     CursorSettingsCommandOutput::Loaded(themes, readings)
 }
 
@@ -152,7 +152,7 @@ impl Component for CursorSettingsModel {
                         },
                         gtk::Label {
                             add_css_class: "settings-hero-subtitle",
-                            set_label: "Pick a pointer theme and size. Apply sets them for margo (live, XWayland too), GTK, GNOME settings, the X11 default and the session environment at once. Running apps that load their own cursor pick it up when restarted.",
+                            set_label: "Pick a pointer theme and size. Apply sets them for mandir (live, XWayland too), GTK, GNOME settings, the X11 default and the session environment at once. Running apps that load their own cursor pick it up when restarted.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,
@@ -307,7 +307,7 @@ impl Component for CursorSettingsModel {
                     self.status = format!("“{theme}” is not a usable theme name.");
                 } else {
                     let size = self.size;
-                    // margo first: the key + reload reach its own pointer,
+                    // mandir first: the key + reload reach its own pointer,
                     // XWayland and the apps it starts.
                     patch_conf(&[
                         ("cursor_theme", theme.clone()),
@@ -318,10 +318,10 @@ impl Component for CursorSettingsModel {
                     self.status = format!("Applying {theme} at {size} px…");
                     sender.spawn_oneshot_command(move || {
                         let roots = Roots::from_env();
-                        let mut steps = vec![(engine::Place::Margo, Step::Done)];
+                        let mut steps = vec![(engine::Place::Mandir, Step::Done)];
                         steps.extend(apply_files(&roots, &theme, size));
                         steps.extend(apply_commands(&theme, size, &run_command));
-                        let readings = read_all(&roots, margo_reading(), &run_command);
+                        let readings = read_all(&roots, mandir_reading(), &run_command);
                         CursorSettingsCommandOutput::Applied(summarize(&steps), readings)
                     });
                 }
@@ -370,7 +370,7 @@ impl Component for CursorSettingsModel {
 }
 
 impl CursorSettingsModel {
-    /// The theme and size the warning compares against: margo's (or the
+    /// The theme and size the warning compares against: mandir's (or the
     /// first place that sets them).
     fn current_warning(&self) -> Option<String> {
         if self.readings.is_empty() {
@@ -493,7 +493,7 @@ mod tests {
     #[test]
     fn warning_names_each_place_that_disagrees() {
         let readings = [
-            r(Place::Margo, Some("Bibata"), Some(32)),
+            r(Place::Mandir, Some("Bibata"), Some(32)),
             r(Place::Gsettings, Some("capitaine-cursors"), Some(24)),
             r(Place::XDefault, Some("Bibata"), None),
             r(Place::Gtk3, None, None),

@@ -1,6 +1,6 @@
 # mwizard
 
-The **first-launch setup wizard** for margo. Runs on a fresh install to seed a
+The **first-launch setup wizard** for mandir. Runs on a fresh install to seed a
 working configuration — a shell profile, sensible defaults — so the desktop is
 usable before you start hand-editing `config.conf`.
 

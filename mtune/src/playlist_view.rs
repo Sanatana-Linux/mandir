@@ -8,7 +8,7 @@ mod imp {
     use super::*;
 
     #[derive(Debug, Default, CompositeTemplate)]
-    #[template(resource = "/org/margo/Tune/playlist-view.ui")]
+    #[template(resource = "/org/mandir/Tune/playlist-view.ui")]
     pub struct PlaylistView {
         #[template_child]
         pub back_button: TemplateChild<gtk::Button>,

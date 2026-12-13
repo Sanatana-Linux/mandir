@@ -44,8 +44,8 @@ use crate::menus::menu_widgets::keep_awake::keep_awake_menu_widget::{
 use crate::menus::menu_widgets::lyrics::lyrics_menu_widget::{
     LyricsMenuWidgetInput, LyricsMenuWidgetModel,
 };
-use crate::menus::menu_widgets::margo_layout::margo_layout_menu_widget::{
-    MargoLayoutMenuWidgetInput, MargoLayoutMenuWidgetModel,
+use crate::menus::menu_widgets::mandir_layout::mandir_layout_menu_widget::{
+    MandirLayoutMenuWidgetInput, MandirLayoutMenuWidgetModel,
 };
 use crate::menus::menu_widgets::mdash::dashboard::{DashboardInput, DashboardModel};
 use crate::menus::menu_widgets::media_player::media_players::{
@@ -151,7 +151,7 @@ pub(crate) enum MenuType {
     /// schedule presets.
     Twilight,
     /// `keybinds` bar pill's panel — searchable cheatsheet of every
-    /// shortcut parsed live from margo's `config.conf`.
+    /// shortcut parsed live from mandir's `config.conf`.
     Keybinds,
     /// `alarm_clock` bar pill's panel — tabbed Alarms + Stopwatch.
     AlarmClock,
@@ -190,11 +190,11 @@ pub(crate) enum MenuType {
     /// body and a two-row action grid. Driven by the `mdash_menu` config;
     /// opened by `mshellctl menu mdash` or the Mdash bar pill.
     Mdash,
-    /// Margo layout switcher. Replaces the legacy in-bar
+    /// Mandir layout switcher. Replaces the legacy in-bar
     /// `gtk::PopoverMenu` (xdg_popup, detached window feel)
     /// with a regular menu surface that slides out from the
     /// bar like every other menu.
-    MargoLayout,
+    MandirLayout,
     /// Audio Route picker — the Audio Route bar pill's right-click
     /// surface. Lists every routable output so the user can jump
     /// straight to one (left-click on the pill cycles instead).
@@ -779,11 +779,11 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, mdash_menu);
                 effect_max_height!(effects, base_config, sender, mdash_menu);
             }
-            MenuType::MargoLayout => {
-                css_class = "quick-settings-menu margo-layout-menu".to_string();
-                effect_widgets!(effects, base_config, sender, margo_layout_menu);
-                effect_min_width!(effects, base_config, sender, margo_layout_menu);
-                effect_max_height!(effects, base_config, sender, margo_layout_menu);
+            MenuType::MandirLayout => {
+                css_class = "quick-settings-menu mandir-layout-menu".to_string();
+                effect_widgets!(effects, base_config, sender, mandir_layout_menu);
+                effect_min_width!(effects, base_config, sender, mandir_layout_menu);
+                effect_max_height!(effects, base_config, sender, mandir_layout_menu);
             }
             MenuType::PluginPanel => {
                 css_class = "plugin-panel-menu".to_string();
@@ -1015,11 +1015,11 @@ impl Component for MenuModel {
                             .ok();
                     }
                     if let Some(controller) =
-                        controller.downcast_ref::<Controller<MargoLayoutMenuWidgetModel>>()
+                        controller.downcast_ref::<Controller<MandirLayoutMenuWidgetModel>>()
                     {
                         controller
                             .sender()
-                            .send(MargoLayoutMenuWidgetInput::ParentRevealChanged(visible))
+                            .send(MandirLayoutMenuWidgetInput::ParentRevealChanged(visible))
                             .ok();
                     }
                     if let Some(controller) =

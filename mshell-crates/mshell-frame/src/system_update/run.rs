@@ -475,7 +475,7 @@ pub(crate) fn status() -> RunStatus {
 }
 
 fn run_dir() -> PathBuf {
-    margo_fs::xdg::cache_home()
+    mandir_fs::xdg::cache_home()
         .join("mshell")
         .join("system_update")
 }
@@ -597,8 +597,8 @@ pub(crate) fn upgrade_argv(script: &str, unit: &str, scope: bool) -> Vec<String>
 
 /// A systemd user manager we can ask for a scope.
 fn user_manager_available() -> bool {
-    margo_fs::path::on_path("systemd-run")
-        && margo_fs::xdg::runtime_dir().is_some_and(|d| d.join("systemd/private").exists())
+    mandir_fs::path::on_path("systemd-run")
+        && mandir_fs::xdg::runtime_dir().is_some_and(|d| d.join("systemd/private").exists())
 }
 
 /// Start a detached background run. Refuses while one is running.

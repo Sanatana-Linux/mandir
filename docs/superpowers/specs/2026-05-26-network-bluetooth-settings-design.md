@@ -20,9 +20,9 @@ surface as two dedicated sidebar sections.
   the already-running **mshell-polkit** agent (NetworkManager uses polkit). Matches the
   established mshell-settings idiom (`timedatectl`/`mctl`/`pkexec`).
 - **Proxy:** best-effort. Store mode + host/port/ignore-list in mshell-config; on apply
-  write `~/.config/environment.d/99-margo-proxy.conf` + the mshell process env. Clearly
+  write `~/.config/environment.d/99-mandir-proxy.conf` + the mshell process env. Clearly
   labelled inline as "applies to newly launched apps / next session" — there is no
-  gnome-settings-daemon on margo to apply gsettings proxy at runtime.
+  gnome-settings-daemon on mandir to apply gsettings proxy at runtime.
 - **Delivery:** one spec, one PR. Heaviest/most fragile part (connection editor + EAP)
   ships together with the rest.
 
@@ -170,13 +170,13 @@ available transitively — verify).
   - Edit a connection's DNS → confirm with `nmcli connection show <uuid>`.
   - Pair/connect/forget a BT device; battery shows.
   - VPN import + connect.
-  - Proxy: set manual, confirm `~/.config/environment.d/99-margo-proxy.conf` written.
+  - Proxy: set manual, confirm `~/.config/environment.d/99-mandir-proxy.conf` written.
 
 ## Risks
 
 - **Connection editor matrix** (IPv4/IPv6 method × fields) + **EAP-Enterprise** are the bulk
   of the code and the most fragile parsing/quoting surface in one PR.
-- **Proxy** is intentionally weak (no runtime applier on margo) — scoped as best-effort.
+- **Proxy** is intentionally weak (no runtime applier on mandir) — scoped as best-effort.
 - nmcli output parsing must handle `-t` escaping and locale; pin `LC_ALL=C` for commands.
 - Privileged nmcli ops depend on the mshell-polkit agent running; degrade gracefully.
 

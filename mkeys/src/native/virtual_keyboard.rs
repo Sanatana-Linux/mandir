@@ -20,7 +20,7 @@ pub struct VirtualKeyboard {
 }
 
 impl VirtualKeyboard {
-    /// `keymap` is margo's active keymap (already compiled once by the
+    /// `keymap` is mandir's active keymap (already compiled once by the
     /// caller — see `service::host::run`, which also feeds it to
     /// `layout::live_legends`), or `None` if it couldn't be read; `None`
     /// falls back to a bare "us" keymap and group 0 in

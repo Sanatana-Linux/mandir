@@ -5,7 +5,7 @@
 //! subcommand fails here until it is documented, a removed one until its
 //! entry goes. The `.TH` source field carries no version number — a
 //! release only bumps Cargo versions, so a version there goes stale on the
-//! next release (it read "margo 0.9.1" for months).
+//! next release (it read "mandir 0.9.1" for months).
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -95,8 +95,8 @@ fn man_page_title_carries_no_version() -> TestResult {
     let fields: Vec<&str> = th.split('"').skip(1).step_by(2).collect();
     assert_eq!(
         fields.get(1).copied(),
-        Some("margo"),
-        "man/mshellctl.1: the .TH source field must be plain \"margo\" (no version), got {fields:?}"
+        Some("mandir"),
+        "man/mshellctl.1: the .TH source field must be plain \"mandir\" (no version), got {fields:?}"
     );
     Ok(())
 }

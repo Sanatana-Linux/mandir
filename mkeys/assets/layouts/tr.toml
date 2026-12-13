@@ -1,6 +1,6 @@
 # Turkish-Q (Türkçe-Q) face labels. mkeys emits physical evdev keycodes; the
-# glyph each key actually produces depends on margo's ACTIVE xkb layout being
-# `tr`. Set it (e.g. `setxkbmap tr`, or margo's xkb config) so these faces
+# glyph each key actually produces depends on mandir's ACTIVE xkb layout being
+# `tr`. Set it (e.g. `setxkbmap tr`, or mandir's xkb config) so these faces
 # match the output. The legends below are cosmetic hints for the Turkish-Q
 # arrangement (ı/ğ/ü on the top row, ş/i on home, ö/ç on the bottom).
 layout = [

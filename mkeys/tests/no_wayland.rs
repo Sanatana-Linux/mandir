@@ -14,7 +14,7 @@ fn without_a_wayland_compositor_it_fails_cleanly() -> Result<(), Box<dyn std::er
         .env("XDG_CONFIG_HOME", tmp.path().join("config"))
         // An absolute path that does not exist: the connection must fail.
         .env("WAYLAND_DISPLAY", tmp.path().join("no-such-wayland-socket"))
-        .env("MARGO_SOCKET", tmp.path().join("no-such-margo-socket"))
+        .env("MANDIR_SOCKET", tmp.path().join("no-such-mandir-socket"))
         .output()?;
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(!stderr.contains("panicked"), "mkeys panicked:\n{stderr}");

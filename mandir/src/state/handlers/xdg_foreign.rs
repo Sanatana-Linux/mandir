@@ -1,0 +1,20 @@
+//! `xdg_foreign_v2` handler.
+//!
+//! Cross-process surface embedding: a client exports its surface,
+//! shares the handle with another client (typically over D-Bus or
+//! command-line argument), which then imports it to use as a parent.
+//! Used by Firefox / Chromium Picture-in-Picture and by
+//! xdg-desktop-portal screencast for target-window selection.
+//!
+//! Smithay's `XdgForeignState` handles all the protocol-level
+//! bookkeeping; the handler trait is a single-method state accessor.
+
+use smithay::wayland::xdg_foreign::{XdgForeignHandler, XdgForeignState};
+
+use crate::state::MandirState;
+
+impl XdgForeignHandler for MandirState {
+    fn xdg_foreign_state(&mut self) -> &mut XdgForeignState {
+        &mut self.protocols.xdg_foreign
+    }
+}

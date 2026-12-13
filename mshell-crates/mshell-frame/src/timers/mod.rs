@@ -3,7 +3,7 @@
 //!
 //! * [`parse`] turns the line into a due time + label (pure, table-tested);
 //! * [`book`] is the pending list, persisted to
-//!   `$XDG_STATE_HOME/margo/timers.json` (not the user config) so timers
+//!   `$XDG_STATE_HOME/mandir/timers.json` (not the user config) so timers
 //!   survive an mshell restart;
 //! * [`format`] words the preview, the readouts and the notifications.
 //!
@@ -107,9 +107,9 @@ fn mutate<R>(f: impl FnOnce(&mut TimerBook) -> R) -> R {
 
 // ── Persistence ─────────────────────────────────────────────────────────
 
-/// `$XDG_STATE_HOME/margo/timers.json`.
+/// `$XDG_STATE_HOME/mandir/timers.json`.
 pub fn store_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo/timers.json")
+    mandir_fs::xdg::state_home().join("mandir/timers.json")
 }
 
 /// Write `body` from the writer thread (in order; a burst collapses to the
@@ -146,15 +146,15 @@ fn save(body: String) {
 }
 
 /// Save `body` to `path` unless the file there doesn't parse.
-fn save_to(path: &std::path::Path, body: &str) -> Result<(), margo_fs::side_file::SaveError> {
-    margo_fs::side_file::save(path, body.as_bytes(), |t| {
+fn save_to(path: &std::path::Path, body: &str) -> Result<(), mandir_fs::side_file::SaveError> {
+    mandir_fs::side_file::save(path, body.as_bytes(), |t| {
         TimerBook::from_json(t).map(|_| ())
     })
 }
 
 /// Read the book at `path`: `(book, broken reason)`.
 fn load_from(path: &std::path::Path) -> (TimerBook, Option<String>) {
-    use margo_fs::side_file::{self, SideLoad};
+    use mandir_fs::side_file::{self, SideLoad};
     match side_file::load(path, TimerBook::from_json) {
         SideLoad::Loaded(book) => (book, None),
         SideLoad::Missing => (TimerBook::default(), None),
@@ -477,7 +477,7 @@ mod tests {
     #[test]
     fn the_store_round_trips_through_a_file() {
         let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("margo/timers.json");
+        let path = dir.path().join("mandir/timers.json");
         assert_eq!(
             load_from(&path),
             (TimerBook::default(), None),

@@ -116,7 +116,7 @@ impl Component for CurrentModel {
             },
 
             // ── Two-column "label : value" detail grid (OpenWeather-style,
-            //    rendered with margo's own label tokens). 4 cols × 4 rows. ──
+            //    rendered with mandir's own label tokens). 4 cols × 4 rows. ──
             gtk::Grid {
                 add_css_class: "weather-detail-grid",
                 set_column_homogeneous: true,

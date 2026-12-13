@@ -1,4 +1,4 @@
-//! What the notifier remembers between polls (`$XDG_STATE_HOME/margo/
+//! What the notifier remembers between polls (`$XDG_STATE_HOME/mandir/
 //! rss-seen.json`): per feed the ids already seen, the HTTP validators for
 //! the next conditional GET and when it was last checked. Pure + tested;
 //! the service in `mod.rs` loads / saves it off the GTK thread.

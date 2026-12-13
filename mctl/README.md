@@ -1,8 +1,8 @@
 # mctl
 
-The **compositor IPC + control CLI** for margo. Inspect compositor state,
+The **compositor IPC + control CLI** for mandir. Inspect compositor state,
 validate config offline, dispatch any keybind action, and drive live ops —
-all over margo's `dwl-ipc-v2` + JSON state surface.
+all over mandir's `dwl-ipc-v2` + JSON state surface.
 
 ## Usage
 
@@ -15,7 +15,7 @@ mctl rules --verbose         # explain which window rules match (offline)
 mctl twilight preset list    # blue-light-filter presets
 ```
 
-`mctl --help` lists the full surface. The dispatch verbs match margo's keybind
+`mctl --help` lists the full surface. The dispatch verbs match mandir's keybind
 function names where possible (`killclient`, `togglefullscreen`, …), so what
 you bind in `config.conf` is what you can run by hand.
 
@@ -29,7 +29,7 @@ you bind in `config.conf` is what you can run by hand.
 - **Live ops** — reload, twilight, output management, and more.
 - **Migration** — helpers for porting config from another compositor.
 
-See [Companion tools](https://kenanpelit.github.io/margo/companion-tools/) for
+See [Companion tools](https://kenanpelit.github.io/mandir/companion-tools/) for
 worked examples.
 
 ## Build

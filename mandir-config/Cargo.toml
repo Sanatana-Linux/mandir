@@ -1,0 +1,43 @@
+[package]
+name = "mandir-config"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Parser + validator for mandir's compositor .conf (key=value, window/tag/layer rules)"
+
+[dependencies]
+anyhow.workspace = true
+bitflags.workspace = true
+chrono.workspace = true
+mandir-fs.workspace = true
+serde.workspace = true
+tracing.workspace = true
+# Rule selector patterns are checked with the same engine mandir matches
+# them with (W011).
+regex = "1"
+xkbcommon.workspace = true
+# Bench-only. Optional + gated behind the `bench` feature (with
+# `required-features` on the bench target) so a plain `cargo test` / `cargo
+# check` cold build doesn't drag in the criterion/plotters chain. Run benches
+# with `cargo bench -p mandir-config --features bench`.
+criterion = { version = "0.5", optional = true }
+
+[dev-dependencies]
+# Property-based parser fuzzing (tests/proptest_parser.rs).
+# No `fork`/`timeout` (rusty-fork, quick-error 1): the properties never set
+# ProptestConfig::fork or ::timeout.
+proptest = { version = "1", default-features = false, features = ["std", "bit-set"] }
+tempfile = "3"
+# Captures parser warnings in tests/warning_location.rs.
+tracing-subscriber.workspace = true
+
+[features]
+bench = ["dep:criterion"]
+
+[[bench]]
+name = "parse"
+harness = false
+required-features = ["bench"]
+
+[lints]
+workspace = true

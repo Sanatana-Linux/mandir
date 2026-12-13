@@ -85,7 +85,7 @@ pub fn texture_from_pixbuf(pixbuf: &gdk_pixbuf::Pixbuf) -> gdk::Texture {
 
 pub fn cache_cover_art(uuid: &str, pixbuf: &gdk_pixbuf::Pixbuf) -> Option<PathBuf> {
     let mut cache_dir = glib::user_cache_dir();
-    cache_dir.push("margo");
+    cache_dir.push("mandir");
     cache_dir.push("mtune");
     cache_dir.push("covers");
     glib::mkdir_with_parents(&cache_dir, 0o755);
@@ -270,7 +270,7 @@ pub fn store_playlist(queue: &Queue) {
     }
 
     let mut pls_cache = glib::user_cache_dir();
-    pls_cache.push("margo");
+    pls_cache.push("mandir");
     pls_cache.push("mtune");
     pls_cache.push("playlists");
     glib::mkdir_with_parents(&pls_cache, 0o755);
@@ -284,7 +284,7 @@ pub fn store_playlist(queue: &Queue) {
 
 pub fn load_cached_songs() -> Option<Vec<gio::File>> {
     let mut pls_cache = glib::user_cache_dir();
-    pls_cache.push("margo");
+    pls_cache.push("mandir");
     pls_cache.push("mtune");
     pls_cache.push("playlists");
     pls_cache.push("current.pls");
@@ -314,7 +314,7 @@ pub fn load_cached_songs() -> Option<Vec<gio::File>> {
 
 pub fn has_cached_playlist() -> bool {
     let mut pls_cache = glib::user_cache_dir();
-    pls_cache.push("margo");
+    pls_cache.push("mandir");
     pls_cache.push("mtune");
     pls_cache.push("playlists");
     pls_cache.push("current.pls");

@@ -1,11 +1,11 @@
 # mdots — declarative dotfiles and package manager
 
-`mdots` is a declarative Arch Linux package + dotfiles manager that lives in the margo workspace. It lets you describe the exact set of packages (pacman/AUR, Flatpak, Nix) and SOPS/age-encrypted secrets you want on each machine, then drives `paru`/`yay`/`flatpak`/`home-manager` to make reality match the declaration.
+`mdots` is a declarative Arch Linux package + dotfiles manager that lives in the mandir workspace. It lets you describe the exact set of packages (pacman/AUR, Flatpak, Nix) and SOPS/age-encrypted secrets you want on each machine, then drives `paru`/`yay`/`flatpak`/`home-manager` to make reality match the declaration.
 
 Key properties:
 
 - **Host files** declare what a specific machine should have.
-- **Modules** group logically related packages (e.g. `window-managers/margo`, `dev/rust`) that can be toggled per host.
+- **Modules** group logically related packages (e.g. `window-managers/mandir`, `dev/rust`) that can be toggled per host.
 - **Lua modules** add runtime intelligence — query CPU vendor, detect battery, test whether a service is running — and conditionally add packages from the same file.
 - **SOPS/age secrets** are decrypted at sync time and copied (never symlinked) to their plaintext targets outside the repo.
 - **Nix / home-manager** runs as a first-class sync step when enabled.
@@ -57,7 +57,7 @@ exclude:
 enabled_modules:
   - base
   - dev/rust
-  - window-managers/margo
+  - window-managers/mandir
 
 flatpak_scope: user              # "user" (default) or "system"
 flatpak_remote: flathub          # remote Flatpaks install from (default: flathub); a package's `remote:` wins
@@ -295,7 +295,7 @@ mdots nix status         # show Nix and Home Manager status
 | `mdots completion <SHELL>` | Print a shell completion script (bash, zsh, fish, …). |
 | `mdots man` | Print the man page to stdout (roff format). |
 
-All commands accept `-j` / `--json` for machine-readable output. This guide covers the common commands — run `mdots --help` for the full command surface (which also includes `save-config`, `restore-config`, `hooks`, `repo`, `backup`, `restore` and `source`; `self-update` only says to update the margo package, which ships mdots).
+All commands accept `-j` / `--json` for machine-readable output. This guide covers the common commands — run `mdots --help` for the full command surface (which also includes `save-config`, `restore-config`, `hooks`, `repo`, `backup`, `restore` and `source`; `self-update` only says to update the mandir package, which ships mdots).
 
 ## Quick-start example
 
@@ -322,6 +322,6 @@ mdots doctor
 
 ## See also
 
-- [Config conventions](config-conventions.md) — covers the `margo-config` (compositor) and `mshell-config` (shell YAML profiles) config worlds that mdots sits alongside.
+- [Config conventions](config-conventions.md) — covers the `mandir-config` (compositor) and `mshell-config` (shell YAML profiles) config worlds that mdots sits alongside.
 - `mdots --help` and `mdots <subcommand> --help` always reflect the actual CLI.
 - `mdots man` prints the generated man page.

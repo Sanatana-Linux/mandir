@@ -6,7 +6,7 @@
 //! `BootNext`. Setting or clearing `BootNext` is the helper's fixed
 //! `boot-next` verb behind its own polkit action; the reboot itself is
 //! the session menu's Reboot ([`crate::session`]), so a configured
-//! `session.reboot_command` and margo's clean window shutdown still apply.
+//! `session.reboot_command` and mandir's clean window shutdown still apply.
 
 pub use mshell_privileged::BootTarget;
 use mshell_privileged::Request;
@@ -38,7 +38,7 @@ impl ListError {
 
 /// Read `efibootmgr`'s listing (off the GTK thread: it's a subprocess).
 pub async fn read_list() -> Result<BootList, ListError> {
-    if !margo_fs::path::on_path("efibootmgr") {
+    if !mandir_fs::path::on_path("efibootmgr") {
         return Err(ListError::Missing);
     }
     let run = Command::new("efibootmgr")

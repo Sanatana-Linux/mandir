@@ -1,17 +1,17 @@
-//! Shared read / patch / reload for margo's compositor `config.conf`, used by
+//! Shared read / patch / reload for mandir's compositor `config.conf`, used by
 //! the Appearance / Effects / Behaviour Settings pages.
 //!
 //! `config.conf` is frequently a dotfiles **symlink** — `std::fs::write`
 //! follows it, so we edit in place (content lands in the dotfiles repo, the
-//! symlink is preserved). Reads are raw-line based (not via `margo_config`) so
+//! symlink is preserved). Reads are raw-line based (not via `mandir_config`) so
 //! enum-valued keys (`drag_corner`, `hotarea_corner`, `allow_tearing`, …) come
 //! back as the integer that's actually in the file — no enum↔index juggling.
 
 use std::path::PathBuf;
 
 pub(crate) fn conf_path() -> PathBuf {
-    let base = margo_fs::xdg::config_home();
-    base.join("margo").join("config.conf")
+    let base = mandir_fs::xdg::config_home();
+    base.join("mandir").join("config.conf")
 }
 
 /// Raw value for `key` from `config.conf` (`key = value  # comment` → `value`),
@@ -104,9 +104,9 @@ pub(crate) fn set_and_reload(key: &str, val: String) {
 
 /// Re-parse `config.conf` in the running compositor. The single shared
 /// reload for Settings pages: an in-process `dispatch reload_config` over
-/// margo's socket on a background thread (no `mctl` fork, nothing to reap).
+/// mandir's socket on a background thread (no `mctl` fork, nothing to reap).
 pub(crate) fn reload() {
-    mshell_margo_client::ctl::reload_config_detached();
+    mshell_mandir_client::ctl::reload_config_detached();
 }
 
 /// The current `config.conf` value of each of `keys` that is set (first
@@ -118,7 +118,7 @@ pub(crate) fn read_many(keys: &[&str]) -> Vec<(String, String)> {
         .collect()
 }
 
-/// Return `keys` to margo's built-in defaults: every live `key = …` line is
+/// Return `keys` to mandir's built-in defaults: every live `key = …` line is
 /// commented out (kept, not deleted, so the old value stays visible in the
 /// hand-edited file), then `mctl reload`. Settings → Defaults uses this.
 pub(crate) fn unset_keys(keys: &[&str]) {

@@ -53,7 +53,7 @@ struct DashGrid {
 
 pub(crate) struct ControlCenterTilesInit {
     pub(crate) layout: TilesLayout,
-    /// `false` only in render fixtures: skip the margo-backed wiring.
+    /// `false` only in render fixtures: skip the mandir-backed wiring.
     pub(crate) live: bool,
 }
 

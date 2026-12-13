@@ -1,4 +1,4 @@
-//! Theme side effects for external apps that can follow margo's matugen
+//! Theme side effects for external apps that can follow mandir's matugen
 //! palette. Kept in `mshell-style` so both the Settings panel ("Apply now")
 //! and the style manager's matugen-complete path use the same code.
 
@@ -250,7 +250,7 @@ fn apply_profile_color(path: &Path, color: i64) -> anyhow::Result<bool> {
         return Ok(false);
     }
 
-    let backup = path.with_file_name("Preferences.margo-theme-backup");
+    let backup = path.with_file_name("Preferences.mandir-theme-backup");
     if !backup.exists()
         && let Err(err) = std::fs::copy(path, &backup)
     {
@@ -258,7 +258,7 @@ fn apply_profile_color(path: &Path, color: i64) -> anyhow::Result<bool> {
     }
 
     let next = serde_json::to_string(&prefs)?;
-    let tmp = path.with_file_name("Preferences.margo-theme.tmp");
+    let tmp = path.with_file_name("Preferences.mandir-theme.tmp");
     std::fs::write(&tmp, next)?;
     std::fs::rename(&tmp, path)?;
     Ok(true)
@@ -283,8 +283,8 @@ fn object_child<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Ma
 }
 
 fn read_matugen_primary() -> Option<String> {
-    let base = margo_fs::xdg::cache_home();
-    let body = std::fs::read_to_string(base.join("margo").join("mshell-colors.toml")).ok()?;
+    let base = mandir_fs::xdg::cache_home();
+    let body = std::fs::read_to_string(base.join("mandir").join("mshell-colors.toml")).ok()?;
     field_base(&body, "primary_color")
 }
 

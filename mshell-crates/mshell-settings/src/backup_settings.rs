@@ -1,7 +1,7 @@
 //! Settings → Backup. Profiles + whole-config export / import / reset.
 //!
 //! - **Profiles** — switch / create / delete the shell-config profiles the
-//!   `config_manager` already maintains (`~/.config/margo/mshell/profiles/`).
+//!   `config_manager` already maintains (`~/.config/mandir/mshell/profiles/`).
 //! - **Export** — bundle the live config into a portable `.tar.gz`: the shell
 //!   profiles **and** the compositor's hand-edited `config.conf` + `binds.conf`
 //!   (machine-generated fragments — colours, plugin binds — regenerate
@@ -22,20 +22,20 @@ use relm4::gtk::gio;
 use relm4::gtk::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
-/// `~/.config/margo` (honours `XDG_CONFIG_HOME`), the tar root.
-fn margo_dir() -> PathBuf {
-    let base = margo_fs::xdg::config_home();
-    base.join("margo")
+/// `~/.config/mandir` (honours `XDG_CONFIG_HOME`), the tar root.
+fn mandir_dir() -> PathBuf {
+    let base = mandir_fs::xdg::config_home();
+    base.join("mandir")
 }
 
-/// The hand-edited members worth bundling, relative to `margo_dir()`. Skips
+/// The hand-edited members worth bundling, relative to `mandir_dir()`. Skips
 /// machine-generated fragments (`conf.d/colors.conf`, `binds.d/`) — they
 /// regenerate. `-h` dereferences the frequently-symlinked `config.conf`.
 const BUNDLE_MEMBERS: &[&str] = &["config.conf", "binds.conf", "mshell/profiles"];
 
 /// Tar the existing bundle members into `dest` (`.tar.gz`).
 fn export_bundle(dest: &Path) -> std::io::Result<()> {
-    let base = margo_dir();
+    let base = mandir_dir();
     let members: Vec<&str> = BUNDLE_MEMBERS
         .iter()
         .copied()
@@ -64,8 +64,8 @@ fn export_bundle(dest: &Path) -> std::io::Result<()> {
 /// `fs::copy` follows a symlinked destination, so a dotfiles-linked
 /// `config.conf` is written through rather than clobbered. Reloads after.
 fn import_bundle(src: &Path) -> std::io::Result<()> {
-    let base = margo_dir();
-    let tmp = std::env::temp_dir().join(format!("margo-import-{}", std::process::id()));
+    let base = mandir_dir();
+    let tmp = std::env::temp_dir().join(format!("mandir-import-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&tmp);
     std::fs::create_dir_all(&tmp)?;
 
@@ -80,7 +80,7 @@ fn import_bundle(src: &Path) -> std::io::Result<()> {
     if !ok {
         let _ = std::fs::remove_dir_all(&tmp);
         return Err(std::io::Error::other(
-            "tar import failed (not a margo bundle?)",
+            "tar import failed (not a mandir bundle?)",
         ));
     }
 
@@ -371,9 +371,9 @@ impl Component for BackupSettingsModel {
             BackupSettingsInput::ExportClicked => {
                 let sender = sender.clone();
                 let dialog = gtk::FileDialog::builder()
-                    .title("Export margo config")
+                    .title("Export mandir config")
                     .modal(true)
-                    .initial_name("margo-config.tar.gz")
+                    .initial_name("mandir-config.tar.gz")
                     .build();
                 dialog.save(gtk::Window::NONE, gio::Cancellable::NONE, move |result| {
                     if let Ok(file) = result
@@ -395,13 +395,13 @@ impl Component for BackupSettingsModel {
             BackupSettingsInput::ImportClicked => {
                 let sender = sender.clone();
                 let dialog = gtk::FileDialog::builder()
-                    .title("Import margo config")
+                    .title("Import mandir config")
                     .modal(true)
                     .build();
                 let filter = gtk::FileFilter::new();
                 filter.add_pattern("*.tar.gz");
                 filter.add_pattern("*.tgz");
-                filter.set_name(Some("margo bundle (.tar.gz)"));
+                filter.set_name(Some("mandir bundle (.tar.gz)"));
                 dialog.set_default_filter(Some(&filter));
                 dialog.open(gtk::Window::NONE, gio::Cancellable::NONE, move |result| {
                     if let Ok(file) = result

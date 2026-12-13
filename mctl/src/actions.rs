@@ -1,5 +1,5 @@
-//! The dispatch-action catalogue moved to `margo-config` (the config
-//! validator needs it, and `margo-config` is the shared leaf crate).
+//! The dispatch-action catalogue moved to `mandir-config` (the config
+//! validator needs it, and `mandir-config` is the shared leaf crate).
 //! Re-exported here so `mctl::actions::{ACTIONS, Group, all_names, …}`
 //! keeps resolving.
 //!
@@ -7,7 +7,7 @@
 //! reference in `docs/configuration.md` and `wiki/Configuration.md` is this
 //! output, and a test below fails when either page drifts from it.
 
-pub use margo_config::actions::*;
+pub use mandir_config::actions::*;
 
 /// Every group, in the order `mctl actions` and the docs list them.
 pub const GROUPS: [Group; 8] = [
@@ -24,7 +24,7 @@ pub const GROUPS: [Group; 8] = [
 /// First line of the generated action reference embedded in
 /// `docs/configuration.md` and `wiki/Configuration.md`.
 pub const MARKDOWN_BEGIN: &str = "<!-- BEGIN dispatch-actions: generated from \
-     margo-config/src/actions.rs by `just docs-actions`; do not edit by hand -->";
+     mandir-config/src/actions.rs by `just docs-actions`; do not edit by hand -->";
 /// Last line of the generated block.
 pub const MARKDOWN_END: &str = "<!-- END dispatch-actions -->";
 
@@ -186,13 +186,13 @@ mod tests {
     }
 
     /// Gate: every dispatch action is documented, straight from the
-    /// catalogue. `MARGO_BLESS_DOCS=1` rewrites the docs instead (that is
+    /// catalogue. `MANDIR_BLESS_DOCS=1` rewrites the docs instead (that is
     /// what `just docs-actions` runs).
     #[test]
     fn docs_embed_the_current_action_reference() -> std::io::Result<()> {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
         let block = markdown();
-        let bless = std::env::var_os("MARGO_BLESS_DOCS").is_some();
+        let bless = std::env::var_os("MANDIR_BLESS_DOCS").is_some();
         for doc in DOCS {
             let path = root.join(doc);
             let text = std::fs::read_to_string(&path)?;

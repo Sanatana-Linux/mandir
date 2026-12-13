@@ -548,7 +548,7 @@ impl Component for BarSettingsModel {
                         gtk::Label {
                             add_css_class: "label-small",
                             set_halign: gtk::Align::Start,
-                            set_label: "Bar slide animation (ms). Match the compositor's window move-animation (margo animation_duration_move) so a bar toggle stays glued to the windows. 0 = instant. Applies immediately.",
+                            set_label: "Bar slide animation (ms). Match the compositor's window move-animation (mandir animation_duration_move) so a bar toggle stays glued to the windows. 0 = instant. Applies immediately.",
                             set_hexpand: true,
                             set_xalign: 0.0,
                             set_wrap: true,

@@ -19,15 +19,15 @@ use std::sync::OnceLock;
 use std::time::{Duration, SystemTime};
 
 fn runtime_dir() -> PathBuf {
-    margo_fs::xdg::runtime_dir_or_tmp()
+    mandir_fs::xdg::runtime_dir_or_tmp()
 }
 
 fn clipboard_path() -> PathBuf {
-    runtime_dir().join("margo-translate-clipboard.txt")
+    runtime_dir().join("mandir-translate-clipboard.txt")
 }
 
 fn primary_path() -> PathBuf {
-    runtime_dir().join("margo-translate-primary.txt")
+    runtime_dir().join("mandir-translate-primary.txt")
 }
 
 /// Kept only to hold the child processes alive for mshell's lifetime;
@@ -44,7 +44,7 @@ fn shell_quote(path: &Path) -> String {
 }
 
 fn pid_path() -> PathBuf {
-    runtime_dir().join("margo-translate-watchers.pid")
+    runtime_dir().join("mandir-translate-watchers.pid")
 }
 
 /// Is `pid` a live process AND still actually `wl-paste` — not just a
@@ -162,7 +162,7 @@ pub fn capture(
 }
 
 fn last_copied_path() -> PathBuf {
-    runtime_dir().join("margo-translate-last-copied.txt")
+    runtime_dir().join("mandir-translate-last-copied.txt")
 }
 
 /// The text a *previous* `translate` invocation copied back to the

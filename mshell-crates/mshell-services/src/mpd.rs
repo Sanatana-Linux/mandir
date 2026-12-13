@@ -275,7 +275,7 @@ async fn fetch_album_art(client: &Client, track_uri: &str) -> Option<String> {
 }
 
 fn art_cache_dir() -> Option<PathBuf> {
-    let base = margo_fs::xdg::cache_home();
+    let base = mandir_fs::xdg::cache_home();
     Some(base.join("mshell").join("mpd-art"))
 }
 

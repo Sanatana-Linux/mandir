@@ -1,0 +1,10 @@
+[Unit]
+Description=mandir native xdg-desktop-portal backend (ScreenCast)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.mandir
+ExecStart=/usr/lib/mandir/mandir-portal
+Restart=on-failure

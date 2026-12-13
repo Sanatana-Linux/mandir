@@ -1,11 +1,11 @@
-//! Open-windows provider — lists every margo client from
+//! Open-windows provider — lists every mandir client from
 //! `state.json` and focuses the chosen one via an exact
 //! `mctl dispatch focuswindowid <id>` dispatch.
 //!
 //! Lives in `mshell-frame` (not `mshell-launcher`) because it
-//! pulls `mshell-margo-client` for the `state.json` reader — the
+//! pulls `mshell-mandir-client` for the `state.json` reader — the
 //! launcher crate intentionally stays free of compositor-specific
-//! dependencies so its providers cross-compile to non-margo hosts
+//! dependencies so its providers cross-compile to non-mandir hosts
 //! if we ever extract it.
 //!
 //! ## Focus semantics
@@ -13,16 +13,16 @@
 //! Each client's stable, session-monotonic `id` (from state.json)
 //! drives `dispatch focuswindowid <id>` — the same race-free,
 //! cross-monitor dispatch the dock uses to focus an exact window
-//! (`margo_dock_item.rs`). It focuses + raises the window and jumps
+//! (`mandir_dock_item.rs`). It focuses + raises the window and jumps
 //! to its tag on any output in one step.
 //!
 //! Falls back to `mctl tags <mask>` (view-jump only, no guaranteed
-//! focus) when `id == 0` — a client snapshotted from a margo build
+//! focus) when `id == 0` — a client snapshotted from a mandir build
 //! predating the `id` field (`RawClient::id` is `#[serde(default)]`
 //! for exactly this reason).
 
 use mshell_launcher::{LauncherItem, Provider};
-use mshell_margo_client::read_state_json;
+use mshell_mandir_client::read_state_json;
 use nucleo_matcher::{
     Config, Matcher, Utf32Str,
     pattern::{CaseMatching, Normalization, Pattern},
@@ -42,7 +42,7 @@ struct WindowEntry {
     /// Description line — monitor + tag number.
     description: String,
     /// Stable, session-monotonic client id from the compositor. `0` means
-    /// the running margo predates the `id` field — see [`focus_dispatch`].
+    /// the running mandir predates the `id` field — see [`focus_dispatch`].
     client_id: u64,
     /// Tag bitmask — used for the `client_id == 0` fallback command and
     /// for the description's tag number.
@@ -127,7 +127,7 @@ impl WindowsProvider {
             usage_key: Some(monitor),
             on_activate: Rc::new(move || {
                 let args: Vec<&str> = args.iter().map(String::as_str).collect();
-                mshell_margo_client::ctl::dispatch_detached(action, &args);
+                mshell_mandir_client::ctl::dispatch_detached(action, &args);
             }),
         }
     }
@@ -211,12 +211,12 @@ impl Provider for WindowsProvider {
     }
 }
 
-/// The margo dispatch (action, args) that brings a window to the
+/// The mandir dispatch (action, args) that brings a window to the
 /// foreground. Prefers the exact, race-free `focuswindowid <id>` — the
 /// same one the dock uses — which focuses + raises the window and crosses
 /// monitors in one step. Falls back to `settagset <mask> 0` (view-jump
 /// only, best-effort focus) when `client_id == 0`, i.e. the snapshot came
-/// from a margo build predating the `id` field.
+/// from a mandir build predating the `id` field.
 fn focus_dispatch(client_id: u64, tag_mask: u32) -> (&'static str, Vec<String>) {
     if client_id != 0 {
         ("focuswindowid", vec![client_id.to_string()])
@@ -226,7 +226,7 @@ fn focus_dispatch(client_id: u64, tag_mask: u32) -> (&'static str, Vec<String>) 
     }
 }
 
-/// Lowest set-bit index in `mask`. Margo encodes tag membership
+/// Lowest set-bit index in `mask`. Mandir encodes tag membership
 /// as `1 << (tag_num - 1)` so `mask=4` → bit 2 → tag 3. Returns
 /// 0 for an empty mask (caller filters zero-tag clients
 /// upstream).

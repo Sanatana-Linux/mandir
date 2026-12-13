@@ -1,11 +1,11 @@
-//! Symlink-preserving atomic file write — see [`margo_fs::atomic_write`],
+//! Symlink-preserving atomic file write — see [`mandir_fs::atomic_write`],
 //! which holds the sync version (shared with tools that don't use tokio).
 //! This module re-exports it and adds the tokio flavour.
 
 use std::path::Path;
 
-pub use margo_fs::atomic_write::atomic_write;
-use margo_fs::atomic_write::{resolve_symlink_target, tmp_sibling};
+pub use mandir_fs::atomic_write::atomic_write;
+use mandir_fs::atomic_write::{resolve_symlink_target, tmp_sibling};
 
 /// Async wrapper for use from tokio-based code. Same semantics as
 /// [`atomic_write`] — symlinks survive, regular files get the

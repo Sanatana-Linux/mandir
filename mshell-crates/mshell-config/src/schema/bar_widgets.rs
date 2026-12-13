@@ -95,7 +95,7 @@ pub enum BarWidget {
     SleepTimer,
     /// Keybind cheatsheet pill — a keyboard glyph; click opens a
     /// searchable cheatsheet of every shortcut parsed live from
-    /// margo's `config.conf` (`bind = …` lines, including `source`
+    /// mandir's `config.conf` (`bind = …` lines, including `source`
     /// pulls), grouped by action category.
     Keybinds,
     /// SSH Sessions pill — terminal glyph + live count of active `ssh`
@@ -121,18 +121,18 @@ pub enum BarWidget {
     DiscordVoice,
     LockKeys,
     /// Keyboard-layout pill — shows the active xkb layout (e.g. "US",
-    /// "TR") read from margo's state.json. Click cycles to the next
+    /// "TR") read from mandir's state.json. Click cycles to the next
     /// configured layout via `mctl dispatch cyclekblayout`.
     KeyboardLayout,
-    /// Keymode pill — margo's active keymode (`setkeymode`), e.g.
+    /// Keymode pill — mandir's active keymode (`setkeymode`), e.g.
     /// "resize". Hidden in the default keymode; click returns to it.
     Keymode,
-    /// On-screen keyboard pill — click toggles `mkeys` (margo's GTK
+    /// On-screen keyboard pill — click toggles `mkeys` (mandir's GTK
     /// on-screen keyboard) via `mkeys toggle`.
     Keyboard,
-    MargoDock,
-    MargoLayoutSwitcher,
-    MargoTags,
+    MandirDock,
+    MandirLayoutSwitcher,
+    MandirTags,
     /// Scroller ribbon — a slim strip of the focused output's scroller
     /// columns: lit inside the viewport, dim off either edge, with hidden
     /// counts per side. Click a column to focus it, scroll to move focus.
@@ -149,7 +149,7 @@ pub enum BarWidget {
     Setup,
     MediaPlayer,
     /// Tune pill — the dedicated entry point for the `mtune` folder-first
-    /// music player. Mirrors *only* mtune (via `org.margo.Tune`); its menu
+    /// music player. Mirrors *only* mtune (via `org.mandir.Tune`); its menu
     /// (`MenuType::Mtune`) carries the library / folder-picker controls
     /// MPRIS can't express. Separate from the generic `MediaPlayer` pill.
     Mtune,
@@ -248,9 +248,9 @@ impl BarWidget {
             BarWidget::KeyboardLayout => "Keyboard Layout",
             BarWidget::Keymode => "Keymode",
             BarWidget::Keyboard => "On-Screen Keyboard",
-            BarWidget::MargoDock => "Margo Dock",
-            BarWidget::MargoLayoutSwitcher => "Margo Layout Switcher",
-            BarWidget::MargoTags => "Margo Tags",
+            BarWidget::MandirDock => "Mandir Dock",
+            BarWidget::MandirLayoutSwitcher => "Mandir Layout Switcher",
+            BarWidget::MandirTags => "Mandir Tags",
             BarWidget::ScrollerRibbon => "Scroller Ribbon",
             BarWidget::Scratchpads => "Scratchpads",
             BarWidget::ColorPicker => "ColorPicker",
@@ -329,9 +329,9 @@ impl BarWidget {
             BarWidget::KeyboardLayout,
             BarWidget::Keymode,
             BarWidget::Keyboard,
-            BarWidget::MargoDock,
-            BarWidget::MargoLayoutSwitcher,
-            BarWidget::MargoTags,
+            BarWidget::MandirDock,
+            BarWidget::MandirLayoutSwitcher,
+            BarWidget::MandirTags,
             BarWidget::ScrollerRibbon,
             BarWidget::Scratchpads,
             BarWidget::ColorPicker,

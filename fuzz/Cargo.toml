@@ -4,7 +4,7 @@
 # stable toolchain (ci.yml) and fuzzes it weekly on nightly (soak.yml).
 # How to run: fuzz/README.md.
 [package]
-name = "margo-fuzz"
+name = "mandir-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"
@@ -19,7 +19,7 @@ doc = false
 
 [dependencies]
 libfuzzer-sys = "0.4"
-margo-config = { path = "../margo-config" }
+mandir-config = { path = "../mandir-config" }
 
 # Its own workspace, so cargo does not look for (and reject) the parent one.
 [workspace]

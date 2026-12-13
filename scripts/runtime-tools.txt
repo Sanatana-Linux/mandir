@@ -4,8 +4,8 @@
 #     which("x"), on_path("x"), …) must have a row here, and
 #   * a row's package must be in the PKGBUILD's depends or optdepends.
 # Columns: <tool> <package> <why>. Package `-` = not a packaging matter
-# (base / base-devel, margo's own binaries, or a program the user picks and
-# margo merely detects); the reason says which. Tool `-` = a package the code
+# (base / base-devel, mandir's own binaries, or a program the user picks and
+# mandir merely detects); the reason says which. Tool `-` = a package the code
 # needs without naming a program (a D-Bus service, a plugin file).
 #
 # ── Required (PKGBUILD depends) ────────────────────────────────────────────
@@ -120,7 +120,7 @@ sudo                        -                          base-devel
 diff                        -                          base-devel (diffutils)
 diff3                       -                          base-devel (diffutils)
 update-desktop-database     -                          probed; desktop-file-utils is pulled by every desktop
-margo                       -                          this package
+mandir                       -                          this package
 mcal                        -                          this package
 mctl                        -                          this package
 mdots                       -                          this package

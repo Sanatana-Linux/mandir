@@ -322,7 +322,7 @@ async fn monitor_properties(
 
             Some(_) = new_icon.next() => {
                 debug!("NewIcon signal received");
-                // margo patch: Electron/Chromium tray icons live in a fresh temp
+                // mandir patch: Electron/Chromium tray icons live in a fresh temp
                 // dir per update and never emit PropertiesChanged, so re-read
                 // IconThemePath here — before the name — or the cached path
                 // points at a deleted dir. Refreshing it first keeps the

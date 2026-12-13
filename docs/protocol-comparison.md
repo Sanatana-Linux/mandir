@@ -1,22 +1,22 @@
-# Wayland Protocol Surface — margo vs niri vs Hyprland vs mango
+# Wayland Protocol Surface — mandir vs niri vs Hyprland vs mango
 
-> **Correctness update (2026-07-13, resolved in 1.1.9):** margo briefly
+> **Correctness update (2026-07-13, resolved in 1.1.9):** mandir briefly
 > withdrew `wp_fifo_v1` and `wp_commit_timing_v1` because their managed
 > commit barriers were never released (a hidden-then-shown Chromium surface
 > could stall behind them). Both globals are advertised again as of 1.1.9,
 > now driven by a real barrier-release scheduler
-> (`margo/src/state/pacing.rs`): FIFO barriers signal at every per-output
+> (`mandir/src/state/pacing.rs`): FIFO barriers signal at every per-output
 > present, hidden surfaces release from the frame-callback fallback tick,
 > and commit-timing deadlines get an exact one-shot wake. The advertised
 > surface is back at **57**.
 
-> **margo refresh (2026-07-18):** two corrections from a fresh source
+> **mandir refresh (2026-07-18):** two corrections from a fresh source
 > audit. (1) **`wp_color_representation_v1` is now advertised** — a real
-> hand-rolled implementation (`margo/src/protocols/color_representation.rs`)
+> hand-rolled implementation (`mandir/src/protocols/color_representation.rs`)
 > that only claims what the render path does: `premultiplied_electrical`
 > alpha + `identity`/`full` coefficients; YCbCr matrices are deliberately
 > not advertised while YUV conversion happens driver-side in EGL. Only
-> margo and mango ship this protocol. (2) **`wp_color_management_v1`
+> mandir and mango ship this protocol. (2) **`wp_color_management_v1`
 > corrected ✅→⚠️**: the delegate + full Phase-1 plumbing are compiled, but
 > the *global* has been withheld since `28ad09bf` ("do not register the
 > global until Phase 2 lands" — the mpv/Chromium probe crashes). The
@@ -25,7 +25,7 @@
 > When HDR Phase 2 flips the gate, both will be live and the count rises
 > again. **Same-day addendum: `wp_drm_lease_device_v1` also shipped** —
 > the architecture blocker fell to the prescribed small backend-access
-> change (a `MargoState`-held `Rc` into the udev `BackendData`), so the
+> change (a `MandirState`-held `Rc` into the udev `BackendData`), so the
 > advertised surface is **58** (−1 gated colour-management,
 > +colour-representation, +drm-lease). Only `tearing_control` remains
 > unadvertised, and that one waits on upstream smithay.
@@ -37,7 +37,7 @@
 > `wp_color_management_v1` ❌→✅ (created whenever the FX renderer reports
 > colour-transform support — the per-monitor `hdr` knob gates HDR *output*,
 > not the global; mango also ships `wp_color_representation_v1`, which
-> margo answered with its own on 2026-07-18) and `xwayland_shell_v1` ❌→✅ (wlroots creates
+> mandir answered with its own on 2026-07-18) and `xwayland_shell_v1` ❌→✅ (wlroots creates
 > it in XWayland builds). Newly counted since the old walk:
 > `ext_data_control_v1`, `ext_foreign_toplevel_list_v1` + per-window/output
 > image-capture-source managers (window-capture path), `wl_fixes`. The rest
@@ -45,8 +45,8 @@
 > xdg-dialog, system-bell, pointer-warp, security-context). Only the mango
 > column was touched this pass.
 
-> **Last refreshed:** 2026-06-17 — **margo column re-counted directly from
-> source** at `v1.0.7` (`446f8597`): margo advertises **57 protocol-bearing
+> **Last refreshed:** 2026-06-17 — **mandir column re-counted directly from
+> source** at `v1.0.7` (`446f8597`): mandir advertises **57 protocol-bearing
 > smithay `delegate_*` macros** (excluding the two framework-internal
 > `delegate_dispatch` / `delegate_global_dispatch`); all 8 hand-rolled
 > `GlobalDispatch` globals overlap an existing delegate, so they add no
@@ -56,20 +56,20 @@
 > audit: `tearing_control` and `drm_lease` are still the only two not
 > advertised (both blocked, see gaps below).
 > **Sources (re-counted from each project's `HEAD` this pass):**
-> - **margo** `v1.0.7` (`446f8597`) — this repo; **57** protocol `delegate_*` macros (+ overlapping hand-rolled `GlobalDispatch`).
+> - **mandir** `v1.0.7` (`446f8597`) — this repo; **57** protocol `delegate_*` macros (+ overlapping hand-rolled `GlobalDispatch`).
 > - **niri** `v26.04-34` (`fdb6d85`) — same smithay method; **41** protocol delegates (unchanged from the 2026-05-28 walk).
 > - **Hyprland** `v0.55.0-189` (`2d190ba`) — `src/protocols/*.cpp` (**63**) + `src/protocols/core/` (**6**) = **69**.
 > - **mango** `0.15.2-10` (`242ffe8`) — wlroots `wlr_*_create()` protocol globals, hand-curated to exclude non-protocol calls (`wlr_scene_*`, `wlr_output_layout_*`, device/backend objects); **~55, re-counted 2026-07-17** (wlroots 0.20 + SceneFX).
 
 > **Companion:** [`protocol-matrix.md`](protocol-matrix.md) is the *internal*
-> view — for each protocol margo advertises, whether it's implemented and how
+> view — for each protocol mandir advertises, whether it's implemented and how
 > it's tested (CI fixture vs manual vs none). This doc is the *cross-project*
 > view (who advertises what).
 
 This document is the source-of-truth audit of which Wayland protocols
 each daily-driver compositor advertises. **mango** — the C/wlroots
-(dwl-derived) compositor that margo is the Rust rewrite of — is
-included so the comparison shows what margo gained, kept, and dropped
+(dwl-derived) compositor that mandir is the Rust rewrite of — is
+included so the comparison shows what mandir gained, kept, and dropped
 relative to its own origin. Maintained alongside `road_map.md`
 §15.10; this file is the **read-side reference** for "what does each
 compositor actually advertise."
@@ -91,15 +91,15 @@ numbers are comparable.
 | Compositor | Protocols (approx.) | Stack | Note |
 |---|---|---|---|
 | **Hyprland** `0.55.0` | **69** | C++ (hand-rolled) | Widest surface — 63 protocol modules + 6 core, plus Hyprland-only extensions (source-counted 2026-06-17) |
-| **margo** `main` | **58** | Rust / smithay | Modern surface; **ahead of niri and mango**; pursuing Hyprland. FIFO/commit-timing rejoined in 1.1.9 (`state/pacing.rs` scheduler); colour-representation + drm-lease landed 2026-07-18 |
+| **mandir** `main` | **58** | Rust / smithay | Modern surface; **ahead of niri and mango**; pursuing Hyprland. FIFO/commit-timing rejoined in 1.1.9 (`state/pacing.rs` scheduler); colour-representation + drm-lease landed 2026-07-18 |
 | **mango** `0.15.2` | **~55** | C / wlroots | Broad and modernizing: wlroots 0.20 + SceneFX hand it the surface for free — now incl. HDR colour-management (re-counted 2026-07-17) |
 | **niri** `26.04` | **41** | Rust / smithay | Tightest surface; deliberately minimal (source-counted 2026-06-17) |
 
 **This refresh (2026-06-17) re-counts the surface from source; the
-standings are unchanged — only the margo headline number was corrected**
+standings are unchanged — only the mandir headline number was corrected**
 (`~60` → source-verified **57**, matching the standing-picture prose that
 already said `~57`). What was re-counted directly from each project's
-checkout this pass: **margo = 57** protocol `delegate_*` macros, **niri =
+checkout this pass: **mandir = 57** protocol `delegate_*` macros, **niri =
 41** (identical to the 2026-05-28 walk), **Hyprland = 69** (63
 `src/protocols/*.cpp` + 6 `core/`; was 68 — consistent with its steady
 module creep, e.g. the earlier `hyprland_lock_notify` addition).
@@ -107,13 +107,13 @@ module creep, e.g. the earlier `hyprland_lock_notify` addition).
 manual curation to separate true protocol globals from scene/output
 `wlr_*_create` calls, so the 2026-05-28 figure is carried forward.
 
-> **Scope of this pass:** only **margo's** column was re-verified against
-> source (every margo ✅/❌ in the tables below was confirmed against the
+> **Scope of this pass:** only **mandir's** column was re-verified against
+> source (every mandir ✅/❌ in the tables below was confirmed against the
 > `delegate_*` list). The **niri / Hyprland / mango** per-protocol cells
 > carry forward from the 2026-05-28 four-way walk and were **not**
 > re-walked protocol-by-protocol here.
 
-The current standing picture: **margo (~57) narrowly leads its own C
+The current standing picture: **mandir (~57) narrowly leads its own C
 ancestor mango (~55)** and niri (~41), having hand-rolled the three
 wlroots-freebies mango got for free — `zwlr_foreign_toplevel_manager_v1`
 (write-side, P2), `ext_workspace_v1` (P5),
@@ -122,11 +122,11 @@ wlroots-freebies mango got for free — `zwlr_foreign_toplevel_manager_v1`
 xdg-dialog, system-bell, toplevel-icon, toplevel-tag,
 xwayland-keyboard-grab) that mango's wlroots base doesn't expose. HDR
 colour-management left that list in mango 0.15: wlroots 0.20 ships it and
-mango wires it up, while margo's own manager global stays Phase-2-gated
+mango wires it up, while mandir's own manager global stays Phase-2-gated
 (see the 2026-07-18 note). mango's `wp_color_representation_v1` lead
-lasted a day — margo advertises its own since 2026-07-18. `output_power` now ships (external
+lasted a day — mandir advertises its own since 2026-07-18. `output_power` now ships (external
 DPMS control), and `fifo`/`commit-timing` are driven by a real
-presentation scheduler since 1.1.9. The two margo still doesn't advertise
+presentation scheduler since 1.1.9. The two mandir still doesn't advertise
 (`tearing_control`, `drm_lease`) are blocked, not just deferred — see
 "remaining gaps" below.
 
@@ -158,16 +158,16 @@ All four advertise these. No comparison table — assume ✅ everywhere.
   scale/transform/position; all four ship it, was previously missing
   from this audit)
 
-## Modern protocol surface — where margo leads the pack
+## Modern protocol surface — where mandir leads the pack
 
 These are the protocols that separate a *current* compositor from a
-*legacy wlroots* one. margo and Hyprland carry almost the full set;
+*legacy wlroots* one. mandir and Hyprland carry almost the full set;
 niri and mango each miss large chunks.
 
-| Protocol | margo | niri | Hyprland | mango | Use case |
+| Protocol | mandir | niri | Hyprland | mango | Use case |
 |---|---|---|---|---|---|
-| `wp_color_management_v1` (HDR) | ⚠️ opt-in | ❌ | ✅ | ✅ | HDR / wide-gamut output (margo: full plumbing incl. the complete info-event chain; advertise with `color_management = 1` — default off until the mpv/Chromium probe path is hardware-verified; mango since 0.15 via wlroots 0.20, renderer-gated `hdr` knob) |
-| `wp_color_representation_v1` | ✅ | ❌ | ❌ | ✅ | Alpha-mode / YCbCr-matrix buffer metadata (margo since 2026-07-18: honestly advertises exactly what the render path does — premultiplied alpha, identity/full) |
+| `wp_color_management_v1` (HDR) | ⚠️ opt-in | ❌ | ✅ | ✅ | HDR / wide-gamut output (mandir: full plumbing incl. the complete info-event chain; advertise with `color_management = 1` — default off until the mpv/Chromium probe path is hardware-verified; mango since 0.15 via wlroots 0.20, renderer-gated `hdr` knob) |
+| `wp_color_representation_v1` | ✅ | ❌ | ❌ | ✅ | Alpha-mode / YCbCr-matrix buffer metadata (mandir since 2026-07-18: honestly advertises exactly what the render path does — premultiplied alpha, identity/full) |
 | `linux_drm_syncobj_v1` (explicit sync) | ✅ | ❌ | ✅ | ✅ | Tear-free GPU sync, NVIDIA |
 | `ext_image_copy_capture_v1` + capture-source | ✅ | ❌ | ✅ | ✅ | Modern screencast (replaces screencopy) |
 | `xwayland_shell_v1` | ✅ | ⚠️ diff path | ✅ | ✅ | HiDPI XWayland scaling (mango: created by wlroots in XWayland builds) |
@@ -180,37 +180,37 @@ niri and mango each miss large chunks.
 | `wp_pointer_warp_v1` | ✅ | ❌ | ✅ | ❌ | Programmatic cursor warp |
 | `wp_security_context_v1` | ✅ | ✅ | ✅ | ❌ | Flatpak / sandboxed clients |
 
-## margo's unique / near-unique protocols
+## mandir's unique / near-unique protocols
 
-| Protocol | margo | niri | Hyprland | mango | Note |
+| Protocol | mandir | niri | Hyprland | mango | Note |
 |---|---|---|---|---|---|
-| `zwp_xwayland_keyboard_grab_v1` | ✅ | ❌ | ❌ | ❌ | **margo unique** — X11-side kb grab for VNC/VM/remote |
-| `xdg_toplevel_icon_v1` | ✅ | ❌ | ❌ | ❌ | **margo unique** — inline app icons on toplevels |
+| `zwp_xwayland_keyboard_grab_v1` | ✅ | ❌ | ❌ | ❌ | **mandir unique** — X11-side kb grab for VNC/VM/remote |
+| `xdg_toplevel_icon_v1` | ✅ | ❌ | ❌ | ❌ | **mandir unique** — inline app icons on toplevels |
 | `xdg_toplevel_tag_v1` | ✅ | ❌ | ✅ | ❌ | Semantic toplevel tags (Hyprland ships `XDGTag` too) |
 
 > **Correction this refresh:** `xdg_toplevel_tag_v1` is **no longer
-> margo-unique** — Hyprland 0.55 ships it as `XDGTag.cpp`. The previous
-> "margo unique vs both niri and Hyprland" claim was stale. Only
+> mandir-unique** — Hyprland 0.55 ships it as `XDGTag.cpp`. The previous
+> "mandir unique vs both niri and Hyprland" claim was stale. Only
 > `xwayland_keyboard_grab` and `xdg_toplevel_icon` remain unique to
-> margo across all four.
+> mandir across all four.
 
 ## Recently shipped — the wlroots-freebie catch-up (P2 / P5 / P7)
 
 Three protocols mango/Hyprland get for free from wlroots, hand-rolled in
-margo (ported from niri) so it no longer trails on them:
+mandir (ported from niri) so it no longer trails on them:
 
-| Protocol | margo | niri | Hyprland | mango | What it unlocks |
+| Protocol | mandir | niri | Hyprland | mango | What it unlocks |
 |---|---|---|---|---|---|
 | `zwlr_foreign_toplevel_manager_v1` (write-side) | ✅ | ✅ | ✅ | ✅ | Taskbar click-to-activate / close / (un)fullscreen (mshell active-window pill) |
 | `ext_workspace_v1` | ✅ | ✅ | ✅ | ✅ | Workspace state for third-party bars (sfwbar, ironbar) — the standard bar-state path now that dwl-ipc is gone |
 | `zwlr_virtual_pointer_manager_v1` | ✅ | ✅ | ✅ | ✅ | Synthetic pointer — `wtype --click`, remote desktop, accessibility |
 
-margo's foreign-toplevel write-side runs *alongside* the existing
+mandir's foreign-toplevel write-side runs *alongside* the existing
 smithay `ext-foreign-toplevel-list-v1` (read side stays untouched).
 `ext_workspace_v1` maps each output to a workspace group with 9 fixed
 tag-workspaces (active = bitmask membership); it is the standard bar-state
 protocol now that dwl-ipc has been removed (mctl + mshell use the Unix
-control socket instead). `virtual_pointer` feeds margo's normal input path.
+control socket instead). `virtual_pointer` feeds mandir's normal input path.
 
 ## The remaining gaps — blocked, not just deferred
 
@@ -218,20 +218,20 @@ These two are **not** a matter of effort — each hits a concrete
 upstream or architectural wall (re-confirmed by source audit 2026-05-28).
 (`output_power` was the third; it shipped in 1.0.2.)
 
-| Protocol | margo | niri | Hyprland | mango | Why margo can't ship it cleanly today |
+| Protocol | mandir | niri | Hyprland | mango | Why mandir can't ship it cleanly today |
 |---|---|---|---|---|---|
 | `zwlr_output_power_management_v1` | ✅ | ❌ | ✅ | ✅ | **Shipped (1.0.2).** `set_mode` maps onto the recoverable `request_dpms` deferred-queue path (`DrmCompositor::clear()`); input-wake + VT-switch both guarantee recovery |
 | `wp_tearing_control_v1` | ❌ | ❌ | ✅ | ✅ | **Upstream-blocked**: smithay's `DrmCompositor` exposes no tearing / async page-flip (`FrameFlags` has no tearing variant) and the `wp_tearing_control` bindings aren't in the pinned wayland-protocols. Advertising it would be a no-op lie to clients |
-| `wp_drm_lease_device_v1` | ✅ | ✅ | ✅ | ✅ | **Shipped (2026-07-18).** The blocker was resolved exactly as prescribed below: `MargoState` now holds an `Rc` handle into the udev `BackendData`, so `lease_request` reaches the live `DrmDevice` synchronously. Non-desktop connectors (VR headsets) are withheld from the output list and offered for lease; lease grants connector + free CRTC + primary plane; suspend/resume follows VT switches |
+| `wp_drm_lease_device_v1` | ✅ | ✅ | ✅ | ✅ | **Shipped (2026-07-18).** The blocker was resolved exactly as prescribed below: `MandirState` now holds an `Rc` handle into the udev `BackendData`, so `lease_request` reaches the live `DrmDevice` synchronously. Non-desktop connectors (VR headsets) are withheld from the output list and offered for lease; lease grants connector + free CRTC + primary plane; suspend/resume follows VT switches |
 
-margo now ships `output_power` (niri still lacks it) and, since
-2026-07-18, `drm_lease` — niri no longer has any protocol margo lacks.
+mandir now ships `output_power` (niri still lacks it) and, since
+2026-07-18, `drm_lease` — niri no longer has any protocol mandir lacks.
 The only gap left anywhere is `tearing` (upstream-blocked; Hyprland and
 mango have it). None of this blocks daily-driver use.
 
 ## Compositor-specific protocols (informational, not gaps)
 
-Tied to each project's own ecosystem; not counted as margo gaps.
+Tied to each project's own ecosystem; not counted as mandir gaps.
 
 | Protocol | Who | What it does |
 |---|---|---|
@@ -256,7 +256,7 @@ prerequisite, not just a coding session:
 1. **`wp_tearing_control_v1`** — wait for smithay's `DrmCompositor` to
    expose tearing / async page-flip (FrameFlags variant). Until then any
    advertisement is a no-op. Track upstream smithay.
-2. **`wp_drm_lease_device_v1`** — needs `MargoState` to reach the udev
+2. **`wp_drm_lease_device_v1`** — needs `MandirState` to reach the udev
    `DrmDevice` synchronously (a small backend-access change to the
    deliberate State/BackendData split). Lowest value (VR / leased
    connectors), so lowest priority.

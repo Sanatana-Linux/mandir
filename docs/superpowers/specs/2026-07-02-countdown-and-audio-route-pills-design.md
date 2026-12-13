@@ -3,7 +3,7 @@
 **Date:** 2026-07-02
 **Status:** approved (design)
 
-Port two out-of-tree DankMaterialShell (DMS) QML plugins to margo as
+Port two out-of-tree DankMaterialShell (DMS) QML plugins to mandir as
 **native** shell features (no QML, no `pactl` shell-out). The two are
 independent; this single spec covers both because they are small and
 share the bar-widget registration machinery.
@@ -192,7 +192,7 @@ Per `mshell-frame/DESIGN.md` bar→pill checklist:
 4. `BarPillKind` + Settings sidebar registration
    (`mshell-settings/src/bar_settings/bar_widget_section.rs`, and
    `settings.rs` as needed) so both appear in Settings → Bar widgets.
-5. Icons under `assets/icons/MargoMaterial/symbolic/` (countdown: a
+5. Icons under `assets/icons/MandirMaterial/symbolic/` (countdown: a
    schedule/hourglass glyph; audio_route: reuse/adjacent headset glyph).
 6. SCSS in `mshell-style/scss/04-components/` reusing existing
    `ok-bar-widget` / bar-pill tokens — **no hardcoded colours** (matugen
@@ -237,5 +237,5 @@ added to any default bar layout. The user adds them.
 - Migrating existing DMS `settings.json` plugin data — fresh native
   config, no import.
 - Bilingual (es/en) settings text from the original Audio Port Switcher
-  — margo shell strings stay English (user-facing Turkish is a separate
+  — mandir shell strings stay English (user-facing Turkish is a separate
   concern, not applicable to internal bar labels here).

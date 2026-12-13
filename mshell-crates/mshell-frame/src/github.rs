@@ -770,14 +770,14 @@ mod tests {
     /// unread one.
     const NOTIFICATIONS: &str = r#"[
       {"id":"25499561872","unread":false,"reason":"state_change","updated_at":"2026-09-07T14:32:49Z",
-       "subject":{"title":"Mosaic layout","url":"https://api.github.com/repos/kenanpelit/margo/issues/2","type":"Issue"},
-       "repository":{"full_name":"kenanpelit/margo","html_url":"https://github.com/kenanpelit/margo"}},
+       "subject":{"title":"Mosaic layout","url":"https://api.github.com/repos/kenanpelit/mandir/issues/2","type":"Issue"},
+       "repository":{"full_name":"kenanpelit/mandir","html_url":"https://github.com/kenanpelit/mandir"}},
       {"id":"24246896453","unread":true,"reason":"author","updated_at":"2026-08-07T17:47:17Z",
-       "subject":{"title":"Add margo compositor","url":"https://api.github.com/repos/rcalixte/awesome-wayland/pulls/94","type":"PullRequest"},
+       "subject":{"title":"Add mandir compositor","url":"https://api.github.com/repos/rcalixte/awesome-wayland/pulls/94","type":"PullRequest"},
        "repository":{"full_name":"rcalixte/awesome-wayland","html_url":"https://github.com/rcalixte/awesome-wayland"}},
       {"id":"1","unread":true,"reason":"ci_activity","updated_at":"2026-09-08T10:00:00Z",
        "subject":{"title":"CI failed","url":null,"type":"CheckSuite"},
-       "repository":{"full_name":"kenanpelit/margo","html_url":"https://github.com/kenanpelit/margo"}},
+       "repository":{"full_name":"kenanpelit/mandir","html_url":"https://github.com/kenanpelit/mandir"}},
       {"id":"../evil","unread":true,"subject":{"title":"x"}}
     ]"#;
 
@@ -785,8 +785,8 @@ mod tests {
     fn notifications_map_to_browser_urls_newest_first() {
         let n = parse_notifications(NOTIFICATIONS).unwrap();
         assert_eq!(n.len(), 3, "the non-numeric id is dropped");
-        assert_eq!(n[0].url, "https://github.com/kenanpelit/margo/actions");
-        assert_eq!(n[1].url, "https://github.com/kenanpelit/margo/issues/2");
+        assert_eq!(n[0].url, "https://github.com/kenanpelit/mandir/actions");
+        assert_eq!(n[1].url, "https://github.com/kenanpelit/mandir/issues/2");
         assert_eq!(
             n[2].url,
             "https://github.com/rcalixte/awesome-wayland/pull/94"
@@ -843,7 +843,7 @@ mod tests {
         // (searching closed PRs too, since the account has no open one),
         // with a third PR showing the populated states.
         let body = r#"{"data":{"search":{"issueCount":3,"nodes":[
-          {"number":94,"title":"Add margo compositor","url":"https://github.com/rcalixte/awesome-wayland/pull/94","isDraft":true,"state":"CLOSED","reviewDecision":null,"updatedAt":"2026-08-07T17:47:14Z","repository":{"nameWithOwner":"rcalixte/awesome-wayland"},"author":{"login":"kenanpelit"},"commits":{"nodes":[{"commit":{"statusCheckRollup":null}}]}},
+          {"number":94,"title":"Add mandir compositor","url":"https://github.com/rcalixte/awesome-wayland/pull/94","isDraft":true,"state":"CLOSED","reviewDecision":null,"updatedAt":"2026-08-07T17:47:14Z","repository":{"nameWithOwner":"rcalixte/awesome-wayland"},"author":{"login":"kenanpelit"},"commits":{"nodes":[{"commit":{"statusCheckRollup":null}}]}},
           {"number":1,"title":"feat(transmission): Add transmission torrent client configuration","url":"https://github.com/kenanpelit/nixosc/pull/1","isDraft":false,"state":"MERGED","reviewDecision":null,"updatedAt":"2025-01-15T14:57:14Z","repository":{"nameWithOwner":"kenanpelit/nixosc"},"author":{"login":"kenanpelit"},"commits":{"nodes":[{"commit":{"statusCheckRollup":null}}]}},
           {"number":7,"title":"x","url":"https://github.com/o/r/pull/7","isDraft":false,"reviewDecision":"CHANGES_REQUESTED","updatedAt":"2026-09-01T00:00:00Z","repository":{"nameWithOwner":"o/r"},"commits":{"nodes":[{"commit":{"statusCheckRollup":{"state":"FAILURE"}}}]}},
           {}
@@ -913,7 +913,7 @@ mod tests {
         assert!(repo_excluded("acme/private-x", &ex));
         assert!(!repo_excluded("other/private-x", &ex));
         assert!(repo_excluded("kenan/dotfiles", &ex));
-        assert!(!repo_excluded("kenan/margo", &ex));
+        assert!(!repo_excluded("kenan/mandir", &ex));
     }
 
     #[test]

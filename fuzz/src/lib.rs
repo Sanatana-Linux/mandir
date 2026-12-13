@@ -1,4 +1,4 @@
-//! Shared input preparation for the margo-config fuzz targets.
+//! Shared input preparation for the mandir-config fuzz targets.
 
 /// `text` with every `source = …` / `include = …` line blanked out (the
 /// line break stays, so line numbers don't move).
@@ -10,7 +10,7 @@
 /// before the line's first `=`, trimmed. Every other line stays, including
 /// ones that merely contain the words (`resource`, `sources`, a value
 /// mentioning `include`), so they are still fuzzed. The include path itself
-/// is covered by margo-config's unit tests.
+/// is covered by mandir-config's unit tests.
 pub fn strip_file_directives(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for line in text.split_inclusive('\n') {

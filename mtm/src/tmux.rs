@@ -63,7 +63,7 @@ pub fn run_interactive(args: &[&str]) -> Result<bool> {
 /// `-t` value for an exact-match session target — `=name` tells tmux to
 /// treat the whole string as a literal session name instead of parsing it
 /// for `session:window.pane` component separators. Real session names
-/// (the user's own: "Margo Kod 󰣇", "SSH Hub 󰢹", spaces and Nerd Font
+/// (the user's own: "Mandir Kod 󰣇", "SSH Hub 󰢹", spaces and Nerd Font
 /// icons included) are otherwise ambiguous against that separator syntax
 /// — `=`-anchoring every `-t <session>` we pass sidesteps it entirely,
 /// so `validate_session_name` below only needs to guard against things
@@ -145,7 +145,7 @@ mod tests {
         // Real session names from the field: spaces + Nerd Font glyphs.
         // These used to fail validation and kill the spawned terminal
         // instantly (the whole point of this test).
-        assert!(validate_session_name("Margo Kod 󰣇").is_ok());
+        assert!(validate_session_name("Mandir Kod 󰣇").is_ok());
         assert!(validate_session_name("SSH Hub 󰢹").is_ok());
         assert!(validate_session_name("CMS Podman 󰗀").is_ok());
     }
@@ -171,6 +171,6 @@ mod tests {
 
     #[test]
     fn target_anchors_with_equals() {
-        assert_eq!(target("Margo Kod 󰣇"), "=Margo Kod 󰣇");
+        assert_eq!(target("Mandir Kod 󰣇"), "=Mandir Kod 󰣇");
     }
 }

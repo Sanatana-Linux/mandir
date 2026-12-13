@@ -3,7 +3,7 @@ name = "mpicker"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Color picker for margo — frozen screencap + cursor zoom lens, clicks the pixel hex/rgb/hsl/cmyk to stdout (and optionally to the clipboard)."
+description = "Color picker for mandir — frozen screencap + cursor zoom lens, clicks the pixel hex/rgb/hsl/cmyk to stdout (and optionally to the clipboard)."
 repository.workspace = true
 
 [[bin]]

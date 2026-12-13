@@ -48,8 +48,8 @@ pub struct Preset {
 
 /// One output as it should land in the preset's layout file.
 /// `Off` outputs get a special `off` flag in the monitorrule so
-/// margo skips them entirely (matches `monitorrule = ...,off:1`
-/// semantics — but margo doesn't have `off` today, so for now we
+/// mandir skips them entirely (matches `monitorrule = ...,off:1`
+/// semantics — but mandir doesn't have `off` today, so for now we
 /// just omit the rule for off outputs and document it as a limit).
 pub struct PresetOutput {
     pub connector: String,
@@ -148,7 +148,7 @@ fn preset_solo(o: &CapturedOutput) -> Preset {
 
 /// Two-output catalogue. Logical-sized values used for the
 /// horizontal/vertical math so the visual layout matches what
-/// margo will actually render at the configured scale.
+/// mandir will actually render at the configured scale.
 fn two_output_presets(laptop: &CapturedOutput, external: &CapturedOutput) -> Vec<Preset> {
     let lw = (laptop.width as f64 / laptop.scale.max(0.1) as f64).round() as i32;
     let lh = (laptop.height as f64 / laptop.scale.max(0.1) as f64).round() as i32;
@@ -223,7 +223,7 @@ fn two_output_presets(laptop: &CapturedOutput, external: &CapturedOutput) -> Vec
     //    laptop to mirror what's on screen. Note: a layout
     //    preset only positions outputs, so this puts both at
     //    (0,0) (overlapping content, the bigger one in front).
-    //    Real mirroring is margo's `mirror_output` action
+    //    Real mirroring is mandir's `mirror_output` action
     //    (`mctl mirror start`), which scales the picture to fit.
     presets.push(Preset {
         slug: "mirrored",
@@ -235,9 +235,9 @@ fn two_output_presets(laptop: &CapturedOutput, external: &CapturedOutput) -> Vec
     });
 
     // 6. Laptop-only — external dropped from the rule list, so
-    //    margo leaves the EDID-default position; with no
+    //    mandir leaves the EDID-default position; with no
     //    monitorrule the external still gets auto-placed. To
-    //    truly disable we'd need an `off:1` rule margo doesn't
+    //    truly disable we'd need an `off:1` rule mandir doesn't
     //    yet honour. For now this is "drive only the laptop"
     //    which means the external ends up with default geometry.
     presets.push(Preset {

@@ -3,7 +3,7 @@
 //!
 //! Groups are not tracked in our own state at all — they live entirely in
 //! the running audio server as `module-combine-sink` instances whose
-//! `sink_name` we prefix with `margo_group_`. [`list_groups`] rediscovers
+//! `sink_name` we prefix with `mandir_group_`. [`list_groups`] rediscovers
 //! them by asking `pactl list modules short` each time the Outputs panel
 //! wants them, the same approach the audio-switcher reference plugin
 //! uses. A group therefore survives an mshell restart (nothing but the
@@ -14,9 +14,9 @@ use crate::audio_service;
 use std::time::Duration;
 use tokio::process::Command;
 
-/// `sink_name` prefix for every combine-sink margo creates — lets us tell
+/// `sink_name` prefix for every combine-sink mandir creates — lets us tell
 /// a group apart from a real hardware output at a glance (`is_group`).
-const GROUP_PREFIX: &str = "margo_group_";
+const GROUP_PREFIX: &str = "mandir_group_";
 
 /// How long to wait for the new combine-sink's PipeWire node to appear
 /// after `load-module` returns.
@@ -26,20 +26,20 @@ const NODE_WAIT: Duration = Duration::from_secs(3);
 pub struct AudioGroup {
     /// The pulse module index — what `pactl unload-module` takes.
     pub module_index: u32,
-    /// The combine-sink's own device name (`margo_group_N`).
+    /// The combine-sink's own device name (`mandir_group_N`).
     pub sink_name: String,
     /// Device names of the outputs it combines.
     pub member_names: Vec<String>,
 }
 
-/// True if `device_name` is a margo-created group sink rather than real
+/// True if `device_name` is a mandir-created group sink rather than real
 /// hardware — the check the Outputs panel uses to render a group row
 /// (Disband) instead of a normal device row (rename/hide).
 pub fn is_group(device_name: &str) -> bool {
     device_name.starts_with(GROUP_PREFIX)
 }
 
-/// Discover currently-loaded margo groups straight from the audio server.
+/// Discover currently-loaded mandir groups straight from the audio server.
 pub async fn list_groups() -> Vec<AudioGroup> {
     let text = stdout_of("pactl", &["list", "modules", "short"]).await;
     text.lines().filter_map(parse_short_line).collect()
@@ -192,17 +192,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_a_margo_group_line() {
+    fn parses_a_mandir_group_line() {
         let line =
-            "536870916\tmodule-combine-sink\tsink_name=margo_group_1 slaves=alsa_out,bluez_out\t";
+            "536870916\tmodule-combine-sink\tsink_name=mandir_group_1 slaves=alsa_out,bluez_out\t";
         let group = parse_short_line(line).expect("should parse");
         assert_eq!(group.module_index, 536870916);
-        assert_eq!(group.sink_name, "margo_group_1");
+        assert_eq!(group.sink_name, "mandir_group_1");
         assert_eq!(group.member_names, vec!["alsa_out", "bluez_out"]);
     }
 
     #[test]
-    fn ignores_non_margo_combine_sinks() {
+    fn ignores_non_mandir_combine_sinks() {
         let line = "5\tmodule-combine-sink\tsink_name=someone_elses_combo slaves=a,b\t";
         assert!(parse_short_line(line).is_none());
     }
@@ -215,7 +215,7 @@ mod tests {
 
     #[test]
     fn is_group_checks_prefix() {
-        assert!(is_group("margo_group_3"));
+        assert!(is_group("mandir_group_3"));
         assert!(!is_group("alsa_output.pci-0000_00_1f.3"));
     }
 }

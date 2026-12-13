@@ -23,7 +23,7 @@ pub(crate) enum Signal {
     #[allow(dead_code)]
     ActivationToken,
     /// KDE-style inline reply: `NotificationReplied(id: u32, text: String)`,
-    /// paired with the `inline-reply` capability (margo vendor extension).
+    /// paired with the `inline-reply` capability (mandir vendor extension).
     NotificationReplied,
 }
 

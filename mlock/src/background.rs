@@ -1,4 +1,4 @@
-//! Lock-screen background choice, read from `~/.config/margo/mlock.conf`.
+//! Lock-screen background choice, read from `~/.config/mandir/mlock.conf`.
 //!
 //! Kept hand-parsed (like the matugen palette in `render.rs`) so the
 //! locker stays free of the shell's config crate — it must work even if
@@ -45,7 +45,7 @@ fn config_path() -> PathBuf {
         .filter(|p| p.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
         .unwrap_or_else(|| PathBuf::from("/tmp"));
-    base.join("margo").join("mlock.conf")
+    base.join("mandir").join("mlock.conf")
 }
 
 /// Read the background config; any parse failure or missing file yields

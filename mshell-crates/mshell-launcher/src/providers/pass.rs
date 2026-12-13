@@ -227,7 +227,7 @@ impl PassProvider {
         let store = self.store_dir.borrow().clone();
         let opts = self.options.get();
         let actions = EntryActions {
-            autotype: margo_fs::path::on_path("wtype"),
+            autotype: mandir_fs::path::on_path("wtype"),
             edit: mshell_process::terminal::pick().is_some(),
         };
         let mut rows: Vec<LauncherItem> = detail_rows_order(&detail, otp_ok, actions)

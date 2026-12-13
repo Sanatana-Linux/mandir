@@ -278,7 +278,7 @@ const LRCLIB_BASE: &str = "https://lrclib.net/api";
 const USER_AGENT: &str = concat!(
     "mshell-lyrics/",
     env!("CARGO_PKG_VERSION"),
-    " (https://github.com/kenanpelit/margo)"
+    " (https://github.com/kenanpelit/mandir)"
 );
 const TIMEOUT: Duration = Duration::from_secs(12);
 
@@ -677,7 +677,7 @@ struct CacheEntry {
 }
 
 fn cache_dir() -> Option<PathBuf> {
-    let base = margo_fs::xdg::cache_home();
+    let base = mandir_fs::xdg::cache_home();
     Some(base.join("mshell").join("lyrics"))
 }
 
@@ -715,7 +715,7 @@ fn save_cache(key: &TrackKey, opts: &FetchOptions, lyrics: &Lyrics, source: Lyri
         source,
     };
     if let Ok(text) = serde_json::to_string(&entry) {
-        let _ = margo_fs::atomic_write::atomic_write(&path, text.as_bytes());
+        let _ = mandir_fs::atomic_write::atomic_write(&path, text.as_bytes());
     }
 }
 

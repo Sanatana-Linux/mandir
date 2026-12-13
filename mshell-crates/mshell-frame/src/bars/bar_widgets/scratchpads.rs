@@ -6,7 +6,7 @@
 //! scratchpad on screen is the filled accent capsule, a hidden one an
 //! accent-tinted label. Click a chip to show / hide that scratchpad
 //! (`togglescratchpadid <id>`, the same show path as its keybind). Port of
-//! the special-workspaces plugin onto margo scratchpads.
+//! the special-workspaces plugin onto mandir scratchpads.
 //!
 //! Minimized windows follow as dim chips (the empty-tag tier: hidden,
 //! not gone), most recently minimized first; a click restores one
@@ -14,13 +14,13 @@
 //! (`restore_all`) closes the row. Port of the hyprland-minimize plugin's
 //! bar list. The whole pill hides when there is neither.
 //!
-//! Source: `margo_service().scratchpads` / `.minimized`, derived from the
+//! Source: `mandir_service().scratchpads` / `.minimized`, derived from the
 //! `scratchpad` / `scratchpad_shown` / `minimized` / `minimized_order`
-//! client fields margo pushes in `watch state`.
+//! client fields mandir pushes in `watch state`.
 
 use futures::StreamExt;
-use mshell_margo_client::indicators::{MinimizedChip, ScratchpadChip, chip_label};
-use mshell_services::margo_service;
+use mshell_mandir_client::indicators::{MinimizedChip, ScratchpadChip, chip_label};
+use mshell_services::mandir_service;
 use relm4::gtk::Orientation;
 use relm4::gtk::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
@@ -76,8 +76,8 @@ impl Component for ScratchpadsModel {
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().scratchpads.watch();
-            let mut minimized = margo_service().minimized.watch();
+            let mut stream = mandir_service().scratchpads.watch();
+            let mut minimized = mandir_service().minimized.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -98,8 +98,8 @@ impl Component for ScratchpadsModel {
         });
 
         let model = ScratchpadsModel {
-            chips: margo_service().scratchpads.get(),
-            minimized: margo_service().minimized.get(),
+            chips: mandir_service().scratchpads.get(),
+            minimized: mandir_service().minimized.get(),
             orientation: params.orientation,
         };
         let widgets = view_output!();
@@ -144,12 +144,12 @@ fn render(root: &gtk::Box, chips: &[ScratchpadChip], minimized: &[MinimizedChip]
         // The tag pill's classes, so a chip reads exactly like a tag:
         // occupied tint always (a scratchpad is never empty), the filled
         // accent capsule while it is on screen.
-        let mut classes = vec!["margo-tag", "tag-has-windows", "scratchpad-chip"];
+        let mut classes = vec!["mandir-tag", "tag-has-windows", "scratchpad-chip"];
         if chip.shown {
             classes.push("tag-active");
         }
         let label = gtk::Label::new(Some(&chip_label(&chip.app_id, &chip.title)));
-        label.add_css_class("margo-tag-label");
+        label.add_css_class("mandir-tag-label");
         label.set_halign(gtk::Align::Center);
         label.set_valign(gtk::Align::Center);
         let button = gtk::Button::new();
@@ -169,7 +169,7 @@ fn render(root: &gtk::Box, chips: &[ScratchpadChip], minimized: &[MinimizedChip]
         mshell_common::a11y::name(&button, &format!("Toggle scratchpad {what}"));
         let id = chip.id.to_string();
         button.connect_clicked(move |_| {
-            mshell_margo_client::ctl::dispatch_detached("togglescratchpadid", &[&id]);
+            mshell_mandir_client::ctl::dispatch_detached("togglescratchpadid", &[&id]);
         });
         root.append(&button);
     }
@@ -182,11 +182,11 @@ fn render_minimized(root: &gtk::Box, minimized: &[MinimizedChip]) {
     for window in minimized {
         // The empty-tag tier (dim label, no accent): hidden, not gone.
         let label = gtk::Label::new(Some(&chip_label(&window.app_id, &window.title)));
-        label.add_css_class("margo-tag-label");
+        label.add_css_class("mandir-tag-label");
         label.set_halign(gtk::Align::Center);
         label.set_valign(gtk::Align::Center);
         let button = gtk::Button::new();
-        button.set_css_classes(&["margo-tag", "minimized-chip"]);
+        button.set_css_classes(&["mandir-tag", "minimized-chip"]);
         button.set_child(Some(&label));
         let what = if window.app_id.is_empty() {
             window.title.as_str()
@@ -200,15 +200,15 @@ fn render_minimized(root: &gtk::Box, minimized: &[MinimizedChip]) {
         mshell_common::a11y::name(&button, &format!("Restore minimized {what}"));
         let id = window.id.to_string();
         button.connect_clicked(move |_| {
-            mshell_margo_client::ctl::dispatch_detached("restore_window", &[&id]);
+            mshell_mandir_client::ctl::dispatch_detached("restore_window", &[&id]);
         });
         root.append(&button);
     }
     if minimized.len() >= 2 {
         let icon = gtk::Image::from_icon_name("view-restore-symbolic");
-        icon.add_css_class("margo-tag-window-icon");
+        icon.add_css_class("mandir-tag-window-icon");
         let button = gtk::Button::new();
-        button.set_css_classes(&["margo-tag", "minimized-restore-all"]);
+        button.set_css_classes(&["mandir-tag", "minimized-restore-all"]);
         button.set_child(Some(&icon));
         button.set_tooltip_text(Some(&format!(
             "{} minimized windows\n\nClick: restore all",
@@ -216,7 +216,7 @@ fn render_minimized(root: &gtk::Box, minimized: &[MinimizedChip]) {
         )));
         mshell_common::a11y::name(&button, "Restore all minimized windows");
         button.connect_clicked(|_| {
-            mshell_margo_client::ctl::dispatch_detached("restore_all", &[]);
+            mshell_mandir_client::ctl::dispatch_detached("restore_all", &[]);
         });
         root.append(&button);
     }

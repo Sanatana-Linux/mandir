@@ -1,4 +1,4 @@
-//! mpower — automatic power-profile manager for margo.
+//! mpower — automatic power-profile manager for mandir.
 //!
 //! Library half of the `mpower` crate: the config schema (also consumed by
 //! the shell's Settings → Power page so there is a single source of truth),
@@ -8,7 +8,7 @@
 //!
 //! Design notes are in [`README.md`](../README.md). In short: a long-lived
 //! user daemon that, every tick, samples CPU load + power source and drives
-//! power-profiles-daemon per `~/.config/margo/mpower.toml`. It replaces the
+//! power-profiles-daemon per `~/.config/mandir/mpower.toml`. It replaces the
 //! external `ppp-auto-profile` timer/script.
 
 pub mod config;

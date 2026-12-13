@@ -1,6 +1,6 @@
-//! Settings → Keybinds — a full editor for margo's keyboard shortcuts.
+//! Settings → Keybinds — a full editor for mandir's keyboard shortcuts.
 //!
-//! margo keeps binds as `bind = MODS,KEY,ACTION[,ARGS…]` lines in
+//! mandir keeps binds as `bind = MODS,KEY,ACTION[,ARGS…]` lines in
 //! `config.conf`. Editing them in place means line-precise surgery on a
 //! hand-maintained (often dotfiles-symlinked) file. Instead this editor
 //! **owns a dedicated `binds.conf`**: on first edit we migrate every inline
@@ -23,7 +23,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 // ── Known dispatch actions (name, argument hint) ────────────────────────────
-// Curated from margo/src/dispatch/mod.rs. Covers everything a config uses; an
+// Curated from mandir/src/dispatch/mod.rs. Covers everything a config uses; an
 // unknown action on an existing bind is added to the picker on the fly.
 const ACTIONS: &[(&str, &str)] = &[
     ("spawn", "Command to run — e.g. kitty"),
@@ -115,7 +115,7 @@ pub(crate) struct Bind {
     m_ctrl: bool,
     m_shift: bool,
     m_alt: bool,
-    /// Hyper (margo's `hyper`, Mod3). No editor chip; kept so a rewrite of
+    /// Hyper (mandir's `hyper`, Mod3). No editor chip; kept so a rewrite of
     /// `binds.conf` doesn't drop it.
     m_hyper: bool,
     /// Raw keysym name (`Return`, `d`, `XF86AudioRaiseVolume`).
@@ -254,12 +254,12 @@ impl Bind {
         self.m_hyper = original.m_hyper;
     }
 
-    /// Set the modifiers from a MODS field, read the way margo reads it
-    /// ([`margo_config::parse_modifiers`]). `false` when margo would reject
+    /// Set the modifiers from a MODS field, read the way mandir reads it
+    /// ([`mandir_config::parse_modifiers`]). `false` when mandir would reject
     /// the field (no modifier it knows) — the modifiers are then left unset.
     fn set_mods(&mut self, mods: &str) -> bool {
-        use margo_config::Modifiers as M;
-        let Ok(m) = margo_config::parse_modifiers(mods.trim()) else {
+        use mandir_config::Modifiers as M;
+        let Ok(m) = mandir_config::parse_modifiers(mods.trim()) else {
             return false;
         };
         self.m_super = m.contains(M::LOGO);
@@ -323,7 +323,7 @@ impl Bind {
 
 // ── Paths ─────────────────────────────────────────────────────────────────
 fn config_dir() -> PathBuf {
-    margo_fs::xdg::margo_config_dir()
+    mandir_fs::xdg::mandir_config_dir()
 }
 fn config_path() -> PathBuf {
     config_dir().join("config.conf")
@@ -480,14 +480,14 @@ fn conflict_summary_text() -> String {
     )
 }
 
-use margo_config::is_bind_key;
+use mandir_config::is_bind_key;
 
 /// Parse one `bind* = …` line into a [`Bind`]. `None` for non-bind lines and
-/// for binds margo itself drops (a MODS field with no modifier it knows, fewer
+/// for binds mandir itself drops (a MODS field with no modifier it knows, fewer
 /// than MODS,KEY,ACTION fields) — the flag suffixes and modifiers are read
-/// with margo-config's own functions, and a golden test
-/// (`sees_the_same_binds_as_margo`) holds the rest to margo's parser. Kept as
-/// a text-level parser because the editor needs what margo's `KeyBinding`
+/// with mandir-config's own functions, and a golden test
+/// (`sees_the_same_binds_as_mandir`) holds the rest to mandir's parser. Kept as
+/// a text-level parser because the editor needs what mandir's `KeyBinding`
 /// drops: the raw argument text and the description comment.
 fn parse_bind_line(line: &str) -> Option<Bind> {
     let t = line.trim();
@@ -693,7 +693,7 @@ fn migrate(all: &[Bind]) -> std::io::Result<()> {
 /// (the ones [`load_binds`] reads, which `binds.conf` is written from) and
 /// ensure a single `source = binds.conf` is present (inserted after the last
 /// existing `source`/`include`, else where the first bind was). A bind line
-/// the editor doesn't take over — one margo drops, or a plugin keybind — stays
+/// the editor doesn't take over — one mandir drops, or a plugin keybind — stays
 /// where it is rather than being deleted. No IO — testable.
 fn plan_config_rewrite(text: &str) -> String {
     let mut kept: Vec<String> = Vec::new();
@@ -1614,7 +1614,7 @@ mod tests {
     /// A config shaped like the real one: header, options, a `source`, and a
     /// run of binds incl. a tricky multi-arg scratchpad + a description.
     const SAMPLE: &str = "\
-# margo config
+# mandir config
 gaps_out = 8
 source = colors.conf
 
@@ -1810,11 +1810,11 @@ env = FOO,bar
         assert_eq!(conflicts_in(&sources).len(), 1);
     }
 
-    // ── Agreement with margo's own parser ───────────────────────────────
+    // ── Agreement with mandir's own parser ───────────────────────────────
 
     #[test]
-    fn margo_modifier_spellings_are_understood() {
-        // margo accepts the _l/_r spellings and code:N keycodes.
+    fn mandir_modifier_spellings_are_understood() {
+        // mandir accepts the _l/_r spellings and code:N keycodes.
         let b = parse_bind_line("bind = SUPER_L+shift_r,a,killclient").expect("parse");
         assert!(b.m_super && b.m_shift && !b.m_ctrl && !b.m_alt);
         let b = parse_bind_line("bind = code:133,a,killclient").expect("parse");
@@ -1836,8 +1836,8 @@ env = FOO,bar
     }
 
     #[test]
-    fn a_bind_margo_drops_is_not_loaded_and_stays_in_config() {
-        // `MOD` / `$mod` are not modifiers margo knows, so margo drops these
+    fn a_bind_mandir_drops_is_not_loaded_and_stays_in_config() {
+        // `MOD` / `$mod` are not modifiers mandir knows, so mandir drops these
         // binds. The editor must neither list them (as Super / no-modifier
         // binds) nor delete them from config.conf on migration.
         for line in ["bind = MOD,q,killclient", "bind = $mod,q,killclient"] {
@@ -1865,8 +1865,8 @@ env = FOO,bar
         assert_eq!(edited.to_line(), "binds = super+hyper,b,spawn,y");
     }
 
-    /// Lines covering every way margo's bind parsing can differ from a
-    /// text-level parser: flag suffixes (incl. Hyprland ones margo skips),
+    /// Lines covering every way mandir's bind parsing can differ from a
+    /// text-level parser: flag suffixes (incl. Hyprland ones mandir skips),
     /// modifier spellings, unknown modifiers, too few fields, comments.
     const GOLDEN: &str = "\
 bind = super,Return,spawn,kitty
@@ -1889,29 +1889,29 @@ bind = super,v,toggle_named_scratchpad,^clipse$,none,kitty --class clipse -e cli
 ";
 
     #[test]
-    fn sees_the_same_binds_as_margo() {
-        use margo_config::Modifiers as M;
+    fn sees_the_same_binds_as_mandir() {
+        use mandir_config::Modifiers as M;
         // Never read: parse_config_str only resolves `source` lines against it.
-        let path = std::path::Path::new("/nonexistent/margo/binds.conf");
-        // margo appends its default chvt binds to every config; not ours.
-        let margo_binds = |text: &str| -> Vec<margo_config::KeyBinding> {
-            margo_config::parse_config_str(text, Some(path))
-                .expect("margo parse")
+        let path = std::path::Path::new("/nonexistent/mandir/binds.conf");
+        // mandir appends its default chvt binds to every config; not ours.
+        let mandir_binds = |text: &str| -> Vec<mandir_config::KeyBinding> {
+            mandir_config::parse_config_str(text, Some(path))
+                .expect("mandir parse")
                 .key_bindings
                 .into_iter()
                 .filter(|k| k.action != "chvt")
                 .collect()
         };
-        let margo = margo_binds(GOLDEN);
+        let mandir = mandir_binds(GOLDEN);
         let ours: Vec<Bind> = GOLDEN.lines().filter_map(parse_bind_line).collect();
 
         assert_eq!(
             ours.len(),
-            margo.len(),
+            mandir.len(),
             "bind count differs: ours {:?}",
             ours.iter().map(Bind::to_line).collect::<Vec<_>>()
         );
-        for (b, m) in ours.iter().zip(&margo) {
+        for (b, m) in ours.iter().zip(&mandir) {
             let want = (
                 m.modifiers.contains(M::LOGO),
                 m.modifiers.contains(M::CTRL),
@@ -1928,8 +1928,8 @@ bind = super,v,toggle_named_scratchpad,^clipse$,none,kitty --class clipse -e cli
             assert_eq!(b.flags.contains('c'), m.allow_conflict, "{}", b.to_line());
             assert_eq!(b.flags.contains('n'), m.no_repeat, "{}", b.to_line());
 
-            // What we write back must load in margo as the same bind.
-            let regen = margo_binds(&b.to_line());
+            // What we write back must load in mandir as the same bind.
+            let regen = mandir_binds(&b.to_line());
             assert_eq!(regen.len(), 1, "{}", b.to_line());
             assert_eq!(regen[0].modifiers, m.modifiers, "{}", b.to_line());
             assert_eq!(regen[0].action, m.action, "{}", b.to_line());

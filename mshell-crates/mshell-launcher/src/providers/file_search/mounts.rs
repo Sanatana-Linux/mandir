@@ -13,7 +13,7 @@
 //! Everything but [`removable_mounts`] / [`read_mounts`] /
 //! [`updatedb_prunepaths`] is pure and unit-tested on captured fixtures.
 
-use margo_fs::path::on_path;
+use mandir_fs::path::on_path;
 use serde_json::Value;
 use std::process::{Command, Stdio};
 

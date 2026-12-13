@@ -90,7 +90,7 @@ pub trait Shell {
     fn valent(&self) -> zbus::Result<()>;
     fn keep_awake(&self) -> zbus::Result<()>;
     fn twilight(&self) -> zbus::Result<()>;
-    fn margo_layout_menu(&self) -> zbus::Result<()>;
+    fn mandir_layout_menu(&self) -> zbus::Result<()>;
     fn weather(&self) -> zbus::Result<()>;
     fn keybinds(&self) -> zbus::Result<()>;
     fn alarm_clock(&self) -> zbus::Result<()>;

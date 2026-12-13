@@ -197,7 +197,7 @@ impl MlockState {
             .unwrap_or_else(|| std::env::var("USER").unwrap_or_else(|_| "user".to_string()));
 
         // Resolve the configured background once (wallpaper / solid
-        // colour / custom image — ~/.config/margo/mlock.conf). `None`
+        // colour / custom image — ~/.config/mandir/mlock.conf). `None`
         // means render.rs draws the solid palette fallback instead.
         let backdrop = crate::wallpaper::load_background();
         match &backdrop {
@@ -334,7 +334,7 @@ impl MlockState {
         if self.session_lock_manager.is_none() {
             bail!(
                 "compositor doesn't speak ext-session-lock-v1 — \
-                 margo ≥ 0.3.2 or another supporting compositor required"
+                 mandir ≥ 0.3.2 or another supporting compositor required"
             );
         }
         if self.outputs.is_empty() {
@@ -510,7 +510,7 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for MlockState {
         qh: &QueueHandle<Self>,
     ) {
         // Monitor hot-plug while locked (docking, closing the lid with only
-        // the external screen left). margo paints outputs without a lock
+        // the external screen left). mandir paints outputs without a lock
         // surface black, so nothing leaks, but without these arms a new
         // monitor stays black with no password prompt and a removed one
         // keeps a dead lock surface.

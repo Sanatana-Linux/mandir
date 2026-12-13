@@ -42,12 +42,12 @@ impl Locks {
 
     pub(crate) fn save_to(&self, path: &Path) -> std::io::Result<()> {
         let json = serde_json::to_vec_pretty(self).map_err(std::io::Error::other)?;
-        margo_fs::atomic_write::atomic_write(path, &json)
+        mandir_fs::atomic_write::atomic_write(path, &json)
     }
 }
 
 pub(crate) fn path() -> PathBuf {
-    margo_fs::xdg::state_home()
+    mandir_fs::xdg::state_home()
         .join("mshell")
         .join("agents-session-locks.json")
 }

@@ -2,7 +2,7 @@
 //!
 //! Wraps `localectl` for the **system locale** (`LANG`). Writes go through
 //! `localectl set-locale`, which authenticates via polkit
-//! (org.freedesktop.locale1) — margo's integrated agent prompts for it. The
+//! (org.freedesktop.locale1) — mandir's integrated agent prompts for it. The
 //! keyboard layout lives on the Input page (it's a compositor / xkb setting),
 //! so this page links there rather than duplicating it.
 

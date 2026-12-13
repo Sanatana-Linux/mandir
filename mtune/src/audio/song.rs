@@ -547,7 +547,7 @@ impl Song {
 
     /// Plain empty string when absent — unlike `artist()`/`title()`/
     /// `album()`, this must NOT localize an "Unknown …" placeholder: it
-    /// feeds `org.margo.Tune::EmbeddedLyrics`, and the shell treats a
+    /// feeds `org.mandir.Tune::EmbeddedLyrics`, and the shell treats a
     /// non-empty string there as "this track has embedded lyrics".
     pub fn lyrics(&self) -> String {
         match self.imp().data.borrow().lyrics() {

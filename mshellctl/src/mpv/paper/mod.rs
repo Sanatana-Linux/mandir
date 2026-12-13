@@ -45,7 +45,7 @@ extern "C" fn on_term(_sig: i32) {
 }
 
 fn pidfile_dir() -> PathBuf {
-    let base = margo_fs::xdg::runtime_dir()
+    let base = mandir_fs::xdg::runtime_dir()
         .unwrap_or_else(|| PathBuf::from(format!("/run/user/{}", unsafe { libc::getuid() })));
     base.join("mplay")
 }

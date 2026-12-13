@@ -18,7 +18,7 @@ const MAX_MSG_LEN: u64 = 4096;
 /// and this never fires.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
 
-/// Per-session control socket. Prefer the user-private `$XDG_RUNTIME_DIR/margo/`
+/// Per-session control socket. Prefer the user-private `$XDG_RUNTIME_DIR/mandir/`
 /// (mode 0700) over the world-writable `/tmp`, falling back to `/tmp` only when
 /// the runtime dir is unset. `WAYLAND_DISPLAY` is only a session discriminator
 /// here; it is validated so a stray value can't inject a path component
@@ -33,14 +33,14 @@ fn socket_path() -> String {
     if let Ok(rt) = std::env::var("XDG_RUNTIME_DIR")
         && !rt.is_empty()
     {
-        let dir = format!("{rt}/margo");
+        let dir = format!("{rt}/mandir");
         // Best-effort: create the parent 0700 (owner-only). If this fails the
         // subsequent bind surfaces the real error.
         let _ = std::fs::create_dir_all(&dir);
         let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
         return format!("{dir}/mkeys-{display}.sock");
     }
-    format!("/tmp/margo-mkeys-{display}.sock")
+    format!("/tmp/mandir-mkeys-{display}.sock")
 }
 
 /// Bind the listener, then lock the socket file down to owner-only (0600) so no

@@ -1,13 +1,13 @@
 //! Night-light quick-action button.
 //!
-//! Drives margo's built-in **twilight** blue-light filter via
+//! Drives mandir's built-in **twilight** blue-light filter via
 //! `mctl twilight` rather than running a second, independent gamma
 //! controller in the shell:
 //!   * click  → `mctl twilight toggle` (flips the schedule on/off)
 //!   * state  → `mctl twilight status --json`, polled every few
 //!     seconds plus an immediate re-probe after each toggle.
 //!
-//! margo owns the output gamma ramps itself (geo schedule, day /
+//! mandir owns the output gamma ramps itself (geo schedule, day /
 //! night phases, smooth transitions), so going through `mctl`
 //! keeps a single source of truth — no two writers fighting over
 //! `zwlr_gamma_control` the way the old `mshell-gamma` path did.
@@ -137,11 +137,11 @@ impl Component for NightLightModel {
     }
 }
 
-/// margo's twilight `enabled` flag, read over the IPC socket (what
+/// mandir's twilight `enabled` flag, read over the IPC socket (what
 /// `mctl twilight status --json` reports). `None` when the compositor
 /// isn't reachable or doesn't advertise twilight.
 async fn probe_twilight_enabled() -> Option<bool> {
-    let v = tokio::task::spawn_blocking(mshell_margo_client::ctl::twilight_status)
+    let v = tokio::task::spawn_blocking(mshell_mandir_client::ctl::twilight_status)
         .await
         .ok()?
         .ok()?;
@@ -150,7 +150,7 @@ async fn probe_twilight_enabled() -> Option<bool> {
 
 async fn run_twilight_toggle() {
     if let Err(e) =
-        mshell_margo_client::ctl::dispatch_async("twilight_toggle".into(), Vec::new()).await
+        mshell_mandir_client::ctl::dispatch_async("twilight_toggle".into(), Vec::new()).await
     {
         warn!(error = %e, "twilight toggle failed");
     }

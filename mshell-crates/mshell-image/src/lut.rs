@@ -29,7 +29,7 @@ pub const CLUT_THEMES: &[(&str, Themes)] = &[
     ("kanagawa_wave", Themes::KanagawaWave),
     ("kenp", Themes::Kenp),
     ("one_dark", Themes::OneDark),
-    ("margo", Themes::Margo),
+    ("mandir", Themes::Mandir),
     ("rose_pine", Themes::RosePine),
     ("tokyo_night", Themes::TokyoNight),
 ];
@@ -155,7 +155,7 @@ pub fn generate_clut(theme: &Themes) -> Option<Vec<u8>> {
 /// CLUT cache directory: `$XDG_CACHE_HOME/mshell/cluts`, falling back to
 /// `$HOME/.cache/mshell/cluts`. `None` when neither is set.
 fn clut_cache_dir() -> Option<PathBuf> {
-    // design-lint: allow-xdg (testable seam; resolves via margo_fs::xdg::resolve)
+    // design-lint: allow-xdg (testable seam; resolves via mandir_fs::xdg::resolve)
     clut_cache_dir_from(std::env::var_os("XDG_CACHE_HOME"), std::env::var_os("HOME"))
 }
 
@@ -164,7 +164,7 @@ fn clut_cache_dir_from(
     xdg_cache_home: Option<std::ffi::OsString>,
     home: Option<std::ffi::OsString>,
 ) -> Option<PathBuf> {
-    margo_fs::xdg::resolve(xdg_cache_home, home, ".cache").map(|d| d.join("mshell").join("cluts"))
+    mandir_fs::xdg::resolve(xdg_cache_home, home, ".cache").map(|d| d.join("mshell").join("cluts"))
 }
 
 // Unique suffix source for cache temp files so concurrent writers never share
@@ -779,7 +779,7 @@ mod tests {
             Themes::Iznik,
             Themes::KanagawaWave,
             Themes::OneDark,
-            Themes::Margo,
+            Themes::Mandir,
             Themes::RosePine,
             Themes::TokyoNight,
         ] {

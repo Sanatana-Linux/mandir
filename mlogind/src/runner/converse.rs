@@ -351,7 +351,7 @@ mod tests {
     fn a_begin_sent_out_of_turn_is_kept_for_the_next_attempt() {
         let mut conn = conv_over(vec![Request::Begin {
             user: "bob".into(),
-            session: "margo".into(),
+            session: "mandir".into(),
         }]);
         let mut conv = GreeterConv::new(&mut conn, "alice".into());
 
@@ -359,7 +359,7 @@ mod tests {
         assert_eq!(conv.abort(), Some(Abort::Cancelled));
         assert_eq!(
             conv.take_pending_begin(),
-            Some(("bob".into(), "margo".into()))
+            Some(("bob".into(), "mandir".into()))
         );
     }
 

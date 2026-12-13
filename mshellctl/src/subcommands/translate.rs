@@ -1,7 +1,7 @@
 //! `mshellctl translate` — the headless "select-or-copy, then press
 //! one keybind" trigger. Deliberately does NOT open the GTK menu
 //! panel (`mshellctl menu translate` is the separate manual-entry
-//! surface) — this is meant to be bound to a margo gesture/keybind
+//! surface) — this is meant to be bound to a mandir gesture/keybind
 //! and run silently: capture → privacy-screen → translate → copy the
 //! result to the clipboard → toast.
 //!

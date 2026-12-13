@@ -1,4 +1,4 @@
-//! GTK-free translation engine for margo.
+//! GTK-free translation engine for mandir.
 //!
 //! Two providers: a **key-free Google Translate** (the public dict-widget
 //! endpoint `translate.googleapis.com/translate_a/single` — no API key,

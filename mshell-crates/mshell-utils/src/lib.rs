@@ -20,7 +20,7 @@ pub mod key_mode;
 pub mod launch;
 pub mod local_url;
 pub mod logout;
-pub mod margo;
+pub mod mandir;
 pub mod media;
 pub mod mvpn;
 pub mod net_rollback;

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 /// Session actions (the power menu). Each field is the command
 /// run for that action; an empty string falls back to the
-/// built-in default: Logout / Reboot / Shutdown go through margo's
+/// built-in default: Logout / Reboot / Shutdown go through mandir's
 /// `session_end` (every window is closed gracefully first, then
 /// systemd), Suspend runs `systemctl suspend`, Lock the in-process
 /// lock. Set a command to route the button through your own script

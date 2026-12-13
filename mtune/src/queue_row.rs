@@ -18,7 +18,7 @@ mod imp {
     use super::*;
 
     #[derive(Debug, Default, CompositeTemplate)]
-    #[template(resource = "/org/margo/Tune/queue-row.ui")]
+    #[template(resource = "/org/mandir/Tune/queue-row.ui")]
     pub struct QueueRow {
         // Template widgets
         #[template_child]

@@ -8,7 +8,7 @@ use mshell_config::schema::config::{
 use mshell_osd::toast::{ToastEvent, ToastSeverity, push_toast};
 use mshell_services::mpd::mpd_service;
 use mshell_services::{
-    audio_service, brightness_service, margo_service, media_service, notification_service, tokio_rt,
+    audio_service, brightness_service, mandir_service, media_service, notification_service, tokio_rt,
 };
 use mshell_session::session_lock::{lock_session, session_locked};
 use mshell_settings::{close_settings, open_settings, open_wizard};
@@ -73,7 +73,7 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
     let app_sender = sender.input_sender().clone();
     glib::spawn_future_local(async move {
         // Resolve the monitor a toggled menu opens on via
-        // `MargoService::active_monitor_name`: margo's recency-based
+        // `MandirService::active_monitor_name`: mandir's recency-based
         // `active_output` as mirrored into the reactive store by the
         // `watch state` subscription (a zero-I/O read), with a one-shot
         // socket read only before the first state push. We used to chain
@@ -81,7 +81,7 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
         // right after boot and send menus to whichever Frame iterated
         // first.
         async fn active_monitor() -> Option<String> {
-            margo_service().active_monitor_name().await
+            mandir_service().active_monitor_name().await
         }
         while let Some(cmd) = shell_rx.recv().await {
             match cmd {
@@ -248,8 +248,8 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::Twilight => {
                     app_sender.emit(ShellInput::ToggleTwilightMenu(active_monitor().await));
                 }
-                IPCCommand::MargoLayoutMenu => {
-                    app_sender.emit(ShellInput::ToggleMargoLayoutMenu(active_monitor().await));
+                IPCCommand::MandirLayoutMenu => {
+                    app_sender.emit(ShellInput::ToggleMandirLayoutMenu(active_monitor().await));
                 }
                 IPCCommand::Weather => {
                     app_sender.emit(ShellInput::ToggleWeatherMenu(active_monitor().await));

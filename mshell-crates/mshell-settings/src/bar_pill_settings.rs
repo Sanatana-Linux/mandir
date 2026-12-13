@@ -1,6 +1,6 @@
 //! Per-bar-pill info pages.
 //!
-//! Bar-only widgets (Active Window, Margo Tags, Battery, etc.)
+//! Bar-only widgets (Active Window, Mandir Tags, Battery, etc.)
 //! don't have their own menu surface — they're just pills that
 //! live in the bar. Their placement is driven by the Bar's
 //! widget list (Bar → Top / Bottom widget arrays), not a
@@ -15,14 +15,14 @@
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
-    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, MargoTagsConfigStoreFields,
+    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, MandirTagsConfigStoreFields,
 };
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk::glib;
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
 use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Controller, gtk};
 
-use crate::margo_tags_settings::MargoTagsSettingsModel;
+use crate::mandir_tags_settings::MandirTagsSettingsModel;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum BarPillKind {
@@ -35,7 +35,7 @@ pub(crate) enum BarPillKind {
     // Lock has its own rich page (lock-screen background) — see
     // `lock_settings.rs` — so it's not a generic bar-pill info page.
     Logout,
-    MargoTags,
+    MandirTags,
     ScrollerRibbon,
     Scratchpads,
     Reboot,
@@ -53,7 +53,7 @@ impl BarPillKind {
             Self::KeyboardLayout => "Keyboard Layout",
             Self::Keymode => "Keymode",
             Self::Logout => "Logout",
-            Self::MargoTags => "Margo Tags",
+            Self::MandirTags => "Mandir Tags",
             Self::ScrollerRibbon => "Scroller Ribbon",
             Self::Scratchpads => "Scratchpads",
             Self::Reboot => "Reboot",
@@ -82,10 +82,10 @@ impl BarPillKind {
                 "Shows the active xkb keyboard layout (e.g. US, TR). Click cycles to the next configured layout — set multiple via `xkb_rules_layout = tr,us` in config.conf."
             }
             Self::Keymode => {
-                "Shows margo's active keymode (`setkeymode`, e.g. resize) and hides in the default mode. Click returns to the default keymode. Turn on Settings → Toasts → Keymode for a toast on every change."
+                "Shows mandir's active keymode (`setkeymode`, e.g. resize) and hides in the default mode. Click returns to the default keymode. Turn on Settings → Toasts → Keymode for a toast on every change."
             }
             Self::Logout => "Logs out of the session. Confirms with a dialog.",
-            Self::MargoTags => {
+            Self::MandirTags => {
                 "1–9 tag pills with focus / occupied / urgent states. Click to switch tags, scroll to cycle. Optionally shows only the tags in use, a glyph and theme colour per state, a tiny map of each tag's windows, and the active tag's windows as clickable app icons."
             }
             Self::ScrollerRibbon => {
@@ -105,10 +105,10 @@ impl BarPillKind {
 
 pub(crate) struct BarPillSettingsModel {
     kind: BarPillKind,
-    /// `bars.widgets.margo_tags.window_icons` (Margo Tags page only).
+    /// `bars.widgets.mandir_tags.window_icons` (Mandir Tags page only).
     tag_window_icons: bool,
-    /// Margo Tags' display / glyph / accent / minimap rows.
-    tags_options: Option<Controller<MargoTagsSettingsModel>>,
+    /// Mandir Tags' display / glyph / accent / minimap rows.
+    tags_options: Option<Controller<MandirTagsSettingsModel>>,
     _effects: EffectScope,
 }
 
@@ -193,15 +193,15 @@ impl Component for BarPillSettingsModel {
                     set_natural_wrap_mode: gtk::NaturalWrapMode::None,
                 },
 
-                // Margo Tags' one behaviour switch (other pills have none).
+                // Mandir Tags' one behaviour switch (other pills have none).
                 gtk::Box {
                     add_css_class: "boxed-list",
                     set_orientation: gtk::Orientation::Vertical,
-                    set_visible: model.kind == BarPillKind::MargoTags,
+                    set_visible: model.kind == BarPillKind::MandirTags,
 
                     gtk::Box {
                         add_css_class: "action-row",
-                        set_widget_name: "setting:/bars/widgets/margo_tags/window_icons",
+                        set_widget_name: "setting:/bars/widgets/mandir_tags/window_icons",
                         set_orientation: gtk::Orientation::Horizontal,
                         set_spacing: 20,
                         gtk::Box {
@@ -237,11 +237,11 @@ impl Component for BarPillSettingsModel {
                     },
                 },
 
-                // Filled in `init` on the Margo Tags page.
+                // Filled in `init` on the Mandir Tags page.
                 #[name = "tags_options"]
                 gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
-                    set_visible: model.kind == BarPillKind::MargoTags,
+                    set_visible: model.kind == BarPillKind::MandirTags,
                 },
 
                 gtk::Separator {},
@@ -270,14 +270,14 @@ impl Component for BarPillSettingsModel {
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let mut effects = EffectScope::new();
-        if params.kind == BarPillKind::MargoTags {
+        if params.kind == BarPillKind::MandirTags {
             let s = sender.clone();
             effects.push(move |_| {
                 let v = config_manager()
                     .config()
                     .bars()
                     .widgets()
-                    .margo_tags()
+                    .mandir_tags()
                     .window_icons()
                     .get();
                 s.input(BarPillSettingsInput::TagWindowIconsEffect(v));
@@ -290,14 +290,14 @@ impl Component for BarPillSettingsModel {
                 .config()
                 .bars()
                 .widgets()
-                .margo_tags()
+                .mandir_tags()
                 .window_icons()
                 .get_untracked(),
             _effects: effects,
         };
         let widgets = view_output!();
-        if params.kind == BarPillKind::MargoTags {
-            let options = MargoTagsSettingsModel::builder().launch(()).detach();
+        if params.kind == BarPillKind::MandirTags {
+            let options = MandirTagsSettingsModel::builder().launch(()).detach();
             widgets.tags_options.append(options.widget());
             model.tags_options = Some(options);
         }
@@ -307,7 +307,7 @@ impl Component for BarPillSettingsModel {
     fn update(&mut self, message: Self::Input, _sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
             BarPillSettingsInput::TagWindowIconsChanged(v) => {
-                config_manager().update_config(|c| c.bars.widgets.margo_tags.window_icons = v);
+                config_manager().update_config(|c| c.bars.widgets.mandir_tags.window_icons = v);
             }
             BarPillSettingsInput::TagWindowIconsEffect(v) => self.tag_window_icons = v,
         }

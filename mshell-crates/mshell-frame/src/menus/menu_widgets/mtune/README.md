@@ -31,7 +31,7 @@ follows configured heights above that fallback.
 Targeted logic tests (no display, player, HTTP, or live desktop required):
 
 ```sh
-CARGO_TARGET_DIR=/home/kenan/.cache/margo-targets/cp2-integ RUSTC_WRAPPER=sccache \
+CARGO_TARGET_DIR=/home/kenan/.cache/mandir-targets/cp2-integ RUSTC_WRAPPER=sccache \
   cargo test -p mshell-frame menus::menu_widgets::mtune --lib -- --test-threads=1
 ```
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The supplementary `org.margo.Tune` D-Bus interface — the library / queue
-//! surface that standard MPRIS can't express. Consumed by the margo shell's
+//! The supplementary `org.mandir.Tune` D-Bus interface — the library / queue
+//! surface that standard MPRIS can't express. Consumed by the mandir shell's
 //! dedicated bar pill + menu; MPRIS (via `mpris-server`) stays the interop
 //! path for everything else.
 
@@ -14,8 +14,8 @@ use std::path::PathBuf;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, interface};
 
-pub const IFACE_NAME: &str = "org.margo.Tune";
-pub const OBJECT_PATH: &str = "/org/margo/Tune";
+pub const IFACE_NAME: &str = "org.mandir.Tune";
+pub const OBJECT_PATH: &str = "/org/mandir/Tune";
 
 struct TuneService {
     snap: SharedSnapshot,
@@ -40,7 +40,7 @@ impl TuneService {
     }
 }
 
-#[interface(name = "org.margo.Tune")]
+#[interface(name = "org.mandir.Tune")]
 impl TuneService {
     #[zbus(property)]
     async fn radio_stations(&self) -> Vec<crate::bridge::RadioStation> {
@@ -434,12 +434,12 @@ impl TuneService {
     async fn changed(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;
 }
 
-/// Register the supplementary `org.margo.Tune` interface on `conn` —
+/// Register the supplementary `org.mandir.Tune` interface on `conn` —
 /// mtune's MPRIS server connection. It is served there rather than on a
 /// connection of its own because the GApplication already owns the bare
-/// `org.margo.Tune` bus name, so a fresh zbus connection could never
+/// `org.mandir.Tune` bus name, so a fresh zbus connection could never
 /// claim it; the shell reaches this interface via the MPRIS well-known
-/// name (`org.mpris.MediaPlayer2.org.margo.Tune`).
+/// name (`org.mpris.MediaPlayer2.org.mandir.Tune`).
 ///
 /// Returns the connection (to keep alive and emit `Changed` on), or
 /// `None` if registration failed — mtune still runs; only the shell's

@@ -9,9 +9,9 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-/// mpv IPC socket path: `$MARGO_MPV_SOCKET` else `/tmp/mpvsocket`.
+/// mpv IPC socket path: `$MANDIR_MPV_SOCKET` else `/tmp/mpvsocket`.
 pub fn socket_path() -> PathBuf {
-    std::env::var_os("MARGO_MPV_SOCKET")
+    std::env::var_os("MANDIR_MPV_SOCKET")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/tmp/mpvsocket"))
 }
@@ -128,7 +128,7 @@ mod tests {
     #[test]
     fn socket_path_honours_env() {
         // Default when unset.
-        unsafe { std::env::remove_var("MARGO_MPV_SOCKET") };
+        unsafe { std::env::remove_var("MANDIR_MPV_SOCKET") };
         assert_eq!(socket_path(), PathBuf::from("/tmp/mpvsocket"));
     }
 }

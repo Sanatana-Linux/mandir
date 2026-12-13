@@ -1,9 +1,9 @@
 //! Settings → Logging. File logging for both the shell (`mshell`) and the
-//! compositor (`margo`) — enable + level, applied live.
+//! compositor (`mandir`) — enable + level, applied live.
 //!
-//! Logs live flat in `~/.local/state/margo/logs` (`mshell-*.log` / `margo-*.log`,
+//! Logs live flat in `~/.local/state/mandir/logs` (`mshell-*.log` / `mandir-*.log`,
 //! last few sessions kept). The shell half writes the mshell YAML config and
-//! retunes the running logger in-process; the compositor half patches margo's
+//! retunes the running logger in-process; the compositor half patches mandir's
 //! `config.conf` and `mctl reload` re-applies it live.
 
 use crate::compositor_conf::{read_bool, read_raw, set_and_reload};
@@ -81,7 +81,7 @@ impl Component for LoggingModel {
                         gtk::Label { add_css_class: "settings-hero-title", set_label: "Logging", set_halign: gtk::Align::Start },
                         gtk::Label {
                             add_css_class: "settings-hero-subtitle",
-                            set_label: "File logs in ~/.local/state/margo/logs — the last few sessions of each are kept for diagnosis. Level changes apply live.",
+                            set_label: "File logs in ~/.local/state/mandir/logs — the last few sessions of each are kept for diagnosis. Level changes apply live.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,
@@ -112,7 +112,7 @@ impl Component for LoggingModel {
                             connect_selected_notify[sender] => move |d| sender.input(LoggingInput::SetShellLevel(d.selected())) @shell_level_h } },
                 },
 
-                gtk::Label { add_css_class: "label-large-bold", set_label: "Compositor (margo)", set_halign: gtk::Align::Start, set_margin_top: 8 },
+                gtk::Label { add_css_class: "label-large-bold", set_label: "Compositor (mandir)", set_halign: gtk::Align::Start, set_margin_top: 8 },
 
                 gtk::Box {
                     add_css_class: "boxed-list",
@@ -121,7 +121,7 @@ impl Component for LoggingModel {
                     #[template] Row {
                         set_widget_name: "setting:conf:log_to_file",
                         #[template_child] title { set_label: "Write compositor log files" },
-                        #[template_child] desc { set_label: "margo-*.log — applied via mctl reload" },
+                        #[template_child] desc { set_label: "mandir-*.log — applied via mctl reload" },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.comp_enabled,
                             connect_active_notify[sender] => move |s| sender.input(LoggingInput::SetCompEnabled(s.is_active())) } },
                     #[template] Row {
@@ -189,7 +189,7 @@ impl Component for LoggingModel {
                 set_and_reload("log_file_level", level.to_string());
             }
             LoggingInput::OpenFolder => {
-                let dir = margo_logging::logs_dir();
+                let dir = mandir_logging::logs_dir();
                 let _ = std::fs::create_dir_all(&dir);
                 let _ = mshell_process::desktop::open(&dir);
             }

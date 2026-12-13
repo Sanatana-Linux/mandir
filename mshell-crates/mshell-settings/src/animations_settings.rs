@@ -1,7 +1,7 @@
 //! Settings → Animations.
 //!
 //! Curated animation presets for the compositor's scene-graph motion. Like
-//! the Input page these live in margo's `config.conf` (not the shell YAML):
+//! the Input page these live in mandir's `config.conf` (not the shell YAML):
 //! the master toggles apply live on change, and a preset — a coherent set of
 //! per-domain durations / bezier curves / clocks / types — is applied as a
 //! batch when you pick it and hit **Apply**, then `mctl reload` makes
@@ -13,15 +13,15 @@ use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-/// `~/.config/margo/config.conf` — the compositor config (same file the Input
+/// `~/.config/mandir/config.conf` — the compositor config (same file the Input
 /// page and the wizard patch).
 fn conf_path() -> PathBuf {
-    let base = margo_fs::xdg::config_home();
-    base.join("margo").join("config.conf")
+    let base = mandir_fs::xdg::config_home();
+    base.join("mandir").join("config.conf")
 }
 
-fn read_config() -> margo_config::Config {
-    margo_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
+fn read_config() -> mandir_config::Config {
+    mandir_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
 }
 
 /// Raw `key = value` pairs from `config.conf` (comments skipped, last write
@@ -250,7 +250,7 @@ const PRESETS: &[Preset] = &[
     // bezier curves (bezier output is not clamped, so the pop is real); moves
     // and resizes run the continuous spring under-damped so windows settle
     // with a visible wobble. Compiz's mesh effects (wobbly deformation,
-    // magic lamp) are not something margo renders.
+    // magic lamp) are not something mandir renders.
     Preset {
         name: "Wobbly",
         desc: "Compiz-like elastic motion: windows pop in past full size and settle, close with a little wind-up, and overshoot when moved or resized.",
@@ -707,12 +707,12 @@ mod tests {
         }
     }
 
-    /// Every value is one margo's parser accepts.
+    /// Every value is one mandir's parser accepts.
     #[test]
     fn preset_values_parse() {
         for p in PRESETS {
             let body: String = p.keys.iter().map(|(k, v)| format!("{k} = {v}\n")).collect();
-            let cfg = margo_config::parse_config_str(&body, None).unwrap();
+            let cfg = mandir_config::parse_config_str(&body, None).unwrap();
             assert!(cfg.animations, "{}", p.name);
             assert!(cfg.animation_spring_damping_ratio > 0.0, "{}", p.name);
         }

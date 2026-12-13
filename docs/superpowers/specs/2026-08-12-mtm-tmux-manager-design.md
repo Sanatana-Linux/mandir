@@ -14,7 +14,7 @@ sessions (+ optional tmuxp configs), Enter spawns a terminal and
 `tmux attach -t <session>`.
 
 The user asked to fork the reference plugin's idea, use it to improve their
-own `tm`, and rewrite the result as a native Rust tool (`mtm`) inside margo,
+own `tm`, and rewrite the result as a native Rust tool (`mtm`) inside mandir,
 reachable both as a CLI and as `/mtm` in the app launcher. Approved scope:
 **all** of `tm`'s modules, not just session management.
 
@@ -44,9 +44,9 @@ mtm/
     fzf.rs       — shared themed-fzf spawn helper
 ```
 
-Config lives at `~/.config/margo/mtm.toml` — per
+Config lives at `~/.config/mandir/mtm.toml` — per
 `docs/config-conventions.md` §1, mtm is a standalone tool (like
-`mvpn`/`mpower`), not part of either `margo-config` or `mshell-config`.
+`mvpn`/`mpower`), not part of either `mandir-config` or `mshell-config`.
 Replaces `tm`'s hardcoded `DEFAULT_SESSION="KENP"` and fzf theme colors
 with user-editable values (sensible defaults matching `tm`'s today).
 
@@ -67,7 +67,7 @@ Every `tm` module ports 1:1 in *behavior* (same external deps: `tmux`,
 `fzf`, `git`, `tar`, `cliphist`/`wl-copy`/`clipse`), rewritten as typed,
 tested Rust rather than string-parsed bash. Interactive pickers
 (buffer/clip/speed) keep shelling out to `fzf` for rendering — reimplementing
-that as a native TUI is out of scope and would duplicate margo's own
+that as a native TUI is out of scope and would duplicate mandir's own
 launcher/clipboard-popup UX for no benefit.
 
 Explicitly not reverse-engineered: `anka`'s own file format. The

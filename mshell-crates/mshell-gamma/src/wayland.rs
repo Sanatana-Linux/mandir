@@ -234,7 +234,7 @@ impl GammaManager {
 
 /// Write `ramp` into an anonymous memfd and return its fd.
 ///
-/// The compositor checks the size (`ramp_size * 3 * sizeof(u16)`) and margo
+/// The compositor checks the size (`ramp_size * 3 * sizeof(u16)`) and mandir
 /// reads the ramp with plain `read()` from the fd's current offset, so the
 /// file is sized with `set_len` and filled with a positional write that
 /// leaves the offset at 0.
@@ -275,7 +275,7 @@ mod tests {
 
     #[test]
     fn the_ramp_fd_reads_back_from_offset_zero_at_its_exact_size() {
-        // margo reads the ramp with plain read() from the fd's current
+        // mandir reads the ramp with plain read() from the fd's current
         // offset and rejects any size other than 3 * gamma_size u16s.
         let ramp = sample_ramp();
         let fd = ramp_to_memfd(&ramp).expect("ramp fd");

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! On-disk tag cache (`~/.cache/margo/mtune/index.json`). Lets a large
+//! On-disk tag cache (`~/.cache/mandir/mtune/index.json`). Lets a large
 //! library skip a full metadata re-read on every launch; entries are
 //! invalidated per-file by mtime.
 
@@ -39,14 +39,14 @@ pub fn mtime_of(path: &Path) -> Option<u64> {
 }
 
 impl LibraryIndex {
-    /// `$XDG_CACHE_HOME/margo/mtune/index.json`, falling back to `~/.cache/…`.
+    /// `$XDG_CACHE_HOME/mandir/mtune/index.json`, falling back to `~/.cache/…`.
     pub fn path() -> PathBuf {
         let base = std::env::var("XDG_CACHE_HOME")
             .map(PathBuf::from)
             .unwrap_or_else(|_| {
                 PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".cache")
             });
-        base.join("margo").join("mtune").join("index.json")
+        base.join("mandir").join("mtune").join("index.json")
     }
 
     pub fn load() -> Self {

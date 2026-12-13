@@ -1,6 +1,6 @@
 # Dock (mdock)
 
-**mdock** is margo's application dock — a per-app strip of pinned and running
+**mdock** is mandir's application dock — a per-app strip of pinned and running
 apps. It runs in two complementary forms off one core:
 
 - a **bar pill** you drop into any bar slot, and

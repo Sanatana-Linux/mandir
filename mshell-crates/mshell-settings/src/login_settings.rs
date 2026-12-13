@@ -408,7 +408,7 @@ impl Component for LoginSettingsModel {
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,
-                            set_label: "⚠ /etc/pam.d/mlogind-autologin is missing — autologin will fail (safely, to the login screen) until the margo package reinstalls it.",
+                            set_label: "⚠ /etc/pam.d/mlogind-autologin is missing — autologin will fail (safely, to the login screen) until the mandir package reinstalls it.",
                         },
                     },
                 },
@@ -461,7 +461,7 @@ impl Component for LoginSettingsModel {
         let mut sessions = wayland_sessions();
         ensure_listed(&mut sessions, &conf.autologin_session);
         if sessions.is_empty() {
-            sessions.push("Margo (UWSM)".to_string());
+            sessions.push("Mandir (UWSM)".to_string());
         }
 
         let default_user = whoami();
@@ -696,7 +696,7 @@ fn askpass_helper() -> Option<std::ffi::OsString> {
     if let Some(ap) = std::env::var_os("SUDO_ASKPASS") {
         return Some(ap);
     }
-    margo_fs::path::find_in_path("askpass").map(|p| p.into_os_string())
+    mandir_fs::path::find_in_path("askpass").map(|p| p.into_os_string())
 }
 
 fn string_list(items: &[String]) -> gtk::StringList {
@@ -801,7 +801,7 @@ mod tests {
 
     #[test]
     fn the_current_config_value_stays_selectable() {
-        let mut items = vec!["Margo (UWSM)".to_string()];
+        let mut items = vec!["Mandir (UWSM)".to_string()];
         ensure_listed(&mut items, "Sway");
         assert!(items.iter().any(|i| i == "Sway"));
         // Empty and already-listed values add nothing.

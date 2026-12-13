@@ -1,17 +1,17 @@
 [Unit]
-Description=mshell — margo's desktop shell (bar, menus, notifications, OSD)
-Documentation=https://github.com/kenanpelit/margo
+Description=mshell — mandir's desktop shell (bar, menus, notifications, OSD)
+Documentation=https://github.com/kenanpelit/mandir
 PartOf=graphical-session.target
 After=graphical-session.target dbus.service
 
 # Guards. Without these the graphical-session.target.wants drop-in (which the
 # package installs to auto-start mshell) would also fire under GNOME/KDE/etc.
-#   * WAYLAND_DISPLAY — margo pushes it into the systemd user environment on
+#   * WAYLAND_DISPLAY — mandir pushes it into the systemd user environment on
 #     startup, so this is only set once a Wayland compositor is live.
-#   * XDG_SESSION_DESKTOP=margo — keeps mshell to a margo session only.
+#   * XDG_SESSION_DESKTOP=mandir — keeps mshell to a mandir session only.
 #   * the binary must actually be installed.
 ConditionEnvironment=WAYLAND_DISPLAY
-ConditionEnvironment=XDG_SESSION_DESKTOP=margo
+ConditionEnvironment=XDG_SESSION_DESKTOP=mandir
 ConditionPathExists=/usr/bin/mshell
 
 [Service]

@@ -9,12 +9,12 @@ use crate::theme_files::{
     write,
 };
 
-/// Every place's current theme and size, margo first (it decides what
-/// "in use" means). `margo` is the `config.conf` reading
+/// Every place's current theme and size, mandir first (it decides what
+/// "in use" means). `mandir` is the `config.conf` reading
 /// (`cursor_theme`, `cursor_size`).
 pub(crate) fn read_all(
     roots: &Roots,
-    margo: (Option<String>, Option<String>),
+    mandir: (Option<String>, Option<String>),
     run: Runner<'_>,
 ) -> Vec<Reading> {
     let size = |s: Option<String>| {
@@ -23,9 +23,9 @@ pub(crate) fn read_all(
     };
     let nonempty = |s: Option<String>| s.map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
     let mut out = vec![Reading {
-        place: Place::Margo,
-        theme: nonempty(margo.0),
-        size: size(margo.1),
+        place: Place::Mandir,
+        theme: nonempty(mandir.0),
+        size: size(mandir.1),
     }];
     let gs = |key: &str| {
         run("gsettings", &["get", "org.gnome.desktop.interface", key])
@@ -307,8 +307,8 @@ mod tests {
                 .cloned()
                 .expect("place")
         };
-        assert_eq!(by(Place::Margo).theme, None);
-        assert_eq!(by(Place::Margo).size, Some(24));
+        assert_eq!(by(Place::Mandir).theme, None);
+        assert_eq!(by(Place::Mandir).size, Some(24));
         assert_eq!(
             by(Place::Gsettings).theme.as_deref(),
             Some("capitaine-cursors")

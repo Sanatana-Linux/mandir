@@ -1,4 +1,4 @@
-//! Per-element visibility toggles, read from `~/.config/margo/mlock.conf`.
+//! Per-element visibility toggles, read from `~/.config/mandir/mlock.conf`.
 //!
 //! Hand-parsed key=value (same file + style as [`crate::background`]) so
 //! the locker keeps zero config-crate dependencies. Every toggle defaults
@@ -38,7 +38,7 @@ fn conf_path() -> Option<std::path::PathBuf> {
         .or_else(|| {
             std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config"))
         })?;
-    Some(base.join("margo").join("mlock.conf"))
+    Some(base.join("mandir").join("mlock.conf"))
 }
 
 impl LockToggles {

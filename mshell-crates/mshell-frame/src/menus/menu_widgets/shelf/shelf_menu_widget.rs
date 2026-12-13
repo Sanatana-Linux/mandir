@@ -422,7 +422,7 @@ mod tests {
                 path: f.clone(),
                 added: 0,
             },
-            item("/nonexistent/margo-shelf-test"),
+            item("/nonexistent/mandir-shelf-test"),
         ];
         assert_eq!(existing(&items), [f]);
     }

@@ -4,7 +4,7 @@ use super::*;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
-/// Margo's mshell ships only horizontal bars — vertical Left /
+/// Mandir's mshell ships only horizontal bars — vertical Left /
 /// Right bar surfaces were removed because they conflict with the
 /// scroller-default column flow. The default top-bar layout below
 /// is the OkShell upstream's default left-bar layout migrated onto
@@ -25,7 +25,7 @@ pub struct Bars {
     #[serde(default)]
     pub islands: bool,
     /// Bar show/hide slide animation duration in milliseconds. Set this to
-    /// match the compositor's window move-animation (margo
+    /// match the compositor's window move-animation (mandir
     /// `animation_duration_move`, default 500) so a bar toggle slides and the
     /// windows resize on the same clock — otherwise the window edge lags the
     /// bar. 0 disables the slide (instant).
@@ -47,8 +47,8 @@ impl Default for Bars {
                 minimum_height: 0,
                 reveal_by_default: true,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
-                left_widgets: vec![BarWidget::MargoTags],
-                center_widgets: vec![BarWidget::MargoDock],
+                left_widgets: vec![BarWidget::MandirTags],
+                center_widgets: vec![BarWidget::MandirDock],
                 right_widgets: vec![
                     BarWidget::RecordingIndicator,
                     BarWidget::Tray,
@@ -97,9 +97,9 @@ pub struct BarWidgets {
     pub hidden_bars: Vec<HiddenBarConfig>,
     /// Catwalk — the CPU-reactive animated cat pill.
     pub catwalk: CatwalkConfig,
-    /// Margo Tags — the tag row's optional extras.
+    /// Mandir Tags — the tag row's optional extras.
     #[serde(default)]
-    pub margo_tags: MargoTagsConfig,
+    pub mandir_tags: MandirTagsConfig,
     /// Privacy indicator — mic / camera / screen-share watchdog pill.
     #[serde(default)]
     pub privacy: PrivacyWidgetConfig,
@@ -171,7 +171,7 @@ impl PatchField for PrivacyAccent {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
 pub struct PrivacyWidgetConfig {
-    /// Hide the pill entirely while nothing is in use (margo's quiet-bar
+    /// Hide the pill entirely while nothing is in use (mandir's quiet-bar
     /// default is the opposite of noctalia's — here we keep the indicator
     /// visible-but-dimmed so it reads as an always-on watchdog).
     pub hide_inactive: bool,
@@ -375,19 +375,19 @@ pub struct UfwBarWidget {
     pub show_count: bool,
 }
 
-/// Settings for the [`crate::schema::bar_widgets::BarWidget::MargoTags`]
+/// Settings for the [`crate::schema::bar_widgets::BarWidget::MandirTags`]
 /// tag row. The display mode, glyphs and accents port the lunar-workspaces
 /// plugin's options, `minimap` the niri-workspace-preview plugin's map.
 /// Every default keeps the plain 1–9 digit row.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
-pub struct MargoTagsConfig {
+pub struct MandirTagsConfig {
     /// Show the active tag's windows as clickable app icons after the tag
     /// pills (click focuses that window). Off by default: the row stays
     /// the plain 1–9 tags.
     pub window_icons: bool,
     /// Which tags get a pill.
-    pub display: MargoTagsDisplay,
+    pub display: MandirTagsDisplay,
     /// Text / emoji for a tag in each state (e.g. 🌕 🌟 🌗 🌙). Empty
     /// shows the tag number.
     pub glyph_focused: String,
@@ -404,11 +404,11 @@ pub struct MargoTagsConfig {
     pub minimap: bool,
 }
 
-impl Default for MargoTagsConfig {
+impl Default for MandirTagsConfig {
     fn default() -> Self {
         Self {
             window_icons: false,
-            display: MargoTagsDisplay::All,
+            display: MandirTagsDisplay::All,
             glyph_focused: String::new(),
             glyph_urgent: String::new(),
             glyph_occupied: String::new(),
@@ -421,9 +421,9 @@ impl Default for MargoTagsConfig {
     }
 }
 
-/// Which tags the MargoTags row shows.
+/// Which tags the MandirTags row shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize, Store, JsonSchema)]
-pub enum MargoTagsDisplay {
+pub enum MandirTagsDisplay {
     /// Every tag (today's row).
     #[default]
     All,
@@ -434,7 +434,7 @@ pub enum MargoTagsDisplay {
     OccupiedPlusNext,
 }
 
-impl MargoTagsDisplay {
+impl MandirTagsDisplay {
     pub const ALL: [Self; 3] = [Self::All, Self::ActiveOccupied, Self::OccupiedPlusNext];
 
     pub fn label(self) -> &'static str {
@@ -456,7 +456,7 @@ impl MargoTagsDisplay {
     }
 }
 
-impl PatchField for MargoTagsDisplay {
+impl PatchField for MandirTagsDisplay {
     fn patch_field(
         &mut self,
         new: Self,
@@ -471,8 +471,8 @@ impl PatchField for MargoTagsDisplay {
     }
 }
 
-/// A theme colour role for one MargoTags state. Maps to a matugen CSS var
-/// through a `tag-accent-*` class on the pill (`_margo_tag.scss`).
+/// A theme colour role for one MandirTags state. Maps to a matugen CSS var
+/// through a `tag-accent-*` class on the pill (`_mandir_tag.scss`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, Store, JsonSchema)]
 pub enum TagAccent {
     Primary,
@@ -1331,22 +1331,22 @@ mod agents_config_tests {
 }
 
 #[cfg(test)]
-mod margo_tags_tests {
+mod mandir_tags_tests {
     use super::*;
 
     #[test]
-    fn an_old_margo_tags_block_keeps_todays_row() {
-        let cfg: MargoTagsConfig = yaml_serde::from_str("window_icons: true\n").unwrap();
+    fn an_old_mandir_tags_block_keeps_todays_row() {
+        let cfg: MandirTagsConfig = yaml_serde::from_str("window_icons: true\n").unwrap();
         assert!(cfg.window_icons);
         assert_eq!(
-            MargoTagsConfig {
+            MandirTagsConfig {
                 window_icons: false,
                 ..cfg
             },
-            MargoTagsConfig::default()
+            MandirTagsConfig::default()
         );
-        let d = MargoTagsConfig::default();
-        assert_eq!(d.display, MargoTagsDisplay::All);
+        let d = MandirTagsConfig::default();
+        assert_eq!(d.display, MandirTagsDisplay::All);
         assert!(!d.minimap);
         assert!(d.glyph_focused.is_empty() && d.glyph_empty.is_empty());
         assert_eq!(
@@ -1358,25 +1358,25 @@ mod margo_tags_tests {
     #[test]
     fn the_new_keys_round_trip() {
         let yaml = "display: OccupiedPlusNext\nglyph_focused: \"🌕\"\naccent_urgent: Tertiary\nminimap: true\n";
-        let cfg: MargoTagsConfig = yaml_serde::from_str(yaml).unwrap();
-        assert_eq!(cfg.display, MargoTagsDisplay::OccupiedPlusNext);
+        let cfg: MandirTagsConfig = yaml_serde::from_str(yaml).unwrap();
+        assert_eq!(cfg.display, MandirTagsDisplay::OccupiedPlusNext);
         assert_eq!(cfg.glyph_focused, "🌕");
         assert_eq!(cfg.accent_urgent, TagAccent::Tertiary);
         assert!(cfg.minimap);
-        let back: MargoTagsConfig =
+        let back: MandirTagsConfig =
             yaml_serde::from_str(&yaml_serde::to_string(&cfg).unwrap()).unwrap();
         assert_eq!(back, cfg);
     }
 
     #[test]
     fn dropdown_indices_round_trip() {
-        for m in MargoTagsDisplay::ALL {
-            assert_eq!(MargoTagsDisplay::from_index(m.index()), m);
+        for m in MandirTagsDisplay::ALL {
+            assert_eq!(MandirTagsDisplay::from_index(m.index()), m);
         }
         for a in TagAccent::ALL {
             assert_eq!(TagAccent::from_index(a.index()), a);
         }
-        assert_eq!(MargoTagsDisplay::from_index(99), MargoTagsDisplay::All);
+        assert_eq!(MandirTagsDisplay::from_index(99), MandirTagsDisplay::All);
         assert_eq!(TagAccent::from_index(99), TagAccent::Primary);
     }
 }

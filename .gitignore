@@ -22,7 +22,7 @@ CLAUDE.md
 # to .git/info/exclude if you want to keep one.
 *.png
 # …but the bundled default desktop wallpaper is a real asset.
-!assets/wallpapers/margo-hero.png
+!assets/wallpapers/mandir-hero.png
 
 
 # superpowers SDD scratch (progress ledger, briefs)

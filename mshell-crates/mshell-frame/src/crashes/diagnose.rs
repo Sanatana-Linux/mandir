@@ -92,17 +92,17 @@ pub(crate) fn launch_command(file: &Path, probe: bool, agents: &[&str]) -> Vec<S
 
 /// `agent` on PATH or in one of [`AGENT_DIRS`] under `home`.
 pub(crate) fn agent_installed_in(agent: &str, home: Option<&Path>) -> bool {
-    margo_fs::path::on_path(agent)
+    mandir_fs::path::on_path(agent)
         || home.is_some_and(|h| {
             AGENT_DIRS
                 .iter()
-                .any(|d| margo_fs::path::is_executable(&h.join(d).join(agent)))
+                .any(|d| mandir_fs::path::is_executable(&h.join(d).join(agent)))
         })
 }
 
 /// Any of `agents` is installed (the button is disabled otherwise).
 pub(crate) fn any_agent_installed(agents: &[&str]) -> bool {
-    let home = margo_fs::xdg::home();
+    let home = mandir_fs::xdg::home();
     agents
         .iter()
         .any(|a| agent_installed_in(a, home.as_deref()))
@@ -278,7 +278,7 @@ pub(crate) fn journal_prompt(e: &JournalEntry, priority: &str, instructions: &st
 /// `$XDG_RUNTIME_DIR/mshell/crash-diagnose` (never a shared /tmp: the
 /// prompt holds a crashed program's command line).
 pub(crate) fn prompt_dir() -> Option<PathBuf> {
-    margo_fs::xdg::runtime_dir().map(|d| d.join("mshell").join("crash-diagnose"))
+    mandir_fs::xdg::runtime_dir().map(|d| d.join("mshell").join("crash-diagnose"))
 }
 
 /// Write `text` to a new 0600 file `<stem>-<ms>.md` in `dir` (created 0700),

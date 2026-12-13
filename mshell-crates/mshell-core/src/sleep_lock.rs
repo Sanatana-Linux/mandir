@@ -11,11 +11,11 @@
 //! The inhibitor is a `delay` lock (not `block`), so logind still sleeps
 //! after at most `InhibitDelayMaxSec` even if `mlock` somehow stalls.
 //!
-//! "Locked" means the compositor confirmed the ext-session-lock (margo's
+//! "Locked" means the compositor confirmed the ext-session-lock (mandir's
 //! `session_locked` in `watch state`, mirrored here into
 //! `mshell_session`), not merely that a process named `mlock` exists.
 
-use mshell_services::margo_service;
+use mshell_services::mandir_service;
 use mshell_session::session_lock::{
     lock_session, session_locked, set_compositor_locked, wait_until_locked,
 };
@@ -37,7 +37,7 @@ trait Login1Manager {
 
 async fn take_inhibitor(mgr: &Login1ManagerProxy<'_>) -> Option<OwnedFd> {
     match mgr
-        .inhibit("sleep", "margo", "Lock screen before sleep", "delay")
+        .inhibit("sleep", "mandir", "Lock screen before sleep", "delay")
         .await
     {
         Ok(fd) => Some(fd),
@@ -65,12 +65,12 @@ async fn wait_for_lock() {
 
 /// Spawn the lock-before-sleep task. Idempotent enough to call once at
 /// shell start; reconnects with a short backoff if the system bus drops.
-/// Also mirrors margo's lock state into `mshell_session` for every
+/// Also mirrors mandir's lock state into `mshell_session` for every
 /// `session_locked()` caller.
 pub fn spawn() {
     tokio::spawn(async {
         use futures::StreamExt;
-        let mut locked = margo_service().session_locked.watch();
+        let mut locked = mandir_service().session_locked.watch();
         while let Some(state) = locked.next().await {
             set_compositor_locked(state);
             if state == Some(true) {

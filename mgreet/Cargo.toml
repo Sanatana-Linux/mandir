@@ -1,7 +1,7 @@
-# mgreet — margo's native Rust GUI login greeter.
+# mgreet — mandir's native Rust GUI login greeter.
 #
 # A GTK4 + gtk4-layer-shell client that renders a centred login card on
-# EVERY connected monitor, hosted under a margo "greeter" compositor
+# EVERY connected monitor, hosted under a mandir "greeter" compositor
 # instance. Replaces the cage+foot+TUI host (cage has no layer-shell, so it
 # could never put the prompt on more than one output). Same PAM auth + the
 # mlogind orchestrator's credential hand-off + session launch.
@@ -10,7 +10,7 @@ name = "mgreet"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "margo's native GTK4 login greeter (layer-shell card on every monitor; PAM via mlogind)"
+description = "mandir's native GTK4 login greeter (layer-shell card on every monitor; PAM via mlogind)"
 repository.workspace = true
 rust-version.workspace = true
 

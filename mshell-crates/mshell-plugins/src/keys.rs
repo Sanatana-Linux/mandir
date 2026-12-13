@@ -46,7 +46,7 @@ pub fn parse_composite_key(key: &str) -> (Option<String>, String) {
 mod tests {
     use super::*;
 
-    const OFFICIAL: &str = "https://github.com/kenanpelit/margo-plugins";
+    const OFFICIAL: &str = "https://github.com/kenanpelit/mandir-plugins";
     const CUSTOM: &str = "https://github.com/someone/their-plugins";
 
     #[test]

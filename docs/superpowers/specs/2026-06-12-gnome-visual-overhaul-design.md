@@ -12,7 +12,7 @@ Move mshell's visual language from the current soft Material-3/ashell
 hybrid (button 16 px radius, card 20, menu 28) to **GNOME/libadwaita
 metrics** — the proven, calm, tight scale (button 9, card/boxed-list 12,
 window 15, pill reserved for prominent CTAs and switches). Buttons,
-radii, sizes, lists, and Settings all follow Adwaita anatomy. Margo's
+radii, sizes, lists, and Settings all follow Adwaita anatomy. Mandir's
 identity layers — matugen palette, severity ladder, keyboard-first,
 layer-shell surfaces — are unchanged.
 
@@ -111,7 +111,7 @@ same commit as the tokens:
    behaviour unchanged.
 6. **New §5 boxed-list subsection** + §18 registry row + quick-checklist
    entries.
-7. **§0 identity sentence** → "not a clone of GNOME" becomes: Margo
+7. **§0 identity sentence** → "not a clone of GNOME" becomes: Mandir
    *adopts GNOME HIG metrics and component anatomy* (a proven, calm
    system); identity lives in matugen adaptivity, severity ladder,
    keyboard-first, and layer-shell surfaces — not in bespoke geometry.

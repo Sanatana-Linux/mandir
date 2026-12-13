@@ -376,10 +376,10 @@ pub(crate) fn commit_message(files: &[&str]) -> String {
 /// commits are never GPG-signed. `Ok(None)` = nothing to commit.
 pub(crate) fn git_commit(dir: &Path) -> Result<Option<String>, String> {
     use std::process::{Command, Stdio};
-    if !margo_fs::path::on_path("git") {
+    if !mandir_fs::path::on_path("git") {
         return Err("git is not installed".into());
     }
-    if !git_allowed(dir, margo_fs::xdg::home().as_deref()) {
+    if !git_allowed(dir, mandir_fs::xdg::home().as_deref()) {
         return Err("git history is refused for the home directory".into());
     }
     let git = |args: &[&str]| {
@@ -615,7 +615,7 @@ mod tests {
 
     #[test]
     fn git_commit_inits_commits_and_reports_clean_tree() {
-        if !margo_fs::path::on_path("git") {
+        if !mandir_fs::path::on_path("git") {
             return;
         }
         let dir = tempfile::tempdir().unwrap();

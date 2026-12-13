@@ -3,7 +3,7 @@
 //!
 //! mtune already holds the MPRIS server's session-bus connection, so
 //! toasts ride on it — no `notify-send` subprocess and no extra
-//! dependency. A running notification daemon (margo's mshell) renders
+//! dependency. A running notification daemon (mandir's mshell) renders
 //! them as corner toasts.
 
 use std::collections::HashMap;
@@ -46,7 +46,7 @@ pub async fn notify(
             &(
                 "Tune",
                 replaces_id,
-                "org.margo.Tune",
+                "org.mandir.Tune",
                 summary,
                 body,
                 actions,

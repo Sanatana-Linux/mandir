@@ -1,5 +1,5 @@
 use crate::bars::bar::BarType;
-use crate::bars::bar_widgets::margo_dock::{MargoDockInit, MargoDockModel, MargoDockOutput};
+use crate::bars::bar_widgets::mandir_dock::{MandirDockInit, MandirDockModel, MandirDockOutput};
 use crate::menus::menu::{MenuModel, MenuOutput};
 use crate::menus::menu_widgets::agents::agents_menu_widget::{
     AgentsMenuWidgetInit, AgentsMenuWidgetModel,
@@ -71,8 +71,8 @@ use crate::menus::menu_widgets::keybinds::keybinds_menu_widget::{
 use crate::menus::menu_widgets::lyrics::lyrics_menu_widget::{
     LyricsMenuWidgetInit, LyricsMenuWidgetModel,
 };
-use crate::menus::menu_widgets::margo_layout::margo_layout_menu_widget::{
-    MargoLayoutMenuWidgetInit, MargoLayoutMenuWidgetModel, MargoLayoutMenuWidgetOutput,
+use crate::menus::menu_widgets::mandir_layout::mandir_layout_menu_widget::{
+    MandirLayoutMenuWidgetInit, MandirLayoutMenuWidgetModel, MandirLayoutMenuWidgetOutput,
 };
 use crate::menus::menu_widgets::mdash::dashboard::{
     DashboardInit, DashboardModel, DashboardOutput,
@@ -334,23 +334,23 @@ pub fn build_widget(
                 .launch(DividerMenuWidgetInit { orientation })
                 .detach(),
         ),
-        MenuWidget::MargoLayout => Box::new(
-            MargoLayoutMenuWidgetModel::builder()
-                .launch(MargoLayoutMenuWidgetInit {})
+        MenuWidget::MandirLayout => Box::new(
+            MandirLayoutMenuWidgetModel::builder()
+                .launch(MandirLayoutMenuWidgetInit {})
                 .forward(sender.output_sender(), |msg| match msg {
-                    MargoLayoutMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
+                    MandirLayoutMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
                 }),
         ),
-        MenuWidget::MargoDock => Box::new(
-            MargoDockModel::builder()
-                .launch(MargoDockInit {
+        MenuWidget::MandirDock => Box::new(
+            MandirDockModel::builder()
+                .launch(MandirDockInit {
                     orientation: relm4::gtk::Orientation::Horizontal,
                     bar_type: BarType::Bottom,
                 })
                 .forward(sender.output_sender(), |msg| match msg {
                     // Launcher button → open the app launcher (the frame swaps
                     // the dock menu out for the app-launcher menu).
-                    MargoDockOutput::AppLauncherClicked => MenuOutput::OpenAppLauncher,
+                    MandirDockOutput::AppLauncherClicked => MenuOutput::OpenAppLauncher,
                 }),
         ),
         MenuWidget::MediaPlayer => Box::new(

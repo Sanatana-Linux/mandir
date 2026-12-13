@@ -1,12 +1,12 @@
 //! Drift gate for the hand-written man pages this crate ships with
-//! (`man/mctl.1`, and `man/margo.1`'s title line).
+//! (`man/mctl.1`, and `man/mandir.1`'s title line).
 //!
 //! `man/mctl.1` keeps its prose, grouping and examples by hand, but its
 //! COMMANDS section must name exactly the subcommands clap exposes: a new
 //! subcommand fails here until it is documented, a removed one until its
 //! entry goes. The `.TH` source field carries no version number — a
 //! release only bumps Cargo versions, so a version there goes stale on the
-//! next release (it read "margo 0.9.1" for months).
+//! next release (it read "mandir 0.9.1" for months).
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -91,12 +91,12 @@ fn man_page_documents_every_subcommand() -> TestResult {
 
 #[test]
 fn man_page_titles_carry_no_version() -> TestResult {
-    for page in ["mctl.1", "margo.1"] {
+    for page in ["mctl.1", "mandir.1"] {
         let fields = title_fields(&man_page(page)?);
         assert_eq!(
             fields.get(1).map(String::as_str),
-            Some("margo"),
-            "man/{page}: the .TH source field must be plain \"margo\" (no version), got {fields:?}"
+            Some("mandir"),
+            "man/{page}: the .TH source field must be plain \"mandir\" (no version), got {fields:?}"
         );
     }
     Ok(())

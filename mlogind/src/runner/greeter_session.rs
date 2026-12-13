@@ -14,10 +14,10 @@
 //!
 //! ```text
 //! greeter session (root)      ← THIS file. pam_open_session ⇒ logind session leader.
-//!   └─ margo / cage           ← setgroups + setgid + setuid, then exec.
+//!   └─ mandir / cage           ← setgroups + setgid + setuid, then exec.
 //! ```
 //!
-//! `margo` inherits this process's cgroup, so `sd_pid_get_session()` resolves for
+//! `mandir` inherits this process's cgroup, so `sd_pid_get_session()` resolves for
 //! it and libseat's logind backend hands it the seat's DRM node. That is what
 //! retired `seatd` and `LIBSEAT_BACKEND`.
 
@@ -95,7 +95,7 @@ impl SilentConv {
 
 /// The body of the forked greeter-session process. Never returns.
 ///
-/// `cmd` is the greeter host, already built (margo, or cage). We open the logind
+/// `cmd` is the greeter host, already built (mandir, or cage). We open the logind
 /// session here so that *this* pid is its leader — logind tears the session down
 /// the moment we exit — then drop privilege in the child and exec.
 pub fn run(config: &Config, mut cmd: Command) -> ! {
@@ -107,7 +107,7 @@ pub fn run(config: &Config, mut cmd: Command) -> ! {
         GreeterIdentity::Unresolved => std::process::exit(EXIT_NO_SESSION),
     };
     // Whose session logind is asked to create. With `greeter_user = ""` we still
-    // want a session — that is what gives margo its DRM — just a root one.
+    // want a session — that is what gives mandir its DRM — just a root one.
     let session_user = greeter
         .as_ref()
         .map(|_| config.greeter_user.clone())
@@ -160,12 +160,12 @@ pub fn run(config: &Config, mut cmd: Command) -> ! {
         std::process::exit(EXIT_NO_SESSION);
     }
 
-    // logind grants device access asynchronously. margo must not race it to the
+    // logind grants device access asynchronously. mandir must not race it to the
     // DRM node — that is the "first login after boot cannot take the device"
     // flake, and it is the same wait the user session does.
     session_active::wait();
 
-    // margo writes its log under `$XDG_STATE_HOME/margo/logs`, defaulting to
+    // mandir writes its log under `$XDG_STATE_HOME/mandir/logs`, defaulting to
     // `$HOME/.local/state`. The greeter user's home is `/`, so that would be an
     // EACCES it silently swallows. Point it somewhere it can actually write —
     // logind just gave us exactly such a directory.
@@ -185,7 +185,7 @@ pub fn run(config: &Config, mut cmd: Command) -> ! {
     }
 
     // XDG_RUNTIME_DIR and XDG_SESSION_ID were copied into our environment by
-    // `open_session`; the greeter inherits them, and margo's socket lands in
+    // `open_session`; the greeter inherits them, and mandir's socket lands in
     // /run/user/<uid> rather than a root-only tmpfs.
     let status = match cmd.spawn() {
         Ok(mut child) => child.wait(),

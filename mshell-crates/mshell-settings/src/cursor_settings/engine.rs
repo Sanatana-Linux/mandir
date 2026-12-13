@@ -6,7 +6,7 @@
 //!
 //! | Place | Key | Reaches |
 //! | --- | --- | --- |
-//! | margo `config.conf` | `cursor_theme` / `cursor_size` | the compositor's pointer, XWayland, apps margo starts |
+//! | mandir `config.conf` | `cursor_theme` / `cursor_size` | the compositor's pointer, XWayland, apps mandir starts |
 //! | `gsettings org.gnome.desktop.interface` | `cursor-theme` / `cursor-size` | GTK 4 / libadwaita, portals |
 //! | `~/.config/gtk-3.0/settings.ini`, `gtk-4.0/settings.ini` | `gtk-cursor-theme-name` / `-size` | GTK 3 / GTK 4 apps |
 //! | `~/.icons/default/index.theme` | `Inherits` | libXcursor's fallback: X11 / XWayland and Qt apps without the env |
@@ -64,14 +64,14 @@ pub(crate) fn discover(dirs: &[PathBuf]) -> Vec<CursorTheme> {
 /// The `~/.icons/default/index.theme` that makes `theme` the fallback.
 pub(crate) fn default_index_theme(theme: &str) -> String {
     format!(
-        "[Icon Theme]\nName=Default\nComment=Default cursor theme (set by margo)\nInherits={theme}\n"
+        "[Icon Theme]\nName=Default\nComment=Default cursor theme (set by mandir)\nInherits={theme}\n"
     )
 }
 
 /// Where the cursor is read from, for the "out of step" warning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Place {
-    Margo,
+    Mandir,
     Gsettings,
     Gtk3,
     Gtk4,
@@ -86,7 +86,7 @@ pub(crate) enum Place {
 impl Place {
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Self::Margo => "margo (config.conf)",
+            Self::Mandir => "mandir (config.conf)",
             Self::Gsettings => "GNOME settings (gsettings)",
             Self::Gtk3 => "GTK 3 (settings.ini)",
             Self::Gtk4 => "GTK 4 (settings.ini)",
@@ -119,7 +119,7 @@ pub(crate) fn out_of_step(readings: &[Reading], theme: &str, size: u32) -> Vec<P
         .collect()
 }
 
-/// The theme and size to show as "in use": margo's when it sets them, else
+/// The theme and size to show as "in use": mandir's when it sets them, else
 /// the first place that does, else `default` / 24.
 pub(crate) fn effective(readings: &[Reading]) -> (String, u32) {
     let theme = readings
@@ -201,7 +201,7 @@ mod tests {
     #[test]
     fn out_of_step_lists_places_that_disagree() {
         let r = [
-            reading(Place::Margo, Some("breeze"), Some(24)),
+            reading(Place::Mandir, Some("breeze"), Some(24)),
             reading(Place::Gsettings, Some("capitaine-cursors"), Some(24)),
             reading(Place::Gtk3, Some("breeze"), Some(32)),
             reading(Place::Gtk4, None, None),
@@ -217,7 +217,7 @@ mod tests {
     #[test]
     fn effective_prefers_the_first_place_that_sets_a_value() {
         let r = [
-            reading(Place::Margo, None, Some(24)),
+            reading(Place::Mandir, None, Some(24)),
             reading(Place::Gsettings, Some("capitaine-cursors"), Some(32)),
         ];
         assert_eq!(effective(&r), ("capitaine-cursors".to_string(), 24));

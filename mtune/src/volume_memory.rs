@@ -2,7 +2,7 @@
 //! Remember the player volume across restarts.
 //!
 //! The level lives in the `volume` GSettings key (the same cubic 0..=1
-//! scale the volume slider, MPRIS `Volume` and `org.margo.Tune.SetVolume`
+//! scale the volume slider, MPRIS `Volume` and `org.mandir.Tune.SetVolume`
 //! use). Every volume change — slider, scroll, mute, tray, MPRIS, the
 //! shell's Tune menu — lands in `PlayerState::volume`, so persistence
 //! hangs off that one property. Writes are debounced: a slider drag or a

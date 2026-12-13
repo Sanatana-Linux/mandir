@@ -441,8 +441,8 @@ fn charge_limit_refuses_hostile_values_and_planted_links() {
     );
 }
 
-const DROPIN: &str = "/etc/systemd/logind.conf.d/99-margo.conf";
-const GOOD_DROPIN: &str = "# Managed by margo Settings — do not edit by hand.\n[Login]\nHandlePowerKey=ignore\nHandleLidSwitch=suspend\nHandleLidSwitchExternalPower=lock\nHandleLidSwitchDocked=suspend\n";
+const DROPIN: &str = "/etc/systemd/logind.conf.d/99-mandir.conf";
+const GOOD_DROPIN: &str = "# Managed by mandir Settings — do not edit by hand.\n[Login]\nHandlePowerKey=ignore\nHandleLidSwitch=suspend\nHandleLidSwitchExternalPower=lock\nHandleLidSwitchDocked=suspend\n";
 
 #[test]
 fn logind_dropin_writes_the_fixed_file_from_stdin() {
@@ -528,7 +528,7 @@ fn logind_dropin_refuses_planted_links() {
     symlink(g.p("/home/u/dots"), g.p("/etc/systemd/logind.conf.d")).expect("symlink");
     let o = g.run_stdin(&["logind-dropin"], Some(GOOD_DROPIN.as_bytes()));
     assert_eq!(code(&o), 3, "{}", stderr(&o));
-    assert!(!g.p("/home/u/dots/99-margo.conf").exists());
+    assert!(!g.p("/home/u/dots/99-mandir.conf").exists());
 
     // The drop-in name taken by a directory.
     let h = Fixture::new();
@@ -940,7 +940,7 @@ fn led_set_refuses_other_leds_hostile_names_and_planted_links() {
 
 #[test]
 fn the_policy_has_one_action_per_subcommand() {
-    let policy = include_str!("../data/org.margo.mshell.privileged.policy");
+    let policy = include_str!("../data/org.mandir.mshell.privileged.policy");
     // The packages install the helper where the code runs it (Nix
     // rewrites both to the store path).
     if option_env!("MSHELL_PRIVILEGED_HELPER").is_none() {
@@ -961,12 +961,12 @@ fn the_policy_has_one_action_per_subcommand() {
         ("PKGBUILD", "\"$pkgdir/usr/lib/mshell/mshell-privileged\""),
         (
             "PKGBUILD",
-            "/usr/share/polkit-1/actions/org.margo.mshell.privileged.policy",
+            "/usr/share/polkit-1/actions/org.mandir.mshell.privileged.policy",
         ),
         ("install.sh", "\"/usr/lib/mshell/mshell-privileged\""),
         (
             "install.sh",
-            "/usr/share/polkit-1/actions/org.margo.mshell.privileged.policy",
+            "/usr/share/polkit-1/actions/org.mandir.mshell.privileged.policy",
         ),
         (
             "nix/default.nix",
@@ -974,7 +974,7 @@ fn the_policy_has_one_action_per_subcommand() {
         ),
         (
             "nix/default.nix",
-            "$out/share/polkit-1/actions/org.margo.mshell.privileged.policy",
+            "$out/share/polkit-1/actions/org.mandir.mshell.privileged.policy",
         ),
     ] {
         assert!(repo(file).contains(needle), "{file} lost {needle}");

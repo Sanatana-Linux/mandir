@@ -7,9 +7,9 @@ universal PiP — three independently brainstormed/planned features).
 
 ## Goal
 
-Give `~/.config/margo/config.conf` a lightweight, automatic history so a
+Give `~/.config/mandir/config.conf` a lightweight, automatic history so a
 bad edit is a one-command undo (`mctl config rollback`), and close the one
-real "silently bricked" path margo still has: a config that fails to
+real "silently bricked" path mandir still has: a config that fails to
 *parse at all* falls back to hardcoded `Config::default()` at boot,
 wiping every keybind/rule/layout with no on-screen warning.
 
@@ -17,16 +17,16 @@ wiping every keybind/rule/layout with no on-screen warning.
 
 Two separate config-loading paths, with different safety levels:
 
-- **Live reload** (`mctl reload` → `margo/src/state.rs::reload_config`,
-  line 1890) — runs `margo_config::validator::validate_config` *first*.
+- **Live reload** (`mctl reload` → `mandir/src/state.rs::reload_config`,
+  line 1890) — runs `mandir_config::validator::validate_config` *first*.
   On any error it bails **before** touching `self.config`, sets
   `config_error_overlay_until` (a 10s on-screen banner), and the
   previously-running config (and its keybinds) stays live. This path is
   already safe — no rollback is needed here.
-- **Cold boot** (`margo/src/main.rs`, line 457) — calls
-  `margo_config::parse_config_with_defaults` directly, **no validator**.
+- **Cold boot** (`mandir/src/main.rs`, line 457) — calls
+  `mandir_config::parse_config_with_defaults` directly, **no validator**.
   If it returns `Err` (the permissive parser couldn't even parse-with-defaults
-  through the file — unreadable file, hard syntax break), margo falls back
+  through the file — unreadable file, hard syntax break), mandir falls back
   to `Config::default()` **entirely**: every custom keybind, window rule,
   and layout choice is gone for the session. Only a `tracing::error!` line
   records it — no banner, since `config_error_overlay_until` is only ever
@@ -36,7 +36,7 @@ Two separate config-loading paths, with different safety levels:
 
 `config.conf` is frequently a symlink into a dotfiles repo
 (`docs/config-conventions.md` §2); `resolve_config_path` (no explicit
-`--config`) always resolves to the literal `~/.config/margo/config.conf`
+`--config`) always resolves to the literal `~/.config/mandir/config.conf`
 path, and plain `fs::write`/`fs::read_to_string` on that path transparently
 follow the symlink to whatever it points at — no special-casing needed to
 read/write "through" it, only to *detect* it for the user-facing warning.
@@ -48,20 +48,20 @@ read/write "through" it, only to *detect* it for the user-facing warning.
 | Scope | Both: manual `mctl config {list,diff,rollback}` **and** fixing the boot-time `Config::default()` fallback to prefer the last-good generation. |
 | What gets snapshotted | `config.conf`'s resolved content only (the literal file at `resolve_config_path`, symlink target included). **Not** the `source`d fragments (`conf.d/colors.conf`, `conf.d/taglayouts.conf`, `conf.d/mlayout.conf`, `binds.d/*.conf`) — those are machine-written by their own tools (matugen / mshell / plugin manager / mlayout) with independent lifecycles per `config-conventions.md` §1; rolling them back independently of their owner would fight the owner's next write. |
 | Trigger points | (1) Cold boot, right after `parse_config_with_defaults` returns `Ok` in `main.rs`. (2) `reload_config`, right after validate+parse both succeed, just before `self.config = new_config`. Identical-to-last-saved content is skipped (no bloat from repeated no-op reloads). |
-| Storage | `$XDG_STATE_HOME/margo/config-generations/` (mirrors `margo_logging::logs_dir()`'s `margo/logs` sibling pattern), one file per generation, name = sortable UTC timestamp in milliseconds (`20260901T142233.123Z.conf`, `-N` suffix on a collision; older second-resolution names still list in order). |
+| Storage | `$XDG_STATE_HOME/mandir/config-generations/` (mirrors `mandir_logging::logs_dir()`'s `mandir/logs` sibling pattern), one file per generation, name = sortable UTC timestamp in milliseconds (`20260901T142233.123Z.conf`, `-N` suffix on a collision; older second-resolution names still list in order). |
 | Retention | Fixed default **20**, prune-oldest. No new config knob for v1 (YAGNI — add `config_generations_keep` later only if asked). |
 | Symlink handling on rollback | Write through the symlink (plain `fs::write`, normal Unix behaviour — mutates the dotfiles-tracked file). Before writing, detect via `fs::symlink_metadata` and print "`config.conf` bir symlink, `<target>` dosyasına yazılacak" + require confirmation, skippable with `--yes`. |
-| Rollback safety | The candidate generation's content is parsed in-memory (`margo_config::parse_config_str`, see the parsing-in-memory row below) before it's written to disk, so a rollback can't write a config that itself fails to parse. |
+| Rollback safety | The candidate generation's content is parsed in-memory (`mandir_config::parse_config_str`, see the parsing-in-memory row below) before it's written to disk, so a rollback can't write a config that itself fails to parse. |
 | Boot fallback | On `parse_config_with_defaults` returning `Err`: try `generations::latest()`; if that content parses, use it (log which generation, and arm the same on-screen banner reload uses) instead of silently falling to `Config::default()`. Only fall through to `Config::default()` if no generation exists or it also fails to parse. |
-| Parsing in-memory content | Add a public `margo_config::parse_config_str(content: &str) -> Result<Config>` (and `_with_defaults` variant) that `parse_config`/`parse_config_with_defaults` delegate to after reading the file. `parser.rs` already has a private `#[cfg(test)]` `parse_conf(unique, content: &str)` helper and `validator.rs` a private `#[cfg(test)]` `validate_str(text: &str)` — both prove the internals already separate "read the file" from "parse/validate content", so promoting a string entry point to `pub` is a small, low-risk refactor, not new logic. Boot fallback and rollback's pre-write check both call this instead of round-tripping through a temp file. |
+| Parsing in-memory content | Add a public `mandir_config::parse_config_str(content: &str) -> Result<Config>` (and `_with_defaults` variant) that `parse_config`/`parse_config_with_defaults` delegate to after reading the file. `parser.rs` already has a private `#[cfg(test)]` `parse_conf(unique, content: &str)` helper and `validator.rs` a private `#[cfg(test)]` `validate_str(text: &str)` — both prove the internals already separate "read the file" from "parse/validate content", so promoting a string entry point to `pub` is a small, low-risk refactor, not new logic. Boot fallback and rollback's pre-write check both call this instead of round-tripping through a temp file. |
 
 ## Architecture
 
-### Component 1 — `margo-config::generations` (new module)
+### Component 1 — `mandir-config::generations` (new module)
 
 Lives beside `validator`/`diagnostics` as a third `pub mod` in
-`margo-config/src/lib.rs`. Pure filesystem + string operations, no I/O
-surprises beyond the generations directory itself — so both `margo`
+`mandir-config/src/lib.rs`. Pure filesystem + string operations, no I/O
+surprises beyond the generations directory itself — so both `mandir`
 (server-side, on boot/reload) and `mctl` (client-side CLI) link the same
 crate and call the same functions; **no new IPC/socket protocol verbs are
 needed** — `mctl config list`/`diff` read the generations directory
@@ -75,7 +75,7 @@ pub struct Generation {
     pub path: PathBuf,
 }
 
-/// $XDG_STATE_HOME/margo/config-generations (default ~/.local/state/margo/config-generations)
+/// $XDG_STATE_HOME/mandir/config-generations (default ~/.local/state/mandir/config-generations)
 pub fn generations_dir() -> PathBuf;
 
 /// Save `content` as a new generation unless it's byte-identical to the
@@ -94,20 +94,20 @@ pub fn latest() -> Option<(Generation, String)>;
 pub fn read(id: &str) -> std::io::Result<String>;
 ```
 
-### Component 2 — margo wiring (server-side triggers)
+### Component 2 — mandir wiring (server-side triggers)
 
-- **`margo/src/main.rs`** (boot): after
+- **`mandir/src/main.rs`** (boot): after
   `parse_config_with_defaults(args.config.as_deref())`:
-  - `Ok(cfg)` → `margo_config::generations::save(&raw_content, 20)` (needs
+  - `Ok(cfg)` → `mandir_config::generations::save(&raw_content, 20)` (needs
     the raw file bytes, not the parsed `Config` — read once via
     `std::fs::read_to_string` on the resolved path before/alongside
     parsing; the parser doesn't currently expose the raw string it read).
   - `Err(_)` → **before** falling to `Config::default()`, try
-    `generations::latest()`; if `margo_config::parse_config_str_with_defaults`
+    `generations::latest()`; if `mandir_config::parse_config_str_with_defaults`
     can parse that saved content, use it and log which
     generation string was restored + why. Only then fall to
     `Config::default()`.
-- **`margo/src/state.rs::reload_config`**: after `parse_config_with_defaults`
+- **`mandir/src/state.rs::reload_config`**: after `parse_config_with_defaults`
   succeeds (line ~1920) and before `self.config = new_config` (line 1992),
   call `generations::save(&raw_content, 20)` the same way.
 - **On-screen banner reuse**: boot-time fallback arms
@@ -149,7 +149,7 @@ boot:    main.rs ─Ok(cfg)─> generations::save(raw)
 reload:  reload_config ─validate+parse OK─> generations::save(raw) ─> self.config = new_config
 
 CLI:     mctl config list/diff  ──reads config-generations/ directly (no socket)
-         mctl config rollback   ──fs::write(config.conf, generation) ──"reload" dispatch──> margo re-parses
+         mctl config rollback   ──fs::write(config.conf, generation) ──"reload" dispatch──> mandir re-parses
 ```
 
 ## Error handling
@@ -167,8 +167,8 @@ CLI:     mctl config list/diff  ──reads config-generations/ directly (no soc
 
 ## Testing
 
-- `margo-config::generations` unit tests (tempdir-based, following the
-  `margo-logging` rotation-test pattern): save/list ordering, prune keeps
+- `mandir-config::generations` unit tests (tempdir-based, following the
+  `mandir-logging` rotation-test pattern): save/list ordering, prune keeps
   exactly `keep`, identical-content save is a no-op, `latest()` on an
   empty dir returns `None`.
 - `main.rs` boot-fallback logic extracted into a small pure/testable
@@ -183,7 +183,7 @@ CLI:     mctl config list/diff  ──reads config-generations/ directly (no soc
 
 ## Out of scope (deferred)
 
-- `mshell-config` (YAML) generations — this spec covers `margo-config`
+- `mshell-config` (YAML) generations — this spec covers `mandir-config`
   only, per the user's original framing (compositor keybinds/rules).
   Could follow the same module shape later if wanted.
 - A `config_generations_keep` knob — ship the fixed default of 20 first.

@@ -1,11 +1,11 @@
-//! W4.4 — config migration from hyprland/sway → margo.
+//! W4.4 — config migration from hyprland/sway → mandir.
 //!
 //! `mctl migrate` reads a Hyprland or Sway/i3 config file and
-//! emits an equivalent margo `config.conf` to stdout (or
+//! emits an equivalent mandir `config.conf` to stdout (or
 //! `--output PATH`). Niri's KDL config is intentionally
 //! out-of-scope: niri's design (workspaces + scrolling columns,
 //! no tags, no per-tag layouts) doesn't map cleanly onto
-//! margo's tag-based model — a translator would invent a
+//! mandir's tag-based model — a translator would invent a
 //! semantics niri users wouldn't expect.
 //!
 //! Scope is deliberately narrow: **keybinds + spawn lines**.
@@ -14,7 +14,7 @@
 //! compositor-specific enough that auto-translation would
 //! produce more noise than signal — the migrator emits a
 //! comment block at the top pointing the user at the relevant
-//! margo sections to re-author.
+//! mandir sections to re-author.
 //!
 //! ## Modifier translation
 //!
@@ -25,7 +25,7 @@
 //! |-----------|-------------|--------|--------|---------|
 //! | Hyprland  | `SUPER`     | `ALT`  | `CTRL` | `SHIFT` |
 //! | Sway/i3   | `Mod4`      | `Mod1` | `Ctrl` | `Shift` |
-//! | margo     | `super`     | `alt`  | `ctrl` | `shift` |
+//! | mandir     | `super`     | `alt`  | `ctrl` | `shift` |
 //!
 //! Unknown modifiers (e.g. `Mod3` for hyper, `Mod5` for AltGr)
 //! pass through as warnings — the user has to map them by
@@ -77,8 +77,8 @@ impl SourceFormat {
 }
 
 /// Result of running the migrator. `output` is the emitted
-/// margo config; `warnings` is one line per unconvertible
-/// source line (action margo doesn't have an analogue for,
+/// mandir config; `warnings` is one line per unconvertible
+/// source line (action mandir doesn't have an analogue for,
 /// unrecognized modifier, etc.) with the source line number.
 #[derive(Debug, Default)]
 pub struct MigrationResult {
@@ -88,7 +88,7 @@ pub struct MigrationResult {
 
 /// Run the migration. `src` is the raw text of the source
 /// config; the result's `output` is ready to be written to
-/// `~/.config/margo/config.conf` (after the user reviews it).
+/// `~/.config/mandir/config.conf` (after the user reviews it).
 pub fn migrate(format: SourceFormat, src: &str) -> MigrationResult {
     let mut result = MigrationResult::default();
     write_header(format, &mut result.output);
@@ -121,7 +121,7 @@ pub fn migrate(format: SourceFormat, src: &str) -> MigrationResult {
 
 fn write_header(format: SourceFormat, out: &mut String) {
     out.push_str(&format!(
-        "# margo config — migrated from {} via `mctl migrate`.\n",
+        "# mandir config — migrated from {} via `mctl migrate`.\n",
         match format {
             SourceFormat::Hyprland => "Hyprland",
             SourceFormat::Sway => "Sway / i3",
@@ -131,9 +131,9 @@ fn write_header(format: SourceFormat, out: &mut String) {
         "#\n\
          # Only keybinds and spawn lines were auto-translated. Window rules,\n\
          # animations, and monitor topology are compositor-specific and need\n\
-         # to be re-authored from `margo/src/config.example.conf`. Read that\n\
+         # to be re-authored from `mandir/src/config.example.conf`. Read that\n\
          # file end-to-end before tweaking — every section explains the\n\
-         # margo-side semantics and trade-offs.\n\
+         # mandir-side semantics and trade-offs.\n\
          #\n\
          # `mctl check-config <this-file>` validates without applying.\n\
          # `mctl reload` (or Super+Ctrl+R) re-reads it without logout.\n\n",
@@ -197,19 +197,19 @@ fn translate_hyprland_bind(spec: &str, lineno: usize, result: &mut MigrationResu
     let action = parts[2];
     let arg = parts.get(3).copied().unwrap_or("");
 
-    let margo_mods = translate_mods_hyprland(mods);
-    let margo_key = translate_key(key);
-    let Some((margo_action, margo_arg)) = map_action(action, arg, lineno, result) else {
+    let mandir_mods = translate_mods_hyprland(mods);
+    let mandir_key = translate_key(key);
+    let Some((mandir_action, mandir_arg)) = map_action(action, arg, lineno, result) else {
         return;
     };
 
-    if margo_arg.is_empty() {
+    if mandir_arg.is_empty() {
         result
             .output
-            .push_str(&format!("bind = {margo_mods},{margo_key},{margo_action}\n"));
+            .push_str(&format!("bind = {mandir_mods},{mandir_key},{mandir_action}\n"));
     } else {
         result.output.push_str(&format!(
-            "bind = {margo_mods},{margo_key},{margo_action},{margo_arg}\n"
+            "bind = {mandir_mods},{mandir_key},{mandir_action},{mandir_arg}\n"
         ));
     }
 }
@@ -257,8 +257,8 @@ fn translate_sway_line(line: &str, lineno: usize, result: &mut MigrationResult) 
     }
     if let Some(rest) = line.strip_prefix("exec_always ") {
         result.warnings.push(format!(
-            "L{lineno}: sway `exec_always` (re-runs on reload) → margo `exec-once`; \
-             margo's reload doesn't re-run exec; consider a systemd user unit"
+            "L{lineno}: sway `exec_always` (re-runs on reload) → mandir `exec-once`; \
+             mandir's reload doesn't re-run exec; consider a systemd user unit"
         ));
         let cmd = rest.trim();
         if !cmd.is_empty() {
@@ -276,7 +276,7 @@ fn translate_sway_bind(spec: &str, lineno: usize, result: &mut MigrationResult) 
         let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
         let flag = &rest[..end];
         result.warnings.push(format!(
-            "L{lineno}: sway bindsym flag `--{flag}` ignored (no margo equivalent)"
+            "L{lineno}: sway bindsym flag `--{flag}` ignored (no mandir equivalent)"
         ));
         spec = rest[end..].trim_start();
     }
@@ -294,30 +294,30 @@ fn translate_sway_bind(spec: &str, lineno: usize, result: &mut MigrationResult) 
     let mut combo_parts: Vec<&str> = key_combo.split('+').collect();
     let key = combo_parts.pop().unwrap_or("");
     let mods_joined = combo_parts.join(" ");
-    let margo_mods = translate_mods_hyprland(&mods_joined); // same mod table
-    let margo_key = translate_key(key);
+    let mandir_mods = translate_mods_hyprland(&mods_joined); // same mod table
+    let mandir_key = translate_key(key);
 
     let (action, arg) = split_first_word(action_part);
-    let Some((margo_action, margo_arg)) = map_action(action, arg, lineno, result) else {
+    let Some((mandir_action, mandir_arg)) = map_action(action, arg, lineno, result) else {
         return;
     };
 
-    if margo_arg.is_empty() {
+    if mandir_arg.is_empty() {
         result
             .output
-            .push_str(&format!("bind = {margo_mods},{margo_key},{margo_action}\n"));
+            .push_str(&format!("bind = {mandir_mods},{mandir_key},{mandir_action}\n"));
     } else {
         result.output.push_str(&format!(
-            "bind = {margo_mods},{margo_key},{margo_action},{margo_arg}\n"
+            "bind = {mandir_mods},{mandir_key},{mandir_action},{mandir_arg}\n"
         ));
     }
 }
 
-// ── Action mapping (canonical → margo) ──────────────────────────────────────
+// ── Action mapping (canonical → mandir) ──────────────────────────────────────
 //
 // Many compositors share the same ideas under different names.
 // Build a single canonical map and route hyprland / sway
-// vocabulary through it. Returns `None` when there's no margo
+// vocabulary through it. Returns `None` when there's no mandir
 // equivalent (in which case a warning has been emitted).
 
 fn map_action(
@@ -391,7 +391,7 @@ fn map_action(
 
     // Compositor-specific actions we have no analogue for.
     result.warnings.push(format!(
-        "L{lineno}: action `{action} {arg}` has no margo equivalent — keep, drop, or remap manually"
+        "L{lineno}: action `{action} {arg}` has no mandir equivalent — keep, drop, or remap manually"
     ));
     None
 }

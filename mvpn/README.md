@@ -1,6 +1,6 @@
 # mvpn
 
-Native Mullvad VPN control for margo — one binary that is both a full CLI and a
+Native Mullvad VPN control for mandir — one binary that is both a full CLI and a
 GTK4 layer-shell control panel. Drives the `mullvad` CLI directly; no daemon of
 its own (the Mullvad daemon + `~/.mullvad/*` files are the source of truth).
 
@@ -55,8 +55,8 @@ tint), left-click opens `mvpn menu`, right-click `mvpn toggle`.
 
 ## Panel (`mvpn menu`)
 
-A layer-shell window themed from margo's matugen palette
-(`~/.cache/margo/mshell-colors.toml`, dark fallback): status hero, primary
+A layer-shell window themed from mandir's matugen palette
+(`~/.cache/mandir/mshell-colors.toml`, dark fallback): status hero, primary
 actions, quick chips (Random/Fastest/Protocol/Obf), Lockdown/Auto-connect
 switches, ping-sorted favorites, searchable country list, device + leak test.
 Esc closes. All `mullvad` calls run off the UI thread.

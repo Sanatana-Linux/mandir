@@ -19,7 +19,7 @@ use tracing::info;
 /// Where captured bundle previews are written:
 /// `$XDG_DATA_HOME/mshell/theme-bundles`.
 pub fn preview_dir() -> PathBuf {
-    margo_fs::xdg::data_home()
+    mandir_fs::xdg::data_home()
         .join("mshell")
         .join("theme-bundles")
 }
@@ -49,7 +49,7 @@ fn existing_paths(paths: &[String], exists: impl Fn(&Path) -> bool) -> Vec<PathB
 
 fn expand_home(raw: &str) -> PathBuf {
     match raw.strip_prefix("~/") {
-        Some(rest) => margo_fs::xdg::home().unwrap_or_default().join(rest),
+        Some(rest) => mandir_fs::xdg::home().unwrap_or_default().join(rest),
         None => PathBuf::from(raw),
     }
 }

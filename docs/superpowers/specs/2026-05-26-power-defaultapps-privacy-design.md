@@ -7,7 +7,7 @@
 
 ## Goal
 
-Close three GNOME `gnome-control-center` gaps in margo's Settings: battery/power-profile/suspend
+Close three GNOME `gnome-control-center` gaps in mandir's Settings: battery/power-profile/suspend
 management (Power), default-application selection (Default Apps), and location/file-history/
 permission controls (Privacy). Built on existing reactive services where they exist, GIO for
 default apps, and CLI/pkexec for the privileged bits — matching the established mshell-settings
@@ -61,7 +61,7 @@ mshell-settings/src/
   privacy_settings.rs        # Privacy — orchestrates the four subsections
   sys/
     mod.rs
-    logind.rs                # read logind.conf[.d], write 99-margo drop-in via pkexec (+ tests)
+    logind.rs                # read logind.conf[.d], write 99-mandir drop-in via pkexec (+ tests)
     permissions.rs           # `flatpak permission-*` list/parse/revoke (+ tests)
     geoclue.rs               # geoclue.service status + mask/unmask via pkexec
 mshell-config/src/schema/
@@ -91,7 +91,7 @@ mshell-polkit agent. Errors → `mshell_launcher::notify::toast`.
 - **Lid / power-button behaviour** (logind): read current `HandlePowerKey`, `HandleLidSwitch`,
   `HandleLidSwitchExternalPower` from `/etc/systemd/logind.conf` + any `*.conf.d` drop-ins
   (last-wins). DropDowns with values `ignore|poweroff|suspend|hibernate|lock`. On change, write a
-  drop-in `/etc/systemd/logind.conf.d/99-margo.conf` via `pkexec` (a small helper that writes the
+  drop-in `/etc/systemd/logind.conf.d/99-mandir.conf` via `pkexec` (a small helper that writes the
   whole managed drop-in with the current selections). **Do NOT restart systemd-logind** (can drop
   the session) — show an inline note "applies on next login". This is the only fragile/privileged
   part.
@@ -114,7 +114,7 @@ Categories, each a DropDown over `gio::AppInfo::all_for_type(<mime>)` (filtered 
 
 Each row: app icon + name in the DropDown. When a category has multiple mimes, set the default for
 all of them on change. Read current via `AppInfo::default_for_type(mime, false)`.
-**Terminal is out of scope** — there is no margo-config terminal key and no standard freedesktop
+**Terminal is out of scope** — there is no mandir-config terminal key and no standard freedesktop
 terminal mime; revisit later.
 
 ## 3) Privacy page (four subsections)

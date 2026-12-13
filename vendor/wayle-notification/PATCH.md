@@ -1,4 +1,4 @@
-# vendor/wayle-notification — margo patch
+# vendor/wayle-notification — mandir patch
 
 Upstream: [`wayle-notification` 0.1.3](https://crates.io/crates/wayle-notification/0.1.3)
 (crates.io). This directory is a verbatim copy of that release plus the
@@ -61,7 +61,7 @@ diff -ruN a/src/core/controls.rs b/src/core/controls.rs
 +    /// Emit the KDE-style `NotificationReplied(id, text)` signal — the
 +    /// delivery half of the `inline-reply` capability. Clients that sent
 +    /// an `"inline-reply"` action listen for this to receive the text the
-+    /// user typed into the notification (margo vendor extension).
++    /// user typed into the notification (mandir vendor extension).
 +    #[instrument(skip(connection, text), fields(notification_id = %id), err)]
 +    pub(super) async fn reply(connection: &Connection, id: &u32, text: &str) -> Result<(), Error> {
 +        connection
@@ -86,7 +86,7 @@ diff -ruN a/src/core/notification.rs b/src/core/notification.rs
  
 +    /// Send an inline reply: emits `NotificationReplied(id, text)` so the
 +    /// client receives the typed text (KDE-style `inline-reply`
-+    /// capability; margo vendor extension).
++    /// capability; mandir vendor extension).
 +    ///
 +    /// The notification is dismissed if it is not a resident, mirroring
 +    /// [`invoke`](Self::invoke).
@@ -114,7 +114,7 @@ diff -ruN a/src/daemon.rs b/src/daemon.rs
              Capabilities::Actions.to_string(),
              Capabilities::IconStatic.to_string(),
              Capabilities::Persistence.to_string(),
-+            // margo additions: the shell plays notification sounds (and
++            // mandir additions: the shell plays notification sounds (and
 +            // honours sound-file / suppress-sound hints) and renders a
 +            // KDE-style reply entry for "inline-reply" actions, answering
 +            // with the NotificationReplied(id, text) signal.
@@ -259,7 +259,7 @@ diff -ruN a/src/types/mod.rs b/src/types/mod.rs
      #[allow(dead_code)]
      ActivationToken,
 +    /// KDE-style inline reply: `NotificationReplied(id: u32, text: String)`,
-+    /// paired with the `inline-reply` capability (margo vendor extension).
++    /// paired with the `inline-reply` capability (mandir vendor extension).
 +    NotificationReplied,
  }
  
@@ -283,7 +283,7 @@ diff -ruN a/src/types/notification.rs b/src/types/notification.rs
 +    /// notifications carrying an `"inline-reply"` action and emits the
 +    /// `NotificationReplied(id, text)` signal with the typed text.
 +    ///
-+    /// margo vendor extension (matches KDE Plasma / SwayNC behaviour).
++    /// mandir vendor extension (matches KDE Plasma / SwayNC behaviour).
 +    InlineReply,
      /// Vendor-specific capability.
      Vendor(String),

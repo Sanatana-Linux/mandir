@@ -5,14 +5,14 @@
 //! hidden when all three are off so it doesn't clutter the bar
 //! at rest.
 //!
-//! State source: margo's `lock_keys` in `watch state` (the seat
+//! State source: mandir's `lock_keys` in `watch state` (the seat
 //! keyboard's LEDs), pushed on every toggle, so nothing polls. On an
-//! older margo that doesn't report it, the pill falls back to polling
+//! older mandir that doesn't report it, the pill falls back to polling
 //! `/sys/class/leds/*::capslock/brightness` (and sibling LED files)
 //! every 500 ms.
 
 use futures::StreamExt;
-use mshell_services::margo_service;
+use mshell_services::mandir_service;
 use relm4::gtk::Orientation;
 use relm4::gtk::prelude::{BoxExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
@@ -26,8 +26,8 @@ pub(crate) struct LockKeysModel {
     num: bool,
     scroll: bool,
     _orientation: Orientation,
-    /// margo pushes the state; the fallback poll (if running) stops.
-    margo_reports: Rc<Cell<bool>>,
+    /// mandir pushes the state; the fallback poll (if running) stops.
+    mandir_reports: Rc<Cell<bool>>,
     /// The fallback poll timer is installed.
     polling: Rc<Cell<bool>>,
 }
@@ -39,8 +39,8 @@ pub(crate) enum LockKeysInput {
 
 #[derive(Debug)]
 pub(crate) enum LockKeysCmd {
-    /// margo's (caps, num, scroll), or `None` when it doesn't report them.
-    Margo(Option<(bool, bool, bool)>),
+    /// mandir's (caps, num, scroll), or `None` when it doesn't report them.
+    Mandir(Option<(bool, bool, bool)>),
 }
 
 #[derive(Debug)]
@@ -120,14 +120,14 @@ impl Component for LockKeysModel {
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().lock_keys.watch();
+            let mut stream = mandir_service().lock_keys.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
                     next = stream.next() => match next {
                         Some(keys) => {
                             let keys = keys.map(|k| (k.caps, k.num, k.scroll));
-                            let _ = out.send(LockKeysCmd::Margo(keys));
+                            let _ = out.send(LockKeysCmd::Mandir(keys));
                         }
                         None => break,
                     },
@@ -140,7 +140,7 @@ impl Component for LockKeysModel {
             num: false,
             scroll: false,
             _orientation: params.orientation,
-            margo_reports: Rc::new(Cell::new(false)),
+            mandir_reports: Rc::new(Cell::new(false)),
             polling: Rc::new(Cell::new(false)),
         };
         let widgets = view_output!();
@@ -153,8 +153,8 @@ impl Component for LockKeysModel {
         sender: ComponentSender<Self>,
         _root: &Self::Root,
     ) {
-        let LockKeysCmd::Margo(keys) = message;
-        self.margo_reports.set(keys.is_some());
+        let LockKeysCmd::Mandir(keys) = message;
+        self.mandir_reports.set(keys.is_some());
         match keys {
             Some(state) => self.set_state(state),
             None => {
@@ -180,8 +180,8 @@ impl LockKeysModel {
         }
     }
 
-    /// Install the sysfs fallback poll (a margo that doesn't push the
-    /// state). It removes itself once margo reports.
+    /// Install the sysfs fallback poll (a mandir that doesn't push the
+    /// state). It removes itself once mandir reports.
     ///
     /// `input_sender().send()` (Result) instead of `s.input()` (panics on
     /// closed channel) so the timer self-cancels when the bar rebuild path
@@ -191,10 +191,10 @@ impl LockKeysModel {
             return;
         }
         let s = sender.clone();
-        let margo_reports = self.margo_reports.clone();
+        let mandir_reports = self.mandir_reports.clone();
         let polling = self.polling.clone();
         relm4::gtk::glib::timeout_add_local(Duration::from_millis(500), move || {
-            if !keep_polling(margo_reports.get())
+            if !keep_polling(mandir_reports.get())
                 || s.input_sender().send(LockKeysInput::Poll).is_err()
             {
                 polling.set(false);
@@ -205,9 +205,9 @@ impl LockKeysModel {
     }
 }
 
-/// The sysfs poll is only the fallback for a margo without `lock_keys`.
-fn keep_polling(margo_reports: bool) -> bool {
-    !margo_reports
+/// The sysfs poll is only the fallback for a mandir without `lock_keys`.
+fn keep_polling(mandir_reports: bool) -> bool {
+    !mandir_reports
 }
 
 /// Walk `/sys/class/leds` and pick the first input device that
@@ -255,7 +255,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_sysfs_poll_stops_once_margo_reports() {
+    fn the_sysfs_poll_stops_once_mandir_reports() {
         assert!(keep_polling(false));
         assert!(!keep_polling(true));
     }

@@ -16,14 +16,14 @@
 //!   publish it on a `watch` channel.
 //!
 //! Recent and favourite voice channels (for one-click rejoin) are kept in
-//! `$XDG_STATE_HOME/margo/discord-channels.json` (mode 0600) and shown
+//! `$XDG_STATE_HOME/mandir/discord-channels.json` (mode 0600) and shown
 //! even while Discord isn't running.
 //!
 //! While Discord isn't running the loop re-checks for the socket every
 //! [`RECONNECT`] (a few `stat`s — no process spawn), but only while
 //! something subscribes: with no pill and no open menu it parks and drops
 //! any Discord connection, until the next [`subscribe`]. The access
-//! token is written to `$XDG_STATE_HOME/margo/discord-token` with mode
+//! token is written to `$XDG_STATE_HOME/mandir/discord-token` with mode
 //! 0600 and never logged.
 
 use mshell_utils::discord::{
@@ -106,13 +106,13 @@ fn discord_program_in(configured: &str, path: &std::ffi::OsStr) -> Option<PathBu
         .into_iter()
         .find_map(|c| {
             if c.contains('/') {
-                let p = match (c.strip_prefix("~/"), margo_fs::xdg::home()) {
+                let p = match (c.strip_prefix("~/"), mandir_fs::xdg::home()) {
                     (Some(rest), Some(home)) => home.join(rest),
                     _ => PathBuf::from(&c),
                 };
-                margo_fs::path::is_executable(&p).then_some(p)
+                mandir_fs::path::is_executable(&p).then_some(p)
             } else {
-                margo_fs::path::find_in_path_in(&c, path)
+                mandir_fs::path::find_in_path_in(&c, path)
             }
         })
 }
@@ -165,7 +165,7 @@ pub(crate) fn launch_or_toast(configured: &str, link: Option<&str>) {
 // ── Token storage ───────────────────────────────────────────────────────────
 
 fn token_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo/discord-token")
+    mandir_fs::xdg::state_home().join("mandir/discord-token")
 }
 
 /// The channel history lives beside the token.
@@ -202,7 +202,7 @@ fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    let tmp = margo_fs::atomic_write::tmp_sibling(path);
+    let tmp = mandir_fs::atomic_write::tmp_sibling(path);
     let written = (|| {
         let mut f = std::fs::OpenOptions::new()
             .write(true)
@@ -269,7 +269,7 @@ fn own_uid() -> Option<u32> {
 }
 
 async fn connect() -> Option<UnixStream> {
-    let runtime = margo_fs::xdg::runtime_dir();
+    let runtime = mandir_fs::xdg::runtime_dir();
     let tmp: Vec<PathBuf> = ["TMPDIR", "TMP", "TEMP"]
         .iter()
         .filter_map(|v| std::env::var_os(v).map(PathBuf::from))

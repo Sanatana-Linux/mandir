@@ -1,4 +1,4 @@
-//! mwizard — opens margo's setup wizard.
+//! mwizard — opens mandir's setup wizard.
 //!
 //! The wizard is no longer a standalone GTK window. It is an in-shell
 //! **layer-shell menu** owned by mshell (the same surface class as every
@@ -15,7 +15,7 @@ use anyhow::{Context, Result};
 use clap::Parser;
 
 #[derive(Parser, Debug)]
-#[command(author, version, about = "Open margo's in-shell setup wizard", long_about = None)]
+#[command(author, version, about = "Open mandir's in-shell setup wizard", long_about = None)]
 struct Cli {
     /// Accepted for backwards compatibility; the wizard menu always opens.
     #[arg(long, hide = true)]

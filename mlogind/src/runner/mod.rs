@@ -55,7 +55,7 @@ pub const EXIT_SESSION_FAILED: i32 = 12;
 /// What the login form is being drawn by.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Host {
-    /// `margo` + `mgreet`: a GTK login card on every connected output.
+    /// `mandir` + `mgreet`: a GTK login card on every connected output.
     Gui,
     /// `cage` + `foot` + `mlogind --greet`: the TUI form, one output.
     Cage,
@@ -69,10 +69,10 @@ impl Host {
     /// missing binary falls down the ladder instead of costing a fork per loop.
     pub fn preflight(self) -> Result<(), Box<dyn Error>> {
         let needed: &[&str] = match self {
-            // The greeter launcher tears margo down with `mctl dispatch quit`
+            // The greeter launcher tears mandir down with `mctl dispatch quit`
             // once mgreet exits; require mctl up front rather than launching a
             // greeter we could never shut down.
-            Self::Gui => &["margo", "mgreet", "mctl"],
+            Self::Gui => &["mandir", "mgreet", "mctl"],
             Self::Cage => &["cage", "foot"],
             Self::Tty => &[],
         };
@@ -219,7 +219,7 @@ fn autologin(config: &Config) -> i32 {
 /// The greeter-session process and where its host's output went.
 ///
 /// A forked pid rather than a `std::process::Child`: between the runner and
-/// `margo` there is now a process that opens the greeter's logind session, drops
+/// `mandir` there is now a process that opens the greeter's logind session, drops
 /// privilege, and holds the PAM handle for as long as the greeter lives.
 struct Greeter {
     pid: libc::pid_t,
@@ -240,7 +240,7 @@ fn spawn_greeter(
 
     use std::os::unix::fs::PermissionsExt;
 
-    // A world-readable state dir: the greeter is unprivileged now and margo has
+    // A world-readable state dir: the greeter is unprivileged now and mandir has
     // to read `greeter.conf`. Nothing secret has lived here since A1 removed the
     // credential hand-off. The greeter's own runtime dir comes from pam_systemd
     // (/run/user/<uid>) and is not this.
@@ -258,7 +258,7 @@ fn spawn_greeter(
     // `match` with an `unreachable!` arm: the login gate takes no panics.
     let (mut cmd, log) = if host == Host::Gui {
         {
-            let margo = crate::which("margo").ok_or("`margo` not found in PATH")?;
+            let mandir = crate::which("mandir").ok_or("`mandir` not found in PATH")?;
             let mgreet = crate::which("mgreet").ok_or("`mgreet` not found in PATH")?;
             let mctl = crate::which("mctl").ok_or("`mctl` not found in PATH")?;
             // The on-screen keyboard is a decoration, never a gate: a missing
@@ -271,13 +271,13 @@ fn spawn_greeter(
             // This binary, as the launcher that gives the socket to mgreet
             // alone (see `crate::greeter_startup`). By PATH like the others,
             // not /proc/self/exe: after a package upgrade that names the
-            // deleted old binary, and margo would come up with no greeter.
+            // deleted old binary, and mandir would come up with no greeter.
             let launcher = crate::which("mlogind")
                 .or_else(|| std::env::current_exe().ok())
                 .ok_or("`mlogind` not found in PATH")?;
             let startup = greeter_startup(&launcher, &mgreet, &mctl, mkeys.as_deref());
 
-            let mut cmd = Command::new(&margo);
+            let mut cmd = Command::new(&mandir);
             cmd.arg("--config")
                 .arg(&greeter_conf)
                 // Pure-Wayland greeter — never bring up an X server as root.
@@ -309,7 +309,7 @@ fn spawn_greeter(
                     warn!("runner: greeter_css '{css}' is not a readable file; skipping it");
                 }
             }
-            (cmd, runtime_dir.join("margo-greeter.log"))
+            (cmd, runtime_dir.join("mandir-greeter.log"))
         }
     } else {
         {
@@ -380,10 +380,10 @@ fn spawn_greeter(
 /// anything runs and the launcher alone decides who gets the greeter socket —
 /// mgreet does; mkeys and `mctl dispatch quit` do not.
 ///
-/// However mgreet exits, the launcher quits margo so this host returns.
-/// mgreet's output flows through margo's stderr into the log the runner opens,
+/// However mgreet exits, the launcher quits mandir so this host returns.
+/// mgreet's output flows through mandir's stderr into the log the runner opens,
 /// as root, and passes down as an inherited fd. With an OSK, mkeys floats over
-/// the card for touch login and is stopped the moment mgreet is done — margo's
+/// the card for touch login and is stopped the moment mgreet is done — mandir's
 /// quit would reap it anyway, but not before it repainted over a session that
 /// is trying to start.
 fn greeter_startup(launcher: &Path, mgreet: &Path, mctl: &Path, mkeys: Option<&Path>) -> String {
@@ -398,7 +398,7 @@ fn greeter_startup(launcher: &Path, mgreet: &Path, mctl: &Path, mkeys: Option<&P
     format!("exec {}", quoted.join(" "))
 }
 
-/// One shell word, single-quoted: margo hands the line to `sh -c`, and a path
+/// One shell word, single-quoted: mandir hands the line to `sh -c`, and a path
 /// with a space or a `$` must stay one literal argument.
 fn sh_quote(word: &std::ffi::OsStr) -> String {
     format!("'{}'", word.to_string_lossy().replace('\'', r"'\''"))

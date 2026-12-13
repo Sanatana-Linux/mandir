@@ -1,4 +1,4 @@
-//! mpower config — `~/.config/margo/mpower.toml`.
+//! mpower config — `~/.config/mandir/mpower.toml`.
 //!
 //! Single source of truth shared between the `mpower` daemon and the shell's
 //! Settings → Power → Automatic Power Profile section (`mshell-settings`
@@ -97,7 +97,7 @@ impl Config {
     }
 }
 
-/// Absolute path to `mpower.toml` under the margo config dir, honouring
+/// Absolute path to `mpower.toml` under the mandir config dir, honouring
 /// `XDG_CONFIG_HOME` then `HOME`.
 pub fn config_path() -> PathBuf {
     let base = std::env::var_os("XDG_CONFIG_HOME")
@@ -109,7 +109,7 @@ pub fn config_path() -> PathBuf {
                 .unwrap_or_default();
             home.join(".config")
         });
-    base.join("margo").join("mpower.toml")
+    base.join("mandir").join("mpower.toml")
 }
 
 #[cfg(test)]

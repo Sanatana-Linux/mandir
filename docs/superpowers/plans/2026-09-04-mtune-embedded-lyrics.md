@@ -7,7 +7,7 @@ the audio file's own tags) when mtune is the playing source and has them,
 instead of always querying lrclib.net.
 
 **Architecture:** mtune reads embedded lyrics via `lofty` at song-load time
-and mirrors the text through its existing `Snapshot`/`org.margo.Tune`
+and mirrors the text through its existing `Snapshot`/`org.mandir.Tune`
 pipeline (same path `title`/`artist` already use). The shell's
 `mshell-services` layer mirrors that one new property. The shell's
 source-agnostic `lyrics.rs` engine gets a tiny extension — an optional
@@ -16,7 +16,7 @@ when the hint is present; the two call sites (bar pill, menu) detect "is the
 playing source mtune" via the MPRIS bus name and pass the hint.
 
 **Tech Stack:** Rust, `lofty` 0.24 (tag reading), `zbus` (mtune's
-`org.margo.Tune` interface), `wayle_core::Property<T>` (shell-side mirror),
+`org.mandir.Tune` interface), `wayle_core::Property<T>` (shell-side mirror),
 `wayle-media` 0.1.2 (generic MPRIS aggregator — read-only, not modified),
 `relm4` (the two Lyrics widgets).
 
@@ -54,7 +54,7 @@ playing source mtune" via the MPRIS bus name and pass the hint.
 | `mtune/src/audio/state.rs` | `PlayerState::lyrics()` | 1 |
 | `mtune/src/bridge.rs` | `Snapshot.lyrics: String` (+ manual `Default`) | 2 |
 | `mtune/src/application.rs` | `refresh_bridge()` populates `lyrics` | 2 |
-| `mtune/src/dbus.rs` | `EmbeddedLyrics` read-only property on `org.margo.Tune` | 2 |
+| `mtune/src/dbus.rs` | `EmbeddedLyrics` read-only property on `org.mandir.Tune` | 2 |
 | `mshell-crates/mshell-services/src/mtune.rs` | `MtunePlayer.lyrics_embedded: Property<String>`; `refresh()` reads it; `BUS_NAME` made non-private | 3 |
 | `mshell-crates/mshell-frame/src/lyrics.rs` | `LyricsSource` enum; `fetch()` takes an embedded hint, returns `(Lyrics, LyricsSource)` | 4 |
 | `mshell-crates/mshell-frame/src/bars/bar_widgets/lyrics.rs` | build + pass the hint; track `source`; status text | 5 |
@@ -253,7 +253,7 @@ EOF
 
 ---
 
-## Task 2: Expose `EmbeddedLyrics` on `org.margo.Tune`
+## Task 2: Expose `EmbeddedLyrics` on `org.mandir.Tune`
 
 **Files:**
 - Modify: `mtune/src/bridge.rs` (`Snapshot` struct + its manual `Default`)
@@ -264,7 +264,7 @@ EOF
 
 **Interfaces:**
 - Consumes: `PlayerState::lyrics()` (Task 1).
-- Produces: `org.margo.Tune` property `EmbeddedLyrics: String` — the
+- Produces: `org.mandir.Tune` property `EmbeddedLyrics: String` — the
   current track's embedded text, or `""`. Changes exactly when `Title`
   does (same `Changed` signal, no new signal).
 
@@ -298,7 +298,7 @@ In `mtune/src/application.rs`, in the `Snapshot { .. }` literal inside
 lyrics: state.lyrics().unwrap_or_default(),
 ```
 
-- [ ] **Step 3: `org.margo.Tune::EmbeddedLyrics`**
+- [ ] **Step 3: `org.mandir.Tune::EmbeddedLyrics`**
 
 In `mtune/src/dbus.rs`, next to the existing `async fn title(&self)`:
 
@@ -329,7 +329,7 @@ three already-tested-by-precedent fields; Task 1 covers the actual logic.)
 ```bash
 git add mtune/src/bridge.rs mtune/src/application.rs mtune/src/dbus.rs
 git commit -m "$(cat <<'EOF'
-feat(mtune): expose EmbeddedLyrics on org.margo.Tune
+feat(mtune): expose EmbeddedLyrics on org.mandir.Tune
 
 Snapshot.lyrics threaded through refresh_bridge() exactly like
 title/artist/album; new read-only EmbeddedLyrics D-Bus property.
@@ -350,7 +350,7 @@ EOF
   struct + its `Default`/constructor, `refresh()`, `BUS_NAME`)
 
 **Interfaces:**
-- Consumes: `org.margo.Tune::EmbeddedLyrics` (Task 2).
+- Consumes: `org.mandir.Tune::EmbeddedLyrics` (Task 2).
 - Produces: `MtunePlayer.lyrics_embedded: Property<String>`. `BUS_NAME`
   becomes visible outside this module (`pub(crate)` at minimum — Task 5's
   call sites need to compare against it).
@@ -384,8 +384,8 @@ if let Some(v) = get!("EmbeddedLyrics", String) {
 
 - [ ] **Step 3: Make `BUS_NAME` reachable**
 
-Change `const BUS_NAME: &str = "org.mpris.MediaPlayer2.org.margo.Tune";`
-to `pub(crate) const BUS_NAME: &str = "org.mpris.MediaPlayer2.org.margo.Tune";`
+Change `const BUS_NAME: &str = "org.mpris.MediaPlayer2.org.mandir.Tune";`
+to `pub(crate) const BUS_NAME: &str = "org.mpris.MediaPlayer2.org.mandir.Tune";`
 (no other change — every existing use in this file is unaffected by
 widening visibility).
 
@@ -698,9 +698,9 @@ After `just mtune && just shell`:
   "No lyrics found").
 - Switch the active player to Spotify/MPD mid-session -> lrclib path,
   unaffected by any of this.
-- `gdbus call --session --dest org.mpris.MediaPlayer2.org.margo.Tune \
-  --object-path /org/margo/Tune --method \
-  org.freedesktop.DBus.Properties.Get org.margo.Tune EmbeddedLyrics` returns
+- `gdbus call --session --dest org.mpris.MediaPlayer2.org.mandir.Tune \
+  --object-path /org/mandir/Tune --method \
+  org.freedesktop.DBus.Properties.Get org.mandir.Tune EmbeddedLyrics` returns
   the tag text (or `''`).
 
 ---

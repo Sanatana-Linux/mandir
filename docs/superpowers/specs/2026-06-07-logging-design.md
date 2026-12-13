@@ -1,11 +1,11 @@
-# margo + mshell logging — design
+# mandir + mshell logging — design
 
 **Date:** 2026-06-07
 **Status:** Approved (design); implementation plan to follow.
 
 ## Goal
 
-Give both **margo** (compositor) and **mshell** (shell) a real file-logging
+Give both **mandir** (compositor) and **mshell** (shell) a real file-logging
 mechanism: configurable from **Settings** and from the **command line**, on by
 default at `info`, with selectable depth (`error`→`trace`) applied **live**, and
 keeping the **last 3 sessions** of logs on disk. Purpose: catch and diagnose
@@ -16,26 +16,26 @@ bugs after the fact ("açıkken son 3 oturum diskte dursun").
 - Both processes log via `tracing_subscriber::fmt()` to **stdout/stderr only**.
   - `mshell-crates/mshell-logging/src/lib.rs::init(app)` — `EnvFilter` from
     `RUST_LOG` else `"{app}=info"`, fmt to stdout.
-  - `margo/src/main.rs` — its own `tracing_subscriber::fmt` + `EnvFilter`.
+  - `mandir/src/main.rs` — its own `tracing_subscriber::fmt` + `EnvFilter`.
 - No file sink, no rotation, no runtime level control. mshell's stdout is
-  captured by journald (`systemctl --user`); margo's goes to the TTY/start-margo.
-- Precedent for the location: margo already uses
-  `~/.local/state/margo/session` via `XDG_STATE_HOME` (`margo/src/session.rs`).
+  captured by journald (`systemctl --user`); mandir's goes to the TTY/start-mandir.
+- Precedent for the location: mandir already uses
+  `~/.local/state/mandir/session` via `XDG_STATE_HOME` (`mandir/src/session.rs`).
 
 ## Decisions (locked)
 
 | Question | Decision |
 |---|---|
-| Location | `$XDG_STATE_HOME/margo/logs/` (default `~/.local/state/margo/logs/`), **flat** — both apps write directly here, namespaced by the `{app}-` filename prefix (`margo-*.log`, `mshell-*.log`). No per-app subdir. |
+| Location | `$XDG_STATE_HOME/mandir/logs/` (default `~/.local/state/mandir/logs/`), **flat** — both apps write directly here, namespaced by the `{app}-` filename prefix (`mandir-*.log`, `mshell-*.log`). No per-app subdir. |
 | Default | **On**, level `info`. |
 | Levels | Full ladder `error < warn < info < debug < trace`, selectable in Settings + command, applied **live** (no restart). |
 | "Last 3 sessions" | **Each process start = a new session file**; keep the newest 3 per app, delete older. |
 | Scope (YAGNI) | File sink + per-start rotation + Settings toggle/level + CLI command. **No** in-Settings live viewer, **no** tar diagnostic bundle (deferred). |
-| Architecture | Shared `margo-logging` crate used by both processes (Approach A). |
+| Architecture | Shared `mandir-logging` crate used by both processes (Approach A). |
 
 ## Architecture
 
-### Component 1 — `margo-logging` (new top-level crate)
+### Component 1 — `mandir-logging` (new top-level crate)
 
 The shared engine. One clear job: stand up tracing with a stdout layer + a
 rotating per-session file layer, and expose a live level handle.
@@ -44,9 +44,9 @@ rotating per-session file layer, and expose a live level handle.
 
 ```rust
 pub struct LogInit {
-    /// "margo" or "mshell" — used for the filter target and the file prefix.
+    /// "mandir" or "mshell" — used for the filter target and the file prefix.
     pub app_name: String,
-    /// The shared log directory, ~/.local/state/margo/logs (flat; files are
+    /// The shared log directory, ~/.local/state/mandir/logs (flat; files are
     /// namespaced by the `{app_name}-` prefix). Both apps pass the same dir.
     pub dir: PathBuf,
     /// Initial level: "error"|"warn"|"info"|"debug"|"trace".
@@ -93,7 +93,7 @@ impl LogHandle {
      level)`; if `!enabled`, file filter = `"off"`.
 4. `.init()` the registry; return `LogHandle`.
 
-**Level mapping** — `level_to_filter("margo", "debug")` ⇒ EnvFilter `"margo=debug"`
+**Level mapping** — `level_to_filter("mandir", "debug")` ⇒ EnvFilter `"mandir=debug"`
 (plus a sane default for deps, e.g. `warn` baseline). `enabled=false` ⇒ `"off"`.
 
 **Live changes** — `set_level`/`set_enabled` call `reload::Handle::modify` to
@@ -105,17 +105,17 @@ handler thread in either process.
 file; the previous session's file is preserved (one of the kept 3). Empty files
 (disabled-at-start) still count toward the 3; acceptable.
 
-### Component 2 — margo wiring
+### Component 2 — mandir wiring
 
-- **`margo-config`** (`.conf`, text key=value): add knobs (parser + `KNOWN` +
+- **`mandir-config`** (`.conf`, text key=value): add knobs (parser + `KNOWN` +
   validator, per `docs/config-conventions.md`):
   - `log_to_file` (bool, default `true`)
   - `log_level` (string, default `"info"`; validate against the ladder)
   - `log_keep_sessions` (u32, default `3`)
-- **`margo/src/main.rs`**: replace the inline tracing init with
-  `margo_logging::init(LogInit{ app_name:"margo", dir: state_logs,
+- **`mandir/src/main.rs`**: replace the inline tracing init with
+  `mandir_logging::init(LogInit{ app_name:"mandir", dir: state_logs,
   level, enabled, keep_sessions, to_stdout:true })` (where `state_logs =
-  ~/.local/state/margo/logs`). Store the `LogHandle` in a
+  ~/.local/state/mandir/logs`). Store the `LogHandle` in a
   `static OnceLock<LogHandle>` (the guard must outlive the process).
 - **`reload_config`**: when the parsed config's `log_level`/`log_to_file`
   change, call `handle.set_level` / `set_enabled` so a `mctl config reload`
@@ -124,7 +124,7 @@ file; the previous session's file is preserved (one of the kept 3). Empty files
   - `mctl log level <error|warn|info|debug|trace>` — live `set_level`.
   - `mctl log path` — print dir + current file.
   - `mctl log open` — `xdg-open` the dir.
-  - Dispatch verbs added to margo's socket handler; they reach the global handle.
+  - Dispatch verbs added to mandir's socket handler; they reach the global handle.
 
 ### Component 3 — mshell wiring
 
@@ -136,12 +136,12 @@ file; the previous session's file is preserved (one of the kept 3). Empty files
   ```
   with a manual `Default` (serde-default caveat per config-conventions) and a
   `.logging()` store accessor.
-- **`mshell-logging::init`**: delegate to `margo_logging::init` (app
-  `"mshell"`, dir `~/.local/state/margo/logs`), reading the config. Store the
+- **`mshell-logging::init`**: delegate to `mandir_logging::init` (app
+  `"mshell"`, dir `~/.local/state/mandir/logs`), reading the config. Store the
   `LogHandle` in a global `OnceLock` so `mshell-core` IPC can reach it. Keep the
   `init(app_name)` signature working for any other callers.
 - **`mshellctl` + IPC** (`mshell-core/src/ipc.rs`): new `log` verbs mirroring
-  margo's — `mshellctl log level <lvl>`, `mshellctl log path`, `mshellctl log
+  mandir's — `mshellctl log level <lvl>`, `mshellctl log path`, `mshellctl log
   open`. The IPC handler calls `handle.set_level` / `set_enabled`.
 
 ### Component 4 — Settings → Logging page (`mshell-settings`)
@@ -151,11 +151,11 @@ One page, two sections (one card each):
 - **Shell (mshell)**: enable `Switch` + level `DropDown`
   (Error/Warn/Info/Debug/Trace). On change → patch the mshell YAML via
   `config_manager` **and** apply live through the shell `LogHandle`.
-- **Compositor (margo)**: enable `Switch` + level `DropDown`. On change → patch
-  margo's `.conf` via the existing `compositor_conf`
+- **Compositor (mandir)**: enable `Switch` + level `DropDown`. On change → patch
+  mandir's `.conf` via the existing `compositor_conf`
   (`read_raw`/`patch_conf`/`set_and_reload` → `mctl reload`) **and** apply live
   via `mctl log level`.
-- **Footer**: "Open log folder" button → `xdg-open ~/.local/state/margo/logs`.
+- **Footer**: "Open log folder" button → `xdg-open ~/.local/state/mandir/logs`.
 
 Registration (per the Settings sidebar pattern): `mod logging_settings;` +
 controller + bump the `stack_pages` array length + a sidebar `Page` entry +
@@ -169,29 +169,29 @@ Settings button pass.
 
 ```
 Settings page ──patch──> mshell YAML (.logging)   ──live──> shell LogHandle.set_*
-            └─patch──> margo .conf (log_*) ─mctl reload─> margo LogHandle.set_*
+            └─patch──> mandir .conf (log_*) ─mctl reload─> mandir LogHandle.set_*
 mshellctl log level ─IPC─> shell LogHandle.set_level
-mctl log level      ─sock─> margo LogHandle.set_level
-process start ─> margo_logging::init ─> rotate(keep 3) + open session file + tracing layers
+mctl log level      ─sock─> mandir LogHandle.set_level
+process start ─> mandir_logging::init ─> rotate(keep 3) + open session file + tracing layers
 tracing events ─> stdout layer (unchanged) + file layer (EnvFilter, reloadable) ─> session .log
 ```
 
 ## Error handling
 
 - Dir create / file open failure ⇒ stdout-only fallback, one warning, **never
-  panic** (margo init is login-critical).
+  panic** (mandir init is login-critical).
 - Bad level string from IPC/config ⇒ reject with an error to the caller
   (CLI prints it); keep the previous filter.
 - Rotation delete failure ⇒ log a warning, continue (don't block startup).
 
 ## Testing
 
-- **`margo-logging`** unit tests:
+- **`mandir-logging`** unit tests:
   - rotation keeps exactly `keep_sessions`, deletes the oldest, ordering by
     timestamped name;
   - `level_to_filter` maps each ladder rung; `enabled=false` ⇒ `"off"`;
   - init into a `tempfile::tempdir()` creates a session file + symlink.
-- **`margo-config`**: parse `log_to_file`/`log_level`/`log_keep_sessions`
+- **`mandir-config`**: parse `log_to_file`/`log_level`/`log_keep_sessions`
   (valid + invalid level rejected by validator).
 - **`mshell-config`**: `LoggingConfig` serde defaults when the key is absent.
 - IPC level-set verb covered where the existing IPC test harness allows.

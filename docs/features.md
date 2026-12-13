@@ -1,6 +1,6 @@
 # Features
 
-A tour of what margo ships. margo is a Rust-native Wayland compositor **plus** a
+A tour of what mandir ships. mandir is a Rust-native Wayland compositor **plus** a
 complete first-party desktop stack — there is no GNOME/KDE underneath. This page
 is the map; each section links to the detailed guide.
 
@@ -98,12 +98,12 @@ The GTK4 + relm4 shell hosting the bars, menus, settings, and dashboard.
 
 ## Companion binaries
 
-Standalone tools that ship with margo. Full guide:
+Standalone tools that ship with mandir. Full guide:
 [Companion tools](companion-tools.md).
 
 | Tool | Role |
 | --- | --- |
-| `mctl` | Compositor IPC client — control + introspect margo. |
+| `mctl` | Compositor IPC client — control + introspect mandir. |
 | `mshellctl` | Shell IPC client — toggle menus, query state, media control, mpv companion + video wallpaper, `mtune`. |
 | `mvpn` | Mullvad VPN control (CLI + GTK panel). |
 | `mcal` | Calendar — local + remote ICS (read-only), CLI + Settings → Calendar. |
@@ -117,17 +117,17 @@ Standalone tools that ship with margo. Full guide:
 | `mgreet` | GTK4 graphical login greeter for `mlogind` — per-output, matugen-themed. |
 | `mlayout` | Saved tiling-layout snapshots. |
 | `mdots` | Declarative Arch package + dotfiles manager (pacman/AUR/Flatpak/Nix, SOPS/age secrets). |
-| `start-margo` | Hang-aware session supervisor (systemd watchdog, restart backoff). |
+| `start-mandir` | Hang-aware session supervisor (systemd watchdog, restart backoff). |
 
 ## Configuration & IPC
 
 - **[Configuration](configuration.md)** — the `config.conf` guide (layouts,
   dispatch actions, keybindings, gestures, rules) and the
   [full annotated reference](config-reference.md).
-- **[IPC](ipc.md)** — the `mctl ↔ margo` Unix socket (`get` / `watch` /
+- **[IPC](ipc.md)** — the `mctl ↔ mandir` Unix socket (`get` / `watch` /
   `dispatch`) and the `mshellctl ↔ mshell` D-Bus surface.
 - **[Scripting](scripting.md)** — automating the desktop.
 - **[Install](install.md)** — packaged installer + manual build.
 
-> The website (<https://kenanpelit.github.io/margo/>) is the canonical,
+> The website (<https://kenanpelit.github.io/mandir/>) is the canonical,
 > always-current documentation.

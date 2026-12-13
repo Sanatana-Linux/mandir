@@ -1,4 +1,4 @@
-//! The mcal-owned account registry at `~/.config/margo/mcal/accounts.toml`.
+//! The mcal-owned account registry at `~/.config/mandir/mcal/accounts.toml`.
 //!
 //! mcal is the source of truth for connected accounts (this slice: Google).
 //! Refresh tokens live in the keyring ([`crate::secret`]); only non-secret
@@ -32,7 +32,7 @@ pub struct AccountStore {
     pub accounts: Vec<StoredAccount>,
 }
 
-/// `~/.config/margo/mcal/accounts.toml`.
+/// `~/.config/mandir/mcal/accounts.toml`.
 pub fn accounts_path() -> PathBuf {
     crate::config::config_dir().join("accounts.toml")
 }

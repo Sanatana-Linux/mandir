@@ -15,8 +15,8 @@ pub enum Themes {
     Iznik,
     KanagawaWave,
     OneDark,
-    #[serde(alias = "OneMargo")]
-    Margo,
+    #[serde(alias = "OneMandir")]
+    Mandir,
     RosePine,
     TokyoNight,
 }
@@ -49,7 +49,7 @@ impl Themes {
             Self::Iznik => "İznik",
             Self::KanagawaWave => "Kanagawa Wave",
             Self::OneDark => "One Dark",
-            Self::Margo => "Margo",
+            Self::Mandir => "Mandir",
             Self::RosePine => "Rosé Pine",
             Self::TokyoNight => "Tokyo Night",
         }
@@ -71,7 +71,7 @@ impl Themes {
             Self::Iznik => "Iznik",
             Self::KanagawaWave => "KanagawaWave",
             Self::OneDark => "OneDark",
-            Self::Margo => "Margo",
+            Self::Mandir => "Mandir",
             Self::RosePine => "RosePine",
             Self::TokyoNight => "TokyoNight",
         }
@@ -97,8 +97,8 @@ impl Themes {
         }
         // Renamed in 4.3.0; keeps old profiles (and the v3 → v4 liveness
         // check in the migration) on the same scheme.
-        if target == "onemargo" {
-            return Some(Self::Margo);
+        if target == "onemandir" {
+            return Some(Self::Mandir);
         }
         Self::all()
             .iter()
@@ -118,7 +118,7 @@ impl Themes {
             Self::Iznik,
             Self::KanagawaWave,
             Self::OneDark,
-            Self::Margo,
+            Self::Mandir,
             Self::RosePine,
             Self::TokyoNight,
         ]

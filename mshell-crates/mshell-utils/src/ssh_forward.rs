@@ -3,7 +3,7 @@
 //!
 //! A forward profile (`network.ssh_forwards`: name, SSH destination, local
 //! port → remote host:port) runs as a **transient systemd user service**,
-//! `margo-ssh-forward-<slug>.service`, so it outlives a shell restart,
+//! `mandir-ssh-forward-<slug>.service`, so it outlives a shell restart,
 //! reconnects on its own after a dropped link (`Restart=on-failure`) and
 //! logs to the journal (`journalctl --user -u <unit>`). The listener binds
 //! `127.0.0.1` only. `BatchMode=yes`: an SSH key / agent is required — the
@@ -18,7 +18,7 @@
 use mshell_config::schema::config::SshForward;
 
 /// The transient unit prefix.
-pub const UNIT_PREFIX: &str = "margo-ssh-forward-";
+pub const UNIT_PREFIX: &str = "mandir-ssh-forward-";
 
 /// What a forward is doing, from `systemctl --user show`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -172,7 +172,7 @@ pub fn start_args(f: &SshForward) -> Vec<String> {
         "--quiet".into(),
         "--collect".into(),
         format!("--unit={}", unit_name(f)),
-        format!("--description=margo SSH forward {}", slug(&f.name)),
+        format!("--description=mandir SSH forward {}", slug(&f.name)),
         "--property=Restart=on-failure".into(),
         "--property=RestartSec=10".into(),
         "--property=StartLimitIntervalSec=0".into(),
@@ -277,9 +277,9 @@ async fn run(bin: &str, args: &[String]) -> Result<String, String> {
 
 /// Why forwards can't run at all here, if they can't.
 pub fn unavailable() -> Option<&'static str> {
-    if !margo_fs::path::on_path("ssh") {
+    if !mandir_fs::path::on_path("ssh") {
         Some("ssh is not installed (package openssh)")
-    } else if !margo_fs::path::on_path("systemd-run") || !margo_fs::path::on_path("systemctl") {
+    } else if !mandir_fs::path::on_path("systemd-run") || !mandir_fs::path::on_path("systemctl") {
         Some("Forwards need systemd user services")
     } else {
         None
@@ -370,7 +370,7 @@ mod tests {
         assert_eq!(slug("  --grafana--  "), "grafana");
         assert_eq!(slug("çğ"), "");
         let f = fwd("Grafana", "box", 3000, "localhost", 3000);
-        assert_eq!(unit_name(&f), "margo-ssh-forward-grafana");
+        assert_eq!(unit_name(&f), "mandir-ssh-forward-grafana");
     }
 
     #[test]
@@ -405,8 +405,8 @@ mod tests {
                 "--user",
                 "--quiet",
                 "--collect",
-                "--unit=margo-ssh-forward-db",
-                "--description=margo SSH forward db",
+                "--unit=mandir-ssh-forward-db",
+                "--description=mandir SSH forward db",
                 "--property=Restart=on-failure",
                 "--property=RestartSec=10",
                 "--property=StartLimitIntervalSec=0",
@@ -432,7 +432,7 @@ mod tests {
         );
         assert_eq!(
             stop_args(&f),
-            ["--user", "stop", "margo-ssh-forward-db.service"]
+            ["--user", "stop", "mandir-ssh-forward-db.service"]
         );
         assert_eq!(
             logs_command(&f),
@@ -440,7 +440,7 @@ mod tests {
                 "journalctl",
                 "--user",
                 "-u",
-                "margo-ssh-forward-db.service",
+                "mandir-ssh-forward-db.service",
                 "-n",
                 "200",
                 "-f"

@@ -6,7 +6,7 @@ use crate::static_themes::horizon::horizon;
 use crate::static_themes::iznik::iznik;
 use crate::static_themes::kanagawa_wave::kanagawa_wave;
 use crate::static_themes::kenp::kenp;
-use crate::static_themes::margo::margo;
+use crate::static_themes::mandir::mandir;
 use crate::static_themes::one_dark::one_dark;
 use crate::static_themes::rose_pine::rose_pine;
 use crate::static_themes::tokyo_night::tokyo_night;
@@ -15,10 +15,10 @@ use mshell_config::schema::themes::Themes;
 pub fn static_theme(theme: &Themes, mshell: Option<MShell>) -> Option<MatugenTheme> {
     let mshell = mshell.unwrap_or_default();
     match theme {
-        // `Default` is the alias for "margo's default colour scheme",
+        // `Default` is the alias for "mandir's default colour scheme",
         // which is now the house theme Kenp — so a profile carrying
         // `theme: Default` lands on Kenp, not on the old brand look.
-        // `Margo` still resolves to the original brand palette so it
+        // `Mandir` still resolves to the original brand palette so it
         // stays selectable. `Wallpaper` stays `None` because it *is*
         // the dynamic-from-wallpaper mode.
         Themes::Default => Some(kenp(mshell)),
@@ -30,7 +30,7 @@ pub fn static_theme(theme: &Themes, mshell: Option<MShell>) -> Option<MatugenThe
         Themes::Horizon => Some(horizon(mshell)),
         Themes::KanagawaWave => Some(kanagawa_wave(mshell)),
         Themes::OneDark => Some(one_dark(mshell)),
-        Themes::Margo => Some(margo(mshell)),
+        Themes::Mandir => Some(mandir(mshell)),
         Themes::RosePine => Some(rose_pine(mshell)),
         Themes::Iznik => Some(iznik(mshell)),
         Themes::TokyoNight => Some(tokyo_night(mshell)),

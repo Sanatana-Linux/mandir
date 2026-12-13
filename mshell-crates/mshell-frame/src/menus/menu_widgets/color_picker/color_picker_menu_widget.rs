@@ -1,6 +1,6 @@
 //! Color Picker menu — the panel for `MenuType::ColorPicker`, opened by a
 //! right click on the ColorPicker pill (`mshellctl menu color-picker`).
-//! Port of the noctalia `color_picker` panel on top of margo's own
+//! Port of the noctalia `color_picker` panel on top of mandir's own
 //! `mpicker`:
 //!
 //! * the selected colour as a swatch (a checkerboard shows through when it

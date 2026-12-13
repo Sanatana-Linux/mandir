@@ -4558,7 +4558,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "margo"
+name = "mandir"
 version = "5.7.0"
 dependencies = [
  "accesskit",
@@ -4577,10 +4577,10 @@ dependencies = [
  "insta",
  "lcms2",
  "libc",
- "margo-config",
- "margo-fs",
- "margo-layouts",
- "margo-logging",
+ "mandir-config",
+ "mandir-fs",
+ "mandir-layouts",
+ "mandir-logging",
  "notify",
  "pipewire",
  "regex",
@@ -4601,14 +4601,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "margo-config"
+name = "mandir-config"
 version = "5.7.0"
 dependencies = [
  "anyhow",
  "bitflags 2.13.2",
  "chrono",
  "criterion",
- "margo-fs",
+ "mandir-fs",
  "proptest",
  "regex",
  "serde",
@@ -4619,14 +4619,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "margo-fs"
+name = "mandir-fs"
 version = "5.7.0"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
-name = "margo-layouts"
+name = "mandir-layouts"
 version = "5.7.0"
 dependencies = [
  "criterion",
@@ -4634,7 +4634,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "margo-logging"
+name = "mandir-logging"
 version = "5.7.0"
 dependencies = [
  "chrono",
@@ -4646,7 +4646,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "margo-portal"
+name = "mandir-portal"
 version = "5.7.0"
 dependencies = [
  "anyhow",
@@ -4714,9 +4714,9 @@ dependencies = [
  "clap",
  "clap_complete",
  "libc",
- "margo-config",
- "margo-fs",
- "margo-logging",
+ "mandir-config",
+ "mandir-fs",
+ "mandir-logging",
  "regex",
  "serde_json",
  "similar",
@@ -4738,8 +4738,8 @@ dependencies = [
  "hostname",
  "indicatif",
  "log",
- "margo-fs",
- "margo-logging",
+ "mandir-fs",
+ "mandir-logging",
  "mlua",
  "ratatui",
  "regex",
@@ -4858,7 +4858,7 @@ dependencies = [
  "gdk4",
  "gtk4",
  "gtk4-layer-shell",
- "margo-config",
+ "mandir-config",
  "mctl",
  "relm4",
  "rust-embed",
@@ -4878,7 +4878,7 @@ version = "5.7.0"
 dependencies = [
  "anyhow",
  "clap",
- "margo-fs",
+ "mandir-fs",
  "serde_json",
 ]
 
@@ -4912,7 +4912,7 @@ dependencies = [
  "env_logger",
  "libc",
  "log",
- "margo-fs",
+ "mandir-fs",
  "mio",
  "mlogind-proto",
  "nix 0.31.2",
@@ -5040,8 +5040,8 @@ dependencies = [
  "clap",
  "image",
  "libc",
- "margo-fs",
- "margo-logging",
+ "mandir-fs",
+ "mandir-logging",
  "mshell-translate",
  "serde_json",
  "zeroize",
@@ -5062,7 +5062,7 @@ name = "mshell-ai"
 version = "5.7.0"
 dependencies = [
  "keyring",
- "margo-fs",
+ "mandir-fs",
  "serde",
  "serde_json",
  "tempfile",
@@ -5088,7 +5088,7 @@ name = "mshell-cache"
 version = "5.7.0"
 dependencies = [
  "gtk4",
- "margo-fs",
+ "mandir-fs",
  "mshell-config",
  "mshell-image",
  "reactive_graph",
@@ -5113,7 +5113,7 @@ version = "5.7.0"
 dependencies = [
  "image",
  "libc",
- "margo-fs",
+ "mandir-fs",
  "serde",
  "serde_json",
  "time",
@@ -5153,7 +5153,7 @@ name = "mshell-config"
 version = "5.7.0"
 dependencies = [
  "figment",
- "margo-fs",
+ "mandir-fs",
  "mshell-plugins",
  "notify",
  "reactive_graph",
@@ -5176,7 +5176,7 @@ dependencies = [
  "dirs",
  "futures",
  "gtk4-layer-shell",
- "margo-fs",
+ "mandir-fs",
  "mshell-cache",
  "mshell-clipboard",
  "mshell-common",
@@ -5185,7 +5185,7 @@ dependencies = [
  "mshell-idle",
  "mshell-lockscreen",
  "mshell-logging",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "mshell-notification-popups",
  "mshell-osd",
  "mshell-plugins",
@@ -5225,8 +5225,8 @@ dependencies = [
  "gio-unix",
  "gtk4-layer-shell",
  "libc",
- "margo-config",
- "margo-fs",
+ "mandir-config",
+ "mandir-fs",
  "mcal",
  "mshell-ai",
  "mshell-cache",
@@ -5235,7 +5235,7 @@ dependencies = [
  "mshell-config",
  "mshell-idle",
  "mshell-launcher",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "mshell-matugen",
  "mshell-osd",
  "mshell-plugin-host",
@@ -5296,7 +5296,7 @@ version = "5.7.0"
 dependencies = [
  "anyhow",
  "libc",
- "margo-fs",
+ "mandir-fs",
  "tokio",
  "tokio-stream",
  "tracing",
@@ -5311,7 +5311,7 @@ version = "5.7.0"
 dependencies = [
  "image",
  "lutgen",
- "margo-fs",
+ "mandir-fs",
  "mshell-config",
  "mshell-matugen",
  "relm4",
@@ -5331,8 +5331,8 @@ version = "5.7.0"
 dependencies = [
  "dirs",
  "emojis",
- "margo-fs",
- "mshell-margo-client",
+ "mandir-fs",
+ "mshell-mandir-client",
  "mshell-process",
  "nucleo-matcher",
  "regex",
@@ -5368,17 +5368,17 @@ dependencies = [
 name = "mshell-logging"
 version = "5.7.0"
 dependencies = [
- "margo-logging",
+ "mandir-logging",
 ]
 
 [[package]]
-name = "mshell-margo-client"
+name = "mshell-mandir-client"
 version = "5.7.0"
 dependencies = [
  "anyhow",
  "futures",
  "libc",
- "margo-fs",
+ "mandir-fs",
  "serde",
  "serde_json",
  "tempfile",
@@ -5392,10 +5392,10 @@ name = "mshell-matugen"
 version = "5.7.0"
 dependencies = [
  "anyhow",
- "margo-fs",
+ "mandir-fs",
  "mlogind-proto",
  "mshell-config",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "relm4",
  "serde",
  "serde_json",
@@ -5427,7 +5427,7 @@ dependencies = [
  "gtk4-layer-shell",
  "mshell-common",
  "mshell-config",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "mshell-services",
  "mshell-sounds",
  "mshell-utils",
@@ -5470,7 +5470,7 @@ version = "5.7.0"
 dependencies = [
  "dirs",
  "keyring",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "serde",
  "thiserror 2.0.18",
  "toml",
@@ -5504,7 +5504,7 @@ dependencies = [
 name = "mshell-process"
 version = "5.7.0"
 dependencies = [
- "margo-fs",
+ "mandir-fs",
  "notify-rust",
  "tempfile",
  "tracing",
@@ -5519,8 +5519,8 @@ dependencies = [
  "gtk4",
  "gtk4-layer-shell",
  "image",
- "margo-fs",
- "margo-logging",
+ "mandir-fs",
+ "mandir-logging",
  "memmap2",
  "mshell-process",
  "mshell-services",
@@ -5538,10 +5538,10 @@ version = "5.7.0"
 dependencies = [
  "anyhow",
  "futures",
- "margo-fs",
+ "mandir-fs",
  "mpd_client",
  "mshell-config",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "mshell-process",
  "mvpn-proto",
  "notify-rust",
@@ -5583,9 +5583,9 @@ dependencies = [
  "dirs",
  "fontconfig",
  "futures",
- "margo-config",
- "margo-fs",
- "margo-logging",
+ "mandir-config",
+ "mandir-fs",
+ "mandir-logging",
  "mcal",
  "mctl",
  "mpower",
@@ -5597,7 +5597,7 @@ dependencies = [
  "mshell-image",
  "mshell-launcher",
  "mshell-logging",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "mshell-matugen",
  "mshell-plugins",
  "mshell-privileged",
@@ -5639,7 +5639,7 @@ version = "5.7.0"
 dependencies = [
  "anyhow",
  "grass",
- "margo-fs",
+ "mandir-fs",
  "mshell-cache",
  "mshell-config",
  "mshell-image",
@@ -5658,7 +5658,7 @@ version = "5.7.0"
 dependencies = [
  "chrono",
  "keyring",
- "margo-fs",
+ "mandir-fs",
  "rustls",
  "serde",
  "serde_json",
@@ -5679,13 +5679,13 @@ dependencies = [
  "futures",
  "gio-unix",
  "gtk4-layer-shell",
- "margo-fs",
+ "mandir-fs",
  "mshell-cache",
  "mshell-common",
  "mshell-config",
  "mshell-idle",
  "mshell-image",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "mshell-privileged",
  "mshell-process",
  "mshell-services",
@@ -5717,11 +5717,11 @@ version = "5.7.0"
 dependencies = [
  "gtk4",
  "gtk4-layer-shell",
- "margo-fs",
+ "mandir-fs",
  "mshell-cache",
  "mshell-common",
  "mshell-config",
- "mshell-margo-client",
+ "mshell-mandir-client",
  "reactive_graph",
  "relm4",
  "serde_json",
@@ -5738,8 +5738,8 @@ dependencies = [
  "clap_complete",
  "khronos-egl",
  "libc",
- "margo-fs",
- "margo-logging",
+ "mandir-fs",
+ "mandir-logging",
  "mctl",
  "mshell-cli-style",
  "mshell-ipc",
@@ -5772,7 +5772,7 @@ dependencies = [
  "anyhow",
  "clap",
  "libc",
- "margo-fs",
+ "mandir-fs",
  "serde",
  "toml",
 ]
@@ -5799,7 +5799,7 @@ dependencies = [
  "libadwaita",
  "lofty",
  "log",
- "margo-fs",
+ "mandir-fs",
  "mpris-server",
  "notify",
  "once_cell",
@@ -5827,7 +5827,7 @@ name = "mvisual"
 version = "5.7.0"
 dependencies = [
  "gtk4",
- "margo-layouts",
+ "mandir-layouts",
 ]
 
 [[package]]
@@ -8466,13 +8466,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "start-margo"
+name = "start-mandir"
 version = "5.7.0"
 dependencies = [
  "anyhow",
  "clap",
  "libc",
- "margo-logging",
+ "mandir-logging",
  "tracing",
 ]
 

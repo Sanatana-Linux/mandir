@@ -241,7 +241,7 @@ impl Component for SessionSettingsModel {
                             add_css_class: "label-small",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
-                            set_label: "Empty = margo closes every window, then logs out.",
+                            set_label: "Empty = mandir closes every window, then logs out.",
                         },
                     },
                     gtk::Entry {
@@ -307,7 +307,7 @@ impl Component for SessionSettingsModel {
                             add_css_class: "label-small",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
-                            set_label: "Empty = margo closes every window cleanly, then reboots.",
+                            set_label: "Empty = mandir closes every window cleanly, then reboots.",
                         },
                     },
                     gtk::Entry {
@@ -340,7 +340,7 @@ impl Component for SessionSettingsModel {
                             add_css_class: "label-small",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
-                            set_label: "Empty = margo closes every window cleanly, then powers off.",
+                            set_label: "Empty = mandir closes every window cleanly, then powers off.",
                         },
                     },
                     gtk::Entry {

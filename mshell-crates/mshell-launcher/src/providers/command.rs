@@ -5,7 +5,7 @@
 //! free-form expression is dispatched to `sh -c` via a detached child so
 //! the launcher can close without leaving a zombie, and each run appends to
 //! a persistent MRU [`CommandHistory`] (see
-//! `~/.cache/margo/launcher_command_history.json`) so the launcher learns
+//! `~/.cache/mandir/launcher_command_history.json`) so the launcher learns
 //! the user's vocabulary and can offer prior commands again without
 //! retyping. A single bare token additionally completes against `$PATH`
 //! executables (cached in [`CommandProvider::entries`], refreshed on open),

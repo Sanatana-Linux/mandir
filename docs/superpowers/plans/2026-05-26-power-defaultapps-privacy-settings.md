@@ -236,16 +236,16 @@ pub(crate) fn parse_handlers(fragments: &[String]) -> LogindHandlers {
     h
 }
 
-/// The managed drop-in body margo writes to /etc/systemd/logind.conf.d/99-margo.conf.
+/// The managed drop-in body mandir writes to /etc/systemd/logind.conf.d/99-mandir.conf.
 pub(crate) fn render_dropin(h: &LogindHandlers) -> String {
     format!(
-        "# Managed by margo Settings — do not edit by hand.\n[Login]\nHandlePowerKey={}\nHandleLidSwitch={}\nHandleLidSwitchExternalPower={}\n",
+        "# Managed by mandir Settings — do not edit by hand.\n[Login]\nHandlePowerKey={}\nHandleLidSwitch={}\nHandleLidSwitchExternalPower={}\n",
         h.power_key, h.lid, h.lid_external
     )
 }
 
 const MAIN: &str = "/etc/systemd/logind.conf";
-const DROPIN: &str = "/etc/systemd/logind.conf.d/99-margo.conf";
+const DROPIN: &str = "/etc/systemd/logind.conf.d/99-mandir.conf";
 
 /// Read main conf + every *.conf.d/*.conf (sorted) so the parsed values reflect
 /// effective config. Missing files are skipped.
@@ -267,7 +267,7 @@ pub async fn read_handlers() -> LogindHandlers {
 /// logind — changes apply on next login. Returns Err(stderr) on failure/denial.
 pub async fn write_dropin(h: &LogindHandlers) -> Result<(), String> {
     let body = render_dropin(h);
-    // `pkexec sh -c 'mkdir -p .../logind.conf.d && cat > 99-margo.conf'` fed via stdin.
+    // `pkexec sh -c 'mkdir -p .../logind.conf.d && cat > 99-mandir.conf'` fed via stdin.
     let script = format!("mkdir -p /etc/systemd/logind.conf.d && cat > {DROPIN}");
     let mut child = Command::new("pkexec")
         .args(["sh", "-c", &script])
@@ -311,7 +311,7 @@ git add mshell-crates/mshell-settings/src/sys mshell-crates/mshell-settings/src/
 git commit -m "feat(settings): Power lid/power-button via logind drop-in (pkexec, applies next login)"
 ```
 
-**Manual verification:** Change lid action → pkexec prompt → `/etc/systemd/logind.conf.d/99-margo.conf` written with the value.
+**Manual verification:** Change lid action → pkexec prompt → `/etc/systemd/logind.conf.d/99-mandir.conf` written with the value.
 
 ---
 

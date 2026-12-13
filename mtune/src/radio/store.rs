@@ -3,7 +3,7 @@
 //! The user's stations: favourites from the directory and custom stream
 //! URLs, in `$XDG_DATA_HOME/mtune/radio.json`.
 //!
-//! Loaded and saved through `margo_fs::side_file`, so a hand-edited file
+//! Loaded and saved through `mandir_fs::side_file`, so a hand-edited file
 //! that no longer parses is never overwritten by an empty list.
 
 use std::path::PathBuf;
@@ -34,16 +34,16 @@ pub enum CustomError {
 
 impl RadioLibrary {
     pub fn path() -> PathBuf {
-        margo_fs::xdg::data_home().join("mtune").join("radio.json")
+        mandir_fs::xdg::data_home().join("mtune").join("radio.json")
     }
 
     /// The saved library; empty when missing or unreadable (a broken file
     /// is kept, with a `.bak` copy, and `false` is returned with it).
     pub fn load() -> (Self, bool) {
-        match margo_fs::side_file::load(&Self::path(), |s| serde_json::from_str::<Self>(s)) {
-            margo_fs::side_file::SideLoad::Loaded(l) => (l, true),
-            margo_fs::side_file::SideLoad::Missing => (Self::default(), true),
-            margo_fs::side_file::SideLoad::Broken { error, .. } => {
+        match mandir_fs::side_file::load(&Self::path(), |s| serde_json::from_str::<Self>(s)) {
+            mandir_fs::side_file::SideLoad::Loaded(l) => (l, true),
+            mandir_fs::side_file::SideLoad::Missing => (Self::default(), true),
+            mandir_fs::side_file::SideLoad::Broken { error, .. } => {
                 log::warn!("mtune: {} does not parse: {error}", Self::path().display());
                 (Self::default(), false)
             }
@@ -56,7 +56,7 @@ impl RadioLibrary {
             std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         }
         let body = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
-        margo_fs::side_file::save(&path, &body, |s| {
+        mandir_fs::side_file::save(&path, &body, |s| {
             serde_json::from_str::<Self>(s).map(|_| ())
         })
         .map_err(|e| e.to_string())

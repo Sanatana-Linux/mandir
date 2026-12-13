@@ -383,7 +383,7 @@ mod tests {
     fn begin() -> Request {
         Request::Begin {
             user: "alice".into(),
-            session: "margo".into(),
+            session: "mandir".into(),
         }
     }
 
@@ -533,7 +533,7 @@ mod tests {
     fn a_non_utf8_string_field_is_rejected() {
         let mut body = Vec::new();
         put_bytes(&mut body, &[0xff, 0xfe]);
-        put_bytes(&mut body, b"margo");
+        put_bytes(&mut body, b"mandir");
         let frame = finish(REQ_BEGIN, body).expect("encode");
         assert!(matches!(decode_request(&frame), Err(ProtoError::NotUtf8)));
     }

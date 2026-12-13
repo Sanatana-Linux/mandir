@@ -52,7 +52,7 @@ fn signal_i32(values: &[glib::Value], index: usize) -> i32 {
 }
 
 pub struct Frame {
-    // Margo's mshell ships only horizontal bars — vertical Left /
+    // Mandir's mshell ships only horizontal bars — vertical Left /
     // Right bar surfaces were removed because they conflict with
     // the scroller-default column flow. The `left_menu_*` /
     // `right_menu_*` fields below are unrelated: they control
@@ -174,7 +174,7 @@ impl Component for Frame {
                         BoxWithResize::new() -> BoxWithResize {
 
                             // NOTE: Vertical Left bar surface has been removed
-                            // (margo's scroller-default layout claims the
+                            // (mandir's scroller-default layout claims the
                             // horizontal real estate). Menus that anchor to
                             // the screen's left edge still live inside this
                             // container — they slide in / out via the
@@ -555,7 +555,7 @@ impl Component for Frame {
         // Each `ToggleXxxMenu` / `CloseMenus` handler calls
         // `sync_keyboard_mode(root)` to switch to `Exclusive` while
         // any menu is revealed and back to `None` when they all
-        // close. `Exclusive` is required because margo's
+        // close. `Exclusive` is required because mandir's
         // `compute_desired_focus` only honours layer-surfaces with
         // exclusive interactivity — anything else gets focus stolen
         // by the active toplevel and ESC never reaches us.

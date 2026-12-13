@@ -3,7 +3,7 @@
 //! mlogind's theme uses 24-bit hex colours (`#1b1e2b`, `#5ec8c5`, …) which
 //! `config::get_color` turns into `ratatui::Color::Rgb`. A **terminal
 //! emulator** (where `mlogind --preview` runs) renders those truecolor SGR
-//! sequences exactly, so preview shows the real margo palette. The **bare
+//! sequences exactly, so preview shows the real mandir palette. The **bare
 //! Linux VT** (kernel fbcon, where the real greeter runs) has *no* truecolor:
 //! it owns a 16-entry palette and approximates every `38;2;r;g;b` down to the
 //! nearest of those 16. That mismatch is why login looks nothing like

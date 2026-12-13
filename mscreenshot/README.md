@@ -1,6 +1,6 @@
 # mscreenshot
 
-The **screenshot CLI** for margo. Capture a region, a window, or a whole
+The **screenshot CLI** for mandir. Capture a region, a window, or a whole
 output to a file and the clipboard, optionally handing off to an annotation
 editor.
 

@@ -1,9 +1,9 @@
-// Compile-time baseline = the **Margo** static theme palette
-// (matches mshell-matugen/src/static_themes/margo.rs slot-for-slot).
+// Compile-time baseline = the **Mandir** static theme palette
+// (matches mshell-matugen/src/static_themes/mandir.rs slot-for-slot).
 // This is what paints on the very first frame, before style_manager
 // finishes its async matugen run and overrides the :root variables.
 //
-// Keeping the baseline aligned with margo's brand theme means the
+// Keeping the baseline aligned with mandir's brand theme means the
 // first-paint flash users see at first login is the same palette
 // as the steady-state theme — the most common case ("user kept
 // the default theme") becomes invisible. Once the matugen output

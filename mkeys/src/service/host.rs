@@ -48,7 +48,7 @@ impl<N: IPCHandle + Send + 'static> AppService<N> {
         // keymap on every launch.
         let keymap = crate::xkb_config::compiled_keymap();
 
-        // Re-point single-character legends at margo's actual active xkb
+        // Re-point single-character legends at mandir's actual active xkb
         // layout — a no-op if `keymap` is None, so the bundled TOML
         // stays the fallback. MUST run before extra_rows::apply(), which
         // appends its own static (not xkb-derived) digit/F-key legends.
@@ -57,7 +57,7 @@ impl<N: IPCHandle + Send + 'static> AppService<N> {
 
         let keyboard = VirtualKeyboard::new(keymap)?;
 
-        let app = RelmApp::new("org.margo.mkeys");
+        let app = RelmApp::new("org.mandir.mkeys");
         relm4::set_global_css(&StyleAssets::get_default_style_file());
 
         info!("mkeys: starting UI ({} layout)", config.layout);

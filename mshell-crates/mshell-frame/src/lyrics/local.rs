@@ -17,10 +17,10 @@ pub(crate) fn expand_dir(raw: &str) -> Option<PathBuf> {
         return None;
     }
     if raw == "~" {
-        return margo_fs::xdg::home();
+        return mandir_fs::xdg::home();
     }
     if let Some(rest) = raw.strip_prefix("~/") {
-        return margo_fs::xdg::home().map(|h| h.join(rest));
+        return mandir_fs::xdg::home().map(|h| h.join(rest));
     }
     Some(PathBuf::from(raw))
 }
@@ -159,7 +159,7 @@ mod tests {
         assert_eq!(expand_dir("/srv/lrc"), Some(PathBuf::from("/srv/lrc")));
         assert_eq!(
             expand_dir("~/Music/lyrics"),
-            margo_fs::xdg::home().map(|h| h.join("Music/lyrics"))
+            mandir_fs::xdg::home().map(|h| h.join("Music/lyrics"))
         );
     }
 }

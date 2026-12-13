@@ -4,19 +4,19 @@ use anyhow::{Result, bail};
 
 use super::cli::PluginCmd;
 
-/// `~/.config/margo/plugins` if it exists.
+/// `~/.config/mandir/plugins` if it exists.
 fn mctl_plugins_dir() -> Option<std::path::PathBuf> {
     std::env::var_os("XDG_CONFIG_HOME")
-        .map(|h| std::path::PathBuf::from(h).join("margo/plugins"))
+        .map(|h| std::path::PathBuf::from(h).join("mandir/plugins"))
         .or_else(|| {
             std::env::var_os("HOME")
-                .map(|h| std::path::PathBuf::from(h).join(".config/margo/plugins"))
+                .map(|h| std::path::PathBuf::from(h).join(".config/mandir/plugins"))
         })
         .filter(|p| p.is_dir())
 }
 
 /// Read a bare `key = value` field from a plugin.toml manifest (same flat
-/// grammar margo's loader uses — no nested tables, and everything after a
+/// grammar mandir's loader uses — no nested tables, and everything after a
 /// `#` is a comment, inline ones included).
 fn manifest_field(text: &str, key: &str) -> Option<String> {
     text.lines().find_map(|line| {
@@ -35,7 +35,7 @@ fn manifest_enabled(text: &str) -> bool {
 
 pub(super) fn cmd_plugin(action: &PluginCmd) -> Result<()> {
     let Some(dir) = mctl_plugins_dir() else {
-        // No `~/.config/margo/plugins/` — the common case. Not an error;
+        // No `~/.config/mandir/plugins/` — the common case. Not an error;
         // explain the three separate plugin/scripting worlds so the user
         // isn't left thinking something is broken.
         match action {
@@ -44,8 +44,8 @@ pub(super) fn cmd_plugin(action: &PluginCmd) -> Result<()> {
                 println!();
                 println!(
                     "  `mctl plugin` manages PACKAGED Rhai plugins in\n  \
-                     ~/.config/margo/plugins/<name>/ (plugin.toml + init.rhai).\n\n  \
-                     Personal scripting lives in ~/.config/margo/init.rhai and loads\n  \
+                     ~/.config/mandir/plugins/<name>/ (plugin.toml + init.rhai).\n\n  \
+                     Personal scripting lives in ~/.config/mandir/init.rhai and loads\n  \
                      automatically — no packaging needed.\n  \
                      Shell (WASM) plugins are a separate system: Settings → Plugins\n  \
                      (or `mshellctl`)."
@@ -53,8 +53,8 @@ pub(super) fn cmd_plugin(action: &PluginCmd) -> Result<()> {
             }
             PluginCmd::Enable { .. } | PluginCmd::Disable { .. } => {
                 println!(
-                    "No ~/.config/margo/plugins/ directory yet — nothing to enable/disable.\n\
-                     Create ~/.config/margo/plugins/<name>/ with a plugin.toml + init.rhai first."
+                    "No ~/.config/mandir/plugins/ directory yet — nothing to enable/disable.\n\
+                     Create ~/.config/mandir/plugins/<name>/ with a plugin.toml + init.rhai first."
                 );
             }
         }
@@ -104,7 +104,7 @@ fn set_plugin_enabled(dir: &std::path::Path, name: &str, enabled: bool) -> Resul
         if dirname == name || mname == name {
             std::fs::write(&manifest, with_enabled_line(&text, enabled))?;
             println!(
-                "{} plugin '{name}'. Takes effect on the next margo start.",
+                "{} plugin '{name}'. Takes effect on the next mandir start.",
                 if enabled { "Enabled" } else { "Disabled" }
             );
             return Ok(());
@@ -158,7 +158,7 @@ mod tests {
 
     #[test]
     fn manifest_inline_comments_are_stripped_like_the_loader() {
-        // margo's plugin loader drops everything after `#`; mctl read
+        // mandir's plugin loader drops everything after `#`; mctl read
         // `true # …` as a non-true value and listed the plugin disabled
         // (the loader's own doc example has such a comment).
         assert!(manifest_enabled(

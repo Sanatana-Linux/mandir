@@ -157,7 +157,7 @@ impl std::fmt::Debug for ClaudeOauth {
 pub(crate) fn claude_config_dir() -> PathBuf {
     match std::env::var_os("CLAUDE_CONFIG_DIR") {
         Some(dir) if !dir.is_empty() => PathBuf::from(dir),
-        _ => margo_fs::xdg::home().unwrap_or_default().join(".claude"),
+        _ => mandir_fs::xdg::home().unwrap_or_default().join(".claude"),
     }
 }
 
@@ -390,7 +390,7 @@ impl std::fmt::Debug for CodexAuth {
 pub(crate) fn codex_home() -> PathBuf {
     match std::env::var_os("CODEX_HOME") {
         Some(dir) if !dir.is_empty() => PathBuf::from(dir),
-        _ => margo_fs::xdg::home().unwrap_or_default().join(".codex"),
+        _ => mandir_fs::xdg::home().unwrap_or_default().join(".codex"),
     }
 }
 

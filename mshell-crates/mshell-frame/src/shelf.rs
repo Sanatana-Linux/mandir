@@ -5,9 +5,9 @@
 //!
 //! One owner task on the shared tokio runtime holds the list: the pill and
 //! the menu send [`ShelfCommand`]s and watch the published [`ShelfState`],
-//! and the task saves every change to `$XDG_STATE_HOME/margo/shelf.json`
+//! and the task saves every change to `$XDG_STATE_HOME/mandir/shelf.json`
 //! (atomic write, off the GTK thread). A file that doesn't parse is kept
-//! (with a `.bak` copy) and never overwritten (`margo_fs::side_file`).
+//! (with a `.bak` copy) and never overwritten (`mandir_fs::side_file`).
 //! [`Shelf`] itself is pure and unit-tested.
 
 use serde::{Deserialize, Serialize};
@@ -180,7 +180,7 @@ struct Handle {
 }
 
 fn shelf_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo/shelf.json")
+    mandir_fs::xdg::state_home().join("mandir/shelf.json")
 }
 
 fn now_secs() -> i64 {
@@ -212,7 +212,7 @@ async fn run(
     state: watch::Sender<ShelfState>,
     mut rx: mpsc::UnboundedReceiver<ShelfCommand>,
 ) {
-    use margo_fs::side_file::{self, SideLoad};
+    use mandir_fs::side_file::{self, SideLoad};
     let p = path.clone();
     let loaded = tokio::task::spawn_blocking(move || side_file::load(&p, Shelf::from_json))
         .await
@@ -326,7 +326,7 @@ mod tests {
     #[tokio::test]
     async fn the_owner_task_saves_and_refuses_to_clobber_a_broken_file() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("margo/shelf.json");
+        let path = dir.path().join("mandir/shelf.json");
         let (state, mut srx) = watch::channel(ShelfState::default());
         let (tx, rx) = mpsc::unbounded_channel();
         let task = tokio::spawn(run(path.clone(), state, rx));
@@ -349,7 +349,7 @@ mod tests {
         let st = srx.wait_for(|s| !s.items.is_empty()).await.unwrap().clone();
         assert!(st.broken.is_some(), "still reported");
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ not json");
-        assert!(dir.path().join("margo/shelf.json.bak").exists());
+        assert!(dir.path().join("mandir/shelf.json.bak").exists());
         drop(tx);
         task.await.unwrap();
     }

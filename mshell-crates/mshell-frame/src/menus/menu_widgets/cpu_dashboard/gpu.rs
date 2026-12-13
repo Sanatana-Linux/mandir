@@ -482,7 +482,7 @@ mod tests {
         let mut idle = base.clone();
         idle.resident_kb = 0;
         now.insert((30, base.pdev.clone(), 4), idle);
-        let names = HashMap::from([(10, "mshell".to_string()), (20, "margo".to_string())]);
+        let names = HashMap::from([(10, "mshell".to_string()), (20, "mandir".to_string())]);
         let rows = gpu_procs(&prev, &now, &names, 0);
         assert_eq!(rows.len(), 2, "pid 30 has no load and no memory");
         assert_eq!(rows[0].pid, 10);

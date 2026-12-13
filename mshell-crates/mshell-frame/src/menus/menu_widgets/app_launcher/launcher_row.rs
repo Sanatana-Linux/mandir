@@ -421,7 +421,7 @@ fn source_badge_label(provider_name: &str) -> String {
         "Tags" => "Tag",
         "Calculator" => "Calc",
         "Session" => "Session",
-        "Margo" => "Margo",
+        "Mandir" => "Mandir",
         "Settings" => "Settings",
         "Clipboard" => "Clip",
         "Scripts" => "Script",

@@ -18,7 +18,7 @@ pub struct ScreenTimeConfig {
     /// Apps with less than this many minutes on a day are left out of the
     /// menu's lists (they still count towards the total). 0 lists all.
     pub hide_under_minutes: u32,
-    /// Days of history kept in `$XDG_STATE_HOME/margo/screen-time.json`;
+    /// Days of history kept in `$XDG_STATE_HOME/mandir/screen-time.json`;
     /// older days are dropped at the next save.
     pub retention_days: u32,
 }

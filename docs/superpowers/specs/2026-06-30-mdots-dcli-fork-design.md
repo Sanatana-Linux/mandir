@@ -1,4 +1,4 @@
-# mdots — full-surface fork of `dcli` into the margo workspace
+# mdots — full-surface fork of `dcli` into the mandir workspace
 
 **Date:** 2026-06-30
 **Status:** Approved (design); implementation pending
@@ -6,23 +6,23 @@
 ## Summary
 
 Vendor the standalone `dcli` project (a declarative, NixOS-style package
-manager for Arch — repo `kenanpelit/dcli`, ~37k LOC) into the margo
+manager for Arch — repo `kenanpelit/dcli`, ~37k LOC) into the mandir
 workspace as a new top-level crate `mdots/`, shipping a `mdots` binary.
 The full functional surface is carried over verbatim; the fork only
-adapts the project to margo's conventions (naming, licence, build,
-packaging, CI gates). The standalone `dcli` repo is retired — margo
+adapts the project to mandir's conventions (naming, licence, build,
+packaging, CI gates). The standalone `dcli` repo is retired — mandir
 becomes mdots's sole home.
 
 This is a **fork, not a refactor**: behaviour is preserved. The work is
-mechanical (rename + rehome) plus whatever margo's CI gates force.
+mechanical (rename + rehome) plus whatever mandir's CI gates force.
 
 ## Goals
 
-- `mdots` builds as a member of the margo workspace and installs via
+- `mdots` builds as a member of the mandir workspace and installs via
   the same `just` / `install.sh` / `PKGBUILD` paths as the other `m*`
   system tools.
 - Every feature dcli has today works under the `mdots` name.
-- The crate passes margo's full CI gate (`just check`).
+- The crate passes mandir's full CI gate (`just check`).
 - The user's existing daily workflow (`dcli sync`, …) keeps working
   through the transition.
 
@@ -45,16 +45,16 @@ mechanical (rename + rehome) plus whatever margo's CI gates force.
 |---|---|
 | Scope | **Full surface**, verbatim — pacman, nix + nix_eval, flatpak, Lua scripting, ratatui TUI, services, SOPS/age secrets, AUR. Nothing trimmed. |
 | Heavy deps | `mlua` (lua54, vendored) and `ratatui`+`crossterm` are load-bearing (Lua eval engine + TUI mode) and stay. All dcli deps carried over as-is. |
-| Licence | Relicence to **GPL-3.0-or-later** (margo's licence). 0BSD permits this with no attribution carried in. Drop dcli's `LICENSE`, the "Don" author entry, and any 0BSD headers. |
+| Licence | Relicence to **GPL-3.0-or-later** (mandir's licence). 0BSD permits this with no attribution carried in. Drop dcli's `LICENSE`, the "Don" author entry, and any 0BSD headers. |
 | Crate placement | Top-level `mdots/` (peer of `mctl`/`mplay`/`mvpn`), **not** under `mshell-crates/`. |
-| Config home | `~/.config/mdots` (a system manifest, conceptually separate from compositor/shell config — so **not** under `~/.config/margo/`). |
+| Config home | `~/.config/mdots` (a system manifest, conceptually separate from compositor/shell config — so **not** under `~/.config/mandir/`). |
 | `dcli` compat | Ship a `/usr/bin/dcli → mdots` compatibility symlink so muscle memory and `dcli sync` (the user's mshell pipewire-restart trigger) don't break. |
 | dcli repo | Retire/archive `kenanpelit/dcli` (manual GitHub step done by the user, not by this work). |
 
 ## Architecture
 
-`mdots/` is a self-contained binary crate. No margo crate depends on it
-and it depends on no margo crate — it is a workspace member purely for
+`mdots/` is a self-contained binary crate. No mandir crate depends on it
+and it depends on no mandir crate — it is a workspace member purely for
 unified build/CI/packaging.
 
 ### Components (vendored verbatim from `dcli/src/`)
@@ -76,9 +76,9 @@ unified build/CI/packaging.
 
 - Dropped: prebuilt `dcli` binary, `target/`, dcli's own `install.sh`,
   `PKGBUILD`, `.SRCINFO`, `LICENSE`, `benchmark.sh`,
-  `update-to-rust.sh`, `.opencode/`, `.github/` (margo owns CI).
-- Replaced by margo's equivalents: packaging + completion/man
-  generation move into margo's `install.sh` / `PKGBUILD`.
+  `update-to-rust.sh`, `.opencode/`, `.github/` (mandir owns CI).
+- Replaced by mandir's equivalents: packaging + completion/man
+  generation move into mandir's `install.sh` / `PKGBUILD`.
 
 ## Identity scrub: `dcli` → `mdots`
 
@@ -100,7 +100,7 @@ On first run: if `~/.config/dcli` exists and `~/.config/mdots` does not,
 migrate (copy/move) so `mdots sync` works on day one against the user's
 current manifest. Minimal, one-shot, no ongoing dual-read.
 
-## margo CI conformance (`just check`)
+## mandir CI conformance (`just check`)
 
 This is where the real (non-mechanical) work lives.
 
@@ -113,7 +113,7 @@ This is where the real (non-mechanical) work lives.
   the compositor or shell; baseline raised by N, to be ratcheted down
   over time.* (The ratchet explicitly permits a justified raise.)
 - **clippy** `--all-targets -D warnings`: green-up dcli's warnings under
-  margo's stricter config. **Largest unknown** — size not yet measured.
+  mandir's stricter config. **Largest unknown** — size not yet measured.
 - **fmt**: `cargo fmt`, commit the result.
 - **test**: dcli's tests carried over and kept green.
 - **design-lint**: shell-UI lint; a CLI crate should be a no-op, but
@@ -127,7 +127,7 @@ This is where the real (non-mechanical) work lives.
   `mdots` to `just all` / `just cli`'s `-p` lists.
 - `install.sh`: install the `mdots` binary, shell completions, man page,
   and the `dcli → mdots` compat symlink.
-- margo `PKGBUILD`: add `mdots` (with completion/man generation) to the
+- mandir `PKGBUILD`: add `mdots` (with completion/man generation) to the
   packaged binary set.
 
 ## Verification

@@ -5,9 +5,9 @@
 //! Native port of the `youtube-explorer` community plugin (which
 //! subsumes `youtube-search`). Searching and channel pages are flat
 //! yt-dlp listings fetched off the GTK thread ([`fetch`]); thumbnails are
-//! cached off-thread in `~/.cache/margo/youtube-thumbs` ([`thumbs`]);
+//! cached off-thread in `~/.cache/mandir/youtube-thumbs` ([`thumbs`]);
 //! Watch later + favourite channels live in
-//! `~/.local/state/margo/youtube/library.json` and history + resume
+//! `~/.local/state/mandir/youtube/library.json` and history + resume
 //! positions in `progress.json` next to it ([`store`]) — the latter kept
 //! by `mshellctl`'s tracker while mpv plays.
 //!
@@ -207,7 +207,7 @@ fn matches(v: &VideoView, needle: &str) -> bool {
 /// must survive a shell restart). Falls back to the browser when
 /// mshellctl is missing.
 fn mshellctl_play(verb: &str, url: &str, video: Option<&VideoView>) {
-    if !margo_fs::path::on_path("mshellctl") {
+    if !mandir_fs::path::on_path("mshellctl") {
         open_url(url);
         return;
     }
@@ -540,7 +540,7 @@ impl YoutubeProvider {
     ) -> Vec<LauncherItem> {
         let fetched = match self.fetcher.peek(key) {
             Some(cached) => cached,
-            None if !margo_fs::path::on_path("yt-dlp") => {
+            None if !mandir_fs::path::on_path("yt-dlp") => {
                 return vec![Self::info(
                     "noytdlp",
                     "yt-dlp is not installed",

@@ -382,8 +382,8 @@ pub fn question_of(query: &str) -> Option<String> {
 /// `claude` on PATH, else the installer's `~/.local/bin/claude` (a
 /// graphical session's PATH often lacks it).
 fn claude_binary() -> Option<PathBuf> {
-    margo_fs::path::find_in_path("claude").or_else(|| {
-        let p = margo_fs::xdg::home()?.join(".local/bin/claude");
+    mandir_fs::path::find_in_path("claude").or_else(|| {
+        let p = mandir_fs::xdg::home()?.join(".local/bin/claude");
         p.is_file().then_some(p)
     })
 }
@@ -424,10 +424,10 @@ fn continue_session(ask: &Ask, target: AskTarget) -> Result<(), String> {
         .ok_or("This answer has no session to continue")?;
     let claude = claude_binary().ok_or("claude is not installed")?;
     let claude = claude.to_string_lossy();
-    let home = margo_fs::xdg::home().unwrap_or_default();
+    let home = mandir_fs::xdg::home().unwrap_or_default();
     let cwd = home.to_string_lossy();
     let argv = resume_command(&claude, &cwd, sid, ask.web);
-    if target == AskTarget::Tmux && margo_fs::path::on_path("tmux") {
+    if target == AskTarget::Tmux && mandir_fs::path::on_path("tmux") {
         let clients = Command::new("tmux")
             .args(["list-clients", "-F", "#{client_activity} #{session_name}"])
             .output()
@@ -531,7 +531,7 @@ fn start(
         set(ask);
         return;
     };
-    let home = margo_fs::xdg::home().unwrap_or_else(|| PathBuf::from("/"));
+    let home = mandir_fs::xdg::home().unwrap_or_else(|| PathBuf::from("/"));
     let spawned = Command::new(&claude)
         .args(ask_args(&settings))
         .current_dir(&home)

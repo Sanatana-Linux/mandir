@@ -1,17 +1,17 @@
 @use '../03-primitives/buttons';
 
-.margo-dock-bar-widget {
+.mandir-dock-bar-widget {
   image {
     -gtk-icon-size: var(--icon-md);
   }
 }
 
-.margo-dock-item.dragging {
+.mandir-dock-item.dragging {
   opacity: 0.4;
 }
 
 // Group divider between the pinned apps and the running-only ones.
-.margo-dock-group-separator {
+.mandir-dock-group-separator {
   background-color: var(--outline-variant);
   min-width: 1px;
   min-height: 1px;
@@ -19,7 +19,7 @@
   opacity: 0.6;
 }
 
-.margo-dock-item:drop(active) {
+.mandir-dock-item:drop(active) {
   background: transparent;
   border: none;
   box-shadow: none;

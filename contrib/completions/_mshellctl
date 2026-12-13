@@ -226,7 +226,7 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
-(margo-layout)
+(mandir-layout)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
 '--help[Print help]' \
@@ -626,7 +626,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(margo-layout)
+(mandir-layout)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -4163,7 +4163,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(margo-layout)
+(mandir-layout)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -5583,7 +5583,7 @@ esac
 (( $+functions[_mshellctl_commands] )) ||
 _mshellctl_commands() {
     local commands; commands=(
-'quit:Quit the shell process — bars and menus disappear, but the compositor (margo) keeps running' \
+'quit:Quit the shell process — bars and menus disappear, but the compositor (mandir) keeps running' \
 'inspect:Open the GTK4 inspector — handy for finding CSS node names and classes while styling' \
 'set-wallpaper:Set the wallpaper to a specific image (one-shot). Use \`wallpaper\` to cycle through a directory instead' \
 'menu:Open, close, or toggle a shell menu (control-center, mdash, clipboard, …)' \
@@ -5595,7 +5595,7 @@ _mshellctl_commands() {
 'mtune:Control the native \`mtune\` music player — playback, speed, queue, library + playlists. Talks straight to mtune (no shell needed)' \
 'media:Control the active media player — play/pause, next, previous. Auto-picks across every MPRIS player and native MPD by a weighted score (playing beats paused, app/backend bonuses, last-used tie-break); an explicit target (\`spotify\`, \`browser\`, \`mpd\`) skips scoring and goes straight to that backend' \
 'brightness:Backlight brightness — raise, lower, or set a level' \
-'log:Shell file-logging controls (~/.local/state/margo/logs/mshell-*.log). \`level\`/\`enable\`/\`disable\` retune the running shell live' \
+'log:Shell file-logging controls (~/.local/state/mandir/logs/mshell-*.log). \`level\`/\`enable\`/\`disable\` retune the running shell live' \
 'dock:Standalone mdock surface — toggle / show / hide' \
 'lock:Lock the session. Bare \`lock\` locks; \`lock check\` reports state' \
 'session:Session / power actions — lock, logout, suspend, reboot, shutdown, or open the session menu. Bind \`session logout\` to a key to replace a wlogout/rofi script' \
@@ -6293,7 +6293,7 @@ _mshellctl__subcmd__gamemode_commands() {
 (( $+functions[_mshellctl__subcmd__help_commands] )) ||
 _mshellctl__subcmd__help_commands() {
     local commands; commands=(
-'quit:Quit the shell process — bars and menus disappear, but the compositor (margo) keeps running' \
+'quit:Quit the shell process — bars and menus disappear, but the compositor (mandir) keeps running' \
 'inspect:Open the GTK4 inspector — handy for finding CSS node names and classes while styling' \
 'set-wallpaper:Set the wallpaper to a specific image (one-shot). Use \`wallpaper\` to cycle through a directory instead' \
 'menu:Open, close, or toggle a shell menu (control-center, mdash, clipboard, …)' \
@@ -6305,7 +6305,7 @@ _mshellctl__subcmd__help_commands() {
 'mtune:Control the native \`mtune\` music player — playback, speed, queue, library + playlists. Talks straight to mtune (no shell needed)' \
 'media:Control the active media player — play/pause, next, previous. Auto-picks across every MPRIS player and native MPD by a weighted score (playing beats paused, app/backend bonuses, last-used tie-break); an explicit target (\`spotify\`, \`browser\`, \`mpd\`) skips scoring and goes straight to that backend' \
 'brightness:Backlight brightness — raise, lower, or set a level' \
-'log:Shell file-logging controls (~/.local/state/margo/logs/mshell-*.log). \`level\`/\`enable\`/\`disable\` retune the running shell live' \
+'log:Shell file-logging controls (~/.local/state/mandir/logs/mshell-*.log). \`level\`/\`enable\`/\`disable\` retune the running shell live' \
 'dock:Standalone mdock surface — toggle / show / hide' \
 'lock:Lock the session. Bare \`lock\` locks; \`lock check\` reports state' \
 'session:Session / power actions — lock, logout, suspend, reboot, shutdown, or open the session menu. Bind \`session logout\` to a key to replace a wlogout/rofi script' \
@@ -6829,7 +6829,7 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'twilight:Toggle the Twilight menu (toggle + temperature + mode + presets)' \
-'margo-layout:Toggle the Margo Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Margo Layout Switcher pill)' \
+'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
 'keybinds:Toggle the keybind cheatsheet menu (searchable shortcut list)' \
 'alarm-clock:Toggle the Alarm Clock menu (alarms list + add/edit + stopwatch)' \
@@ -6983,10 +6983,10 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__lyrics_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu lyrics commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__margo-layout_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__margo-layout_commands() {
+(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__mandir-layout_commands] )) ||
+_mshellctl__subcmd__help__subcmd__menu__subcmd__mandir-layout_commands() {
     local commands; commands=()
-    _describe -t commands 'mshellctl help menu margo-layout commands' commands "$@"
+    _describe -t commands 'mshellctl help menu mandir-layout commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__mdash_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__mdash_commands() {
@@ -7497,7 +7497,7 @@ _mshellctl__subcmd__help__subcmd__plugin_commands() {
     local commands; commands=(
 'list:List installed plugins with their version, enabled state, keybinds. \`--names\` prints just the composite keys, one per line — useful for shell completions' \
 'reload:Force-reload an installed plugin'\''s WASM panel — evicts the cached instance so the next open instantiates from disk. Wire your \`cargo watch\` to call this for a fast edit→pixels iteration loop without restarting mshell' \
-'keybind:Fire a registered plugin keybind — opens the plugin'\''s panel and delivers a \`Keybind\` event with the given \`id\`. Invoked from the \`bind = …, spawn, mshellctl plugin keybind …\` line mshell writes to \`~/.config/margo/binds.d/mshell-plugins.conf\`' \
+'keybind:Fire a registered plugin keybind — opens the plugin'\''s panel and delivers a \`Keybind\` event with the given \`id\`. Invoked from the \`bind = …, spawn, mshellctl plugin keybind …\` line mshell writes to \`~/.config/mandir/binds.d/mshell-plugins.conf\`' \
     )
     _describe -t commands 'mshellctl help plugin commands' commands "$@"
 }
@@ -8347,7 +8347,7 @@ _mshellctl__subcmd__menu_commands() {
 'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'twilight:Toggle the Twilight menu (toggle + temperature + mode + presets)' \
-'margo-layout:Toggle the Margo Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Margo Layout Switcher pill)' \
+'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
 'keybinds:Toggle the keybind cheatsheet menu (searchable shortcut list)' \
 'alarm-clock:Toggle the Alarm Clock menu (alarms list + add/edit + stopwatch)' \
@@ -8495,7 +8495,7 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'twilight:Toggle the Twilight menu (toggle + temperature + mode + presets)' \
-'margo-layout:Toggle the Margo Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Margo Layout Switcher pill)' \
+'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
 'keybinds:Toggle the keybind cheatsheet menu (searchable shortcut list)' \
 'alarm-clock:Toggle the Alarm Clock menu (alarms list + add/edit + stopwatch)' \
@@ -8655,10 +8655,10 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__lyrics_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help lyrics commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__margo-layout_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__margo-layout_commands() {
+(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__mandir-layout_commands] )) ||
+_mshellctl__subcmd__menu__subcmd__help__subcmd__mandir-layout_commands() {
     local commands; commands=()
-    _describe -t commands 'mshellctl menu help margo-layout commands' commands "$@"
+    _describe -t commands 'mshellctl menu help mandir-layout commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__mdash_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__mdash_commands() {
@@ -8876,10 +8876,10 @@ _mshellctl__subcmd__menu__subcmd__lyrics_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu lyrics commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__margo-layout_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__margo-layout_commands() {
+(( $+functions[_mshellctl__subcmd__menu__subcmd__mandir-layout_commands] )) ||
+_mshellctl__subcmd__menu__subcmd__mandir-layout_commands() {
     local commands; commands=()
-    _describe -t commands 'mshellctl menu margo-layout commands' commands "$@"
+    _describe -t commands 'mshellctl menu mandir-layout commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__mdash_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__mdash_commands() {
@@ -9836,7 +9836,7 @@ _mshellctl__subcmd__plugin_commands() {
     local commands; commands=(
 'list:List installed plugins with their version, enabled state, keybinds. \`--names\` prints just the composite keys, one per line — useful for shell completions' \
 'reload:Force-reload an installed plugin'\''s WASM panel — evicts the cached instance so the next open instantiates from disk. Wire your \`cargo watch\` to call this for a fast edit→pixels iteration loop without restarting mshell' \
-'keybind:Fire a registered plugin keybind — opens the plugin'\''s panel and delivers a \`Keybind\` event with the given \`id\`. Invoked from the \`bind = …, spawn, mshellctl plugin keybind …\` line mshell writes to \`~/.config/margo/binds.d/mshell-plugins.conf\`' \
+'keybind:Fire a registered plugin keybind — opens the plugin'\''s panel and delivers a \`Keybind\` event with the given \`id\`. Invoked from the \`bind = …, spawn, mshellctl plugin keybind …\` line mshell writes to \`~/.config/mandir/binds.d/mshell-plugins.conf\`' \
 'help:Print this message or the help of the given subcommand(s)' \
     )
     _describe -t commands 'mshellctl plugin commands' commands "$@"
@@ -9846,7 +9846,7 @@ _mshellctl__subcmd__plugin__subcmd__help_commands() {
     local commands; commands=(
 'list:List installed plugins with their version, enabled state, keybinds. \`--names\` prints just the composite keys, one per line — useful for shell completions' \
 'reload:Force-reload an installed plugin'\''s WASM panel — evicts the cached instance so the next open instantiates from disk. Wire your \`cargo watch\` to call this for a fast edit→pixels iteration loop without restarting mshell' \
-'keybind:Fire a registered plugin keybind — opens the plugin'\''s panel and delivers a \`Keybind\` event with the given \`id\`. Invoked from the \`bind = …, spawn, mshellctl plugin keybind …\` line mshell writes to \`~/.config/margo/binds.d/mshell-plugins.conf\`' \
+'keybind:Fire a registered plugin keybind — opens the plugin'\''s panel and delivers a \`Keybind\` event with the given \`id\`. Invoked from the \`bind = …, spawn, mshellctl plugin keybind …\` line mshell writes to \`~/.config/mandir/binds.d/mshell-plugins.conf\`' \
 'help:Print this message or the help of the given subcommand(s)' \
     )
     _describe -t commands 'mshellctl plugin help commands' commands "$@"

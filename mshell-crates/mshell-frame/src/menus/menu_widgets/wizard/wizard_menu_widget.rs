@@ -11,7 +11,7 @@
 //! Apply writes the choices LIVE through `config_manager` (theme / font /
 //! clock / wallpaper / bar) plus the xkb + touchpad + twilight lines in
 //! the compositor's `config.conf`, runs `mpower`, then drops a
-//! `~/.config/margo/.wizard-done` sentinel so first-launch auto-open stops
+//! `~/.config/mandir/.wizard-done` sentinel so first-launch auto-open stops
 //! nagging. Reachable from the Settings → Setup button, `mshellctl
 //! wizard`, and (once, gated by the sentinel) the first-launch auto-open.
 
@@ -96,7 +96,7 @@ pub(crate) struct WizardMenuWidgetModel {
     steps: Vec<steps::StepKind>,
     /// Index into `steps` — the current step.
     pos: usize,
-    /// Chosen starter profile ("default" or "margo"); seeded + activated live
+    /// Chosen starter profile ("default" or "mandir"); seeded + activated live
     /// when picked on the Welcome step.
     base_profile: String,
     mode: MatugenMode,
@@ -213,19 +213,19 @@ impl SimpleComponent for WizardMenuWidgetModel {
                     set_orientation: gtk::Orientation::Vertical,
                     set_spacing: 8,
                     set_valign: gtk::Align::Center,
-                    // margo logo — resolved from the icon theme
-                    // (/usr/share/icons/hicolor/scalable/apps/margo.svg),
+                    // mandir logo — resolved from the icon theme
+                    // (/usr/share/icons/hicolor/scalable/apps/mandir.svg),
                     // so it tracks whatever theme is installed.
                     gtk::Image {
                         add_css_class: "wizard-logo",
-                        set_icon_name: Some("margo"),
+                        set_icon_name: Some("mandir"),
                         set_pixel_size: 72,
                         set_halign: gtk::Align::Start,
                         set_margin_bottom: 4,
                     },
                     gtk::Label {
                         add_css_class: "settings-hero-title",
-                        set_label: "Welcome to margo",
+                        set_label: "Welcome to mandir",
                         set_halign: gtk::Align::Start,
                     },
                     gtk::Label {
@@ -252,20 +252,20 @@ impl SimpleComponent for WizardMenuWidgetModel {
 
                     gtk::Button {
                         #[watch]
-                        set_css_classes: if model.base_profile == "margo" {
+                        set_css_classes: if model.base_profile == "mandir" {
                             &["ok-button-surface", "selected"]
                         } else {
                             &["ok-button-surface"]
                         },
                         connect_clicked[sender] => move |_| {
-                            sender.input(WizardMenuWidgetInput::BaseProfileSelected("margo"));
+                            sender.input(WizardMenuWidgetInput::BaseProfileSelected("mandir"));
                         },
                         gtk::Box {
                             set_orientation: gtk::Orientation::Vertical,
                             set_spacing: 2,
                             gtk::Label {
                                 add_css_class: "label-medium-bold",
-                                set_label: "margo — the full experience",
+                                set_label: "mandir — the full experience",
                                 set_halign: gtk::Align::Start,
                                 set_xalign: 0.0,
                             },
@@ -623,7 +623,7 @@ impl SimpleComponent for WizardMenuWidgetModel {
                     gtk::Label { add_css_class: "label-large-bold", set_label: "Power", set_halign: gtk::Align::Start },
                     gtk::Label {
                         add_css_class: "label-small",
-                        set_label: "Battery detected. Pick how margo manages the power profile.",
+                        set_label: "Battery detected. Pick how mandir manages the power profile.",
                         set_halign: gtk::Align::Start, set_xalign: 0.0, set_wrap: true,
                     },
                     gtk::Box {
@@ -1064,11 +1064,11 @@ impl WizardMenuWidgetModel {
             ("mouse_natural_scrolling", Some(bit(self.natural_scroll))),
             ("disable_while_typing", Some(bit(self.disable_while_typing))),
         ];
-        match patch_margo_conf(&updates) {
+        match patch_mandir_conf(&updates) {
             // Re-apply the compositor config live so the new keymap + input
-            // settings take effect immediately — margo's `reload_config`
+            // settings take effect immediately — mandir's `reload_config`
             // calls `set_xkb_config`, so no logout/reboot is needed.
-            Ok(()) => reload_margo_config(),
+            Ok(()) => reload_mandir_config(),
             Err(e) => tracing::warn!(error = %e, "wizard: failed to write compositor config"),
         }
 
@@ -1087,8 +1087,8 @@ impl WizardMenuWidgetModel {
             "twilight",
             Some(if self.twilight_on { "1" } else { "0" }.to_string()),
         )];
-        if patch_margo_conf(&tw).is_ok() {
-            reload_margo_config();
+        if patch_mandir_conf(&tw).is_ok() {
+            reload_mandir_config();
         }
 
         mshell_config::config_utils::mark_wizard_completed();
@@ -1229,13 +1229,13 @@ fn spawn_wifi_connect(
     });
 }
 
-/// Ask margo to re-read `config.conf` (in-process, detached). margo
+/// Ask mandir to re-read `config.conf` (in-process, detached). mandir
 /// applies the new `xkb_rules_*` to the live keyboard, so the
 /// layout/options change without restarting the session. (This used to
 /// run `mctl config reload`, which is not an mctl subcommand — the
 /// reload never happened.)
-fn reload_margo_config() {
-    mshell_margo_client::ctl::reload_config_detached();
+fn reload_mandir_config() {
+    mshell_mandir_client::ctl::reload_config_detached();
 }
 
 fn read_live() -> WizardMenuWidgetModel {
@@ -1245,10 +1245,10 @@ fn read_live() -> WizardMenuWidgetModel {
         steps: steps::build_steps(&HwInfo::probe()),
         pos: 0,
         // Pre-select whichever bundled profile is already active, else the
-        // recommended "margo".
+        // recommended "mandir".
         base_profile: match config_manager().active_profile().get_untracked().as_deref() {
             Some("default") => "default".to_string(),
-            _ => "margo".to_string(),
+            _ => "mandir".to_string(),
         },
         mode: config_manager()
             .config()
@@ -1275,16 +1275,16 @@ fn read_live() -> WizardMenuWidgetModel {
         // Touchpad/mouse live in the compositor config, not the shell
         // store — read them back so a re-run reflects reality. Defaults
         // match config.example.conf.
-        tap_to_click: read_margo_conf_bool("tap_to_click", true),
-        natural_scroll: read_margo_conf_bool("trackpad_natural_scrolling", false),
-        disable_while_typing: read_margo_conf_bool("disable_while_typing", true),
+        tap_to_click: read_mandir_conf_bool("tap_to_click", true),
+        natural_scroll: read_mandir_conf_bool("trackpad_natural_scrolling", false),
+        disable_while_typing: read_mandir_conf_bool("disable_while_typing", true),
         wifi_networks: Vec::new(),
         wifi_model: gtk::StringList::new(&["Scan for networks…"]),
         wifi_selected: 0,
         wifi_password: String::new(),
         wifi_status: String::new(),
         power_mode: "auto",
-        twilight_on: read_margo_conf_bool("twilight", false),
+        twilight_on: read_mandir_conf_bool("twilight", false),
         display_status: String::new(),
         bar_at_bottom: {
             // Bottom is "primary" only if the top bar is empty. The field
@@ -1351,17 +1351,17 @@ fn detect_default_xkb_layout() -> String {
     }
 }
 
-fn margo_conf_path() -> PathBuf {
+fn mandir_conf_path() -> PathBuf {
     std::env::var_os("HOME")
-        .map(|h| PathBuf::from(h).join(".config/margo/config.conf"))
-        .unwrap_or_else(|| PathBuf::from("/tmp/margo-config.conf"))
+        .map(|h| PathBuf::from(h).join(".config/mandir/config.conf"))
+        .unwrap_or_else(|| PathBuf::from("/tmp/mandir-config.conf"))
 }
 
 /// Patch `key = value` lines in the compositor config in place, keeping
 /// everything else. A `None` value drops the key's line; keys not already
 /// present are appended. Used for the wizard's xkb + touchpad settings.
-fn patch_margo_conf(updates: &[(&str, Option<String>)]) -> std::io::Result<()> {
-    let path = margo_conf_path();
+fn patch_mandir_conf(updates: &[(&str, Option<String>)]) -> std::io::Result<()> {
+    let path = mandir_conf_path();
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -1405,10 +1405,10 @@ fn patch_margo_conf(updates: &[(&str, Option<String>)]) -> std::io::Result<()> {
 }
 
 /// Read a `key = value` bool out of the compositor config (last wins),
-/// matching margo's parser truthiness. Falls back to `default` when the
+/// matching mandir's parser truthiness. Falls back to `default` when the
 /// file or key is missing.
-fn read_margo_conf_bool(key: &str, default: bool) -> bool {
-    let Ok(text) = std::fs::read_to_string(margo_conf_path()) else {
+fn read_mandir_conf_bool(key: &str, default: bool) -> bool {
+    let Ok(text) = std::fs::read_to_string(mandir_conf_path()) else {
         return default;
     };
     let mut val = default;

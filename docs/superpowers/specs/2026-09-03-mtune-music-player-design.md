@@ -6,7 +6,7 @@
 
 ## Goal
 
-A native music player for the margo desktop that **plays everything under
+A native music player for the mandir desktop that **plays everything under
 one or more folders you point it at** — a persistent library root, scanned
 recursively on launch and watched for changes while running — with:
 
@@ -62,7 +62,7 @@ and infra files must not survive anywhere in `mtune/`.
     `Background::request()`, a courtesy "don't kill me when windowless"
     call. The actual keep-alive is `gio::ApplicationHoldGuard`
     (`self.hold()`).
-- **margo workspace** — one Cargo workspace, one `Cargo.lock`. GUI stack
+- **mandir workspace** — one Cargo workspace, one `Cargo.lock`. GUI stack
   pinned to the **gtk-rs 0.10 generation** (`gtk4 = "0.10"` `v4_20`,
   `relm4 = "0.10"`, `gtk4-layer-shell = "0.7"`, glib 0.20). **No
   libadwaita, no gstreamer anywhere.** `Cargo.toml` carries an explicit
@@ -74,7 +74,7 @@ and infra files must not survive anywhere in `mtune/`.
 - **Config conventions** (`docs/config-conventions.md`): a standalone
   tool's config file sits at the config-dir **root** (like `mpower.toml`,
   `mlock.conf`), hand-edited and optionally machine-written; it is **not**
-  `margo-config` and **not** `mshell-config` — a third world.
+  `mandir-config` and **not** `mshell-config` — a third world.
 - **CI gate** (`just check`): `cargo fmt --check`, `clippy --all-targets
   -D warnings`, `scripts/panic-ratchet.sh` (repo-wide `.unwrap()/.expect(
   )/panic!(...)` count vs `scripts/panic-baseline.txt`, currently **315**;
@@ -91,13 +91,13 @@ and infra files must not survive anywhere in `mtune/`.
 |---|---|
 | Crate / binary | `mtune` |
 | Display name | **Tune** (window title, MPRIS `identity`, About, tray tooltip) |
-| App-ID / `app_id` (WM_CLASS) | `org.margo.Tune` |
-| D-Bus names | `org.margo.Tune` (supplementary) + `org.mpris.MediaPlayer2.org.margo.Tune` |
-| gschema | `org.margo.Tune` at path `/org/margo/Tune/` |
-| gresource | `/org/margo/Tune/…` |
-| Config file | `~/.config/margo/mtune.toml` (config-dir root, hand- + GUI-written) |
-| Tag-index cache | `~/.cache/margo/mtune/index.json` |
-| Icons | new `org.margo.Tune.svg` (colour) + `org.margo.Tune-symbolic.svg`; the symbolic is the tray logo |
+| App-ID / `app_id` (WM_CLASS) | `org.mandir.Tune` |
+| D-Bus names | `org.mandir.Tune` (supplementary) + `org.mpris.MediaPlayer2.org.mandir.Tune` |
+| gschema | `org.mandir.Tune` at path `/org/mandir/Tune/` |
+| gresource | `/org/mandir/Tune/…` |
+| Config file | `~/.config/mandir/mtune.toml` (config-dir root, hand- + GUI-written) |
+| Tag-index cache | `~/.cache/mandir/mtune/index.json` |
+| Icons | new `org.mandir.Tune.svg` (colour) + `org.mandir.Tune-symbolic.svg`; the symbolic is the tray logo |
 
 **De-brand audit** — the fork must contain zero occurrences (case-
 insensitive) of the upstream project name, `io.bassi` / `bassi` /
@@ -115,14 +115,14 @@ lives at `scripts/` and runs inside `just check`).
 
 ### 2. Placement & dependency strategy
 
-`mtune` is a **full workspace member** (sibling of `margo/`, `mkeys/`,
+`mtune` is a **full workspace member** (sibling of `mandir/`, `mkeys/`,
 `mvpn/`): added to `Cargo.toml` `members`, `version.workspace = true`,
 `[lints] workspace = true`, in `install.sh`'s binary loop, with a
 `justfile` recipe and a slot in `all:`.
 
 **Dependencies:**
 
-- **Everything non-GUI → `workspace = true`**, exact match with margo:
+- **Everything non-GUI → `workspace = true`**, exact match with mandir:
   `serde`, `serde_json`, `toml`, `tokio` (if used), `zbus` (5), `clap`
   (if a CLI surface lands), `tracing` / `tracing-subscriber`, `anyhow`,
   `directories` / `dirs`, `regex`, `sha2`.
@@ -180,18 +180,18 @@ content) from the reference screenshot is preserved unchanged.
 
 - glib type-name prefixes, gresource path, PulseAudio props,
   `glib::set_application_name`, log-domain filter (`"mtune"`).
-- `src/gtk/style.css` (~160 LOC) — re-themed to margo's design language:
+- `src/gtk/style.css` (~160 LOC) — re-themed to mandir's design language:
   calm motion, matugen tokens where sensible, a monospace-leaning font
   stack matching the reference screenshot (user-overridable).
-- `src/assets/icons/` — replaced with margo one-family symbolics.
+- `src/assets/icons/` — replaced with mandir one-family symbolics.
 - New app icon (colour + symbolic) — also the tray logo.
-- About dialog, `.metainfo.xml`, `.desktop` — Tune + margo project URLs.
+- About dialog, `.metainfo.xml`, `.desktop` — Tune + mandir project URLs.
 
 **Removed:** `ashpd` background block in `application.rs` (see §2).
 
 ### 4. Directory-library subsystem (new)
 
-`~/.config/margo/mtune.toml` — mtune's own file, re-read on change (like
+`~/.config/mandir/mtune.toml` — mtune's own file, re-read on change (like
 `mpower.toml`; **not** `config_manager()`):
 
 ```toml
@@ -220,7 +220,7 @@ New modules under `src/library/`:
 | `config.rs` | serde parse/write `mtune.toml`; `~` expansion; defaults; a `notify` watch on the file itself for live re-read |
 | `scanner.rs` | off-main-thread recursive walk (`ignore`/`walkdir`), extension filter, streams `Song`s into the `Queue` via channel as they are found (a 10k-file library must not block startup) |
 | `watcher.rs` | debounced `notify` (inotify) on the roots; add/remove `Song`s live; gated on `library.watch` |
-| `index.rs` | on-disk cache `~/.cache/margo/mtune/index.json` (path → mtime → parsed tags); per-file invalidation by mtime; lets a large library skip a full tag re-read each launch |
+| `index.rs` | on-disk cache `~/.cache/mandir/mtune/index.json` (path → mtime → parsed tags); per-file invalidation by mtime; lets a large library skip a full tag re-read each launch |
 
 **Launch flow:** load `mtune.toml` → if `scan_on_start`, start `scanner`
 on the roots in the background and stream results into the queue, showing
@@ -243,9 +243,9 @@ One zbus connection, two interfaces:
    **Add `org.mpris.MediaPlayer2.TrackList`** so the queue is
    introspectable/controllable via a standard interface. This alone
    makes mtune visible to `playerctl`, KDE Connect, other bars, and
-   margo's *generic* `MediaPlayer` pill.
+   mandir's *generic* `MediaPlayer` pill.
 
-2. **Supplementary `org.margo.Tune`** — what MPRIS can't express;
+2. **Supplementary `org.mandir.Tune`** — what MPRIS can't express;
    consumed by the dedicated shell menu + tray:
    - **Properties:** `LibraryRoots: as`, `Scanning: b`,
      `ScanProgress: (uu)` (done, total), `QueueLength: u`,
@@ -282,9 +282,9 @@ is held while the tray item is registered or playback ≠ stopped.
 
 **Talk path.** Transport + metadata + cover + position → the existing
 `wayle_media` plumbing, **filtered to the mtune bus name**
-(`org.mpris.MediaPlayer2.org.margo.Tune`). Library / queue extras → a new
+(`org.mpris.MediaPlayer2.org.mandir.Tune`). Library / queue extras → a new
 `mshell-services` singleton `mtune_service()` wrapping a zbus proxy to
-`org.margo.Tune`. If mtune is not running, the pill shows a launch
+`org.mandir.Tune`. If mtune is not running, the pill shows a launch
 affordance (click → spawn `mtune`).
 
 **Bar pill — `bars/bar_widgets/mtune.rs`, `BarWidget::Mtune`.** Leads with
@@ -343,7 +343,7 @@ generic `MediaPlayer` pill stays separate (Spotify / browser / mpd).
 - **DESIGN §8b (phase 6, optional):** a "Tune / Music" settings page
   (`mtune_settings.rs`, copy `idle_settings.rs`) — library roots as
   reorder rows, `on_start`, `close_to_tray`, `replaygain`, `gapless`.
-  Writes `~/.config/margo/mtune.toml` directly; mtune re-reads on change.
+  Writes `~/.config/mandir/mtune.toml` directly; mtune re-reads on change.
   **Not** `config_manager()` (separate world). Phase 1–5 rely on the bar
   menu's folder picker for the essential need.
 
@@ -362,7 +362,7 @@ mtune loads CSS in order:
    `mtune.toml`.
 
 Font: the reskin sets a monospace-leaning stack (matching the reference
-screenshot); user-overridable. `app_id = org.margo.Tune` lets margo
+screenshot); user-overridable. `app_id = org.mandir.Tune` lets mandir
 window rules target the window (float, tag pin, screencast blackout…).
 
 ## Testing
@@ -371,7 +371,7 @@ window rules target the window (float, tag pin, screencast blackout…).
   round-trip, `~` expansion, defaults), `library/scanner.rs` (fixture
   tree → expected track list, extension filter, recursion depth),
   `library/index.rs` (mtime invalidation), `sort.rs` (exists).
-- **D-Bus:** smoke the `org.margo.Tune` interface against a stub service
+- **D-Bus:** smoke the `org.mandir.Tune` interface against a stub service
   (method signatures + property reads).
 - **CSS:** a `CssProvider` parse-error test over the gresource-embedded
   `style.css` (existing pattern).
@@ -392,7 +392,7 @@ window rules target the window (float, tag pin, screencast blackout…).
 |---|---|---|
 | **1 — Fork + workspace** | §2 build swap + de-brand; `cargo build -p mtune` green; app runs with old behaviour, new name/theme scaffold | `just check` green, grep-gate clean, app opens + plays a folder |
 | **2 — Directory library** | `src/library/` (config / scanner / watcher / index); auto-load on launch; `mtune.toml` | empty config → `~/Music` scanned recursively + playing; watcher picks up a new file |
-| **3 — D-Bus + tray** | `org.margo.Tune` iface + `TrackList`; `ksni` tray + dbusmenu; `hold()` keep-alive; close-to-tray | tray icon in margo's `system_tray`, controls work, windowless playback |
+| **3 — D-Bus + tray** | `org.mandir.Tune` iface + `TrackList`; `ksni` tray + dbusmenu; `hold()` keep-alive; close-to-tray | tray icon in mandir's `system_tray`, controls work, windowless playback |
 | **4 — Shell pill + menu** | `BarWidget::Mtune` + `MenuType::Mtune` (11 points) + `mtune_service()` + `MenuKind::Mtune` §8a | pill + `mshellctl menu mtune` + Settings move/resize all work |
 | **5 — Reskin + theme** | `style.css` re-theme, icons, matugen file-read, font; color-thief toggle | reference-screenshot layout + matugen accent; design-lint green |
 | **6 — Settings page (opt.)** | §8b "Tune / Music" page (root reorder + knobs) | page writes `mtune.toml`, mtune live-re-reads |

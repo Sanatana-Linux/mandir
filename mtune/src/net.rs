@@ -12,7 +12,7 @@ use gtk::gio;
 
 /// Sent on every request; radio-browser.info asks clients to identify.
 pub fn user_agent() -> String {
-    format!("mtune/{} (margo)", crate::config::VERSION)
+    format!("mtune/{} (mandir)", crate::config::VERSION)
 }
 
 const TIMEOUT: Duration = Duration::from_secs(15);

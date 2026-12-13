@@ -5,7 +5,7 @@
 #
 # Why groups at all: cargo unifies features within one invocation, so
 # building the compositor together with the tokio/zbus shell stack would
-# switch shell-only features on in margo's shared deps (margo then panics
+# switch shell-only features on in mandir's shared deps (mandir then panics
 # at startup with "there is no reactor running"). Each group is its own
 # `cargo build`; the PKGBUILD's build() comments say why each crate sits
 # where it does. The PKGBUILD and install.sh still spell their groups out
@@ -23,8 +23,8 @@
 # builds the argument list itself, so the caller's shell never word-splits it.
 set -euo pipefail
 
-compositor="margo start-margo mctl mlock mlayout mscreenshot mvisual mlogind mpower mdots mcal mtm"
-shell="mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mgreet margo-portal mshell-privileged"
+compositor="mandir start-mandir mctl mlock mlayout mscreenshot mvisual mlogind mpower mdots mcal mtm"
+shell="mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mgreet mandir-portal mshell-privileged"
 # Built on its own (its async-io zbus stack must not unify with the shell's tokio).
 mtune="mtune"
 

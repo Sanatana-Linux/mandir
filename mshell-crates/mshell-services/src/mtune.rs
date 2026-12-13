@@ -1,4 +1,4 @@
-//! Bridge to the `mtune` music player's supplementary `org.margo.Tune`
+//! Bridge to the `mtune` music player's supplementary `org.mandir.Tune`
 //! D-Bus interface — the library / queue surface standard MPRIS can't
 //! express. Powers the shell's dedicated Tune bar pill + menu.
 //!
@@ -22,16 +22,16 @@ use zbus::names::BusName;
 use crate::tokio_rt;
 
 // mtune serves this interface on its MPRIS server connection — the
-// GApplication owns the bare `org.margo.Tune` name, so the supplementary
+// GApplication owns the bare `org.mandir.Tune` name, so the supplementary
 // interface is reached via the MPRIS well-known name instead.
-pub const BUS_NAME: &str = "org.mpris.MediaPlayer2.org.margo.Tune";
-const OBJECT_PATH: &str = "/org/margo/Tune";
-const IFACE: &str = "org.margo.Tune";
+pub const BUS_NAME: &str = "org.mpris.MediaPlayer2.org.mandir.Tune";
+const OBJECT_PATH: &str = "/org/mandir/Tune";
+const IFACE: &str = "org.mandir.Tune";
 
-/// Live `org.margo.Tune` state, read/watched by the Tune bar pill + menu
+/// Live `org.mandir.Tune` state, read/watched by the Tune bar pill + menu
 /// with the same `Property<T>` shape as every wayle-* field.
 pub struct MtunePlayer {
-    /// `mtune` is running and owns `org.margo.Tune`.
+    /// `mtune` is running and owns `org.mandir.Tune`.
     pub running: Property<bool>,
     pub radio_stations: Property<Vec<(String, String, String, String)>>,
     pub is_live: Property<bool>,
@@ -234,7 +234,7 @@ pub fn mtune_service() -> Arc<MtuneService> {
         .clone()
 }
 
-/// Watch `org.margo.Tune`: mirror its properties into [`MtunePlayer`],
+/// Watch `org.mandir.Tune`: mirror its properties into [`MtunePlayer`],
 /// refreshing on every `Changed` signal and on name owner changes.
 pub fn spawn_mtune_watcher() {
     let service = mtune_service();
@@ -280,7 +280,7 @@ async fn run(p: &MtunePlayer) -> zbus::Result<()> {
         .await?;
 
     // Second proxy for the live MPRIS `Position` (µs) — the custom
-    // `org.margo.Tune::Position` is only a coalesced snapshot, so a
+    // `org.mandir.Tune::Position` is only a coalesced snapshot, so a
     // moving progress bar reads MPRIS instead, polled once a second
     // while playing.
     let mpris = zbus::proxy::Builder::<zbus::Proxy>::new(&conn)

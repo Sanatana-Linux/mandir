@@ -1,5 +1,5 @@
 //! Pure window-placement helpers (no I/O) for `mshellctl play snap`.
-//! Ported from `mplay`'s `geometry.rs` (itself a port of `margo-mpv.sh`'s
+//! Ported from `mplay`'s `geometry.rs` (itself a port of `mandir-mpv.sh`'s
 //! `cmd_move` corner-cycle math), so it stays unit-testable in isolation.
 
 /// A monitor (or window) rectangle in compositor logical coordinates.

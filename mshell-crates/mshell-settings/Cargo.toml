@@ -11,9 +11,9 @@ license.workspace = true
 dirs.workspace = true
 fontconfig.workspace = true
 futures.workspace = true
-margo-config = { path = "../../margo-config" }
-margo-fs.workspace = true
-margo-logging = { path = "../../margo-logging" }
+mandir-config = { path = "../../mandir-config" }
+mandir-fs.workspace = true
+mandir-logging = { path = "../../mandir-logging" }
 mcal.workspace = true
 mctl = { path = "../../mctl" }
 mpower = { path = "../../mpower" }
@@ -25,7 +25,7 @@ mshell-config.workspace = true
 mshell-image.workspace = true
 mshell-launcher.workspace = true
 mshell-logging.workspace = true
-mshell-margo-client.workspace = true
+mshell-mandir-client.workspace = true
 mshell-matugen.workspace = true
 mshell-plugins.workspace = true
 mshell-privileged.workspace = true

@@ -1,14 +1,14 @@
-# margo IPC
+# mandir IPC
 
-margo's control IPC is a single **Unix-domain socket**. It replaces the
+mandir's control IPC is a single **Unix-domain socket**. It replaces the
 old `dwl-ipc-unstable-v2` Wayland protocol and the polled `state.json`
 file — both removed.
 
 ## Socket
 
-- Path: `$XDG_RUNTIME_DIR/margo/margo-ipc.sock`
-  (fallback `/run/user/<uid>/margo/margo-ipc.sock`).
-- margo exports `MARGO_SOCKET=<path>` into its own environment and into
+- Path: `$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock`
+  (fallback `/run/user/<uid>/mandir/mandir-ipc.sock`).
+- mandir exports `MANDIR_SOCKET=<path>` into its own environment and into
   every child it spawns, so clients and scripts find it without
   re-deriving the path.
 - `SOCK_STREAM`. Requests are UTF-8, **one request per `\n`-terminated
@@ -64,13 +64,13 @@ error frame; the connection stays open.
 ## dispatch
 
 `dispatch <action> [args…]` runs the same actions as `bind = …` lines.
-Positional args map onto margo's `Arg`: args 1–3 parse as numbers
+Positional args map onto mandir's `Arg`: args 1–3 parse as numbers
 (`i` / `i2` / `f`), arg 4 → `v` (primary string), arg 5 → `v2`. A single
 non-numeric first arg also fills `v` (the `spawn` / `theme` / `run_script`
 shape). Run `mctl actions --verbose` for the full catalogue.
 
 The reply is `{"ok":true}` once the action ran. `{"ok":false,"error":…}`
-means it did not: an unknown action, a `reload` margo refused (the running
+means it did not: an unknown action, a `reload` mandir refused (the running
 config stays), a mirror request it turned down, or an output action
 (`disable_output`, `enable_output`, `toggle_output`, `dpms … <name>`,
 `resetmfact <name>`) naming no output — or switching off the last output
@@ -78,9 +78,9 @@ that is on. `mctl dispatch` exits non-zero on it.
 
 ## Runtime wallpaper
 
-A shell can hand margo its wallpaper instead of painting it in a
+A shell can hand mandir its wallpaper instead of painting it in a
 full-screen layer surface (a whole swapchain for a static image: four
-output-sized buffers under GTK's Vulkan renderer). margo draws it from one
+output-sized buffers under GTK's Vulkan renderer). mandir draws it from one
 texture where the configured `wallpaper` would be, in screenshots and
 casts, and in every scroller-overview cell.
 
@@ -92,7 +92,7 @@ dispatch wallpaper_clear  [*|OUTPUT[,…]] [owner=<tag>]
 
 `*` is every output without an entry of its own. `<path>` is absolute; a
 headed `.raw` (`[u32 LE width][u32 LE height][RGBA]`) is read before the
-reply, so `{"ok":true}` means margo holds the pixels and the file can be
+reply, so `{"ok":true}` means mandir holds the pixels and the file can be
 deleted. Other formats decode in the background (`ok` = queued; watch
 `pending` / `error` in `get wallpaper`). `fit` is
 `cover|contain|fill|center|scale-down` (the `wallpaper_fit` names); `bg`
@@ -100,13 +100,13 @@ fills the output under the image; `fade` crossfades from the previous
 image (GTK's ease-out cubic); `owner` scopes a later `wallpaper_clear`.
 A missing `fit` / `bg` / `owner` keeps the entry's previous one. mshell
 uses this (owner `mshell`) and keeps its own windows when the reply is not
-`ok` — an older margo answers `unknown action`.
+`ok` — an older mandir answers `unknown action`.
 
 ## Examples
 
 ```sh
 # one-shot query from any language / shell
-printf 'get state\n' | socat - "UNIX-CONNECT:$MARGO_SOCKET"
+printf 'get state\n' | socat - "UNIX-CONNECT:$MANDIR_SOCKET"
 
 # via the reference client
 mctl get clients

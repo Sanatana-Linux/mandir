@@ -52,7 +52,7 @@ pub(super) enum IPCCommand {
     /// round-trip.
     Local(LocalCommand),
     Twilight,
-    MargoLayoutMenu,
+    MandirLayoutMenu,
     Weather,
     Keybinds,
     AlarmClock,

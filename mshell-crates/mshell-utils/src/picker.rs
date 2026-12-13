@@ -24,9 +24,9 @@ fn extract_hex_color(s: &str) -> Option<String> {
     None
 }
 
-/// Spawn margo's native `mpicker` and capture its stdout hex.
+/// Spawn mandir's native `mpicker` and capture its stdout hex.
 /// No hyprpicker fallback — mpicker is the canonical picker
-/// across margo (frozen screencap + zoom lens, ships with this
+/// across mandir (frozen screencap + zoom lens, ships with this
 /// workspace). If mpicker is missing the spawn fails fast so the
 /// caller logs the real problem instead of silently degrading.
 /// We don't pass `-a` because the caller (`spawn_color_picker`)

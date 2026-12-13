@@ -1,6 +1,6 @@
 # mpower
 
-**Automatic power-profile manager for margo.**
+**Automatic power-profile manager for mandir.**
 
 `mpower` is a small, long-lived user daemon that picks the right
 [power-profiles-daemon](https://gitlab.freedesktop.org/upower/power-profiles-daemon)
@@ -57,7 +57,7 @@ pause is forgotten on logout.
 
 ## Configuration
 
-Config lives at **`~/.config/margo/mpower.toml`** (honours `XDG_CONFIG_HOME`).
+Config lives at **`~/.config/mandir/mpower.toml`** (honours `XDG_CONFIG_HOME`).
 It is read fresh every tick, so edits — whether from the settings page or by
 hand — take effect on the next tick without a restart. A missing or partial
 file is filled in from the defaults below, so you only need to write the keys
@@ -110,10 +110,10 @@ systemctl --user enable --now mpower.service
 
 ### Coexisting with other compositors
 
-mpower is **margo-specific** — it would fight any other auto-profile daemon
+mpower is **mandir-specific** — it would fight any other auto-profile daemon
 over `powerprofilesctl`. The shipped unit therefore carries
-`ConditionEnvironment=XDG_CURRENT_DESKTOP=margo`, so it only starts under a
-margo session.
+`ConditionEnvironment=XDG_CURRENT_DESKTOP=mandir`, so it only starts under a
+mandir session.
 
 If you run other compositors (Hyprland, niri, mango, …) with their own
 auto-profile tool (e.g. `ppp-auto-profile`), give *that* unit the inverse
@@ -121,7 +121,7 @@ condition so the two never run together — both can stay enabled:
 
 ```ini
 # in ppp-auto-profile.service / .timer, under [Unit]:
-ConditionEnvironment=!XDG_CURRENT_DESKTOP=margo
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=mandir
 ```
 
 The session identity (`XDG_CURRENT_DESKTOP`) is exported into the systemd

@@ -291,7 +291,7 @@ pub fn down_count(results: &[HostStatus]) -> usize {
 
 /// Why checks can't run here, if they can't.
 pub fn unavailable() -> Option<&'static str> {
-    (!margo_fs::path::on_path("ping")).then_some("ping is not installed (package iputils)")
+    (!mandir_fs::path::on_path("ping")).then_some("ping is not installed (package iputils)")
 }
 
 async fn check(host: String, timeout_secs: u32) -> HostState {

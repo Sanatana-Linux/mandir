@@ -1,7 +1,7 @@
-//! `mscreenshot` — margo's screenshot helper.
+//! `mscreenshot` — mandir's screenshot helper.
 //!
 //! Replaces the old `scripts/screenshot` bash helper and the
-//! short-lived in-compositor capture path. Lives in the margo
+//! short-lived in-compositor capture path. Lives in the mandir
 //! workspace as a sibling binary to `mctl` and `mlayout`,
 //! so it ships in the same package and can be invoked by the
 //! compositor's `screenshot-*` dispatch actions OR directly by
@@ -25,8 +25,8 @@
 //! (`rec`, `area`, `screen`, `window`, plus the short aliases
 //! `rc`/`rf`/`ri`/`sc`/`sf`/`si`/`sec`/`wc`/`wf`/`wi` and the
 //! `open`/`dir` shortcuts) is preserved. The dispatch wiring in
-//! `margo/src/dispatch/mod.rs` now calls `mscreenshot <mode>`
-//! instead of `margo-screenshot <mode>`.
+//! `mandir/src/dispatch/mod.rs` now calls `mscreenshot <mode>`
+//! instead of `mandir-screenshot <mode>`.
 
 mod measure;
 mod ocr;
@@ -44,8 +44,8 @@ use clap::{Parser, Subcommand};
 #[command(
     name = "mscreenshot",
     version,
-    about = "Screenshot helper for margo — capture, edit, save, clipboard.",
-    long_about = "Screenshot helper for margo. Each subcommand spawns the\n\
+    about = "Screenshot helper for mandir — capture, edit, save, clipboard.",
+    long_about = "Screenshot helper for mandir. Each subcommand spawns the\n\
                   appropriate underlying tool (grim / slurp / wl-copy / an\n\
                   editor like swappy or satty) and ships the result through\n\
                   the standard save+clipboard pipeline.\n\
@@ -300,12 +300,12 @@ fn run(cli: &Cli) -> Result<()> {
 fn require_capture_tools(source: CaptureSource) -> Result<()> {
     require("grim")?;
     if matches!(source, CaptureSource::Region) {
-        // slurp is only required when MARGO_REGION_GEOM isn't set —
-        // margo's W2.1 in-compositor selector pre-fills the env so
-        // we skip slurp entirely. Outside margo (or with the env
+        // slurp is only required when MANDIR_REGION_GEOM isn't set —
+        // mandir's W2.1 in-compositor selector pre-fills the env so
+        // we skip slurp entirely. Outside mandir (or with the env
         // unset) the legacy slurp-spawning path applies.
-        let pre_geom = std::env::var("MARGO_REGION_GEOM").unwrap_or_default();
-        if pre_geom.trim().is_empty() && !margo_fs::path::on_path("mshellctl") {
+        let pre_geom = std::env::var("MANDIR_REGION_GEOM").unwrap_or_default();
+        if pre_geom.trim().is_empty() && !mandir_fs::path::on_path("mshellctl") {
             require("slurp")?;
         }
     }
@@ -426,7 +426,7 @@ fn run_ocr(
     screen: bool,
     translate: Option<Option<&str>>,
 ) -> Result<()> {
-    if !margo_fs::path::on_path("tesseract") {
+    if !mandir_fs::path::on_path("tesseract") {
         bail!("OCR needs `tesseract` (pacman -S tesseract tesseract-data-eng)");
     }
     require("wl-copy")?;
@@ -507,7 +507,7 @@ fn run_measure() -> Result<()> {
 }
 
 fn run_qr(cli: &Cli) -> Result<()> {
-    if !margo_fs::path::on_path("zbarimg") {
+    if !mandir_fs::path::on_path("zbarimg") {
         bail!("QR / barcode scan needs `zbarimg` (pacman -S zbar)");
     }
     require("wl-copy")?;
@@ -654,7 +654,7 @@ fn capture_all(dest: &Path) -> Result<()> {
 fn capture_region(dest: &Path) -> Result<()> {
     // Region geometry source preference, in order:
     //
-    //   1. `MARGO_REGION_GEOM` env (W2.1 path). The in-compositor
+    //   1. `MANDIR_REGION_GEOM` env (W2.1 path). The in-compositor
     //      selector still uses this when it spawns mscreenshot
     //      directly post-commit, so it stays the fast path.
     //   2. `mshellctl screenshot select-region` IPC bridge. Reaches
@@ -686,7 +686,7 @@ fn capture_region(dest: &Path) -> Result<()> {
 /// size while dragging (the in-shell selector always does). Errors on
 /// cancel.
 fn select_region_geom(show_size: bool) -> Result<String> {
-    let geom_owned = std::env::var("MARGO_REGION_GEOM").unwrap_or_default();
+    let geom_owned = std::env::var("MANDIR_REGION_GEOM").unwrap_or_default();
     let geom = if !geom_owned.trim().is_empty() {
         geom_owned.trim().to_string()
     } else if let Some(g) = try_mshell_select_region() {
@@ -715,7 +715,7 @@ fn select_region_geom(show_size: bool) -> Result<String> {
 /// `Some("")` is treated as a real cancel (the user did launch
 /// the selector and dismissed it).
 fn try_mshell_select_region() -> Option<String> {
-    if !margo_fs::path::on_path("mshellctl") {
+    if !mandir_fs::path::on_path("mshellctl") {
         return None;
     }
     let out = Command::new("mshellctl")
@@ -900,7 +900,7 @@ fn edit(input: &Path) -> Result<Option<PathBuf>> {
 fn pick_editor() -> Option<String> {
     pick_editor_from(
         std::env::var("SCREENSHOT_EDITOR").ok().as_deref(),
-        margo_fs::path::on_path,
+        mandir_fs::path::on_path,
     )
 }
 
@@ -912,7 +912,7 @@ fn pick_editor_from(forced: Option<&str>, on_path: impl Fn(&str) -> bool) -> Opt
     {
         return Some(forced.to_string());
     }
-    // Satty is the preferred annotation tool across margo (and the
+    // Satty is the preferred annotation tool across mandir (and the
     // shell scripts agree — `screenshot` and `scripts/screenshot`
     // both call satty first). swappy stays in the fallback chain
     // for users who still have it on PATH but not satty; gimp/
@@ -1025,7 +1025,7 @@ fn default_filename() -> String {
 /// `YYYY-MM-DD_HH-MM-SS` in local time (shared clock with mshell's
 /// screenshot/recording names and the log files).
 fn current_timestamp() -> String {
-    margo_logging::local_timestamp("%Y-%m-%d_%H-%M-%S")
+    mandir_logging::local_timestamp("%Y-%m-%d_%H-%M-%S")
 }
 
 // ── Open / dir ──────────────────────────────────────────────
@@ -1073,7 +1073,7 @@ fn open_save_dir() -> Result<()> {
 // ── Helpers ─────────────────────────────────────────────────
 
 fn require(cmd: &str) -> Result<()> {
-    if margo_fs::path::on_path(cmd) {
+    if mandir_fs::path::on_path(cmd) {
         Ok(())
     } else {
         bail!(
@@ -1354,7 +1354,7 @@ mod tests {
         assert!(focused_output_name_in(&json!({ "outputs": "DP-1" })).is_err());
     }
 
-    /// `mctl status --json` is margo's `get state` snapshot: focus is a
+    /// `mctl status --json` is mandir's `get state` snapshot: focus is a
     /// `focused` flag on the entry in `clients`, outputs carry no window.
     #[test]
     fn window_geometry_comes_from_the_focused_client() {

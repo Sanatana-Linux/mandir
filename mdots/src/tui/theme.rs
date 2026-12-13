@@ -1,7 +1,7 @@
-//! TUI colour theme, optionally driven by margo's matugen palette.
+//! TUI colour theme, optionally driven by mandir's matugen palette.
 //!
 //! On first use the theme is loaded once (cached in a [`OnceLock`]) from
-//! `~/.cache/margo/mshell-colors.toml` — the same Material You palette the
+//! `~/.cache/mandir/mshell-colors.toml` — the same Material You palette the
 //! shell and `mvpn`/`mlogind` read — so the TUI's accent matches the rest of
 //! the desktop. If that file is missing or unreadable, a fixed fallback
 //! palette is used, so the TUI always has sensible colours.
@@ -75,9 +75,9 @@ fn load() -> Theme {
         .unwrap_or_else(Theme::fallback)
 }
 
-/// `~/.cache/margo/mshell-colors.toml`.
+/// `~/.cache/mandir/mshell-colors.toml`.
 fn palette_path() -> Option<PathBuf> {
-    Some(dirs::cache_dir()?.join("margo").join("mshell-colors.toml"))
+    Some(dirs::cache_dir()?.join("mandir").join("mshell-colors.toml"))
 }
 
 /// Pull the accent (`primary_color.base`) and its on-colour

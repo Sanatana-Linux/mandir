@@ -582,7 +582,7 @@ impl Component for PluginsSettingsModel {
                 self.state
                     .set_keybind_override(&plugin, &bind_id, combo.trim());
                 let _ = self.store.save_state(&self.state);
-                let _ = mshell_plugins::keybinds::sync_with_margo(&self.store);
+                let _ = mshell_plugins::keybinds::sync_with_mandir(&self.store);
                 self.status = if combo.trim().is_empty() {
                     format!("Disabled {plugin} · {bind_id}.")
                 } else {
@@ -592,7 +592,7 @@ impl Component for PluginsSettingsModel {
             PluginsSettingsInput::ResetKeybindOverride { plugin, bind_id } => {
                 self.state.clear_keybind_override(&plugin, &bind_id);
                 let _ = self.store.save_state(&self.state);
-                let _ = mshell_plugins::keybinds::sync_with_margo(&self.store);
+                let _ = mshell_plugins::keybinds::sync_with_mandir(&self.store);
                 self.status = format!("Reset {plugin} · {bind_id} to default.");
             }
         }

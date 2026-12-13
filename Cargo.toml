@@ -1,11 +1,11 @@
 [workspace]
 members = [
-    "margo",
-    "margo-config",
-    "margo-fs",
-    "margo-layouts",
-    "margo-logging",
-    "margo-portal",
+    "mandir",
+    "mandir-config",
+    "mandir-fs",
+    "mandir-layouts",
+    "mandir-logging",
+    "mandir-portal",
     "mcal",
     "mctl",
     "mdots",
@@ -24,7 +24,7 @@ members = [
     "mvpn-proto",
     "mvisual",
     "mwizard",
-    "start-margo",
+    "start-mandir",
     # Shell — port of OkShell. 3 binaries (mshell, mshellctl,
     # mshellshare) + 39 helper crates under mshell-crates/
     # (scripts/crate-table.sh lists them).
@@ -48,7 +48,7 @@ members = [
     "mshell-crates/mshell-ipc",
     "mshell-crates/mshell-lockscreen",
     "mshell-crates/mshell-logging",
-    "mshell-crates/mshell-margo-client",
+    "mshell-crates/mshell-mandir-client",
     "mshell-crates/mshell-matugen",
     "mshell-crates/mshell-notification-popups",
     "mshell-crates/mshell-osd",
@@ -84,7 +84,7 @@ resolver = "2"
 version = "5.7.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/kenanpelit/margo"
+repository = "https://github.com/kenanpelit/mandir"
 rust-version = "1.93"
 
 # Clippy lints we accept project-wide (advisory in CI). Allowed
@@ -169,7 +169,7 @@ ureq = "2"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 thiserror = "2.0"
 
-# Compositor + protocol stack (margo, mlock, …)
+# Compositor + protocol stack (mandir, mlock, …)
 calloop = { version = "0.14", features = ["executor", "futures-io", "signals"] }
 wayland-server = "0.31"
 wayland-client = "0.31"
@@ -250,7 +250,7 @@ memmap2 = "0.9"
 # Native async MPD client (tokio) — idle-based push updates + album_art.
 mpd_client = "1.4"
 nix = { version = "0.31", features = ["signal", "user"] }
-# Pre-release on purpose: margo's config watcher filters events in the kernel
+# Pre-release on purpose: mandir's config watcher filters events in the kernel
 # with `Config::with_event_kinds` / `EventKindMask` (the fix for auto-reload
 # re-triggering itself), which only 9.0 has; 8.2.1, the newest stable, does
 # not. Pinned exactly because cargo treats every 9.0.0-rc as compatible with
@@ -283,7 +283,7 @@ zbus = "5"
 # Wayle service crates (audio / battery / bt / brightness / media /
 # network / sysinfo / systray / weather …). `wayle-hyprland` is
 # intentionally excluded — replaced by the in-tree
-# `mshell-margo-client` crate that talks margo's Unix IPC socket
+# `mshell-mandir-client` crate that talks mandir's Unix IPC socket
 # (`watch state`) + foreign-toplevel-list instead of Hyprland's socket.
 wayle-audio = "0.1"
 wayle-battery = "0.1"
@@ -303,7 +303,7 @@ wayle-weather = "0.1"
 
 # Internal crates — paths relative to workspace root.
 mcal = { path = "mcal" }
-margo-fs = { path = "margo-fs" }
+mandir-fs = { path = "mandir-fs" }
 mvpn-proto = { path = "mvpn-proto" }
 mshell-auth = { path = "mshell-crates/mshell-auth" }
 mshell-cache = { path = "mshell-crates/mshell-cache" }
@@ -323,7 +323,7 @@ mshell-image = { path = "mshell-crates/mshell-image" }
 mshell-ipc = { path = "mshell-crates/mshell-ipc" }
 mshell-lockscreen = { path = "mshell-crates/mshell-lockscreen" }
 mshell-logging = { path = "mshell-crates/mshell-logging" }
-mshell-margo-client = { path = "mshell-crates/mshell-margo-client" }
+mshell-mandir-client = { path = "mshell-crates/mshell-mandir-client" }
 mshell-matugen = { path = "mshell-crates/mshell-matugen" }
 mshell-notification-popups = { path = "mshell-crates/mshell-notification-popups" }
 mshell-osd = { path = "mshell-crates/mshell-osd" }
@@ -375,7 +375,7 @@ lto = "thin"
 # Keep symbols + line tables in the built binary so crashes (looking at
 # you, mesa abort inside the render path on overview trigger) can be
 # symbolized. The PKGBUILD's `debug` option then moves them into the
-# separate `margo-git-debug` package (/usr/lib/debug); install.sh's
+# separate `mandir-git-debug` package (/usr/lib/debug); install.sh's
 # Debian path and `just` install them in the binary as built. Default
 # `cargo install` strips; this prevents that.
 strip = "none"
@@ -403,7 +403,7 @@ codegen-units = 1
 
 # ── Vendored patches ─────────────────────────────────────────────────
 # wayle-notification is vendored (verbatim copy of 0.1.3 + a contained
-# margo extension): KDE-style inline reply — the `inline-reply`
+# mandir extension): KDE-style inline reply — the `inline-reply`
 # capability, `Notification::reply(text)` and the
 # `NotificationReplied(id, text)` signal — plus advertising `sound`
 # (the shell plays notification sounds + honours sound hints), and

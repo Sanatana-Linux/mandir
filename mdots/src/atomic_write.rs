@@ -1,4 +1,4 @@
-//! mdots' own state files go through the shared `margo_fs::atomic_write`
+//! mdots' own state files go through the shared `mandir_fs::atomic_write`
 //! (fsynced unique tmp sibling + rename, parent dirs created, the tmp file
 //! removed on failure). Plain `fs::write` truncates in place, so a crash or
 //! a full disk would leave a corrupt state file and `mdots` would forget
@@ -12,7 +12,7 @@ use std::path::Path;
 /// Atomically write `contents` to `path`, creating parent directories
 /// as needed.
 pub(crate) fn write_atomic(path: &Path, contents: &str) -> Result<()> {
-    margo_fs::atomic_write::atomic_write(path, contents.as_bytes())
+    mandir_fs::atomic_write::atomic_write(path, contents.as_bytes())
         .with_context(|| format!("writing {path:?} atomically"))
 }
 

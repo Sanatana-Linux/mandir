@@ -107,7 +107,7 @@ if [ -f "$root/justfile" ]; then
     report "justfile installs" "$(comm -23 <(echo "$pk_bins") <(echo "$just_bins"))" ""
     # Programs packaged outside /usr/bin (D-Bus / pkexec helpers) and the
     # polkit actions they run under: a dev install without them leaves
-    # mshell saying "reinstall margo" (mshell_privileged::MISSING), or a
+    # mshell saying "reinstall mandir" (mshell_privileged::MISSING), or a
     # stale helper without the shell's newest verbs.
     pk_extra="$(body "$pkgbuild" package |
         grep -oE '"target/release/[A-Za-z0-9_-]+" +"\$pkgdir/[^"]+"|"\$pkgdir/usr/share/polkit-1/actions/[^"]+"' |

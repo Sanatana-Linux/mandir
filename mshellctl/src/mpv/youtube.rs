@@ -2,7 +2,7 @@
 //! video-id extraction, the resume/history store (`progress.json`) and the
 //! resume decision.
 //!
-//! `progress.json` lives in `$XDG_STATE_HOME/margo/youtube/` and is
+//! `progress.json` lives in `$XDG_STATE_HOME/mandir/youtube/` and is
 //! written only by `mshellctl` (the `play` hints and the `__track`
 //! position tracker), always as a locked read-modify-write so the two
 //! never clobber each other. The launcher only reads it (history +
@@ -177,9 +177,9 @@ pub fn now_secs() -> u64 {
         .unwrap_or(0)
 }
 
-/// `$XDG_STATE_HOME/margo/youtube`.
+/// `$XDG_STATE_HOME/mandir/youtube`.
 pub fn state_dir() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo").join("youtube")
+    mandir_fs::xdg::state_home().join("mandir").join("youtube")
 }
 
 /// The store at `dir/progress.json`. Every mutation is a locked
@@ -216,7 +216,7 @@ impl ProgressStore {
         let path = self.file();
         let mut data = match std::fs::read_to_string(&path) {
             Ok(raw) => serde_json::from_str::<ProgressFile>(&raw).map_err(|e| {
-                let _ = margo_fs::side_file::backup_broken(&path);
+                let _ = mandir_fs::side_file::backup_broken(&path);
                 std::io::Error::new(
                     std::io::ErrorKind::InvalidData,
                     format!(
@@ -232,7 +232,7 @@ impl ProgressStore {
         data.trim();
         let body = serde_json::to_vec_pretty(&data)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-        margo_fs::atomic_write::atomic_write(&path, &body)
+        mandir_fs::atomic_write::atomic_write(&path, &body)
     }
 
     /// Record that `id` started (hints + last-played stamp).

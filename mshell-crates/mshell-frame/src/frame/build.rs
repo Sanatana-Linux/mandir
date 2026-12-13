@@ -136,7 +136,7 @@ impl Frame {
                 BarOutput::MediaPlayerClicked => FrameInput::ToggleMenu(MenuId::MediaPlayer),
                 BarOutput::MtuneClicked => FrameInput::ToggleMenu(MenuId::Mtune),
                 BarOutput::LyricsClicked => FrameInput::ToggleMenu(MenuId::Lyrics),
-                BarOutput::MargoLayoutClicked => FrameInput::ToggleMenu(MenuId::MargoLayout),
+                BarOutput::MandirLayoutClicked => FrameInput::ToggleMenu(MenuId::MandirLayout),
                 BarOutput::TranslateClicked => FrameInput::ToggleMenu(MenuId::Translate),
                 BarOutput::ColorPickerClicked => FrameInput::ToggleMenu(MenuId::ColorPicker),
                 BarOutput::CloseMenu => FrameInput::CloseMenus,

@@ -1,6 +1,6 @@
 //! Tune bar pill — the dedicated entry point for the `mtune` folder-first
 //! music player. Distinct from the generic `MediaPlayer` MPRIS pill: it
-//! mirrors *only* `mtune` (via `mtune_service()` → `org.margo.Tune`) and
+//! mirrors *only* `mtune` (via `mtune_service()` → `org.mandir.Tune`) and
 //! its menu carries the library / folder-picker controls MPRIS can't
 //! express.
 //!
@@ -111,7 +111,7 @@ pub(crate) struct MtuneInit {}
 
 #[derive(Debug)]
 pub(crate) enum MtuneCommandOutput {
-    /// Any watched `org.margo.Tune` property moved — re-read the lot.
+    /// Any watched `org.mandir.Tune` property moved — re-read the lot.
     Refresh,
     /// Any `bars.widgets.mtune` field changed in Settings.
     ConfigChanged(TuneBarConfig),
@@ -494,7 +494,7 @@ fn apply(widgets: &MtuneModelWidgets, model: &MtuneModel) {
     widgets.label.set_max_width_chars(cfg.label_max_width_chars);
 
     if !model.running {
-        widgets.cover.set_icon_name(Some("org.margo.Tune-symbolic"));
+        widgets.cover.set_icon_name(Some("org.mandir.Tune-symbolic"));
         widgets.num.set_visible(false);
         widgets.label.set_visible(false);
         widgets.time.set_visible(false);

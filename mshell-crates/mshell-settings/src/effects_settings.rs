@@ -1,4 +1,4 @@
-//! Settings → Effects. Drop shadows + blur toggles in margo's `config.conf`.
+//! Settings → Effects. Drop shadows + blur toggles in mandir's `config.conf`.
 
 use crate::compositor_conf::{read_bool, read_int, set_and_reload};
 use crate::row::Row;

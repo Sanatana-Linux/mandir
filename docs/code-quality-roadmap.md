@@ -1,11 +1,11 @@
 # Code-quality roadmap
 
-A grounded review of margo (compositor + mshell shell) as a codebase, with
+A grounded review of mandir (compositor + mshell shell) as a codebase, with
 prioritised improvement work. Snapshot metrics (2026-11-05, v4.9.2): ~422k
 LOC Rust, 62 workspace crates, 2882 test fns, 343 `unsafe` sites,
 panic-ratchet baseline 389 (non-test `unwrap`/`expect`/`panic`/`unreachable`/
 `todo`/`unimplemented` calls). These figures
-come from [`scripts/metrics.sh`](https://github.com/kenanpelit/margo/blob/main/scripts/metrics.sh),
+come from [`scripts/metrics.sh`](https://github.com/kenanpelit/mandir/blob/main/scripts/metrics.sh),
 which is the canonical live source — run it for the current numbers rather than
 trusting this line, since the snapshot drifts between refreshes. (Earlier
 snapshots for trend: 2026-06-12 v1.0.3 was ~180k LOC / 53 crates / 765 tests;
@@ -30,7 +30,7 @@ files, and overlapping feature mechanisms.**
   ladder, wiring checklists). Rare and genuinely valuable.
 - Crate-level decomposition — 39+ focused crates with clean responsibility
   boundaries.
-- Test weight is on the riskiest layer: `margo-config` parser, session
+- Test weight is on the riskiest layer: `mandir-config` parser, session
   snapshot, nmcli parser.
 - WASM plugin tier with capability sandboxing — ambitious, well-scoped.
 - Perf + panic audit already done (2026-05-23).
@@ -56,7 +56,7 @@ files, and overlapping feature mechanisms.**
   page-list lives in exactly one table (blocked on the heterogeneous typed
   `Controller<…>` fields + the `#[relm4::component]` struct context).
 - [x] **Split the god files — `state.rs`.** ✅ Second pass: it had grown back
-  to ~2986 lines with ~160 `pub` fields; now **1201**. `MargoState`'s fields are
+  to ~2986 lines with ~160 `pub` fields; now **1201**. `MandirState`'s fields are
   grouped into `protocols: Protocols` (the 59 protocol globals,
   `state/protocols.rs`), `ipc: IpcServer`, `input_timers: InputTimers`,
   `twilight: Twilight` and `output_pending: OutputPending`, each with its own
@@ -64,14 +64,14 @@ files, and overlapping feature mechanisms.**
   `scripts/file-size-gate.sh` (in `just check` and CI) now fails if `state.rs`
   passes its limit in `scripts/file-size-limits.txt`; raising the limit needs a
   `FILE-SIZE-RAISE:` trailer. Earlier pass (1.0.6): 4045 → 2441, lifted into
-  sibling `impl MargoState` blocks:
+  sibling `impl MandirState` blocks:
   `state/window_rules.rs` (window/tag rules + placement), `state/arrange.rs`
   (the tiling-arrange cluster incl. the ~526-line `arrange_monitor`),
   `state/focus_methods.rs` (keyboard-focus + pointer-monitor), `state/dpms.rs`,
   and `apply_theme_preset` beside its `ThemeBaseline` in `state/theme.rs`.
   Still oversized (sizes at 4.5.0): `mctl/src/bin/mctl.rs` 3236,
   `mshell-settings/src/settings.rs` 3016, `backend/udev/render_elements.rs`
-  2738 (the old `udev/mod.rs` 3868 was split into `margo/src/backend/udev/`;
+  2738 (the old `udev/mod.rs` 3868 was split into `mandir/src/backend/udev/`;
   `mod.rs` is 1873 now), `mshell-frame/src/frame.rs` 2304.
 - [x] **Unify overlapping mechanisms.** ✅ The per-tag layout ambiguity is
   resolved: `state/window_rules.rs` builds a `taglayout_tags` set and gates
@@ -147,12 +147,12 @@ files, and overlapping feature mechanisms.**
   `unsafe-libyaml` (RUSTSEC-2024-0449) are gone from the tree. Rejected:
   `serde_yml` (RUSTSEC-2025-0068, unsound + archived), `serde_yaml_ng` (still
   on `unsafe-libyaml`), `serde_norway` (no release since 2024-12). Golden files
-  in mshell-config (`tests/fixtures/margo.*.yaml`, written by serde_yaml 0.9)
+  in mshell-config (`tests/fixtures/mandir.*.yaml`, written by serde_yaml 0.9)
   pin the bytes a real profile is rewritten with.
 - [ ] **Dwindle "smart focusdir"** (mango 0.17, `4cf6e1cd`). mango remembers
   the most-recently-focused window within the split branch you enter, via a
-  persistent per-tag binary split tree (`pertag->dwindle_root`). Margo's
-  `dwindle()` (`margo-layouts/src/algorithms.rs`) is a stateless pure
+  persistent per-tag binary split tree (`pertag->dwindle_root`). Mandir's
+  `dwindle()` (`mandir-layouts/src/algorithms.rs`) is a stateless pure
   function recomputed from client order on every arrange — there's no tree
   to hang "which branch was last focused" on. Doing this properly means
   giving dwindle a persistent per-tag split-tree state (insertion/removal
@@ -163,7 +163,7 @@ files, and overlapping feature mechanisms.**
 ## Low priority / quick wins
 
 - [x] **Build/deploy ergonomics**: shipped — the repo-root `justfile`
-  (`just margo` / `shell` / `cli` / `helpers` / `all`, `just check` = the CI
+  (`just mandir` / `shell` / `cli` / `helpers` / `all`, `just check` = the CI
   gate set) documents the compositor-vs-shell restart split in its header.
 - [x] **CI gate**: shipped — `ci.yml` runs build/test/clippy (`-D warnings`) +
   `mctl check-config`; `smoke.yml` runs the winit smoke under Xvfb.

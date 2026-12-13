@@ -86,11 +86,11 @@ pub fn variables_path() -> PathBuf {
 }
 
 /// The baked backdrop's published path, `/var/lib/mgreet/background.raw`. The
-/// GUI greeter's throwaway margo config is pointed here (see
+/// GUI greeter's throwaway mandir config is pointed here (see
 /// `write_greeter_conf`) so the compositor's first frame is the same blurred
 /// wallpaper `mgreet` paints — no flash of the packaged default in between.
 /// World-readable (see [`sync`]), so the unprivileged greeter can load it. The
-/// `[u32 LE w][u32 LE h][RGBA]` contract is shared with margo's raw loader.
+/// `[u32 LE w][u32 LE h][RGBA]` contract is shared with mandir's raw loader.
 pub fn background_path() -> PathBuf {
     Path::new(STATE_DIR).join(BACKGROUND_NAME)
 }
@@ -99,7 +99,7 @@ pub fn background_path() -> PathBuf {
 /// first name in each list that both exists and looks like what it claims to be.
 const WALLPAPER_REL: &[&str] = &[".cache/mshell/wallpaper.raw"];
 const THEME_CSS_REL: &[&str] = &[".cache/mshell/last_theme.css"];
-const VARIABLES_REL: &[&str] = &[".config/margo/mlogind-variables.toml"];
+const VARIABLES_REL: &[&str] = &[".config/mandir/mlogind-variables.toml"];
 /// `~/.face` is the freedesktop convention; `~/.face.icon` is KDE's older spelling.
 const AVATAR_REL: &[&str] = &[".face", ".face.icon"];
 
@@ -873,7 +873,7 @@ mod tests {
         let base = std::env::temp_dir().join(format!("mlogind-reader-{}", std::process::id()));
         let home = base.join("home");
         fs::create_dir_all(home.join(".cache/mshell")).unwrap();
-        fs::create_dir_all(home.join(".config/margo")).unwrap();
+        fs::create_dir_all(home.join(".config/mandir")).unwrap();
         fs::write(home.join(".cache/mshell/wallpaper.raw"), raw(4, 2, 9)).unwrap();
         fs::write(
             home.join(".cache/mshell/last_theme.css"),
@@ -884,7 +884,7 @@ mod tests {
         fs::write(home.join(".face"), "-----BEGIN OPENSSH PRIVATE KEY-----").unwrap();
         fs::write(home.join(".face.icon"), [0xff, 0xd8, 0xff, 0xe0]).unwrap();
         fs::write(
-            home.join(".config/margo/mlogind-variables.toml"),
+            home.join(".config/mandir/mlogind-variables.toml"),
             "bg = \"#123456\"\n",
         )
         .unwrap();

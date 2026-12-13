@@ -108,7 +108,7 @@ impl Window {
                     Some(tex) => imp.mini_cover.set_paintable(Some(&tex)),
                     None => imp
                         .mini_cover
-                        .set_icon_name(Some("org.margo.Tune-symbolic")),
+                        .set_icon_name(Some("org.mandir.Tune-symbolic")),
                 }
             }
         );

@@ -5,7 +5,7 @@ edition.workspace = true
 license = "MIT"
 repository.workspace = true
 rust-version.workspace = true
-description = "Native Mullvad VPN control for margo — CLI + GTK4 layer-shell panel"
+description = "Native Mullvad VPN control for mandir — CLI + GTK4 layer-shell panel"
 
 [[bin]]
 name = "mvpn"
@@ -20,8 +20,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }
 # GUI — GTK4 + layer-shell pinned to the workspace gtk-rs generation
-# (matches mkeys/mshell). The panel themes itself by reading margo's matugen
-# palette cache at runtime (~/.cache/margo/mshell-colors.toml), no mshell-* dep.
+# (matches mkeys/mshell). The panel themes itself by reading mandir's matugen
+# palette cache at runtime (~/.cache/mandir/mshell-colors.toml), no mshell-* dep.
 gtk4 = { workspace = true }
 gtk4-layer-shell = { workspace = true }
 glib = "0.22"

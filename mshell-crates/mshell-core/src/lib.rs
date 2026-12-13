@@ -50,13 +50,13 @@ impl any_spawner::CustomExecutor for GlibExecutor {
 // crates without a dependency on mshell-core can still spawn onto it.
 use mshell_services::tokio_rt;
 
-/// Render the resolved plugin keybinds into the margo binds fragment + ask
-/// margo to reload if it actually changed. Logs a one-shot hint the first
+/// Render the resolved plugin keybinds into the mandir binds fragment + ask
+/// mandir to reload if it actually changed. Logs a one-shot hint the first
 /// time the user has bindings but hasn't `source=`d our file.
 fn sync_plugin_keybinds() {
     use mshell_plugins::{PluginStore, keybinds};
     let store = PluginStore::new();
-    if let Err(e) = keybinds::sync_with_margo(&store) {
+    if let Err(e) = keybinds::sync_with_mandir(&store) {
         tracing::warn!("plugin keybinds: sync failed: {e}");
         return;
     }
@@ -68,12 +68,12 @@ fn sync_plugin_keybinds() {
     }
     let config_conf = dirs::config_dir()
         .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join("margo")
+        .join("mandir")
         .join("config.conf");
     if !keybinds::user_sources_us(&config_conf) {
         tracing::info!(
             "plugin keybinds: {active} active binding(s) waiting at {}. \
-             Add `source=binds.d/mshell-plugins.conf` to ~/.config/margo/config.conf \
+             Add `source=binds.d/mshell-plugins.conf` to ~/.config/mandir/config.conf \
              and run `mctl reload` to activate.",
             keybinds::binds_path().display()
         );
@@ -141,7 +141,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     config_manager.watch_config();
 
     // Bring up file logging now that the config is loaded, so the shell's
-    // ~/.local/state/margo/logs/mshell-*.log honours the user's `[logging]`
+    // ~/.local/state/mandir/logs/mshell-*.log honours the user's `[logging]`
     // knobs (last N sessions kept; level live-tunable via `mshellctl log`).
     {
         let logging = config_manager.config().get_untracked().logging;
@@ -315,7 +315,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     mshell_services::mpd::spawn_mpd_watcher();
 
     // Native `mtune` (folder-first music player) bridge: mirrors its
-    // `org.margo.Tune` interface for the dedicated Tune bar pill + menu.
+    // `org.mandir.Tune` interface for the dedicated Tune bar pill + menu.
     // No-op quietly until mtune is running.
     mshell_services::mtune::spawn_mtune_watcher();
 
@@ -359,14 +359,14 @@ pub fn run() -> Result<(), Box<dyn Error>> {
 
     // Re-surface the same toast whenever a *live* `mctl reload` introduces a
     // conflict. The startup toast above only catches what's already wrong
-    // at shell launch; `config_errors` (mirrored from margo's own W004
+    // at shell launch; `config_errors` (mirrored from mandir's own W004
     // validator warning) only changes when the compositor actually
     // re-parses its config, so each stream item past the first is exactly
     // "a reload just happened, here's its diagnostics" — window/focus/tag
     // churn never touches it.
     tokio_rt().spawn(async {
         use futures::StreamExt;
-        let mut errors = mshell_services::margo_service().config_errors.watch();
+        let mut errors = mshell_services::mandir_service().config_errors.watch();
         // Skip the snapshot-on-subscribe item: the startup toast above
         // already covers "conflict present at launch" via its own
         // independent file scan, so re-toasting it here would double up.
@@ -560,7 +560,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     mshell_config::config_manager::config_manager().flush();
     // And the rotated wallpaper the login screen hasn't got yet.
     mshell_cache::wallpaper::flush_display_cache();
-    // margo stops drawing mshell's wallpaper, as the windows went with us.
+    // mandir stops drawing mshell's wallpaper, as the windows went with us.
     mshell_wallpaper::handoff::release();
     info!("Goodbye!");
 
@@ -571,17 +571,17 @@ pub fn run() -> Result<(), Box<dyn Error>> {
 /// create it if it didn't. `false` means "first mshell start of this
 /// login session"; `true` means an in-session restart.
 ///
-/// The marker lives under `$XDG_RUNTIME_DIR/margo/` — that directory is
+/// The marker lives under `$XDG_RUNTIME_DIR/mandir/` — that directory is
 /// per-login and torn down by systemd at logout, so the marker is gone
 /// by the next login and `LoginOnce` scripts run again. If we can't
 /// resolve a runtime dir or touch the file, we conservatively report
 /// "first start" so a misconfigured environment still autostarts.
 fn autostart_marker_seen_then_touch() -> bool {
-    let Some(dir) = margo_fs::xdg::runtime_dir() else {
+    let Some(dir) = mandir_fs::xdg::runtime_dir() else {
         tracing::warn!("autostart: XDG_RUNTIME_DIR unset; treating as first login start");
         return false;
     };
-    let marker = dir.join("margo").join("autostart.done");
+    let marker = dir.join("mandir").join("autostart.done");
     if marker.exists() {
         return true;
     }
@@ -681,7 +681,7 @@ fn spawn_autostart_detached(entry: &ScriptAutostart) {
     // (pipes, &&, quotes), so run it through `sh -c` — the shell parses it.
     let cmdline = autostart_cmdline(entry);
 
-    let unit = format!("margo-autostart-{}", sanitize_unit(&entry.name));
+    let unit = format!("mandir-autostart-{}", sanitize_unit(&entry.name));
     let mut sd = std::process::Command::new("systemd-run");
     sd.arg("--user")
         .arg("--scope")

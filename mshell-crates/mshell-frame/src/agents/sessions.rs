@@ -8,7 +8,7 @@
 //! Jumping to a session's terminal: inside tmux the session's pane is
 //! selected and the most recently active tmux client stands in for the
 //! session; then the process tree is walked up to the first process that
-//! owns a margo window (margo publishes each window's pid in state.json),
+//! owns a mandir window (mandir publishes each window's pid in state.json),
 //! which is focused with `focuswindowid`. kitty windows are additionally
 //! focused through kitty remote control when it is enabled.
 //!
@@ -424,7 +424,7 @@ pub(crate) fn search_history(
 
 /// `/home/kenan/x` → `~/x`.
 pub(crate) fn tilde(path: &str) -> String {
-    match margo_fs::xdg::home() {
+    match mandir_fs::xdg::home() {
         Some(home) => match Path::new(path).strip_prefix(&home) {
             Ok(rest) if rest.as_os_str().is_empty() => "~".into(),
             Ok(rest) => format!("~/{}", rest.display()),
@@ -544,7 +544,7 @@ pub(crate) fn focus_session(pid: u32) -> bool {
             ],
         );
     }
-    let Some(state) = mshell_margo_client::read_state_json() else {
+    let Some(state) = mshell_mandir_client::read_state_json() else {
         return false;
     };
     let windows: Vec<(u32, u64)> = state
@@ -559,7 +559,7 @@ pub(crate) fn focus_session(pid: u32) -> bool {
         .collect();
     let parent = |p: u32| proc_stat(p).as_deref().and_then(stat_ppid);
     match window_for_process(anchor, &windows, parent) {
-        Some(id) => mshell_margo_client::ctl::dispatch("focuswindowid", &[&id.to_string()]).is_ok(),
+        Some(id) => mshell_mandir_client::ctl::dispatch("focuswindowid", &[&id.to_string()]).is_ok(),
         None => false,
     }
 }
@@ -590,9 +590,9 @@ pub(crate) fn resume_command(
 /// `claude` on PATH, else the installer's `~/.local/bin/claude` (mshell
 /// runs under systemd and may not see the login shell's PATH).
 pub(crate) fn claude_binary() -> Option<String> {
-    margo_fs::path::find_in_path("claude")
+    mandir_fs::path::find_in_path("claude")
         .or_else(|| {
-            let p = margo_fs::xdg::home()?.join(".local/bin/claude");
+            let p = mandir_fs::xdg::home()?.join(".local/bin/claude");
             p.is_file().then_some(p)
         })
         .map(|p| p.to_string_lossy().into_owned())
@@ -811,13 +811,13 @@ mod tests {
     #[test]
     fn full_text_search_over_every_prompt() {
         let history = concat!(
-            r#"{"display":"fix the margo bar pill","timestamp":10,"project":"/r/margo","sessionId":"s1"}"#,
+            r#"{"display":"fix the mandir bar pill","timestamp":10,"project":"/r/mandir","sessionId":"s1"}"#,
             "\n",
-            r#"{"display":"unrelated","timestamp":20,"project":"/r/margo","sessionId":"s1"}"#,
+            r#"{"display":"unrelated","timestamp":20,"project":"/r/mandir","sessionId":"s1"}"#,
             "\n",
             r#"{"display":"Bar colours\nsecond line","timestamp":30,"project":"/r/site","sessionId":"s2"}"#,
             "\n",
-            r#"{"display":"the BAR again","timestamp":40,"project":"/r/margo","sessionId":"s1"}"#,
+            r#"{"display":"the BAR again","timestamp":40,"project":"/r/mandir","sessionId":"s1"}"#,
             "\n",
             r#"{"display":"/clear","timestamp":50,"project":"/r/bar","sessionId":"s3"}"#,
             "\n",

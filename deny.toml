@@ -1,4 +1,4 @@
-# cargo-deny — supply-chain gate for the margo workspace.
+# cargo-deny — supply-chain gate for the mandir workspace.
 #
 # Focus: RUSTSEC security advisories over the dependency tree the codebase
 # never scanned — it vendors third-party code (vendor/wayle-notification,

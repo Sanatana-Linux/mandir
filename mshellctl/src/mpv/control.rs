@@ -1,4 +1,4 @@
-//! mpv companion window control: orchestrates margo (via `mctl::ipc_client`)
+//! mpv companion window control: orchestrates mandir (via `mctl::ipc_client`)
 //! + mpv's JSON IPC. Ported from `mplay`'s `control.rs` — everything except
 //! the video-wallpaper engine (`mplay`'s embedded-libmpv `paper` module —
 //! its own raw EGL/Wayland renderer — stays on `mplay` pending a decision
@@ -14,7 +14,7 @@ use std::time::Duration;
 
 use super::geometry::{Corner, Rect, nearest_corner};
 use super::ipc as mpv_ipc;
-use super::margo_client as margo;
+use super::mandir_client as mandir;
 use super::youtube::{self, Hints, ProgressStore};
 use super::{track, ytdl};
 
@@ -27,21 +27,21 @@ fn env_i32(key: &str, default: i32) -> i32 {
         .unwrap_or(default)
 }
 fn default_w() -> i32 {
-    env_i32("MARGO_MPV_WIDTH", 640)
+    env_i32("MANDIR_MPV_WIDTH", 640)
 }
 fn default_h() -> i32 {
-    env_i32("MARGO_MPV_HEIGHT", 360)
+    env_i32("MANDIR_MPV_HEIGHT", 360)
 }
 fn margin_x() -> i32 {
-    env_i32("MARGO_MPV_MARGIN_X", 32)
+    env_i32("MANDIR_MPV_MARGIN_X", 32)
 }
 fn margin_y() -> i32 {
-    env_i32("MARGO_MPV_MARGIN_Y", 96)
+    env_i32("MANDIR_MPV_MARGIN_Y", 96)
 }
 
 /// Best-effort desktop notification.
 fn notify(body: &str) {
-    if margo_fs::path::on_path("notify-send") {
+    if mandir_fs::path::on_path("notify-send") {
         let _ = Command::new("notify-send")
             .args(["-t", "1200", "mshellctl", body])
             .status();
@@ -58,7 +58,7 @@ fn mpv_running() -> bool {
 }
 
 fn read_clipboard() -> String {
-    if !margo_fs::path::on_path("wl-paste") {
+    if !mandir_fs::path::on_path("wl-paste") {
         return String::new();
     }
     Command::new("wl-paste")
@@ -82,7 +82,7 @@ fn home() -> String {
 }
 
 fn runtime_dir() -> std::path::PathBuf {
-    margo_fs::xdg::runtime_dir()
+    mandir_fs::xdg::runtime_dir()
         .unwrap_or_else(|| {
             std::path::PathBuf::from(format!("/run/user/{}", unsafe { libc::getuid() }))
         })
@@ -114,7 +114,7 @@ fn ensure_ytdl_shim() -> Option<String> {
 /// (from `start` seconds — a per-file option, so later queue entries
 /// still start at 0).
 fn spawn_mpv(source: Option<&str>, start: Option<f64>) -> Result<()> {
-    if !margo_fs::path::on_path("mpv") {
+    if !mandir_fs::path::on_path("mpv") {
         bail!("mpv bulunamadı");
     }
     let sock = mpv_ipc::socket_path();
@@ -134,7 +134,7 @@ fn spawn_mpv(source: Option<&str>, start: Option<f64>) -> Result<()> {
         }
     }
 
-    let (program, lead): (&str, Vec<String>) = if margo_fs::path::on_path("mullvad-exclude") {
+    let (program, lead): (&str, Vec<String>) = if mandir_fs::path::on_path("mullvad-exclude") {
         ("mullvad-exclude", vec!["mpv".into()])
     } else {
         ("mpv", vec![])
@@ -260,7 +260,7 @@ pub fn forget(id: Option<&str>) -> Result<()> {
 }
 
 pub fn download(arg: Option<&str>) -> Result<()> {
-    if !margo_fs::path::on_path("yt-dlp") {
+    if !mandir_fs::path::on_path("yt-dlp") {
         bail!("yt-dlp bulunamadı");
     }
     let src = resolve_source(arg);
@@ -292,7 +292,7 @@ pub fn download(arg: Option<&str>) -> Result<()> {
 /// Rich play/pause notification: ▶/⏸ icon + the media title, coalesced
 /// into a single updating popup (like the volume OSD).
 fn notify_media(playing: bool, title: &str) {
-    if !margo_fs::path::on_path("notify-send") {
+    if !mandir_fs::path::on_path("notify-send") {
         return;
     }
     let (icon, summary) = if playing {
@@ -329,52 +329,52 @@ pub fn toggle() -> Result<()> {
 
 /// Hop monitors + tags + focusstack until the mpv window is focused.
 pub fn focus() -> Result<()> {
-    let clients = margo::clients()?;
-    let mpv = margo::find_client(&clients, APP_ID)
+    let clients = mandir::clients()?;
+    let mpv = mandir::find_client(&clients, APP_ID)
         .ok_or_else(|| anyhow::anyhow!("MPV penceresi bulunamadı"))?;
 
     // 1. Hop to mpv's monitor.
     let mut hops = 0;
     loop {
-        let mons = margo::monitors()?;
-        let active = margo::active_output(&mons);
+        let mons = mandir::monitors()?;
+        let active = mandir::active_output(&mons);
         if active.map(|o| o.name) == Some(mpv.monitor.clone()) || hops >= 4 {
             break;
         }
-        let _ = margo::dispatch("focusmon", &["1"]);
+        let _ = mandir::dispatch("focusmon", &["1"]);
         sleep(Duration::from_millis(40));
         hops += 1;
     }
 
     // 2. Switch view if mpv's tags don't intersect the active mask.
-    let mons = margo::monitors()?;
-    if let Some(active) = margo::active_output(&mons)
+    let mons = mandir::monitors()?;
+    if let Some(active) = mandir::active_output(&mons)
         && (mpv.tags & active.active_tag_mask) == 0
     {
         let lowest = mpv.tags & mpv.tags.wrapping_neg();
-        let _ = margo::dispatch("view", &[&lowest.to_string()]);
+        let _ = mandir::dispatch("view", &[&lowest.to_string()]);
         sleep(Duration::from_millis(40));
     }
 
     // 3. Cycle focus until mpv is focused.
     for _ in 0..20 {
-        let f = margo::focused()?;
-        if margo::parse_focused(&f).map(|c| c.app_id).as_deref() == Some(APP_ID) {
+        let f = mandir::focused()?;
+        if mandir::parse_focused(&f).map(|c| c.app_id).as_deref() == Some(APP_ID) {
             return Ok(());
         }
-        let _ = margo::dispatch("focusstack", &["1"]);
+        let _ = mandir::dispatch("focusstack", &["1"]);
         sleep(Duration::from_millis(30));
     }
     bail!("MPV odaklanamadı")
 }
 
 fn ensure_floating() -> Result<()> {
-    let f = margo::focused()?;
-    let floating = margo::parse_focused(&f)
+    let f = mandir::focused()?;
+    let floating = mandir::parse_focused(&f)
         .map(|c| c.floating)
         .unwrap_or(false);
     if !floating {
-        let _ = margo::dispatch("togglefloating", &[]);
+        let _ = mandir::dispatch("togglefloating", &[]);
         sleep(Duration::from_millis(50));
     }
     Ok(())
@@ -384,21 +384,21 @@ pub fn snap() -> Result<()> {
     focus()?;
     ensure_floating()?;
 
-    let mut f = margo::parse_focused(&margo::focused()?)
+    let mut f = mandir::parse_focused(&mandir::focused()?)
         .ok_or_else(|| anyhow::anyhow!("Odaktaki pencere okunamadı"))?;
 
     // Shrink a tiled-sized window down to the floating default first.
     if f.width > 700 || f.height > 500 {
         let dw = default_w() - f.width;
         let dh = default_h() - f.height;
-        let _ = margo::dispatch("resizewin", &[&dw.to_string(), &dh.to_string()]);
+        let _ = mandir::dispatch("resizewin", &[&dw.to_string(), &dh.to_string()]);
         sleep(Duration::from_millis(50));
-        f = margo::parse_focused(&margo::focused()?)
+        f = mandir::parse_focused(&mandir::focused()?)
             .ok_or_else(|| anyhow::anyhow!("Odaktaki pencere okunamadı"))?;
     }
 
-    let mons = margo::monitors()?;
-    let out = margo::find_output(&mons, &f.monitor)
+    let mons = mandir::monitors()?;
+    let out = mandir::find_output(&mons, &f.monitor)
         .ok_or_else(|| anyhow::anyhow!("Output {} bulunamadı", f.monitor))?;
     let area = Rect {
         x: out.x,
@@ -411,7 +411,7 @@ pub fn snap() -> Result<()> {
     let (tx, ty) = next.position(area, f.width, f.height, margin_x(), margin_y());
     let dx = tx - f.x;
     let dy = ty - f.y;
-    margo::dispatch("movewin", &[&dx.to_string(), &dy.to_string()])?;
+    mandir::dispatch("movewin", &[&dx.to_string(), &dy.to_string()])?;
     notify(&format!("{current:?} → {next:?}"));
     Ok(())
 }
@@ -419,7 +419,7 @@ pub fn snap() -> Result<()> {
 pub fn pin() -> Result<()> {
     focus()?;
     ensure_floating()?;
-    margo::dispatch("togglesticky", &[])?;
+    mandir::dispatch("togglesticky", &[])?;
     notify("mpv sabitleme toggle");
     Ok(())
 }

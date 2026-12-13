@@ -1,13 +1,13 @@
 # `install.sh` — cross-distro installer design
 
 Status: approved 2026-05-21. This is the design record for the
-repo-root `install.sh` that builds, installs, and uninstalls margo on
+repo-root `install.sh` that builds, installs, and uninstalls mandir on
 Arch-family and Debian/Ubuntu systems.
 
 ## Goal
 
 One self-contained script, shipped in the repo, that anyone who clones
-margo can run to get a working install — before any Rust toolchain
+mandir can run to get a working install — before any Rust toolchain
 exists — and to cleanly remove it later. It knows exactly what it puts
 where, so uninstall is exact.
 
@@ -15,7 +15,7 @@ where, so uninstall is exact.
 
 ```
 ./install.sh [install]     # detect distro, build + install (default)
-./install.sh uninstall     # remove margo
+./install.sh uninstall     # remove mandir
 ./install.sh deps          # Debian/Ubuntu: install build deps only
 ./install.sh --help
 ```
@@ -36,15 +36,15 @@ Parse `/etc/os-release`:
 
 ## Arch / CachyOS path
 
-Mirrors the existing `~/.kod/margo_build/rebuild.sh` workflow, made
+Mirrors the existing `~/.kod/mandir_build/rebuild.sh` workflow, made
 self-contained:
 
-- Build dir defaults to `~/.kod/margo_build` (override via
-  `MARGO_BUILD_DIR`).
+- Build dir defaults to `~/.kod/mandir_build` (override via
+  `MANDIR_BUILD_DIR`).
 - Copy the repo's canonical `PKGBUILD` into the build dir (source-tree
   PKGBUILD is authoritative).
 - Every run: `makepkg -fsi`. makepkg refreshes the VCS cache and updates
-  the existing `src/margo` checkout in place (no clean), so cargo's
+  the existing `src/mandir` checkout in place (no clean), so cargo's
   `target/` survives and repeat runs are incremental. Never `-e`: it skips
   prepare(), where `cargo fetch --locked` runs, and build() is `--frozen`
   (offline), so a dependency bump would fail
@@ -54,7 +54,7 @@ self-contained:
   first).
 - pacman installs the resulting `*.pkg.tar.zst` (makepkg `-i`).
 
-**Uninstall:** `sudo pacman -R margo-git`.
+**Uninstall:** `sudo pacman -R mandir-git`.
 
 ## Debian / Ubuntu path
 
@@ -117,7 +117,7 @@ Mirror the PKGBUILD `package()` layout, installing to **`/usr`** (not
 `/usr/local`): systemd **user** units are only searched in
 `/usr/lib/systemd/user`, and xdg-desktop-portal's `.portal` /
 `portals.conf` rely on the `/usr/share` fallback — `/usr/local` would
-silently break margo-portal autostart and portal discovery. Since margo
+silently break mandir-portal autostart and portal discovery. Since mandir
 is not apt-managed and the manifest gives exact removal, the `/usr`
 layout is the robust choice.
 
@@ -126,24 +126,24 @@ Layout:
 - Binaries → `/usr/bin/`: the PKGBUILD `package()` bin loop
 - systemd user units `mshell.service` + `mpower.service`, linked into
   `graphical-session.target.wants` (the links are in the manifest too)
-- `margo-portal` → `/usr/lib/margo/margo-portal`
-- `margo.desktop` → `/usr/share/wayland-sessions/`
-- Portal assets → `/usr/share/xdg-desktop-portal/margo-portals.conf`,
-  `/usr/share/xdg-desktop-portal/portals/margo.portal`
-- D-Bus activation → `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.margo.service`
-- systemd user unit → `/usr/lib/systemd/user/margo-portal.service`
-- Icons (`margo.svg`, MargoMaterial tree), default wallpaper, shell
+- `mandir-portal` → `/usr/lib/mandir/mandir-portal`
+- `mandir.desktop` → `/usr/share/wayland-sessions/`
+- Portal assets → `/usr/share/xdg-desktop-portal/mandir-portals.conf`,
+  `/usr/share/xdg-desktop-portal/portals/mandir.portal`
+- D-Bus activation → `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service`
+- systemd user unit → `/usr/lib/systemd/user/mandir-portal.service`
+- Icons (`mandir.svg`, MandirMaterial tree), default wallpaper, shell
   SCSS + sounds, shell-completions, example configs, layouts, licenses
   — same destinations as `package()`.
 
 Every installed path is appended to a **manifest** at
-`/usr/local/share/margo/install-manifest.txt` (kept outside the removed
+`/usr/local/share/mandir/install-manifest.txt` (kept outside the removed
 trees). A single `install_file <mode> <src> <dst>` helper does the
 `install -D` and records `<dst>`.
 
 **Uninstall (Debian):** read the manifest → `rm -f` each path → prune
-now-empty margo-owned dirs (`/usr/lib/margo`, `/usr/share/margo`,
-`/usr/share/icons/MargoMaterial`, `/usr/share/mshell`) → remove the
+now-empty mandir-owned dirs (`/usr/lib/mandir`, `/usr/share/mandir`,
+`/usr/share/icons/MandirMaterial`, `/usr/share/mshell`) → remove the
 manifest. If the manifest is missing, fall back to removing the known
 fixed paths and warn.
 
@@ -153,13 +153,13 @@ fixed paths and warn.
   `sudo` per command (script is run as a normal user, not via `sudo`).
 - Idempotent: re-running `install` overwrites in place and rewrites the
   manifest.
-- `post-install` hint: tells the user to log out / pick the "margo"
+- `post-install` hint: tells the user to log out / pick the "mandir"
   session, and (Debian) that `systemctl --user daemon-reload` picks up
   the portal unit.
 
 ## Risks / known limitations
 
-- **GTK ≥ 4.20 hard requirement (Debian/Ubuntu).** margo's gtk4-rs
+- **GTK ≥ 4.20 hard requirement (Debian/Ubuntu).** mandir's gtk4-rs
   (0.10) needs GTK ≥ 4.19. **Ubuntu 24.04 LTS ships GTK 4.14 and is
   unsupported** — confirmed on a live 24.04.3 VM, where the whole noble
   archive (incl. backports) caps at 4.14, so `apt upgrade` cannot help.

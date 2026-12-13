@@ -779,7 +779,7 @@ async fn sudo_launcher() -> Option<(&'static [&'static str], Option<std::ffi::Os
     if let Some(ap) = std::env::var_os("SUDO_ASKPASS") {
         return Some((&["-A"], Some(ap)));
     }
-    if let Some(p) = margo_fs::path::find_in_path("askpass") {
+    if let Some(p) = mandir_fs::path::find_in_path("askpass") {
         return Some((&["-A"], Some(p.into_os_string())));
     }
     None

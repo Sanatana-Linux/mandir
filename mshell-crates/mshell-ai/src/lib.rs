@@ -1,4 +1,4 @@
-//! GTK-free AI chat engine for margo.
+//! GTK-free AI chat engine for mandir.
 //!
 //! A native port of the `assistant-panel` WASM plugin: multi-provider request
 //! building, blocking-but-streaming transport over [`ureq`] (SSE for

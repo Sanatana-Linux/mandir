@@ -50,7 +50,7 @@ pub(super) fn apply_dynamic(
     // Cover
     match m.cover_art.as_deref() {
         Some(path) if !path.trim().is_empty() => widgets.cover.set_from_file(Some(path)),
-        _ => widgets.cover.set_icon_name(Some("org.margo.Tune-symbolic")),
+        _ => widgets.cover.set_icon_name(Some("org.mandir.Tune-symbolic")),
     }
 
     // Seek bar + time readouts

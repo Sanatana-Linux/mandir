@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Give `~/.config/margo/config.conf` an automatic history (`mctl config list/diff/rollback`) and fix the one real silent-bricking path in margo: a boot-time parse failure that today falls back to hardcoded `Config::default()` instead of the last known-good config.
+**Goal:** Give `~/.config/mandir/config.conf` an automatic history (`mctl config list/diff/rollback`) and fix the one real silent-bricking path in mandir: a boot-time parse failure that today falls back to hardcoded `Config::default()` instead of the last known-good config.
 
-**Architecture:** A new `margo-config::generations` module stores timestamped copies of `config.conf`'s raw content under `$XDG_STATE_HOME/margo/config-generations/`, written on every successful boot parse and `mctl reload`. A new `parse_config_str`/`parse_config_str_with_defaults` pair (refactored out of the existing path-based parser) lets both margo's boot path and `mctl config rollback` validate in-memory content before trusting it. `mctl config {list,diff,rollback}` is a client-side CLI reading/writing the same generations directory directly — no new IPC protocol, `rollback` just reuses the existing `reload` dispatch verb to apply the change live.
+**Architecture:** A new `mandir-config::generations` module stores timestamped copies of `config.conf`'s raw content under `$XDG_STATE_HOME/mandir/config-generations/`, written on every successful boot parse and `mctl reload`. A new `parse_config_str`/`parse_config_str_with_defaults` pair (refactored out of the existing path-based parser) lets both mandir's boot path and `mctl config rollback` validate in-memory content before trusting it. `mctl config {list,diff,rollback}` is a client-side CLI reading/writing the same generations directory directly — no new IPC protocol, `rollback` just reuses the existing `reload` dispatch verb to apply the change live.
 
-**Tech Stack:** Rust workspace; `margo-config` (parser/validator crate), `margo` (compositor binary, smithay), `mctl` (clap CLI). New deps: `chrono` (already a workspace dep, newly used by `margo-config`), `similar` (already resolves in `Cargo.lock` as a transitive dep, promoted to a direct dep of `mctl` for unified diffs).
+**Tech Stack:** Rust workspace; `mandir-config` (parser/validator crate), `mandir` (compositor binary, smithay), `mctl` (clap CLI). New deps: `chrono` (already a workspace dep, newly used by `mandir-config`), `similar` (already resolves in `Cargo.lock` as a transitive dep, promoted to a direct dep of `mctl` for unified diffs).
 
 **Spec:** [`docs/superpowers/specs/2026-09-01-config-generations-rollback-design.md`](../specs/2026-09-01-config-generations-rollback-design.md)
 
@@ -21,13 +21,13 @@
 
 ---
 
-## Task 1: `margo-config::generations` — storage module
+## Task 1: `mandir-config::generations` — storage module
 
 **Files:**
-- Create: `margo-config/src/generations.rs`
-- Modify: `margo-config/src/lib.rs` (add `pub mod generations;`)
-- Modify: `margo-config/Cargo.toml` (add `chrono.workspace = true`)
-- Test: inline `#[cfg(test)] mod tests` at the end of `margo-config/src/generations.rs`
+- Create: `mandir-config/src/generations.rs`
+- Modify: `mandir-config/src/lib.rs` (add `pub mod generations;`)
+- Modify: `mandir-config/Cargo.toml` (add `chrono.workspace = true`)
+- Test: inline `#[cfg(test)] mod tests` at the end of `mandir-config/src/generations.rs`
 
 **Interfaces:**
 - Consumes: nothing from other tasks (first task, pure filesystem + `chrono`).
@@ -50,7 +50,7 @@
 
 - [ ] **Step 1: Add the `chrono` dependency**
 
-`margo-config/Cargo.toml` currently has no `chrono` entry. Add it under `[dependencies]` (it's already a `[workspace.dependencies]` entry at the root `Cargo.toml`, used the same way by `margo-logging`):
+`mandir-config/Cargo.toml` currently has no `chrono` entry. Add it under `[dependencies]` (it's already a `[workspace.dependencies]` entry at the root `Cargo.toml`, used the same way by `mandir-logging`):
 
 ```toml
 [dependencies]
@@ -65,7 +65,7 @@ xkbcommon = { version = "0.8" }
 
 - [ ] **Step 2: Write the failing tests**
 
-Create `margo-config/src/generations.rs` with just the test module first (everything else `todo!()`-free — write the real functions in Step 4, but per TDD the test file goes first and must fail to compile/run before the implementation exists). To keep this a real red step, write the module signatures as empty stubs that compile but are obviously wrong, then the tests below:
+Create `mandir-config/src/generations.rs` with just the test module first (everything else `todo!()`-free — write the real functions in Step 4, but per TDD the test file goes first and must fail to compile/run before the implementation exists). To keep this a real red step, write the module signatures as empty stubs that compile but are obviously wrong, then the tests below:
 
 ```rust
 //! History of `config.conf`'s content: a timestamped copy is saved every
@@ -94,9 +94,9 @@ pub struct Generation {
     pub path: PathBuf,
 }
 
-/// `$XDG_STATE_HOME/margo/config-generations`, falling back to
-/// `~/.local/state/margo/config-generations` — mirrors
-/// `margo_logging::logs_dir`'s `margo/logs` sibling.
+/// `$XDG_STATE_HOME/mandir/config-generations`, falling back to
+/// `~/.local/state/mandir/config-generations` — mirrors
+/// `mandir_logging::logs_dir`'s `mandir/logs` sibling.
 pub fn generations_dir() -> PathBuf {
     unimplemented!()
 }
@@ -215,10 +215,10 @@ mod tests {
     #[test]
     fn generations_dir_honours_xdg_state_home() {
         // SAFETY: test-local env var, not touched by any other test's assertions.
-        unsafe { std::env::set_var("XDG_STATE_HOME", "/tmp/margo-generations-test-xdg") };
+        unsafe { std::env::set_var("XDG_STATE_HOME", "/tmp/mandir-generations-test-xdg") };
         assert_eq!(
             generations_dir(),
-            PathBuf::from("/tmp/margo-generations-test-xdg/margo/config-generations")
+            PathBuf::from("/tmp/mandir-generations-test-xdg/mandir/config-generations")
         );
         unsafe { std::env::remove_var("XDG_STATE_HOME") };
     }
@@ -227,12 +227,12 @@ mod tests {
 
 - [ ] **Step 3: Run the tests to confirm they fail**
 
-Run: `cargo test -p margo-config generations:: -- --test-threads=1`
+Run: `cargo test -p mandir-config generations:: -- --test-threads=1`
 Expected: compiles, then every test **panics** at the `unimplemented!()` calls (this is the "red" of red-green — the stubs compile so we're testing behaviour, not syntax).
 
 - [ ] **Step 4: Implement the real functions**
 
-Replace the four `unimplemented!()` bodies (and `generations_dir`) in `margo-config/src/generations.rs`:
+Replace the four `unimplemented!()` bodies (and `generations_dir`) in `mandir-config/src/generations.rs`:
 
 ```rust
 pub fn generations_dir() -> PathBuf {
@@ -242,7 +242,7 @@ pub fn generations_dir() -> PathBuf {
             let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string());
             PathBuf::from(home).join(".local/state")
         });
-    base.join("margo").join("config-generations")
+    base.join("mandir").join("config-generations")
 }
 
 fn generation_id_now() -> String {
@@ -321,12 +321,12 @@ pub fn latest_in(dir: &Path) -> Option<(Generation, String)> {
 
 - [ ] **Step 5: Run the tests to confirm they pass**
 
-Run: `cargo test -p margo-config generations:: -- --test-threads=1`
+Run: `cargo test -p mandir-config generations:: -- --test-threads=1`
 Expected: PASS (all 8 tests). `--test-threads=1` matters — `generations_dir_honours_xdg_state_home` mutates a process-global env var and would race other tests otherwise.
 
 - [ ] **Step 6: Wire the module into the crate root**
 
-`margo-config/src/lib.rs`:
+`mandir-config/src/lib.rs`:
 
 ```rust
 mod parser;
@@ -342,20 +342,20 @@ pub use types::*;
 
 - [ ] **Step 7: Run the full crate test suite + clippy**
 
-Run: `cargo test -p margo-config`
+Run: `cargo test -p mandir-config`
 Expected: PASS, including the pre-existing test suite (no regressions).
 
-Run: `cargo clippy -p margo-config --all-targets -- -D warnings`
+Run: `cargo clippy -p mandir-config --all-targets -- -D warnings`
 Expected: clean.
 
 - [ ] **Step 8: Commit**
 
 ```bash
-git add margo-config/Cargo.toml margo-config/src/generations.rs margo-config/src/lib.rs
-git commit -m "feat(margo-config): add config.conf generations storage
+git add mandir-config/Cargo.toml mandir-config/src/generations.rs mandir-config/src/lib.rs
+git commit -m "feat(mandir-config): add config.conf generations storage
 
 New generations module: save/list/latest/read timestamped copies of
-config.conf's content under \$XDG_STATE_HOME/margo/config-generations.
+config.conf's content under \$XDG_STATE_HOME/mandir/config-generations.
 Foundation for the boot-fallback fix and mctl config rollback (spec:
 docs/superpowers/specs/2026-09-01-config-generations-rollback-design.md).
 
@@ -367,8 +367,8 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
 ## Task 2: `parse_config_str` / `parse_config_str_with_defaults`
 
 **Files:**
-- Modify: `margo-config/src/parser.rs`
-- Test: extend the existing `#[cfg(test)] mod tests` at the end of `margo-config/src/parser.rs`
+- Modify: `mandir-config/src/parser.rs`
+- Test: extend the existing `#[cfg(test)] mod tests` at the end of `mandir-config/src/parser.rs`
 
 **Interfaces:**
 - Consumes: nothing new from Task 1 (pure parser refactor).
@@ -377,13 +377,13 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
   pub fn parse_config_str(content: &str, path: Option<&std::path::Path>) -> anyhow::Result<Config>;
   pub fn parse_config_str_with_defaults(content: &str, path: Option<&std::path::Path>) -> anyhow::Result<Config>;
   ```
-  Both re-exported from `margo-config/src/lib.rs` alongside the existing `parse_config`/`parse_config_with_defaults`.
+  Both re-exported from `mandir-config/src/lib.rs` alongside the existing `parse_config`/`parse_config_with_defaults`.
 
 This is a **behaviour-preserving refactor** of `parse_file` (extract its line-loop into a new `parse_lines` helper) plus two new public entry points that reuse `parse_lines` directly on in-memory content instead of reading a file first. `source`/`include` lines inside that content still resolve and read relative fragments from disk (relative to `path`'s parent directory) exactly as the path-based parser does — only the *top-level* content comes from the `content` argument.
 
 - [ ] **Step 1: Write the failing tests**
 
-Add to the existing `#[cfg(test)] mod tests` block at the end of `margo-config/src/parser.rs` (find it via the `use super::{clamp_keyword, parse_config, parse_key, strip_inline_comment};` import line and extend that `use` + add tests below the existing ones, before the closing `}` of `mod tests`):
+Add to the existing `#[cfg(test)] mod tests` block at the end of `mandir-config/src/parser.rs` (find it via the `use super::{clamp_keyword, parse_config, parse_key, strip_inline_comment};` import line and extend that `use` + add tests below the existing ones, before the closing `}` of `mod tests`):
 
 ```rust
     use super::{parse_config_str, parse_config_str_with_defaults};
@@ -432,12 +432,12 @@ Add to the existing `#[cfg(test)] mod tests` block at the end of `margo-config/s
 
 - [ ] **Step 2: Run the tests to confirm they fail**
 
-Run: `cargo test -p margo-config parse_config_str -- --test-threads=1`
+Run: `cargo test -p mandir-config parse_config_str -- --test-threads=1`
 Expected: FAIL with `cannot find function 'parse_config_str' in this scope` (it doesn't exist yet).
 
 - [ ] **Step 3: Extract `parse_lines` and add the new entry points**
 
-In `margo-config/src/parser.rs`, replace the body of `parse_file` (currently the `for (lineno, raw) in text.lines()...` loop) with a call to a new helper, and add the two new public functions right after `parse_config_with_defaults`:
+In `mandir-config/src/parser.rs`, replace the body of `parse_file` (currently the `for (lineno, raw) in text.lines()...` loop) with a call to a new helper, and add the two new public functions right after `parse_config_with_defaults`:
 
 ```rust
 pub fn parse_config_with_defaults(path: Option<&Path>) -> Result<Config> {
@@ -468,7 +468,7 @@ pub fn parse_config_str(content: &str, path: Option<&Path>) -> Result<Config> {
     Ok(cfg)
 }
 
-/// [`parse_config_str`] plus margo's first-party defaults — the
+/// [`parse_config_str`] plus mandir's first-party defaults — the
 /// string-content counterpart to [`parse_config_with_defaults`].
 pub fn parse_config_str_with_defaults(content: &str, path: Option<&Path>) -> Result<Config> {
     let mut cfg = parse_config_str(content, path)?;
@@ -530,20 +530,20 @@ fn parse_lines(cfg: &mut Config, text: &str, origin: &Path, visited: &mut HashSe
 
 - [ ] **Step 4: Run the tests to confirm they pass**
 
-Run: `cargo test -p margo-config parse_config_str -- --test-threads=1`
+Run: `cargo test -p mandir-config parse_config_str -- --test-threads=1`
 Expected: PASS (4 new tests).
 
 - [ ] **Step 5: Run the full crate test suite + clippy (regression check)**
 
-Run: `cargo test -p margo-config`
+Run: `cargo test -p mandir-config`
 Expected: PASS — this refactor must not change `parse_config`/`parse_config_with_defaults` behaviour, so every pre-existing test (including the property-based `tests/proptest_parser.rs`) must still pass unchanged.
 
-Run: `cargo clippy -p margo-config --all-targets -- -D warnings`
+Run: `cargo clippy -p mandir-config --all-targets -- -D warnings`
 Expected: clean.
 
 - [ ] **Step 6: Re-export the new functions from the crate root**
 
-`margo-config/src/lib.rs`:
+`mandir-config/src/lib.rs`:
 
 ```rust
 pub use parser::{
@@ -552,14 +552,14 @@ pub use parser::{
 };
 ```
 
-Run: `cargo check -p margo-config`
+Run: `cargo check -p mandir-config`
 Expected: clean.
 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add margo-config/src/parser.rs margo-config/src/lib.rs
-git commit -m "feat(margo-config): add parse_config_str / _with_defaults
+git add mandir-config/src/parser.rs mandir-config/src/lib.rs
+git commit -m "feat(mandir-config): add parse_config_str / _with_defaults
 
 Behaviour-preserving refactor: parse_file's line loop is extracted
 into parse_lines, which the new string-based entry points share.
@@ -572,32 +572,32 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
 
 ---
 
-## Task 3: Wire generations into margo (boot fallback + reload save-hook)
+## Task 3: Wire generations into mandir (boot fallback + reload save-hook)
 
 **Files:**
-- Modify: `margo/src/main.rs:455-480` (boot config loading) and the `MargoState::new(...)` call site (~line 500-506)
-- Modify: `margo/src/state.rs:102` (import) and `margo/src/state.rs::reload_config` (~line 1918-1993)
-- Test: new `#[cfg(test)] mod boot_fallback_tests` at the end of `margo/src/main.rs`
+- Modify: `mandir/src/main.rs:455-480` (boot config loading) and the `MandirState::new(...)` call site (~line 500-506)
+- Modify: `mandir/src/state.rs:102` (import) and `mandir/src/state.rs::reload_config` (~line 1918-1993)
+- Test: new `#[cfg(test)] mod boot_fallback_tests` at the end of `mandir/src/main.rs`
 
 **Interfaces:**
 - Consumes:
-  - `margo_config::generations::{save, latest, Generation}` (Task 1)
-  - `margo_config::parse_config_str_with_defaults` (Task 2)
+  - `mandir_config::generations::{save, latest, Generation}` (Task 1)
+  - `mandir_config::parse_config_str_with_defaults` (Task 2)
 - Produces: nothing new for later tasks (Task 4 is independent, client-side only).
 
 - [ ] **Step 1: Write the failing test for the boot-fallback decision**
 
-Add this to the very end of `margo/src/main.rs` (after the closing `}` of `fn main()`), as a new, separately-named test module — `main.rs` already has `#[cfg(test)] mod tests;` near the top for the integration-fixture harness, so this one must have a different name:
+Add this to the very end of `mandir/src/main.rs` (after the closing `}` of `fn main()`), as a new, separately-named test module — `main.rs` already has `#[cfg(test)] mod tests;` near the top for the integration-fixture harness, so this one must have a different name:
 
 ```rust
-/// Pure decision logic for what `MargoState` should boot with when the
+/// Pure decision logic for what `MandirState` should boot with when the
 /// primary parse of `config.conf` fails: prefer the last-good saved
 /// generation over a bare `Config::default()`, if one exists and still
 /// parses. Kept free of filesystem I/O (the caller passes in whatever
 /// `generations::latest()` returned) so it's unit-testable without a
 /// tempdir or a real compositor.
 struct BootConfigResolution {
-    config: margo_config::Config,
+    config: mandir_config::Config,
     /// The primary parse's error message, set whenever it failed —
     /// regardless of whether a fallback generation was available.
     parse_error: Option<String>,
@@ -609,8 +609,8 @@ struct BootConfigResolution {
 }
 
 fn resolve_boot_config(
-    parse_result: anyhow::Result<margo_config::Config>,
-    fallback: Option<(margo_config::generations::Generation, String)>,
+    parse_result: anyhow::Result<mandir_config::Config>,
+    fallback: Option<(mandir_config::generations::Generation, String)>,
     config_path: Option<&std::path::Path>,
 ) -> BootConfigResolution {
     match parse_result {
@@ -622,7 +622,7 @@ fn resolve_boot_config(
         Err(e) => {
             let parse_error = Some(e.to_string());
             let restored = fallback.and_then(|(gen, content)| {
-                margo_config::parse_config_str_with_defaults(&content, config_path)
+                mandir_config::parse_config_str_with_defaults(&content, config_path)
                     .ok()
                     .map(|cfg| (gen.id, cfg))
             });
@@ -633,7 +633,7 @@ fn resolve_boot_config(
                     restored_generation: Some(id),
                 },
                 None => BootConfigResolution {
-                    config: margo_config::Config::default(),
+                    config: mandir_config::Config::default(),
                     parse_error,
                     restored_generation: None,
                 },
@@ -648,7 +648,7 @@ mod boot_fallback_tests {
 
     #[test]
     fn ok_parse_is_used_as_is_no_fallback_consulted() {
-        let cfg = margo_config::Config::default();
+        let cfg = mandir_config::Config::default();
         let resolution = resolve_boot_config(Ok(cfg), None, None);
         assert!(resolution.parse_error.is_none());
         assert!(resolution.restored_generation.is_none());
@@ -657,7 +657,7 @@ mod boot_fallback_tests {
     #[test]
     fn err_with_parseable_generation_restores_it() {
         let fallback = Some((
-            margo_config::generations::Generation {
+            mandir_config::generations::Generation {
                 id: "20260901T000000Z".to_string(),
                 timestamp: std::time::SystemTime::now(),
                 path: std::path::PathBuf::from("/tmp/irrelevant.conf"),
@@ -677,7 +677,7 @@ mod boot_fallback_tests {
     #[test]
     fn err_with_no_fallback_falls_back_to_default() {
         let resolution = resolve_boot_config(Err(anyhow::anyhow!("boom")), None, None);
-        assert_eq!(resolution.config.borderpx, margo_config::Config::default().borderpx);
+        assert_eq!(resolution.config.borderpx, mandir_config::Config::default().borderpx);
         assert!(resolution.restored_generation.is_none());
         assert_eq!(resolution.parse_error.as_deref(), Some("boom"));
     }
@@ -699,7 +699,7 @@ mod boot_fallback_tests {
         let prev = std::env::var_os("HOME");
         unsafe { std::env::remove_var("HOME") };
         let fallback = Some((
-            margo_config::generations::Generation {
+            mandir_config::generations::Generation {
                 id: "20260901T000000Z".to_string(),
                 timestamp: std::time::SystemTime::now(),
                 path: std::path::PathBuf::from("/tmp/irrelevant.conf"),
@@ -711,7 +711,7 @@ mod boot_fallback_tests {
             unsafe { std::env::set_var("HOME", home) };
         }
         assert!(resolution.restored_generation.is_none());
-        assert_eq!(resolution.config.borderpx, margo_config::Config::default().borderpx);
+        assert_eq!(resolution.config.borderpx, mandir_config::Config::default().borderpx);
         assert_eq!(resolution.parse_error.as_deref(), Some("boom"));
     }
 }
@@ -719,30 +719,30 @@ mod boot_fallback_tests {
 
 - [ ] **Step 2: Run the tests to confirm they fail**
 
-Run: `cargo test -p margo boot_fallback_tests -- --test-threads=1`
+Run: `cargo test -p mandir boot_fallback_tests -- --test-threads=1`
 Expected: FAIL to compile — `resolve_boot_config`/`BootConfigResolution` exist already in this same edit (Step 1 wrote both the function and its tests together, since this is glue code with an obvious correct implementation rather than a pure red/green split). Instead, verify red the other way: temporarily confirm the test file compiles and passes as written — this task's TDD step is the function above being correct on first write, validated by running the tests now.
 
-Run: `cargo test -p margo boot_fallback_tests -- --test-threads=1`
+Run: `cargo test -p mandir boot_fallback_tests -- --test-threads=1`
 Expected: PASS (4 tests) — if any fail, fix `resolve_boot_config` (not the tests) until they do.
 
 - [ ] **Step 3: Wire the boot path in `main()`**
 
-`margo/src/main.rs` — replace the current block:
+`mandir/src/main.rs` — replace the current block:
 
 ```rust
     let (config, config_err) =
-        match margo_config::parse_config_with_defaults(args.config.as_deref()) {
+        match mandir_config::parse_config_with_defaults(args.config.as_deref()) {
             Ok(c) => (c, None),
-            Err(e) => (margo_config::Config::default(), Some(e.to_string())),
+            Err(e) => (mandir_config::Config::default(), Some(e.to_string())),
         };
 ```
 
 with:
 
 ```rust
-    let parse_result = margo_config::parse_config_with_defaults(args.config.as_deref());
+    let parse_result = mandir_config::parse_config_with_defaults(args.config.as_deref());
     let fallback = if parse_result.is_err() {
-        margo_config::generations::latest()
+        mandir_config::generations::latest()
     } else {
         None
     };
@@ -770,18 +770,18 @@ And save the freshly-applied config as a new generation on the **success** path 
 ```rust
     if config_err.is_none()
         && let Some(path) = args.config.as_deref().map(std::path::PathBuf::from).or_else(|| {
-            std::env::var("HOME").ok().map(|h| std::path::PathBuf::from(h).join(".config/margo/config.conf"))
+            std::env::var("HOME").ok().map(|h| std::path::PathBuf::from(h).join(".config/mandir/config.conf"))
         })
         && let Ok(raw) = std::fs::read_to_string(&path)
     {
-        let _ = margo_config::generations::save(&raw, 20);
+        let _ = mandir_config::generations::save(&raw, 20);
     }
 ```
 
-Finally, arm the on-screen banner right after `MargoState::new(...)` is constructed (~line 506):
+Finally, arm the on-screen banner right after `MandirState::new(...)` is constructed (~line 506):
 
 ```rust
-    let mut margo = MargoState::new(
+    let mut mandir = MandirState::new(
         config,
         &mut display,
         loop_handle.clone(),
@@ -792,29 +792,29 @@ Finally, arm the on-screen banner right after `MargoState::new(...)` is construc
         // Same 10s window `reload_config` uses for a live-reload
         // failure — the first rendered frame should carry the warning,
         // not just a log line nobody's watching at boot.
-        margo.config_error_overlay_until =
+        mandir.config_error_overlay_until =
             Some(std::time::Instant::now() + std::time::Duration::from_secs(10));
     }
 ```
 
 - [ ] **Step 4: Type-check the binary**
 
-Run: `cargo check -p margo`
+Run: `cargo check -p mandir`
 Expected: clean (no errors). This crate is large — `cargo check`, not `cargo build`, is the fast verification loop; a full release build is not part of this task's verification.
 
 - [ ] **Step 5: Add the reload save-hook**
 
-`margo/src/state.rs:102` — extend the existing import:
+`mandir/src/state.rs:102` — extend the existing import:
 
 ```rust
-use margo_config::{Config, WindowRule, generations, parse_config_with_defaults};
+use mandir_config::{Config, WindowRule, generations, parse_config_with_defaults};
 ```
 
-`margo/src/state.rs::reload_config` — the current body reads (line ~1918-1927):
+`mandir/src/state.rs::reload_config` — the current body reads (line ~1918-1927):
 
 ```rust
         let new_config = parse_config_with_defaults(self.config_path.as_deref())
-            .with_context(|| "reload margo config")?;
+            .with_context(|| "reload mandir config")?;
 
         // Successful reload — clear any stale diagnostics + overlay
         // (warnings from the validation pass above are still in
@@ -827,14 +827,14 @@ Insert the save call between those two statements — the parse has just succeed
 
 ```rust
         let new_config = parse_config_with_defaults(self.config_path.as_deref())
-            .with_context(|| "reload margo config")?;
+            .with_context(|| "reload mandir config")?;
 
         // Save this generation now that it's confirmed to parse (the
         // validator above already confirmed it has no errors). Mirrors
         // the boot-path save in main.rs — see
         // docs/superpowers/specs/2026-09-01-config-generations-rollback-design.md.
         if let Some(path) = self.config_path.as_deref().map(std::path::PathBuf::from).or_else(|| {
-            std::env::var("HOME").ok().map(|h| std::path::PathBuf::from(h).join(".config/margo/config.conf"))
+            std::env::var("HOME").ok().map(|h| std::path::PathBuf::from(h).join(".config/mandir/config.conf"))
         }) && let Ok(raw) = std::fs::read_to_string(&path)
         {
             let _ = generations::save(&raw, 20);
@@ -849,25 +849,25 @@ Insert the save call between those two statements — the parse has just succeed
 
 - [ ] **Step 6: Type-check + run the compositor test suite**
 
-Run: `cargo check -p margo`
+Run: `cargo check -p mandir`
 Expected: clean.
 
-Run: `cargo test -p margo`
-Expected: PASS (baseline is 372 passed, 0 failed — confirmed on this workspace before Task 3 starts). `margo` is a bin-only crate (no `--lib` target — that flag errors with "no library targets found"), so this one invocation already covers both the new `boot_fallback_tests` and the `margo/src/tests/` integration harness (`#[cfg(test)] mod tests;` in `main.rs` is an ordinary module compiled into the same `--bin margo` test binary, not a separate target) — nothing extra to run.
+Run: `cargo test -p mandir`
+Expected: PASS (baseline is 372 passed, 0 failed — confirmed on this workspace before Task 3 starts). `mandir` is a bin-only crate (no `--lib` target — that flag errors with "no library targets found"), so this one invocation already covers both the new `boot_fallback_tests` and the `mandir/src/tests/` integration harness (`#[cfg(test)] mod tests;` in `main.rs` is an ordinary module compiled into the same `--bin mandir` test binary, not a separate target) — nothing extra to run.
 
-Run: `cargo clippy -p margo --all-targets -- -D warnings`
+Run: `cargo clippy -p mandir --all-targets -- -D warnings`
 Expected: clean.
 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add margo/src/main.rs margo/src/state.rs
-git commit -m "fix(margo): boot-time config fallback restores last-good generation
+git add mandir/src/main.rs mandir/src/state.rs
+git commit -m "fix(mandir): boot-time config fallback restores last-good generation
 
 Previously a config that failed to parse at boot fell straight to
 Config::default(), silently wiping every keybind/rule/layout with no
 on-screen warning. Now the boot path tries the most recent saved
-generation first (via margo_config::generations::latest +
+generation first (via mandir_config::generations::latest +
 parse_config_str_with_defaults) and only falls to Config::default()
 if none exists or it too fails to parse; the existing
 config_error_overlay_until banner is armed either way instead of
@@ -889,8 +889,8 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
 
 **Interfaces:**
 - Consumes:
-  - `margo_config::generations::{list, read, Generation}` (Task 1)
-  - `margo_config::parse_config_str` (Task 2)
+  - `mandir_config::generations::{list, read, Generation}` (Task 1)
+  - `mandir_config::parse_config_str` (Task 2)
   - the existing `send_dispatch(action: &str, args: &[&str]) -> Result<()>` (already in `mctl.rs`)
 - Produces: nothing consumed by other tasks (last task, CLI surface only).
 
@@ -909,8 +909,8 @@ wayland-backend.workspace = true
 wayland-scanner.workspace = true
 clap.workspace = true
 clap_complete = "4"
-margo-config = { path = "../margo-config" }
-margo-logging = { path = "../margo-logging" }
+mandir-config = { path = "../mandir-config" }
+mandir-logging = { path = "../mandir-logging" }
 regex = "1"
 libc = "0.2"
 similar = "2.7"
@@ -994,7 +994,7 @@ In `mctl/src/bin/mctl.rs`, add the new variant to the `Command` enum near the ex
 
 ```rust
     /// Config generation history — list, diff, or roll back
-    /// `~/.config/margo/config.conf`
+    /// `~/.config/mandir/config.conf`
     ///
     /// A copy of config.conf is saved every time it successfully takes
     /// effect (compositor boot, or a successful `mctl reload`). `list`
@@ -1036,7 +1036,7 @@ Add three new functions near `cmd_check_config` (same file):
 
 ```rust
 fn cmd_config_list() -> Result<()> {
-    let gens = margo_config::generations::list()?;
+    let gens = mandir_config::generations::list()?;
     if gens.is_empty() {
         println!("no saved generations yet — one is created on the next successful boot or `mctl reload`");
         return Ok(());
@@ -1050,18 +1050,18 @@ fn cmd_config_list() -> Result<()> {
 
 fn resolve_live_config_path() -> std::path::PathBuf {
     std::path::PathBuf::from(format!(
-        "{}/.config/margo/config.conf",
+        "{}/.config/mandir/config.conf",
         std::env::var("HOME").unwrap_or_else(|_| ".".to_string())
     ))
 }
 
 fn cmd_config_diff(n: Option<usize>) -> Result<()> {
-    let gens = margo_config::generations::list()?;
+    let gens = mandir_config::generations::list()?;
     let idx = n.unwrap_or(0);
     let gen = gens
         .get(idx)
         .ok_or_else(|| anyhow::anyhow!("no generation at index {idx} (have {})", gens.len()))?;
-    let old = margo_config::generations::read(&gen.id)?;
+    let old = mandir_config::generations::read(&gen.id)?;
     let live_path = resolve_live_config_path();
     let new = std::fs::read_to_string(&live_path)
         .with_context(|| format!("reading {}", live_path.display()))?;
@@ -1075,17 +1075,17 @@ fn cmd_config_diff(n: Option<usize>) -> Result<()> {
 }
 
 fn cmd_config_rollback(n: Option<usize>, yes: bool) -> Result<()> {
-    let gens = margo_config::generations::list()?;
+    let gens = mandir_config::generations::list()?;
     let idx = n.unwrap_or(1);
     let gen = gens
         .get(idx)
         .ok_or_else(|| anyhow::anyhow!("no generation at index {idx} (have {})", gens.len()))?;
-    let content = margo_config::generations::read(&gen.id)?;
+    let content = mandir_config::generations::read(&gen.id)?;
 
     // Safety check: never write a candidate that doesn't itself parse
     // (should be unreachable — generations are only ever saved after a
     // successful parse — but cheap insurance against a corrupted file).
-    margo_config::parse_config_str(&content, None)
+    mandir_config::parse_config_str(&content, None)
         .with_context(|| format!("generation {} does not parse; refusing to roll back to it", gen.id))?;
 
     let live_path = resolve_live_config_path();
@@ -1176,7 +1176,7 @@ New nested 'mctl config' subcommand: list saved config.conf
 generations, diff one against the live file (similar::TextDiff), and
 roll back to one (writes through a symlink with a confirmation prompt,
 then reuses the existing 'reload' dispatch verb to apply it live — no
-new IPC surface). Reads margo-config::generations directly; no
+new IPC surface). Reads mandir-config::generations directly; no
 compositor connection needed for list/diff.
 
 Spec: docs/superpowers/specs/2026-09-01-config-generations-rollback-design.md
@@ -1192,12 +1192,12 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
 
 - [ ] **Step 1: Run the full test suite for every touched crate**
 
-Run: `cargo test -p margo-config -p margo -p mctl`
-Expected: PASS, no regressions anywhere. (No `--lib` — `margo` is a bin-only crate; see Task 3 Step 6.)
+Run: `cargo test -p mandir-config -p mandir -p mctl`
+Expected: PASS, no regressions anywhere. (No `--lib` — `mandir` is a bin-only crate; see Task 3 Step 6.)
 
 - [ ] **Step 2: Run clippy across the touched crates**
 
-Run: `cargo clippy -p margo-config -p margo -p mctl --all-targets -- -D warnings`
+Run: `cargo clippy -p mandir-config -p mandir -p mctl --all-targets -- -D warnings`
 Expected: clean.
 
 - [ ] **Step 3: Run fmt check**
@@ -1208,7 +1208,7 @@ Expected: clean. If not, run `cargo fmt` and re-diff to confirm only the touched
 - [ ] **Step 4: Confirm `Cargo.lock` is in sync (per `reference_cargo_lock_locked_packaging`)**
 
 Run: `cargo metadata --offline > /dev/null`
-Expected: succeeds with no network access needed — confirms `Cargo.lock` already accounts for the `chrono` (margo-config) and `similar` (mctl) edges added in Tasks 1 and 4.
+Expected: succeeds with no network access needed — confirms `Cargo.lock` already accounts for the `chrono` (mandir-config) and `similar` (mctl) edges added in Tasks 1 and 4.
 
 - [ ] **Step 5: Push**
 
@@ -1218,4 +1218,4 @@ git push
 
 - [ ] **Step 6: Manual smoke test (not run by the plan executor — hand off to the user)**
 
-Note for whoever runs this after `just cli`/`just margo` are rebuilt and installed: touch `~/.config/margo/config.conf`, run `mctl reload`, then `mctl config list` should show a new generation; `mctl config diff` should be empty right after a clean reload; edit the file, run `mctl config rollback --yes`, confirm the edit is undone and the compositor reloaded. This step is out of scope for the plan executor per the project's build-workflow convention (compiling/installing/running the compositor is the user's job) — just flag it in the final report.
+Note for whoever runs this after `just cli`/`just mandir` are rebuilt and installed: touch `~/.config/mandir/config.conf`, run `mctl reload`, then `mctl config list` should show a new generation; `mctl config diff` should be empty right after a clean reload; edit the file, run `mctl config rollback --yes`, confirm the edit is undone and the compositor reloaded. This step is out of scope for the plan executor per the project's build-workflow convention (compiling/installing/running the compositor is the user's job) — just flag it in the final report.

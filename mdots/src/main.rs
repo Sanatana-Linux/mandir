@@ -227,7 +227,7 @@ enum Commands {
         snapshot: Option<String>,
     },
 
-    /// Explain how mdots is updated (with the margo package; no self-build)
+    /// Explain how mdots is updated (with the mandir package; no self-build)
     SelfUpdate,
 
     /// Nix package manager and Home Manager integration
@@ -519,19 +519,19 @@ enum SourceAction {
 
 fn main() -> Result<()> {
     // Bridge the `log` facade (log::info!, log::debug!, …) into tracing so that
-    // all existing log:: call sites reach the margo-logging file sink.
+    // all existing log:: call sites reach the mandir-logging file sink.
     // SetLoggerError means another logger is already installed (unlikely in a
     // CLI, but safe to ignore — the existing backend will do the job).
     if let Err(e) = tracing_log::LogTracer::init() {
         eprintln!("mdots: log bridge already installed: {e}");
     }
-    // Stand up the shared margo-logging engine: per-start session file under
-    // ~/.local/state/margo/logs/mdots-*.log, keep-5 rotation. Degrades
+    // Stand up the shared mandir-logging engine: per-start session file under
+    // ~/.local/state/mandir/logs/mdots-*.log, keep-5 rotation. Degrades
     // gracefully if the log dir is absent (falls back to console-only, never
     // panics).
-    let _log_handle = margo_logging::init(margo_logging::LogInit {
+    let _log_handle = mandir_logging::init(mandir_logging::LogInit {
         app_name: "mdots".to_string(),
-        dir: margo_logging::logs_dir(),
+        dir: mandir_logging::logs_dir(),
         // File sink at `warn`: routine runs (status/find/diff) produce near-empty
         // files — only genuine warnings/errors — which is what keep-N rotation is
         // for. The file layer ignores RUST_LOG by design, so a higher level here
@@ -540,7 +540,7 @@ fn main() -> Result<()> {
         level: "warn".to_string(),
         enabled: true,
         keep_sessions: 5,
-        // The console layer writes to STDOUT (margo-logging's `fmt` default), and
+        // The console layer writes to STDOUT (mandir-logging's `fmt` default), and
         // its filter is RUST_LOG-driven (falling back to `warn,mdots=warn` when
         // unset). So routine runs emit no diagnostic noise on stdout; setting
         // RUST_LOG=debug surfaces debug lines there on demand. Note this differs

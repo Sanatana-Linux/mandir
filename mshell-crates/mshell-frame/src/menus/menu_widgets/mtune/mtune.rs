@@ -1,7 +1,7 @@
 //! Tune menu — the dedicated panel for the `mtune` folder-first music
 //! player: now-playing, transport, speed, and the library / playlist
 //! controls the generic MPRIS media menu can't offer. Talks only to
-//! `mtune_service()` (→ `org.margo.Tune`).
+//! `mtune_service()` (→ `org.mandir.Tune`).
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -558,7 +558,7 @@ impl Component for MtuneMenuWidgetModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        // One command watching every `org.margo.Tune` property the menu
+        // One command watching every `org.mandir.Tune` property the menu
         // renders; each wake re-reads the lot and re-renders.
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
@@ -651,7 +651,7 @@ impl Component for MtuneMenuWidgetModel {
         let widgets = view_output!();
 
         let s = sender.clone();
-        let header = PanelHeader::new("org.margo.Tune-symbolic", "Tune").action(
+        let header = PanelHeader::new("org.mandir.Tune-symbolic", "Tune").action(
             "folder-open-symbolic",
             "Choose a music folder",
             move || s.input(MtuneMenuInput::ChooseFolder),

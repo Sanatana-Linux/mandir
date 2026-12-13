@@ -1,9 +1,9 @@
 //! Settings → Guide.
 //!
-//! A browsable, searchable reference for what margo can do — dispatch
+//! A browsable, searchable reference for what mandir can do — dispatch
 //! actions, config keys, a feature tour, and companion-tool `--help`
 //! output. Every tab derives from an existing single-source-of-truth
-//! (`mctl::actions::ACTIONS`, `margo/src/config.example.conf`,
+//! (`mctl::actions::ACTIONS`, `mandir/src/config.example.conf`,
 //! `docs/features.md`) rather than hand-copied text, so it can't drift
 //! the way prose docs elsewhere in this project have drifted before.
 //! See `docs/superpowers/specs/2026-09-07-settings-guide-page-design.md`.
@@ -71,7 +71,7 @@ impl Component for GuideSettingsModel {
                     },
                     gtk::Label {
                         add_css_class: "settings-hero-subtitle",
-                        set_label: "Browse everything margo can do.",
+                        set_label: "Browse everything mandir can do.",
                         set_halign: gtk::Align::Start,
                         set_xalign: 0.0,
                         set_wrap: true,

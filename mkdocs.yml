@@ -1,12 +1,12 @@
-site_name: margo
+site_name: mandir
 site_description: >-
   A modern Wayland tiling compositor — Rust + Smithay, with a
   tag-based workflow. Daily-driver-grade. dwm/dwl-style tags,
   11-layout catalogue, niri-grade animations, embedded Rhai
   scripting, HDR scaffolding, in-compositor screencast portal.
-site_url: https://kenanpelit.github.io/margo/
-repo_url: https://github.com/kenanpelit/margo
-repo_name: kenanpelit/margo
+site_url: https://kenanpelit.github.io/mandir/
+repo_url: https://github.com/kenanpelit/mandir
+repo_name: kenanpelit/mandir
 edit_uri: edit/main/docs/
 copyright: >-
   GPL-3.0-or-later. Built on
@@ -38,8 +38,8 @@ validation:
 
 theme:
   name: material
-  logo: assets/margo-icon.svg
-  favicon: assets/margo-icon.svg
+  logo: assets/mandir-icon.svg
+  favicon: assets/mandir-icon.svg
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -144,5 +144,5 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/kenanpelit/margo
-      name: kenanpelit/margo on GitHub
+      link: https://github.com/kenanpelit/mandir
+      name: kenanpelit/mandir on GitHub

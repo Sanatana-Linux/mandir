@@ -107,7 +107,7 @@ pub(crate) struct PowerSettingsModel {
     lid_external_idx: u32,
     // Automatic power-profile manager (mpower) — mirrors mpower.toml. The
     // struct is owned by the mpower crate so the daemon and this page can't
-    // drift; writes go straight to ~/.config/margo/mpower.toml, which mpower
+    // drift; writes go straight to ~/.config/mandir/mpower.toml, which mpower
     // re-reads every tick.
     auto: mpower::Config,
     // EffectScope keeps config-watcher effects alive for the lifetime
@@ -1325,7 +1325,7 @@ impl PowerSettingsModel {
         }
     }
 
-    /// Persist the mpower mirror to `~/.config/margo/mpower.toml`. The daemon
+    /// Persist the mpower mirror to `~/.config/mandir/mpower.toml`. The daemon
     /// re-reads it on its next tick, so there is nothing else to poke.
     fn save_auto(&self) {
         if let Err(e) = self.auto.save() {

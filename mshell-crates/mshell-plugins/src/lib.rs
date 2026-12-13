@@ -23,7 +23,7 @@ pub use state::{PanelLayout, PluginsState, Source};
 use std::path::{Path, PathBuf};
 
 /// Official source repo. Plugins from here keep plain ids (no hash prefix).
-pub const OFFICIAL_SOURCE: &str = "https://github.com/kenanpelit/margo-plugins";
+pub const OFFICIAL_SOURCE: &str = "https://github.com/kenanpelit/mandir-plugins";
 
 /// Display name seeded for the official source.
 pub const OFFICIAL_SOURCE_NAME: &str = "Official";
@@ -74,11 +74,11 @@ impl Default for PluginStore {
 }
 
 impl PluginStore {
-    /// Anchored at `~/.config/margo/mshell` (falls back to `./` if `$HOME`
+    /// Anchored at `~/.config/mandir/mshell` (falls back to `./` if `$HOME`
     /// can't be resolved, which only happens in degenerate environments).
     pub fn new() -> Self {
         let config_dir = dirs::config_dir()
-            .map(|c| c.join("margo").join("mshell"))
+            .map(|c| c.join("mandir").join("mshell"))
             .unwrap_or_else(|| PathBuf::from("."));
         Self { config_dir }
     }

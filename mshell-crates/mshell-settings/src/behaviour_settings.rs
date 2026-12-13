@@ -1,5 +1,5 @@
 //! Settings → Behaviour. Focus, drag, snap, hot corner, scroll, scratchpad +
-//! an Advanced expander (sync / tearing / inhibitors) in margo's `config.conf`.
+//! an Advanced expander (sync / tearing / inhibitors) in mandir's `config.conf`.
 
 use crate::compositor_conf::{read_bool, read_f64, read_int, read_raw, set_and_reload};
 use crate::row::Row;
@@ -367,7 +367,7 @@ impl Component for BehaviourModel {
                     #[template] Row {
                         set_widget_name: "setting:conf:session_restore_at_login",
                         #[template_child] title { set_label: "Restore the session at login" },
-                        #[template_child] desc { set_label: "Load the saved session a few seconds after margo starts." },
+                        #[template_child] desc { set_label: "Load the saved session a few seconds after mandir starts." },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.session_restore_at_login,
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("session_restore_at_login", s.is_active())) } },
                     #[template] Row {
@@ -382,7 +382,7 @@ impl Component for BehaviourModel {
                         #[template_child] title { set_label: "Save the session now" },
                         #[template_child] desc { set_label: "Record every monitor's tags and layouts and each open window's place (session_save)." },
                         gtk::Button { set_valign: gtk::Align::Center, set_label: "Save", add_css_class: "ok-button-surface",
-                            connect_clicked => move |_| mshell_margo_client::ctl::dispatch_detached("session_save", &[]) } },
+                            connect_clicked => move |_| mshell_mandir_client::ctl::dispatch_detached("session_save", &[]) } },
                 },
 
                 gtk::Expander {

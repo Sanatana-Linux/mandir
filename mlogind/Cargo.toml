@@ -1,6 +1,6 @@
 [package]
 name = "mlogind"
-description = "margo's TUI login / display manager (fork of lemurs)"
+description = "mandir's TUI login / display manager (fork of lemurs)"
 # Forked from lemurs (https://github.com/coastalwhite/lemurs) by
 # Gijs Burghoorn, MIT OR Apache-2.0. See LICENSE-MIT / LICENSE-APACHE.
 authors = [
@@ -14,7 +14,7 @@ rust-version.workspace = true
 readme = "README.md"
 
 [dependencies]
-margo-fs.workspace = true
+mandir-fs.workspace = true
 # The greeter ⇄ runner protocol, shared with mgreet.
 mlogind-proto = { path = "../mlogind-proto" }
 # UI and TUI interface

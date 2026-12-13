@@ -7,7 +7,7 @@
 
 use crate::bus::shell;
 use clap::Subcommand;
-use margo_logging::logs_dir;
+use mandir_logging::logs_dir;
 
 #[derive(Subcommand, Debug)]
 pub enum LogCommands {

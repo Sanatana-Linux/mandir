@@ -33,7 +33,7 @@ pub struct Manifest {
     pub settings: Vec<Setting>,
     /// Global keyboard shortcuts the plugin would like to claim. The shell
     /// resolves conflicts deterministically (alphabetical plugin id wins)
-    /// and writes the survivors to a margo binds file the user can `source=`.
+    /// and writes the survivors to a mandir binds file the user can `source=`.
     #[serde(default, rename = "keybind")]
     pub keybinds: Vec<Keybind>,
     /// Path (relative to the plugin dir) to a compiled WASM panel, if this
@@ -126,7 +126,7 @@ impl Setting {
 /// opens the plugin's panel and delivers a `keybind` event with this `id`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize, Serialize)]
 pub struct Keybind {
-    /// Margo combo string, e.g. `"super,a"` or `"super+ctrl,t"`.
+    /// Mandir combo string, e.g. `"super,a"` or `"super+ctrl,t"`.
     pub combo: String,
     /// Echoed back to the plugin as the event's `id` so a plugin with
     /// several bindings can disambiguate.
@@ -340,7 +340,7 @@ pub fn validate(m: &Manifest) -> Result<(), String> {
             m.id
         ));
     }
-    // The id is interpolated into the generated margo binds file; a newline
+    // The id is interpolated into the generated mandir binds file; a newline
     // would let it inject an arbitrary bind line (see the keybind check
     // below).
     if m.id.contains(['\n', '\r']) {
@@ -359,9 +359,9 @@ pub fn validate(m: &Manifest) -> Result<(), String> {
         }
     }
     // The combo + id of every keybind are interpolated verbatim into the
-    // generated margo binds file:
+    // generated mandir binds file:
     //   bind = {combo}, spawn, mshellctl plugin keybind {plugin_key} {id}
-    // which margo `source=`s and executes on reload. A newline would inject
+    // which mandir `source=`s and executes on reload. A newline would inject
     // a whole new `bind = …, spawn, <cmd>` line, and extra commas in the
     // combo would inject a second action into *this* line — both give a
     // plugin arbitrary command execution, escaping the WASM sandbox. A

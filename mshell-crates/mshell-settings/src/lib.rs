@@ -75,7 +75,7 @@ mod logging_settings;
 mod login_settings;
 mod logo_led_settings;
 mod lyrics_settings;
-mod margo_tags_settings;
+mod mandir_tags_settings;
 mod mdash_buttons_settings;
 mod mdash_tabs_settings;
 mod media_player_settings;

@@ -1,6 +1,6 @@
 # mpicker
 
-A **native colour picker** for margo. Freezes the screen with a
+A **native colour picker** for mandir. Freezes the screen with a
 wlr-screencopy capture, overlays a zoom lens, and copies the colour under the
 cursor.
 

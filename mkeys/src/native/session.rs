@@ -17,7 +17,7 @@ pub struct SessionState {
     pub keyboard_manager: Option<ZwpVirtualKeyboardManagerV1>,
     pub keyboard: Option<ZwpVirtualKeyboardV1>,
     pub seat: Option<WlSeat>,
-    /// margo's active keymap, compiled once by the caller (`VirtualKeyboard::new`)
+    /// mandir's active keymap, compiled once by the caller (`VirtualKeyboard::new`)
     /// and shared with `layout::live_legends` — `None` if it couldn't be read,
     /// in which case `get_keymap_as_file` falls back to a bare "us" keymap.
     pub keymap: Option<xkb::Keymap>,
@@ -110,7 +110,7 @@ impl Dispatch<ZwpVirtualKeyboardV1, ()> for SessionState {
 }
 
 pub fn get_keymap_as_file(keymap: Option<&xkb::Keymap>) -> Result<(File, u32), String> {
-    // Submit margo's REAL active keymap to the virtual keyboard manager.
+    // Submit mandir's REAL active keymap to the virtual keyboard manager.
     // This used to be a hardcoded "us" QWERTY keymap regardless of the
     // user's actual xkb config — Smithay's virtual-keyboard handling
     // pushes a device's submitted keymap to every client on the seat the
@@ -118,7 +118,7 @@ pub fn get_keymap_as_file(keymap: Option<&xkb::Keymap>) -> Result<(File, u32), S
     // smithay's `input::keyboard`), so opening mkeys once was silently
     // resetting every already-connected client's keyboard interpretation
     // to US QWERTY until the compositor next changed the seat keymap.
-    // Falls back to a bare "us" keymap only if margo's config can't be
+    // Falls back to a bare "us" keymap only if mandir's config can't be
     // read at all, so the virtual keyboard still works.
     let fallback_keymap;
     let keymap = match keymap {

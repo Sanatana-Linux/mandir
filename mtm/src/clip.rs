@@ -8,7 +8,7 @@
 use crate::config::Config;
 use crate::{fzf, tmux};
 use anyhow::{Result, bail};
-use margo_fs::path::on_path as command_exists;
+use mandir_fs::path::on_path as command_exists;
 use std::io::Write;
 use std::process::{Command, Stdio};
 

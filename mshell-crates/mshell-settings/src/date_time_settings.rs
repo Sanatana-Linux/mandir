@@ -3,7 +3,7 @@
 //! Wraps `timedatectl`: automatic time (NTP), timezone, and the shell's
 //! 24-hour clock toggle. The NTP / timezone writes go through
 //! `timedatectl`, which authenticates via polkit (org.freedesktop.timedate1)
-//! — margo's integrated polkit agent prompts for it. The 24-hour toggle is
+//! — mandir's integrated polkit agent prompts for it. The 24-hour toggle is
 //! the shell's own config and applies live.
 
 use crate::row::Row;

@@ -4,8 +4,8 @@
 //! UI. Pinned items rank at the top of empty-browse mode regardless
 //! of frecency, with a ★ glyph marker. The set survives across
 //! sessions via a small JSON file at
-//! `$XDG_CACHE_HOME/margo/launcher_pins.json` (falling back to
-//! `~/.cache/margo/launcher_pins.json` when the env var is unset).
+//! `$XDG_CACHE_HOME/mandir/launcher_pins.json` (falling back to
+//! `~/.cache/mandir/launcher_pins.json` when the env var is unset).
 //!
 //! Mirrors `FrecencyStore`'s shape — load on startup, mutate in
 //! memory, flush on launcher close (or on every change for the
@@ -128,8 +128,8 @@ impl PinStore {
 /// `$XDG_CACHE_HOME` first, then `~/.cache`, then `/tmp` as a final
 /// fallback.
 fn default_path() -> PathBuf {
-    let base = margo_fs::xdg::cache_home();
-    base.join("margo").join("launcher_pins.json")
+    let base = mandir_fs::xdg::cache_home();
+    base.join("mandir").join("launcher_pins.json")
 }
 
 #[cfg(test)]

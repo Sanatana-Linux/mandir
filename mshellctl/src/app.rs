@@ -34,7 +34,7 @@ use mshell_cli_style;
 #[command(
     author,
     version,
-    about = "Control the margo desktop shell (mshell) over D-Bus.",
+    about = "Control the mandir desktop shell (mshell) over D-Bus.",
     // clap has no native subcommand grouping, so the overview is a curated
     // grouped list in the help template. KEEP IT IN SYNC with the `Commands`
     // enum below — full per-command help stays on each variant's `///` doc,
@@ -121,7 +121,7 @@ Options:
   mshellctl vpn toggle                Mullvad VPN on / off
   mshellctl power set balanced        switch the power profile
 
-See also: man mshellctl · man mctl · man margo"
+See also: man mshellctl · man mctl · man mandir"
 )]
 #[command(styles = mshell_cli_style::get_styles())]
 pub struct Cli {
@@ -132,7 +132,7 @@ pub struct Cli {
 #[derive(Subcommand, Debug)]
 pub enum Commands {
     /// Quit the shell process — bars and menus disappear, but the
-    /// compositor (margo) keeps running.
+    /// compositor (mandir) keeps running.
     Quit,
     /// Open the GTK4 inspector — handy for finding CSS node names and
     /// classes while styling.
@@ -201,7 +201,7 @@ pub enum Commands {
         #[command(subcommand)]
         command: BrightnessCommands,
     },
-    /// Shell file-logging controls (~/.local/state/margo/logs/mshell-*.log).
+    /// Shell file-logging controls (~/.local/state/mandir/logs/mshell-*.log).
     /// `level`/`enable`/`disable` retune the running shell live.
     Log {
         #[command(subcommand)]

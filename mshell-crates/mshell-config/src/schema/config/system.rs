@@ -7,8 +7,8 @@ use super::*;
 ///
 /// `None` disables the proxy (removes the environment.d file).
 /// `Manual` writes explicit `http_proxy` / `https_proxy` / `all_proxy` /
-/// `no_proxy` env vars to `~/.config/environment.d/99-margo-proxy.conf`.
-/// `Automatic` stores a PAC URL for reference; margo has no runtime PAC
+/// `no_proxy` env vars to `~/.config/environment.d/99-mandir-proxy.conf`.
+/// `Automatic` stores a PAC URL for reference; mandir has no runtime PAC
 /// interpreter — apps launched after setting this mode need to support
 /// `auto_proxy`/`WPAD` on their own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize, Store, JsonSchema)]
@@ -70,9 +70,9 @@ impl ProxyMode {
 /// Network-level settings — currently proxy only.
 ///
 /// Proxy fields are written to
-/// `~/.config/environment.d/99-margo-proxy.conf` so apps launched in the
+/// `~/.config/environment.d/99-mandir-proxy.conf` so apps launched in the
 /// next session (and the current session via `set_var`) inherit them.
-/// This is a best-effort applier: margo has no runtime system-wide proxy
+/// This is a best-effort applier: mandir has no runtime system-wide proxy
 /// daemon; running apps keep their current proxy environment.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
@@ -94,7 +94,7 @@ pub struct NetworkConfig {
     /// Hotspot tile). Empty = `<hostname>-hotspot`.
     pub hotspot_ssid: String,
     /// Legacy hotspot password, read only for migration. mshell moves it
-    /// into NetworkManager's `margo-hotspot` connection secrets once and
+    /// into NetworkManager's `mandir-hotspot` connection secrets once and
     /// clears this key. Settings never writes a new password here.
     pub hotspot_password: String,
     /// Wi-Fi interface for the hotspot (e.g. `wlan0`). Empty = the first
@@ -162,7 +162,7 @@ pub struct MonitoredHost {
 )]
 #[serde(default)]
 pub struct SshForward {
-    /// Display name; also names the systemd unit (`margo-ssh-forward-<name>`).
+    /// Display name; also names the systemd unit (`mandir-ssh-forward-<name>`).
     pub name: String,
     /// SSH destination: an alias from `~/.ssh/config`, a host or `user@host`.
     pub host: String,
@@ -239,9 +239,9 @@ impl Default for TrustedNetworksConfig {
     }
 }
 
-/// Shell file-logging (Settings → Logging). Mirrors margo's compositor knobs:
-/// the shell writes per-session files to ~/.local/state/margo/logs (mshell-*.log,
-/// last `keep_sessions` kept), driven by the shared `margo-logging` engine.
+/// Shell file-logging (Settings → Logging). Mirrors mandir's compositor knobs:
+/// the shell writes per-session files to ~/.local/state/mandir/logs (mshell-*.log,
+/// last `keep_sessions` kept), driven by the shared `mandir-logging` engine.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
 pub struct LoggingConfig {
@@ -441,7 +441,7 @@ pub struct ControlCenterConfig {
     pub valent: bool,
     pub ufw: bool,
     pub podman: bool,
-    /// Output-mirroring toggle (margo `toggle_mirror`). Off by default so
+    /// Output-mirroring toggle (mandir `toggle_mirror`). Off by default so
     /// an existing grid is unchanged; enable it in edit mode / Settings.
     pub mirror: bool,
     /// Wi-Fi hotspot toggle tile. Off by default (opt in via edit mode).
@@ -454,7 +454,7 @@ pub struct ControlCenterConfig {
     /// Your own tile (label, icon, command; see `custom_shortcut_tile`).
     /// Off by default.
     pub custom_shortcut: bool,
-    /// Built-in keyboard on/off tile (margo `internal_keyboard`). Off by
+    /// Built-in keyboard on/off tile (mandir `internal_keyboard`). Off by
     /// default.
     pub internal_keyboard: bool,
     /// Display order of tiles in the grid. Each entry is a tile-id string

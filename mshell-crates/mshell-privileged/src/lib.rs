@@ -6,7 +6,7 @@
 //! power-key/lid drop-in, the one-shot UEFI `BootNext`, a ThinkPad LED,
 //! a SMART self-test, the UFW firewall's switch, rules and unit)
 //! is one fixed subcommand of this binary,
-//! with its own polkit action (`org.margo.mshell.privileged.<sub>`,
+//! with its own polkit action (`org.mandir.mshell.privileged.<sub>`,
 //! matched on `exec.path` + `exec.argv1`), so the password dialog says
 //! exactly what root is about to do instead of "run /bin/sh". There is
 //! no shell and no free-form write: each argument is re-validated here,
@@ -36,13 +36,13 @@ pub const HELPER: &str = match option_env!("MSHELL_PRIVILEGED_HELPER") {
     None => "/usr/lib/mshell/mshell-privileged",
 };
 
-/// The prefix of every action id in `org.margo.mshell.privileged.policy`.
-pub const ACTION_PREFIX: &str = "org.margo.mshell.privileged.";
+/// The prefix of every action id in `org.mandir.mshell.privileged.policy`.
+pub const ACTION_PREFIX: &str = "org.mandir.mshell.privileged.";
 
 /// Shown when the helper isn't installed (pkexec would report 127,
 /// which reads as "not authorized").
 pub const MISSING: &str =
-    "The mshell-privileged helper isn't installed (/usr/lib/mshell); reinstall margo";
+    "The mshell-privileged helper isn't installed (/usr/lib/mshell); reinstall mandir";
 
 /// Whether [`HELPER`] is there to run.
 pub fn installed() -> bool {
@@ -485,7 +485,7 @@ mod tests {
         );
         assert_eq!(
             Request::Ufw(UfwOp::Unit(ufw::UnitOp::Start)).action_id(),
-            "org.margo.mshell.privileged.ufw-unit"
+            "org.mandir.mshell.privileged.ufw-unit"
         );
         let p = |v: &[&str]| Request::parse(&v.iter().map(OsString::from).collect::<Vec<_>>());
         assert_eq!(p(&["ufw-switch", "--force"]).unwrap_err().code(), 2);

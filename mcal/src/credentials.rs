@@ -26,7 +26,7 @@ struct CredentialsFile {
     google: Option<GoogleCredentials>,
 }
 
-/// `~/.config/margo/mcal/credentials.toml` (honours `$XDG_CONFIG_HOME`).
+/// `~/.config/mandir/mcal/credentials.toml` (honours `$XDG_CONFIG_HOME`).
 pub fn credentials_path() -> PathBuf {
     crate::config::config_dir().join("credentials.toml")
 }

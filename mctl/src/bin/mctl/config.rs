@@ -7,8 +7,8 @@ use super::query::read_state_file;
 use super::send_dispatch;
 
 pub(super) fn cmd_config_errors() -> Result<()> {
-    use margo_config::diagnostics::{ConfigDiagnostic, Severity};
-    let state = read_state_file().map_err(|e| anyhow::anyhow!("cannot query margo IPC: {e}"))?;
+    use mandir_config::diagnostics::{ConfigDiagnostic, Severity};
+    let state = read_state_file().map_err(|e| anyhow::anyhow!("cannot query mandir IPC: {e}"))?;
     let entries = state
         .get("config_errors")
         .and_then(|v| v.as_array())
@@ -75,7 +75,7 @@ pub(super) fn cmd_config_errors() -> Result<()> {
 }
 
 pub(super) fn cmd_config_list(config_override: Option<&std::path::Path>) -> Result<()> {
-    let gens = margo_config::generations::list()?;
+    let gens = mandir_config::generations::list()?;
     if gens.is_empty() {
         println!(
             "no saved generations yet — one is created on the next successful boot or `mctl reload`"
@@ -91,7 +91,7 @@ pub(super) fn cmd_config_list(config_override: Option<&std::path::Path>) -> Resu
         let vs_current = live_content
             .as_deref()
             .and_then(|live| {
-                margo_config::generations::read(&r#gen.id)
+                mandir_config::generations::read(&r#gen.id)
                     .ok()
                     .map(|gen_content| diff_stat_vs_current(&gen_content, live))
             })
@@ -129,7 +129,7 @@ fn diff_stat_vs_current(gen_content: &str, live_content: &str) -> String {
 fn resolve_live_config_path(config_override: Option<&std::path::Path>) -> std::path::PathBuf {
     config_override.map(|p| p.to_path_buf()).unwrap_or_else(|| {
         std::path::PathBuf::from(format!(
-            "{}/.config/margo/config.conf",
+            "{}/.config/mandir/config.conf",
             std::env::var("HOME").unwrap_or_else(|_| ".".to_string())
         ))
     })
@@ -139,12 +139,12 @@ pub(super) fn cmd_config_diff(
     n: Option<usize>,
     config_override: Option<&std::path::Path>,
 ) -> Result<()> {
-    let gens = margo_config::generations::list()?;
+    let gens = mandir_config::generations::list()?;
     let idx = n.unwrap_or(0);
     let r#gen = gens
         .get(idx)
         .ok_or_else(|| anyhow::anyhow!("no generation at index {idx} (have {})", gens.len()))?;
-    let old = margo_config::generations::read(&r#gen.id)?;
+    let old = mandir_config::generations::read(&r#gen.id)?;
     let live_path = resolve_live_config_path(config_override);
     let new = std::fs::read_to_string(&live_path)
         .with_context(|| format!("reading {}", live_path.display()))?;
@@ -186,7 +186,7 @@ pub(super) fn cmd_config_rollback(
     yes: bool,
     config_override: Option<&std::path::Path>,
 ) -> Result<()> {
-    let gens = margo_config::generations::list()?;
+    let gens = mandir_config::generations::list()?;
     let live_path = resolve_live_config_path(config_override);
 
     let idx = match n {
@@ -195,14 +195,14 @@ pub(super) fn cmd_config_rollback(
             let live_content = std::fs::read_to_string(&live_path).ok();
             let newest_content = gens
                 .first()
-                .and_then(|g| margo_config::generations::read(&g.id).ok());
+                .and_then(|g| mandir_config::generations::read(&g.id).ok());
             default_rollback_index(live_content.as_deref(), newest_content.as_deref())
         }
     };
     let r#gen = gens
         .get(idx)
         .ok_or_else(|| anyhow::anyhow!("no generation at index {idx} (have {})", gens.len()))?;
-    let content = margo_config::generations::read(&r#gen.id)?;
+    let content = mandir_config::generations::read(&r#gen.id)?;
 
     // Safety check: run the real validator (not the permissive parser)
     // against the candidate content before writing it — a generation
@@ -217,7 +217,7 @@ pub(super) fn cmd_config_rollback(
         .join(format!(".mctl-rollback-check-{}.conf", std::process::id()));
     std::fs::write(&tmp_path, &content)
         .with_context(|| format!("writing temp file {}", tmp_path.display()))?;
-    let validated = margo_config::validator::validate_config(Some(&tmp_path));
+    let validated = mandir_config::validator::validate_config(Some(&tmp_path));
     let _ = std::fs::remove_file(&tmp_path);
     let report =
         validated.with_context(|| format!("validating generation {} before rollback", r#gen.id))?;
@@ -284,22 +284,22 @@ pub(super) fn cmd_check_config(
     config_override: Option<&std::path::Path>,
     strict: bool,
 ) -> Result<()> {
-    use margo_config::diagnostics::Severity;
+    use mandir_config::diagnostics::Severity;
 
     let cfg_path = config_override.map(|p| p.to_path_buf()).unwrap_or_else(|| {
         std::path::PathBuf::from(format!(
-            "{}/.config/margo/config.conf",
+            "{}/.config/mandir/config.conf",
             std::env::var("HOME").unwrap_or_else(|_| ".".to_string())
         ))
     });
 
     if !cfg_path.exists() {
-        // A missing config is NOT an error — margo falls back to built-in
-        // defaults. Treat it as a clean pass so the start-margo preflight
+        // A missing config is NOT an error — mandir falls back to built-in
+        // defaults. Treat it as a clean pass so the start-mandir preflight
         // doesn't refuse to launch on a first login (before any config or
         // dotfiles exist). Only a config that *exists but is broken* fails.
         println!(
-            "config OK: no file at {} — margo will use built-in defaults",
+            "config OK: no file at {} — mandir will use built-in defaults",
             cfg_path.display()
         );
         return Ok(());
@@ -309,7 +309,7 @@ pub(super) fn cmd_check_config(
     // unknown keys and rule options, bad values, stray commas, unresolved
     // includes, rule regexes, duplicate binds (keymode-aware, first wins).
     let mut report =
-        margo_config::validator::validate_config(Some(&cfg_path)).unwrap_or_else(|e| {
+        mandir_config::validator::validate_config(Some(&cfg_path)).unwrap_or_else(|e| {
             eprintln!("error: validator could not read config: {e}");
             std::process::exit(2);
         });
@@ -317,7 +317,7 @@ pub(super) fn cmd_check_config(
     // Pass 2 — try to fully parse for the summary line. If the parser
     // itself bails (rare; it's permissive) record an E000 diagnostic
     // and keep going so the rest of the diagnostic stream still prints.
-    let cfg = margo_config::parse_config(Some(&cfg_path)).ok();
+    let cfg = mandir_config::parse_config(Some(&cfg_path)).ok();
 
     // Stable render order: by file, line, then severity (errors first).
     report.diagnostics.sort_by(|a, b| {

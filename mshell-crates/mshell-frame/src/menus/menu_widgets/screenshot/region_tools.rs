@@ -49,7 +49,7 @@ impl RegionTool {
         match self {
             RegionTool::Ocr => "tesseract tesseract-data-eng",
             RegionTool::Qr => "zbar",
-            RegionTool::Palette => "margo (mscreenshot)",
+            RegionTool::Palette => "mandir (mscreenshot)",
         }
     }
 }

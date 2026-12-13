@@ -1,4 +1,4 @@
-//! `~/.config/margo/mkeys.toml` — written by mshell's On-Screen Keyboard
+//! `~/.config/mandir/mkeys.toml` — written by mshell's On-Screen Keyboard
 //! settings page, re-read by mkeys on each launch (a fresh process per show).
 
 use serde::{Deserialize, Serialize};
@@ -72,7 +72,7 @@ impl Default for Config {
 }
 
 impl Config {
-    /// `$XDG_CONFIG_HOME/margo/mkeys.toml` (falls back to `~/.config`).
+    /// `$XDG_CONFIG_HOME/mandir/mkeys.toml` (falls back to `~/.config`).
     pub fn path() -> PathBuf {
         let base = std::env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
@@ -81,7 +81,7 @@ impl Config {
                 home.push(".config");
                 home
             });
-        base.join("margo").join("mkeys.toml")
+        base.join("mandir").join("mkeys.toml")
     }
 
     /// Load from disk; any error → compiled defaults (never panics).

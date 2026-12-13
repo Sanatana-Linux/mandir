@@ -3,7 +3,7 @@
 //!
 //! `mlayout` (a separate binary in this workspace) maintains a
 //! catalogue of named monitor arrangements as `layout_<slug>.conf`
-//! files under `~/.config/margo/` and flips between them via a
+//! files under `~/.config/mandir/` and flips between them via a
 //! `mlayout.conf` symlink that the user's `config.conf` is
 //! expected to `source`. This page reads the catalogue with
 //! `mlayout list --json`, shows one row per layout (active marked
@@ -126,7 +126,7 @@ pub(crate) enum DisplayProfile {
     ExternalOnly,
     /// Every output on, side by side.
     Extend,
-    /// Every output on + margo's native mirror showing the laptop panel on
+    /// Every output on + mandir's native mirror showing the laptop panel on
     /// the first external monitor (`mirror_output`).
     Mirror,
 }
@@ -305,7 +305,7 @@ impl Component for LayoutSettingsModel {
 
                 gtk::Label {
                     add_css_class: "label-small",
-                    set_label: "Named monitor arrangements live as `layout_<slug>.conf` files in margo's config directory; the active one is symlinked into `mlayout.conf`. Activate switches the symlink, re-applies geometry via wlr-randr, and pokes `mctl reload`.",
+                    set_label: "Named monitor arrangements live as `layout_<slug>.conf` files in mandir's config directory; the active one is symlinked into `mlayout.conf`. Activate switches the symlink, re-applies geometry via wlr-randr, and pokes `mctl reload`.",
                     set_halign: gtk::Align::Start,
                     set_xalign: 0.0,
                     set_wrap: true,
@@ -724,7 +724,7 @@ fn is_internal_connector(connector: &str) -> bool {
     l.starts_with("edp") || l.starts_with("lvds")
 }
 
-/// Run a sequence of `dispatch <action> <args…>` requests on margo's IPC
+/// Run a sequence of `dispatch <action> <args…>` requests on mandir's IPC
 /// socket. A `CommandResult` re-reads the catalogue + live outputs
 /// afterwards.
 fn run_dispatches(
@@ -739,7 +739,7 @@ fn run_dispatches(
                 continue;
             };
             if let Err(e) =
-                mshell_margo_client::ctl::dispatch_async(action.clone(), args.to_vec()).await
+                mshell_mandir_client::ctl::dispatch_async(action.clone(), args.to_vec()).await
             {
                 err = Some(format!("dispatch {}: {e}", d.join(" ")));
                 break;
@@ -976,7 +976,7 @@ fn snap_arrangement(outs: &mut [EditorOut], moved: &str) {
 
 /// Apply the editor arrangement to the live session via `wlr-randr`
 /// (positions only). Normalises so the top-left output sits at (0,0)
-/// before applying — margo expects a non-negative origin.
+/// before applying — mandir expects a non-negative origin.
 fn spawn_apply_geometry(mut outs: Vec<EditorOut>, sender: ComponentSender<LayoutSettingsModel>) {
     if outs.is_empty() {
         return;
@@ -1363,7 +1363,7 @@ mod tests {
     fn catalogue_parses_mlayout_list_json() {
         let body = r##"{
             "active": "desk",
-            "config_dir": "/home/u/.config/margo",
+            "config_dir": "/home/u/.config/mandir",
             "layouts": [
                 {"slug": "desk", "name": "Desk", "active": true, "shortcuts": ["super+1", 7],
                  "outputs": [
@@ -1379,7 +1379,7 @@ mod tests {
         }"##;
         let cat = parse_catalogue(body).unwrap();
         assert_eq!(cat.active.as_deref(), Some("desk"));
-        assert_eq!(cat.config_dir, "/home/u/.config/margo");
+        assert_eq!(cat.config_dir, "/home/u/.config/mandir");
         assert_eq!(cat.layouts.len(), 2, "{:#?}", cat.layouts);
 
         let desk = &cat.layouts[0];
@@ -1541,7 +1541,7 @@ mod tests {
             ["stop_mirror", "enable_output eDP-1", "enable_output DP-1"]
         );
         assert_eq!(label, "profile: extend");
-        // Mirror is margo's own: the laptop panel shown on the external one.
+        // Mirror is mandir's own: the laptop panel shown on the external one.
         let (plan, _) = profile_plan(DisplayProfile::Mirror, &outs).unwrap();
         assert_eq!(
             cmds(&plan),

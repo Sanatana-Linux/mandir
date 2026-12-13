@@ -22,7 +22,7 @@ fn store() -> &'static Mutex<HashMap<String, i32>> {
 }
 
 fn path() -> PathBuf {
-    margo_fs::xdg::cache_home()
+    mandir_fs::xdg::cache_home()
         .join("mshell")
         .join("lyrics")
         .join("offsets.json")
@@ -76,7 +76,7 @@ fn persist() {
         if let Some(dir) = p.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        let _ = margo_fs::atomic_write::atomic_write(&p, text.as_bytes());
+        let _ = mandir_fs::atomic_write::atomic_write(&p, text.as_bytes());
     });
 }
 

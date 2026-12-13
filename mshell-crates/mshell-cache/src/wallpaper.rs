@@ -46,12 +46,12 @@ fn current_path_file() -> PathBuf {
     cache_dir().join("wallpaper_path")
 }
 
-/// Path to the bundled margo default wallpaper (`margo-hero.png`), if it's
+/// Path to the bundled mandir default wallpaper (`mandir-hero.png`), if it's
 /// installed. Resolved in priority order: the user data-dir override, then the
-/// system data dirs (`/usr/share/margo/wallpapers/…`). `None` on an
+/// system data dirs (`/usr/share/mandir/wallpapers/…`). `None` on an
 /// uninstalled dev tree where the asset hasn't been deployed.
 pub fn default_wallpaper_path() -> Option<PathBuf> {
-    const REL: &str = "margo/wallpapers/margo-hero.png";
+    const REL: &str = "mandir/wallpapers/mandir-hero.png";
     let mut candidates = vec![glib::user_data_dir().join(REL)];
     candidates.extend(glib::system_data_dirs().into_iter().map(|d| d.join(REL)));
     candidates.into_iter().find(|p| p.exists())
@@ -70,7 +70,7 @@ pub struct WallpaperImage {
     pub width: u32,
     pub height: u32,
     /// The texture's own pixels (straight-alpha RGBA, `width * 4` per row),
-    /// shared, not a copy: what `mshell-wallpaper` hands margo to draw.
+    /// shared, not a copy: what `mshell-wallpaper` hands mandir to draw.
     pub rgba: glib::Bytes,
 }
 
@@ -145,7 +145,7 @@ static WALLPAPER: LazyLock<ArcStore<WallpaperState>> =
 static WALLPAPER_INNER: LazyLock<Mutex<WallpaperInner>> = LazyLock::new(|| {
     // Nothing is decoded here: the first (debounced) refilter below decodes
     // the source — or, when none is set (fresh profile / reset / never
-    // configured), the bundled margo default — off the main thread at screen
+    // configured), the bundled mandir default — off the main thread at screen
     // size, and bumps the revision when it lands.
     refilter();
 

@@ -35,7 +35,7 @@ pub(crate) trait AudioDeviceKind: Sized + 'static {
     /// Make `device` the default (async; errors are dropped like any other
     /// click that the audio server refuses).
     fn make_default(device: Arc<Self::Device>);
-    /// True for a margo-created combine-sink group (output side only).
+    /// True for a mandir-created combine-sink group (output side only).
     fn is_group(_name: &str) -> bool {
         false
     }
@@ -47,7 +47,7 @@ pub(crate) struct DeviceRevealerButtonModel<K: AudioDeviceKind> {
     device: Arc<K::Device>,
     content: Controller<RevealerButtonIconLabelModel>,
     watcher_token: WatcherToken,
-    /// True for a margo-created `module-combine-sink` row — shows
+    /// True for a mandir-created `module-combine-sink` row — shows
     /// "Disband group" in the edit popover instead of just rename.
     is_group: bool,
     hidden: bool,

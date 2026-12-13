@@ -1,23 +1,23 @@
-//! Hand the wallpaper to margo.
+//! Hand the wallpaper to mandir.
 //!
 //! mshell used to paint the wallpaper in one full-screen background layer
 //! window per monitor. Under GTK's Vulkan renderer each window keeps four
 //! output-sized swapchain buffers for a static image — about 104 MiB of GPU
 //! memory (GTT, i.e. system RAM on an iGPU) on a 1920x1200 + 2560x1440 desk.
-//! margo can draw the same image from one texture with no swapchain
-//! (`dispatch wallpaper_set`, margo's `wallpaper/runtime.rs`).
+//! mandir can draw the same image from one texture with no swapchain
+//! (`dispatch wallpaper_set`, mandir's `wallpaper/runtime.rs`).
 //!
 //! So, while `wallpaper.compositor_draws` is on, the shell writes the
 //! displayed (screen-sized, theme-filtered) image to `$XDG_RUNTIME_DIR`
-//! (tmpfs), asks margo to draw it with the shell's fit, window background
-//! colour and crossfade, deletes the file once margo holds the pixels, and
-//! destroys its windows. When margo refuses (older margo, nested session,
+//! (tmpfs), asks mandir to draw it with the shell's fit, window background
+//! colour and crossfade, deletes the file once mandir holds the pixels, and
+//! destroys its windows. When mandir refuses (older mandir, nested session,
 //! another compositor, a failed write) the windows stay or come back: the
 //! feature is detected by the reply itself and by `get wallpaper`.
 //!
 //! What stays the same: the image (the same decoded, filtered pixels), every
 //! `content_fit`, the `.wallpaper-window` background around a contained
-//! image, the 200 ms crossfade on a change (margo reproduces GtkStack's
+//! image, the 200 ms crossfade on a change (mandir reproduces GtkStack's
 //! ease-out cubic; the windows only go away once their own crossfade is
 //! over), the first image appearing without a fade, the lock screen
 //! (painted by the lock surfaces, untouched) and the greeter image
@@ -50,12 +50,12 @@ use relm4::gtk::glib;
 use tracing::{info, warn};
 
 /// GtkStack's crossfade in the windows (`wallpaper.rs`), reproduced by
-/// margo when it draws.
+/// mandir when it draws.
 pub const TRANSITION_DURATION_MS: u32 = 200;
 
-/// How long the windows stay after they come back, before margo's copy is
+/// How long the windows stay after they come back, before mandir's copy is
 /// cleared: long enough for them to map and paint first, so the change
-/// never shows margo's configured wallpaper in between.
+/// never shows mandir's configured wallpaper in between.
 const CLEAR_DELAY: Duration = Duration::from_secs(1);
 
 /// The `owner=` tag of every entry mshell sets, so its clears never touch
@@ -64,7 +64,7 @@ const OWNER: &str = "mshell";
 
 // ── Decisions ───────────────────────────────────────────────────────────
 
-/// How margo should present the image: the window's look.
+/// How mandir should present the image: the window's look.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Look {
     pub fit: ContentFit,
@@ -76,17 +76,17 @@ pub(crate) struct Look {
 /// Something the executor does for the [`Machine`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Action {
-    /// Write the image of `revision` and ask margo to draw it.
+    /// Write the image of `revision` and ask mandir to draw it.
     Set {
         revision: u64,
         fade_ms: u32,
         look: Look,
     },
-    /// Change how margo presents the image it has.
+    /// Change how mandir presents the image it has.
     Update(Look),
-    /// Drop margo's copy, after [`CLEAR_DELAY`] (the windows map first).
+    /// Drop mandir's copy, after [`CLEAR_DELAY`] (the windows map first).
     Clear,
-    /// Tell the per-monitor windows whether margo draws (they go / come
+    /// Tell the per-monitor windows whether mandir draws (they go / come
     /// back).
     Publish(bool),
 }
@@ -96,14 +96,14 @@ pub(crate) enum Action {
 pub(crate) struct Machine {
     /// `wallpaper.compositor_draws`.
     enabled: bool,
-    /// margo accepted the last request: it draws, the windows are gone.
-    margo_draws: bool,
-    /// `Some(false)` once `get wallpaper` said margo can't draw it (older
-    /// margo, nested backend): no more 17 MB writes for nothing.
+    /// mandir accepted the last request: it draws, the windows are gone.
+    mandir_draws: bool,
+    /// `Some(false)` once `get wallpaper` said mandir can't draw it (older
+    /// mandir, nested backend): no more 17 MB writes for nothing.
     supported: Option<bool>,
-    /// The set request awaiting margo's reply.
+    /// The set request awaiting mandir's reply.
     in_flight: Option<u64>,
-    /// The look margo was last given.
+    /// The look mandir was last given.
     sent_look: Option<Look>,
     /// The look the windows show now.
     look: Look,
@@ -116,7 +116,7 @@ impl Machine {
     pub(crate) fn new(enabled: bool, look: Look) -> Self {
         Self {
             enabled,
-            margo_draws: false,
+            mandir_draws: false,
             supported: None,
             in_flight: None,
             sent_look: None,
@@ -125,18 +125,18 @@ impl Machine {
         }
     }
 
-    pub(crate) fn margo_draws(&self) -> bool {
-        self.margo_draws
+    pub(crate) fn mandir_draws(&self) -> bool {
+        self.mandir_draws
     }
 
-    /// Stop drawing in margo: windows back, margo's copy cleared.
+    /// Stop drawing in mandir: windows back, mandir's copy cleared.
     fn fall_back(&mut self) -> Vec<Action> {
         self.in_flight = None;
         self.sent_look = None;
-        if !self.margo_draws {
+        if !self.mandir_draws {
             return Vec::new();
         }
-        self.margo_draws = false;
+        self.mandir_draws = false;
         vec![Action::Publish(false), Action::Clear]
     }
 
@@ -149,7 +149,7 @@ impl Machine {
         let Some(revision) = revision else {
             return self.fall_back();
         };
-        let fade_ms = if self.margo_draws && self.shown_once && animate {
+        let fade_ms = if self.mandir_draws && self.shown_once && animate {
             TRANSITION_DURATION_MS
         } else {
             0
@@ -163,11 +163,11 @@ impl Machine {
         }]
     }
 
-    /// margo answered the set request for `revision`.
+    /// mandir answered the set request for `revision`.
     pub(crate) fn set_done(&mut self, revision: u64, ok: bool) -> Vec<Action> {
         if self.in_flight != Some(revision) {
             // Superseded (a newer image or a disable came in meanwhile). If
-            // margo took it while the feature is off, drop it again.
+            // mandir took it while the feature is off, drop it again.
             return if ok && !self.enabled {
                 vec![Action::Clear]
             } else {
@@ -180,8 +180,8 @@ impl Machine {
         }
         self.shown_once = true;
         let mut actions = Vec::new();
-        if !self.margo_draws {
-            self.margo_draws = true;
+        if !self.mandir_draws {
+            self.mandir_draws = true;
             actions.push(Action::Publish(true));
         }
         if self.sent_look.as_ref() != Some(&self.look) {
@@ -198,16 +198,16 @@ impl Machine {
         }
         self.look = look;
         // With a set in flight, `set_done` sends the difference.
-        if !self.margo_draws || self.in_flight.is_some() {
+        if !self.mandir_draws || self.in_flight.is_some() {
             return Vec::new();
         }
         self.sent_look = Some(self.look.clone());
         vec![Action::Update(self.look.clone())]
     }
 
-    /// margo answered an update.
+    /// mandir answered an update.
     pub(crate) fn update_done(&mut self, ok: bool) -> Vec<Action> {
-        if ok || !self.margo_draws {
+        if ok || !self.mandir_draws {
             return Vec::new();
         }
         self.fall_back()
@@ -226,7 +226,7 @@ impl Machine {
         }
     }
 
-    /// The start-up `get wallpaper` probe: whether margo can draw it at all,
+    /// The start-up `get wallpaper` probe: whether mandir can draw it at all,
     /// and whether it still draws an image an earlier mshell gave it (a
     /// crash or kill skips the clear on quit). The windows map at start-up
     /// as before and cover such a leftover until the first hand-over
@@ -242,16 +242,16 @@ impl Machine {
         Vec::new()
     }
 
-    /// Whether margo's copy may be cleared now: the windows draw and no set
+    /// Whether mandir's copy may be cleared now: the windows draw and no set
     /// request is on its way (clearing then would drop the new image).
     pub(crate) fn may_clear(&self) -> bool {
-        !self.margo_draws && self.in_flight.is_none()
+        !self.mandir_draws && self.in_flight.is_none()
     }
 }
 
 // ── Pure helpers ────────────────────────────────────────────────────────
 
-/// margo's name for a `content_fit`.
+/// mandir's name for a `content_fit`.
 pub(crate) fn fit_name(fit: &ContentFit) -> &'static str {
     match fit {
         ContentFit::Contain => "contain",
@@ -298,13 +298,13 @@ fn hex_rgba((r, g, b, a): (f64, f64, f64, f64)) -> Option<String> {
 /// stylesheet paints `.wallpaper-window` with `var(--surface)`
 /// (`_wallpaper_window.scss`, pinned by a test), and GTK prints a node's
 /// custom properties but not its resolved `background-color`, so this is
-/// `--surface`. `None` when transparent or unset (margo then shows its own
+/// `--surface`. `None` when transparent or unset (mandir then shows its own
 /// clear colour around a contained image).
 pub(crate) fn background_from_style(css: &str) -> Option<String> {
     hex_rgba(CssVars::parse(css).color("--surface")?)
 }
 
-/// Whether a `get wallpaper` reply says margo can draw it, and whether it
+/// Whether a `get wallpaper` reply says mandir can draw it, and whether it
 /// shows an image mshell set for every output.
 pub(crate) fn parse_probe(reply: &serde_json::Value) -> (bool, bool) {
     let supported = reply["supported"].as_bool() == Some(true);
@@ -318,7 +318,7 @@ pub(crate) fn parse_probe(reply: &serde_json::Value) -> (bool, bool) {
 
 // ── Worker ──────────────────────────────────────────────────────────────
 
-/// Where the worker talks to margo and puts its files. Resolved on the
+/// Where the worker talks to mandir and puts its files. Resolved on the
 /// main thread: reading the environment on a worker races any `setenv`.
 #[derive(Debug, Clone)]
 pub(crate) struct Endpoint {
@@ -367,8 +367,8 @@ pub(crate) fn write_raw(path: &Path, width: u32, height: u32, rgba: &[u8]) -> st
     file.write_all(rgba)
 }
 
-/// Hand one image to margo: write it, `wallpaper_set` it, delete the file
-/// (margo read it before replying). `Err` says why it isn't drawn.
+/// Hand one image to mandir: write it, `wallpaper_set` it, delete the file
+/// (mandir read it before replying). `Err` says why it isn't drawn.
 pub(crate) fn hand_over(
     endpoint: &Endpoint,
     revision: u64,
@@ -383,19 +383,19 @@ pub(crate) fn hand_over(
         return Err(format!("{}: {e}", path.display()));
     }
     let args = set_args(look, fade_ms, &path);
-    let result = mshell_margo_client::ctl::dispatch_at(&endpoint.socket, "wallpaper_set", &[&args]);
+    let result = mshell_mandir_client::ctl::dispatch_at(&endpoint.socket, "wallpaper_set", &[&args]);
     let _ = std::fs::remove_file(&path);
     result.map_err(|e| e.to_string())
 }
 
 fn run_job(endpoint: &Endpoint, job: Job) -> Option<Done> {
-    use mshell_margo_client::ctl::{dispatch_at, request_at};
+    use mshell_mandir_client::ctl::{dispatch_at, request_at};
     match job {
         Job::Probe => {
             let (supported, ours_shown) = match request_at(&endpoint.socket, "get wallpaper") {
                 Ok(reply) => parse_probe(&reply),
                 Err(e) => {
-                    warn!(error = %e, "wallpaper hand-off: margo not reachable");
+                    warn!(error = %e, "wallpaper hand-off: mandir not reachable");
                     (false, false)
                 }
             };
@@ -414,8 +414,8 @@ fn run_job(endpoint: &Endpoint, job: Job) -> Option<Done> {
         } => {
             let result = hand_over(endpoint, revision, (width, height, &rgba), fade_ms, &look);
             match &result {
-                Ok(()) => info!(revision, "wallpaper: margo draws it"),
-                Err(e) => warn!(error = %e, "wallpaper: margo can't draw it; mshell does"),
+                Ok(()) => info!(revision, "wallpaper: mandir draws it"),
+                Err(e) => warn!(error = %e, "wallpaper: mandir can't draw it; mshell does"),
             }
             Some(Done::Set {
                 revision,
@@ -426,14 +426,14 @@ fn run_job(endpoint: &Endpoint, job: Job) -> Option<Done> {
             let args = format!("* {}", look_options(&look));
             let result = dispatch_at(&endpoint.socket, "wallpaper_update", &[&args]);
             if let Err(e) = &result {
-                warn!(error = %e, "wallpaper: margo refused the update; mshell draws it");
+                warn!(error = %e, "wallpaper: mandir refused the update; mshell draws it");
             }
             Some(Done::Update { ok: result.is_ok() })
         }
         Job::Clear => {
             let args = format!("* owner={OWNER}");
             if let Err(e) = dispatch_at(&endpoint.socket, "wallpaper_clear", &[&args]) {
-                warn!(error = %e, "wallpaper: clearing margo's copy failed");
+                warn!(error = %e, "wallpaper: clearing mandir's copy failed");
             }
             None
         }
@@ -485,7 +485,7 @@ struct Controller {
     /// Never shown: resolves the `.wallpaper-window` background with no
     /// window mapped.
     probe: gtk::Window,
-    margo_draws: ArcRwSignal<bool>,
+    mandir_draws: ArcRwSignal<bool>,
     worker: Option<mpsc::Sender<Job>>,
     _effects: EffectScope,
 }
@@ -502,8 +502,8 @@ fn with_controller<R>(f: impl FnOnce(&mut Controller) -> R) -> R {
         let mut slot = cell.borrow_mut();
         let controller = slot.get_or_insert_with(Controller::new);
         let result = f(controller);
-        let draws = controller.machine.margo_draws();
-        let signal = &controller.margo_draws;
+        let draws = controller.machine.mandir_draws();
+        let signal = &controller.mandir_draws;
         let publish = (signal.get_untracked() != draws).then(|| (signal.clone(), draws));
         (result, publish)
     });
@@ -531,8 +531,8 @@ impl Controller {
             .compositor_draws()
             .get_untracked();
         let endpoint = Endpoint {
-            socket: mshell_margo_client::state_json::socket_path(),
-            dir: margo_fs::xdg::runtime_dir().map(|d| d.join("mshell")),
+            socket: mshell_mandir_client::state_json::socket_path(),
+            dir: mandir_fs::xdg::runtime_dir().map(|d| d.join("mshell")),
         };
         let worker = spawn_worker(endpoint);
         if let Some(tx) = &worker {
@@ -541,7 +541,7 @@ impl Controller {
         Self {
             machine: Machine::new(enabled, look),
             probe,
-            margo_draws: ArcRwSignal::new(false),
+            mandir_draws: ArcRwSignal::new(false),
             worker,
             // Their bodies only queue idle callbacks, so creating them while
             // the controller is being stored is fine.
@@ -668,15 +668,15 @@ fn background_of(widget: &gtk::Window) -> Option<String> {
 
 // ── Public API ──────────────────────────────────────────────────────────
 
-/// Whether margo draws the wallpaper now (the windows stay away). Tracked:
+/// Whether mandir draws the wallpaper now (the windows stay away). Tracked:
 /// read it in an effect to follow changes. Main thread.
-pub fn margo_draws_signal() -> ArcRwSignal<bool> {
-    with_controller(|c| c.margo_draws.clone())
+pub fn mandir_draws_signal() -> ArcRwSignal<bool> {
+    with_controller(|c| c.mandir_draws.clone())
 }
 
-/// Whether margo draws the wallpaper now, untracked. Main thread.
-pub fn margo_draws() -> bool {
-    with_controller(|c| c.machine.margo_draws())
+/// Whether mandir draws the wallpaper now, untracked. Main thread.
+pub fn mandir_draws() -> bool {
+    with_controller(|c| c.machine.mandir_draws())
 }
 
 /// The shell's stylesheet changed: re-read the window background and
@@ -692,18 +692,18 @@ pub fn style_changed() {
     });
 }
 
-/// Before the shell exits: margo stops drawing mshell's wallpaper, as the
+/// Before the shell exits: mandir stops drawing mshell's wallpaper, as the
 /// windows vanished with the process before. Blocking, bounded by the IPC
 /// timeout. Main thread.
 pub fn release() {
-    let draws = CONTROLLER.with(|cell| cell.borrow().as_ref().map(|c| c.machine.margo_draws()));
+    let draws = CONTROLLER.with(|cell| cell.borrow().as_ref().map(|c| c.machine.mandir_draws()));
     if draws != Some(true) {
         return;
     }
     let args = format!("* owner={OWNER}");
-    let socket = mshell_margo_client::state_json::socket_path();
-    if let Err(e) = mshell_margo_client::ctl::dispatch_at(&socket, "wallpaper_clear", &[&args]) {
-        warn!(error = %e, "wallpaper: clearing margo's copy on exit failed");
+    let socket = mshell_mandir_client::state_json::socket_path();
+    if let Err(e) = mshell_mandir_client::ctl::dispatch_at(&socket, "wallpaper_clear", &[&args]) {
+        warn!(error = %e, "wallpaper: clearing mandir's copy on exit failed");
     }
 }
 
@@ -731,18 +731,18 @@ mod tests {
     #[test]
     fn the_first_image_is_handed_over_without_a_fade_then_the_windows_go() {
         let mut m = Machine::new(true, look(ContentFit::Cover));
-        // The windows show it first; margo gets the same image under them.
+        // The windows show it first; mandir gets the same image under them.
         assert_eq!(
             m.image_changed(Some(1), true),
             [set(1, 0, look(ContentFit::Cover))]
         );
-        assert!(!m.margo_draws());
+        assert!(!m.mandir_draws());
         assert_eq!(m.set_done(1, true), [Action::Publish(true)]);
-        assert!(m.margo_draws());
+        assert!(m.mandir_draws());
     }
 
     #[test]
-    fn later_changes_crossfade_in_margo_like_the_stack() {
+    fn later_changes_crossfade_in_mandir_like_the_stack() {
         let mut m = Machine::new(true, look(ContentFit::Cover));
         m.image_changed(Some(1), true);
         m.set_done(1, true);
@@ -755,7 +755,7 @@ mod tests {
             [],
             "already drawing: nothing to publish"
         );
-        // gtk-enable-animations off: GTK switches at once, so does margo.
+        // gtk-enable-animations off: GTK switches at once, so does mandir.
         assert_eq!(
             m.image_changed(Some(3), false),
             [set(3, 0, look(ContentFit::Cover))]
@@ -763,13 +763,13 @@ mod tests {
     }
 
     #[test]
-    fn a_refusal_brings_the_windows_back_and_clears_margo() {
+    fn a_refusal_brings_the_windows_back_and_clears_mandir() {
         let mut m = Machine::new(true, look(ContentFit::Cover));
-        // Older margo: it never drew, so the windows just stay.
+        // Older mandir: it never drew, so the windows just stay.
         m.image_changed(Some(1), true);
         assert_eq!(m.set_done(1, false), []);
-        assert!(!m.margo_draws());
-        // margo drew, then refused a change: windows back, its copy dropped.
+        assert!(!m.mandir_draws());
+        // mandir drew, then refused a change: windows back, its copy dropped.
         m.image_changed(Some(2), true);
         m.set_done(2, true);
         m.image_changed(Some(3), true);
@@ -777,7 +777,7 @@ mod tests {
             m.set_done(3, false),
             [Action::Publish(false), Action::Clear]
         );
-        assert!(!m.margo_draws());
+        assert!(!m.mandir_draws());
         // The next change is tried again without a fade (the windows show it).
         assert_eq!(
             m.image_changed(Some(4), true),
@@ -791,7 +791,7 @@ mod tests {
         m.image_changed(Some(1), true);
         m.image_changed(Some(2), true);
         assert_eq!(m.set_done(1, true), [], "revision 2 is on its way");
-        assert!(!m.margo_draws());
+        assert!(!m.mandir_draws());
         assert_eq!(m.set_done(1, false), []);
         assert_eq!(m.set_done(2, true), [Action::Publish(true)]);
     }
@@ -802,7 +802,7 @@ mod tests {
         // Not drawing: the windows apply it themselves.
         assert_eq!(m.look_changed(look(ContentFit::Fill)), []);
         m.image_changed(Some(1), true);
-        // A change while the set is in flight is sent once margo took the set.
+        // A change while the set is in flight is sent once mandir took the set.
         assert_eq!(m.look_changed(look(ContentFit::Contain)), []);
         assert_eq!(
             m.set_done(1, true),
@@ -838,11 +838,11 @@ mod tests {
             [Action::Publish(false), Action::Clear]
         );
         assert_eq!(m.enabled_changed(false, Some(1)), []);
-        // A set margo accepts after the switch-off is cleared again.
+        // A set mandir accepts after the switch-off is cleared again.
         m.enabled_changed(true, Some(2));
         m.enabled_changed(false, Some(2));
         assert_eq!(m.set_done(2, true), [Action::Clear]);
-        assert!(!m.margo_draws());
+        assert!(!m.mandir_draws());
     }
 
     #[test]
@@ -860,13 +860,13 @@ mod tests {
     fn the_probe_stops_useless_writes_and_skips_the_startup_flash() {
         let mut old = Machine::new(true, look(ContentFit::Cover));
         assert_eq!(old.probed(false, false), []);
-        assert_eq!(old.image_changed(Some(1), true), [], "margo can't draw it");
+        assert_eq!(old.image_changed(Some(1), true), [], "mandir can't draw it");
 
         // An earlier mshell's image is still up: the windows cover it until
         // the first hand-over replaces it (no fade: this process's first).
         let mut m = Machine::new(true, look(ContentFit::Cover));
         assert_eq!(m.probed(true, true), []);
-        assert!(!m.margo_draws());
+        assert!(!m.mandir_draws());
         assert_eq!(
             m.image_changed(Some(1), true),
             [set(1, 0, look(ContentFit::Cover))]
@@ -879,7 +879,7 @@ mod tests {
     }
 
     #[test]
-    fn margo_is_never_cleared_under_a_set_on_its_way() {
+    fn mandir_is_never_cleared_under_a_set_on_its_way() {
         let mut m = Machine::new(true, look(ContentFit::Cover));
         m.image_changed(Some(1), true);
         m.set_done(1, true);
@@ -890,11 +890,11 @@ mod tests {
         m.image_changed(Some(3), true);
         assert!(!m.may_clear());
         m.set_done(3, true);
-        assert!(!m.may_clear(), "margo draws again");
+        assert!(!m.may_clear(), "mandir draws again");
     }
 
     #[test]
-    fn every_content_fit_has_a_margo_name() {
+    fn every_content_fit_has_a_mandir_name() {
         let names: Vec<&str> = ContentFit::all().iter().map(fit_name).collect();
         assert_eq!(names, ["contain", "cover", "fill", "scale-down"]);
     }
@@ -928,7 +928,7 @@ mod tests {
         assert_eq!(
             background_from_style(clear),
             None,
-            "transparent: margo's clear shows"
+            "transparent: mandir's clear shows"
         );
         let indirect = "  --surface: var(--base);\n  --base: #102030;\n";
         assert_eq!(
@@ -939,9 +939,9 @@ mod tests {
     }
 
     #[test]
-    fn the_stylesheet_paints_the_window_with_the_variable_margo_is_given() {
+    fn the_stylesheet_paints_the_window_with_the_variable_mandir_is_given() {
         // `background_from_style` reads `--surface`; if the window's colour
-        // comes from anywhere else, margo would paint the wrong one.
+        // comes from anywhere else, mandir would paint the wrong one.
         let scss = include_str!("../../mshell-style/scss/06-windows/_wallpaper_window.scss");
         let rule: String = scss.split_whitespace().collect();
         assert_eq!(rule, ".wallpaper-window{background-color:var(--surface);}");
@@ -963,13 +963,13 @@ mod tests {
         assert_eq!(parse_probe(&old), (false, false));
     }
 
-    /// A one-shot fake margo: records the request line, checks the file it
+    /// A one-shot fake mandir: records the request line, checks the file it
     /// names, answers `reply`.
-    fn fake_margo(
+    fn fake_mandir(
         dir: &Path,
         reply: &'static str,
     ) -> std::thread::JoinHandle<(String, Option<Vec<u8>>)> {
-        let listener = UnixListener::bind(dir.join("margo-ipc.sock")).expect("bind");
+        let listener = UnixListener::bind(dir.join("mandir-ipc.sock")).expect("bind");
         std::thread::spawn(move || {
             let (sock, _) = listener.accept().expect("accept");
             let mut reader = BufReader::new(sock.try_clone().expect("clone"));
@@ -988,10 +988,10 @@ mod tests {
     fn hand_over_writes_the_raw_image_and_deletes_it_after_the_reply() {
         let tmp = tempfile::tempdir().expect("tempdir");
         let endpoint = Endpoint {
-            socket: tmp.path().join("margo-ipc.sock"),
+            socket: tmp.path().join("mandir-ipc.sock"),
             dir: Some(tmp.path().join("mshell")),
         };
-        let server = fake_margo(tmp.path(), "{\"ok\":true}\n");
+        let server = fake_mandir(tmp.path(), "{\"ok\":true}\n");
         let pixels = [1u8, 2, 3, 4, 5, 6, 7, 8];
         hand_over(
             &endpoint,
@@ -1008,23 +1008,23 @@ mod tests {
             ),
             "{line}"
         );
-        let file = file.expect("the file existed while margo read it");
+        let file = file.expect("the file existed while mandir read it");
         assert_eq!(&file[..8], &[2, 0, 0, 0, 1, 0, 0, 0]);
         assert_eq!(&file[8..], &pixels);
         let left = std::fs::read_dir(tmp.path().join("mshell"))
             .expect("dir")
             .count();
-        assert_eq!(left, 0, "deleted once margo holds the pixels");
+        assert_eq!(left, 0, "deleted once mandir holds the pixels");
     }
 
     #[test]
     fn a_refusal_or_no_runtime_dir_is_an_error_and_leaves_no_file() {
         let tmp = tempfile::tempdir().expect("tempdir");
         let endpoint = Endpoint {
-            socket: tmp.path().join("margo-ipc.sock"),
+            socket: tmp.path().join("mandir-ipc.sock"),
             dir: Some(tmp.path().join("mshell")),
         };
-        let server = fake_margo(
+        let server = fake_mandir(
             tmp.path(),
             "{\"ok\":false,\"error\":\"unknown action: wallpaper_set\"}\n",
         );
@@ -1039,13 +1039,13 @@ mod tests {
             0
         );
 
-        let no_margo = Endpoint {
+        let no_mandir = Endpoint {
             socket: tmp.path().join("none.sock"),
             dir: Some(tmp.path().join("mshell")),
         };
-        assert!(hand_over(&no_margo, 2, (1, 1, &[0; 4]), 0, &look(ContentFit::Cover)).is_err());
+        assert!(hand_over(&no_mandir, 2, (1, 1, &[0; 4]), 0, &look(ContentFit::Cover)).is_err());
         let no_dir = Endpoint {
-            socket: tmp.path().join("margo-ipc.sock"),
+            socket: tmp.path().join("mandir-ipc.sock"),
             dir: None,
         };
         assert!(hand_over(&no_dir, 3, (1, 1, &[0; 4]), 0, &look(ContentFit::Cover)).is_err());

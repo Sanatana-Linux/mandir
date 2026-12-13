@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Mandir
+Comment=A feature-rich Wayland compositor
+Exec=mandir
+Type=Application
+TryExec=mandir
+DesktopNames=mandir
+X-GDM-SessionType=wayland
+X-Session-Type=wayland

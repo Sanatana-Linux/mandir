@@ -1,4 +1,4 @@
-//! Turns `margo/src/config.example.conf` into structured sections/keys for
+//! Turns `mandir/src/config.example.conf` into structured sections/keys for
 //! the Guide page's Settings tab. Deliberately ignores directive lines
 //! (`bind`, `windowrule`, `tagrule`, `layerrule`, `monitorrule`,
 //! `mousebind`, `gesturebind`, `axisbind`, `source`, `include`) — those are
@@ -282,7 +282,7 @@ borderpx = 3
     fn env_is_treated_as_a_directive_not_a_setting() {
         let src = "\
 # ── Example ────────────────────────────────────────────────────────────────
-env = XDG_CURRENT_DESKTOP, margo
+env = XDG_CURRENT_DESKTOP, mandir
 foo = bar
 ";
         let sections = parse(src);
@@ -323,7 +323,7 @@ blur_layer = 0
     /// here instead of silently shrinking the Settings tab.
     #[test]
     fn parses_the_real_config_example_conf_without_dropping_known_keys() {
-        let source = include_str!("../../../../margo/src/config.example.conf");
+        let source = include_str!("../../../../mandir/src/config.example.conf");
         let sections = parse(source);
         let all_keys: Vec<&str> = sections
             .iter()

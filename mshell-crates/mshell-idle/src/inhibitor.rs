@@ -18,7 +18,7 @@ pub(crate) trait LogindManager {
 static INSTANCE: OnceLock<IdleInhibitor> = OnceLock::new();
 
 fn cache_path() -> Option<PathBuf> {
-    // design-lint: allow-xdg (testable seam; resolves via margo_fs::xdg::resolve)
+    // design-lint: allow-xdg (testable seam; resolves via mandir_fs::xdg::resolve)
     cache_path_from(std::env::var_os("XDG_CACHE_HOME"), std::env::var_os("HOME"))
 }
 
@@ -27,7 +27,7 @@ fn cache_path_from(
     xdg_cache: Option<std::ffi::OsString>,
     home: Option<std::ffi::OsString>,
 ) -> Option<PathBuf> {
-    let base = margo_fs::xdg::resolve(xdg_cache, home, ".cache")?;
+    let base = mandir_fs::xdg::resolve(xdg_cache, home, ".cache")?;
     Some(base.join("mshell").join("idle_inhibitor"))
 }
 

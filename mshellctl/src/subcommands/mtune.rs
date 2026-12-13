@@ -1,7 +1,7 @@
 //! `mshellctl mtune …` — control the native `mtune` music player from the
 //! command line. Talks straight to mtune's D-Bus surface
-//! (`org.mpris.MediaPlayer2.org.margo.Tune`, custom `org.margo.Tune`
-//! interface at `/org/margo/Tune`) — no shell required. Actions launch
+//! (`org.mpris.MediaPlayer2.org.mandir.Tune`, custom `org.mandir.Tune`
+//! interface at `/org/mandir/Tune`) — no shell required. Actions launch
 //! mtune hidden if it isn't running (pause/stop/quit don't launch it);
 //! reads fail cleanly if it isn't.
 
@@ -11,9 +11,9 @@ use clap::Subcommand;
 use zbus::Connection;
 use zbus::zvariant::OwnedValue;
 
-const BUS: &str = "org.mpris.MediaPlayer2.org.margo.Tune";
-const PATH: &str = "/org/margo/Tune";
-const IFACE: &str = "org.margo.Tune";
+const BUS: &str = "org.mpris.MediaPlayer2.org.mandir.Tune";
+const PATH: &str = "/org/mandir/Tune";
+const IFACE: &str = "org.mandir.Tune";
 
 #[derive(Subcommand, Debug)]
 pub enum MtuneCommands {

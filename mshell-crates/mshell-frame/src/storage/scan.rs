@@ -136,7 +136,7 @@ impl ItemRow {
 const TOOL_TIMEOUT: Duration = Duration::from_secs(20);
 
 fn on_path(tool: &str) -> bool {
-    margo_fs::path::on_path(tool)
+    mandir_fs::path::on_path(tool)
 }
 
 /// Measure every item. Items with nothing to free are left out.

@@ -575,7 +575,7 @@ impl AgentsMenuWidgetModel {
     }
 }
 
-/// Run a row's action (blocking: tmux / kitty / margo IPC); `Some` is the
+/// Run a row's action (blocking: tmux / kitty / mandir IPC); `Some` is the
 /// reason it didn't work.
 fn run_session_action(action: SessionAction) -> Option<String> {
     match action {

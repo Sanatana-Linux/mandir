@@ -1,7 +1,7 @@
 //! Settings → About.
 //!
 //! Read-only system information — OS, kernel, host, CPU / GPU / memory,
-//! desktop session, and the margo version. Everything is read from the
+//! desktop session, and the mandir version. Everything is read from the
 //! standard `/proc` + `/etc/os-release` files (and a best-effort `lspci`
 //! for the GPU), so the page never needs elevated privileges.
 
@@ -99,7 +99,7 @@ impl Component for AboutSettingsModel {
                     set_hexpand: true,
                     gtk::Label {
                         add_css_class: "settings-about-quote-text",
-                        set_label: "Margo is a deeply personal Linux desktop \
+                        set_label: "Mandir is a deeply personal Linux desktop \
                                     environment built by a single human \
                                     amplified by AI — an experiment in whether \
                                     one person can design, implement, and \
@@ -132,7 +132,7 @@ impl Component for AboutSettingsModel {
                     #[template] InfoRow { #[template_child] name { set_label: "Kernel" }, #[template_child] value { #[watch] set_label: &model.kernel } },
                     #[template] InfoRow { #[template_child] name { set_label: "Hostname" }, #[template_child] value { #[watch] set_label: &model.host } },
                     #[template] InfoRow { #[template_child] name { set_label: "Desktop" }, #[template_child] value { #[watch] set_label: &model.desktop } },
-                    #[template] InfoRow { #[template_child] name { set_label: "margo version" }, #[template_child] value { #[watch] set_label: &model.version } },
+                    #[template] InfoRow { #[template_child] name { set_label: "mandir version" }, #[template_child] value { #[watch] set_label: &model.version } },
                     #[template] InfoRow { #[template_child] name { set_label: "Uptime" }, #[template_child] value { #[watch] set_label: &model.uptime } },
                 },
 
@@ -237,7 +237,7 @@ fn os_pretty_name() -> String {
 }
 
 fn desktop_line() -> String {
-    let de = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_else(|_| "margo".to_string());
+    let de = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_else(|_| "mandir".to_string());
     match std::env::var("XDG_SESSION_TYPE") {
         Ok(t) if !t.is_empty() => format!("{de} ({t})"),
         _ => de,

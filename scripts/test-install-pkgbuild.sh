@@ -7,7 +7,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 pkgbuild="${1:-$root/PKGBUILD}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/bin" "$tmp/src/margo"
+mkdir -p "$tmp/bin" "$tmp/src/mandir"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" > "%s/calls"\nexit 37\n' "$tmp" > "$tmp/bin/cargo"
 chmod +x "$tmp/bin/cargo"
 set +e

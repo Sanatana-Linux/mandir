@@ -11,8 +11,8 @@
 //! rasterised once, at the sprite's device-pixel size, into `gdk::Texture`s;
 //! a frame step only swaps the paintable (re-rendered only when the size or
 //! the monitor scale changes). The animation stops while the pill is unmapped
-//! (bar hidden) or an exclusive-fullscreen window covers its output (margo
-//! then renders no layer surfaces there — `MargoService::fullscreen_outputs`),
+//! (bar hidden) or an exclusive-fullscreen window covers its output (mandir
+//! then renders no layer surfaces there — `MandirService::fullscreen_outputs`),
 //! and resumes on map / when the output is uncovered.
 //!
 //! The walk cadence uses the RunCat easing — `5000/√(cpu+35) − 400` ms per
@@ -126,7 +126,7 @@ pub(crate) struct CatwalkModel {
     last_display: Option<CatwalkDisplay>,
     /// Last sprite size applied — guards needless `set_pixel_size`.
     last_size: Option<u32>,
-    /// Outputs margo reports as covered by an exclusive-fullscreen window.
+    /// Outputs mandir reports as covered by an exclusive-fullscreen window.
     fullscreen_outputs: Vec<String>,
 }
 
@@ -135,7 +135,7 @@ pub(crate) enum CatwalkInput {
     Tick,
     /// The pill was mapped again: restart the animation if it stopped.
     Mapped,
-    /// margo's set of exclusive-fullscreen outputs changed.
+    /// mandir's set of exclusive-fullscreen outputs changed.
     FullscreenOutputs(Vec<String>),
     Clicked,
 }
@@ -239,10 +239,10 @@ impl Component for CatwalkModel {
         let map_sender = sender.clone();
         root.connect_map(move |_| map_sender.input(CatwalkInput::Mapped));
 
-        // Follow margo's exclusive-fullscreen outputs (snapshot on subscribe).
+        // Follow mandir's exclusive-fullscreen outputs (snapshot on subscribe).
         let input = sender.input_sender().clone();
         sender.command(move |_out, shutdown| async move {
-            let mut stream = mshell_services::margo_service().fullscreen_outputs.watch();
+            let mut stream = mshell_services::mandir_service().fullscreen_outputs.watch();
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
             loop {

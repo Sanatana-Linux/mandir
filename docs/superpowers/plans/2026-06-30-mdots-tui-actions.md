@@ -170,7 +170,7 @@ Run the health check from inside the TUI.
 
 **Requirements:**
 - **Mouse:** enable mouse capture in `init()` (and disable in `restore()`); handle `TuiEvent::Mouse` — click a sidebar entry to navigate, scroll-wheel to scroll the focused list. Keep keyboard fully working.
-- **Theming:** replace the hardcoded `Color::Blue/Cyan/Green/Yellow` with a small theme module. If margo's matugen palette is readily readable (e.g. `~/.cache/margo/mshell-colors.toml` per the project's theme-sync, see the mlogind theme-sync convention), map it to the TUI accent/severity colors with a sane built-in fallback; otherwise define a coherent fixed palette in one module and route all screens through it. Don't hardcode colors scattered across screens.
+- **Theming:** replace the hardcoded `Color::Blue/Cyan/Green/Yellow` with a small theme module. If mandir's matugen palette is readily readable (e.g. `~/.cache/mandir/mshell-colors.toml` per the project's theme-sync, see the mlogind theme-sync convention), map it to the TUI accent/severity colors with a sane built-in fallback; otherwise define a coherent fixed palette in one module and route all screens through it. Don't hardcode colors scattered across screens.
 
 **Acceptance:** clicking sidebar items + wheel-scroll work; colors come from one theme module (palette-derived if available). mdots-scoped gate green; controller runs full `just check`.
 

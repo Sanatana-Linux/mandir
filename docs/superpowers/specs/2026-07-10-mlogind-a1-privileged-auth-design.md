@@ -15,7 +15,7 @@ on the inherited handle while the parent calls `std::mem::forget(creds)` to
 dodge a double free (`mlogind/src/main.rs:438`). Authentication happens in one
 process, session opening in another, on one PAM handle that straddles a fork.
 
-Meanwhile `mgreet` — running as root under a root `margo` — runs its *own*
+Meanwhile `mgreet` — running as root under a root `mandir` — runs its *own*
 full `pam_authenticate` as a pre-flight, then writes
 `LOGIN\n<user>\n<session>\n<password>` to a 0600 file in `/run/mlogind`,
 which the daemon reads, zero-overwrites and unlinks.
@@ -42,7 +42,7 @@ shipping a password. SDDM does the same over a socket, with an explicit prompt
 model (`src/auth/AuthPrompt.h`, `AuthRequest.h`, `AuthMessages.h`).
 
 A1 adopts that shape. **A1 does not drop the greeter's privileges** — that is
-A2, and it carries the separate risk that `margo` must open DRM as a
+A2, and it carries the separate risk that `mandir` must open DRM as a
 non-root user via `LIBSEAT_BACKEND=logind`.
 
 ## Non-goals
@@ -69,7 +69,7 @@ mlogind (root daemon)              ── never touches PAM
   loop:
     fork() ──→ session runner (root)
        │
-       │  Host::Gui   socketpair(SEQPACKET); spawn margo+mgreet, greeter end on MLOGIND_SOCK_FD
+       │  Host::Gui   socketpair(SEQPACKET); spawn mandir+mgreet, greeter end on MLOGIND_SOCK_FD
        │  Host::Cage  socketpair(SEQPACKET); spawn cage+foot+`mlogind --greet`, same
        │  Host::Tty   socketpair made by the daemon before fork; the daemon *is* the greeter
        │
@@ -93,9 +93,9 @@ runner to the next; that is atrium's central invariant and we inherit it for
 free because the runner is a fresh `fork()` of a daemon that never ran PAM.
 
 **The runner spawns the greeter host, not the daemon.** This preserves today's
-ordering: the session compositor is only launched after `margo` has exited and
+ordering: the session compositor is only launched after `mandir` has exited and
 released its DRM outputs. If the daemon owned the host, the runner could open
-the session while `margo` was still tearing down.
+the session while `mandir` was still tearing down.
 
 ### Runner exit codes
 
@@ -211,7 +211,7 @@ greeter end after the spawn, so the greeter exiting produces a clean EOF.
 `mlogind` is single-threaded, so there is no `fork`-vs-`exec` fd race, and no
 `pre_exec` closure is needed.
 
-For `Host::Gui` the fd is inherited through `margo` → `sh -c` → `mgreet`. The
+For `Host::Gui` the fd is inherited through `mandir` → `sh -c` → `mgreet`. The
 `mctl dispatch quit` that follows `mgreet` in the startup command also inherits
 it; harmless, and it closes on exec-exit.
 
@@ -238,7 +238,7 @@ New `mlogind/src/runner.rs`:
   `MLOGIND_RESULT_PATH`.
 - `run_gui_host` / `run_cage_host` collapse into `run_hosted(config, host)`:
   `ensure_seatd()`, then the fork/waitpid/exit-code loop above. The
-  `write_greeter_conf` + `margo`/`cage` command construction moves into the
+  `write_greeter_conf` + `mandir`/`cage` command construction moves into the
   runner.
 - The TTY fallback becomes `run_tty_host`: create the socketpair, fork the
   runner (`Host::Tty`), run `LoginForm` in the daemon over the greeter end.

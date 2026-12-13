@@ -5,14 +5,14 @@ edition.workspace = true
 license = "MIT"
 repository.workspace = true
 rust-version.workspace = true
-description = "On-screen keyboard for the margo Wayland compositor (zwp_virtual_keyboard)"
+description = "On-screen keyboard for the mandir Wayland compositor (zwp_virtual_keyboard)"
 
 [[bin]]
 name = "mkeys"
 path = "src/main.rs"
 
 [dependencies]
-# GTK / relm4 — pinned to the margo workspace generation (gtk-rs 0.11 gen).
+# GTK / relm4 — pinned to the mandir workspace generation (gtk-rs 0.11 gen).
 relm4 = { workspace = true }
 gtk4 = { workspace = true }
 gtk4-layer-shell = { workspace = true }
@@ -23,9 +23,9 @@ wayland-protocols-misc = { version = "0.3", features = ["client", "wayland-clien
 xkbcommon = { workspace = true }
 evdev = "0.13"
 tempfile = "3"
-# Reads margo's config.conf for the active xkb RMLVO + queries `mctl` for
+# Reads mandir's config.conf for the active xkb RMLVO + queries `mctl` for
 # the active layout group — see src/xkb_config.rs.
-margo-config = { path = "../margo-config" }
+mandir-config = { path = "../mandir-config" }
 # `mctl::ipc_client` — the same socket client `mctl`'s own CLI uses
 # (timeout + real error handling), for the monitor-geometry query in
 # src/ui/main_view.rs instead of a hand-rolled subprocess+JSON parse.

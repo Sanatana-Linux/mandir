@@ -25,7 +25,7 @@ pub(crate) use crate::menus::menu_widgets::notes::model::NotesState;
 /// Canonical on-disk path: `$XDG_DATA_HOME/mshell/notes.json`,
 /// falling back to `$HOME/.local/share/mshell/notes.json`.
 pub(crate) fn notes_path() -> PathBuf {
-    let base = margo_fs::xdg::data_home();
+    let base = mandir_fs::xdg::data_home();
     base.join("mshell").join("notes.json")
 }
 

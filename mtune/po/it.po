@@ -8,7 +8,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: mtune main\n"
-"Report-Msgid-Bugs-To: https://github.com/kenanpelit/margo/-/issues/\n"
+"Report-Msgid-Bugs-To: https://github.com/kenanpelit/mandir/-/issues/\n"
 "POT-Creation-Date: 2026-04-05 16:57+0000\n"
 "PO-Revision-Date: 2026-04-24 04:24+0200\n"
 "Last-Translator: ffranchina <cescus92@gmail.com>\n"
@@ -25,25 +25,25 @@ msgstr ""
 "X-DL-Domain: po\n"
 "X-DL-State: None\n"
 
-#: data/org.margo.Tune.desktop.in.in:2
-#: data/org.margo.Tune.metainfo.xml.in.in:6
+#: data/org.mandir.Tune.desktop.in.in:2
+#: data/org.mandir.Tune.metainfo.xml.in.in:6
 msgid "Tune"
 msgstr "Tune"
 
-#: data/org.margo.Tune.desktop.in.in:3
+#: data/org.mandir.Tune.desktop.in.in:3
 msgid "Music Player"
 msgstr "Lettore musicale"
 
 #. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/org.margo.Tune.desktop.in.in:11
+#: data/org.mandir.Tune.desktop.in.in:11
 msgid "music;player;media;audio;playlist;"
 msgstr "musica;lettore;media;audio;playlist;"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:7
+#: data/org.mandir.Tune.metainfo.xml.in.in:7
 msgid "Plays music, and nothing else"
 msgstr "Riproduce musica e nient'altro"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:9
+#: data/org.mandir.Tune.metainfo.xml.in.in:9
 msgid ""
 "Tune is a music player with no delusions of grandeur. If you just want to "
 "play music available on your local system then Tune is the music player "
@@ -52,31 +52,31 @@ msgstr ""
 "Tune è un lettore musicale senza manie di grandezza. Se vuoi solo "
 "riprodurre musica locale, Tune è il lettore musicale che stai cercando."
 
-#: data/org.margo.Tune.metainfo.xml.in.in:14
+#: data/org.mandir.Tune.metainfo.xml.in.in:14
 msgid "Current features:"
 msgstr "Funzionalità attuali:"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:16
+#: data/org.mandir.Tune.metainfo.xml.in.in:16
 msgid "adaptive UI"
 msgstr "interfaccia utente adattiva"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:17
+#: data/org.mandir.Tune.metainfo.xml.in.in:17
 msgid "UI recoloring using the album art"
 msgstr "interfaccia utente ricolorata in base alla copertina dell'album"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:18
+#: data/org.mandir.Tune.metainfo.xml.in.in:18
 msgid "drag and drop support to queue songs"
 msgstr "supporta l'aggiunta alla coda dei brani tramite trascinamento"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:19
+#: data/org.mandir.Tune.metainfo.xml.in.in:19
 msgid "shuffle and repeat"
 msgstr "mescolamento e ripetizione"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:20
+#: data/org.mandir.Tune.metainfo.xml.in.in:20
 msgid "MPRIS integration"
 msgstr "integrazione MPRIS"
 
-#: data/org.margo.Tune.metainfo.xml.in.in:48
+#: data/org.mandir.Tune.metainfo.xml.in.in:48
 msgid "Emmanuele Bassi"
 msgstr "Emmanuele Bassi"
 

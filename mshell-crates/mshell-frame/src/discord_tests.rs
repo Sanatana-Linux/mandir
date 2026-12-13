@@ -10,7 +10,7 @@ use super::*;
 use std::os::unix::fs::PermissionsExt;
 
 fn session_in(dir: &tempfile::TempDir) -> Session {
-    Session::new(dir.path().join("margo/discord-token"))
+    Session::new(dir.path().join("mandir/discord-token"))
 }
 
 /// The queued requests as (cmd, evt, args), clearing the queue.
@@ -460,7 +460,7 @@ fn voice_commands_need_ready_and_clamp_volume() {
 #[test]
 fn token_storage_trims_and_ignores_empty() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("margo/discord-token");
+    let path = dir.path().join("mandir/discord-token");
     assert_eq!(load_token(&path), None);
     save_token(&path, "abc");
     assert_eq!(load_token(&path).as_deref(), Some("abc"));
@@ -490,15 +490,15 @@ fn a_join_is_remembered_with_its_server_name() {
     s.on_payload(reply(
         "GET_GUILD",
         &n,
-        json!({ "id": "1", "name": "Margo", "icon_url": null, "members": [] }),
+        json!({ "id": "1", "name": "Mandir", "icon_url": null, "members": [] }),
     ));
-    assert_eq!(s.state.guild_name, "Margo");
+    assert_eq!(s.state.guild_name, "Mandir");
     // Persisted beside the token, private, and read back by a new session.
-    let file = dir.path().join("margo/discord-channels.json");
+    let file = dir.path().join("mandir/discord-channels.json");
     let mode = std::fs::metadata(&file).unwrap().permissions().mode() & 0o777;
     assert_eq!(mode, 0o600);
     let again = session_in(&dir);
-    assert_eq!(again.state.history.recent[0].guild_name, "Margo");
+    assert_eq!(again.state.history.recent[0].guild_name, "Mandir");
     // A refresh of the same channel is not a new join.
     let before = s.state.history.clone();
     let n = {

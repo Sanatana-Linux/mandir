@@ -4,9 +4,9 @@
 
 **Goal:** Expose the remaining hand-edited `config.conf` compositor knobs in mshell Settings — three new pages (Appearance, Effects, Behaviour) + a small Overview augment — so the user never has to hand-edit those sections again.
 
-**Architecture:** Each page reads the live `config.conf` (`margo_config::parse_config_with_defaults`) and, on every control change, writes the changed `key = value` line(s) back via a shared in-place patcher and runs `mctl reload` (margo re-parses live). This is the existing animations/input/overview mechanism, refactored into one shared helper.
+**Architecture:** Each page reads the live `config.conf` (`mandir_config::parse_config_with_defaults`) and, on every control change, writes the changed `key = value` line(s) back via a shared in-place patcher and runs `mctl reload` (mandir re-parses live). This is the existing animations/input/overview mechanism, refactored into one shared helper.
 
-**Tech Stack:** Rust, relm4 `Component` (the `region_settings.rs` / `animations_settings.rs` page model), `margo_config` for reads, `mctl reload` for apply.
+**Tech Stack:** Rust, relm4 `Component` (the `region_settings.rs` / `animations_settings.rs` page model), `mandir_config` for reads, `mctl reload` for apply.
 
 **User decisions (2026-06-05):** 3 pages (Appearance + Effects + Behaviour); static colour keys stay matugen-owned (NO manual Colours page); risky keys (`syncobj_enable`, `allow_tearing`, `allow_shortcuts_inhibit`, `idleinhibit_ignore_visible`) live under an **Advanced** expander inside Behaviour.
 
@@ -55,7 +55,7 @@ In `mshell-crates/mshell-settings/src/`:
 - [ ] **Step 1: Write `compositor_conf.rs`** (lifted from `animations_settings.rs`'s `conf_path`/`read_config`/`patch_conf`/`reload`):
 
 ```rust
-//! Shared read/patch/reload for margo's `config.conf` from Settings pages.
+//! Shared read/patch/reload for mandir's `config.conf` from Settings pages.
 //! `config.conf` is frequently a dotfiles symlink — `std::fs::write` follows
 //! it, so we edit in place (content changes, the symlink stays).
 use std::path::PathBuf;
@@ -65,11 +65,11 @@ pub(crate) fn conf_path() -> PathBuf {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
         .unwrap_or_default();
-    base.join("margo").join("config.conf")
+    base.join("mandir").join("config.conf")
 }
 
-pub(crate) fn read_config() -> margo_config::Config {
-    margo_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
+pub(crate) fn read_config() -> mandir_config::Config {
+    mandir_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
 }
 
 /// Replace each `key = value` line in place (first occurrence), or append if
@@ -137,7 +137,7 @@ Controls (read current from `read_config()`, write via `patch_conf` + `reload` o
 - [ ] Step 2: each control's `update` arm mutates + `patch_conf(&[(key, val)])` + `reload()`.
 - [ ] Step 3: full sidebar wiring (checklist 1–10).
 - [ ] Step 4: `cargo build -p mshell`.
-- [ ] Step 5: manual — change borderpx in the page, confirm `config.conf` updates + border changes live (needs the borderpx-reload fix `0bf1ff1a` in the running margo).
+- [ ] Step 5: manual — change borderpx in the page, confirm `config.conf` updates + border changes live (needs the borderpx-reload fix `0bf1ff1a` in the running mandir).
 - [ ] Step 6: commit.
 
 ---
@@ -221,7 +221,7 @@ Controls (read current from `read_config()`, write via `patch_conf` + `reload` o
 
 ## Self-review notes
 - **Mechanism:** one shared `compositor_conf` (read/patch/reload) — no per-page duplication for the new pages.
-- **Live-apply:** every change → `patch_conf` + `mctl reload`; borderpx is live thanks to `0bf1ff1a`. Reads use `margo_config` so the page always reflects the file (including hand-edits).
+- **Live-apply:** every change → `patch_conf` + `mctl reload`; borderpx is live thanks to `0bf1ff1a`. Reads use `mandir_config` so the page always reflects the file (including hand-edits).
 - **Out of scope (deliberate):** colours (matugen), window rules / monitors / startup / binds (structured or managed by other tools), animations/input/overview-core (already done).
 - **Symlink caveat:** `config.conf` is a dotfiles symlink; `fs::write` follows it (edits land in the dotfiles repo) — intended.
 - **Debounce:** SpinButton `connect_value_changed` fires per step; that's fine (each writes + reloads). If it feels chatty, debounce later — not required for v1.

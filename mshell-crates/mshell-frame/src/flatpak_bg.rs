@@ -1,7 +1,7 @@
 //! Flatpak Background — Flatpak apps that run without a window.
 //!
 //! A scan runs `flatpak ps --columns=application,child-pid`, compares the
-//! running app ids with margo's windows and publishes the ones that have
+//! running app ids with mandir's windows and publishes the ones that have
 //! none. A window belongs to a running app when its app id equals the
 //! Flatpak id or its last segment (`org.ferdium.Ferdium` / `ferdium`,
 //! case-insensitive), or when the window's process lives in that app's
@@ -195,7 +195,7 @@ async fn scan(names: &mut HashMap<String, String>) -> FlatpakBgState {
     let running: Vec<String> = parse_ps(&String::from_utf8_lossy(&out.stdout))
         .into_keys()
         .collect();
-    let clients = mshell_services::margo_service().clients.get();
+    let clients = mshell_services::mandir_service().clients.get();
     let windows: Vec<Win> = clients
         .iter()
         .map(|c| Win {
@@ -226,7 +226,7 @@ async fn scan(names: &mut HashMap<String, String>) -> FlatpakBgState {
 }
 
 async fn run() {
-    if !margo_fs::path::on_path("flatpak") {
+    if !mandir_fs::path::on_path("flatpak") {
         STATE.send_replace(FlatpakBgState::default());
         return;
     }

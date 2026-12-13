@@ -5,7 +5,7 @@
 
 ## Goal
 
-A native margo dispatch action, `sendkey`, that injects a synthetic key combo
+A native mandir dispatch action, `sendkey`, that injects a synthetic key combo
 (e.g. `ctrl+Tab`) into the focused window — optionally only when the focused
 `app_id` matches a regex, with an optional fallback action otherwise. Lets a
 3-finger touchpad gesture switch browser tabs (the user's old fusuma +
@@ -13,12 +13,12 @@ fusuma-plugin-sendkey workflow) without any external tool, uinput, or daemon.
 
 ## Why native (not ydotool/wtype)
 
-margo owns the seat keyboard, so it can forward synthetic key events straight to
+mandir owns the seat keyboard, so it can forward synthetic key events straight to
 the focused surface. It does **not** implement the virtual-keyboard protocol
 (only virtual_pointer), so `wtype` can't work; `ydotool` would need a daemon +
 uinput permissions. A native action is self-contained, reusable for any
-"send a key to the focused app" bind, and matches margo's first-party trajectory
-(margo-mpv/osc-media/power-profile were all brought in-house).
+"send a key to the focused app" bind, and matches mandir's first-party trajectory
+(mandir-mpv/osc-media/power-profile were all brought in-house).
 
 ## Config grammar
 
@@ -45,7 +45,7 @@ Also usable as a keybind: `bind = ctrl,Prior,sendkey,ctrl+Page_Up,^firefox$`.
 
 ## Architecture
 
-New module `margo/src/dispatch/sendkey.rs`:
+New module `mandir/src/dispatch/sendkey.rs`:
 
 - **Pure (unit-tested):**
   - `parse_combo(&str) -> Option<KeyCombo>` where `KeyCombo { mods: Vec<u32>,
@@ -62,7 +62,7 @@ New module `margo/src/dispatch/sendkey.rs`:
     needs none of them.)
   - `appid_matches(focused_app_id: Option<&str>, regex: &str) -> bool` (compiles
     the regex; non-match / bad regex → false).
-- **Impure (on `MargoState`):**
+- **Impure (on `MandirState`):**
   - `fn send_key(&mut self, arg: &Arg)`:
     1. Parse `arg.v` combo → bail (log) if unparseable.
     2. If `arg.v2` is a non-empty regex: get the focused window's `app_id`; if it
@@ -101,8 +101,8 @@ gesture/key → dispatch_action("sendkey", arg)
 - Unit (pure): `parse_combo` (mods+key → codes; bad input → None; case), the
   key-name table (Tab/Page_Up/F-keys), `appid_matches` (match, no-match, None,
   invalid regex). Fallback-spec split (`focusdir:up` → ("focusdir","up")).
-- Injection + gesture wiring: verified live on a margo session.
-- Gates: `cargo clippy -p margo --all-targets -D warnings`, `cargo test -p margo`.
+- Injection + gesture wiring: verified live on a mandir session.
+- Gates: `cargo clippy -p mandir --all-targets -D warnings`, `cargo test -p mandir`.
 
 ## Integration
 - `mctl actions` catalogue: add `sendkey` (so `mctl actions` lists it and
@@ -118,6 +118,6 @@ gesture/key → dispatch_action("sendkey", arg)
 ## Risks
 - Layout-dependent letter keys excluded in v1 (tab nav doesn't need them; can add
   a layout-aware path later).
-- Synthetic events use Forward + fresh serials so margo's own binds never
+- Synthetic events use Forward + fresh serials so mandir's own binds never
   re-fire; if a client tracks key-repeat by device this is a discrete tap (fine
   for Ctrl+Tab).

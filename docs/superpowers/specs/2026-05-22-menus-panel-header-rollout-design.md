@@ -22,12 +22,12 @@ discipline. **No behaviour changes, no new search fields.**
 - Compact menus (Bluetooth, Audio): get the full header too.
 - Delivery: all eleven in one commit + one rebuild (user accepted the
   large-diff risk over batching).
-- Missing icons: authored fresh in MargoMaterial (user authorised) to
+- Missing icons: authored fresh in MandirMaterial (user authorised) to
   keep §0.6 one-family — no system-theme fallbacks.
 
-## 3. New icons (MargoMaterial, MDI-style, 24×24, single path)
+## 3. New icons (MandirMaterial, MDI-style, 24×24, single path)
 
-`assets/icons/MargoMaterial/symbolic/`, installed by the PKGBUILD's
+`assets/icons/MandirMaterial/symbolic/`, installed by the PKGBUILD's
 `cp -a` of the whole tree (so the user's `rebuild.sh` picks them up):
 
 - `view-refresh-symbolic` — circular refresh arrow

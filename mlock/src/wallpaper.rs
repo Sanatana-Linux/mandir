@@ -2,12 +2,12 @@
 //! so render.rs can composite it under the lock UI on every output.
 //!
 //! Resolution chain:
-//!   1. `state.json` active output's `wallpaper` field (margo tagrule
+//!   1. `state.json` active output's `wallpaper` field (mandir tagrule
 //!      passes through; typically populated by the user's external
 //!      shell — noctalia, swww, swaybg, …).
-//!   2. `~/.local/share/margo/wallpapers/default.jpg`  — user override.
-//!   3. `/usr/share/margo/wallpapers/default.jpg`      — package default
-//!      (shipped by `margo-git`; reasonable 4K image so the lock screen
+//!   2. `~/.local/share/mandir/wallpapers/default.jpg`  — user override.
+//!   3. `/usr/share/mandir/wallpapers/default.jpg`      — package default
+//!      (shipped by `mandir-git`; reasonable 4K image so the lock screen
 //!      never falls back to a flat dark backdrop on a clean install).
 //!
 //! Returns `None` only when every candidate is missing or unreadable;
@@ -73,10 +73,10 @@ const BLUR_SIGMA: f32 = 18.0;
 const RESIZE_LONG_EDGE: u32 = 1920;
 
 /// Built-in fallback paths, tried in order after `state.json`. User
-/// override comes first so a copy in `~/.local/share/margo/...` wins
+/// override comes first so a copy in `~/.local/share/mandir/...` wins
 /// against the system-shipped image without touching the package.
-const FALLBACK_RELATIVE_USER: &str = ".local/share/margo/wallpapers/default.jpg";
-const FALLBACK_SYSTEM: &str = "/usr/share/margo/wallpapers/default.jpg";
+const FALLBACK_RELATIVE_USER: &str = ".local/share/mandir/wallpapers/default.jpg";
+const FALLBACK_SYSTEM: &str = "/usr/share/mandir/wallpapers/default.jpg";
 
 /// User avatar — looks at `~/.face` first (de-facto desktop standard),
 /// then AccountsService's icon. Returns a 192×192 RGBA buffer; the
@@ -113,7 +113,7 @@ pub fn load_avatar(user: &str) -> Option<image::RgbaImage> {
     None
 }
 
-/// Resolve the lock background per `~/.config/margo/mlock.conf`:
+/// Resolve the lock background per `~/.config/mandir/mlock.conf`:
 /// a solid colour, a specific image, or (default) the desktop wallpaper.
 /// `None` only when a wallpaper/image source is wanted but unavailable —
 /// render.rs then paints the palette's solid backdrop.
@@ -203,13 +203,13 @@ fn exists_and_readable(p: &Path) -> bool {
     std::fs::metadata(p).map(|m| m.is_file()).unwrap_or(false)
 }
 
-/// Fetch the compositor state snapshot over margo's IPC socket
-/// (`$MARGO_SOCKET` / `$XDG_RUNTIME_DIR/margo/margo-ipc.sock`) with a
-/// one-shot `get state`. Returns `None` when margo isn't reachable —
+/// Fetch the compositor state snapshot over mandir's IPC socket
+/// (`$MANDIR_SOCKET` / `$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock`) with a
+/// one-shot `get state`. Returns `None` when mandir isn't reachable —
 /// the caller falls back to the built-in wallpaper paths.
 fn read_state_json() -> Option<serde_json::Value> {
     use std::io::{BufRead, BufReader, Write};
-    let sock_path = std::env::var_os("MARGO_SOCKET")
+    let sock_path = std::env::var_os("MANDIR_SOCKET")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             let runtime = std::env::var_os("XDG_RUNTIME_DIR")
@@ -218,7 +218,7 @@ fn read_state_json() -> Option<serde_json::Value> {
                     let uid = unsafe { libc::getuid() };
                     PathBuf::from(format!("/run/user/{uid}"))
                 });
-            runtime.join("margo").join("margo-ipc.sock")
+            runtime.join("mandir").join("mandir-ipc.sock")
         });
     let mut sock = std::os::unix::net::UnixStream::connect(sock_path).ok()?;
     sock.write_all(b"get state\n").ok()?;

@@ -8,17 +8,17 @@ pub(super) fn cmd_rules(
     title: &str,
     verbose: bool,
 ) -> Result<()> {
-    use margo_config::{WindowRule, parse_config};
+    use mandir_config::{WindowRule, parse_config};
 
     let cfg_path = config_override
         .map(|p| p.to_path_buf())
         .or_else(|| {
             std::env::var_os("XDG_CONFIG_HOME")
-                .map(|h| std::path::PathBuf::from(h).join("margo/config.conf"))
+                .map(|h| std::path::PathBuf::from(h).join("mandir/config.conf"))
         })
         .unwrap_or_else(|| {
             std::path::PathBuf::from(format!(
-                "{}/.config/margo/config.conf",
+                "{}/.config/mandir/config.conf",
                 std::env::var("HOME").unwrap_or_else(|_| ".".to_string())
             ))
         });
@@ -59,8 +59,8 @@ pub(super) fn cmd_rules(
     println!("query:  appid='{}' title='{}'\n", appid, title);
 
     // Re-implement the matcher locally — `WindowRule` matching lives
-    // in `margo`'s state module, but the rules / patterns themselves
-    // live in `margo-config`, which we have here. Reusing the same
+    // in `mandir`'s state module, but the rules / patterns themselves
+    // live in `mandir-config`, which we have here. Reusing the same
     // regex semantics (`regex::Regex` with empty-pattern → match-all,
     // unanchored otherwise) keeps the verdict in lockstep with the
     // compositor's runtime decision.
@@ -106,7 +106,7 @@ enum Verdict {
     Reject(&'static str),
 }
 
-fn classify_rule(rule: &margo_config::WindowRule, appid: &str, title: &str) -> Verdict {
+fn classify_rule(rule: &mandir_config::WindowRule, appid: &str, title: &str) -> Verdict {
     let pattern_match = |pat: &str, value: &str| -> bool {
         if pat.is_empty() {
             return true;
@@ -145,7 +145,7 @@ fn classify_rule(rule: &margo_config::WindowRule, appid: &str, title: &str) -> V
     Verdict::Match
 }
 
-fn print_rule(rule: &margo_config::WindowRule) {
+fn print_rule(rule: &mandir_config::WindowRule) {
     let id = rule.id.as_deref().unwrap_or("");
     let title = rule.title.as_deref().unwrap_or("");
     let mut bits: Vec<String> = Vec::new();
@@ -194,15 +194,15 @@ fn print_rule(rule: &margo_config::WindowRule) {
 mod tests {
     use super::*;
 
-    fn rule(id: &str, title: &str) -> margo_config::WindowRule {
-        margo_config::WindowRule {
+    fn rule(id: &str, title: &str) -> mandir_config::WindowRule {
+        mandir_config::WindowRule {
             id: Some(id.into()),
             title: Some(title.into()),
             ..Default::default()
         }
     }
 
-    fn verdict(r: &margo_config::WindowRule, appid: &str, title: &str) -> Result<(), &'static str> {
+    fn verdict(r: &mandir_config::WindowRule, appid: &str, title: &str) -> Result<(), &'static str> {
         match classify_rule(r, appid, title) {
             Verdict::Match => Ok(()),
             Verdict::Reject(why) => Err(why),

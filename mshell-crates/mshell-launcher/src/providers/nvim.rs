@@ -171,10 +171,10 @@ impl ScanRoots {
     fn for_user(projects_dir: Option<PathBuf>) -> Self {
         Self {
             session_dirs: vec![
-                margo_fs::xdg::state_home().join("nvim/sessions"),
-                margo_fs::xdg::data_home().join("nvim/sessions"),
+                mandir_fs::xdg::state_home().join("nvim/sessions"),
+                mandir_fs::xdg::data_home().join("nvim/sessions"),
             ],
-            extra_dirs: vec![margo_fs::xdg::config_home().join("nvim")],
+            extra_dirs: vec![mandir_fs::xdg::config_home().join("nvim")],
             projects_dir,
         }
     }
@@ -248,8 +248,8 @@ fn expand_home(raw: &str) -> Option<PathBuf> {
         return None;
     }
     match raw.strip_prefix("~/") {
-        Some(rest) => margo_fs::xdg::home().map(|h| h.join(rest)),
-        None if raw == "~" => margo_fs::xdg::home(),
+        Some(rest) => mandir_fs::xdg::home().map(|h| h.join(rest)),
+        None if raw == "~" => mandir_fs::xdg::home(),
         None => Some(PathBuf::from(raw)),
     }
 }
@@ -415,7 +415,7 @@ impl Provider for NvimProvider {
         let Some(rest) = prefix_rest(query) else {
             return Vec::new();
         };
-        if !margo_fs::path::on_path("nvim") {
+        if !mandir_fs::path::on_path("nvim") {
             return vec![Self::info_row(
                 "missing",
                 "Neovim is not installed",
@@ -429,7 +429,7 @@ impl Provider for NvimProvider {
                 String::new(),
             )];
         };
-        let home = margo_fs::xdg::home().unwrap_or_default();
+        let home = mandir_fs::xdg::home().unwrap_or_default();
         let rows: Vec<LauncherItem> = rank(&projects, rest.trim())
             .into_iter()
             .map(|(p, score)| Self::row(p, score, &home))
@@ -486,20 +486,20 @@ mod tests {
     #[test]
     fn decodes_persistence_names() {
         assert_eq!(
-            decode_session_name("%home%user%aur%margo-git.vim"),
-            decoded("/home/user/aur/margo-git", None)
+            decode_session_name("%home%user%aur%mandir-git.vim"),
+            decoded("/home/user/aur/mandir-git", None)
         );
         assert_eq!(
             decode_session_name("%home%user%bmc_vnc%vnc.vim"),
             decoded("/home/user/bmc_vnc/vnc", None)
         );
         assert_eq!(
-            decode_session_name("%home%user%.cachy%%margo.vim"),
-            decoded("/home/user/.cachy", Some("margo"))
+            decode_session_name("%home%user%.cachy%%mandir.vim"),
+            decoded("/home/user/.cachy", Some("mandir"))
         );
         assert_eq!(
-            decode_session_name("%repo%archive%.kod%margo%%feature%x.vim"),
-            decoded("/repo/archive/.kod/margo", Some("feature/x"))
+            decode_session_name("%repo%archive%.kod%mandir%%feature%x.vim"),
+            decoded("/repo/archive/.kod/mandir", Some("feature/x"))
         );
     }
 
@@ -605,11 +605,11 @@ mod tests {
             session: None,
             used: SystemTime::UNIX_EPOCH,
         };
-        let ps = vec![mk("dots", "/home/u/margo/dots"), mk("margo", "/repo/margo")];
+        let ps = vec![mk("dots", "/home/u/mandir/dots"), mk("mandir", "/repo/mandir")];
         let empty = rank(&ps, "");
         assert_eq!(empty[0].0.name, "dots");
-        let hits = rank(&ps, "margo");
-        assert_eq!(hits[0].0.name, "margo");
+        let hits = rank(&ps, "mandir");
+        assert_eq!(hits[0].0.name, "mandir");
         assert_eq!(hits.len(), 2, "path matches count too");
         assert!(rank(&ps, "zzzz").is_empty());
     }
@@ -617,8 +617,8 @@ mod tests {
     #[test]
     fn prefixes_are_exact_words() {
         assert_eq!(prefix_rest("nv"), Some(""));
-        assert_eq!(prefix_rest("nv margo"), Some(" margo"));
-        assert_eq!(prefix_rest("nvim margo"), Some(" margo"));
+        assert_eq!(prefix_rest("nv mandir"), Some(" mandir"));
+        assert_eq!(prefix_rest("nvim mandir"), Some(" mandir"));
         assert_eq!(prefix_rest("nvidia"), None);
         assert_eq!(prefix_rest("nvimx"), None);
     }
@@ -627,7 +627,7 @@ mod tests {
     fn home_expansion() {
         assert_eq!(expand_home("  "), None);
         assert_eq!(expand_home("/srv/code"), Some(PathBuf::from("/srv/code")));
-        if let Some(h) = margo_fs::xdg::home() {
+        if let Some(h) = mandir_fs::xdg::home() {
             assert_eq!(expand_home("~/code"), Some(h.join("code")));
         }
     }

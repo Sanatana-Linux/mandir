@@ -7,7 +7,7 @@
 //! Clock timers), not in a transient systemd unit: the fade and the pause
 //! need mshell's MPRIS / audio services anyway, and a unit firing while
 //! mshell is down could not pause anything. The deadline is saved to
-//! `$XDG_STATE_HOME/margo/sleep-timer.json` and re-armed at start, so an
+//! `$XDG_STATE_HOME/mandir/sleep-timer.json` and re-armed at start, so an
 //! mshell restart keeps the timer; a deadline that passed while mshell was
 //! not running is dropped, never fired late.
 //!
@@ -51,7 +51,7 @@ fn now_secs() -> i64 {
 }
 
 fn state_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo/sleep-timer.json")
+    mandir_fs::xdg::state_home().join("mandir/sleep-timer.json")
 }
 
 /// Subscribe to deadline changes (pill + menu).
@@ -151,7 +151,7 @@ fn save_state() {
                     let _ = std::fs::create_dir_all(dir);
                 }
                 let json = serde_json::to_vec(&Saved { deadline }).unwrap_or_default();
-                margo_fs::atomic_write::atomic_write(&path, &json)
+                mandir_fs::atomic_write::atomic_write(&path, &json)
             }
             None => match std::fs::remove_file(&path) {
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),

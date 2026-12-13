@@ -1,5 +1,5 @@
 //! The GUI greeter's startup command is `mlogind __greeter-startup <mgreet>
-//! <mctl> [<mkeys>]`, run by margo with the greeter socket on
+//! <mctl> [<mkeys>]`, run by mandir with the greeter socket on
 //! `$MLOGIND_SOCK_FD`. It must hand that socket to mgreet and to nothing else:
 //! not to mkeys, not to `mctl dispatch quit`, and not keep a copy of its own
 //! once mgreet has it. This drives the real binary with stand-in scripts that
@@ -90,7 +90,7 @@ fn run(with_osk: bool) {
         .display()
         .to_string();
 
-    // As margo hands it over: inheritable in this one child, number in the env.
+    // As mandir hands it over: inheritable in this one child, number in the env.
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_mlogind"));
     cmd.arg("__greeter-startup").arg(&mgreet).arg(&mctl);
     if with_osk {

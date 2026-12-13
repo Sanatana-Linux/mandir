@@ -1,17 +1,17 @@
-//! Reads margo's live keyboard configuration so mkeys' virtual keyboard
+//! Reads mandir's live keyboard configuration so mkeys' virtual keyboard
 //! submits, and its legends are derived from, the REAL active layout —
 //! not a bundled `en`/`tr` TOML guess or (worse) a hardcoded `"us"`
 //! keymap.
 
 use xkbcommon::xkb;
 
-/// Compile the keymap margo's compositor is actually configured to use,
-/// from `~/.config/margo/config.conf`'s `xkb_rules_*` keys — the same
-/// RMLVO fields and `Keymap::new_from_names` call margo itself makes
-/// (`margo/src/state.rs::reload_config`), so the result matches what the
+/// Compile the keymap mandir's compositor is actually configured to use,
+/// from `~/.config/mandir/config.conf`'s `xkb_rules_*` keys — the same
+/// RMLVO fields and `Keymap::new_from_names` call mandir itself makes
+/// (`mandir/src/state.rs::reload_config`), so the result matches what the
 /// compositor's seat resolves. `None` on any failure: no config file,
 /// bad RMLVO, xkbcommon compile error, OR the config fails validation
-/// (`margo_config::validate_config`) — margo's own `reload_config` keeps
+/// (`mandir_config::validate_config`) — mandir's own `reload_config` keeps
 /// the OLD keymap live when a reload is rejected, so a config someone is
 /// mid-edit on (or that got rejected and never fixed) must not produce a
 /// keymap here either; showing/submitting layout data for a config
@@ -20,16 +20,16 @@ use xkbcommon::xkb;
 /// skew instead of a hardcoded keymap.
 ///
 /// Known gap: always resolves the *default* config path
-/// (`~/.config/margo/config.conf`), not a `margo -c <path>` override —
-/// margo's IPC doesn't expose which path it was actually launched with.
+/// (`~/.config/mandir/config.conf`), not a `mandir -c <path>` override —
+/// mandir's IPC doesn't expose which path it was actually launched with.
 pub fn compiled_keymap() -> Option<xkb::Keymap> {
-    if margo_config::validator::validate_config(None)
+    if mandir_config::validator::validate_config(None)
         .ok()?
         .has_errors()
     {
         return None;
     }
-    let cfg = margo_config::parse_config(None).ok()?;
+    let cfg = mandir_config::parse_config(None).ok()?;
     let ctx = xkb::Context::new(xkb::CONTEXT_NO_FLAGS);
     xkb::Keymap::new_from_names(
         &ctx,
@@ -42,10 +42,10 @@ pub fn compiled_keymap() -> Option<xkb::Keymap> {
     )
 }
 
-/// The layout GROUP index currently active on margo's seat, resolved by
+/// The layout GROUP index currently active on mandir's seat, resolved by
 /// matching `mctl get keyboard-layout`'s name against `keymap`'s own
 /// layout names. Multi-layout setups (`xkb_rules_layout = "us,tr"`)
-/// switch which group is active via a keybind margo tracks and we don't,
+/// switch which group is active via a keybind mandir tracks and we don't,
 /// so we ask it. Falls back to group 0 when `mctl` is unavailable or
 /// reports a name the keymap doesn't recognise — always correct for the
 /// common single-layout case.

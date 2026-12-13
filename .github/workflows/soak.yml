@@ -1,5 +1,5 @@
-# Margo proptest soak — weekly deep fuzz of the pure algebra crates, plus a
-# cargo-fuzz (libFuzzer) run over margo-config's parser and validator.
+# Mandir proptest soak — weekly deep fuzz of the pure algebra crates, plus a
+# cargo-fuzz (libFuzzer) run over mandir-config's parser and validator.
 #
 # The regular ci.yml runs the proptest suites at their default case
 # count (256) as a smoke gate. This job re-runs the same suites at
@@ -10,10 +10,10 @@
 # *.proptest-regressions files, so a red run is reproducible locally
 # with a plain `cargo test`.
 #
-# Only the two pure crates are soaked: margo-layouts (arrange algebra)
-# and margo-config (parser + validator). Neither needs the GTK stack,
+# Only the two pure crates are soaked: mandir-layouts (arrange algebra)
+# and mandir-config (parser + validator). Neither needs the GTK stack,
 # so this runs on the plain Arch container with a minimal dep set —
-# margo-config still links libxkbcommon (keysym parsing for keybinds)
+# mandir-config still links libxkbcommon (keysym parsing for keybinds)
 # and pcre2 (window-rule regexes).
 #
 # Note on strategies: generate factors as integers and divide rather than
@@ -47,12 +47,12 @@ permissions:
 jobs:
   soak:
     # One job per crate, in parallel. They were steps of a single job until
-    # 2026-07-20, when the first real scheduled run failed in margo-layouts
-    # and the margo-config step never executed — a red week that told us
+    # 2026-07-20, when the first real scheduled run failed in mandir-layouts
+    # and the mandir-config step never executed — a red week that told us
     # nothing about the parser. Independent jobs also mean independent
     # timeout budgets, which matters because the two are nowhere near the
-    # same cost: margo-layouts finishes 200k in well under a minute,
-    # margo-config takes over an hour (it parses a full config document per
+    # same cost: mandir-layouts finishes 200k in well under a minute,
+    # mandir-config takes over an hour (it parses a full config document per
     # case).
     name: soak ${{ matrix.crate }}
     runs-on: ubuntu-latest
@@ -62,9 +62,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - crate: margo-layouts
+          - crate: mandir-layouts
             test: proptest_arrange
-          - crate: margo-config
+          - crate: mandir-config
             test: proptest_parser
 
     steps:
@@ -128,7 +128,7 @@ jobs:
       - name: Fuzz ${{ matrix.target }} (10 min)
         run: |
           mkdir -p fuzz/corpus/${{ matrix.target }}
-          grep -v '^[[:space:]]*#' margo/src/config.example.conf | grep -v '^[[:space:]]*$' |
+          grep -v '^[[:space:]]*#' mandir/src/config.example.conf | grep -v '^[[:space:]]*$' |
             split -l 16 - fuzz/corpus/${{ matrix.target }}/example-
           cargo +nightly fuzz run --target x86_64-unknown-linux-gnu ${{ matrix.target }} -- \
             -max_total_time=600 -max_len=4096

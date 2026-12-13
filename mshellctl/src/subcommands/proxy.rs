@@ -1,4 +1,4 @@
-//! Shared helper for `mshellctl` subcommands that shell out to a sibling margo
+//! Shared helper for `mshellctl` subcommands that shell out to a sibling mandir
 //! binary (mcal, mvpn, mkeys, mpower, mlayout, mpicker, mscreenshot).
 //!
 //! These tools own their own control surfaces; mshellctl re-exposes the common

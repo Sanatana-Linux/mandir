@@ -4,9 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 authors = ["Kenan Pelit <kenanpelit@gmail.com>"]
-description = "Declarative package + dotfiles manager for the margo desktop"
+description = "Declarative package + dotfiles manager for the mandir desktop"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/kenanpelit/margo"
+repository = "https://github.com/kenanpelit/mandir"
 
 [[bin]]
 name = "mdots"
@@ -16,7 +16,7 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
-margo-fs.workspace = true
+mandir-fs.workspace = true
 clap = { workspace = true, features = ["cargo"] }
 clap_complete = "4.5"
 clap_mangen = "0.2"
@@ -28,7 +28,7 @@ sha2.workspace = true
 colored = "2.1"
 log = "0.4"
 tracing-log = "0.2"
-margo-logging = { path = "../margo-logging" }
+mandir-logging = { path = "../mandir-logging" }
 walkdir = "2.5"
 which = "7.0"
 chrono = { version = "0.4", features = ["serde"] }

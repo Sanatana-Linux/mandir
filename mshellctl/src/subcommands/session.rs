@@ -52,7 +52,7 @@ pub async fn execute(command: SessionCommands) -> anyhow::Result<()> {
 /// Print efibootmgr's entries locally (no shell needed): one per line,
 /// `0003  cachyos-nvme0  (next boot)`.
 fn boot_entries() -> anyhow::Result<()> {
-    if !margo_fs::path::on_path("efibootmgr") {
+    if !mandir_fs::path::on_path("efibootmgr") {
         anyhow::bail!("efibootmgr isn't installed (package efibootmgr)");
     }
     let out = std::process::Command::new("efibootmgr")

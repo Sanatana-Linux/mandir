@@ -258,7 +258,7 @@ mod tests {
     #[test]
     fn prefix_and_filter() {
         assert_eq!(filter_of("cc").as_deref(), Some(""));
-        assert_eq!(filter_of("  cc Margo  Bar").as_deref(), Some("margo  bar"));
+        assert_eq!(filter_of("  cc Mandir  Bar").as_deref(), Some("mandir  bar"));
         assert_eq!(filter_of("ccache"), None);
         assert_eq!(filter_of("firefox"), None);
     }

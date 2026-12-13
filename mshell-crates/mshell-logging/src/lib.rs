@@ -1,14 +1,14 @@
 //! mshell's logging front-end — a thin wrapper over the shared
-//! [`margo_logging`] engine.
+//! [`mandir_logging`] engine.
 //!
-//! Stands up the shell's file sink (`~/.local/state/margo/logs/mshell-*.log`,
+//! Stands up the shell's file sink (`~/.local/state/mandir/logs/mshell-*.log`,
 //! last `keep_sessions` kept) plus stdout, and stashes the live [`LogHandle`]
 //! in a process-global so the D-Bus IPC layer (`mshellctl log …`) and the
 //! Settings page can retune the level without a restart.
 
 use std::sync::OnceLock;
 
-pub use margo_logging::{LEVELS, LogError, LogHandle, logs_dir, normalize_level};
+pub use mandir_logging::{LEVELS, LogError, LogHandle, logs_dir, normalize_level};
 
 static HANDLE: OnceLock<LogHandle> = OnceLock::new();
 
@@ -22,9 +22,9 @@ pub struct Init {
 /// Bring up shell logging. Call once, right after the config is loaded.
 /// `RUST_LOG` still overrides the level at startup.
 pub fn init(opts: Init) {
-    let handle = margo_logging::init(margo_logging::LogInit {
+    let handle = mandir_logging::init(mandir_logging::LogInit {
         app_name: "mshell".to_string(),
-        dir: margo_logging::logs_dir(),
+        dir: mandir_logging::logs_dir(),
         level: opts.level,
         enabled: opts.enabled,
         keep_sessions: opts.keep_sessions.max(1),

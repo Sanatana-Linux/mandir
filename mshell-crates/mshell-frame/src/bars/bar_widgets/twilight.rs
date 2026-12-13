@@ -1,4 +1,4 @@
-//! Twilight — bar pill for margo's built-in blue-light filter.
+//! Twilight — bar pill for mandir's built-in blue-light filter.
 //!
 //! Left click opens the Twilight panel (toggle + temperature + mode
 //! + schedule presets); right click flips the filter on/off. The
@@ -148,7 +148,7 @@ impl Component for TwilightModel {
             }
             TwilightInput::Toggle => {
                 sender.command(|out, _shutdown| async move {
-                    let _ = mshell_margo_client::ctl::dispatch_async(
+                    let _ = mshell_mandir_client::ctl::dispatch_async(
                         "twilight_toggle".into(),
                         Vec::new(),
                     )

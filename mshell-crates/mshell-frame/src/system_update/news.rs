@@ -136,7 +136,7 @@ struct NewsState {
 }
 
 fn state_path() -> std::path::PathBuf {
-    margo_fs::xdg::cache_home()
+    mandir_fs::xdg::cache_home()
         .join("mshell")
         .join("system_update_news.json")
 }

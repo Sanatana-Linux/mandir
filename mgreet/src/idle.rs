@@ -6,7 +6,7 @@
 //! never delivered to the field it was waiting for, or the first letter of a
 //! password would be eaten by a screen that was not there to receive it.
 //!
-//! This is not DPMS. margo owns the backlight; the greeter only owns its own
+//! This is not DPMS. mandir owns the backlight; the greeter only owns its own
 //! surface, and blanking it is what a login screen can honestly promise: a
 //! machine left at the greeter does not sit there showing which user last logged
 //! in, on which host, over their wallpaper.

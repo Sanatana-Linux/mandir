@@ -220,7 +220,7 @@ pub fn find_camera() -> Option<(String, Option<Mode>)> {
             .ok()?;
         Some(String::from_utf8_lossy(&out.stdout).into_owned())
     };
-    if !margo_fs::path::on_path("v4l2-ctl") {
+    if !mandir_fs::path::on_path("v4l2-ctl") {
         // No way to inspect modes: the first node is the capture node on
         // every UVC camera.
         return std::path::Path::new("/dev/video0")
@@ -361,7 +361,7 @@ pub fn start_bubble(
     if size == WebcamSize::Off {
         anyhow::bail!("webcam is off");
     }
-    if !margo_fs::path::on_path("ffmpeg") {
+    if !mandir_fs::path::on_path("ffmpeg") {
         anyhow::bail!("the webcam overlay needs ffmpeg");
     }
     let out = outputs

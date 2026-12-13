@@ -8,11 +8,11 @@ and compiled to WebAssembly.
 > **Status:** implemented (W1–W5 + W2c). The capability/UI/SDK tiers are tested
 > headless; the in-shell panel surface (W2c) is feature-gated
 > (`mshell --features wasm-plugins`) and verified in a running shell. The real
-> `assistant-panel` Gemini chat ships in margo-plugins as `plugin.wasm`.
+> `assistant-panel` Gemini chat ships in mandir-plugins as `plugin.wasm`.
 
 ## Why WASM (not native, not Lua)
 
-- Native `.so` plugins need a stable ABI margo doesn't have (gtk4/relm4/glib +
+- Native `.so` plugins need a stable ABI mandir doesn't have (gtk4/relm4/glib +
   rustc version lock) and run unsandboxed — rejected.
 - WASM is **sandboxed** (the host grants only the capabilities it exposes),
   **language-agnostic** (Rust → wasm primarily), and ABI-stable via the
@@ -90,7 +90,7 @@ plugin.wasm (guest, sandboxed)            mshell (host, GTK)
   submit a line → stream the reply into an "ai" bubble — against a local server.
   To make the SDK's `export!` work across crates, the contract now exports an
   **`interface guest`** (`view`/`update`) rather than bare world functions.
-  ✅ **Real port:** `assistant-panel` ships in margo-plugins as a built
+  ✅ **Real port:** `assistant-panel` ships in mandir-plugins as a built
   `plugin.wasm` (manifest `entry`/`entry_kind`) — a streaming Gemini chat that
   parses the `alt=sse` stream into bubbles, runtime-verified against a local
   Gemini-shaped SSE server. All milestones complete.

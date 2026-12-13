@@ -1,6 +1,6 @@
-# Contributing to margo
+# Contributing to mandir
 
-Thanks for stopping by. margo is a Rust + Smithay Wayland compositor in
+Thanks for stopping by. mandir is a Rust + Smithay Wayland compositor in
 the dwm/dwl tradition — actively developed as a daily driver, not a
 museum piece. The bar for contributions is moderate: read this guide,
 poke around the code, ship something small first, expand from there.
@@ -8,11 +8,11 @@ poke around the code, ship something small first, expand from there.
 ## Quick start
 
 ```bash
-git clone https://github.com/kenanpelit/margo
-cd margo
+git clone https://github.com/kenanpelit/mandir
+cd mandir
 cargo build --workspace
 cargo test --workspace
-cargo run --bin margo -- --winit         # nested mode for dev
+cargo run --bin mandir -- --winit         # nested mode for dev
 ```
 
 System dependencies (Arch / pacman names — translate for your distro):
@@ -23,16 +23,16 @@ xorg-xwayland libnotify grim slurp wl-clipboard
 ```
 
 The PKGBUILD at the repo root is the canonical install recipe. For
-local dev, `cargo run -- --winit` runs margo in a nested wayland window
+local dev, `cargo run -- --winit` runs mandir in a nested wayland window
 inside whatever compositor you're already in — the fastest iteration
 loop. `scripts/smoke-winit.sh` exercises the nested-mode end-to-end.
 
 ## Code layout
 
 ```
-margo/             compositor binary; bulk of the compositor work lives here
-margo-config/      compositor .conf parser + validator
-margo-layouts/     tiling layout algorithms (tile, scroller, grid, monocle, …)
+mandir/             compositor binary; bulk of the compositor work lives here
+mandir-config/      compositor .conf parser + validator
+mandir-layouts/     tiling layout algorithms (tile, scroller, grid, monocle, …)
 mctl/              compositor IPC client + the dispatch/action catalogue
 mshell/            GTK4 desktop shell (bar + menus + settings + dashboard)
 mshell-crates/     shell helper crates (frame, config, launcher, plugins, …)
@@ -44,10 +44,10 @@ scripts/           smoke tests + post-install validation
 .github/workflows/ ci.yml (build/test/clippy/check-config) + smoke.yml
 ```
 
-`margo/src/state.rs` is the heart — `MargoState` holds every long-lived
-piece. `margo/src/backend/{udev,winit}.rs` are the two backends.
-`margo/src/protocols/` is hand-rolled or smithay-extension wayland
-protocols. `margo/src/render/` holds custom GLES render elements
+`mandir/src/state.rs` is the heart — `MandirState` holds every long-lived
+piece. `mandir/src/backend/{udev,winit}.rs` are the two backends.
+`mandir/src/protocols/` is hand-rolled or smithay-extension wayland
+protocols. `mandir/src/render/` holds custom GLES render elements
 (border, shadow, resize, open/close, linear-light HDR scaffolding).
 
 ## Lint posture
@@ -58,7 +58,7 @@ seconds at PR-author time and doesn't block reviewers.
 
 `clippy.toml` documents the project-level overrides (interior-mutability
 allowlist for smithay's `Window` / `Output` handles). Categories
-deliberately suppressed across the crate root in `margo/src/main.rs`:
+deliberately suppressed across the crate root in `mandir/src/main.rs`:
 `too_many_arguments` (render helpers), `doc_overindented_list_items`,
 `collapsible_if`, etc. Don't add new `#[allow(clippy::...)]` without a
 reason in the surrounding comment.
@@ -74,7 +74,7 @@ mctl check-config <conf>           # offline config validation
 cargo +nightly fuzz run parse_config_str -- -max_total_time=120  # config parser fuzzing (fuzz/README.md)
 ```
 
-`margo/src/layout/snapshot_tests.rs` locks the geometry output of every
+`mandir/src/layout/snapshot_tests.rs` locks the geometry output of every
 layout algorithm in committed `.snap` files. Adding a new layout means
 adding new snapshot fixtures alongside it; see the module docs for the
 add-a-scenario walkthrough.
@@ -136,7 +136,7 @@ nobody agreed to ship.
 
 ## Documentation site
 
-The published docs at <https://kenanpelit.github.io/margo/> are built
+The published docs at <https://kenanpelit.github.io/mandir/> are built
 from `/docs/` via [mkdocs-material](https://squidfunk.github.io/mkdocs-material/).
 `mkdocs.yml` at the repo root drives the build. The CI workflow at
 `.github/workflows/docs.yml` syncs `road_map.md` and `CONTRIBUTING.md`
@@ -161,13 +161,13 @@ failures.
 GPL-3.0-or-later. By submitting code you agree to license it under the
 same terms. Derived portions are preserved under their respective
 licences — see `licenses/`: mango / dwl / OkShell / niri (GPL-3.0+),
-dwm / noctalia (MIT). margo carries no wlroots / tinywl / sway code
+dwm / noctalia (MIT). mandir carries no wlroots / tinywl / sway code
 (it is pure-Smithay), so those upstream licences are not included.
 
 ## Communication
 
 - **Bug reports**: GitHub issues. Include `mctl status --json` output,
-  `journalctl --user -u margo -n 200`, and the smallest config that
+  `journalctl --user -u mandir -n 200`, and the smallest config that
   reproduces the issue.
 - **Feature ideas**: GitHub issues with the `enhancement` label.
   Discuss before coding so we don't end up with overlapping PRs.

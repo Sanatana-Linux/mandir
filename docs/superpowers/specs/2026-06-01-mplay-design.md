@@ -1,13 +1,13 @@
-# mplay — native MPV companion for margo (design)
+# mplay — native MPV companion for mandir (design)
 
 **Date:** 2026-06-01
 **Status:** approved (brainstorm), pending implementation plan
 
 ## Goal
 
-Replace the user's `margo-mpv.sh` helper with a first-party Rust binary,
-`mplay`, in margo's `m*` tool family. `mplay` controls an mpv window through
-margo (`mctl`) + mpv's own JSON IPC, **and** plays video wallpapers natively —
+Replace the user's `mandir-mpv.sh` helper with a first-party Rust binary,
+`mplay`, in mandir's `m*` tool family. `mplay` controls an mpv window through
+mandir (`mctl`) + mpv's own JSON IPC, **and** plays video wallpapers natively —
 porting `mpvpaper`'s engine in-tree so there is no external `mpvpaper`
 dependency.
 
@@ -15,10 +15,10 @@ dependency.
 
 In scope (one delivery, no phasing — user directive):
 
-- **Controller** subsystem — port the 8 commands of `margo-mpv.sh`.
+- **Controller** subsystem — port the 8 commands of `mandir-mpv.sh`.
 - **Wallpaper engine** subsystem — native wlr-layer-shell + EGL + libmpv
   render-context video wallpaper (mpvpaper port, core feature set).
-- man page, PKGBUILD/install.sh wiring, dotfiles `margo-mpv.sh` reduced to a
+- man page, PKGBUILD/install.sh wiring, dotfiles `mandir-mpv.sh` reduced to a
   thin alias (or removed).
 
 Out of scope (YAGNI, deferred — not in v1):
@@ -42,8 +42,8 @@ mplay wallpaper <SRC> [--output NAME] [--mute] [--no-loop]
 mplay wallpaper stop [--output NAME]   (alias wall)
 ```
 
-Defaults: mpv JSON socket `/tmp/mpvsocket` (overridable via `$MARGO_MPV_SOCKET`);
-window size 640×360, corner margins 32/96 (env `MARGO_MPV_*`, kept for
+Defaults: mpv JSON socket `/tmp/mpvsocket` (overridable via `$MANDIR_MPV_SOCKET`);
+window size 640×360, corner margins 32/96 (env `MANDIR_MPV_*`, kept for
 compatibility).
 
 ## Architecture
@@ -57,7 +57,7 @@ mplay/
   src/
     main.rs           # clap dispatch → control / wallpaper
     cli.rs            # clap command/argument definitions
-    margo.rs          # margo state/commands via `mctl` subprocess
+    mandir.rs          # mandir state/commands via `mctl` subprocess
     mpv_ipc.rs        # mpv JSON IPC socket client (loadfile, cycle pause, …)
     control.rs        # start/toggle/play/download/snap/pin/focus/stop
     geometry.rs       # PURE helpers: corner-cycle math, clamp, scale-mode parse
@@ -72,7 +72,7 @@ mplay/
 
 ### Controller (small, mostly logic)
 
-- **margo.rs** shells out to `mctl get clients|monitors|focused` (the new socket
+- **mandir.rs** shells out to `mctl get clients|monitors|focused` (the new socket
   topics → pure JSON) and `mctl dispatch <action> [args…]`. Client objects are
   flat: `app_id`, `monitor`, `tags`, `x/y/width/height`, `floating`; outputs
   expose `name`, `x/y/width/height`, `active`, `active_tag_mask`. Dispatch
@@ -128,7 +128,7 @@ mpv itself, already present).
 ## Data flow
 
 ```
-CLI ─► control.rs ─► margo.rs ──(mctl get/dispatch subprocess)──► margo socket
+CLI ─► control.rs ─► mandir.rs ──(mctl get/dispatch subprocess)──► mandir socket
                   └► mpv_ipc.rs ──(JSON line over unix socket)───► mpv
 
 CLI ─► paper::run ─► wayland.rs (layer surface) ─► egl.rs (GL ctx)
@@ -147,16 +147,16 @@ CLI ─► paper::run ─► wayland.rs (layer surface) ─► egl.rs (GL ctx)
 - **Unit (pure):** corner-cycle distance/selection, `clamp`, scale-mode parse,
   `is_youtube_url`, clipboard/URL resolution, mctl-JSON → window-rect mapping.
 - **Engine:** GPU + wayland session required → manual verification (run on a
-  margo session, confirm video on the background; `wallpaper stop` tears down).
+  mandir session, confirm video on the background; `wallpaper stop` tears down).
   Only pure helpers (output selection, option string building) are unit-tested.
 - Gates: `cargo clippy -p mplay --all-targets -D warnings`, `cargo test -p mplay`.
 
 ## Install / integration
 
 - `cargo build --release -p mplay` → `/usr/bin/mplay`.
-- `man/mplay.1` (roff, same style as `margo.1`/`mctl.1`).
+- `man/mplay.1` (roff, same style as `mandir.1`/`mctl.1`).
 - PKGBUILD + `install.sh`: build + install the binary and man page.
-- Dotfiles: `~/.cachy/modules/scripts/bin/margo-mpv.sh` becomes a thin
+- Dotfiles: `~/.cachy/modules/scripts/bin/mandir-mpv.sh` becomes a thin
   `exec mplay "$@"`-style shim (or is removed) — done in the dotfiles repo,
   separate commit.
 

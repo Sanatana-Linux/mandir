@@ -87,7 +87,7 @@ impl Component for ScreenshareMenuWidgetModel {
             },
 
             // Who is asking: for a ScreenCast the chooser is the only
-            // consent step. Plain text (made inert by margo-portal and
+            // consent step. Plain text (made inert by mandir-portal and
             // `requester_line`), never markup.
             gtk::Label {
                 add_css_class: "label-medium",
@@ -282,7 +282,7 @@ impl ScreenshareMenuWidgetModel {
     }
 }
 
-/// margo-portal puts the requesting app first: `[HAPP>]<app_id>[HA>]…`.
+/// mandir-portal puts the requesting app first: `[HAPP>]<app_id>[HA>]…`.
 /// Returns that app id (empty for an unsandboxed caller) and the window
 /// list; `None` when the payload has no requester (mshellshare / xdph).
 fn split_requester(payload: &str) -> (Option<&str>, &str) {
@@ -296,7 +296,7 @@ fn split_requester(payload: &str) -> (Option<&str>, &str) {
 }
 
 /// The line naming the requester. The id is the sandbox's app id, made
-/// inert by margo-portal; control characters are dropped again here and a
+/// inert by mandir-portal; control characters are dropped again here and a
 /// very long id is cut so it cannot push the chooser off screen.
 fn requester_line(app_id: &str) -> String {
     let app: String = app_id.chars().filter(|c| !c.is_control()).collect();
@@ -444,8 +444,8 @@ mod tests {
     }
 
     #[test]
-    fn parses_the_margo_portal_payload() {
-        // margo-portal: `<id>[HC>]<class>[HT>]<title>[HE>]` joined by `[HA>]`.
+    fn parses_the_mandir_portal_payload() {
+        // mandir-portal: `<id>[HC>]<class>[HT>]<title>[HE>]` joined by `[HA>]`.
         let payload = "12[HC>]firefox[HT>]Mozilla Firefox[HE>][HA>]7[HC>]foot[HT>]~/src[HE>]";
         assert_eq!(
             triples(&parse_screen_share_string(payload)),

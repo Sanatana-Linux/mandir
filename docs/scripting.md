@@ -1,6 +1,6 @@
 # Scripting
 
-Margo embeds a [Rhai](https://rhai.rs/) interpreter — pure-Rust, with no file or FFI access of its own. Drop a script at `~/.config/margo/init.rhai`; margo evaluates it at startup and keeps any registered hooks alive across the session. Scripts and plugins are trusted code, though: `spawn(cmd)` runs a shell command and `dispatch(...)` reaches every compositor action, so only run scripts and install plugins you would run as a shell script.
+Mandir embeds a [Rhai](https://rhai.rs/) interpreter — pure-Rust, with no file or FFI access of its own. Drop a script at `~/.config/mandir/init.rhai`; mandir evaluates it at startup and keeps any registered hooks alive across the session. Scripts and plugins are trusted code, though: `spawn(cmd)` runs a shell command and `dispatch(...)` reaches every compositor action, so only run scripts and install plugins you would run as a shell script.
 
 For the design rationale (why Rhai over Lua, the recursion-guard pattern, phase rollout history), see [Scripting engine — design notes](scripting-design.md).
 
@@ -27,7 +27,7 @@ if monitor_count() >= 2 {
 }
 ```
 
-A complete annotated example lives at [`contrib/scripts/init.example.rhai`](https://github.com/kenanpelit/margo/blob/main/contrib/scripts/init.example.rhai).
+A complete annotated example lives at [`contrib/scripts/init.example.rhai`](https://github.com/kenanpelit/mandir/blob/main/contrib/scripts/init.example.rhai).
 
 ## Bindings
 
@@ -72,15 +72,15 @@ Re-entrancy is guarded automatically: a hook that calls `dispatch(...)` and trig
 ## Live edit
 
 ```bash
-mctl run ~/.config/margo/test.rhai
+mctl run ~/.config/mandir/test.rhai
 ```
 
-Eval a script against the live engine — handy for prototyping. Hook registrations inside the script persist after the run, so you can iterate on a hook without restarting margo: running the same file again replaces the hooks its previous run registered (it doesn't add copies), and a hook edited out of the file is gone after the next run. Falls back to standing up a fresh engine if `init.rhai` was never loaded.
+Eval a script against the live engine — handy for prototyping. Hook registrations inside the script persist after the run, so you can iterate on a hook without restarting mandir: running the same file again replaces the hooks its previous run registered (it doesn't add copies), and a hook edited out of the file is gone after the next run. Falls back to standing up a fresh engine if `init.rhai` was never loaded.
 
 ## Plugin packaging
 
 ```
-~/.config/margo/plugins/
+~/.config/mandir/plugins/
 ├── auto-monocle/
 │   ├── plugin.toml          # name, version, description, enabled
 │   └── init.rhai
@@ -115,7 +115,7 @@ mctl plugin enable  auto-monocle
 
 A complete, copy-pasteable plugin — when a chosen app opens, move its window
 to a fixed "home" tag, so your media / chat windows always land in the same
-place. Two files in `~/.config/margo/plugins/app-workspaces/`:
+place. Two files in `~/.config/mandir/plugins/app-workspaces/`:
 
 ```toml title="plugin.toml"
 name        = "app-workspaces"
@@ -145,11 +145,11 @@ on_window_open(|| {
 });
 ```
 
-After `mctl plugin list` shows it, restart margo (relogin) to load it.
+After `mctl plugin list` shows it, restart mandir (relogin) to load it.
 
 ## Output
 
-`print(...)` and `debug(...)` from inside a script land in `journalctl -u margo` at info / debug level respectively. Useful for "why didn't my hook fire?" debugging.
+`print(...)` and `debug(...)` from inside a script land in `journalctl -u mandir` at info / debug level respectively. Useful for "why didn't my hook fire?" debugging.
 
 ```rhai
 on_window_open(|| {
@@ -158,7 +158,7 @@ on_window_open(|| {
 ```
 
 ```bash
-journalctl --user -u margo -f | grep margo::scripting
+journalctl --user -u mandir -f | grep mandir::scripting
 ```
 
 See [Roadmap → Scripting & plugins](roadmap.md#7-scripting--plugins) for the full rollout history (Phase 1 → 3 shipped, plugin packaging shipped, `mctl run` + `mctl plugin list/enable/disable` shipped, `on_output_change` shipped).

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
-# Margo windowrule smoke test.
+# Mandir windowrule smoke test.
 #
-# Goal: validate that the user's `~/.config/margo/config.conf` produces the
+# Goal: validate that the user's `~/.config/mandir/config.conf` produces the
 # expected outcomes for a handful of representative apps. Designed to run
-# inside a live margo session — spawns each test client, waits for it to
+# inside a live mandir session — spawns each test client, waits for it to
 # map, queries dwl-ipc state via `mctl status`, and asserts what we see
 # matches the rule.
 #
@@ -22,11 +22,11 @@ set -uo pipefail
 # ── Plumbing ──────────────────────────────────────────────────────────────────
 
 if ! command -v mctl >/dev/null 2>&1; then
-    echo "mctl not found in PATH; install margo first." >&2
+    echo "mctl not found in PATH; install mandir first." >&2
     exit 2
 fi
 if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
-    echo "WAYLAND_DISPLAY unset — must run inside a margo session." >&2
+    echo "WAYLAND_DISPLAY unset — must run inside a mandir session." >&2
     exit 2
 fi
 
@@ -34,7 +34,7 @@ TIMEOUT="${SMOKE_TIMEOUT:-1}"
 VERBOSE="${SMOKE_VERBOSE:-0}"
 
 if [[ "${1:-}" == "--reload" ]]; then
-    echo "→ reloading margo config"
+    echo "→ reloading mandir config"
     mctl reload >/dev/null 2>&1 || true
     sleep 0.5
 fi
@@ -123,16 +123,16 @@ test_case() {
 # the *consequence* of the rule (floating? specific size? specific tag?),
 # not the entire mctl output, so cosmetic IPC changes don't break tests.
 
-echo "→ margo windowrule smoke (timeout ${TIMEOUT}s per case)"
+echo "→ mandir windowrule smoke (timeout ${TIMEOUT}s per case)"
 echo
 
 # Plain terminal — no rule, baseline (should NOT be floating).
 test_case \
     "kitty (no rule, tiled)" \
     "kitty" \
-    "kitty --class margo-smoke-tiled sleep 5" \
-    "margo-smoke-tiled" \
-    "margo-smoke-tiled.*floating *(false|0)|tiled.*margo-smoke-tiled"
+    "kitty --class mandir-smoke-tiled sleep 5" \
+    "mandir-smoke-tiled" \
+    "mandir-smoke-tiled.*floating *(false|0)|tiled.*mandir-smoke-tiled"
 
 # Test the auth/dialog title rule (line 191 of the user config).
 # The most reliable thing to spawn a known title is `zenity` or `dialog`.

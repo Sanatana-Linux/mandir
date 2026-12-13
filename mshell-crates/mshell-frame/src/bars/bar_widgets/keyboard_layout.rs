@@ -1,14 +1,14 @@
 //! KeyboardLayout — bar pill for the active xkb keyboard layout.
 //!
 //! Port of the noctalia `keyboard_layout` widget. Render-only and
-//! reactive: the layout name comes from `margo_service().keyboard_layout`
+//! reactive: the layout name comes from `mandir_service().keyboard_layout`
 //! (mirrored from the compositor's state.json `keyboard_layout` field,
-//! which margo updates on every key event that toggles the xkb group).
+//! which mandir updates on every key event that toggles the xkb group).
 //! Click cycles to the next configured layout via the compositor's
 //! `cyclekblayout` dispatch action (`mctl dispatch cyclekblayout`).
 
 use futures::StreamExt;
-use mshell_services::{margo_service, tokio_rt_spawn};
+use mshell_services::{mandir_service, tokio_rt_spawn};
 use relm4::gtk::Orientation;
 use relm4::gtk::prelude::{BoxExt, ButtonExt, OrientableExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
@@ -97,7 +97,7 @@ impl Component for KeyboardLayoutModel {
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().keyboard_layout.watch();
+            let mut stream = mandir_service().keyboard_layout.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -112,7 +112,7 @@ impl Component for KeyboardLayoutModel {
         });
 
         let model = KeyboardLayoutModel {
-            layout: margo_service().keyboard_layout.get(),
+            layout: mandir_service().keyboard_layout.get(),
             _orientation: params.orientation,
         };
 
@@ -124,7 +124,7 @@ impl Component for KeyboardLayoutModel {
         match message {
             KeyboardLayoutInput::Cycle => {
                 tokio_rt_spawn(async move {
-                    let _ = margo_service().dispatch("dispatch cyclekblayout").await;
+                    let _ = mandir_service().dispatch("dispatch cyclekblayout").await;
                 });
             }
         }

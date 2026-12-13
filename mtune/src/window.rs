@@ -106,7 +106,7 @@ mod imp {
     use super::*;
 
     #[derive(CompositeTemplate)]
-    #[template(resource = "/org/margo/Tune/window.ui")]
+    #[template(resource = "/org/mandir/Tune/window.ui")]
     pub struct Window {
         // Template widgets
         #[template_child]

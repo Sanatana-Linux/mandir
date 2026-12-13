@@ -1,22 +1,22 @@
 # Built-in xdg-desktop-portal backend — design notes
 
-> Status: **ScreenCast shipped (M2)**. `margo-portal` is a real daemon
+> Status: **ScreenCast shipped (M2)**. `mandir-portal` is a real daemon
 > implementing `org.freedesktop.impl.portal.ScreenCast`; window +
 > monitor share work natively — capture is the compositor's own Mutter
 > shim → PipeWire, the picker is mshell's Screenshare chooser — and
-> `assets/margo-portals.conf` routes `ScreenCast=margo;gnome`. No GNOME
+> `assets/mandir-portals.conf` routes `ScreenCast=mandir;gnome`. No GNOME
 > portal package is needed for screen-share. Screenshot (M1) and
 > RemoteDesktop (M3) are still served by the gnome backend; the
 > sections below remain the plan for hosting them natively too.
 
 ## Why a built-in backend
 
-Margo already implements the Wayland-side capture protocols
+Mandir already implements the Wayland-side capture protocols
 (`wlr-screencopy-v1`, `linux-dmabuf-v1`, `wp-presentation`) and runs
 its own dispatch loop. Forcing the portal layer through xdp-wlr means
 two extra D-Bus hops, an external process the user has to remember to
 keep updated, and policy splitting: the portal-wlr restriction list
-doesn't see margo's window-rule-driven `block_out_from_screencast`
+doesn't see mandir's window-rule-driven `block_out_from_screencast`
 flag, so blackout-on-screencast clients leak through portal-routed
 capture.
 
@@ -28,7 +28,7 @@ Goals:
 2. **No xdp-wlr install**: `pacman -Rdd xdg-desktop-portal-wlr`
    should leave a working session.
 3. **Region / window picker**: Screenshot's interactive region
-   chooser should integrate with margo's overview / focus state
+   chooser should integrate with mandir's overview / focus state
    instead of spawning slurp blindly.
 
 ## Architecture
@@ -40,14 +40,14 @@ Goals:
                                 │ dbus method call
                                 ▼
                       ┌─────────────────────┐
-                      │   margo-portal      │  ← new crate, this doc
+                      │   mandir-portal      │  ← new crate, this doc
                       │  (separate binary)  │
                       └────┬───────┬────────┘
                            │       │
                            │       │ wayland (wl_display)
                            │       ▼
                            │  ┌─────────────┐
-                           │  │   margo     │  (compositor)
+                           │  │   mandir     │  (compositor)
                            │  │             │
                            │  └─────────────┘
                            │       ▲
@@ -59,8 +59,8 @@ Goals:
                     (where helpful)
 ```
 
-`margo-portal` runs as a user-systemd service activated lazily by D-Bus
-("org.freedesktop.impl.portal.desktop.margo"), implements the relevant
+`mandir-portal` runs as a user-systemd service activated lazily by D-Bus
+("org.freedesktop.impl.portal.desktop.mandir"), implements the relevant
 `org.freedesktop.impl.portal.*` interfaces, and where it can't answer a
 request natively (e.g. arbitrary file rec) shells out to `grim` /
 `wf-recorder` against the live Wayland connection.
@@ -73,7 +73,7 @@ priority order, each milestone independently usable.
 ### M1 — Screenshot (region + full screen)
 
 * `org.freedesktop.impl.portal.Screenshot.Screenshot()` →
-  margo-portal opens a wlr-screencopy frame, encodes PNG, returns the
+  mandir-portal opens a wlr-screencopy frame, encodes PNG, returns the
   file URI to xdp.
 * `Screenshot.PickColor()` → wlr-screencopy single-pixel sample.
 * Interactive flag: when true, spawn slurp for region selection then
@@ -86,7 +86,7 @@ xdp-wlr is needed for.
 
 * `org.freedesktop.impl.portal.ScreenCast.CreateSession()`,
   `SelectSources()`, `Start()`.
-* Source picker: native dialog showing margo's outputs + visible
+* Source picker: native dialog showing mandir's outputs + visible
   windows (already enumerable via dwl-ipc-v2). It names the requesting
   app ("Requested by <app_id>", sent as a leading `[HAPP>]<app_id>`
   element of the chooser payload) because for a ScreenCast it is the only
@@ -103,13 +103,13 @@ Estimated size: ~600 LOC + pipewire-rs.
 ### M3 — RemoteDesktop
 
 Out of scope until M1+M2 settle; remote-desktop adds an input-injection
-surface that needs careful design (margo's keyboard / pointer paths
+surface that needs careful design (mandir's keyboard / pointer paths
 don't currently take synthetic events). Defer.
 
 ### M4 — File chooser polish
 
 xdp-gtk handles FileChooser fine and probably always will. We don't
-re-implement; we just ensure margo's window-rule for the
+re-implement; we just ensure mandir's window-rule for the
 `xdg-desktop-portal-(gtk|gnome|wlr)` toplevels (already in
 config.example) keeps the dialog floating + sized + focused on first
 map.
@@ -118,7 +118,7 @@ map.
 
 * xdp-wlr is a `tinywl`-shaped reference impl maintained on a thin
   resource budget — its bug tracker has open year-old issues.
-* The `block_out_from_screencast` window-rule margo carries is invisible
+* The `block_out_from_screencast` window-rule mandir carries is invisible
   to xdp-wlr (it doesn't look at any compositor state beyond the wlr
   protocols themselves).
 * The "select region" UX in xdp-wlr is "spawn slurp, hope the user
@@ -127,7 +127,7 @@ map.
 ## Crate layout
 
 ```
-margo-portal/
+mandir-portal/
 ├── Cargo.toml
 ├── src/
 │   ├── lib.rs            # zbus bus connection, service registration
@@ -135,18 +135,18 @@ margo-portal/
 │   │   ├── mod.rs
 │   │   ├── screenshot.rs # M1
 │   │   └── screencast.rs # M2
-│   ├── wayland.rs        # connection to margo via dwl-ipc-v2 +
+│   ├── wayland.rs        # connection to mandir via dwl-ipc-v2 +
 │   │                     # screencopy capture
 │   └── bin/
-│       └── margo-portal.rs   # main, wires the bus
+│       └── mandir-portal.rs   # main, wires the bus
 ├── assets/
-│   └── margo-portal.service  # systemd user unit
+│   └── mandir-portal.service  # systemd user unit
 └── docs/
     └── interfaces.md     # auto-generated from xml stubs
 ```
 
-A single binary keeps deployment simple. `margo-portal` activates from
-`org.freedesktop.impl.portal.desktop.margo` at first xdp call and
+A single binary keeps deployment simple. `mandir-portal` activates from
+`org.freedesktop.impl.portal.desktop.mandir` at first xdp call and
 sticks around for the session.
 
 ## Build deps
@@ -157,16 +157,16 @@ sticks around for the session.
 * `pipewire = "0.8"` — for M2 only; gate behind `--features
   screencast`
 * `slurp` + `grim` runtime dependencies (already optdepends on
-  margo-git)
+  mandir-git)
 
 ## How packagers ship this
 
 Once M1 lands:
 
-* margo-git PKGBUILD installs `/usr/lib/margo/margo-portal` and
-  `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.margo.service`
-* Updates `/usr/share/xdg-desktop-portal/margo-portals.conf` to
-  switch `org.freedesktop.impl.portal.Screenshot=margo`.
+* mandir-git PKGBUILD installs `/usr/lib/mandir/mandir-portal` and
+  `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service`
+* Updates `/usr/share/xdg-desktop-portal/mandir-portals.conf` to
+  switch `org.freedesktop.impl.portal.Screenshot=mandir`.
 * Drops `xdg-desktop-portal-wlr` from optdepends — only listed for
   user systems still on the legacy path.
 

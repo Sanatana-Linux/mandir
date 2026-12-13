@@ -1,25 +1,25 @@
-//! Display settings page — controls for margo's built-in
+//! Display settings page — controls for mandir's built-in
 //! **twilight** blue-light filter / colour-temperature scheduler.
 //!
-//! Twilight state lives in margo's own config (`config.conf`)
+//! Twilight state lives in mandir's own config (`config.conf`)
 //! rather than mshell's yaml profile, because the compositor —
 //! not the shell — owns the gamma pipeline. Every control here
 //! therefore takes a two-step path:
 //!
 //!   1. Rewrite the matching `twilight_*` line in
-//!      `~/.config/margo/config.conf` in-place (preserving
+//!      `~/.config/mandir/config.conf` in-place (preserving
 //!      comments and surrounding lines).
-//!   2. Spawn `mctl reload` so margo picks the new value up
+//!   2. Spawn `mctl reload` so mandir picks the new value up
 //!      without a restart.
 //!
-//! The widget reads the initial state via [`margo_config::parse_config`]
+//! The widget reads the initial state via [`mandir_config::parse_config`]
 //! so a freshly-opened settings window always reflects what's on
 //! disk, including hand-edits the user made outside this UI.
 
 use crate::layout_settings::{LayoutSettingsInit, LayoutSettingsModel};
 use crate::monitors_settings::{MonitorsInit, MonitorsModel};
 use crate::screen_settings::{ScreenSettingsInit, ScreenSettingsModel};
-use margo_config::TwilightMode;
+use mandir_config::TwilightMode;
 use relm4::gtk::glib;
 use relm4::gtk::prelude::{
     BoxExt, ButtonExt, EditableExt, EntryExt, OrientableExt, ToggleButtonExt, WidgetExt,
@@ -58,8 +58,8 @@ pub(crate) enum ModeKey {
     Static,
     /// Multi-step preset schedule. Reads presets +
     /// schedule.conf from `twilight_schedule_dir` (default
-    /// `~/.config/margo/twilight`) and interpolates between
-    /// consecutive entries through the day. Margo seeds the
+    /// `~/.config/mandir/twilight`) and interpolates between
+    /// consecutive entries through the day. Mandir seeds the
     /// directory with six starter presets on first run.
     Schedule,
 }
@@ -102,9 +102,9 @@ impl ModeKey {
     }
 }
 
-/// One row in the loaded preset schedule. Mirrors margo's own
+/// One row in the loaded preset schedule. Mirrors mandir's own
 /// `ScheduledPreset` shape — copied here instead of imported so
-/// mshell-settings doesn't need to depend on the `margo` binary
+/// mshell-settings doesn't need to depend on the `mandir` binary
 /// crate.
 #[derive(Debug, Clone)]
 pub(crate) struct ScheduleRow {
@@ -120,11 +120,11 @@ pub(crate) struct DisplaySettingsModel {
     /// Debounce handle for the `mctl reload` poke. A burst of
     /// slider drags should land one reload, not 30.
     reload_debounce: Option<glib::JoinHandle<()>>,
-    /// Loaded preset schedule (`~/.config/margo/twilight/`).
+    /// Loaded preset schedule (`~/.config/mandir/twilight/`).
     /// Sorted by time. Empty when the directory doesn't exist
-    /// yet (margo seeds it on first switch to Schedule mode).
+    /// yet (mandir seeds it on first switch to Schedule mode).
     schedule_rows: Vec<ScheduleRow>,
-    /// Where margo reads the schedule from. Surfaced in the UI
+    /// Where mandir reads the schedule from. Surfaced in the UI
     /// so the user knows which files to edit.
     schedule_dir_display: String,
     /// The editable schedule list container. Rebuilt imperatively
@@ -376,7 +376,7 @@ impl Component for DisplaySettingsModel {
                                 },
                                 gtk::Label {
                                     add_css_class: "settings-hero-subtitle",
-                                    set_label: "Blue-light filter — bakes its colour-temperature schedule into margo's gamma pipeline. Writes back to ~/.config/margo/config.conf + pings mctl reload.",
+                                    set_label: "Blue-light filter — bakes its colour-temperature schedule into mandir's gamma pipeline. Writes back to ~/.config/mandir/config.conf + pings mctl reload.",
                                     set_halign: gtk::Align::Start,
                                     set_xalign: 0.0,
                                     set_wrap: true,
@@ -1002,7 +1002,7 @@ impl Component for DisplaySettingsModel {
                     add_css_class: "label-small",
                     #[watch]
                     set_label: &format!(
-                        "Active when Mode = Schedule. Margo interpolates between consecutive presets in mired space as the day progresses. Edit a row's time (press Enter), temperature or brightness below and it applies live; the bottom row adds a new preset. Files live in {}.",
+                        "Active when Mode = Schedule. Mandir interpolates between consecutive presets in mired space as the day progresses. Edit a row's time (press Enter), temperature or brightness below and it applies live; the bottom row adds a new preset. Files live in {}.",
                         model.schedule_dir_display
                     ),
                     set_halign: gtk::Align::Start,
@@ -1015,7 +1015,7 @@ impl Component for DisplaySettingsModel {
                     add_css_class: "label-small",
                     #[watch]
                     set_visible: model.schedule_rows.is_empty(),
-                    set_label: "No presets loaded yet. Switch Mode (above) to Schedule — Margo seeds the directory with a six-preset starter set on first run. Equivalent CLI: `mctl twilight set mode=schedule`.",
+                    set_label: "No presets loaded yet. Switch Mode (above) to Schedule — Mandir seeds the directory with a six-preset starter set on first run. Equivalent CLI: `mctl twilight set mode=schedule`.",
                     set_halign: gtk::Align::Start,
                     set_xalign: 0.0,
                     set_wrap: true,
@@ -1087,7 +1087,7 @@ impl Component for DisplaySettingsModel {
         let mode_model = gtk::StringList::new(&mode_label_refs);
 
         // Twilight schedule + presets from disk. Read-only here
-        // — margo owns the on-disk format; the user edits the
+        // — mandir owns the on-disk format; the user edits the
         // files and `mctl reload` to pick up changes. Empty
         // vector and a hint string when the directory hasn't
         // been seeded yet (i.e. user hasn't run Schedule mode).
@@ -1429,7 +1429,7 @@ impl Component for DisplaySettingsModel {
 }
 
 fn load_current_config() -> TwilightSnapshot {
-    match margo_config::parse_config(None) {
+    match mandir_config::parse_config(None) {
         Ok(cfg) => TwilightSnapshot {
             enabled: cfg.twilight,
             mode: match cfg.twilight_mode {
@@ -1452,7 +1452,7 @@ fn load_current_config() -> TwilightSnapshot {
             static_gamma: cfg.twilight_static_gamma,
         },
         Err(e) => {
-            warn!(error = %e, "twilight: could not parse margo config; using defaults");
+            warn!(error = %e, "twilight: could not parse mandir config; using defaults");
             TwilightSnapshot {
                 enabled: false,
                 mode: ModeKey::Geo,
@@ -1473,21 +1473,21 @@ fn load_current_config() -> TwilightSnapshot {
     }
 }
 
-/// The `config.conf` margo reads (it has no `MARGO_CONFIG` override, so the
-/// one this used to honour sent edits to a file margo never loaded).
-fn margo_config_path() -> PathBuf {
-    margo_config::resolve_config_path(None)
-        .unwrap_or_else(|_| margo_fs::xdg::margo_config_dir().join("config.conf"))
+/// The `config.conf` mandir reads (it has no `MANDIR_CONFIG` override, so the
+/// one this used to honour sent edits to a file mandir never loaded).
+fn mandir_config_path() -> PathBuf {
+    mandir_config::resolve_config_path(None)
+        .unwrap_or_else(|_| mandir_fs::xdg::mandir_config_dir().join("config.conf"))
 }
 
-/// In-place rewrite of one `key = value` line in margo's
+/// In-place rewrite of one `key = value` line in mandir's
 /// `config.conf`. Matches lines that look like
 /// `[#\s]*KEY\s*=\s*...` so a previously-commented default
 /// (`# twilight_latitude = 0.0`) gets uncommented on first edit.
 /// If no line matches at all the field is appended at the end of
 /// the file under a `# managed by mshell display settings` header.
 fn write_config_field(key: &str, value: &str) -> std::io::Result<()> {
-    let path = margo_config_path();
+    let path = mandir_config_path();
     if let Some(parent) = path.parent()
         && !parent.exists()
     {
@@ -1527,7 +1527,7 @@ fn write_config_field(key: &str, value: &str) -> std::io::Result<()> {
 
     // Symlink-preserving write — many dotfile managers (dcli /
     // stow / chezmoi) park the real file under their tracked tree
-    // and symlink `~/.config/margo/config.conf` at it. The naive
+    // and symlink `~/.config/mandir/config.conf` at it. The naive
     // `write(tmp) + rename(tmp, path)` replaces the symlink with
     // the regular tmp file and breaks the dotfile link. The
     // helper resolves the symlink first and renames against the
@@ -1569,13 +1569,13 @@ fn hhmm_from_seconds(secs: u32) -> String {
     format!("{h:02}:{m:02}")
 }
 
-/// Run one `mctl …` command, fire-and-forget: over margo's socket when it is
+/// Run one `mctl …` command, fire-and-forget: over mandir's socket when it is
 /// a plain dispatch (`reload`, `twilight test|reset`), else the real `mctl`
-/// (see [`mshell_margo_client::ctl::run_mctl`]).
+/// (see [`mshell_mandir_client::ctl::run_mctl`]).
 fn spawn_mctl(args: &[&str]) {
     let owned: Vec<String> = args.iter().map(|s| s.to_string()).collect();
     relm4::spawn(async move {
-        if let Err(e) = mshell_margo_client::ctl::run_mctl(owned).await {
+        if let Err(e) = mshell_mandir_client::ctl::run_mctl(owned).await {
             warn!(error = %e, "mctl request failed");
         }
     });
@@ -1591,7 +1591,7 @@ fn spawn_mctl(args: &[&str]) {
 fn run_mctl_seq(cmds: Vec<Vec<String>>) {
     relm4::spawn(async move {
         for c in cmds {
-            if let Err(e) = mshell_margo_client::ctl::run_mctl(c).await {
+            if let Err(e) = mshell_mandir_client::ctl::run_mctl(c).await {
                 warn!(error = %e, "mctl seq step failed");
             }
         }
@@ -1753,18 +1753,18 @@ fn populate_schedule_editor(
 
 // ── Schedule-mode preset loader ─────────────────────────────────
 //
-// margo-config's shared twilight parser (the same rules margo's own
+// mandir-config's shared twilight parser (the same rules mandir's own
 // schedule loader uses), resolved through `twilight_schedule_dir`.
 
 fn twilight_schedule_dir() -> PathBuf {
-    let configured = margo_config::parse_config(None)
+    let configured = mandir_config::parse_config(None)
         .map(|cfg| cfg.twilight_schedule_dir)
         .unwrap_or_default();
-    margo_config::twilight::resolve_schedule_dir(&configured)
+    mandir_config::twilight::resolve_schedule_dir(&configured)
 }
 
 fn load_schedule_rows(dir: &std::path::Path) -> Vec<ScheduleRow> {
-    margo_config::twilight::load_schedule(dir)
+    mandir_config::twilight::load_schedule(dir)
         .into_iter()
         .map(|p| ScheduleRow {
             time_hhmm: p.time.unwrap_or_default(),

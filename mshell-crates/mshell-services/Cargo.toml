@@ -8,7 +8,7 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
-margo-fs.workspace = true
+mandir-fs.workspace = true
 anyhow.workspace = true
 mshell-config.workspace = true
 mvpn-proto.workspace = true
@@ -23,7 +23,7 @@ wayle-audio.workspace = true
 wayle-battery.workspace = true
 wayle-bluetooth.workspace = true
 wayle-brightness.workspace = true
-mshell-margo-client.workspace = true
+mshell-mandir-client.workspace = true
 wayle-core.workspace = true
 wayle-media.workspace = true
 wayle-network.workspace = true

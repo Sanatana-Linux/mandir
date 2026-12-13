@@ -215,7 +215,7 @@ impl Component for NotesSettingsModel {
             git_history: notes.git_history,
             ai_capture: notes.ai_capture,
             context_notes: f64::from(notes.ai_context_notes.clamp(1, 12)),
-            git_missing: !margo_fs::path::on_path("git"),
+            git_missing: !mandir_fs::path::on_path("git"),
             _effects: effects,
         };
         let widgets = view_output!();

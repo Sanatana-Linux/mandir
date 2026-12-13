@@ -612,13 +612,13 @@ config struct, to the store-fields trait, and to `Default`.
 ```rust
 use std::io::Write;
 
-/// Best-effort: write proxy env to ~/.config/environment.d/99-margo-proxy.conf
+/// Best-effort: write proxy env to ~/.config/environment.d/99-mandir-proxy.conf
 /// (systemd user environment, applied to apps launched in the next session) and
 /// set it on the current process so newly spawned children inherit it.
 pub fn apply(http: &str, https: &str, socks: &str, ignore: &str) -> std::io::Result<()> {
     let dir = dirs::config_dir().unwrap_or_default().join("environment.d");
     std::fs::create_dir_all(&dir)?;
-    let path = dir.join("99-margo-proxy.conf");
+    let path = dir.join("99-mandir-proxy.conf");
     let mut lines = String::new();
     let push = |s: &mut String, k: &str, v: &str| if !v.is_empty() {
         s.push_str(&format!("{k}=http://{v}\n"));
@@ -637,7 +637,7 @@ pub fn apply(http: &str, https: &str, socks: &str, ignore: &str) -> std::io::Res
 }
 
 pub fn clear() -> std::io::Result<()> {
-    let path = dirs::config_dir().unwrap_or_default().join("environment.d/99-margo-proxy.conf");
+    let path = dirs::config_dir().unwrap_or_default().join("environment.d/99-mandir-proxy.conf");
     if path.exists() { std::fs::remove_file(path)?; }
     Ok(())
 }
@@ -646,7 +646,7 @@ pub fn clear() -> std::io::Result<()> {
 - [ ] **Step 3: Proxy UI in the network page**
 
 Add a Proxy section: a mode `DropDown` (None/Manual/Automatic); manual host:port entries revealed
-when Manual; an inline `label-small` note: *"Applies to apps launched after this — margo has no
+when Manual; an inline `label-small` note: *"Applies to apps launched after this — mandir has no
 runtime proxy applier."* On change → `config_manager().update_config(|c| c.network.proxy_* = …)`
 and call `crate::net::proxy::apply(...)` (or `clear()` for None).
 
@@ -658,7 +658,7 @@ git add mshell-crates/mshell-config/src/schema/network.rs mshell-crates/mshell-c
 git commit -m "feat(settings): proxy section — config schema + environment.d applier (best-effort)"
 ```
 
-**Manual verification:** Set Manual proxy; confirm `~/.config/environment.d/99-margo-proxy.conf`
+**Manual verification:** Set Manual proxy; confirm `~/.config/environment.d/99-mandir-proxy.conf`
 contents; set None → file removed.
 
 ---

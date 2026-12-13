@@ -13,7 +13,7 @@ use std::process::{Command, Stdio};
 const YTDLP: &str = "yt-dlp";
 
 fn config_home() -> String {
-    margo_fs::xdg::config_home().display().to_string()
+    mandir_fs::xdg::config_home().display().to_string()
 }
 
 fn cookie_file() -> String {

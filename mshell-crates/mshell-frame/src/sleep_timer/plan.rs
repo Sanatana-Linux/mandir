@@ -19,7 +19,7 @@ pub const MIN_LEFT_SECS: i64 = 60;
 /// Longest timer: 12 hours.
 pub const MAX_MINUTES: i64 = 12 * 60;
 
-/// What is saved in `$XDG_STATE_HOME/margo/sleep-timer.json`.
+/// What is saved in `$XDG_STATE_HOME/mandir/sleep-timer.json`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Saved {
     /// End time, unix seconds.

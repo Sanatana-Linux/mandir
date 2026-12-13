@@ -63,7 +63,7 @@ impl SessionAction {
     /// Lock / Logout / Suspend / Reboot / Shutdown route through
     /// `mshellctl menu session <action>` so they honour the
     /// user's `[session]` config overrides AND fall back to
-    /// mshell's in-process lock (margo doesn't ship with logind
+    /// mshell's in-process lock (mandir doesn't ship with logind
     /// session locking enabled, so a bare `loginctl lock-session`
     /// silently no-ops). The two "extra" reboot variants and
     /// hibernate aren't covered by `mshellctl menu session` yet,

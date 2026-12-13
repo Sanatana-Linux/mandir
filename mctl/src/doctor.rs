@@ -1,4 +1,4 @@
-//! `mctl doctor` — one-shot health check for a margo install.
+//! `mctl doctor` — one-shot health check for a mandir install.
 //!
 //! Unifies the diagnostics that used to be scattered across `mctl
 //! check-config`, `mctl config-errors`, the reload pre-flight, and "is
@@ -72,7 +72,7 @@ pub fn run() -> anyhow::Result<()> {
     r.section("Session");
     check_env(&mut r);
 
-    r.section("Compositor (margo)");
+    r.section("Compositor (mandir)");
     let snapshot = check_socket(&mut r);
     check_version_sync(&mut r, snapshot.as_ref());
     check_runtime_config_errors(&mut r, snapshot.as_ref());
@@ -122,8 +122,8 @@ fn check_env(r: &mut Report) {
         _ => r.line(Level::Warn, "XDG_RUNTIME_DIR", "unset"),
     }
     let sock = ipc_client::socket_path();
-    let src = if std::env::var_os("MARGO_SOCKET").is_some() {
-        "$MARGO_SOCKET"
+    let src = if std::env::var_os("MANDIR_SOCKET").is_some() {
+        "$MANDIR_SOCKET"
     } else {
         "default"
     };
@@ -134,12 +134,12 @@ fn check_env(r: &mut Report) {
     );
 }
 
-/// Connect to margo's control socket and pull a `get state` snapshot.
+/// Connect to mandir's control socket and pull a `get state` snapshot.
 /// Returns the parsed snapshot on success so later checks can reuse it.
 fn check_socket(r: &mut Report) -> Option<serde_json::Value> {
     match ipc_client::request_once("get state") {
         Ok(v) if v.get("error").is_none() => {
-            r.line(Level::Ok, "socket reachable", "margo is running");
+            r.line(Level::Ok, "socket reachable", "mandir is running");
             Some(v)
         }
         Ok(v) => {
@@ -154,7 +154,7 @@ fn check_socket(r: &mut Report) -> Option<serde_json::Value> {
             r.line(
                 Level::Err,
                 "socket reachable",
-                &format!("cannot reach margo: {e}"),
+                &format!("cannot reach mandir: {e}"),
             );
             None
         }
@@ -162,31 +162,31 @@ fn check_socket(r: &mut Report) -> Option<serde_json::Value> {
 }
 
 /// Compare the running compositor's version with mctl's own build version.
-/// They share the workspace version, so a mismatch means a new margo was
-/// installed but not re-logged into yet (the classic `just margo` gotcha).
+/// They share the workspace version, so a mismatch means a new mandir was
+/// installed but not re-logged into yet (the classic `just mandir` gotcha).
 fn check_version_sync(r: &mut Report, snapshot: Option<&serde_json::Value>) {
     let mine = env!("CARGO_PKG_VERSION");
     let Some(snap) = snapshot else {
-        r.line(Level::Warn, "version sync", "skipped (margo unreachable)");
+        r.line(Level::Warn, "version sync", "skipped (mandir unreachable)");
         return;
     };
-    match snap.get("margo_version").and_then(|v| v.as_str()) {
+    match snap.get("mandir_version").and_then(|v| v.as_str()) {
         Some(running) if running == mine => r.line(
             Level::Ok,
             "version sync",
-            &format!("margo {running} == mctl {mine}"),
+            &format!("mandir {running} == mctl {mine}"),
         ),
         Some(running) => r.line(
             Level::Warn,
             "version sync",
             &format!(
-                "running margo {running} != mctl {mine} — re-login to load the new compositor"
+                "running mandir {running} != mctl {mine} — re-login to load the new compositor"
             ),
         ),
         None => r.line(
             Level::Warn,
             "version sync",
-            "running margo predates version reporting — re-login to update",
+            "running mandir predates version reporting — re-login to update",
         ),
     }
 }
@@ -195,7 +195,7 @@ fn check_version_sync(r: &mut Report, snapshot: Option<&serde_json::Value>) {
 /// Distinct from the on-disk validate below: this is the live truth.
 fn check_runtime_config_errors(r: &mut Report, snapshot: Option<&serde_json::Value>) {
     let Some(snap) = snapshot else {
-        r.line(Level::Warn, "runtime config", "skipped (margo unreachable)");
+        r.line(Level::Warn, "runtime config", "skipped (mandir unreachable)");
         return;
     };
     let n = snap
@@ -216,7 +216,7 @@ fn check_runtime_config_errors(r: &mut Report, snapshot: Option<&serde_json::Val
 
 /// Validate the on-disk config file the way `mctl reload` does pre-flight.
 fn check_config_file(r: &mut Report) {
-    match margo_config::validator::validate_config(None) {
+    match mandir_config::validator::validate_config(None) {
         Ok(report) if report.has_errors() => r.line(
             Level::Err,
             "config validates",
@@ -266,7 +266,7 @@ fn check_render_nodes(r: &mut Report) {
 /// matugen powers Material-You theme-from-wallpaper. Optional, but the
 /// `Wallpaper` colour scheme silently no-ops without it.
 fn check_matugen(r: &mut Report) {
-    if margo_fs::path::on_path("matugen") {
+    if mandir_fs::path::on_path("matugen") {
         r.line(Level::Ok, "matugen", "on PATH");
     } else {
         r.line(
@@ -281,7 +281,7 @@ fn check_matugen(r: &mut Report) {
 /// zbus here (mctl is the compositor tool), so this shells out; a missing
 /// busctl is reported as a skip rather than a failure.
 fn check_dbus_service(r: &mut Report, name: &str, label: &str) {
-    if !margo_fs::path::on_path("busctl") {
+    if !mandir_fs::path::on_path("busctl") {
         r.line(Level::Warn, label, "skipped (busctl not found)");
         return;
     }

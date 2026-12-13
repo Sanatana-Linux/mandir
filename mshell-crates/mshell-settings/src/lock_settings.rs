@@ -4,7 +4,7 @@
 //! is a standalone binary that deliberately does **not** read the shell's
 //! YAML config — it stays usable even if the shell is misconfigured. So
 //! its background choice lives in a tiny key=value file,
-//! `~/.config/margo/mlock.conf`, that mlock hand-parses (see
+//! `~/.config/mandir/mlock.conf`, that mlock hand-parses (see
 //! `mlock/src/background.rs`). This page reads / writes that file directly.
 
 use relm4::gtk::prelude::*;
@@ -458,12 +458,12 @@ fn toggle_row(
     row
 }
 
-/// `~/.config/margo/mlock.conf` — the locker's own background config
+/// `~/.config/mandir/mlock.conf` — the locker's own background config
 /// (mlock can't read the shell's YAML, so this is a small key=value file
 /// it hand-parses; see `mlock/src/background.rs`).
 fn mlock_conf_path() -> PathBuf {
-    let base = margo_fs::xdg::config_home();
-    base.join("margo").join("mlock.conf")
+    let base = mandir_fs::xdg::config_home();
+    base.join("mandir").join("mlock.conf")
 }
 
 /// Read (mode index, colour, image, toggles) from mlock.conf. Missing file

@@ -1,4 +1,4 @@
-# vendor/wayle-systray — margo patch
+# vendor/wayle-systray — mandir patch
 
 Upstream: [`wayle-systray` 0.1.4](https://crates.io/crates/wayle-systray/0.1.4)
 (crates.io). This directory is a verbatim copy of that release plus the one
@@ -32,7 +32,7 @@ diff -ruN a/src/core/item/monitoring.rs b/src/core/item/monitoring.rs
  
              Some(_) = new_icon.next() => {
                  debug!("NewIcon signal received");
-+                // margo patch: Electron/Chromium tray icons live in a fresh temp
++                // mandir patch: Electron/Chromium tray icons live in a fresh temp
 +                // dir per update and never emit PropertiesChanged, so re-read
 +                // IconThemePath here — before the name — or the cached path
 +                // points at a deleted dir. Refreshing it first keeps the

@@ -1,6 +1,6 @@
 // mgreet greeter stylesheet.
 //
-// Baked default palette (margo's Dracula baseline) lives in `:root` so the
+// Baked default palette (mandir's Dracula baseline) lives in `:root` so the
 // greeter always looks right even before any matugen colours are overlaid.
 // At runtime mgreet loads this CSS first, then — if present — a matugen
 // colours file as a second, higher-priority provider, so the login screen
@@ -113,7 +113,7 @@ window.mgreet-root {
 
 // ── Blanked ───────────────────────────────────────────────────────
 //
-// Not DPMS — margo owns the backlight. This is what the greeter can honestly
+// Not DPMS — mandir owns the backlight. This is what the greeter can honestly
 // promise on its own: a machine left at the login screen stops advertising who
 // last used it, on what host, over their wallpaper. It fades in; it leaves at
 // once, because the person waking it is standing there.

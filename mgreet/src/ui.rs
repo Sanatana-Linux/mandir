@@ -100,7 +100,7 @@ pub fn ensure_card(state: &Rc<State>) {
 ///
 /// The hand-over is not atomic and cannot be made so: each window's keyboard
 /// mode is a `wl_surface.commit` of its own, and which one the compositor
-/// processes first is GTK's business, not ours. margo's log shows the drop
+/// processes first is GTK's business, not ours. mandir's log shows the drop
 /// landing before the take, leaving ~3 ms with no surface holding the keyboard.
 /// That is survivable — nothing can be typed into a gap that short, and the next
 /// commit closes it. What this function does guarantee is that the two calls are
@@ -670,8 +670,8 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
 ///
 /// With one layout it *states* it — a login screen that will not take your
 /// password is a bad place to discover the machine booted `us`. With more
-/// than one it becomes a switcher: a click steps margo's `cyclekblayout`
-/// dispatch (mgreet inherits `MARGO_SOCKET` from the greeter compositor's
+/// than one it becomes a switcher: a click steps mandir's `cyclekblayout`
+/// dispatch (mgreet inherits `MANDIR_SOCKET` from the greeter compositor's
 /// startup command — the same channel its `mctl dispatch quit` rides)
 /// and relabels itself. The badge and the compositor both start at group 0
 /// and both step +1, so they stay in lock step; a `grp:` XKBOPTIONS hotkey

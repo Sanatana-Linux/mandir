@@ -7,13 +7,13 @@ use super::query::read_state_file;
 use super::send_dispatch;
 
 pub(super) fn cmd_twilight_status(as_json: bool) -> Result<()> {
-    let state = read_state_file().map_err(|e| anyhow::anyhow!("cannot query margo IPC: {e}"))?;
+    let state = read_state_file().map_err(|e| anyhow::anyhow!("cannot query mandir IPC: {e}"))?;
     let tw = state
         .get("twilight")
         .cloned()
         .unwrap_or(serde_json::Value::Null);
     if tw.is_null() {
-        eprintln!("twilight: not advertised by this compositor (older margo?)");
+        eprintln!("twilight: not advertised by this compositor (older mandir?)");
         std::process::exit(1);
     }
     if as_json {
@@ -64,7 +64,7 @@ pub(super) fn cmd_twilight_status(as_json: bool) -> Result<()> {
 
 // ── twilight preset management ────────────────────────────────────────────────
 //
-// The on-disk layout (`margo/src/twilight/preset.rs`) is:
+// The on-disk layout (`mandir/src/twilight/preset.rs`) is:
 //   <dir>/
 //     schedule.conf          # `HH:MM <preset-name>` lines, # for comments
 //     presets/<name>.toml    # `static_temp = K`, `static_gamma = %`
@@ -75,20 +75,20 @@ pub(super) fn cmd_twilight_status(as_json: bool) -> Result<()> {
 
 fn twilight_dir() -> std::path::PathBuf {
     // Match the compositor's `default_dir()` from
-    // `margo/src/twilight/preset.rs`. If the user has overridden
+    // `mandir/src/twilight/preset.rs`. If the user has overridden
     // `twilight_schedule_dir` in their config, state snapshot doesn't
     // currently expose it — they'll need `mctl reload` after manual
     // edits in that custom location (uncommon enough to defer).
     if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
-        return std::path::PathBuf::from(xdg).join("margo").join("twilight");
+        return std::path::PathBuf::from(xdg).join("mandir").join("twilight");
     }
     if let Ok(home) = std::env::var("HOME") {
         return std::path::PathBuf::from(home)
             .join(".config")
-            .join("margo")
+            .join("mandir")
             .join("twilight");
     }
-    std::path::PathBuf::from(".config/margo/twilight")
+    std::path::PathBuf::from(".config/mandir/twilight")
 }
 
 pub(super) fn cmd_twilight_preset(action: &TwilightPresetCmd) -> Result<()> {
@@ -201,7 +201,7 @@ fn cmd_twilight_preset_set(dir: &std::path::Path, name: &str, temp: u32, gamma: 
         .map_err(|e| anyhow::anyhow!("cannot create {}: {e}", presets_dir.display()))?;
     let path = presets_dir.join(format!("{name}.toml"));
     let body = format!(
-        "# margo twilight preset\n\
+        "# mandir twilight preset\n\
          # static_temp: Kelvin (1000–25000)\n\
          # static_gamma: brightness % (10–200)\n\
          static_temp = {temp}\n\
@@ -356,7 +356,7 @@ fn cmd_twilight_schedule_remove(dir: &std::path::Path, time: &str) -> Result<()>
 
 fn read_preset_file(path: &std::path::Path) -> Option<(u32, u32)> {
     // Mirror the compositor-side parser in
-    // `margo/src/twilight/preset.rs::load_preset_file` so the two
+    // `mandir/src/twilight/preset.rs::load_preset_file` so the two
     // stay in sync — same two keys, same clamps.
     let text = std::fs::read_to_string(path).ok()?;
     let mut temp_k: Option<u32> = None;

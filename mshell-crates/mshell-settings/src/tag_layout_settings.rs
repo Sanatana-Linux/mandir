@@ -3,11 +3,11 @@
 //!
 //! Unlike the sibling `layout_settings` page (which drives `mlayout`, the
 //! *monitor* arrangement tool), this edits the compositor's per-tag *tiling*
-//! layout. mshell owns a managed `~/.config/margo/taglayouts.conf` holding a
+//! layout. mshell owns a managed `~/.config/mandir/taglayouts.conf` holding a
 //! `default_layout = <name>` line (applied to every tag without an override —
 //! it `source`s after `config.conf` so it wins), zero or more
 //! `taglayout = <tag>, <name>` override lines, and a `taglayout_force` flag.
-//! mshell ensures `config.conf` `source`s the file and asks margo to reload.
+//! mshell ensures `config.conf` `source`s the file and asks mandir to reload.
 
 use relm4::gtk::glib;
 use relm4::gtk::prelude::{BoxExt, ButtonExt, OrientableExt, WidgetExt};
@@ -32,7 +32,7 @@ const LAYOUTS: &[&str] = &[
     "mosaic",
 ];
 
-/// margo's tag count.
+/// mandir's tag count.
 const MAX_TAGS: usize = 9;
 
 fn layout_index(name: &str) -> Option<usize> {
@@ -70,15 +70,15 @@ pub(crate) enum TagLayoutSettingsCommandOutput {}
 
 // ── config paths + I/O ──────────────────────────────────────────────────────
 
-fn margo_dir() -> PathBuf {
+fn mandir_dir() -> PathBuf {
     dirs::config_dir()
         .unwrap_or_else(|| PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".config"))
-        .join("margo")
+        .join("mandir")
 }
 
 fn taglayouts_path() -> PathBuf {
-    // Margo config fragments live under `conf.d/`.
-    margo_dir().join("conf.d").join("taglayouts.conf")
+    // Mandir config fragments live under `conf.d/`.
+    mandir_dir().join("conf.d").join("taglayouts.conf")
 }
 
 /// Pull a `default_layout = <name>` value out of a conf file's text.
@@ -108,7 +108,7 @@ fn read_state() -> (usize, Vec<(usize, usize)>, bool) {
     // Default: our managed file wins; else the user's config.conf; else `tile`.
     let default_sel = default_layout_in(&text)
         .or_else(|| {
-            std::fs::read_to_string(margo_dir().join("config.conf"))
+            std::fs::read_to_string(mandir_dir().join("config.conf"))
                 .ok()
                 .and_then(|c| default_layout_in(&c))
         })
@@ -157,12 +157,12 @@ fn config_sources_us(text: &str) -> bool {
 ///
 /// Split from the `mctl reload` that follows it: these are small local writes
 /// and are safe to do inline, whereas the reload is a socket round-trip to the
-/// compositor that can sit for mctl's full 5 s timeout when margo is busy (say,
+/// compositor that can sit for mctl's full 5 s timeout when mandir is busy (say,
 /// just after resume). Running that on the GTK main thread froze the whole
 /// shell for the duration. The sibling `layout_settings` page already shells
 /// out from `relm4::spawn` for the same reason.
 fn write_files(default_sel: usize, rows: &[(usize, usize)], force: bool) -> Result<(), String> {
-    let dir = margo_dir();
+    let dir = mandir_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     if let Some(parent) = taglayouts_path().parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -173,7 +173,7 @@ fn write_files(default_sel: usize, rows: &[(usize, usize)], force: bool) -> Resu
          # `default_layout` applies to every tag without an override below\n\
          # (it sources after config.conf, so it wins). `taglayout = <tag>,\n\
          # <name>` pins one tag. `taglayout_force = true` re-applies these on\n\
-         # every margo start; false only seeds them (live changes are kept).\n\n",
+         # every mandir start; false only seeds them (live changes are kept).\n\n",
     );
     body.push_str(&format!(
         "default_layout = {}\n\n",
@@ -216,10 +216,10 @@ fn write_files(default_sel: usize, rows: &[(usize, usize)], force: bool) -> Resu
     Ok(())
 }
 
-/// Ask margo to re-read its config, off the GTK main thread.
+/// Ask mandir to re-read its config, off the GTK main thread.
 fn spawn_reload(sender: ComponentSender<TagLayoutSettingsModel>) {
     relm4::spawn(async move {
-        let result = mshell_margo_client::ctl::dispatch_async("reload_config".into(), Vec::new())
+        let result = mshell_mandir_client::ctl::dispatch_async("reload_config".into(), Vec::new())
             .await
             .map_err(|e| format!("config reload failed: {e}"));
         // Fallible: the page can be torn down while the reload is in flight,

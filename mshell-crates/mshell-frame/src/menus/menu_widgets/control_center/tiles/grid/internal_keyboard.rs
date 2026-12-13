@@ -1,10 +1,10 @@
-//! The Internal Keyboard tile: margo's built-in keyboard toggle
+//! The Internal Keyboard tile: mandir's built-in keyboard toggle
 //! (`internal_keyboard`, port of the internal-keyboard plugin's tile).
 //!
 //! Highlighted (`.active`) while the built-in keyboard is OFF, as in the
 //! plugin: the tile lights up when it is doing something. A click sends
-//! `internal_keyboard toggle`; margo refuses to turn it off while it is the
-//! only keyboard (and says so in a notification). The state is margo's
+//! `internal_keyboard toggle`; mandir refuses to turn it off while it is the
+//! only keyboard (and says so in a notification). The state is mandir's
 //! `internal_keyboard` snapshot object, mirrored reactively — no polling.
 //!
 //! Wired here rather than through the tile component's model so the tile
@@ -12,11 +12,11 @@
 
 use crate::menus::menu_widgets::control_center::tile::TileWidget;
 use futures::StreamExt;
-use mshell_margo_client::state_json::RawInternalKeyboard;
-use mshell_services::margo_service;
+use mshell_mandir_client::state_json::RawInternalKeyboard;
+use mshell_services::mandir_service;
 use relm4::gtk::prelude::{ButtonExt, WidgetExt};
 
-/// Subtitle + active (= keyboard off) for a state; `None` = a margo
+/// Subtitle + active (= keyboard off) for a state; `None` = a mandir
 /// without the toggle.
 pub(super) fn tile_state(state: Option<&RawInternalKeyboard>) -> (&'static str, bool) {
     match state {
@@ -36,7 +36,7 @@ fn tooltip(state: Option<&RawInternalKeyboard>) -> String {
         Some(s) if s.disabled => "Click: turn it back on",
         Some(s) if s.name.is_some() && s.external => "Click: turn it off",
         Some(s) if s.name.is_some() => "Connect another keyboard to turn it off",
-        _ => "Set internal_keyboard = <device> in margo's config",
+        _ => "Set internal_keyboard = <device> in mandir's config",
     };
     format!("Built-in keyboard: {name}\n{hint}")
 }
@@ -48,12 +48,12 @@ fn render(tile: &TileWidget, state: Option<&RawInternalKeyboard>) {
     tile.button.set_tooltip_text(Some(&tooltip(state)));
 }
 
-/// Wire the tile's click and keep its look in step with margo.
+/// Wire the tile's click and keep its look in step with mandir.
 pub(super) fn wire(tile: &TileWidget) {
     tile.button.connect_clicked(|_| {
-        mshell_margo_client::ctl::dispatch_detached("internal_keyboard", &["toggle"]);
+        mshell_mandir_client::ctl::dispatch_detached("internal_keyboard", &["toggle"]);
     });
-    render(tile, margo_service().internal_keyboard.get().as_ref());
+    render(tile, mandir_service().internal_keyboard.get().as_ref());
     let (button, icon, subtitle, title, frame) = (
         tile.button.clone(),
         tile.icon.clone(),
@@ -69,7 +69,7 @@ pub(super) fn wire(tile: &TileWidget) {
             title,
             frame,
         };
-        let mut stream = margo_service().internal_keyboard.watch();
+        let mut stream = mandir_service().internal_keyboard.watch();
         while let Some(state) = stream.next().await {
             render(&tile, state.as_ref());
         }

@@ -1,4 +1,4 @@
-//! Settings → Window Rules. A list editor over margo's `windowrule = …` lines
+//! Settings → Window Rules. A list editor over mandir's `windowrule = …` lines
 //! in `config.conf` (comma-separated `key:value` pairs). Existing rules are
 //! shown verbatim with a Remove button; the Add form builds a new rule from
 //! the common fields (match by app-id/title regex + a few actions). Exotic

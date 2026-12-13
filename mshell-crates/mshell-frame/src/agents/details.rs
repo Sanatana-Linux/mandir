@@ -336,8 +336,8 @@ mod tests {
     const TITLE: &str = r#"{"type":"ai-title","aiTitle":"Tuş bileşimi   ekran görüntüsü sorunu","sessionId":"9f9c"}"#;
     const MODE: &str =
         r#"{"type":"permission-mode","permissionMode":"bypassPermissions","sessionId":"9f9c"}"#;
-    const TOOL: &str = r#"{"parentUuid":"a","isSidechain":false,"message":{"id":"msg_1","model":"claude-opus-5-5","role":"assistant","type":"message","content":[{"type":"tool_use","id":"toolu_1","name":"Bash","input":{"command":"git push 2>&1","description":"Push all new commits"}}],"usage":{"input_tokens":2,"cache_creation_input_tokens":322,"cache_read_input_tokens":376689,"output_tokens":123,"cache_creation":{"ephemeral_1h_input_tokens":322,"ephemeral_5m_input_tokens":0}}},"requestId":"req_1","type":"assistant","timestamp":"2026-11-05T20:16:00.000Z","gitBranch":"margo"}"#;
-    const TEXT: &str = r#"{"parentUuid":"b","isSidechain":false,"message":{"id":"msg_2","model":"claude-opus-5-5","role":"assistant","type":"message","content":[{"type":"text","text":"Pushed both commits."}],"stop_reason":"end_turn","usage":{"input_tokens":1,"cache_creation_input_tokens":0,"cache_read_input_tokens":377000,"output_tokens":20}},"requestId":"req_2","type":"assistant","timestamp":"2026-11-05T20:16:10.000Z","gitBranch":"margo"}"#;
+    const TOOL: &str = r#"{"parentUuid":"a","isSidechain":false,"message":{"id":"msg_1","model":"claude-opus-5-5","role":"assistant","type":"message","content":[{"type":"tool_use","id":"toolu_1","name":"Bash","input":{"command":"git push 2>&1","description":"Push all new commits"}}],"usage":{"input_tokens":2,"cache_creation_input_tokens":322,"cache_read_input_tokens":376689,"output_tokens":123,"cache_creation":{"ephemeral_1h_input_tokens":322,"ephemeral_5m_input_tokens":0}}},"requestId":"req_1","type":"assistant","timestamp":"2026-11-05T20:16:00.000Z","gitBranch":"mandir"}"#;
+    const TEXT: &str = r#"{"parentUuid":"b","isSidechain":false,"message":{"id":"msg_2","model":"claude-opus-5-5","role":"assistant","type":"message","content":[{"type":"text","text":"Pushed both commits."}],"stop_reason":"end_turn","usage":{"input_tokens":1,"cache_creation_input_tokens":0,"cache_read_input_tokens":377000,"output_tokens":20}},"requestId":"req_2","type":"assistant","timestamp":"2026-11-05T20:16:10.000Z","gitBranch":"mandir"}"#;
     const TURN: &str = r#"{"isSidechain":false,"type":"system","subtype":"turn_duration","durationMs":206236,"messageCount":169,"timestamp":"2026-10-01T11:58:37.197Z"}"#;
     const TODO: &str = r#"{"isSidechain":false,"message":{"id":"msg_3","model":"claude-opus-5-5","content":[{"type":"tool_use","name":"TodoWrite","input":{"todos":[{"content":"Read code","status":"completed","activeForm":"Reading code"},{"content":"Fix bug","status":"in_progress","activeForm":"Fixing the bug"},{"content":"Test","status":"pending","activeForm":"Testing"}]}}]},"type":"assistant"}"#;
 
@@ -363,7 +363,7 @@ mod tests {
         assert_eq!(d.title, "Tuş bileşimi ekran görüntüsü sorunu");
         assert_eq!(d.mode, "bypassPermissions");
         assert_eq!(d.model, "opus-5-5");
-        assert_eq!(d.branch, "margo");
+        assert_eq!(d.branch, "mandir");
         assert_eq!(d.tool, "Bash: git push 2>&1");
         assert_eq!(d.context, 2 + 322 + 376689 + 123);
         // The reply that follows ends the tool call.

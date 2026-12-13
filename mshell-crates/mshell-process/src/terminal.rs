@@ -28,7 +28,7 @@ pub const CANDIDATES: &[&str] = &[
 pub fn pick() -> Option<String> {
     pick_from(
         std::env::var("TERMINAL").ok().as_deref(),
-        margo_fs::path::on_path,
+        mandir_fs::path::on_path,
     )
 }
 

@@ -485,8 +485,8 @@ impl IPCService {
     async fn twilight(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Twilight)
     }
-    async fn margo_layout_menu(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::MargoLayoutMenu)
+    async fn mandir_layout_menu(&self) -> fdo::Result<()> {
+        self.send(IPCCommand::MandirLayoutMenu)
     }
     async fn weather(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Weather)

@@ -366,7 +366,7 @@ pub(crate) fn persist_config_layer_bytes(
     let yaml = profile_layer_yaml(value)?;
 
     // Atomic write via the symlink-preserving helper so dcli /
-    // stow / chezmoi users keep their `~/.config/margo/mshell/
+    // stow / chezmoi users keep their `~/.config/mandir/mshell/
     // profiles/default.yaml -> ~/.cachy/modules/.../default.yaml`
     // links intact. The plain `write(tmp) + rename(tmp, path)`
     // pattern clobbered the symlink with a regular file every
@@ -432,18 +432,18 @@ fn diff_against_default(value: &Value, base: &Value) -> Option<Value> {
 }
 
 // Starter profiles baked into the binary (also installed to
-// /usr/share/margo/mshell/profiles/ for reference). The setup wizard seeds
+// /usr/share/mandir/mshell/profiles/ for reference). The setup wizard seeds
 // the chosen one into the user's profiles dir on first run — baking them in
 // means it works whether or not the package data is present (e.g. a dev
 // `cargo install` of just the binary).
 const BUNDLED_DEFAULT: &str = include_str!("../../../mshell/examples/profiles/default.yaml");
-const BUNDLED_MARGO: &str = include_str!("../../../mshell/examples/profiles/margo.yaml");
+const BUNDLED_MANDIR: &str = include_str!("../../../mshell/examples/profiles/mandir.yaml");
 
 /// Baked YAML for a bundled starter profile, if the name is one we ship.
 pub fn bundled_profile_yaml(name: &str) -> Option<&'static str> {
     match name {
         "default" => Some(BUNDLED_DEFAULT),
-        "margo" => Some(BUNDLED_MARGO),
+        "mandir" => Some(BUNDLED_MANDIR),
         _ => None,
     }
 }
@@ -471,13 +471,13 @@ mod tests {
     use super::*;
     use std::path::Path;
 
-    /// The profile examples shipped with the package (default / margo) must
+    /// The profile examples shipped with the package (default / mandir) must
     /// merge cleanly over the compiled-in defaults and extract to a full
     /// `Config` — a broken example would ship a broken first-run experience.
     #[test]
     fn shipped_profiles_parse() {
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../mshell/examples/profiles");
-        for name in ["default.yaml", "margo.yaml"] {
+        for name in ["default.yaml", "mandir.yaml"] {
             let path = base.join(name);
             let cfg = Figment::from(Serialized::defaults(Config::default()))
                 .merge(Yaml::file(&path))
@@ -534,7 +534,7 @@ mod tests {
         );
     }
 
-    /// A real, heavily customised profile (the shipped margo.yaml) goes
+    /// A real, heavily customised profile (the shipped mandir.yaml) goes
     /// through the same path as a live one: migrate pre-pass, figment merge
     /// over the defaults, diff-persist, reload. The bytes written at each step
     /// are pinned by golden files (generated with serde_yaml 0.9), so a YAML
@@ -542,21 +542,21 @@ mod tests {
     /// and the reloaded config must equal the loaded one.
     #[test]
     fn real_profile_round_trips_byte_stable() {
-        let raw = bundled_profile_yaml("margo").unwrap();
+        let raw = bundled_profile_yaml("mandir").unwrap();
         let migrated = crate::migration::migrate_yaml(raw).unwrap();
-        assert_golden("margo.migrated.yaml", &migrated.yaml);
+        assert_golden("mandir.migrated.yaml", &migrated.yaml);
 
         let loaded = Figment::from(Serialized::defaults(Config::default()))
             .merge(Yaml::string(&migrated.yaml))
             .extract::<Config>()
-            .expect("margo profile loads");
+            .expect("mandir profile loads");
         let persisted = profile_layer_yaml(&loaded).unwrap();
-        assert_golden("margo.persisted.yaml", &persisted);
+        assert_golden("mandir.persisted.yaml", &persisted);
 
         let reloaded = Figment::from(Serialized::defaults(Config::default()))
             .merge(Yaml::string(&persisted))
             .extract::<Config>()
-            .expect("persisted margo profile reloads");
+            .expect("persisted mandir profile reloads");
         assert_eq!(reloaded, loaded, "persist + reload must be lossless");
         assert_eq!(
             profile_layer_yaml(&reloaded).unwrap(),

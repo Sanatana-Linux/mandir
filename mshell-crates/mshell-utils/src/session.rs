@@ -102,8 +102,8 @@ pub fn run_session_action(action: SessionAction) {
             mshell_session::session_lock::lock_session();
         }
         SessionAction::Suspend => spawn(&["systemctl", "suspend"]),
-        // margo closes every window first so apps (browsers) exit cleanly;
-        // outside margo (socket unreachable) fall back to systemd directly.
+        // mandir closes every window first so apps (browsers) exit cleanly;
+        // outside mandir (socket unreachable) fall back to systemd directly.
         SessionAction::Logout => {
             session_end("logout", &["systemctl", "--user", "exit"]);
         }
@@ -112,21 +112,21 @@ pub fn run_session_action(action: SessionAction) {
     }
 }
 
-/// `dispatch session_end <verb>` on margo's socket, or `fallback` when
-/// margo can't be reached or rejects it.
+/// `dispatch session_end <verb>` on mandir's socket, or `fallback` when
+/// mandir can't be reached or rejects it.
 fn session_end(verb: &'static str, fallback: &[&str]) {
     let fallback: Vec<String> = fallback.iter().map(|s| s.to_string()).collect();
     tokio::spawn(async move {
-        let via_margo =
-            mshell_margo_client::ctl::dispatch_async("session_end".into(), vec![verb.into()])
+        let via_mandir =
+            mshell_mandir_client::ctl::dispatch_async("session_end".into(), vec![verb.into()])
                 .await
                 .is_ok();
-        if via_margo {
+        if via_mandir {
             return;
         }
         tracing::warn!(
             verb,
-            "session_end via margo failed; using systemctl directly"
+            "session_end via mandir failed; using systemctl directly"
         );
         let argv: Vec<&str> = fallback.iter().map(String::as_str).collect();
         spawn(&argv);

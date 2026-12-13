@@ -48,7 +48,7 @@ slice; `mgreet` hands the result to `gdk::MemoryTexture` directly.
 ```
 ~/.cache/mshell/wallpaper.raw       theme-filtered RGBA — what the desktop shows
 ~/.cache/mshell/last_theme.css      matugen colours
-~/.config/margo/mlogind-variables.toml   the TUI greeter's palette (already synced)
+~/.config/mandir/mlogind-variables.toml   the TUI greeter's palette (already synced)
         │
         │  sync step, root, after the user's session ends
         │    · area-average downscale to a 960 px long edge
@@ -108,7 +108,7 @@ parent's `waitpid` always returns.
 uses the same setgroups → setgid → setuid order, for the same reason.
 
 Note this closes an existing hole as well. `sync_theme()`
-(`mlogind/src/main.rs:44`) reads `~/.config/margo/mlogind-variables.toml` as
+(`mlogind/src/main.rs:44`) reads `~/.config/mandir/mlogind-variables.toml` as
 root today. Under `sudo mlogind sync-theme` the user is already root, so it is
 not an escalation — but the automatic trigger runs while the user is *not* root,
 and there it would be. All three source files go through the unprivileged

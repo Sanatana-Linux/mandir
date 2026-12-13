@@ -1,4 +1,4 @@
-//! mvpn — native Mullvad VPN control for margo.
+//! mvpn — native Mullvad VPN control for mandir.
 //!
 //! One binary: a full CLI (`mvpn connect`, `mvpn de`, `mvpn fastest`, …) and a
 //! GTK4 layer-shell control panel (`mvpn menu`). The bar pill is a declarative
@@ -14,7 +14,7 @@ use engine::{
 };
 
 #[derive(Parser, Debug)]
-#[command(name = "mvpn", version, about = "Native Mullvad VPN control for margo")]
+#[command(name = "mvpn", version, about = "Native Mullvad VPN control for mandir")]
 struct Cli {
     #[command(subcommand)]
     cmd: Option<Cmd>,

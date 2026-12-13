@@ -26,7 +26,7 @@ cp "$root/Cargo.toml" "$root/PKGBUILD" "$tmp/"
 
 run_arch_install() { # build-dir
     : > "$tmp/calls"
-    ( PATH="$tmp/bin:$PATH" MARGO_BUILD_DIR="$1"
+    ( PATH="$tmp/bin:$PATH" MANDIR_BUILD_DIR="$1"
       # shellcheck disable=SC1091
       . "$tmp/install.sh"; arch_install ) >/dev/null 2>&1 || true
 }
@@ -38,7 +38,7 @@ makepkg_runs_prepare() { # no -e / --noextract / --noprepare on the makepkg call
 run_arch_install "$tmp/fresh"
 if makepkg_runs_prepare; then r=0; else r=1; fi; check "first build runs prepare()" "$r"
 
-mkdir -p "$tmp/incr/margo" "$tmp/incr/src/margo"
+mkdir -p "$tmp/incr/mandir" "$tmp/incr/src/mandir"
 run_arch_install "$tmp/incr"
 if makepkg_runs_prepare; then r=0; else r=1; fi; check "incremental build runs prepare()" "$r"
 

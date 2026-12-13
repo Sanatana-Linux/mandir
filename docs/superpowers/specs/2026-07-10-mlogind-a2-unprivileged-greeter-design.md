@@ -8,7 +8,7 @@ Depends on: [A1](2026-07-10-mlogind-a1-privileged-auth-design.md) (shipped, `065
 ## Why
 
 The login screen is the most exposed surface a desktop has, and ours runs every
-line of it as root: a root `margo`, a root GTK4, root `gdk-pixbuf` decoding
+line of it as root: a root `mandir`, a root GTK4, root `gdk-pixbuf` decoding
 whatever image the theme points at, root `grass`-compiled CSS, root Pango
 shaping a hostname read off the network.
 
@@ -18,7 +18,7 @@ seat's DRM device (`daemon/session/greeter.c`). SDDM does the same with the
 
 A1 removed the reason the greeter *needed* privilege: it no longer runs PAM and
 no longer writes a credential file. What remains is inertia and one unverified
-assumption — that `margo` can open DRM through libseat's logind backend rather
+assumption — that `mandir` can open DRM through libseat's logind backend rather
 than the `seatd` shim we start by hand.
 
 ## The shape
@@ -45,7 +45,7 @@ runner (root)                       ── owns the user's PAM conversation (A1)
         open_session()            ← THIS pid is the logind session leader
         session_active::wait()    ← logind grants DRM asynchronously (A1's wait)
         │
-        └─ Command::new(margo)    ← setgroups + setgid + setuid, then exec
+        └─ Command::new(mandir)    ← setgroups + setgid + setuid, then exec
               wait()
         Drop<Authenticator>       ← pam_close_session + setcred(DELETE) + pam_end
         exit(status)
@@ -55,7 +55,7 @@ runner (root)                       ── owns the user's PAM conversation (A1)
           … pam_open_session for the user, as in A1
 ```
 
-`margo` inherits the greeter session's cgroup, so `sd_pid_get_session()` resolves
+`mandir` inherits the greeter session's cgroup, so `sd_pid_get_session()` resolves
 for it and libseat's logind backend works. **`ensure_seatd()` and
 `LIBSEAT_BACKEND=seatd` are deleted.** Their only reason for existing was the
 comment above them: *"the root orchestrator has no logind session."* Now it does.
@@ -131,9 +131,9 @@ helper) behave, and it costs one file.
 
 | Path | Was | Now | Why |
 |---|---|---|---|
-| `/run/mlogind` | 0700 root | 0755 root | `margo` must read `greeter.conf`. A1 removed the only secret that ever lived here. |
+| `/run/mlogind` | 0700 root | 0755 root | `mandir` must read `greeter.conf`. A1 removed the only secret that ever lived here. |
 | `/run/mlogind/greeter.conf` | 0600 | 0644 | keyboard layout, nothing else |
-| `/run/mlogind/mgreet.log` | shell `2>` redirect | gone | the redirect needed write access to the dir. `mgreet`'s stderr now flows through `margo`'s, into `margo-greeter.log` — which the *runner* opens as root and passes as an inherited fd, so the greeter needs no directory write at all. |
+| `/run/mlogind/mgreet.log` | shell `2>` redirect | gone | the redirect needed write access to the dir. `mgreet`'s stderr now flows through `mandir`'s, into `mandir-greeter.log` — which the *runner* opens as root and passes as an inherited fd, so the greeter needs no directory write at all. |
 | `/var/cache/mlogind` | root, 0644 by umask | root, explicit 0644 | the greeter pre-fills the last username from it. Relying on the daemon's inherited umask is not a permission model. |
 | `$XDG_RUNTIME_DIR` | `/run/mlogind` | `/run/user/<uid>`, from `pam_systemd` | stop overriding it |
 | `config.client_log_path` | `/var/log/mlogind.client.log` | `$XDG_RUNTIME_DIR/mlogind-greeter.log` when hosted | root-only path; a hosted `mlogind --greet` cannot write it |
@@ -236,7 +236,7 @@ Unprivileged, no PAM, no socket, no root:
 
 Hardware, and only hardware:
 
-1. `margo` opens DRM with no `seatd` running at all (`systemctl stop seatd`).
+1. `mandir` opens DRM with no `seatd` running at all (`systemctl stop seatd`).
 2. `loginctl` shows the greeter session with `Class=greeter` and the right VT.
 3. `ps -o user= -C mgreet` prints `mlogind-greeter`.
 4. F1 shuts down from `mgreet`, and from `mlogind --greet` under cage.
@@ -251,8 +251,8 @@ This is the risky half of A2, and it is two risks at once — which is what the
 staging in the A1 spec was meant to avoid, and which was overruled deliberately.
 So: if the first boot after this fails, the two candidates are
 
-- `margo` cannot open DRM under libseat's logind backend (look for `libseat` in
-  `/run/mlogind/margo-greeter.log`), or
+- `mandir` cannot open DRM under libseat's logind backend (look for `libseat` in
+  `/run/mlogind/mandir-greeter.log`), or
 - the greeter user cannot read something (look for `EACCES`).
 
 The `gui → cage → tty` ladder still holds, and the TTY greeter runs as the root

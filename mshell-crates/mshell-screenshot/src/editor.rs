@@ -4,7 +4,7 @@
 //! and any future CLI invocations. Keeps the editor probe + spawn
 //! logic in one place so swappy↔satty arg quirks aren't duplicated.
 
-use margo_fs::path::on_path;
+use mandir_fs::path::on_path;
 use mshell_process::SpawnReaped;
 use std::path::Path;
 use std::process::Command;

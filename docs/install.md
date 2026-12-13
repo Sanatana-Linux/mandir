@@ -5,39 +5,39 @@ distribution and does the right thing — build, install, and uninstall.
 Clone the repo and run it:
 
 ```bash
-git clone https://github.com/kenanpelit/margo
-cd margo
+git clone https://github.com/kenanpelit/mandir
+cd mandir
 ./install.sh            # build + install (detects distro)
-./install.sh uninstall  # remove margo
+./install.sh uninstall  # remove mandir
 ./install.sh --help
 ```
 
 It installs every binary (compositor + shell + helpers), the
-`margo-portal` screencast/screenshot backend, the Wayland session entry,
+`mandir-portal` screencast/screenshot backend, the Wayland session entry,
 example configs and layouts, and shell completions.
 
 ## Arch / CachyOS
 
-**From the AUR (recommended).** [`margo-git`](https://aur.archlinux.org/packages/margo-git)
+**From the AUR (recommended).** [`mandir-git`](https://aur.archlinux.org/packages/mandir-git)
 builds the full stack (compositor + shell + helpers) from GitHub HEAD; any
 AUR helper resolves the build dependencies:
 
 ```bash
-paru -S margo-git        # or: yay -S margo-git
+paru -S mandir-git        # or: yay -S mandir-git
 ```
 
 It's a VCS (`-git`) package — re-running the same command rebuilds against
-the latest `main`. Uninstall with `pacman -Rns margo-git`.
+the latest `main`. Uninstall with `pacman -Rns mandir-git`.
 
 The binaries are stripped; their symbols and line tables are built into a
-separate `margo-git-debug` package (`/usr/lib/debug`, ~0.9 GB). Install it
+separate `mandir-git-debug` package (`/usr/lib/debug`, ~0.9 GB). Install it
 when you want symbolized crash reports — `coredumpctl info` / gdb and
-margo's own panic backtraces find it automatically. Without it a panic
+mandir's own panic backtraces find it automatically. Without it a panic
 still names its source file and line, but the backtrace frames are bare
 addresses. AUR helpers build it alongside the main package (paru keeps it
-in `~/.cache/paru/clone/margo-git/`); `./install.sh` leaves it in its build
+in `~/.cache/paru/clone/mandir-git/`); `./install.sh` leaves it in its build
 directory (or your `PKGDEST`):
-`sudo pacman -U ~/.kod/margo_build/margo-git-debug-*.pkg.tar.zst`.
+`sudo pacman -U ~/.kod/mandir_build/mandir-git-debug-*.pkg.tar.zst`.
 
 **From the repo.** `./install.sh` runs the bundled `PKGBUILD` through
 `makepkg` + `pacman` — the same flow as `makepkg -si`, handy when working
@@ -45,13 +45,13 @@ on the tree locally. Build dependencies are resolved by `makepkg`.
 
 ```bash
 ./install.sh            # makepkg build + pacman install
-./install.sh uninstall  # pacman -R margo-git
+./install.sh uninstall  # pacman -R mandir-git
 ```
 
 ## Ubuntu / Debian
 
 !!! warning "Requires GTK ≥ 4.20"
-    margo's GTK4 bindings need GTK 4.19+, so **Ubuntu 24.04 LTS (GTK 4.14)
+    mandir's GTK4 bindings need GTK 4.19+, so **Ubuntu 24.04 LTS (GTK 4.14)
     is not supported** — and `apt upgrade` won't help, because an LTS keeps
     the same GTK for its lifetime. Use **Ubuntu 25.10+ / 26.04 LTS** (or any
     distro with GTK 4.20+). The installer verifies the GTK version up front
@@ -62,7 +62,7 @@ Rust toolchain the repo pins (`rust-toolchain.toml`) through `rustup` —
 bootstrapping rustup when the system toolchain is missing or too old, and
 never changing your rustup default — builds `gtk4-layer-shell` from source when it isn't
 packaged, then compiles and installs to `/usr`. Every installed path is
-recorded in `/usr/local/share/margo/install-manifest.txt`, so `uninstall`
+recorded in `/usr/local/share/mandir/install-manifest.txt`, so `uninstall`
 removes exactly what was added.
 
 ```bash
@@ -74,13 +74,13 @@ removes exactly what was added.
 ## Manual (any distro)
 
 ```bash
-git clone https://github.com/kenanpelit/margo
-cd margo && cargo build --release --workspace
-for bin in margo start-margo mctl mshell mshellctl mshellshare mlock mlogind mgreet \
+git clone https://github.com/kenanpelit/mandir
+cd mandir && cargo build --release --workspace
+for bin in mandir start-mandir mctl mshell mshellctl mshellshare mlock mlogind mgreet \
            mpower mlayout mscreenshot mkeys mvpn mcal mpicker mdots mvisual mwizard; do
   sudo install -Dm755 target/release/$bin /usr/bin/$bin
 done
-sudo install -Dm644 margo.desktop /usr/share/wayland-sessions/margo.desktop
+sudo install -Dm644 mandir.desktop /usr/share/wayland-sessions/mandir.desktop
 ```
 
 ### System dependencies
@@ -113,8 +113,8 @@ cargo build --release --features a11y,profile-with-tracy
 ## Nix flake
 
 ```bash
-nix run github:kenanpelit/margo     # run the compositor
-nix build github:kenanpelit/margo   # the whole stack in ./result
+nix run github:kenanpelit/mandir     # run the compositor
+nix build github:kenanpelit/mandir   # the whole stack in ./result
 ```
 
 The package builds the same three cargo groups as the PKGBUILD (one
@@ -122,34 +122,34 @@ invocation would leak zbus's `tokio` feature into the compositor) and
 installs what the Arch package does, with `/usr` paths pointed at the
 Nix store.
 
-**NixOS.** The module installs the package, offers the *Margo (UWSM)*
+**NixOS.** The module installs the package, offers the *Mandir (UWSM)*
 session to the display manager (and enables `programs.uwsm`), registers
-the `margo` portal next to the gtk one, starts `mshell` with the session
+the `mandir` portal next to the gtk one, starts `mshell` with the session
 (and `mpower` when power-profiles-daemon is enabled), and declares the
 `mlock` PAM service the lock screen authenticates with:
 
 ```nix
 {
-  inputs.margo.url = "github:kenanpelit/margo";
-  outputs = { nixpkgs, margo, ... }: {
+  inputs.mandir.url = "github:kenanpelit/mandir";
+  outputs = { nixpkgs, mandir, ... }: {
     nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
       modules = [
-        margo.nixosModules.margo
-        { programs.margo.enable = true; }
-        # programs.margo.shell.enable = false;   # bring your own bar
+        mandir.nixosModules.mandir
+        { programs.mandir.enable = true; }
+        # programs.mandir.shell.enable = false;   # bring your own bar
       ];
     };
   };
 }
 ```
 
-**Home Manager.** `margo.homeManagerModules.margo` writes
-`~/.config/margo/config.conf` from Nix and rejects it at build time when
+**Home Manager.** `mandir.homeManagerModules.mandir` writes
+`~/.config/mandir/config.conf` from Nix and rejects it at build time when
 `mctl check-config` finds an error (`checkConfig = false` when it
 `source`s files that only exist in your home):
 
 ```nix
-wayland.windowManager.margo = {
+wayland.windowManager.mandir = {
   enable = true;
   settings = {
     border_radius = 6;
@@ -166,16 +166,16 @@ enabled.
 
 ## First run
 
-After installation, log out, pick **margo** in your display manager's
+After installation, log out, pick **mandir** in your display manager's
 session menu, log in. If you don't have a display manager:
 
 ```bash
 # launch from a TTY via UWSM (recommended — gets the full systemd
 # graphical-session.target wiring)
-uwsm start margo-uwsm.desktop
+uwsm start mandir-uwsm.desktop
 ```
 
-A blank screen with a cursor means margo is running but no client / bar is
+A blank screen with a cursor means mandir is running but no client / bar is
 mapped yet. Spawn one:
 
 ```bash
@@ -186,8 +186,8 @@ mctl spawn alacritty  # any other terminal
 Drop a config:
 
 ```bash
-mkdir -p ~/.config/margo
-cp /usr/share/doc/margo*/config.example.conf ~/.config/margo/config.conf
+mkdir -p ~/.config/mandir
+cp /usr/share/doc/mandir*/config.example.conf ~/.config/mandir/config.conf
 mctl reload
 ```
 

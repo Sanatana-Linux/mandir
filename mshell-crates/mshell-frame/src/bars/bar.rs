@@ -29,11 +29,11 @@ use crate::bars::bar_widgets::lock::{LockInit, LockModel, LockOutput};
 use crate::bars::bar_widgets::lock_keys::{LockKeysInit, LockKeysModel};
 use crate::bars::bar_widgets::logout::{LogoutInit, LogoutModel};
 use crate::bars::bar_widgets::lyrics::{LyricsInit, LyricsModel, LyricsOutput};
-use crate::bars::bar_widgets::margo_dock::{MargoDockInit, MargoDockModel, MargoDockOutput};
-use crate::bars::bar_widgets::margo_layout::{
-    MargoLayoutInit, MargoLayoutModel, MargoLayoutOutput,
+use crate::bars::bar_widgets::mandir_dock::{MandirDockInit, MandirDockModel, MandirDockOutput};
+use crate::bars::bar_widgets::mandir_layout::{
+    MandirLayoutInit, MandirLayoutModel, MandirLayoutOutput,
 };
-use crate::bars::bar_widgets::margo_tags::{MargoTagsInit, MargoTagsModel};
+use crate::bars::bar_widgets::mandir_tags::{MandirTagsInit, MandirTagsModel};
 use crate::bars::bar_widgets::mdash::{MdashInit, MdashModel, MdashOutput};
 use crate::bars::bar_widgets::media_player::{
     MediaPlayerInit, MediaPlayerModel, MediaPlayerOutput,
@@ -88,7 +88,7 @@ use relm4::{
 };
 use std::fmt::Debug;
 
-/// Bar surface kind. Margo's mshell paints only horizontal bars
+/// Bar surface kind. Mandir's mshell paints only horizontal bars
 /// (Top / Bottom) — the vertical Left / Right variants upstream
 /// OkShell shipped have been removed because they conflict with
 /// scroller-default column flow.
@@ -159,7 +159,7 @@ pub(crate) struct BarModel {
     /// redundant emits (init `-1` so the first real value always sends).
     last_reserved: i32,
     /// Bar show/hide slide duration (ms), live from `bars.slide_duration_ms`.
-    /// Match it to margo's `animation_duration_move` so the slide and the
+    /// Match it to mandir's `animation_duration_move` so the slide and the
     /// window resize stay glued. 0 = instant.
     slide_duration_ms: u32,
     _effects: EffectScope,
@@ -277,10 +277,10 @@ pub(crate) enum BarOutput {
     ColorPickerClicked,
     MtuneClicked,
     LyricsClicked,
-    /// Margo layout switcher bar pill clicked. Frame catches and
-    /// toggles the in-stack MargoLayout menu (replaces the
+    /// Mandir layout switcher bar pill clicked. Frame catches and
+    /// toggles the in-stack MandirLayout menu (replaces the
     /// legacy in-popover layout chooser).
-    MargoLayoutClicked,
+    MandirLayoutClicked,
     /// A plugin's panel pill was clicked (mplugins WASM tier). Carries the
     /// compiled panel path + resolved settings so the frame can host it in the
     /// first-class plugin-panel menu.
@@ -338,7 +338,7 @@ impl Component for BarModel {
                 #[watch]
                 set_reveal_child: model.enabled && !model.is_widgetless() && (model.revealed || model.hovered),
                 set_transition_type: transition_type,
-                // Match margo's window move-animation (`animation_duration_move`)
+                // Match mandir's window move-animation (`animation_duration_move`)
                 // so the bar slide and the compositor's window-resize run on the
                 // same clock — keeping the window edge glued to the bar instead
                 // of tearing apart. Live from `bars.slide_duration_ms`.
@@ -1341,26 +1341,26 @@ impl BarModel {
                     .launch(LockKeysInit { orientation })
                     .detach(),
             ),
-            BarWidget::MargoDock => Box::new(
-                MargoDockModel::builder()
-                    .launch(MargoDockInit {
+            BarWidget::MandirDock => Box::new(
+                MandirDockModel::builder()
+                    .launch(MandirDockInit {
                         orientation,
                         bar_type,
                     })
                     .forward(sender.output_sender(), |msg| match msg {
-                        MargoDockOutput::AppLauncherClicked => BarOutput::AppLauncherClicked,
+                        MandirDockOutput::AppLauncherClicked => BarOutput::AppLauncherClicked,
                     }),
             ),
-            BarWidget::MargoLayoutSwitcher => Box::new(
-                MargoLayoutModel::builder()
-                    .launch(MargoLayoutInit { orientation })
+            BarWidget::MandirLayoutSwitcher => Box::new(
+                MandirLayoutModel::builder()
+                    .launch(MandirLayoutInit { orientation })
                     .forward(sender.output_sender(), |msg| match msg {
-                        MargoLayoutOutput::Clicked => BarOutput::MargoLayoutClicked,
+                        MandirLayoutOutput::Clicked => BarOutput::MandirLayoutClicked,
                     }),
             ),
-            BarWidget::MargoTags => Box::new(
-                MargoTagsModel::builder()
-                    .launch(MargoTagsInit { orientation })
+            BarWidget::MandirTags => Box::new(
+                MandirTagsModel::builder()
+                    .launch(MandirTagsInit { orientation })
                     .detach(),
             ),
             BarWidget::Scratchpads => Box::new(

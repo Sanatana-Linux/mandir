@@ -1,4 +1,4 @@
-//! Thumbnail cache for `yt` rows: `$XDG_CACHE_HOME/margo/youtube-thumbs/`.
+//! Thumbnail cache for `yt` rows: `$XDG_CACHE_HOME/mandir/youtube-thumbs/`.
 //!
 //! Rows ask [`Thumbs::get`] for a video / channel image; a cached file is
 //! returned at once, a missing one is queued for download and the row
@@ -29,8 +29,8 @@ pub const CACHE_BUDGET: u64 = 64 * 1024 * 1024;
 pub const MAX_AGE: Duration = Duration::from_secs(30 * 24 * 3600);
 
 pub fn cache_dir() -> PathBuf {
-    margo_fs::xdg::cache_home()
-        .join("margo")
+    mandir_fs::xdg::cache_home()
+        .join("mandir")
         .join("youtube-thumbs")
 }
 
@@ -215,7 +215,7 @@ fn download(url: &str, dest: &Path) -> Result<(), String> {
     if let Some(dir) = dest.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
-    margo_fs::atomic_write::atomic_write(dest, &bytes).map_err(|e| e.to_string())
+    mandir_fs::atomic_write::atomic_write(dest, &bytes).map_err(|e| e.to_string())
 }
 
 /// Files to delete: older than `max_age`, then the least recently

@@ -1,7 +1,7 @@
 //! Apply a layout's geometry to the live session.
 //!
 //! After `mlayout set` swaps the symlink, the layout file is
-//! the new source of truth — but margo's runtime won't reposition
+//! the new source of truth — but mandir's runtime won't reposition
 //! existing outputs to match unless something pokes them. The
 //! historical fix was "log out and back in"; this module does the
 //! poke directly via `wlr-randr` so the change lands without a
@@ -13,7 +13,7 @@
 //! connection from the binary and push the changes. That's
 //! ~200 LOC of protocol bindings + a wayland-client dep, all to
 //! reproduce one tool's behaviour. `wlr-randr` is already a
-//! recommended optdep on margo; spawning it once per layout
+//! recommended optdep on mandir; spawning it once per layout
 //! switch is fine.
 //!
 //! ## Atomicity
@@ -43,7 +43,7 @@ pub fn apply(layout: &Layout) -> Result<()> {
         // change might be all the caller wanted.
         return Ok(());
     }
-    if !margo_fs::path::on_path("wlr-randr") {
+    if !mandir_fs::path::on_path("wlr-randr") {
         eprintln!(
             "(`wlr-randr` not on PATH — layout file is in place but the \
              live output configuration won't change until session restart.)"

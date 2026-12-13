@@ -1,4 +1,4 @@
-//! mcal — margo's calendar engine (GTK-free).
+//! mcal — mandir's calendar engine (GTK-free).
 //!
 //! Ported (not 1:1) from dankcalendar's Go core. This crate owns the calendar
 //! *domain*: the event/calendar/account model, RFC 5545 ICS parsing, RRULE

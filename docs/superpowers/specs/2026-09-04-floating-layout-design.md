@@ -1,9 +1,9 @@
 # Floating Layout — Design
 
-**Goal:** Add a `floating` layout to margo alongside the existing tiling
+**Goal:** Add a `floating` layout to mandir alongside the existing tiling
 layouts, giving a traditional stacking/floating desktop (GNOME / Plasma /
 XFCE style) selectable per-tag or globally. Closes
-[#1](https://github.com/kenanpelit/margo/issues/1).
+[#1](https://github.com/kenanpelit/mandir/issues/1).
 
 **Non-goals:** No new window-management primitives. Floating windows,
 `float_geom`, interactive move/resize, the float>tile>overlay z-band, and
@@ -16,7 +16,7 @@ per-tag layout state all already exist — this feature composes them.
   `visible_in_pass(c) && c.is_tiled()` and passes it to the layout
   algorithm; floating clients keep `float_geom` and are applied
   separately (`arrange.rs` ~L536–561).
-- `LayoutId` (`margo-layouts/src/lib.rs`): `Tile Scroller Grid Monocle
+- `LayoutId` (`mandir-layouts/src/lib.rs`): `Tile Scroller Grid Monocle
   Deck CenterTile RightTile TgMix Canvas Dwindle Overview`. Each has
   `name()` / `symbol()` / `from_name()` / `from_symbol()` / `all()` /
   `all_tileable()`.
@@ -32,9 +32,9 @@ per-tag layout state all already exist — this feature composes them.
 - `maybe_apply_adaptive_layout` (auto-layout heuristic) only fires when
   `!user_picked_layout[curtag]`; picks Tile/Scroller/Grid/Monocle by
   window count + aspect — never an explicit-only layout.
-- Layout snapshot tests: `margo/src/layout/snapshot_tests.rs` (insta text
+- Layout snapshot tests: `mandir/src/layout/snapshot_tests.rs` (insta text
   snapshots, `INSTA_UPDATE=always` writes baselines) +
-  `margo-layouts/tests/layouts.rs`.
+  `mandir-layouts/tests/layouts.rs`.
 - `mshell-settings/src/tag_layout_settings.rs` — `LAYOUTS: &[&str]` (the
   10 tile-able names, `LayoutId` order), index-based DropDowns for
   `default_layout` + per-tag. `mvisual` renders the catalogue from
@@ -59,7 +59,7 @@ explicit selection only, like `Overview`).
 ### 2. `floating()` algorithm
 
 ```rust
-// margo-layouts/src/algorithms.rs
+// mandir-layouts/src/algorithms.rs
 /// Floating layout — the tiler produces nothing; every client keeps its
 /// own `float_geom` (the compositor auto-floats tiled clients and
 /// cascades placement in `reconcile_floating_layout`).
@@ -86,7 +86,7 @@ Serialized in the state snapshot / `debug_dump` next to `is_floating`
 
 ### 4. `reconcile_floating_layout(mon_idx)`
 
-New `MargoState` method, called from `arrange_monitor` immediately after
+New `MandirState` method, called from `arrange_monitor` immediately after
 `layout` is resolved (`arrange.rs` ~L119, after
 `maybe_apply_adaptive_layout`), before `tiled` is built. `arrange_monitor`
 already re-runs on every relevant change (layout switch, tag switch,
@@ -144,7 +144,7 @@ meaningless with an empty `tiled` but skipping the work is tidy).
 
 ### 6. Config surface
 
-Nothing in `margo-config` — `default_layout` / `taglayout` are free-form
+Nothing in `mandir-config` — `default_layout` / `taglayout` are free-form
 strings routed through `LayoutId::from_name`, an unknown name is silently
 ignored, and `validator.rs` only marks `taglayout` as csv-shaped (no
 value whitelist). Precedence is unchanged and inherited.
@@ -181,22 +181,22 @@ covers it; a user binds `Super+Shift+F -> setlayout floating` in
 
 ## Testing
 
-- `margo-layouts/tests/layouts.rs` — `floating()` returns `vec![]` for
+- `mandir-layouts/tests/layouts.rs` — `floating()` returns `vec![]` for
   empty / 1 / N clients.
-- `margo/src/layout/snapshot_tests.rs` — a `floating` scenario:
+- `mandir/src/layout/snapshot_tests.rs` — a `floating` scenario:
   3 clients, assert `format_arranged` shows the empty arrange result;
   a second snapshot after a simulated reconcile (helper builds clients
   with `float_geom` at cascade offsets) asserting the cascade math
   (0,0-inset / +32,+32 / +64,+64), and a wrap case.
-- New unit test for `reconcile_floating_layout`: build a `MargoState`
+- New unit test for `reconcile_floating_layout`: build a `MandirState`
   fixture with 3 tiled clients on tag 1, set `ltidxs[1] = Floating`,
   call reconcile → all `is_floating && floated_by_layout`, cascade
   positions correct; set `ltidxs[1] = Tile`, reconcile → the 3 re-tile,
   a 4th client the test marked `is_floating` + `floated_by_layout=false`
   stays floating.
-- `cargo test -p margo -p margo-layouts` + `just check` (the full CI
+- `cargo test -p mandir -p mandir-layouts` + `just check` (the full CI
   gate). `INSTA_UPDATE=always` once to write the new `.snap` baselines,
-  review under `git diff -- margo/src/layout/snapshots/`.
+  review under `git diff -- mandir/src/layout/snapshots/`.
 
 ## Docs
 
@@ -213,13 +213,13 @@ covers it; a user binds `Super+Shift+F -> setlayout floating` in
 
 | file | change |
 |---|---|
-| `margo-layouts/src/lib.rs` | `LayoutId::Floating` + `name`/`symbol`/`from_name`/`from_symbol`/`all`/`all_tileable` |
-| `margo-layouts/src/algorithms.rs` | `floating()` fn + `arrange()` dispatch arm |
-| `margo-layouts/tests/layouts.rs` | `floating()` returns empty |
-| `margo/src/state/data.rs` | `ClientData.floated_by_layout: bool` (+ default, + `debug_dump`) |
-| `margo/src/state/arrange.rs` | `reconcile_floating_layout` method; call it in `arrange_monitor`; guard `smartgaps`/`monly` |
-| `margo/src/state/groups.rs` | dissolve groups on a tag entering `Floating` (reuse existing ungroup helper) |
-| `margo/src/layout/snapshot_tests.rs` + `snapshots/` | floating scenarios + baselines |
+| `mandir-layouts/src/lib.rs` | `LayoutId::Floating` + `name`/`symbol`/`from_name`/`from_symbol`/`all`/`all_tileable` |
+| `mandir-layouts/src/algorithms.rs` | `floating()` fn + `arrange()` dispatch arm |
+| `mandir-layouts/tests/layouts.rs` | `floating()` returns empty |
+| `mandir/src/state/data.rs` | `ClientData.floated_by_layout: bool` (+ default, + `debug_dump`) |
+| `mandir/src/state/arrange.rs` | `reconcile_floating_layout` method; call it in `arrange_monitor`; guard `smartgaps`/`monly` |
+| `mandir/src/state/groups.rs` | dissolve groups on a tag entering `Floating` (reuse existing ungroup helper) |
+| `mandir/src/layout/snapshot_tests.rs` + `snapshots/` | floating scenarios + baselines |
 | `mshell-crates/mshell-settings/src/tag_layout_settings.rs` | `"floating"` in `LAYOUTS` |
 | `mvisual/src/main.rs` | `Floating` thumbnail special-case (3 cascade rects) |
 | `road_map.md`, `README.md`, `docs/protocol-comparison.md`, `docs/config-conventions.md` | layout list / note |

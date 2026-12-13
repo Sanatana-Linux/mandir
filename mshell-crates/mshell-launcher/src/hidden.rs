@@ -1,7 +1,7 @@
 //! Persistent hide/unhide store for launcher items.
 //!
 //! Twin of [`PinStore`]: a small JSON file at
-//! `$XDG_CACHE_HOME/margo/launcher_hidden.json` (or `~/.cache/...`)
+//! `$XDG_CACHE_HOME/mandir/launcher_hidden.json` (or `~/.cache/...`)
 //! that records `usage_key`s the user wants suppressed from the
 //! empty-browse list. The right-click context menu in the launcher
 //! row binds **Hide** / **Unhide** to [`Self::toggle`].
@@ -107,8 +107,8 @@ impl HiddenStore {
 }
 
 fn default_path() -> PathBuf {
-    let base = margo_fs::xdg::cache_home();
-    base.join("margo").join("launcher_hidden.json")
+    let base = mandir_fs::xdg::cache_home();
+    base.join("mandir").join("launcher_hidden.json")
 }
 
 #[cfg(test)]

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# margo — cross-distro install / uninstall
+# mandir — cross-distro install / uninstall
 # ==============================================================================
-# One self-contained installer for the margo Wayland compositor + mshell
+# One self-contained installer for the mandir Wayland compositor + mshell
 # desktop shell. Detects the distro from /etc/os-release and dispatches:
 #
 #   * Arch / CachyOS (and arch-family) → builds + installs via the repo
@@ -17,7 +17,7 @@
 #     recording every path in a manifest. Uninstall = remove the
 #     manifested files.
 #
-# Requirements (Debian/Ubuntu): margo's gtk4-rs needs GTK >= 4.19, i.e.
+# Requirements (Debian/Ubuntu): mandir's gtk4-rs needs GTK >= 4.19, i.e.
 # GTK 4.20+. Ubuntu 24.04 LTS ships GTK 4.14 and is NOT supported (apt
 # upgrades stay on 4.14 for the LTS lifetime). Use Ubuntu 25.10+ /
 # 26.04 LTS or a rolling distro with GTK 4.20+. The installer checks the
@@ -27,7 +27,7 @@
 #
 # Usage:
 #   ./install.sh [install]   build + install (default)
-#   ./install.sh uninstall   remove margo
+#   ./install.sh uninstall   remove mandir
 #   ./install.sh deps        (Debian/Ubuntu) install build deps only
 #   ./install.sh --help
 #
@@ -37,10 +37,10 @@ set -euo pipefail
 
 # ── Paths / constants ─────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
-ARCH_PKGNAME="margo-git"
-DEB_DOCNAME="margo"                       # /usr/share/doc/<name> on Debian
-MANIFEST="/usr/local/share/margo/install-manifest.txt"
-MARGO_BUILD_DIR="${MARGO_BUILD_DIR:-${HOME}/.kod/margo_build}"
+ARCH_PKGNAME="mandir-git"
+DEB_DOCNAME="mandir"                       # /usr/share/doc/<name> on Debian
+MANIFEST="/usr/local/share/mandir/install-manifest.txt"
+MANDIR_BUILD_DIR="${MANDIR_BUILD_DIR:-${HOME}/.kod/mandir_build}"
 # Rust floor = the workspace `rust-version` (deps need it, not just edition
 # 2024), read from Cargo.toml so the two can't drift.
 MIN_RUST_MINOR="$(sed -n 's/^rust-version = "1\.\([0-9]\+\).*/\1/p' "${REPO_ROOT}/Cargo.toml")"
@@ -88,13 +88,13 @@ arch_install() {
   have makepkg || die "makepkg not found — install base-devel"
   [[ -f "${REPO_ROOT}/PKGBUILD" ]] || die "no PKGBUILD at repo root: ${REPO_ROOT}"
 
-  mkdir -p "$MARGO_BUILD_DIR"
-  local cache_repo="${MARGO_BUILD_DIR}/margo" src_repo="${MARGO_BUILD_DIR}/src/margo"
+  mkdir -p "$MANDIR_BUILD_DIR"
+  local cache_repo="${MANDIR_BUILD_DIR}/mandir" src_repo="${MANDIR_BUILD_DIR}/src/mandir"
 
-  log "syncing canonical PKGBUILD into ${MARGO_BUILD_DIR}"
-  cp "${REPO_ROOT}/PKGBUILD" "${MARGO_BUILD_DIR}/PKGBUILD"
+  log "syncing canonical PKGBUILD into ${MANDIR_BUILD_DIR}"
+  cp "${REPO_ROOT}/PKGBUILD" "${MANDIR_BUILD_DIR}/PKGBUILD"
 
-  cd "$MARGO_BUILD_DIR"
+  cd "$MANDIR_BUILD_DIR"
   # Always a plain `makepkg -fsi`, never `-e`: `-e` skips prepare(), which
   # is where the PKGBUILD runs `cargo fetch --locked` and installs the
   # rust-toolchain.toml pin. build() is `--frozen` (offline), so after a
@@ -156,7 +156,7 @@ DEBIAN_DEPS=(
   # monitor's native KMS resolution (`[display] host = "cage"`, the
   # default). mlogind falls back to the classic TTY greeter without them.
   cage foot
-  # session manager — the installed wayland-session entry launches margo
+  # session manager — the installed wayland-session entry launches mandir
   # via uwsm, which activates graphical-session.target (that target is
   # what starts mshell + the rest of the user session). Available on the
   # GTK >= 4.19 releases this installer already requires (Debian trixie+,
@@ -164,7 +164,7 @@ DEBIAN_DEPS=(
   uwsm
 )
 
-# margo's gtk4-rs (0.10) requires GTK ≥ 4.19 at build time. Many LTS
+# mandir's gtk4-rs (0.10) requires GTK ≥ 4.19 at build time. Many LTS
 # releases ship older GTK (Ubuntu 24.04 = 4.14), where the shell build
 # fails deep in `gdk4-sys` with a cryptic pkg-config error after a long
 # compile. Fail fast here with the real reason instead. Run AFTER deps
@@ -176,7 +176,7 @@ debian_check_gtk4() {
   minor="$(printf '%s' "$ver" | sed -n 's/^4\.\([0-9]\+\).*/\1/p')"
   minor="${minor:-0}"
   if (( minor < MIN_GTK_MINOR )); then
-    die "GTK ${ver} is too old: margo's gtk4-rs needs GTK >= 4.${MIN_GTK_MINOR} (GTK 4.20+).
+    die "GTK ${ver} is too old: mandir's gtk4-rs needs GTK >= 4.${MIN_GTK_MINOR} (GTK 4.20+).
        Ubuntu 24.04 LTS ships GTK 4.14 and cannot build the mshell/mpicker
        shell. Use a release with GTK >= 4.20 (e.g. Ubuntu 25.10+ or a
        rolling distro), or install on Arch/CachyOS."
@@ -212,7 +212,7 @@ ensure_gtk4_layer_shell() {
   local build; build="$(mktemp -d)"
   git clone --depth 1 https://github.com/wmww/gtk4-layer-shell "${build}/gtk4-layer-shell"
   # introspection/vapi are language-binding artifacts (GIR/typelib,
-  # Vala) margo's Rust build never links against — disabling them drops
+  # Vala) mandir's Rust build never links against — disabling them drops
   # the gobject-introspection + vala build deps entirely.
   ( cd "${build}/gtk4-layer-shell"
     meson setup -Dexamples=false -Ddocs=false -Dtests=false \
@@ -257,7 +257,7 @@ ensure_rust() {
   have rustup || die "rustup still not on PATH after the bootstrap"
   rustup toolchain install --profile minimal "$pin"
   have cargo || die "cargo still not on PATH after rustup bootstrap"
-  log "rust: rustup has no default toolchain; margo builds with the pin. Run 'rustup default stable' if you want one."
+  log "rust: rustup has no default toolchain; mandir builds with the pin. Run 'rustup default stable' if you want one."
 }
 
 # Three cargo invocations, the PKGBUILD's build groups with the same
@@ -270,7 +270,7 @@ debian_build() {
   # installer is not the dev inner loop, so the longer compile buys a
   # faster, smaller installed binary. `just` / CI stay on `release`.
   log "building compositor group (dist)"
-  cargo build --locked --profile dist -p margo -p start-margo \
+  cargo build --locked --profile dist -p mandir -p start-mandir \
     -p mctl -p mlock -p mlayout -p mscreenshot -p mvisual -p mdots \
     -p mlogind -p mpower -p mcal -p mtm
   # The shell group gets the PKGBUILD's `--features mshell/wasm-plugins`
@@ -283,7 +283,7 @@ debian_build() {
   cargo build --locked --profile dist --features mshell/wasm-plugins \
     --config 'profile.dist.lto="thin"' --config 'profile.dist.codegen-units=16' \
     -p mshell -p mshellctl -p mshellshare \
-    -p mpicker -p mwizard -p mkeys -p mvpn -p margo-portal -p mgreet \
+    -p mpicker -p mwizard -p mkeys -p mvpn -p mandir-portal -p mgreet \
     -p mshell-privileged
   # mtune on its own — its async-io zbus stack must not feature-unify with
   # the shell group's tokio (matches the PKGBUILD's isolated invocation).
@@ -330,19 +330,19 @@ debian_install_files() {
 
   # ── binaries ──
   local bin
-  for bin in margo start-margo mctl mlock mlayout mscreenshot mvisual mdots \
+  for bin in mandir start-mandir mctl mlock mlayout mscreenshot mvisual mdots \
              mlogind mgreet mpower mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mcal mtm mtune; do
     install_file 755 "${tgt}/${bin}" "/usr/bin/${bin}"
   done
-  # margo-portal lives under /usr/lib (D-Bus-activated, not a CLI)
-  install_file 755 "${tgt}/margo-portal" "/usr/lib/margo/margo-portal"
+  # mandir-portal lives under /usr/lib (D-Bus-activated, not a CLI)
+  install_file 755 "${tgt}/mandir-portal" "/usr/lib/mandir/mandir-portal"
   # mshell's root helper (run through pkexec) + its polkit actions; the
   # code and the policy both name these exact paths.
   install_file 755 "${tgt}/mshell-privileged" "/usr/lib/mshell/mshell-privileged"
-  install_file 644 "${REPO_ROOT}/mshell-crates/mshell-privileged/data/org.margo.mshell.privileged.policy" \
-    "/usr/share/polkit-1/actions/org.margo.mshell.privileged.policy"
+  install_file 644 "${REPO_ROOT}/mshell-crates/mshell-privileged/data/org.mandir.mshell.privileged.policy" \
+    "/usr/share/polkit-1/actions/org.mandir.mshell.privileged.policy"
 
-  # ── man pages (margo / mctl / mshellctl, section 1) ──
+  # ── man pages (mandir / mctl / mshellctl, section 1) ──
   local manpage
   for manpage in "${REPO_ROOT}"/man/*.1; do
     [[ -e "$manpage" ]] || continue
@@ -354,56 +354,56 @@ debian_install_files() {
   # (a runtime dep above) runs the compositor in a transient systemd
   # scope and activates graphical-session.target — and it is that target
   # which pulls in mshell.service + the rest of the user session. The
-  # entry chains margo-uwsm-session → margo-session → start-margo/margo;
+  # entry chains mandir-uwsm-session → mandir-session → start-mandir/mandir;
   # both wrapper scripts resolve each other via PATH, so /usr/bin is
   # enough. The contrib .desktop's Exec= uses the manual-install
   # /usr/local/bin path; rewrite it to the packaged /usr/bin location.
   local uwsm_desktop_tmp
   uwsm_desktop_tmp="$(mktemp)"
   sed 's|/usr/local/bin/|/usr/bin/|' \
-    "${REPO_ROOT}/contrib/sessions/margo-uwsm.desktop" > "$uwsm_desktop_tmp"
-  install_file 644 "$uwsm_desktop_tmp" "/usr/share/wayland-sessions/margo-uwsm.desktop"
+    "${REPO_ROOT}/contrib/sessions/mandir-uwsm.desktop" > "$uwsm_desktop_tmp"
+  install_file 644 "$uwsm_desktop_tmp" "/usr/share/wayland-sessions/mandir-uwsm.desktop"
   rm -f "$uwsm_desktop_tmp"
-  install_file 755 "${REPO_ROOT}/contrib/sessions/margo-uwsm-session" "/usr/bin/margo-uwsm-session"
-  install_file 755 "${REPO_ROOT}/contrib/sessions/margo-session" "/usr/bin/margo-session"
+  install_file 755 "${REPO_ROOT}/contrib/sessions/mandir-uwsm-session" "/usr/bin/mandir-uwsm-session"
+  install_file 755 "${REPO_ROOT}/contrib/sessions/mandir-session" "/usr/bin/mandir-session"
   # uwsm env file: restores the standard XDG user-bin dirs (~/.local/bin)
   # that uwsm's login-shell env rebuild drops, so keybind/autostart
   # launches can resolve user-local tools. Per-user overrides still go in
   # ~/.config/uwsm/env.
-  install_file 644 "${REPO_ROOT}/contrib/sessions/uwsm-env-margo" "/etc/xdg/uwsm/env-margo"
-  # The plain `Exec=margo` entry is deliberately NOT a session: picked
+  install_file 644 "${REPO_ROOT}/contrib/sessions/uwsm-env-mandir" "/etc/xdg/uwsm/env-mandir"
+  # The plain `Exec=mandir` entry is deliberately NOT a session: picked
   # from a DM it brings up a bare compositor with no shell (nothing
   # activates graphical-session.target). Kept under doc/ for manual /
   # no-systemd launching only.
-  install_file 644 "${REPO_ROOT}/margo.desktop" \
-    "/usr/share/doc/${DEB_DOCNAME}/sessions/margo-bare.desktop"
+  install_file 644 "${REPO_ROOT}/mandir.desktop" \
+    "/usr/share/doc/${DEB_DOCNAME}/sessions/mandir-bare.desktop"
   # The full contrib/sessions set as reference (README, the optional
   # wayland-wm@ lifecycle drop-in), as the PKGBUILD ships it.
   install_tree "${REPO_ROOT}/contrib/sessions" "/usr/share/doc/${DEB_DOCNAME}/sessions"
 
   # ── icons ──
-  install_file 644 "${REPO_ROOT}/docs/assets/margo-icon.svg" \
-    "/usr/share/icons/hicolor/scalable/apps/margo.svg"
-  install_file 644 "${REPO_ROOT}/docs/assets/margo-icon.svg" "/usr/share/pixmaps/margo.svg"
-  install_tree "${REPO_ROOT}/assets/icons/MargoMaterial" "/usr/share/icons/MargoMaterial"
+  install_file 644 "${REPO_ROOT}/docs/assets/mandir-icon.svg" \
+    "/usr/share/icons/hicolor/scalable/apps/mandir.svg"
+  install_file 644 "${REPO_ROOT}/docs/assets/mandir-icon.svg" "/usr/share/pixmaps/mandir.svg"
+  install_tree "${REPO_ROOT}/assets/icons/MandirMaterial" "/usr/share/icons/MandirMaterial"
 
   # ── mtune (music player) assets ──
-  install_file 644 "${REPO_ROOT}/mtune/data/org.margo.Tune.desktop.in" \
-    "/usr/share/applications/org.margo.Tune.desktop"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.margo.Tune.metainfo.xml" \
-    "/usr/share/metainfo/org.margo.Tune.metainfo.xml"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.margo.Tune.service" \
-    "/usr/share/dbus-1/services/org.margo.Tune.service"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.margo.Tune.gschema.xml" \
-    "/usr/share/glib-2.0/schemas/org.margo.Tune.gschema.xml"
-  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/scalable/apps/org.margo.Tune.svg" \
-    "/usr/share/icons/hicolor/scalable/apps/org.margo.Tune.svg"
-  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg" \
-    "/usr/share/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg"
+  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.desktop.in" \
+    "/usr/share/applications/org.mandir.Tune.desktop"
+  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.metainfo.xml" \
+    "/usr/share/metainfo/org.mandir.Tune.metainfo.xml"
+  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.service" \
+    "/usr/share/dbus-1/services/org.mandir.Tune.service"
+  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.gschema.xml" \
+    "/usr/share/glib-2.0/schemas/org.mandir.Tune.gschema.xml"
+  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg" \
+    "/usr/share/icons/hicolor/scalable/apps/org.mandir.Tune.svg"
+  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg" \
+    "/usr/share/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg"
   $SUDO glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 
   # ── example config + layouts ──
-  install_file 644 "${REPO_ROOT}/margo/src/config.example.conf" \
+  install_file 644 "${REPO_ROOT}/mandir/src/config.example.conf" \
     "/usr/share/doc/${DEB_DOCNAME}/config.example.conf"
   install_file 644 "${REPO_ROOT}/contrib/scripts/init.example.rhai" \
     "/usr/share/doc/${DEB_DOCNAME}/init.example.rhai"
@@ -421,28 +421,28 @@ debian_install_files() {
 
   # ── default wallpaper (mlock fallback) ──
   install_file 644 "${REPO_ROOT}/assets/wallpapers/default.jpg" \
-    "/usr/share/margo/wallpapers/default.jpg"
+    "/usr/share/mandir/wallpapers/default.jpg"
 
-  # ── bundled default desktop wallpaper (margo brand) ──
+  # ── bundled default desktop wallpaper (mandir brand) ──
   # Shown when no wallpaper dir is configured + first tile in the
-  # Wallpaper menu; resolved from /usr/share/margo/wallpapers/.
-  install_file 644 "${REPO_ROOT}/assets/wallpapers/margo-hero.png" \
-    "/usr/share/margo/wallpapers/margo-hero.png"
+  # Wallpaper menu; resolved from /usr/share/mandir/wallpapers/.
+  install_file 644 "${REPO_ROOT}/assets/wallpapers/mandir-hero.png" \
+    "/usr/share/mandir/wallpapers/mandir-hero.png"
 
-  # ── xdg-desktop-portal: native margo backend (gnome-free) ──
-  install_file 644 "${REPO_ROOT}/assets/margo-portals.conf" \
-    "/usr/share/xdg-desktop-portal/margo-portals.conf"
-  install_file 644 "${REPO_ROOT}/assets/margo.portal" \
-    "/usr/share/xdg-desktop-portal/portals/margo.portal"
-  install_file 644 "${REPO_ROOT}/assets/dbus/org.freedesktop.impl.portal.desktop.margo.service" \
-    "/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.margo.service"
-  install_file 644 "${REPO_ROOT}/assets/margo-portal.service" \
-    "/usr/lib/systemd/user/margo-portal.service"
+  # ── xdg-desktop-portal: native mandir backend (gnome-free) ──
+  install_file 644 "${REPO_ROOT}/assets/mandir-portals.conf" \
+    "/usr/share/xdg-desktop-portal/mandir-portals.conf"
+  install_file 644 "${REPO_ROOT}/assets/mandir.portal" \
+    "/usr/share/xdg-desktop-portal/portals/mandir.portal"
+  install_file 644 "${REPO_ROOT}/assets/dbus/org.freedesktop.impl.portal.desktop.mandir.service" \
+    "/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service"
+  install_file 644 "${REPO_ROOT}/assets/mandir-portal.service" \
+    "/usr/lib/systemd/user/mandir-portal.service"
 
   # ── mshell + mpower user services, enabled into the session target ──
   # graphical-session.target is what starts the shell: without these the
   # session comes up with no bar. Both units carry
-  # ConditionEnvironment=XDG_CURRENT_DESKTOP=margo, so the global wants
+  # ConditionEnvironment=XDG_CURRENT_DESKTOP=mandir, so the global wants
   # links never fire under another desktop (same as the PKGBUILD).
   install_file 644 "${REPO_ROOT}/assets/mshell.service" \
     "/usr/lib/systemd/user/mshell.service"
@@ -490,8 +490,8 @@ MLOGIND_ETC
     "/usr/lib/sysusers.d/mlogind.conf"
   install_file 644 "${REPO_ROOT}/mlogind/extra/60-mlogind-greeter.rules" \
     "/usr/share/polkit-1/rules.d/60-mlogind-greeter.rules"
-  install_file 644 "${REPO_ROOT}/mlogind/extra/sessions/margo.desktop" \
-    "/usr/share/doc/${DEB_DOCNAME}/mlogind/margo-supervised.desktop"
+  install_file 644 "${REPO_ROOT}/mlogind/extra/sessions/mandir.desktop" \
+    "/usr/share/doc/${DEB_DOCNAME}/mlogind/mandir-supervised.desktop"
   install_file 644 "${REPO_ROOT}/mlogind/README.md" "/usr/share/doc/${DEB_DOCNAME}/mlogind/README.md"
   # pacman creates the greeter user through its systemd-sysusers hook;
   # dpkg has no such hook, so run it here. mlogind survives the user being
@@ -510,7 +510,7 @@ MLOGIND_ETC
   local profile
   for profile in "${REPO_ROOT}"/mshell/examples/profiles/*.yaml; do
     [[ -e "$profile" ]] || continue
-    install_file 644 "$profile" "/usr/share/margo/mshell/profiles/$(basename "$profile")"
+    install_file 644 "$profile" "/usr/share/mandir/mshell/profiles/$(basename "$profile")"
   done
 
   # ── shell completions for mctl ──
@@ -567,9 +567,9 @@ debian_install() {
   log "done."
   cat <<EOF
 
-  margo is installed. Next:
-    • Log out and pick the "margo" session in your display manager.
-    • The portal backend (margo-portal) is D-Bus-activated; a fresh
+  mandir is installed. Next:
+    • Log out and pick the "mandir" session in your display manager.
+    • The portal backend (mandir-portal) is D-Bus-activated; a fresh
       login (or 'systemctl --user daemon-reload') registers it.
 EOF
 }
@@ -579,17 +579,17 @@ debian_uninstall() {
   if [[ ! -f "$MANIFEST" ]]; then
     warn "no manifest at ${MANIFEST} — removing known fixed paths only"
     local p
-    for p in /usr/bin/{margo,start-margo,mctl,mlock,mlayout,mscreenshot,mvisual,mdots,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mwizard,mkeys,mvpn,mcal,mtm,mtune} \
-             /usr/bin/margo-uwsm-session /usr/bin/margo-session \
-             /usr/lib/margo/margo-portal \
+    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mlayout,mscreenshot,mvisual,mdots,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mwizard,mkeys,mvpn,mcal,mtm,mtune} \
+             /usr/bin/mandir-uwsm-session /usr/bin/mandir-session \
+             /usr/lib/mandir/mandir-portal \
              /usr/lib/mshell/mshell-privileged \
-             /usr/share/polkit-1/actions/org.margo.mshell.privileged.policy \
-             /usr/share/wayland-sessions/margo-uwsm.desktop \
-             /etc/xdg/uwsm/env-margo \
-             /usr/share/xdg-desktop-portal/margo-portals.conf \
-             /usr/share/xdg-desktop-portal/portals/margo.portal \
-             /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.margo.service \
-             /usr/lib/systemd/user/margo-portal.service \
+             /usr/share/polkit-1/actions/org.mandir.mshell.privileged.policy \
+             /usr/share/wayland-sessions/mandir-uwsm.desktop \
+             /etc/xdg/uwsm/env-mandir \
+             /usr/share/xdg-desktop-portal/mandir-portals.conf \
+             /usr/share/xdg-desktop-portal/portals/mandir.portal \
+             /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service \
+             /usr/lib/systemd/user/mandir-portal.service \
              /usr/lib/systemd/user/{mshell,mpower}.service \
              /usr/lib/systemd/user/graphical-session.target.wants/{mshell,mpower}.service; do
       [[ -e "$p" || -L "$p" ]] && $SUDO rm -f "$p"
@@ -604,24 +604,24 @@ debian_uninstall() {
     $SUDO rm -f "$MANIFEST"
   fi
 
-  # Prune now-empty margo-owned directories (deepest first under the
+  # Prune now-empty mandir-owned directories (deepest first under the
   # copied contrib/sessions reference tree).
   [[ -d /usr/share/doc/${DEB_DOCNAME}/sessions ]] &&
     $SUDO find /usr/share/doc/${DEB_DOCNAME}/sessions -depth -type d -empty -delete 2>/dev/null || true
   local d
-  for d in /usr/lib/margo /usr/lib/mshell /usr/lib/systemd/user/graphical-session.target.wants \
-           /usr/share/margo/wallpapers \
-           /usr/share/margo/mshell/profiles /usr/share/margo/mshell /usr/share/margo \
-           /usr/share/icons/MargoMaterial /usr/share/mshell/sounds \
+  for d in /usr/lib/mandir /usr/lib/mshell /usr/lib/systemd/user/graphical-session.target.wants \
+           /usr/share/mandir/wallpapers \
+           /usr/share/mandir/mshell/profiles /usr/share/mandir/mshell /usr/share/mandir \
+           /usr/share/icons/MandirMaterial /usr/share/mshell/sounds \
            /usr/share/mshell/scss /usr/share/mshell \
            /usr/share/doc/${DEB_DOCNAME}/layouts /usr/share/doc/${DEB_DOCNAME}/mshell \
            /usr/share/doc/${DEB_DOCNAME}/mlogind /usr/share/doc/${DEB_DOCNAME}/sessions \
            /usr/share/doc/${DEB_DOCNAME} /usr/share/licenses/${DEB_DOCNAME} \
-           /usr/local/share/margo; do
+           /usr/local/share/mandir; do
     [[ -d "$d" ]] && $SUDO rmdir --ignore-fail-on-non-empty "$d" 2>/dev/null || true
   done
   $SUDO systemctl daemon-reload >/dev/null 2>&1 || true
-  log "margo removed."
+  log "mandir removed."
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -629,16 +629,16 @@ debian_uninstall() {
 # ══════════════════════════════════════════════════════════════════════════════
 usage() {
   cat <<EOF
-margo installer — build, install, and uninstall margo
+mandir installer — build, install, and uninstall mandir
 
 Usage:
   ./install.sh [install]   detect distro, build + install (default)
-  ./install.sh uninstall   remove margo
+  ./install.sh uninstall   remove mandir
   ./install.sh deps        (Debian/Ubuntu) install build deps only
   ./install.sh --help
 
 Env:
-  MARGO_BUILD_DIR   Arch build dir (default: ~/.kod/margo_build)
+  MANDIR_BUILD_DIR   Arch build dir (default: ~/.kod/mandir_build)
 
 Arch/CachyOS uses the repo PKGBUILD (installs the pushed GitHub HEAD).
 Debian/Ubuntu builds the local tree and installs to /usr, tracked in

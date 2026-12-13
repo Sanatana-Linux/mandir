@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Mandir (UWSM)
+Comment=Mandir managed by Universal Wayland Session Manager
+Type=Application
+TryExec=mandir
+DesktopNames=mandir
+X-GDM-SessionType=wayland
+X-Session-Type=wayland
+Exec=/usr/local/bin/mandir-uwsm-session
+Keywords=wayland;wm;tiling;mandir;mandirwm;compositor;uwsm;

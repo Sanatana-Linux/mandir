@@ -10,7 +10,7 @@ mod imp {
     use super::*;
 
     #[derive(Debug, Default, CompositeTemplate)]
-    #[template(resource = "/org/margo/Tune/song-cover.ui")]
+    #[template(resource = "/org/mandir/Tune/song-cover.ui")]
     pub struct SongCover {
         // Template widgets
         #[template_child]

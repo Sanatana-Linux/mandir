@@ -1,4 +1,4 @@
-//! Settings → Appearance. Borders, gaps, opacity, cursor size in margo's
+//! Settings → Appearance. Borders, gaps, opacity, cursor size in mandir's
 //! `config.conf`. Each change writes the key in place and runs `mctl reload`.
 
 use crate::compositor_conf::{read_bool, read_f64, read_int, set_and_reload};

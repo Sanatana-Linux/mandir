@@ -74,8 +74,8 @@ impl Component for IdleSettingsModel {
                     gtk::Image {
                         add_css_class: "settings-hero-icon",
                         // `system-suspend-symbolic` doesn't ship in
-                        // MargoMaterial OR Adwaita. `coffee-symbolic`
-                        // is in MargoMaterial and matches the sidebar
+                        // MandirMaterial OR Adwaita. `coffee-symbolic`
+                        // is in MandirMaterial and matches the sidebar
                         // entry's icon — consistent left/right framing.
                         set_icon_name: Some("coffee-symbolic"),
                         set_valign: gtk::Align::Center,

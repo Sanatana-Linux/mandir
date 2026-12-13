@@ -3,7 +3,7 @@
 //! Pick which overview the generic `toggle_overview` keybind opens — the
 //! niri-style **Scroller** (recommended) or the classic **Grid** — and
 //! tune each independently. These are compositor settings: reads parse
-//! margo's `config.conf`, writes patch the `key = value` line in place,
+//! mandir's `config.conf`, writes patch the `key = value` line in place,
 //! then `mctl reload` applies them live.
 
 use crate::color_input::parse_hex_rgba;
@@ -13,15 +13,15 @@ use relm4::gtk::{gdk, gio};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::path::PathBuf;
 
-/// `~/.config/margo/config.conf` (XDG-aware) — the compositor config,
+/// `~/.config/mandir/config.conf` (XDG-aware) — the compositor config,
 /// same file the Input / Animations pages patch.
 fn conf_path() -> PathBuf {
-    let base = margo_fs::xdg::config_home();
-    base.join("margo").join("config.conf")
+    let base = mandir_fs::xdg::config_home();
+    base.join("mandir").join("config.conf")
 }
 
-fn read_config() -> margo_config::Config {
-    margo_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
+fn read_config() -> mandir_config::Config {
+    mandir_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
 }
 
 /// Patch `key = value` lines in place (append if missing), preserving
@@ -106,8 +106,8 @@ impl OverviewSettingsModel {
     }
 }
 
-/// Format a `gdk::RGBA` as margo's `0xRRGGBBAA` hex (what `parse_color`
-/// in margo-config reads).
+/// Format a `gdk::RGBA` as mandir's `0xRRGGBBAA` hex (what `parse_color`
+/// in mandir-config reads).
 fn rgba_to_hex(c: gdk::RGBA) -> String {
     let q = |f: f32| (f.clamp(0.0, 1.0) * 255.0).round() as u32;
     format!(
@@ -507,7 +507,7 @@ impl Component for OverviewSettingsModel {
     ) -> ComponentParts<Self> {
         let cfg = read_config();
         let model = OverviewSettingsModel {
-            style_is_scroller: matches!(cfg.overview_style, margo_config::OverviewStyle::Scroller),
+            style_is_scroller: matches!(cfg.overview_style, mandir_config::OverviewStyle::Scroller),
             scroller_zoom: cfg.scroller_overview_zoom,
             scroller_gap: cfg.scroller_overview_gap,
             scroller_loop: cfg.scroller_overview_loop,
@@ -518,9 +518,9 @@ impl Component for OverviewSettingsModel {
             grid_transition: cfg.overview_transition_ms,
             selected_border_mult: cfg.overview_selected_border_multiplier as f64,
             cycle_order_idx: match cfg.overview_cycle_order {
-                margo_config::OverviewCycleOrder::Mru => 0,
-                margo_config::OverviewCycleOrder::Tag => 1,
-                margo_config::OverviewCycleOrder::Mixed => 2,
+                mandir_config::OverviewCycleOrder::Mru => 0,
+                mandir_config::OverviewCycleOrder::Tag => 1,
+                mandir_config::OverviewCycleOrder::Mixed => 2,
             },
             backdrop_color: {
                 let c = cfg.overview_backdrop_color.0;

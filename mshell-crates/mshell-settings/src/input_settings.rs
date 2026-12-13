@@ -1,10 +1,10 @@
 //! Settings → Input.
 //!
 //! Keyboard, touchpad and mouse tunables. Unlike most settings pages these
-//! live in the **compositor** config (margo's `config.conf`), not the shell
-//! YAML — so reads parse the `.conf` via `margo-config` and writes patch the
+//! live in the **compositor** config (mandir's `config.conf`), not the shell
+//! YAML — so reads parse the `.conf` via `mandir-config` and writes patch the
 //! `key = value` line in place, then fire `mctl reload` so the change
-//! applies live without a logout (margo's `reload_config` re-applies xkb +
+//! applies live without a logout (mandir's `reload_config` re-applies xkb +
 //! libinput settings on the fly).
 //!
 //! Text fields (xkb layout / variant / options) apply on Enter to avoid a
@@ -16,18 +16,18 @@ use relm4::gtk::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::path::PathBuf;
 
-/// `~/.config/margo/config.conf` (XDG-aware), the same file the wizard
+/// `~/.config/mandir/config.conf` (XDG-aware), the same file the wizard
 /// patches — so both edit one source of truth.
 fn conf_path() -> PathBuf {
-    let base = margo_fs::xdg::config_home();
-    base.join("margo").join("config.conf")
+    let base = mandir_fs::xdg::config_home();
+    base.join("mandir").join("config.conf")
 }
 
 /// Parse the compositor config with first-party defaults applied so the
 /// controls reflect the effective values. Falls back to defaults if the
 /// file is missing or unparseable.
-fn read_config() -> margo_config::Config {
-    margo_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
+fn read_config() -> mandir_config::Config {
+    mandir_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
 }
 
 /// Patch `key = value` lines in `config.conf` in place, keeping everything
@@ -168,28 +168,28 @@ fn prettify_bind(raw: &str) -> String {
     format!("{mods}{fingers}-finger {motion} · {action}{arg}")
 }
 
-fn click_idx(m: margo_config::ClickMethod) -> u32 {
+fn click_idx(m: mandir_config::ClickMethod) -> u32 {
     match m {
-        margo_config::ClickMethod::None => 0,
-        margo_config::ClickMethod::ButtonAreas => 1,
-        margo_config::ClickMethod::Clickfinger => 2,
+        mandir_config::ClickMethod::None => 0,
+        mandir_config::ClickMethod::ButtonAreas => 1,
+        mandir_config::ClickMethod::Clickfinger => 2,
     }
 }
 
-fn scroll_idx(m: margo_config::ScrollMethod) -> u32 {
+fn scroll_idx(m: mandir_config::ScrollMethod) -> u32 {
     match m {
-        margo_config::ScrollMethod::NoScroll => 0,
-        margo_config::ScrollMethod::TwoFinger => 1,
-        margo_config::ScrollMethod::Edge => 2,
-        margo_config::ScrollMethod::OnButtonDown => 3,
+        mandir_config::ScrollMethod::NoScroll => 0,
+        mandir_config::ScrollMethod::TwoFinger => 1,
+        mandir_config::ScrollMethod::Edge => 2,
+        mandir_config::ScrollMethod::OnButtonDown => 3,
     }
 }
 
-fn accel_idx(m: margo_config::AccelProfile) -> u32 {
+fn accel_idx(m: mandir_config::AccelProfile) -> u32 {
     match m {
-        margo_config::AccelProfile::None => 0,
-        margo_config::AccelProfile::Flat => 1,
-        margo_config::AccelProfile::Adaptive => 2,
+        mandir_config::AccelProfile::None => 0,
+        mandir_config::AccelProfile::Flat => 1,
+        mandir_config::AccelProfile::Adaptive => 2,
     }
 }
 
@@ -1203,7 +1203,7 @@ impl Component for InputSettingsModel {
             }
             InputSettingsInput::SetAccelProfile(v) => {
                 self.accel_profile = v;
-                // Legacy unified key — margo applies it to mouse + touchpad.
+                // Legacy unified key — mandir applies it to mouse + touchpad.
                 apply("accel_profile", v.to_string());
             }
             InputSettingsInput::SetAccelSpeed(v) => {

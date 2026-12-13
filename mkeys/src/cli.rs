@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 
 #[derive(Parser, Debug)]
-#[command(name = "mkeys", version, about = "margo on-screen keyboard")]
+#[command(name = "mkeys", version, about = "mandir on-screen keyboard")]
 pub struct Cli {
     #[command(subcommand)]
     pub cmd: Option<Cmd>,

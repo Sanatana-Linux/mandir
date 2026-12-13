@@ -64,7 +64,7 @@ fn parse_power(raw: &str) -> Vec<PowerAction> {
 /// `spec` — `F1` or a chord like `Ctrl+Shift+F1`, the same syntax as mlogind's
 /// TUI. Modifiers must match exactly: a chord never fires on the bare key, and
 /// a bare-key entry never fires inside Ctrl+Alt+F<n> (the VT switch, which
-/// margo handles anyway). A misspelt modifier matches nothing.
+/// mandir handles anyway). A misspelt modifier matches nothing.
 pub fn matches(spec: &str, key_name: &str, modifiers: gtk4::gdk::ModifierType) -> bool {
     use gtk4::gdk::ModifierType as M;
     let mut parts: Vec<&str> = spec.split('+').map(str::trim).collect();

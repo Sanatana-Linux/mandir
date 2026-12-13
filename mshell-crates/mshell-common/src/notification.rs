@@ -706,7 +706,7 @@ pub fn build_image(icon: &str, pixel_size: i32) -> gtk::Image {
     img
 }
 
-/// mshell ships a symbolic-only icon theme (MargoMaterial → Adwaita),
+/// mshell ships a symbolic-only icon theme (MandirMaterial → Adwaita),
 /// but most apps send `notify-send -i` *plain* freedesktop names
 /// (`audio-volume-high`, `dialog-error`, …) which then resolve to
 /// nothing and render a blank header. When the plain name isn't in the

@@ -59,7 +59,7 @@ macro_rules! positioned_menus {
             LYRICS_MENU => lyrics_menu,
             SESSION_MENU => session_menu,
             MDASH_MENU => mdash_menu,
-            MARGO_LAYOUT_MENU => margo_layout_menu,
+            MANDIR_LAYOUT_MENU => mandir_layout_menu,
             TRANSLATE_MENU => translate_menu,
             COLOR_PICKER_MENU => color_picker_menu,
             NHOST_MONITOR_MENU => host_monitor_menu,

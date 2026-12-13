@@ -7,7 +7,7 @@
 // re-renders after an interaction. Capabilities beyond `log` (settings, http,
 // notify) arrive in W3.
 
-package margo:plugin;
+package mandir:plugin;
 
 interface types {
     enum node-kind {

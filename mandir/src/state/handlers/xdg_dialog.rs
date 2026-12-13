@@ -1,0 +1,14 @@
+//! `xdg_wm_dialog_v1` handler.
+//!
+//! Clients tag toplevels as dialogs so the compositor can place /
+//! decorate them differently from regular toplevels. Smithay's
+//! `XdgDialogHandler` trait has a single optional callback for
+//! dialog-hint changes; mandir doesn't currently special-case
+//! dialogs (they go through the same map / arrange path as any
+//! other xdg toplevel), so the default no-op is fine.
+
+use smithay::wayland::shell::xdg::dialog::XdgDialogHandler;
+
+use crate::state::MandirState;
+
+impl XdgDialogHandler for MandirState {}

@@ -1,9 +1,9 @@
 # mlogind colour variables — referenced as `$name` from config.toml.
 #
-# margo's matugen palette mapped to the greeter's roles. `mlogind sync-theme`
-# repaints these from the active wallpaper (margo writes them to
-# ~/.config/margo/mlogind-variables.toml on every theme change); until then
-# these defaults are margo's baseline palette — baked from the active matugen
+# mandir's matugen palette mapped to the greeter's roles. `mlogind sync-theme`
+# repaints these from the active wallpaper (mandir writes them to
+# ~/.config/mandir/mlogind-variables.toml on every theme change); until then
+# these defaults are mandir's baseline palette — baked from the active matugen
 # wallpaper theme so the greeter reads cleanly (and matches the desktop) even
 # with no synced theme.
 

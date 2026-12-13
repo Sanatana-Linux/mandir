@@ -1,11 +1,11 @@
-//! Best-effort proxy applier. margo has no runtime gsettings proxy daemon,
+//! Best-effort proxy applier. mandir has no runtime gsettings proxy daemon,
 //! so this writes env vars that the next session inherits. Not a live
 //! system-wide proxy, and deliberately not a live *this-process* one either:
 //! see [`apply`].
 
 use std::io::Write;
 
-/// Write proxy env to `~/.config/environment.d/99-margo-proxy.conf`.
+/// Write proxy env to `~/.config/environment.d/99-mandir-proxy.conf`.
 ///
 /// This used to also `std::env::set_var` the same variables so that apps
 /// launched from the running shell inherited them. That was unsound. The
@@ -23,7 +23,7 @@ use std::io::Write;
 pub fn apply(http: &str, https: &str, socks: &str, ignore: &str) -> std::io::Result<()> {
     let dir = dirs::config_dir().unwrap_or_default().join("environment.d");
     std::fs::create_dir_all(&dir)?;
-    let path = dir.join("99-margo-proxy.conf");
+    let path = dir.join("99-mandir-proxy.conf");
     let mut lines = String::new();
     if !http.is_empty() {
         lines.push_str(&format!(
@@ -51,7 +51,7 @@ pub fn apply(http: &str, https: &str, socks: &str, ignore: &str) -> std::io::Res
 pub fn clear() -> std::io::Result<()> {
     let path = dirs::config_dir()
         .unwrap_or_default()
-        .join("environment.d/99-margo-proxy.conf");
+        .join("environment.d/99-mandir-proxy.conf");
     if path.exists() {
         std::fs::remove_file(path)?;
     }

@@ -1,6 +1,6 @@
 # mshell
 
-The **GTK4 desktop shell** for margo — top/bottom bars, menus, notifications,
+The **GTK4 desktop shell** for mandir — top/bottom bars, menus, notifications,
 OSD, an in-app Settings window, and a dashboard. Built with GTK4 + relm4, it
 mirrors the compositor's state (via `dwl-ipc-v2` + `state.json`) into a
 reactive store and hosts the `com.mshell.Shell` D-Bus service.
@@ -34,8 +34,8 @@ systemctl --user restart mshell
 > SCSS lives in `mshell-crates/mshell-style/scss/` and is baked into the binary
 > at build time — style edits require a recompile + restart, not just a reload.
 
-The packaged `mshell.service` auto-starts the shell when a margo graphical
-session comes up (gated by `ConditionEnvironment` to margo).
+The packaged `mshell.service` auto-starts the shell when a mandir graphical
+session comes up (gated by `ConditionEnvironment` to mandir).
 
 ## License
 

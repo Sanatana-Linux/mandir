@@ -142,7 +142,7 @@ impl Notification {
 
     /// Send an inline reply: emits `NotificationReplied(id, text)` so the
     /// client receives the typed text (KDE-style `inline-reply`
-    /// capability; margo vendor extension).
+    /// capability; mandir vendor extension).
     ///
     /// The notification is dismissed if it is not a resident, mirroring
     /// [`invoke`](Self::invoke).

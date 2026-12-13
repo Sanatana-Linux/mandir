@@ -7,7 +7,7 @@ edition.workspace = true
 license = "GPL-3.0-or-later"
 repository.workspace = true
 rust-version.workspace = true
-description = "Folder-first music player for the margo desktop"
+description = "Folder-first music player for the mandir desktop"
 
 [[bin]]
 name = "mtune"
@@ -26,7 +26,7 @@ gst-play = { package = "gstreamer-play", version = "0.25" }
 color-thief = "0.2.1"
 lofty = "0.24"
 # `unstable` only exposes `LocalServer::connection()` (the feature is
-# otherwise empty) — mtune's supplementary `org.margo.Tune` interface is
+# otherwise empty) — mtune's supplementary `org.mandir.Tune` interface is
 # served on the MPRIS server's own connection.
 mpris-server = { version = "0.10", features = ["unstable"] }
 # StatusNotifierItem tray. `async-io` executor to match zbus / mpris-server
@@ -50,9 +50,9 @@ ignore = "0.4"
 # always on a gio worker thread) and a pull parser for feeds.
 ureq = { workspace = true }
 quick-xml = "0.39"
-margo-fs = { workspace = true }
+mandir-fs = { workspace = true }
 
-# Shared with margo — pinned to the workspace
+# Shared with mandir — pinned to the workspace
 serde = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }

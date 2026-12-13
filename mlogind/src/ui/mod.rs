@@ -842,7 +842,7 @@ fn pump(
 
 /// The greeter's semantic colours, pulled from the (matugen-driven) config
 /// so the new decorative elements track the wallpaper theme exactly like
-/// the input widgets do. The field colours map straight to margo's palette
+/// the input widgets do. The field colours map straight to mandir's palette
 /// variables: `border_color_focused → $accent`, `content_color → $text`,
 /// `title_color → $subtext/muted`, `no_envs_color_focused → $danger`.
 #[derive(Clone, Copy)]
@@ -1038,7 +1038,7 @@ mod render_tests {
             let mut env = form.widgets.environment.lock().unwrap();
             *env = SwitcherWidget::new(
                 vec![
-                    SwitcherItem::new("Margo (UWSM)", PostLoginEnvironment::Shell),
+                    SwitcherItem::new("Mandir (UWSM)", PostLoginEnvironment::Shell),
                     SwitcherItem::new("Hyprland", PostLoginEnvironment::Shell),
                 ],
                 form.config.environment_switcher.clone(),
@@ -1103,7 +1103,7 @@ mod render_tests {
                 "Password label missing at {w}x{h}\n{out}"
             );
             assert!(
-                out.contains("Margo"),
+                out.contains("Mandir"),
                 "session name missing at {w}x{h}\n{out}"
             );
         }
@@ -1193,7 +1193,7 @@ mod snapshot_tests {
             let mut env = form.widgets.environment.lock().unwrap();
             *env = SwitcherWidget::new(
                 vec![
-                    SwitcherItem::new("Margo (UWSM)", PostLoginEnvironment::Shell),
+                    SwitcherItem::new("Mandir (UWSM)", PostLoginEnvironment::Shell),
                     SwitcherItem::new("Hyprland", PostLoginEnvironment::Shell),
                 ],
                 form.config.environment_switcher.clone(),

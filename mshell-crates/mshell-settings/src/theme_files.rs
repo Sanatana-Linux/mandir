@@ -146,8 +146,8 @@ pub(crate) struct Roots {
 impl Roots {
     pub(crate) fn from_env() -> Self {
         Self {
-            home: margo_fs::xdg::home().unwrap_or_default(),
-            config_home: margo_fs::xdg::config_home(),
+            home: mandir_fs::xdg::home().unwrap_or_default(),
+            config_home: mandir_fs::xdg::config_home(),
         }
     }
 
@@ -186,7 +186,7 @@ pub(crate) type Runner<'a> = &'a dyn Fn(&str, &[&str]) -> Result<String, String>
 
 /// The real runner: skips programs that aren't installed.
 pub(crate) fn run_command(program: &str, args: &[&str]) -> Result<String, String> {
-    if !margo_fs::path::on_path(program) {
+    if !mandir_fs::path::on_path(program) {
         return Err(format!("{program} is not installed"));
     }
     let out = std::process::Command::new(program)
@@ -260,7 +260,7 @@ pub(crate) fn replace_env_assignment(text: &str, key: &str, value: &str) -> Opti
 
 /// Write `text` to `path` in place (a dotfiles symlink stays a symlink).
 pub(crate) fn write(path: &Path, text: &str) -> Result<(), String> {
-    margo_fs::atomic_write::atomic_write(path, text.as_bytes())
+    mandir_fs::atomic_write::atomic_write(path, text.as_bytes())
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 

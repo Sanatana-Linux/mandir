@@ -115,8 +115,8 @@ pub(super) fn bytes_to_gib(bytes: u64) -> f64 {
 // ── Mirror helpers ─────────────────────────────────────────────────────────
 
 /// The Mirror tile's `(subtitle, is_active)`: the running `source → target`
-/// pair, else why margo refused the last request, else "Off".
-pub(super) fn mirror_tile_state(s: &mshell_margo_client::ctl::MirrorStatus) -> (String, bool) {
+/// pair, else why mandir refused the last request, else "Off".
+pub(super) fn mirror_tile_state(s: &mshell_mandir_client::ctl::MirrorStatus) -> (String, bool) {
     if !s.supported {
         return ("Unavailable".to_string(), false);
     }
@@ -133,7 +133,7 @@ pub(super) fn mirror_tile_state(s: &mshell_margo_client::ctl::MirrorStatus) -> (
 }
 
 pub(super) async fn read_mirror_tile_state() -> (String, bool) {
-    let status = tokio::task::spawn_blocking(mshell_margo_client::ctl::mirror_status)
+    let status = tokio::task::spawn_blocking(mshell_mandir_client::ctl::mirror_status)
         .await
         .ok()
         .and_then(Result::ok)
@@ -145,7 +145,7 @@ pub(super) async fn read_mirror_tile_state() -> (String, bool) {
 /// briefly, then re-probe.
 pub(super) async fn toggle_mirror_and_probe() -> (String, bool) {
     if let Err(e) =
-        mshell_margo_client::ctl::dispatch_async("toggle_mirror".into(), Vec::new()).await
+        mshell_mandir_client::ctl::dispatch_async("toggle_mirror".into(), Vec::new()).await
     {
         tracing::warn!(error = %e, "mirror toggle failed");
     }
@@ -159,7 +159,7 @@ pub(super) async fn toggle_mirror_and_probe() -> (String, bool) {
 /// then re-probe so the caller can refresh the tile to the new state.
 pub(super) async fn toggle_twilight_and_probe() -> Option<(bool, String)> {
     if let Err(e) =
-        mshell_margo_client::ctl::dispatch_async("twilight_toggle".into(), Vec::new()).await
+        mshell_mandir_client::ctl::dispatch_async("twilight_toggle".into(), Vec::new()).await
     {
         tracing::warn!(error = %e, "twilight toggle failed");
     }
@@ -170,7 +170,7 @@ pub(super) async fn toggle_twilight_and_probe() -> Option<(bool, String)> {
 
 /// The tile subtitle = the active twilight profile. Off → "Off"; otherwise
 /// the source mode plus the current colour temperature (e.g.
-/// "Schedule · 3500K"), falling back to just the mode when margo isn't
+/// "Schedule · 3500K"), falling back to just the mode when mandir isn't
 /// reporting a live temperature yet.
 pub(super) fn twilight_subtitle(s: &crate::twilight::TwilightStatus) -> String {
     if !s.enabled {
@@ -543,7 +543,7 @@ mod tests {
 
     #[test]
     fn mirror_tile_shows_the_pair_the_refusal_or_off() {
-        use mshell_margo_client::ctl::MirrorStatus;
+        use mshell_mandir_client::ctl::MirrorStatus;
         let on = MirrorStatus {
             active: Some(("eDP-1".into(), "DP-3".into())),
             error: None,

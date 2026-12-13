@@ -239,7 +239,7 @@ fn css_token(css: &str, name: &str) -> Option<(f64, f64, f64)> {
 /// Hand-parsed to keep a TOML dependency out of the locker.
 fn toml_palette() -> Option<Palette> {
     let toml =
-        std::fs::read_to_string(cache_home()?.join("margo").join("mshell-colors.toml")).ok()?;
+        std::fs::read_to_string(cache_home()?.join("mandir").join("mshell-colors.toml")).ok()?;
     let fb = Palette::FALLBACK;
     let bg = field_base(&toml, "background_color").unwrap_or(fb.bg);
     let text = field_bare(&toml, "text_color").unwrap_or(fb.text);

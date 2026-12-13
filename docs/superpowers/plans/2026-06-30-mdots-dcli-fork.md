@@ -1,10 +1,10 @@
-# mdots — fork of dcli into the margo workspace — Implementation Plan
+# mdots — fork of dcli into the mandir workspace — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Vendor the standalone `dcli` declarative package manager (~37k LOC) into the margo workspace as a top-level `mdots` crate, full functional surface preserved, adapted to margo's conventions and CI gates.
+**Goal:** Vendor the standalone `dcli` declarative package manager (~37k LOC) into the mandir workspace as a top-level `mdots` crate, full functional surface preserved, adapted to mandir's conventions and CI gates.
 
-**Architecture:** `mdots/` is a self-contained binary crate (peer of `mctl`/`mplay`/`mvpn`), depending on no margo crate and depended on by none — a workspace member purely for unified build/CI/packaging. The fork is mechanical: copy `dcli/src` verbatim, rename the `dcli` identity to `mdots` (binary, config home, env vars, help/man/completion strings), then satisfy margo's `just check` gate.
+**Architecture:** `mdots/` is a self-contained binary crate (peer of `mctl`/`mplay`/`mvpn`), depending on no mandir crate and depended on by none — a workspace member purely for unified build/CI/packaging. The fork is mechanical: copy `dcli/src` verbatim, rename the `dcli` identity to `mdots` (binary, config home, env vars, help/man/completion strings), then satisfy mandir's `just check` gate.
 
 **Tech Stack:** Rust (edition 2021 for this crate, workspace is 2024), clap + clap_complete + clap_mangen, mlua (lua54, vendored), ratatui + crossterm, serde_yaml, indicatif, walkdir, anyhow.
 
@@ -14,7 +14,7 @@
 
 - **Licence:** `GPL-3.0-or-later`. No 0BSD headers, no "Don" author entry carried in (0BSD permits this).
 - **Crate + binary name:** `mdots`. Top-level `mdots/`, **not** under `mshell-crates/`.
-- **Config home:** `~/.config/mdots` (env override `MDOTS_CONFIG_DIR`). NOT under `~/.config/margo/`.
+- **Config home:** `~/.config/mdots` (env override `MDOTS_CONFIG_DIR`). NOT under `~/.config/mandir/`.
 - **Compat:** ship `/usr/bin/dcli → mdots` symlink so `dcli sync` (the user's mshell pipewire-restart trigger) keeps working.
 - **Scope:** full surface verbatim — pacman, nix/nix_eval, flatpak, Lua, ratatui TUI, services, SOPS/age secrets, AUR. No behaviour changes beyond what CI forces.
 - **panic-ratchet is down-only:** `scripts/panic-baseline.txt` (currently `329`) may only be raised with a documented rationale in the same commit; it must equal the exact measured count afterward.
@@ -39,7 +39,7 @@ Bring dcli's source in unchanged and make it build as `mdots`. Runtime identity 
 - [ ] **Step 1: Copy the source tree**
 
 ```bash
-cd /repo/archive/.kod/margo
+cd /repo/archive/.kod/mandir
 mkdir -p mdots
 cp -a ~/.kod/dcli/src mdots/src
 ```
@@ -55,9 +55,9 @@ version = "1.1.0"
 edition = "2021"
 rust-version = "1.74"
 authors = ["Kenan Pelit <kenanpelit@gmail.com>"]
-description = "Declarative package + dotfiles manager for the margo desktop (forked from dcli)"
+description = "Declarative package + dotfiles manager for the mandir desktop (forked from dcli)"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/kenanpelit/margo"
+repository = "https://github.com/kenanpelit/mandir"
 
 [[bin]]
 name = "mdots"
@@ -189,7 +189,7 @@ Call `migrate_legacy_dcli_dir(&home);` right after `home` is read and before `co
 
 In `mdots/src/secrets.rs`, in the `#[cfg(test)]` module, replace `.config/dcli` with `.config/mdots` at the test assertions (lines ~538, 549, 558, 567, 568). The runtime jail uses `paths.config_dir` dynamically, so only the test literals change.
 
-Run: `cd /repo/archive/.kod/margo && sed -i 's#\.config/dcli#.config/mdots#g' mdots/src/secrets.rs`
+Run: `cd /repo/archive/.kod/mandir && sed -i 's#\.config/dcli#.config/mdots#g' mdots/src/secrets.rs`
 Then verify no functional (non-test) line was touched: `grep -n "config/mdots" mdots/src/secrets.rs` — all hits should be inside the test module.
 
 - [ ] **Step 4: Build + run the secrets tests**
@@ -291,7 +291,7 @@ Note the URL-bearing files (`selfupdate.rs`, anything with `github.com/kenanpeli
 - [ ] **Step 2: Blanket lowercase/uppercase identity sweep, excluding URLs**
 
 ```bash
-cd /repo/archive/.kod/margo
+cd /repo/archive/.kod/mandir
 # Replace the word dcli -> mdots and Dcli -> Mdots, but first protect URLs.
 grep -rln "github.com/kenanpelit/dcli" mdots/src   # list URL files to review later
 # Sweep everything; URLs become kenanpelit/mdots and are corrected in Step 3.
@@ -300,14 +300,14 @@ grep -rl --null -i "dcli" mdots/src | xargs -0 sed -i \
 ```
 Note: `DCLI_CONFIG_DIR` was already renamed in Task 2; this pass also catches any other `DCLI_*`.
 
-- [ ] **Step 3: Repoint repo URLs (margo is the home now)**
+- [ ] **Step 3: Repoint repo URLs (mandir is the home now)**
 
-`kenanpelit/mdots` does not exist. In every file the Step 1 list flagged (notably `mdots/src/commands/selfupdate.rs`), repoint the GitHub base from `kenanpelit/mdots` (the bad sweep result) to `kenanpelit/margo`:
+`kenanpelit/mdots` does not exist. In every file the Step 1 list flagged (notably `mdots/src/commands/selfupdate.rs`), repoint the GitHub base from `kenanpelit/mdots` (the bad sweep result) to `kenanpelit/mandir`:
 
 ```bash
-grep -rl "kenanpelit/mdots" mdots/src | xargs sed -i 's#kenanpelit/mdots#kenanpelit/margo#g'
+grep -rl "kenanpelit/mdots" mdots/src | xargs sed -i 's#kenanpelit/mdots#kenanpelit/mandir#g'
 ```
-Then read `mdots/src/commands/selfupdate.rs` and confirm it still compiles sensibly: self-update now points at margo releases (which won't carry a standalone `mdots` asset), so the command degrades to a graceful "no update found"/error rather than updating. That is acceptable — install path is margo's `just`/PKGBUILD. Do NOT delete the command (full-surface verbatim).
+Then read `mdots/src/commands/selfupdate.rs` and confirm it still compiles sensibly: self-update now points at mandir releases (which won't carry a standalone `mdots` asset), so the command degrades to a graceful "no update found"/error rather than updating. That is acceptable — install path is mandir's `just`/PKGBUILD. Do NOT delete the command (full-surface verbatim).
 
 - [ ] **Step 4: Confirm only intended `dcli` survivors remain**
 
@@ -326,7 +326,7 @@ Expected: builds; tests PASS (fix any test asserting the old `dcli` string/path)
 
 ```bash
 git add mdots/src
-git commit -m "feat(mdots): scrub remaining dcli identity strings; repoint repo URLs to margo
+git commit -m "feat(mdots): scrub remaining dcli identity strings; repoint repo URLs to mandir
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ```
@@ -335,7 +335,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 ### Task 5: CI green-up — rustfmt + clippy `-D warnings`
 
-Bring the vendored crate to margo's lint bar. Largest unknown; work incrementally.
+Bring the vendored crate to mandir's lint bar. Largest unknown; work incrementally.
 
 **Files:** `mdots/src/**` (as clippy dictates)
 
@@ -398,7 +398,7 @@ git add scripts/panic-baseline.txt
 git commit -m "chore(panic-ratchet): raise baseline for vendored mdots crate
 
 mdots is a standalone CLI binary — a panic there cannot take down the
-compositor or the shell, unlike margo/mshell. Baseline raised from 329
+compositor or the shell, unlike mandir/mshell. Baseline raised from 329
 to <NEW> for the ~116 unwrap/expect sites vendored from dcli. To be
 ratcheted down over time as the crate is hardened.
 
@@ -420,7 +420,7 @@ Make `mdots` build + install through the same path as the other CLI tools.
 - [ ] **Step 1: Read the existing `cli` recipe + `all` target**
 
 Run: `sed -n '43,52p' justfile`
-Expected: the `cli:` recipe (cargo build `-p …` then `sudo install -m755 …`) and `all: margo shell cli`.
+Expected: the `cli:` recipe (cargo build `-p …` then `sudo install -m755 …`) and `all: mandir shell cli`.
 
 - [ ] **Step 2: Add a `dots` recipe**
 
@@ -436,7 +436,7 @@ dots:
 
 - [ ] **Step 3: Fold `dots` into `all`**
 
-Change `all: margo shell cli` → `all: margo shell cli dots`.
+Change `all: mandir shell cli` → `all: mandir shell cli dots`.
 
 - [ ] **Step 4: Verify the recipe builds (skip install)**
 
@@ -456,7 +456,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 ### Task 8: Packaging — install.sh + PKGBUILD + generated man/completions
 
-Ship `mdots` (and the `dcli` compat symlink) through margo's cross-distro installer and the Arch package, with a generated man page and shell completions committed where margo keeps them.
+Ship `mdots` (and the `dcli` compat symlink) through mandir's cross-distro installer and the Arch package, with a generated man page and shell completions committed where mandir keeps them.
 
 **Files:**
 - Create: `man/mdots.1` (generated)
@@ -464,10 +464,10 @@ Ship `mdots` (and the `dcli` compat symlink) through margo's cross-distro instal
 - Modify: `install.sh` (binary loop ~line 295, completion block ~384, build `-p` list ~258)
 - Modify: `PKGBUILD` (build `-p` list ~230/262, package() bin loop ~282, completion block)
 
-- [ ] **Step 1: Generate the man page + completions into margo's committed locations**
+- [ ] **Step 1: Generate the man page + completions into mandir's committed locations**
 
 ```bash
-cd /repo/archive/.kod/margo
+cd /repo/archive/.kod/mandir
 cargo build --release -p mdots
 ./target/release/mdots man > man/mdots.1
 ./target/release/mdots completion bash > contrib/completions/mdots.bash
@@ -482,7 +482,7 @@ In `install.sh` near line 258 (`-p mctl -p mlock -p mlayout …`), append `-p md
 
 - [ ] **Step 3: install.sh — add mdots to the binary install loop + compat symlink**
 
-In the `for bin in margo start-margo mctl … mplay \` loop (~line 295), add `mdots` to the list. After the loop body installs binaries, add the compat symlink:
+In the `for bin in mandir start-mandir mctl … mplay \` loop (~line 295), add `mdots` to the list. After the loop body installs binaries, add the compat symlink:
 
 ```bash
   # dcli compatibility symlink (mdots was forked from dcli; keeps the
@@ -533,7 +533,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 Prove the whole thing is green and document it.
 
-**Files:** Modify `docs/changelog.md` (or the release-notes path margo uses)
+**Files:** Modify `docs/changelog.md` (or the release-notes path mandir uses)
 
 - [ ] **Step 1: Full CI gate**
 

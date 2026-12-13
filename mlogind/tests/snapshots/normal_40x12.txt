@@ -2,7 +2,7 @@ cursor=(0, 0)
 ┌──────────────────────────────────────┐
 ┌──────────────────────────────────────┐
 │                                      │
-│ Session     Margo (UWSM) ›           │
+│ Session     Mandir (UWSM) ›           │
 │ User        kenan                    │
 │ Password    **                       │
 │                                      │

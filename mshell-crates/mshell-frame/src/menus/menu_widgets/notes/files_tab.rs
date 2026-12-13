@@ -195,7 +195,7 @@ fn entry(placeholder: &str) -> gtk::Entry {
 
 fn resolved_folder(raw: &str) -> Option<PathBuf> {
     let raw = raw.trim();
-    (!raw.is_empty()).then(|| expand_tilde(raw, margo_fs::xdg::home().as_deref()))
+    (!raw.is_empty()).then(|| expand_tilde(raw, mandir_fs::xdg::home().as_deref()))
 }
 
 #[relm4::component(pub(crate))]
@@ -707,7 +707,7 @@ fn create_note(folder: &std::path::Path, title: &str) -> Result<String, String> 
     std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
     let name = new_note_name(title, |n| folder.join(n).exists());
     let path = contained(folder, &name).ok_or("bad note name")?;
-    margo_fs::atomic_write::atomic_write(&path, format!("# {}\n\n", title.trim()).as_bytes())
+    mandir_fs::atomic_write::atomic_write(&path, format!("# {}\n\n", title.trim()).as_bytes())
         .map_err(|e| e.to_string())?;
     Ok(name)
 }
@@ -838,7 +838,7 @@ impl FilesTabModel {
                 if unchanged {
                     return Ok(());
                 }
-                margo_fs::atomic_write::atomic_write(&path, text.as_bytes())
+                mandir_fs::atomic_write::atomic_write(&path, text.as_bytes())
                     .map_err(|e| e.to_string())
             })
             .await
@@ -888,7 +888,7 @@ impl FilesTabModel {
                 let path = contained(&folder, INBOX).ok_or("bad inbox path")?;
                 let existing = std::fs::read_to_string(&path).ok();
                 let updated = append_to_inbox(existing.as_deref(), &line);
-                margo_fs::atomic_write::atomic_write(&path, updated.as_bytes())
+                mandir_fs::atomic_write::atomic_write(&path, updated.as_bytes())
                     .map_err(|e| e.to_string())?;
                 Ok(line)
             })

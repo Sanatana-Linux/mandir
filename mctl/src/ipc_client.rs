@@ -1,18 +1,18 @@
-//! Client for margo's Unix-socket IPC. One request per line; replies
+//! Client for mandir's Unix-socket IPC. One request per line; replies
 //! are newline-delimited JSON.
 
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 
-/// Resolve the socket path: `$MARGO_SOCKET` if set, else
-/// `$XDG_RUNTIME_DIR/margo/margo-ipc.sock` (set and absolute, see
-/// `margo_fs::xdg::runtime_dir`; else `/run/user/<uid>`).
+/// Resolve the socket path: `$MANDIR_SOCKET` if set, else
+/// `$XDG_RUNTIME_DIR/mandir/mandir-ipc.sock` (set and absolute, see
+/// `mandir_fs::xdg::runtime_dir`; else `/run/user/<uid>`).
 pub fn socket_path() -> PathBuf {
     // SAFETY: getuid() has no preconditions and cannot fail.
     let uid = unsafe { libc::getuid() };
     socket_path_from(
-        std::env::var_os("MARGO_SOCKET"),
+        std::env::var_os("MANDIR_SOCKET"),
         std::env::var_os("XDG_RUNTIME_DIR"),
         uid,
     )
@@ -20,19 +20,19 @@ pub fn socket_path() -> PathBuf {
 
 /// [`socket_path`] from explicit inputs (the testable core).
 fn socket_path_from(
-    margo_socket: Option<std::ffi::OsString>,
+    mandir_socket: Option<std::ffi::OsString>,
     xdg_runtime_dir: Option<std::ffi::OsString>,
     uid: u32,
 ) -> PathBuf {
-    if let Some(p) = margo_socket {
+    if let Some(p) = mandir_socket {
         return PathBuf::from(p);
     }
-    // Unset, empty or relative falls back (margo_fs::xdg::runtime_dir,
+    // Unset, empty or relative falls back (mandir_fs::xdg::runtime_dir,
     // the same rule the shell's client uses).
-    margo_fs::xdg::runtime_dir_from(xdg_runtime_dir)
+    mandir_fs::xdg::runtime_dir_from(xdg_runtime_dir)
         .unwrap_or_else(|| PathBuf::from(format!("/run/user/{uid}")))
-        .join("margo")
-        .join("margo-ipc.sock")
+        .join("mandir")
+        .join("mandir-ipc.sock")
 }
 
 pub fn connect() -> std::io::Result<UnixStream> {
@@ -60,7 +60,7 @@ pub fn validate_request(req: &str) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Why a `dispatch` reply is not a success, or `None` when margo said
+/// Why a `dispatch` reply is not a success, or `None` when mandir said
 /// `ok: true`. A reply without `ok: true` is a failure even when it carries
 /// no `error` text.
 pub fn dispatch_reply_error(reply: &serde_json::Value) -> Option<String> {
@@ -69,7 +69,7 @@ pub fn dispatch_reply_error(reply: &serde_json::Value) -> Option<String> {
     }
     Some(match reply.get("error").and_then(|v| v.as_str()) {
         Some(err) => err.to_string(),
-        None => format!("margo did not confirm (reply: {reply})"),
+        None => format!("mandir did not confirm (reply: {reply})"),
     })
 }
 
@@ -95,7 +95,7 @@ pub fn request_once_at(path: impl AsRef<Path>, req: &str) -> std::io::Result<ser
     serde_json::from_str(line.trim()).map_err(|e| {
         std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            format!("malformed reply from margo: {e}"),
+            format!("malformed reply from mandir: {e}"),
         )
     })
 }
@@ -132,8 +132,8 @@ pub fn watch_stream_at(
                 }
             }
             // Keep the stream alive, but say so: a silently dropped frame
-            // looks like margo simply not reporting a change.
-            Err(e) => eprintln!("mctl: skipping malformed frame from margo: {e}"),
+            // looks like mandir simply not reporting a change.
+            Err(e) => eprintln!("mctl: skipping malformed frame from mandir: {e}"),
         }
     }
     Ok(())
@@ -157,14 +157,14 @@ mod tests {
         );
         assert_eq!(
             p(None, Some("/run/user/1000")),
-            std::path::PathBuf::from("/run/user/1000/margo/margo-ipc.sock")
+            std::path::PathBuf::from("/run/user/1000/mandir/mandir-ipc.sock")
         );
         // Unset, empty or relative: a relative socket path would bind /
         // connect under whatever the cwd is.
         for bad in [None, Some(""), Some("relative/run"), Some("run")] {
             assert_eq!(
                 p(None, bad),
-                std::path::PathBuf::from("/run/user/1000/margo/margo-ipc.sock"),
+                std::path::PathBuf::from("/run/user/1000/mandir/mandir-ipc.sock"),
                 "{bad:?}"
             );
         }
@@ -186,7 +186,7 @@ mod tests {
     fn request_once_round_trips_one_reply() {
         let path = temp_sock("req");
         let listener = UnixListener::bind(&path).unwrap();
-        // Fake margo: read one request line, reply with one JSON line.
+        // Fake mandir: read one request line, reply with one JSON line.
         let srv = thread::spawn(move || {
             let (stream, _) = listener.accept().unwrap();
             let mut reader = BufReader::new(stream.try_clone().unwrap());
@@ -268,7 +268,7 @@ mod tests {
         }
         assert!(
             listener.accept().is_err(),
-            "nothing may reach margo for a refused request"
+            "nothing may reach mandir for a refused request"
         );
         let _ = std::fs::remove_file(&path);
     }

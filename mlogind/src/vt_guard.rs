@@ -6,7 +6,7 @@
 //! screen — a black field with a blinking cursor, which reads as a flash of
 //! "the console" before the graphical greeter appears. `KD_GRAPHICS` tells
 //! the kernel to stop drawing the text console, so the VT is already black
-//! when the compositor arrives; margo does not set the mode itself, so the
+//! when the compositor arrives; mandir does not set the mode itself, so the
 //! hold is additive, and it spans the whole graphical-host lifetime so
 //! greeter↔session handovers never flash either.
 //!

@@ -1,11 +1,11 @@
 # Config reference
 
-The complete annotated reference config — every knob margo exposes, with
+The complete annotated reference config — every knob mandir exposes, with
 inline commentary explaining both syntax and the *why* behind each
 setting. This is the same file you get at
-`/usr/share/doc/margo-git/config.example.conf` after installing the
+`/usr/share/doc/mandir-git/config.example.conf` after installing the
 package, and it lives in source at
-[`margo/src/config.example.conf`](https://github.com/kenanpelit/margo/blob/main/margo/src/config.example.conf).
+[`mandir/src/config.example.conf`](https://github.com/kenanpelit/mandir/blob/main/mandir/src/config.example.conf).
 
 Strip what you don't need; everything has a sane built-in default, so
 blank entries fall back to the compiled-in value.
@@ -55,8 +55,8 @@ mctl status / clients / outputs  # live state from the running compositor
 
 ## The full file
 
-```ini title="margo/src/config.example.conf"
---8<-- "margo/src/config.example.conf"
+```ini title="mandir/src/config.example.conf"
+--8<-- "mandir/src/config.example.conf"
 ```
 
 ---
@@ -68,4 +68,4 @@ mctl status / clients / outputs  # live state from the running compositor
 - [`mctl actions --verbose`](companion-tools.md#mctl) — the full
   enumerated dispatch catalogue (40+ actions).
 - [Scripting](scripting.md) — when window rules and keybinds aren't
-  expressive enough, reach for `~/.config/margo/init.rhai`.
+  expressive enough, reach for `~/.config/mandir/init.rhai`.

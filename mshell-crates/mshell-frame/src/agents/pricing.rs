@@ -230,7 +230,7 @@ static TABLE: LazyLock<RwLock<Shared>> = LazyLock::new(|| {
 });
 
 fn cache_path() -> PathBuf {
-    margo_fs::xdg::cache_home()
+    mandir_fs::xdg::cache_home()
         .join("mshell")
         .join("agents-prices.json")
 }
@@ -284,7 +284,7 @@ pub(crate) fn ensure_fresh(now_ms: i64) {
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        if let Err(e) = margo_fs::atomic_write::atomic_write(&path, &json) {
+        if let Err(e) = mandir_fs::atomic_write::atomic_write(&path, &json) {
             tracing::debug!(error = %e, "agents: price cache not written");
         }
     }

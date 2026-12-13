@@ -84,11 +84,11 @@ pub fn add_form(action: Action, a: &RuleArgs) -> AddForm {
 }
 
 fn installed() -> bool {
-    margo_fs::path::on_path("ufw") || Path::new("/usr/sbin/ufw").is_file()
+    mandir_fs::path::on_path("ufw") || Path::new("/usr/sbin/ufw").is_file()
 }
 
 fn read_unit() -> UnitRead {
-    if !margo_fs::path::on_path("systemctl") {
+    if !mandir_fs::path::on_path("systemctl") {
         return UnitRead::NoSystemctl;
     }
     match std::process::Command::new("systemctl")
@@ -124,7 +124,7 @@ fn pkexec(op: UfwOp, capture: bool) -> anyhow::Result<String> {
     if !mshell_privileged::installed() {
         anyhow::bail!("{}", mshell_privileged::MISSING);
     }
-    if !margo_fs::path::on_path("pkexec") {
+    if !mandir_fs::path::on_path("pkexec") {
         anyhow::bail!("pkexec isn't installed (package polkit)");
     }
     let mut cmd = std::process::Command::new("pkexec");

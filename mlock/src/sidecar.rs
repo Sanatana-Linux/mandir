@@ -1,7 +1,7 @@
 //! Live desktop info the locker can't compute itself — notification
 //! count, current weather, and now-playing media — published by the
-//! running shell to `$XDG_CACHE_HOME/margo/lock-info` (or
-//! `~/.cache/margo/lock-info`).
+//! running shell to `$XDG_CACHE_HOME/mandir/lock-info` (or
+//! `~/.cache/mandir/lock-info`).
 //!
 //! mshell rewrites this tiny key=value file on a short timer (see
 //! `mshell-core/src/lock_info.rs`); the locker re-reads it each tick so a
@@ -70,7 +70,7 @@ fn sidecar_path() -> Option<std::path::PathBuf> {
     let base = std::env::var_os("XDG_CACHE_HOME")
         .map(std::path::PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".cache")))?;
-    Some(base.join("margo").join("lock-info"))
+    Some(base.join("mandir").join("lock-info"))
 }
 
 #[cfg(test)]

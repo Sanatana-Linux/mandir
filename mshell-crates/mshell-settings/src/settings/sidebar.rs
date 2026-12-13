@@ -229,7 +229,7 @@ pub(super) const SIDEBAR: &[SidebarEntry] = &[
     },
     Page {
         route: "mtune",
-        icon: "org.margo.Tune-symbolic",
+        icon: "org.mandir.Tune-symbolic",
         label: "Tune",
     },
     Page {
@@ -382,7 +382,7 @@ pub(super) fn settings_sidebar_title_label(label: &str) -> gtk::Label {
 /// Cache file holding the set of *collapsed* sidebar section names
 /// (comma-separated), so the accordion state survives reopening Settings.
 pub(super) fn sidebar_state_path() -> std::path::PathBuf {
-    let base = margo_fs::xdg::cache_home();
+    let base = mandir_fs::xdg::cache_home();
     base.join("mshell").join("settings_sidebar")
 }
 

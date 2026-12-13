@@ -20,11 +20,11 @@
 //!       - **Lock** — pin the current profile by pausing `mpower`
 //!         (`mpower pause`); highlighted while paused. Click Auto
 //!         (or Lock again) to resume.
-//!       - **Idle Toggle** — flip margo's idle inhibitor via the
+//!       - **Idle Toggle** — flip mandir's idle inhibitor via the
 //!         shared `mshell_idle::IdleInhibitor` (same path the
 //!         quick-action coffee button uses).
 //!
-//! The Auto / Lock pair drives margo's own `mpower` daemon (pause
+//! The Auto / Lock pair drives mandir's own `mpower` daemon (pause
 //! flag at `$XDG_RUNTIME_DIR/mpower.paused`), not the legacy
 //! noctalia `ppd-auto-profile` lock.
 //!
@@ -59,7 +59,7 @@ pub(crate) struct PowerMenuWidgetModel {
     /// `mpower` is paused (`$XDG_RUNTIME_DIR/mpower.paused` present)
     /// — the current profile is pinned, auto-switching is off.
     mpower_paused: bool,
-    /// margo idle inhibitor currently engaged.
+    /// mandir idle inhibitor currently engaged.
     idle_inhibited: bool,
     hero_icon: gtk::Image,
     hero_title: gtk::Label,
@@ -899,7 +899,7 @@ fn sync_view(model: &PowerMenuWidgetModel) {
     }
 }
 
-/// Pick a battery glyph from the MargoMaterial `battery-level-*`
+/// Pick a battery glyph from the MandirMaterial `battery-level-*`
 /// set — 0/10/20…100, with the `-charging` variant when the
 /// status says so.
 fn battery_icon(pct: u8, status: &str) -> &'static str {
@@ -917,7 +917,7 @@ fn battery_icon(pct: u8, status: &str) -> &'static str {
         85..=94 => 90,
         _ => 100,
     };
-    // MargoMaterial ships `battery-level-{N}[-charging]-symbolic`.
+    // MandirMaterial ships `battery-level-{N}[-charging]-symbolic`.
     match (bucket, charging) {
         (0, false) => "battery-level-0-symbolic",
         (0, true) => "battery-level-0-charging-symbolic",
@@ -959,7 +959,7 @@ fn cycle_next(current: Profile) -> Profile {
 /// honours (falls back to the temp dir, matching mpower's own path
 /// resolution).
 fn mpower_paused_path() -> PathBuf {
-    margo_fs::xdg::runtime_dir_or_tmp().join("mpower.paused")
+    mandir_fs::xdg::runtime_dir_or_tmp().join("mpower.paused")
 }
 
 async fn probe_mpower_paused() -> bool {

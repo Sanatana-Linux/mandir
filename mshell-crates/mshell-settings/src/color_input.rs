@@ -2,7 +2,7 @@
 //!
 //! GTK4's `ColorDialogButton` opens its chooser as a **separate toplevel
 //! window**. Settings runs as a layer-shell surface, and while its menu is
-//! revealed margo keeps keyboard focus on that (Exclusive) layer — so the
+//! revealed mandir keeps keyboard focus on that (Exclusive) layer — so the
 //! separate dialog window never receives keyboard input, only the pointer
 //! does. The colour wheel / sliders work by mouse, but the dialog's hex
 //! field can't be typed into.

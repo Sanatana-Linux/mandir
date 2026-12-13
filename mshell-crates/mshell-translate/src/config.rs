@@ -1,16 +1,16 @@
 //! Persistent translate settings.
 //!
-//! Non-secret knobs live in `~/.config/margo/translate.json`; the DeepL key
-//! is stored in the OS keyring (Secret Service) under the `margo-translate`
+//! Non-secret knobs live in `~/.config/mandir/translate.json`; the DeepL key
+//! is stored in the OS keyring (Secret Service) under the `mandir-translate`
 //! service, never on disk. Both the Settings → Translate page and the bar
 //! widget / menu read through here, so they always agree.
 
 use crate::{Provider, TranslateConfig};
-use margo_fs::side_file::{self, SaveError, SideLoad};
+use mandir_fs::side_file::{self, SaveError, SideLoad};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-const KEYRING_SERVICE: &str = "margo-translate";
+const KEYRING_SERVICE: &str = "mandir-translate";
 const KEYRING_USER: &str = "deepl_api_key";
 
 /// On-disk (non-secret) settings.
@@ -58,7 +58,7 @@ impl Default for TranslateSettings {
 }
 
 fn config_dir() -> PathBuf {
-    margo_fs::xdg::margo_config_dir()
+    mandir_fs::xdg::mandir_config_dir()
 }
 
 /// Where the settings file lives.

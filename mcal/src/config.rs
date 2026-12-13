@@ -39,15 +39,15 @@ impl Default for CalendarConfig {
     }
 }
 
-/// `$XDG_CONFIG_HOME/margo/calendars` (the canonical local calendar root).
+/// `$XDG_CONFIG_HOME/mandir/calendars` (the canonical local calendar root).
 pub fn default_local_dir() -> PathBuf {
     dirs::config_dir()
-        .map(|c| c.join("margo").join("calendars"))
-        .unwrap_or_else(|| PathBuf::from("~/.config/margo/calendars"))
+        .map(|c| c.join("mandir").join("calendars"))
+        .unwrap_or_else(|| PathBuf::from("~/.config/mandir/calendars"))
 }
 
-/// mcal's own config/state directory: `$XDG_CONFIG_HOME/margo/mcal` (holds
-/// `credentials.toml` + `accounts.toml`). Kept under the shared `margo/` tree
+/// mcal's own config/state directory: `$XDG_CONFIG_HOME/mandir/mcal` (holds
+/// `credentials.toml` + `accounts.toml`). Kept under the shared `mandir/` tree
 /// like the rest of the config (see `docs/config-conventions.md`), not a
 /// top-level `~/.config/mcal`.
 ///
@@ -56,7 +56,7 @@ pub fn default_local_dir() -> PathBuf {
 /// tokens are keyed by account id and are unaffected.
 pub fn config_dir() -> PathBuf {
     let base = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
-    let dir = base.join("margo").join("mcal");
+    let dir = base.join("mandir").join("mcal");
     let legacy = base.join("mcal");
     if !dir.exists() && legacy.is_dir() {
         if let Some(parent) = dir.parent() {

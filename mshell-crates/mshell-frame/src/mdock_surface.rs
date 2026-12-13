@@ -1,13 +1,13 @@
 //! Standalone **mdock** surface — a per-output layer-shell window hosting the
-//! dock strip (`MargoDockModel`) inside a `Revealer`. Behaviour (Always /
+//! dock strip (`MandirDockModel`) inside a `Revealer`. Behaviour (Always /
 //! AutoHide / Toggle) + edge come from the `dock` config. Port of hydock's
-//! standalone dock onto margo IPC.
+//! standalone dock onto mandir IPC.
 //!
 //! hydock (https://github.com/desyatkoff/hydock) © Sergey Desyatkov, GPL-3.0 —
-//! same licence as margo.
+//! same licence as mandir.
 
 use crate::bars::bar::BarType;
-use crate::bars::bar_widgets::margo_dock::{MargoDockInit, MargoDockModel, MargoDockOutput};
+use crate::bars::bar_widgets::mandir_dock::{MandirDockInit, MandirDockModel, MandirDockOutput};
 use crate::bars::bar_widgets::mdock_layout::{
     edge_for, orientation_for, reserves_exclusive_zone, uses_edge_trigger,
 };
@@ -25,7 +25,7 @@ pub struct MdockSurface {
     /// The auto-hide edge trigger (only present in AutoHide behaviour) — kept
     /// alive for the surface's lifetime.
     _trigger: Option<gtk::Window>,
-    _dock: Controller<MargoDockModel>,
+    _dock: Controller<MandirDockModel>,
 }
 
 #[derive(Debug)]
@@ -72,13 +72,13 @@ impl Component for MdockSurface {
 
         // The dock strip — the SAME component the bar pill embeds. Forward its
         // launcher-button output so the button actually opens the launcher.
-        let dock = MargoDockModel::builder()
-            .launch(MargoDockInit {
+        let dock = MandirDockModel::builder()
+            .launch(MandirDockInit {
                 orientation,
                 bar_type: bar_type_for(cfg.position),
             })
             .forward(sender.input_sender(), |msg| match msg {
-                MargoDockOutput::AppLauncherClicked => MdockSurfaceInput::LauncherClicked,
+                MandirDockOutput::AppLauncherClicked => MdockSurfaceInput::LauncherClicked,
             });
 
         // No slide — instant show/hide (the slide read poorly). The card just

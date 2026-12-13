@@ -1,6 +1,6 @@
-//! Panel theming from margo's matugen palette cache.
+//! Panel theming from mandir's matugen palette cache.
 //!
-//! `~/.cache/margo/mshell-colors.toml` is regenerated on every wallpaper
+//! `~/.cache/mandir/mshell-colors.toml` is regenerated on every wallpaper
 //! change, so reading it at launch keeps the panel in step with the shell —
 //! with no compile-time coupling to mshell. Missing/old file → a calm dark
 //! fallback so the panel always renders.
@@ -24,7 +24,7 @@ pub struct Palette {
 
 impl Default for Palette {
     fn default() -> Self {
-        // Material-ish dark fallback (close to margo's default scheme).
+        // Material-ish dark fallback (close to mandir's default scheme).
         Self {
             bg: "#191112".into(),
             surface: "#22191a".into(),
@@ -46,7 +46,7 @@ fn cache_path() -> PathBuf {
         .unwrap_or_else(|_| {
             PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into())).join(".cache")
         });
-    base.join("margo/mshell-colors.toml")
+    base.join("mandir/mshell-colors.toml")
 }
 
 pub fn load() -> Palette {

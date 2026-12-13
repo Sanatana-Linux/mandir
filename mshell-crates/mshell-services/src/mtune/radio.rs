@@ -112,7 +112,7 @@ mod tests {
     use super::*;
 
     struct LegacyTune;
-    #[zbus::interface(name = "org.margo.Tune")]
+    #[zbus::interface(name = "org.mandir.Tune")]
     impl LegacyTune {
         #[zbus(property)]
         fn playing(&self) -> bool {

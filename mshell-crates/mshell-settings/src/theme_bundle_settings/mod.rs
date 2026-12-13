@@ -339,7 +339,7 @@ impl Component for ThemeBundleSettingsModel {
             }
             ThemeBundleSettingsInput::CapturePreview => {
                 if let Some(d) = &self.draft {
-                    if margo_fs::path::on_path("grim") {
+                    if mandir_fs::path::on_path("grim") {
                         let target = capture_path(&d.bundle);
                         sender.spawn_oneshot_command(move || {
                             std::thread::sleep(Duration::from_secs(CAPTURE_DELAY_SECS));

@@ -109,7 +109,7 @@ mod tests {
     fn reads_ignore_pkg_from_this_machines_pacman_conf() {
         assert_eq!(
             parse_ignore_pkg(CONF),
-            ["gnome-monitor-config-git", "margo-git"]
+            ["gnome-monitor-config-git", "mandir-git"]
         );
     }
 

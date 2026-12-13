@@ -34,7 +34,7 @@ pub(crate) enum MenuKind {
     Clock,
     CpuDashboard,
     Mdash,
-    MargoLayout,
+    MandirLayout,
     MediaPlayer,
     /// The dedicated Tune menu (`mtune_menu`), opened by the Tune bar pill.
     Mtune,
@@ -152,7 +152,7 @@ macro_rules! menu_read {
             MenuKind::ScreenTime => m.screen_time_menu().$field().$g(),
             MenuKind::DiscordVoice => m.discord_voice_menu().$field().$g(),
             MenuKind::Crashes => m.crashes_menu().$field().$g(),
-            MenuKind::MargoLayout => m.margo_layout_menu().$field().$g(),
+            MenuKind::MandirLayout => m.mandir_layout_menu().$field().$g(),
             MenuKind::Translate => m.translate_menu().$field().$g(),
             MenuKind::ColorPicker => m.color_picker_menu().$field().$g(),
         }
@@ -206,7 +206,7 @@ macro_rules! menu_write {
             MenuKind::ScreenTime => c.menus.screen_time_menu.$field = $val,
             MenuKind::DiscordVoice => c.menus.discord_voice_menu.$field = $val,
             MenuKind::Crashes => c.menus.crashes_menu.$field = $val,
-            MenuKind::MargoLayout => c.menus.margo_layout_menu.$field = $val,
+            MenuKind::MandirLayout => c.menus.mandir_layout_menu.$field = $val,
             MenuKind::Translate => c.menus.translate_menu.$field = $val,
             MenuKind::ColorPicker => c.menus.color_picker_menu.$field = $val,
         });
@@ -223,7 +223,7 @@ impl MenuKind {
             Self::Clock => "Clock",
             Self::CpuDashboard => "CPU Dashboard",
             Self::Mdash => "Mdash",
-            Self::MargoLayout => "Margo Layout",
+            Self::MandirLayout => "Mandir Layout",
             Self::MediaPlayer => "Media Player",
             Self::Mtune => "Tune",
             Self::Lyrics => "Lyrics",
@@ -315,7 +315,7 @@ impl MenuKind {
             MenuKind::Ip,
             MenuKind::VpnIndicator,
             MenuKind::Network,
-            MenuKind::MargoLayout,
+            MenuKind::MandirLayout,
             MenuKind::Translate,
             MenuKind::ColorPicker,
         ]

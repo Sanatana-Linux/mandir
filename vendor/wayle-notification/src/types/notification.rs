@@ -98,7 +98,7 @@ pub enum Capabilities {
     /// notifications carrying an `"inline-reply"` action and emits the
     /// `NotificationReplied(id, text)` signal with the typed text.
     ///
-    /// margo vendor extension (matches KDE Plasma / SwayNC behaviour).
+    /// mandir vendor extension (matches KDE Plasma / SwayNC behaviour).
     InlineReply,
     /// Vendor-specific capability.
     Vendor(String),

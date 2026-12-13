@@ -24,7 +24,7 @@ thread_local! {
 }
 
 /// Tear down (`true`) or bring back (`false`) every monitor's wallpaper
-/// window, e.g. to free its GPU buffers while gaming. A wallpaper margo
+/// window, e.g. to free its GPU buffers while gaming. A wallpaper mandir
 /// draws is not affected. Main thread.
 pub fn set_suspended(on: bool) {
     SUSPENDED.with(|s| s.set(on));
@@ -35,7 +35,7 @@ fn suspended_signal() -> ArcRwSignal<bool> {
 }
 
 /// One monitor's wallpaper while mshell draws it: a full-screen background
-/// layer window, created only when margo doesn't draw the wallpaper (see
+/// layer window, created only when mandir doesn't draw the wallpaper (see
 /// [`handoff`]) and destroyed when it takes over — a hidden window would
 /// keep its swapchain.
 ///
@@ -46,13 +46,13 @@ pub struct WallpaperModel {
     monitor: gdk::Monitor,
     content_fit: ContentFit,
     surface: Option<Surface>,
-    /// margo draws the wallpaper: no surface wanted.
-    margo_draws: bool,
+    /// mandir draws the wallpaper: no surface wanted.
+    mandir_draws: bool,
     /// Suspended (game mode): no surface wanted either.
     suspended: bool,
     /// When the surface's crossfade ends; it is not destroyed before.
     transition_end: Option<Instant>,
-    /// A queued destroy (cancelled when margo stops drawing).
+    /// A queued destroy (cancelled when mandir stops drawing).
     destroy_timer: Option<glib::SourceId>,
     _effects: EffectScope,
 }
@@ -67,7 +67,7 @@ struct Surface {
 pub enum WallpaperInput {
     WallpaperChanged(u64),
     ContentFitChanged(ContentFit),
-    MargoDrawsChanged(bool),
+    MandirDrawsChanged(bool),
     SuspendedChanged(bool),
     DestroySurface,
 }
@@ -112,10 +112,10 @@ impl Component for WallpaperModel {
             sender_clone.input(WallpaperInput::ContentFitChanged(value));
         });
 
-        let margo_draws = handoff::margo_draws_signal();
+        let mandir_draws = handoff::mandir_draws_signal();
         let sender_clone = sender.clone();
         effects.push(move |_| {
-            sender_clone.input(WallpaperInput::MargoDrawsChanged(margo_draws.get()));
+            sender_clone.input(WallpaperInput::MandirDrawsChanged(mandir_draws.get()));
         });
 
         let suspended = suspended_signal();
@@ -132,13 +132,13 @@ impl Component for WallpaperModel {
                 .content_fit()
                 .get_untracked(),
             surface: None,
-            margo_draws: handoff::margo_draws(),
+            mandir_draws: handoff::mandir_draws(),
             suspended: suspended_signal().get_untracked(),
             transition_end: None,
             destroy_timer: None,
             _effects: effects,
         };
-        if !model.margo_draws && !model.suspended {
+        if !model.mandir_draws && !model.suspended {
             model.show_surface();
         }
 
@@ -150,7 +150,7 @@ impl Component for WallpaperModel {
     fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
             WallpaperInput::WallpaperChanged(revision) => {
-                // margo draws (and crossfades) it; a surface still waiting
+                // mandir draws (and crossfades) it; a surface still waiting
                 // for its own crossfade to end follows along.
                 let Some(surface) = &self.surface else {
                     return;
@@ -169,7 +169,7 @@ impl Component for WallpaperModel {
                 if animated {
                     self.transition_end = Some(Instant::now() + transition_with_margin());
                 }
-                if self.margo_draws {
+                if self.mandir_draws {
                     self.schedule_destroy(&sender);
                 }
             }
@@ -187,11 +187,11 @@ impl Component for WallpaperModel {
                     }
                 }
             }
-            WallpaperInput::MargoDrawsChanged(draws) => {
-                if draws == self.margo_draws && (draws || self.surface.is_some()) {
+            WallpaperInput::MandirDrawsChanged(draws) => {
+                if draws == self.mandir_draws && (draws || self.surface.is_some()) {
                     return;
                 }
-                self.margo_draws = draws;
+                self.mandir_draws = draws;
                 if draws {
                     self.schedule_destroy(&sender);
                 } else {
@@ -216,13 +216,13 @@ impl Component for WallpaperModel {
                     if let Some(surface) = self.surface.take() {
                         surface.window.destroy();
                     }
-                } else if !self.margo_draws && self.surface.is_none() {
+                } else if !self.mandir_draws && self.surface.is_none() {
                     self.show_surface();
                 }
             }
             WallpaperInput::DestroySurface => {
                 self.destroy_timer = None;
-                if (self.margo_draws || self.suspended)
+                if (self.mandir_draws || self.suspended)
                     && let Some(surface) = self.surface.take()
                 {
                     surface.window.destroy();

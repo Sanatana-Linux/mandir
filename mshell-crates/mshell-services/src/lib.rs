@@ -46,7 +46,7 @@ pub mod mtune;
 pub mod systemd;
 pub mod vpn_trust;
 
-use mshell_margo_client::MargoService;
+use mshell_mandir_client::MandirService;
 use wayle_audio::AudioService;
 use wayle_battery::BatteryService;
 use wayle_bluetooth::BluetoothService;
@@ -115,19 +115,19 @@ async fn start<T, E: std::fmt::Display>(
     out
 }
 
-/// margo is the one hard dependency: workspaces, clients and outputs come
-/// from its IPC, and mshell only makes sense inside a margo session. Its
+/// mandir is the one hard dependency: workspaces, clients and outputs come
+/// from its IPC, and mshell only makes sense inside a mandir session. Its
 /// failure gets an error that says so instead of a bare join error.
-fn require_margo<T>(margo: Started<T>) -> anyhow::Result<T> {
-    match margo {
+fn require_mandir<T>(mandir: Started<T>) -> anyhow::Result<T> {
+    match mandir {
         Started::Ready(v) => Ok(v),
         Started::Failed(e) => Err(anyhow::anyhow!(
-            "margo IPC failed to start: {e}. mshell needs a running margo session \
-             (check $MARGO_SOCKET / $XDG_RUNTIME_DIR/margo/margo-ipc.sock)"
+            "mandir IPC failed to start: {e}. mshell needs a running mandir session \
+             (check $MANDIR_SOCKET / $XDG_RUNTIME_DIR/mandir/mandir-ipc.sock)"
         )),
         Started::TimedOut => Err(anyhow::anyhow!(
-            "margo IPC did not answer within {}s. mshell needs a running, responsive margo session \
-             (check $MARGO_SOCKET / $XDG_RUNTIME_DIR/margo/margo-ipc.sock)",
+            "mandir IPC did not answer within {}s. mshell needs a running, responsive mandir session \
+             (check $MANDIR_SOCKET / $XDG_RUNTIME_DIR/mandir/mandir-ipc.sock)",
             SERVICE_TIMEOUT.as_secs()
         )),
     }
@@ -177,7 +177,7 @@ fn spawn_degraded_toast(title: String, body: String) {
 /// Render fixtures (tests that build real widgets without a desktop):
 /// mark every optional service as absent, so widgets take their "no
 /// service" paths instead of panicking on an uninitialised one. The
-/// required ones (margo, sysinfo, weather) stay unset — a fixture must
+/// required ones (mandir, sysinfo, weather) stay unset — a fixture must
 /// not reach them. Never called by the shell.
 #[doc(hidden)]
 pub fn init_absent_services_for_fixtures() {
@@ -219,7 +219,7 @@ pub async fn init_services(
         battery,
         bluetooth,
         brightness,
-        margo,
+        mandir,
         line_power,
         media,
         network,
@@ -233,7 +233,7 @@ pub async fn init_services(
         start("bluetooth", t, BluetoothService::new()),
         // `Ok(None)` when there's simply no backlight device.
         start("brightness", t, BrightnessService::new()),
-        start("margo", t, MargoService::new()),
+        start("mandir", t, MandirService::new()),
         start("line_power", t, line_power_fut),
         // `with_art_cache()` resolves MPRIS `mpris:artUrl`s (incl. remote
         // http(s) covers from Spotify / browsers) to local files on
@@ -255,10 +255,10 @@ pub async fn init_services(
         "all services ready"
     );
 
-    // margo is the only hard dependency. Audio (PipeWire/PulseAudio) and
+    // mandir is the only hard dependency. Audio (PipeWire/PulseAudio) and
     // media (MPRIS) are optional like the rest: their widgets hide, and
     // one toast says what is missing.
-    let margo = require_margo(margo)?;
+    let mandir = require_mandir(mandir)?;
     let (audio, media) = (audio.ok(), media.ok());
     if let Some((title, body)) = degraded_notice(audio.is_some(), media.is_some()) {
         warn!(%title, %body, "starting in degraded mode");
@@ -276,8 +276,8 @@ pub async fn init_services(
     BATTERY_SERVICE.set(battery.ok().map(Arc::new)).ok();
     BLUETOOTH_SERVICE.set(bluetooth.ok().map(Arc::new)).ok();
     BRIGHTNESS_SERVICE.set(brightness.ok().flatten()).ok();
-    MARGO_SERVICE.set(margo).ok();
-    spawn_margo_sync_health_toast();
+    MANDIR_SERVICE.set(mandir).ok();
+    spawn_mandir_sync_health_toast();
     LINE_POWER_SERVICE
         .set(line_power.ok().flatten().map(Arc::new))
         .ok();
@@ -294,19 +294,19 @@ pub async fn init_services(
     Ok(())
 }
 
-/// Toast when margo's state frames stop parsing (a margo/mshell version skew
+/// Toast when mandir's state frames stop parsing (a mandir/mshell version skew
 /// after an upgrade): otherwise tags, focus and the dock freeze at the last
 /// good state with nothing on screen saying why. Once per degraded spell.
-fn spawn_margo_sync_health_toast() {
-    let mut rx = mshell_margo_client::sync_degraded();
+fn spawn_mandir_sync_health_toast() {
+    let mut rx = mshell_mandir_client::sync_degraded();
     tokio::spawn(async move {
         while rx.changed().await.is_ok() {
             if *rx.borrow_and_update() {
                 mshell_config::toast::push_toast(mshell_config::toast::ToastEvent {
                     icon: "dialog-warning-symbolic".to_string(),
-                    title: "margo state not understood".to_string(),
+                    title: "mandir state not understood".to_string(),
                     body: Some(
-                        "The bar shows the last good state — restart mshell after upgrading margo"
+                        "The bar shows the last good state — restart mshell after upgrading mandir"
                             .to_string(),
                     ),
                     severity: mshell_config::toast::ToastSeverity::Warn,
@@ -403,12 +403,12 @@ pub fn brightness_service() -> Option<Arc<BrightnessService>> {
         .clone()
 }
 
-static MARGO_SERVICE: OnceLock<Arc<MargoService>> = OnceLock::new();
+static MANDIR_SERVICE: OnceLock<Arc<MandirService>> = OnceLock::new();
 
-pub fn margo_service() -> Arc<MargoService> {
-    MARGO_SERVICE
+pub fn mandir_service() -> Arc<MandirService> {
+    MANDIR_SERVICE
         .get()
-        .expect("MargoService not initialized")
+        .expect("MandirService not initialized")
         .clone()
 }
 
@@ -523,15 +523,15 @@ mod start_tests {
     }
 
     #[test]
-    fn margo_is_required_with_a_clear_error() {
-        assert_eq!(require_margo(Started::Ready(3u8)).unwrap(), 3);
-        let failed = require_margo::<u8>(Started::Failed("connection refused".into()))
+    fn mandir_is_required_with_a_clear_error() {
+        assert_eq!(require_mandir(Started::Ready(3u8)).unwrap(), 3);
+        let failed = require_mandir::<u8>(Started::Failed("connection refused".into()))
             .unwrap_err()
             .to_string();
-        assert!(failed.contains("margo"), "{failed}");
+        assert!(failed.contains("mandir"), "{failed}");
         assert!(failed.contains("connection refused"), "{failed}");
-        assert!(failed.contains("margo session"), "{failed}");
-        let timed_out = require_margo::<u8>(Started::TimedOut)
+        assert!(failed.contains("mandir session"), "{failed}");
+        let timed_out = require_mandir::<u8>(Started::TimedOut)
             .unwrap_err()
             .to_string();
         assert!(timed_out.contains("did not answer"), "{timed_out}");

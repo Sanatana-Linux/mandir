@@ -8,10 +8,10 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
-margo-fs.workspace = true
+mandir-fs.workspace = true
 dirs.workspace = true
 emojis = "0.7"
-mshell-margo-client.workspace = true
+mshell-mandir-client.workspace = true
 mshell-process.workspace = true
 nucleo-matcher = "0.3"
 regex.workspace = true

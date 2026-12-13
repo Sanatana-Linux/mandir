@@ -8,20 +8,20 @@
 //!
 //! ## Auto-placement
 //!
-//! Margo places outputs left-to-right by `monitorrule` order with
+//! Mandir places outputs left-to-right by `monitorrule` order with
 //! gaps where the user explicitly set `x:`/`y:`. When a layout
 //! file omits position fields, the runtime walks the rule list and
 //! puts each unplaced output flush-right of everything placed so
 //! far. We mirror that behaviour here so the preview shape matches
-//! what margo will end up producing on next reload — there's no
+//! what mandir will end up producing on next reload — there's no
 //! point teasing the user with a preview that diverges from the
 //! actual outcome.
 //!
 //! Outputs *with* explicit position are placed first, in declared
 //! order. If two collide, the second is bumped to the right edge
-//! (margo prints a warning in that case; we silently adjust). Then
+//! (mandir prints a warning in that case; we silently adjust). Then
 //! unpositioned outputs fill in left-to-right. The same algorithm
-//! niri uses, ported one-to-one to margo's monitorrule semantics.
+//! niri uses, ported one-to-one to mandir's monitorrule semantics.
 
 use crate::parser::{Layout, LayoutOutput};
 
@@ -36,9 +36,9 @@ pub struct PlacedOutput {
     pub height: i32,
 }
 
-/// Run margo's auto-placement algorithm over the layout's outputs
+/// Run mandir's auto-placement algorithm over the layout's outputs
 /// and return the resolved rectangles. Sorted by connector name
-/// so the placement is deterministic across runs (margo also
+/// so the placement is deterministic across runs (mandir also
 /// sorts internally, since hot-plug order is non-deterministic).
 pub fn place_outputs(layout: &Layout) -> Vec<PlacedOutput> {
     let mut outputs: Vec<&LayoutOutput> = layout.outputs.iter().collect();

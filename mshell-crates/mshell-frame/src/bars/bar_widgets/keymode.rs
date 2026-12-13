@@ -1,24 +1,24 @@
-//! Keymode — bar pill for margo's active keymode (`setkeymode`).
+//! Keymode — bar pill for mandir's active keymode (`setkeymode`).
 //!
 //! Shows the keymode name (e.g. "resize") while a non-default keymode is
 //! active and hides itself in the default mode, so it is only on screen
 //! while it carries information. Render-only and reactive: the mode comes
-//! from `margo_service().keymode`, mirrored from the `keymode` field margo
+//! from `mandir_service().keymode`, mirrored from the `keymode` field mandir
 //! pushes on every change. Click returns to the default keymode
 //! (`setkeymode default`) — the escape hatch when a mode's exit bind is
 //! forgotten. The change toast lives in the shell's single toast producer
 //! (`toasts.keymode`), not here, so multi-monitor bars don't toast N times.
 
 use futures::StreamExt;
-use mshell_margo_client::indicators::{DEFAULT_KEYMODE, visible_keymode};
-use mshell_services::margo_service;
+use mshell_mandir_client::indicators::{DEFAULT_KEYMODE, visible_keymode};
+use mshell_services::mandir_service;
 use relm4::gtk::Orientation;
 use relm4::gtk::prelude::{BoxExt, ButtonExt, OrientableExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
 pub(crate) struct KeymodeModel {
-    /// The mode as margo reports it; `None` before the first snapshot or on
-    /// a margo that predates the field.
+    /// The mode as mandir reports it; `None` before the first snapshot or on
+    /// a mandir that predates the field.
     mode: Option<String>,
     _orientation: Orientation,
 }
@@ -99,7 +99,7 @@ impl Component for KeymodeModel {
         sender.command(|out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = margo_service().keymode.watch();
+            let mut stream = mandir_service().keymode.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
@@ -114,7 +114,7 @@ impl Component for KeymodeModel {
         });
 
         let model = KeymodeModel {
-            mode: margo_service().keymode.get(),
+            mode: mandir_service().keymode.get(),
             _orientation: params.orientation,
         };
 
@@ -126,7 +126,7 @@ impl Component for KeymodeModel {
         match message {
             KeymodeInput::Reset => {
                 // A single non-numeric dispatch arg fills `v` (the mode).
-                mshell_margo_client::ctl::dispatch_detached("setkeymode", &[DEFAULT_KEYMODE]);
+                mshell_mandir_client::ctl::dispatch_detached("setkeymode", &[DEFAULT_KEYMODE]);
             }
         }
     }

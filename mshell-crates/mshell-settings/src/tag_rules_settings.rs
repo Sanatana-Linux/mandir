@@ -1,4 +1,4 @@
-//! Settings → Tag Rules. List editor over margo's `tagrule = …` lines — pin a
+//! Settings → Tag Rules. List editor over mandir's `tagrule = …` lines — pin a
 //! tag to a monitor and/or give it a layout, master factor or master count.
 
 use crate::compositor_conf::{read_block, write_block};

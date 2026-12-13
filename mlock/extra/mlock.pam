@@ -1,6 +1,6 @@
 #%PAM-1.0
 #
-# PAM stack for margo's screen lockers — mlock and mshell's own lock
+# PAM stack for mandir's screen lockers — mlock and mshell's own lock
 # screen — installed as /etc/pam.d/mlock.
 #
 # Both only call pam_authenticate to check the password of the user

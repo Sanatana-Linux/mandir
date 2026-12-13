@@ -38,10 +38,10 @@ pub(crate) struct LauncherSettingsModel {
 
 #[derive(Debug)]
 pub(crate) enum LauncherSettingsInput {
-    /// Clear `~/.cache/margo/launcher_usage.json`. Next launcher
+    /// Clear `~/.cache/mandir/launcher_usage.json`. Next launcher
     /// open re-creates an empty store.
     ClearFrecency,
-    /// Clear `~/.cache/margo/launcher_command_history.json`.
+    /// Clear `~/.cache/mandir/launcher_command_history.json`.
     ClearCommandHistory,
     /// Clear the in-memory clipboard history kept by
     /// `mshell_clipboard::clipboard_service()`. Effect is
@@ -134,7 +134,7 @@ impl Component for LauncherSettingsModel {
                             set_label: "Provider-based app launcher — \
                                         Apps, Windows, Calculator, \
                                         Clipboard, Scripts (>start), \
-                                        Sessions, Settings, Margo \
+                                        Sessions, Settings, Mandir \
                                         actions, Shell commands.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
@@ -1139,7 +1139,7 @@ impl Component for LauncherSettingsModel {
                 // Stat off the GTK thread: the path may be on a slow or
                 // network mount.
                 let existing = self.file_search.folders.clone();
-                let home = margo_fs::xdg::home()
+                let home = mandir_fs::xdg::home()
                     .map(|h| h.to_string_lossy().into_owned())
                     .unwrap_or_else(|| "/".into());
                 sender.oneshot_command(async move {

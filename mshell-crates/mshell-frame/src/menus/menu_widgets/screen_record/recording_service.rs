@@ -86,7 +86,7 @@ pub fn effective_backend(
 }
 
 pub fn gsr_installed() -> bool {
-    margo_fs::path::on_path("gpu-screen-recorder")
+    mandir_fs::path::on_path("gpu-screen-recorder")
 }
 
 #[cfg(test)]

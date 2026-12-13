@@ -146,7 +146,7 @@ where
     let args: Vec<OsString> = args.into_iter().map(|a| a.as_ref().to_owned()).collect();
     let wrap = should_wrap(
         std::env::var_os("INVOCATION_ID").as_deref(),
-        margo_fs::path::on_path("systemd-run"),
+        mandir_fs::path::on_path("systemd-run"),
     );
     let unit = unit_name(
         label,

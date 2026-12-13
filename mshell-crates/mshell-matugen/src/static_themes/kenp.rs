@@ -1,6 +1,6 @@
 use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
 
-/// Kenp — the author's house theme and margo's default. A dusk palette:
+/// Kenp — the author's house theme and mandir's default. A dusk palette:
 /// deep twilight blue-violet surfaces, a bioluminescent teal primary, and
 /// twilight-violet / sunset-amber / rose accents — calm and professional,
 /// with a jewel-like glow. (Formerly shipped as "Eventide"; promoted to the

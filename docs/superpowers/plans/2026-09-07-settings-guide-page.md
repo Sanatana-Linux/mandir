@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add a new "Guide" page to Settings (`mshell-crates/mshell-settings`) with four tabs — Actions, Settings, Features, Tools — browsing margo's dispatch actions, config keys, feature tour, and companion-tool `--help` output, all sourced from existing single-source-of-truth data.
+**Goal:** Add a new "Guide" page to Settings (`mshell-crates/mshell-settings`) with four tabs — Actions, Settings, Features, Tools — browsing mandir's dispatch actions, config keys, feature tour, and companion-tool `--help` output, all sourced from existing single-source-of-truth data.
 
-**Architecture:** A new Relm4 `Component` (`GuideSettingsModel` in `guide_settings.rs`) registered exactly like every existing settings page (`page!` macro arm, sidebar `Page`/`Section` entries, `PAGE_KEYWORDS` entry). Internally a plain `gtk::Stack` + `gtk::StackSwitcher` holding four tab widgets, each built by its own function in `src/guide/`. Tab 1 imports `mctl::actions::ACTIONS` directly (new path dependency). Tab 2 parses `margo/src/config.example.conf` (embedded via `include_str!`) with a small hand-written parser. Tab 3 renders a curated slice of `docs/features.md` through a small markdown-subset-to-Pango transform. Tab 4 shells out to each companion binary's `--help` off the GTK thread, mirroring `about_settings.rs`'s existing `spawn_gpu` pattern, with an added timeout.
+**Architecture:** A new Relm4 `Component` (`GuideSettingsModel` in `guide_settings.rs`) registered exactly like every existing settings page (`page!` macro arm, sidebar `Page`/`Section` entries, `PAGE_KEYWORDS` entry). Internally a plain `gtk::Stack` + `gtk::StackSwitcher` holding four tab widgets, each built by its own function in `src/guide/`. Tab 1 imports `mctl::actions::ACTIONS` directly (new path dependency). Tab 2 parses `mandir/src/config.example.conf` (embedded via `include_str!`) with a small hand-written parser. Tab 3 renders a curated slice of `docs/features.md` through a small markdown-subset-to-Pango transform. Tab 4 shells out to each companion binary's `--help` off the GTK thread, mirroring `about_settings.rs`'s existing `spawn_gpu` pattern, with an added timeout.
 
 **Tech Stack:** Rust, GTK4 (`gtk4-rs` crate re-exported as `relm4::gtk`), Relm4 (`Component` trait, `#[relm4::component]` macro), `gio::ListStore` + `glib::BoxedAnyObject` + `gtk::CustomFilter` + `gtk::SignalListItemFactory` for the two searchable lists.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Every phase ends with: `cargo test -p mshell-settings`, `cargo clippy -p mshell-settings --all-targets -- -D warnings`, `cargo +1.95.0 fmt --all -- --check`, `bash scripts/panic-ratchet.sh`.
-- No hand-copied documentation content anywhere — every tab derives from an existing source (`mctl::actions::ACTIONS`, `margo/src/config.example.conf`, `docs/features.md`). If a task would require typing out feature/setting descriptions by hand, that's a sign the task is wrong.
+- No hand-copied documentation content anywhere — every tab derives from an existing source (`mctl::actions::ACTIONS`, `mandir/src/config.example.conf`, `docs/features.md`). If a task would require typing out feature/setting descriptions by hand, that's a sign the task is wrong.
 - New files follow the existing flat/`page_name.rs` + `page_name/supporting_module.rs` convention already used by `net/` + `network_settings.rs` — not a new directory-per-page convention.
 - `Action` fields (from `mctl/src/actions.rs`): `pub struct Action { name: &'static str, aliases: &'static [&'static str], args: &'static str, group: Group, summary: &'static str, detail: &'static str }`, `pub const ACTIONS: &[Action]`, `pub enum Group { Tag, Focus, Layout, Scroller, Window, Scratchpad, Overview, System }` with `impl Group { pub const fn label(self) -> &'static str }`.
 - Relm4 `Component` shape used throughout this codebase (verified against `about_settings.rs`): `fn init(params: Self::Init, root: Self::Root, sender: ComponentSender<Self>) -> ComponentParts<Self>`, `fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root)`, a `view! { #[root] ... }` block, `let widgets = view_output!();` inside `init`.
@@ -89,7 +89,7 @@ pub mod config_parser;
 Create `mshell-crates/mshell-settings/src/guide/config_parser.rs` with just the test module first (the empty `parse` stub below makes them compile but fail on assertions):
 
 ```rust
-//! Turns `margo/src/config.example.conf` into structured sections/keys for
+//! Turns `mandir/src/config.example.conf` into structured sections/keys for
 //! the Guide page's Settings tab. Deliberately ignores directive lines
 //! (`bind`, `windowrule`, `tagrule`, `layerrule`, `monitorrule`,
 //! `mousebind`, `gesturebind`, `axisbind`, `source`, `include`) — those are
@@ -309,7 +309,7 @@ Run a throwaway check that the parser doesn't panic on the actual 1500-line file
 ```bash
 cat > /tmp/parser_smoke.rs << 'EOF'
 fn main() {
-    let src = include_str!("/repo/archive/.kod/margo/margo/src/config.example.conf");
+    let src = include_str!("/repo/archive/.kod/mandir/mandir/src/config.example.conf");
     let sections = mshell_settings::guide::config_parser::parse(src);
     println!("{} sections", sections.len());
     let total_keys: usize = sections.iter().map(|s| s.keys.len()).sum();
@@ -356,10 +356,10 @@ Create `mshell-crates/mshell-settings/src/guide_settings.rs`:
 ```rust
 //! Settings → Guide.
 //!
-//! A browsable, searchable reference for what margo can do — dispatch
+//! A browsable, searchable reference for what mandir can do — dispatch
 //! actions, config keys, a feature tour, and companion-tool `--help`
 //! output. Every tab derives from an existing single-source-of-truth
-//! (`mctl::actions::ACTIONS`, `margo/src/config.example.conf`,
+//! (`mctl::actions::ACTIONS`, `mandir/src/config.example.conf`,
 //! `docs/features.md`) rather than hand-copied text, so it can't drift
 //! the way prose docs elsewhere in this project have drifted before.
 //! See `docs/superpowers/specs/2026-09-07-settings-guide-page-design.md`.
@@ -417,7 +417,7 @@ impl Component for GuideSettingsModel {
                     },
                     gtk::Label {
                         add_css_class: "settings-hero-subtitle",
-                        set_label: "Browse everything margo can do.",
+                        set_label: "Browse everything mandir can do.",
                         set_halign: gtk::Align::Start,
                         set_xalign: 0.0,
                         set_wrap: true,
@@ -767,7 +767,7 @@ Create `mshell-crates/mshell-settings/src/guide/config_tab.rs`. This mirrors `ac
 
 ```rust
 //! Settings -> Guide -> Settings: every `config.conf` key from
-//! `margo/src/config.example.conf`, grouped by its own section dividers,
+//! `mandir/src/config.example.conf`, grouped by its own section dividers,
 //! searchable, click-to-expand.
 
 use super::config_parser::{self, ConfigKey};
@@ -782,7 +782,7 @@ struct Row {
 }
 
 pub fn build() -> gtk::Widget {
-    let source = include_str!("../../../../margo/src/config.example.conf");
+    let source = include_str!("../../../../mandir/src/config.example.conf");
     let sections = config_parser::parse(source);
 
     let store = gio::ListStore::new::<glib::BoxedAnyObject>();
@@ -909,14 +909,14 @@ Note the `include_str!` path: `config_tab.rs` lives at
 `mshell-crates/mshell-settings/src/guide/config_tab.rs`, one directory
 deeper than `guide_settings.rs`, so it needs **four** `..` segments
 (not the three verified for `guide_settings.rs`'s own depth in the
-spec) to reach the workspace root: `../../../../margo/src/config.example.conf`.
+spec) to reach the workspace root: `../../../../mandir/src/config.example.conf`.
 Verify this before running the build:
 
 ```bash
-realpath --relative-to=mshell-crates/mshell-settings/src/guide margo/src/config.example.conf
+realpath --relative-to=mshell-crates/mshell-settings/src/guide mandir/src/config.example.conf
 ```
 
-Expected output: `../../../../margo/src/config.example.conf` — if it differs, use whatever this command actually prints instead of the path shown above.
+Expected output: `../../../../mandir/src/config.example.conf` — if it differs, use whatever this command actually prints instead of the path shown above.
 
 - [ ] **Step 3: Wire the tab into the stack**
 
@@ -1485,7 +1485,7 @@ Add `pub mod tools;` to `guide/mod.rs`.
 Create `mshell-crates/mshell-settings/src/guide/tools.rs`:
 
 ```rust
-//! Settings -> Guide -> Tools: live `--help` output for margo's companion
+//! Settings -> Guide -> Tools: live `--help` output for mandir's companion
 //! binaries. None of these expose a structured catalogue the way
 //! `mctl::actions` does, and several aren't confirmed to use `clap`, so
 //! this runs the real binary and shows its output verbatim rather than
@@ -1495,8 +1495,8 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 /// The companion binaries a user would actually run themselves --
-/// excludes `margo`/`mshell` (not standalone CLI tools), `margo-portal`/
-/// `mshellshare` (backend daemons, no user-facing CLI), `start-margo` (a
+/// excludes `mandir`/`mshell` (not standalone CLI tools), `mandir-portal`/
+/// `mshellshare` (backend daemons, no user-facing CLI), `start-mandir` (a
 /// supervisor process), `mgreet` (a graphical greeter with no desktop
 /// session to run it from), and `mvisual` (an internal debugging helper).
 pub const TOOLS: &[&str] = &[

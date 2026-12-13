@@ -19,7 +19,7 @@
 //! flips on/off — UFW enable/disable via pkexec, Podman stops the running
 //! machine(s)).
 //!
-//! Dark Mode is a full labeled toggle tile. Mirror toggles margo's output
+//! Dark Mode is a full labeled toggle tile. Mirror toggles mandir's output
 //! mirroring (laptop panel onto the external display) and shows the
 //! running `source → target` pair.
 //! Do Not Disturb is `.wide` (spans 2 columns).
@@ -512,7 +512,7 @@ impl Component for ControlCenterTilesModel {
 
             ControlCenterTilesInput::ClickMirror => {
                 // Toggle, then re-probe so the tile shows the new pair (or
-                // why margo refused, e.g. no second display).
+                // why mandir refused, e.g. no second display).
                 sender.command(|out, _shutdown| async move {
                     let (subtitle, active) = toggle_mirror_and_probe().await;
                     let _ = out.send(ControlCenterTilesCommandOutput::MirrorRefreshed(

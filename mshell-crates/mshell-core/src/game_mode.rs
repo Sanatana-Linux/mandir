@@ -2,7 +2,7 @@
 //!
 //! One toggle that, while engaged: drops compositor effects (animations / blur
 //! / shadows, optional tearing) via a managed `conf.d/gamemode.conf` fragment
-//! margo sources after `config.conf` so it wins; turns on Do Not Disturb;
+//! mandir sources after `config.conf` so it wins; turns on Do Not Disturb;
 //! holds the idle inhibitor; and, each opt-in, switches the power profile,
 //! hides the bars and the dock, holds the OSD back and tears down the shell's
 //! wallpaper windows. Entering can also pause media and clear the popups on
@@ -46,13 +46,13 @@ pub(crate) fn hides() -> (bool, bool) {
         .unwrap_or_default()
 }
 
-fn margo_dir() -> PathBuf {
-    let base = margo_fs::xdg::config_home();
-    base.join("margo")
+fn mandir_dir() -> PathBuf {
+    let base = mandir_fs::xdg::config_home();
+    base.join("mandir")
 }
 
 fn fragment_path() -> PathBuf {
-    margo_dir().join("conf.d").join("gamemode.conf")
+    mandir_dir().join("conf.d").join("gamemode.conf")
 }
 
 /// `true` if `config.conf` already `source`s our fragment (whitespace-tolerant).
@@ -73,7 +73,7 @@ fn config_sources_us(text: &str) -> bool {
 /// make sure `config.conf` sources it once. `Err` with a message if any file
 /// write fails.
 fn write_fragment(fragment: plan::Fragment) -> Result<(), String> {
-    let dir = margo_dir();
+    let dir = mandir_dir();
     let frag = fragment_path();
     if let Some(parent) = frag.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -114,7 +114,7 @@ fn write_fragment(fragment: plan::Fragment) -> Result<(), String> {
 }
 
 fn reload() {
-    mshell_margo_client::ctl::reload_config_detached();
+    mshell_mandir_client::ctl::reload_config_detached();
 }
 
 fn spawn_idle(enable: bool) {

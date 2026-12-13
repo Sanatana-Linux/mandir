@@ -276,7 +276,7 @@ fn gsr_argv(args: &WfRecorderArgs, path: &Path, audio: &[String]) -> Vec<std::ff
 }
 
 /// Prefix of the private null sink wf-recorder records a mix from.
-const MIX_SINK_PREFIX: &str = "margo_rec_mix";
+const MIX_SINK_PREFIX: &str = "mandir_rec_mix";
 
 /// `pactl` argv lists that build the mix for wf-recorder: one null sink
 /// named `sink`, then one loopback per (resolved) source into it. Record
@@ -286,7 +286,7 @@ fn mix_plan(sources: &[String], sink: &str) -> Vec<Vec<String>> {
         "load-module".to_string(),
         "module-null-sink".to_string(),
         format!("sink_name={sink}"),
-        "sink_properties=device.description=margo-recording-mix".to_string(),
+        "sink_properties=device.description=mandir-recording-mix".to_string(),
     ]];
     for src in sources {
         plan.push(vec![
@@ -620,15 +620,15 @@ mod tests {
 
     #[test]
     fn mix_plan_is_one_null_sink_then_a_loopback_per_source() {
-        let plan = mix_plan(&["d.monitor".into(), "mic".into()], "margo_rec_mix_7");
+        let plan = mix_plan(&["d.monitor".into(), "mic".into()], "mandir_rec_mix_7");
         assert_eq!(plan.len(), 3);
         assert_eq!(
             plan[0],
             [
                 "load-module",
                 "module-null-sink",
-                "sink_name=margo_rec_mix_7",
-                "sink_properties=device.description=margo-recording-mix"
+                "sink_name=mandir_rec_mix_7",
+                "sink_properties=device.description=mandir-recording-mix"
             ]
         );
         assert_eq!(
@@ -637,7 +637,7 @@ mod tests {
                 "load-module",
                 "module-loopback",
                 "source=d.monitor",
-                "sink=margo_rec_mix_7"
+                "sink=mandir_rec_mix_7"
             ]
         );
         assert_eq!(plan[2][2], "source=mic");
@@ -651,8 +651,8 @@ mod tests {
         // Captured shape: pipewire's own modules print multi-line args.
         let list = "1\tlibpipewire-module-rt\t{\n            nice.level    = -11\n            rt.prio       = 88\n\
                     536870912\tmodule-always-sink\t\n\
-                    536870913\tmodule-null-sink\tsink_name=margo_rec_mix_42 sink_properties=device.description=margo-recording-mix\n\
-                    536870914\tmodule-loopback\tsource=x.monitor sink=margo_rec_mix_42 latency_msec=20\n\
+                    536870913\tmodule-null-sink\tsink_name=mandir_rec_mix_42 sink_properties=device.description=mandir-recording-mix\n\
+                    536870914\tmodule-loopback\tsource=x.monitor sink=mandir_rec_mix_42 latency_msec=20\n\
                     536870915\tmodule-loopback\tsource=y sink=speakers\n\
                     536870916\tmodule-null-sink\tsink_name=other\n";
         assert_eq!(stale_mix_modules(list), [536_870_913, 536_870_914]);

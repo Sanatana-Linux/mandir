@@ -310,7 +310,7 @@
     // line under them in plain label-small — but the primitive paints
     // BOTH in --on-surface, so heading and description read at the same
     // strength. NOTE: --on-surface-variant is NOT a reliable muted tier —
-    // several shipped schemes (e.g. Margo) map it to the exact same hex
+    // several shipped schemes (e.g. Mandir) map it to the exact same hex
     // as --on-surface. Blend toward the page surface instead: a 62% mix
     // is a guaranteed step down in contrast on every palette, light or
     // dark, while still tracking the theme. Scoped to settings pages;

@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn multi_button_pill_only_describes_the_group() {
-        // Tags / tray: labelling the first tag "Margo Tags" would hide its
+        // Tags / tray: labelling the first tag "Mandir Tags" would hide its
         // number, and a root tooltip would cover the items' own.
         assert_eq!(
             pill_naming(5, true, false),

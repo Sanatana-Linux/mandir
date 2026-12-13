@@ -570,14 +570,14 @@ impl Component for NotesMenuWidgetModel {
             NotesMenuWidgetInput::ExportTodos(fmt) => {
                 let text = export_todos(&self.state, None, fmt);
                 let dir = glib::user_special_dir(glib::UserDirectory::Documents)
-                    .or_else(margo_fs::xdg::home)
+                    .or_else(mandir_fs::xdg::home)
                     .unwrap_or_else(|| std::path::PathBuf::from("."));
                 let path = dir.join(export_file_name(chrono::Local::now().naive_local(), fmt));
                 sender.oneshot_command(async move {
                     let res = tokio::task::spawn_blocking(move || {
                         std::fs::create_dir_all(&dir)
                             .and_then(|()| {
-                                margo_fs::atomic_write::atomic_write(&path, text.as_bytes())
+                                mandir_fs::atomic_write::atomic_write(&path, text.as_bytes())
                             })
                             .map(|()| path)
                             .map_err(|e| e.to_string())

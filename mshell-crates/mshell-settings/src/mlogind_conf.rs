@@ -5,7 +5,7 @@
 //! a serializer: it replaces exactly the `key = value` lines it manages
 //! (creating the key or its `[section]` when missing) and leaves every other
 //! byte — comments, unknown keys, ordering — untouched. Same philosophy as
-//! `compositor_conf.rs` for margo's `.conf`.
+//! `compositor_conf.rs` for mandir's `.conf`.
 //!
 //! Reading is a matching section-aware scan. Only the handful of value shapes
 //! the Login page needs are parsed (basic strings, booleans, integers); a

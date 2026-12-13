@@ -1,10 +1,10 @@
-# Margo CI — build / test / clippy / config-validate.
+# Mandir CI — build / test / clippy / config-validate.
 #
 # Runs inside an Arch Linux container (not ubuntu-latest) on purpose:
 # the GTK shell crates (mshell, mpicker, mvisual, …) use gtk4-rs 0.11
 # with its `v4_20` feature, which needs GTK >= 4.20 at build time. GitHub's
 # Ubuntu runners ship GTK 4.14, so a `--workspace` build can't link there. Arch always
-# tracks current GTK (4.22+) and is margo's real target distro
+# tracks current GTK (4.22+) and is mandir's real target distro
 # (CachyOS/Arch), so the whole workspace builds and the full test suite
 # runs against the same library versions users get.
 #
@@ -95,7 +95,7 @@ jobs:
       # Building the compositor and the GTK/tokio shell stack in one
       # cargo invocation lets feature unification enable shell-only
       # features (tokio, zbus via mpicker → mshell-screenshot → wayle-*)
-      # on the compositor's shared deps, producing a margo binary that
+      # on the compositor's shared deps, producing a mandir binary that
       # differs from what the package ships. This split mirrors the
       # PKGBUILD so CI validates the real production build configuration.
       #
@@ -141,9 +141,9 @@ jobs:
         # fuzz/ is its own workspace (cargo-fuzz needs nightly to *run* it,
         # soak.yml does that weekly), so nothing above compiles it. Check the
         # targets, test their input filter and fmt-check them here so they
-        # can't rot. Not --locked: fuzz/Cargo.lock records margo-config (a
+        # can't rot. Not --locked: fuzz/Cargo.lock records mandir-config (a
         # path dependency), whose version moves with every release; cargo
-        # updates that entry and whatever margo-config newly requires, and
+        # updates that entry and whatever mandir-config newly requires, and
         # keeps every other entry as locked.
         run: |
           cargo check --manifest-path fuzz/Cargo.toml --all-targets
@@ -189,7 +189,7 @@ jobs:
           ./scripts/panic-ratchet.sh
 
       - name: file size (gate)
-        # margo/src/state.rs (and any other file listed in
+        # mandir/src/state.rs (and any other file listed in
         # scripts/file-size-limits.txt) may not exceed its line limit; a
         # commit that raises a limit must carry a `FILE-SIZE-RAISE: <reason>`
         # trailer, checked from the PR base or, on a push, the previous tip.
@@ -233,10 +233,10 @@ jobs:
         run: |
           if [ -f assets/example/config.conf ]; then
             CFG=assets/example/config.conf
-          elif [ -f margo/src/config.example.conf ]; then
-            CFG=margo/src/config.example.conf
+          elif [ -f mandir/src/config.example.conf ]; then
+            CFG=mandir/src/config.example.conf
           else
-            CFG=/tmp/margo-min.conf
+            CFG=/tmp/mandir-min.conf
             cat > "$CFG" <<'EOF'
           # Minimal smoke config used by CI when no example ships.
           modkey = super
@@ -255,7 +255,7 @@ jobs:
   # cfg(feature = "wasm-plugins") code are built, linted and tested here —
   # against the real guest fixtures (tests/fixtures/*-guest, built for
   # wasm32-wasip2), so the host <-> guest contract (wit/world.wit) is
-  # exercised end to end. MARGO_REQUIRE_WASM_FIXTURES makes a fixture that
+  # exercised end to end. MANDIR_REQUIRE_WASM_FIXTURES makes a fixture that
   # failed to appear a test failure instead of a silent skip.
   wasm:
     name: wasm plugins (host + guests, arch)
@@ -263,7 +263,7 @@ jobs:
     container: archlinux:base-devel
     timeout-minutes: 40
     env:
-      MARGO_REQUIRE_WASM_FIXTURES: "1"
+      MANDIR_REQUIRE_WASM_FIXTURES: "1"
     steps:
       # Same build deps as `check`: mshell-frame links the full GTK stack.
       - name: System dependencies (pacman)
@@ -341,7 +341,7 @@ jobs:
   # scripts run during `check`), on the same build groups as install.sh.
   # testing, not sid: sid carries half-done library transitions (e.g. gdcm
   # 3.0 -> 3.2 left libopencv-dev, which libgstreamer-plugins-bad1.0-dev
-  # needs, uninstallable), so the job failed for reasons outside margo.
+  # needs, uninstallable), so the job failed for reasons outside mandir.
   # testing only takes a package once its transition is complete.
   debian:
     name: install.sh deps + check (debian testing)

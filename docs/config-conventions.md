@@ -1,11 +1,11 @@
 # Config conventions
 
 > **Binding spec — read before touching config.** This is the config-layer
-> counterpart to [`mshell-crates/mshell-frame/DESIGN.md`](https://github.com/kenanpelit/margo/blob/main/mshell-crates/mshell-frame/DESIGN.md)
+> counterpart to [`mshell-crates/mshell-frame/DESIGN.md`](https://github.com/kenanpelit/mandir/blob/main/mshell-crates/mshell-frame/DESIGN.md)
 > (which governs UI). It covers *who owns which file*, *what is machine-written
 > vs hand-edited*, *where a new knob goes*, and *what must never be merged*.
 > When a task touches config — adding a setting, a Settings page, a managed
-> fragment, or reorganising `~/.config/margo` — follow these rules without
+> fragment, or reorganising `~/.config/mandir` — follow these rules without
 > re-deriving them.
 >
 > User-facing docs are separate: [`configuration.md`](configuration.md) (a
@@ -17,33 +17,33 @@
 There are **two unrelated config systems**, both exporting types named
 `Config` / `Menu` / `Position`. Always verify the import path.
 
-| | `margo-config` | `mshell-config` |
+| | `mandir-config` | `mshell-config` |
 |---|---|---|
-| Owner | compositor (`margo`) | shell (`mshell`) |
+| Owner | compositor (`mandir`) | shell (`mshell`) |
 | Format | plain-text `key = value` `.conf` (PCRE2 window rules) | YAML profiles |
-| File | `~/.config/margo/config.conf` (+ sourced fragments) | `~/.config/margo/mshell/profiles/<name>.yaml` |
+| File | `~/.config/mandir/config.conf` (+ sourced fragments) | `~/.config/mandir/mshell/profiles/<name>.yaml` |
 | Live edit | `mctl reload` re-parses | `reactive_stores` store, hot |
 | Add a knob | §4 | §5 |
 
-A compositor behaviour → `margo-config`. A shell/bar/menu behaviour →
+A compositor behaviour → `mandir-config`. A shell/bar/menu behaviour →
 `mshell-config`. They never share a struct.
 
-## 1. Who owns each file in `~/.config/margo`
+## 1. Who owns each file in `~/.config/mandir`
 
 Most files are **not interchangeable clutter** — each is owned by a specific
 binary and several are **machine-written**. Do not move or merge across owners.
 
 | Path | Owner | Written by | Hand-edit? |
 |---|---|---|---|
-| `config.conf` | margo | user (often a **dotfiles symlink**) | yes |
-| `conf.d/colors.conf` | margo (sourced) | **matugen** (wallpaper palette) | no — regenerated |
-| `conf.d/taglayouts.conf` | margo (sourced) | **mshell** (Settings → Tiling Layout) | tolerated |
-| `conf.d/mlayout.conf` | margo (sourced) | `mlayout` (active-layout symlink → `../layouts/…`) | no — runtime state |
-| `binds.d/*.conf` | margo (sourced) | **plugin manager** (plugin keybinds) | tolerated |
+| `config.conf` | mandir | user (often a **dotfiles symlink**) | yes |
+| `conf.d/colors.conf` | mandir (sourced) | **matugen** (wallpaper palette) | no — regenerated |
+| `conf.d/taglayouts.conf` | mandir (sourced) | **mshell** (Settings → Tiling Layout) | tolerated |
+| `conf.d/mlayout.conf` | mandir (sourced) | `mlayout` (active-layout symlink → `../layouts/…`) | no — runtime state |
+| `binds.d/*.conf` | mandir (sourced) | **plugin manager** (plugin keybinds) | tolerated |
 | `layouts/layout_*.conf` | `mlayout` | `mlayout` (+ user-saved) | yes |
 
 `config.conf` also has one machine-writer of its own: `mctl config
-rollback` (`$XDG_STATE_HOME/margo/config-generations/` holds the
+rollback` (`$XDG_STATE_HOME/mandir/config-generations/` holds the
 history it restores from — see the config-generations-rollback spec).
 Unlike the fragments above, it overwrites `config.conf` itself — a
 rollback can clobber hand-edits made since the last successful boot or
@@ -51,12 +51,12 @@ rollback can clobber hand-edits made since the last successful boot or
 `config.conf` is one, landing the change in whatever file the symlink
 points at.
 
-Margo's own `source`d fragments are grouped under `conf.d/` (matugen
+Mandir's own `source`d fragments are grouped under `conf.d/` (matugen
 colors, mshell taglayouts, the mlayout active-layout symlink); plugin
 keybinds keep their own `binds.d/`; monitor-arrangement snapshots live in
 `layouts/`. `config.conf` itself stays at the config-dir root (that's what
-`margo -c` reads). `mlock.conf` / `mlogind-variables.toml` / `mpower.toml` are
-**not** margo config — they're separate tools' files that happen to share the
+`mandir -c` reads). `mlock.conf` / `mlogind-variables.toml` / `mpower.toml` are
+**not** mandir config — they're separate tools' files that happen to share the
 dir, so they stay at the root, not in `conf.d/`.
 | `mlock.conf` | `mlock` | user | yes |
 | `mlogind-variables.toml` | `mlogind` | user | yes |
@@ -70,14 +70,14 @@ dir, so they stay at the root, not in `conf.d/`.
 merging machine-written fragments into `config.conf` **breaks the writer**
 (matugen, mshell, the plugin manager hardcode their output paths). Don't.
 
-### Where `~/.config/margo` really is
+### Where `~/.config/mandir` really is
 
-Every binary resolves the dir through **`margo_fs::xdg`**:
-`$XDG_CONFIG_HOME/margo` when that variable is set, non-empty and absolute,
-else `$HOME/.config/margo` (the same rule for `XDG_DATA_HOME`,
+Every binary resolves the dir through **`mandir_fs::xdg`**:
+`$XDG_CONFIG_HOME/mandir` when that variable is set, non-empty and absolute,
+else `$HOME/.config/mandir` (the same rule for `XDG_DATA_HOME`,
 `XDG_STATE_HOME`, `XDG_CACHE_HOME`; `XDG_RUNTIME_DIR` has no home fallback).
-margo's `resolve_config_path`, the mshell profiles and every Settings page
-use it, so Settings never edits a `config.conf` margo doesn't read. Don't
+mandir's `resolve_config_path`, the mshell profiles and every Settings page
+use it, so Settings never edits a `config.conf` mandir doesn't read. Don't
 hand-roll `env::var("XDG_…")` — `scripts/design-lint.sh` L11 fails on it.
 
 ## 2. Hand-edited vs machine-written fragments
@@ -95,7 +95,7 @@ source = binds.d/<plugin>.conf    # plugin-manager-written
   Their path is hardcoded in the writer. Never inline them into `config.conf`
   and never relocate them without changing the writer too.
 - **`config.conf` is frequently a symlink into a dotfiles repo** (e.g.
-  `arch-config/…/margo/config.conf`). Treat it as possibly-not-writable-in-place:
+  `arch-config/…/mandir/config.conf`). Treat it as possibly-not-writable-in-place:
   editing it edits the dotfiles repo, and the paths it `source`s are part of
   that repo's contract. Don't restructure sourced paths without coordinating.
 
@@ -105,14 +105,14 @@ When the **shell** needs to drive **compositor** config (a Settings page that
 writes a `.conf`), do NOT reach into the compositor — they are separate worlds
 (§0). Instead:
 
-1. Write a managed fragment under `~/.config/margo/conf.d/<name>.conf`
+1. Write a managed fragment under `~/.config/mandir/conf.d/<name>.conf`
    (mshell owns it; create `conf.d/` if missing).
 2. Ensure `config.conf` `source`s it once (`source = conf.d/<name>.conf`,
    append-if-missing, whitespace-tolerant check — see `config_sources_us`).
-3. Ask margo to reload: `compositor_conf::reload()` in Settings, or
-   `mshell_margo_client::ctl::reload_config_detached()` elsewhere — the
-   in-process `mctl reload` (a `dispatch reload_config` over margo's socket on
-   a background thread; margo validates and keeps the old config on errors).
+3. Ask mandir to reload: `compositor_conf::reload()` in Settings, or
+   `mshell_mandir_client::ctl::reload_config_detached()` elsewhere — the
+   in-process `mctl reload` (a `dispatch reload_config` over mandir's socket on
+   a background thread; mandir validates and keeps the old config on errors).
    Don't fork `mctl` for it (`mctl config reload` is not even a subcommand).
 
 Examples: `taglayouts.conf` (Tiling Layout), `binds.d/` (plugin keybinds),
@@ -121,21 +121,21 @@ pages; shell-owned settings instead go through `config_manager()` (the
 reactive store), never a managed `.conf`.
 
 `mctl reload` re-parses config **in the running binary** — it does **not**
-pick up new *compositor code*. A compositor behaviour change needs a margo
+pick up new *compositor code*. A compositor behaviour change needs a mandir
 rebuild + relogin; only config values are live via reload.
 
-## 4. Adding a compositor knob (`margo-config`)
+## 4. Adding a compositor knob (`mandir-config`)
 
 Touch all four or the knob silently no-ops / fails validation:
 
-1. `margo-config/src/types.rs` — field on the `Config` struct **and** its
+1. `mandir-config/src/types.rs` — field on the `Config` struct **and** its
    `Default`.
-2. `margo-config/src/parser.rs` — a `match` arm in `parse_line` **and** add the
+2. `mandir-config/src/parser.rs` — a `match` arm in `parse_line` **and** add the
    key to the `KNOWN` keys array.
-3. `margo-config/src/validator.rs` — add the key to the known-keys `matches!`
+3. `mandir-config/src/validator.rs` — add the key to the known-keys `matches!`
    list (else `mctl check-config` flags it and **`reload_config` returns early
    before applying anything** — a real failure mode).
-4. Consume it in `margo/src/…` (and re-apply on `reload_config` if it should be
+4. Consume it in `mandir/src/…` (and re-apply on `reload_config` if it should be
    live, not only at startup — see §6).
 
 ## 5. Adding a shell knob (`mshell-config`)
@@ -188,7 +188,7 @@ Touch all four or the knob silently no-ops / fails validation:
 ## 7. mlayout (monitor arrangement) convention
 
 - Named layouts are `layout_<slug>.conf` files in
-  `~/.config/margo/layouts/`; `mlayout` scans that subdir (`gather_layouts`).
+  `~/.config/mandir/layouts/`; `mlayout` scans that subdir (`gather_layouts`).
 - The **active** layout is the `conf.d/mlayout.conf` **symlink** → the chosen
   `../layouts/layout_<slug>.conf` (relative target, dotfiles-portable);
   `config.conf` `source = conf.d/mlayout.conf` picks it up. The symlink *is*
@@ -199,7 +199,7 @@ Touch all four or the knob silently no-ops / fails validation:
 
 ## 8. Plugin install = runtime files only
 
-Installed plugins live in `~/.config/margo/mshell/plugins/<key>/`. The shell
+Installed plugins live in `~/.config/mandir/mshell/plugins/<key>/`. The shell
 runs only the `manifest.toml`, the wasm `entry`, and any scripts/assets the
 manifest references (`*.sh`, `sounds/`, …). The install copy
 (`mshell-plugins/src/git.rs::copy_dir_all`) **skips plugin source** (`src/`,
@@ -218,8 +218,8 @@ table —
 - shell: field paths written in `update_config(|c| c.a.b = …)` closures and
   `reactive_settings! { group: g, … => key }` bindings → JSON pointers
   `/a/b`, `/g/key`;
-- compositor: string literals that are margo options
-  (`margo-config` `OPTION_KEYS`) in a page that edits `config.conf`.
+- compositor: string literals that are mandir options
+  (`mandir-config` `OPTION_KEYS`) in a page that edits `config.conf`.
 
 Rules:
 
@@ -235,7 +235,7 @@ Rules:
   the page's generated scope.
 - Defaults on a compositor key **comments the line out** in `config.conf`
   (never deletes it — §2, it may be a dotfiles symlink) and runs
-  `mctl reload`; margo's built-in default applies. Shell keys are set back
+  `mctl reload`; mandir's built-in default applies. Shell keys are set back
   to `Config::default()`.
 
 ## 10. Quick checklist

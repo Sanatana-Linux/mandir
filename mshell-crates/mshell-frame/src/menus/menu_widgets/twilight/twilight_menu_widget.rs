@@ -1,6 +1,6 @@
 //! Twilight menu widget — the panel content for `MenuType::Twilight`.
 //!
-//! Quick controls for margo's blue-light filter: a master on/off, the
+//! Quick controls for mandir's blue-light filter: a master on/off, the
 //! live temperature / phase / mode readout, a source-mode selector
 //! (Auto / Manual / Static / Schedule), a temperature slider that
 //! previews live, and "Resume schedule" to drop any preview override.
@@ -23,7 +23,7 @@ const POLL: Duration = Duration::from_secs(2);
 const TEMP_DEBOUNCE_MS: u64 = 120;
 /// After a user action (mode / toggle), ignore poll results this long
 /// so the optimistic UI isn't clobbered by an in-flight stale read
-/// before margo has applied the change + refreshed state.json.
+/// before mandir has applied the change + refreshed state.json.
 const SETTLE: Duration = Duration::from_millis(1200);
 
 pub(crate) struct TwilightMenuWidgetModel {

@@ -1,12 +1,12 @@
 //! Settings → Tune — the folder-first music player (`mtune`).
 //!
-//! Edits `~/.config/margo/mtune.toml` directly (mtune's own config world,
+//! Edits `~/.config/mandir/mtune.toml` directly (mtune's own config world,
 //! like `mpower.toml` — NOT `config_manager()`). Library-root changes are
-//! also pushed to a running mtune over `org.margo.Tune::SetLibraryRoots`
+//! also pushed to a running mtune over `org.mandir.Tune::SetLibraryRoots`
 //! so it rescans immediately; the other knobs take effect on mtune's next
 //! launch.
 
-use margo_fs::side_file::{self, SaveError, SideLoad};
+use mandir_fs::side_file::{self, SaveError, SideLoad};
 use mshell_services::mtune::mtune_service;
 use mshell_services::tokio_rt_spawn;
 use relm4::gtk::glib;
@@ -83,8 +83,8 @@ fn default_true() -> bool {
 }
 
 fn config_path() -> PathBuf {
-    let base = margo_fs::xdg::config_home();
-    base.join("margo").join("mtune.toml")
+    let base = mandir_fs::xdg::config_home();
+    base.join("mandir").join("mtune.toml")
 }
 
 /// Load mtune.toml. A file that does not parse shows defaults (with a
@@ -179,7 +179,7 @@ impl Component for MtuneSettingsModel {
                     set_spacing: 16,
                     gtk::Image {
                         add_css_class: "settings-hero-icon",
-                        set_icon_name: Some("org.margo.Tune-symbolic"),
+                        set_icon_name: Some("org.mandir.Tune-symbolic"),
                         set_valign: gtk::Align::Center,
                     },
                     gtk::Box {

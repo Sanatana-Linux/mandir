@@ -11,7 +11,7 @@ the same widget components.
 ## Goal
 
 The design *system* (DESIGN.md, 819 lines) is already mature and specifies tokens, surface
-elevation, the severity ladder, attention hierarchy, and Margo identity. The dashboard does not
+elevation, the severity ladder, attention hierarchy, and Mandir identity. The dashboard does not
 fully *conform* to it, and two token gaps make conformance impossible. This work closes the gaps
 and normalizes the dashboard widgets — design-system stabilization, not new features.
 
@@ -68,7 +68,7 @@ Update DESIGN.md §2 severity ladder: calm = `--on-surface-variant`, warn = `--w
 danger = `--error`; positive = `--success`. Note these are stable (not matugen-tinted) by design.
 
 ### Surface tiers (`01-tokens/_colors.scss` static baseline → 3 distinct steps)
-Re-step the Margo baseline so elevation reads even on the default theme:
+Re-step the Mandir baseline so elevation reads even on the default theme:
 ```css
 --surface-container-lowest: #232530;
 --surface-container-low:    #2b2d39;
@@ -77,7 +77,7 @@ Re-step the Margo baseline so elevation reads even on the default theme:
 --surface-container-highest:#44475A;
 ```
 (Exact hexes may be nudged for harmony; the rule is low < container < high, visibly stepped. Keep
-`mshell-matugen/src/static_themes/margo.rs` in sync if it mirrors these slots.)
+`mshell-matugen/src/static_themes/mandir.rs` in sync if it mirrors these slots.)
 
 ## B) Conformance + elevation hierarchy (shared widgets)
 
@@ -140,7 +140,7 @@ where a widget already animates in Rust). No new physics engine.
 ## Decomposition (one PR, ~8 tasks)
 
 1. **Token foundation** — `--space-*` (sizing), `--warning`/`--success` (colors), re-stepped
-   surface tiers; DESIGN.md §1/§2 updates; sync `static_themes/margo.rs`. Build `mshell-style`.
+   surface tiers; DESIGN.md §1/§2 updates; sync `static_themes/mandir.rs`. Build `mshell-style`.
 2. **Widget card contract + elevation** — `.dash-card` mixin/class; assign primary/secondary tiers;
    apply in `_overview_intel`/`_mshelldash`.
 3. **System/CPU conformance + semantic** — `_system_status`, `_cpu_dashboard` to tokens; CPU temp

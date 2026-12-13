@@ -1,7 +1,7 @@
 /* Tune — application stylesheet.
  *
  * Auto-loaded by GtkApplication from the gresource base path. Tokens
- * (`--surface`, `--primary`, …) come from the margo matugen palette
+ * (`--surface`, `--primary`, …) come from the mandir matugen palette
  * (`~/.cache/mshell/last_theme.css`, loaded by application.rs at a higher
  * priority) when it exists; the fallbacks below keep a coherent dark look
  * on their own. The `--background-color-N` set is the per-song album-art

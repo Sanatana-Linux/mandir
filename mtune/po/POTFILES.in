@@ -1,6 +1,6 @@
-data/org.margo.Tune.desktop.in
-data/org.margo.Tune.gschema.xml
-data/org.margo.Tune.metainfo.xml
+data/org.mandir.Tune.desktop.in
+data/org.mandir.Tune.gschema.xml
+data/org.mandir.Tune.metainfo.xml
 src/gtk/playback-control.ui
 src/gtk/playlist-view.ui
 src/gtk/queue-row.ui

@@ -168,7 +168,7 @@ impl SimpleComponent for UIModel {
 
             // Undocking needs active_monitor_size(), an `mctl` IPC
             // round-trip that can block for up to its 5s socket timeout
-            // if margo is wedged. This fires from a live, interactive
+            // if mandir is wedged. This fires from a live, interactive
             // click (unlike the same call at init(), before the GTK
             // main loop pumps) — run it on a background thread and
             // apply the result on the main thread via a short poll
@@ -476,7 +476,7 @@ fn keyboard_pixel_size(kb_width_units: f32, kb_height_rows: i32, geometry_unit: 
     (width.max(1), height.max(1))
 }
 
-/// The ACTIVE monitor's size in logical pixels — via margo's own IPC
+/// The ACTIVE monitor's size in logical pixels — via mandir's own IPC
 /// client (`mctl::ipc_client::request_once`, same timeout + error
 /// handling `mctl`'s CLI gets, rather than a hand-rolled subprocess),
 /// picking the output flagged `"active"` in the snapshot rather than

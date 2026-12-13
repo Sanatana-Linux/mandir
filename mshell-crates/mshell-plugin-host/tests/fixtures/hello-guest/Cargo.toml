@@ -15,5 +15,5 @@ wit-bindgen = "0.57"
 [profile.release]
 opt-level = "s"
 
-# Standalone — not part of the margo host workspace.
+# Standalone — not part of the mandir host workspace.
 [workspace]

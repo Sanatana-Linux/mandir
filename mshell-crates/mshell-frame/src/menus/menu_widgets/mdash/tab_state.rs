@@ -1,14 +1,14 @@
 //! Which tab mdash shows: the remembered tab, keyboard switching and the
 //! `mshellctl menu mdash <tab>` request. Pure decisions + the tiny state
-//! file (`$XDG_STATE_HOME/margo/mdash-tab`, one token — state, not config).
+//! file (`$XDG_STATE_HOME/mandir/mdash-tab`, one token — state, not config).
 
 use mshell_config::schema::dashboard::DashboardTab;
 use relm4::gtk::gdk;
 use std::path::{Path, PathBuf};
 
-/// `$XDG_STATE_HOME/margo/mdash-tab`.
+/// `$XDG_STATE_HOME/mandir/mdash-tab`.
 pub(crate) fn state_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo/mdash-tab")
+    mandir_fs::xdg::state_home().join("mandir/mdash-tab")
 }
 
 /// The tab remembered in `path` (`None`: never written, unreadable or an
@@ -24,7 +24,7 @@ pub(crate) fn write_remembered(path: &Path, tab: DashboardTab) -> std::io::Resul
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    margo_fs::atomic_write::atomic_write(path, format!("{}\n", tab.token()).as_bytes())
+    mandir_fs::atomic_write::atomic_write(path, format!("{}\n", tab.token()).as_bytes())
 }
 
 /// Remember `tab` for the next start, off the GTK thread. Tests never
@@ -209,7 +209,7 @@ mod tests {
     #[test]
     fn the_remembered_tab_survives_a_restart() {
         let dir = tempfile::tempdir().expect("tempdir");
-        let path = dir.path().join("margo/mdash-tab");
+        let path = dir.path().join("mandir/mdash-tab");
         assert_eq!(read_remembered(&path), None, "never written");
         write_remembered(&path, System).expect("write");
         assert_eq!(read_remembered(&path), Some(System));

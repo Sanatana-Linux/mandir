@@ -2,14 +2,14 @@
 
 ## Problem
 
-margo's user-facing documentation lives in three places a user never
+mandir's user-facing documentation lives in three places a user never
 opens from inside the desktop itself: `docs/features.md` (the site),
 `docs/configuration.md` / `config-reference.md` (rendered from
-`margo/src/config.example.conf`), and `mctl actions --verbose` (a
+`mandir/src/config.example.conf`), and `mctl actions --verbose` (a
 terminal command). Discovering "what can I bind Super+Tab to" or "what
 does `mru_scope` do" means leaving the shell for a browser or a
 terminal. There is no in-shell, clickable, searchable way to browse
-what margo can do.
+what mandir can do.
 
 ## Goal
 
@@ -19,7 +19,7 @@ A new Settings page — **Guide** — at the very bottom of the sidebar
 1. **Actions** — every dispatch action (`mctl actions`'s catalogue),
    grouped, searchable, click to expand a summary + example.
 2. **Settings** — every `config.conf` key from
-   `margo/src/config.example.conf`, grouped by its `# ── Section ──`
+   `mandir/src/config.example.conf`, grouped by its `# ── Section ──`
    divider, searchable, click to expand its comment/example.
 3. **Features** — a short curated tour, sourced from `docs/features.md`.
 4. **Tools** — the companion binaries' own `--help` output
@@ -68,7 +68,7 @@ registered exactly like every existing page:
   "Guide" }` entry in the sidebar list, inserted **before** the
   existing `Section { name: "About", ... }` entry so Guide gets its
   own section header (reads better than nesting it under "About",
-  since it isn't about the app, it's about margo itself) — a new
+  since it isn't about the app, it's about mandir itself) — a new
   `Section { name: "Guide", icon: "help-faq-symbolic", collapsed:
   false }` immediately above it.
 - One `PAGE_KEYWORDS` entry: `("guide", "help howto documentation
@@ -142,8 +142,8 @@ and only `summary` shows.
 
 ### Tab 2 — Settings (Phase 1)
 
-**Data**: `margo/src/config.example.conf`, embedded via
-`include_str!("../../../margo/src/config.example.conf")` — `include_str!`
+**Data**: `mandir/src/config.example.conf`, embedded via
+`include_str!("../../../mandir/src/config.example.conf")` — `include_str!`
 resolves relative to the file it's used in
 (`mshell-crates/mshell-settings/src/guide_settings.rs`), and three `..`
 segments from there does land on the workspace root; verified directly
@@ -179,7 +179,7 @@ Parsed once, lazily, on first tab activation (not at settings-app
 startup — matches the existing "container routes... built eagerly"
 vs. lazy-page pattern already documented in `build_top_page`'s own doc
 comment), cached in the model for the process's lifetime (the embedded
-string is `'static` and the file only changes with a margo update,
+string is `'static` and the file only changes with a mandir update,
 which restarts mshell anyway).
 
 **UI**: same `ListView` + `CustomFilter` + `Revealer`-expand shape as
@@ -232,10 +232,10 @@ it verbatim in a monospace `GtkTextView` (read-only). The exact binary
 list to probe: `mctl`, `mshellctl`, `mlock`, `mlogind`, `mlayout`,
 `mscreenshot`, `mkeys`, `mvpn`, `mcal`, `mtune`, `mpicker`, `mdots`,
 `mpower`, `mwizard` — 14 of the 21 rows in README's own "Binaries"
-table. Excluded: `margo` and `mshell` (the compositor and shell
-themselves, not CLI tools you run standalone), `margo-portal` and
+table. Excluded: `mandir` and `mshell` (the compositor and shell
+themselves, not CLI tools you run standalone), `mandir-portal` and
 `mshellshare` (backend D-Bus/portal daemons, no user-facing CLI at
-all), `start-margo` (a supervisor process, same reason), `mgreet` (a
+all), `start-mandir` (a supervisor process, same reason), `mgreet` (a
 graphical greeter `mlogind` launches — there's no logged-in desktop
 session in which a user would run it directly), and `mvisual` (an
 internal renderer-debugging helper, not a tool aimed at end users).

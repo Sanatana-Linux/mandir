@@ -1154,7 +1154,7 @@ async fn fetch_panel_state() -> PodmanPanelState {
 /// The Host tab: the user's own TCP listeners (`ss -tlpnH`), grouped per
 /// process.
 async fn fetch_host_services() -> Result<Vec<HostService>, String> {
-    if !margo_fs::path::on_path("ss") {
+    if !mandir_fs::path::on_path("ss") {
         return Err("ss is not installed (package iproute2)".to_string());
     }
     let out = run_capture("ss", &["-tlpnH"])

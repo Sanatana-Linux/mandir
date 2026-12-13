@@ -4,13 +4,13 @@
 //! owner task on the shared tokio runtime feeds an [`engine::Tracker`]
 //! from three sources:
 //!
-//! * margo's focused window (`MargoService::focused_client`, its app id),
-//! * whether the session is locked (`MargoService::session_locked`),
+//! * mandir's focused window (`MandirService::focused_client`, its app id),
+//! * whether the session is locked (`MandirService::session_locked`),
 //! * an [`mshell_idle::presence`] watcher (`away_seconds` without input;
 //!   idle inhibitors such as a playing video keep the user present),
 //!
 //! and wakes once a minute to credit the running segment, roll over at
-//! midnight and save. History lives in `$XDG_STATE_HOME/margo/screen-time.json`
+//! midnight and save. History lives in `$XDG_STATE_HOME/mandir/screen-time.json`
 //! (side-file rules: an unparseable file is kept and never overwritten);
 //! days past `retention_days` are dropped on save. The pill and the menu
 //! watch the published [`ScreenTimeState`].
@@ -52,7 +52,7 @@ thread_local! {
 }
 
 fn history_path() -> PathBuf {
-    margo_fs::xdg::state_home().join("margo/screen-time.json")
+    mandir_fs::xdg::state_home().join("mandir/screen-time.json")
 }
 
 fn now() -> NaiveDateTime {
@@ -98,7 +98,7 @@ fn publish(tr: &Tracker, enabled: bool, broken: &Option<String>) {
 }
 
 async fn save(path: &std::path::Path, tr: &mut Tracker, retention: u32) -> Option<String> {
-    use margo_fs::side_file;
+    use mandir_fs::side_file;
     tr.history.prune(now().date(), retention);
     let body = tr.history.to_json();
     let p = path.to_path_buf();
@@ -117,7 +117,7 @@ async fn save(path: &std::path::Path, tr: &mut Tracker, retention: u32) -> Optio
 }
 
 async fn run(path: PathBuf, mut cfg_rx: watch::Receiver<ScreenTimeConfig>) {
-    use margo_fs::side_file::{self, SideLoad};
+    use mandir_fs::side_file::{self, SideLoad};
     let p = path.clone();
     let loaded = tokio::task::spawn_blocking(move || side_file::load(&p, History::from_json))
         .await
@@ -134,9 +134,9 @@ async fn run(path: PathBuf, mut cfg_rx: watch::Receiver<ScreenTimeConfig>) {
     let mut tr = Tracker::new(history);
     let mut cfg = cfg_rx.borrow_and_update().clone();
 
-    let margo = mshell_services::margo_service();
-    let mut focus = margo.focused_client.watch();
-    let mut locked = margo.session_locked.watch();
+    let mandir = mshell_services::mandir_service();
+    let mut focus = mandir.focused_client.watch();
+    let mut locked = mandir.session_locked.watch();
     let start_presence = |secs: u32| {
         mshell_idle::presence::watch_presence(Duration::from_secs(u64::from(secs.max(30))))
             .map_err(|e| warn!(error = %e, "screen time: no idle notifications; idle time counts"))

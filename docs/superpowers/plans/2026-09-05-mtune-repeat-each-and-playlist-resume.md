@@ -16,7 +16,7 @@ checkpoints mtune's existing app-wide `persist_resume()` already runs,
 and read back through a new `StartIntent::AtIndex` variant.
 
 **Tech Stack:** Rust, GTK4 + glib (mtune, `glib::Enum`/GObject
-properties), zbus (`org.margo.Tune`), relm4 (shell Tune menu), clap
+properties), zbus (`org.mandir.Tune`), relm4 (shell Tune menu), clap
 (`mshellctl`).
 
 **Spec:** `docs/superpowers/specs/2026-09-05-mtune-repeat-each-and-playlist-resume-design.md`
@@ -46,7 +46,7 @@ properties), zbus (`org.margo.Tune`), relm4 (shell Tune menu), clap
 | `mtune/src/library/config.rs` | `PlaybackSection.repeat_count` (manual `Default`) | 3 |
 | `mtune/src/application.rs` | apply `repeat_count` at startup; `AppCommand::SetRepeatCount` handler + persist; `Snapshot.repeat_count` | 3, 4 |
 | `mtune/src/bridge.rs` | `AppCommand::SetRepeatCount`; `Snapshot.repeat_count` | 4 |
-| `mtune/src/dbus.rs` | `"repeat-each"` string mapping; `RepeatCount`/`SetRepeatCount` on `org.margo.Tune` | 4 |
+| `mtune/src/dbus.rs` | `"repeat-each"` string mapping; `RepeatCount`/`SetRepeatCount` on `org.mandir.Tune` | 4 |
 | `mshell-crates/mshell-services/src/mtune.rs` | mirror `repeat_count`; `set_repeat_count()` proxy | 5 |
 | `mshell-crates/mshell-frame/src/menus/menu_widgets/mtune/mtune.rs` | 4-way `CycleRepeat`; icon/tooltip with count | 6 |
 | `mshellctl/src/subcommands/mtune.rs` | `repeat each`; 4-way `cycle`; `RepeatCount` subcommand | 7 |
@@ -540,7 +540,7 @@ EOF
 
 ---
 
-## Task 4: `org.margo.Tune` D-Bus surface for `RepeatCount`
+## Task 4: `org.mandir.Tune` D-Bus surface for `RepeatCount`
 
 **Files:**
 - Modify: `mtune/src/bridge.rs` (`Snapshot` ~L16-41 + `Default`, `AppCommand` ~L84-106)
@@ -550,7 +550,7 @@ EOF
 **Interfaces:**
 - Consumes: `Queue::repeat_count()`/`set_repeat_count()` (Task 1).
 - Produces: `Snapshot.repeat_count: u32`; `AppCommand::SetRepeatCount(u32)`;
-  `org.margo.Tune`'s `RepeatCount: u32` (read-only property) +
+  `org.mandir.Tune`'s `RepeatCount: u32` (read-only property) +
   `SetRepeatCount(u32)` method. Task 5 mirrors this exact property name.
 
 - [ ] **Step 1: `Snapshot` + `AppCommand`**
@@ -645,10 +645,10 @@ cargo test -p mtune
 ```bash
 git add mtune/src/bridge.rs mtune/src/dbus.rs mtune/src/application.rs
 git commit -m "$(cat <<'EOF'
-feat(mtune): expose RepeatCount + repeat-each on org.margo.Tune
+feat(mtune): expose RepeatCount + repeat-each on org.mandir.Tune
 
 Read-only RepeatCount property (mirrors Snapshot, same shape as
-every other org.margo.Tune field) + SetRepeatCount method (mirrors
+every other org.mandir.Tune field) + SetRepeatCount method (mirrors
 SetRate's write-via-method pattern -- the property itself isn't
 zbus-settable). set_repeat_mode's string parser gains "repeat-each".
 SetRepeatCount persists to mtune.toml immediately, same pattern
@@ -667,7 +667,7 @@ EOF
 - Modify: `mshell-crates/mshell-services/src/mtune.rs` (`MtunePlayer` struct, constructor, `refresh()`, method list)
 
 **Interfaces:**
-- Consumes: `org.margo.Tune::RepeatCount`/`SetRepeatCount` (Task 4).
+- Consumes: `org.mandir.Tune::RepeatCount`/`SetRepeatCount` (Task 4).
 - Produces: `MtunePlayer.repeat_count: Property<u32>`;
   `MtunePlayer::set_repeat_count(&self, n: u32)`. Task 6 consumes both.
 
@@ -714,7 +714,7 @@ git add mshell-crates/mshell-services/src/mtune.rs
 git commit -m "$(cat <<'EOF'
 feat(mshell-services): mirror mtune's RepeatCount
 
-Same Property<T> mirror shape as every other org.margo.Tune field;
+Same Property<T> mirror shape as every other org.mandir.Tune field;
 repeat_mode's existing String mirror needs no change (already a raw
 passthrough, so "repeat-each" flows through it automatically).
 
@@ -1268,7 +1268,7 @@ identically by `toggle_repeat_mode`/`loop_status`/`playback_control`
 the same `"repeat-each"` wire string, never a second spelling.
 `repeat_count: u32` is the one shape end-to-end: `Queue.repeat_count`
 (Task 1) → `PlaybackSection.repeat_count` (Task 3) →
-`Snapshot.repeat_count` / `org.margo.Tune::RepeatCount` (Task 4) →
+`Snapshot.repeat_count` / `org.mandir.Tune::RepeatCount` (Task 4) →
 `MtunePlayer.repeat_count` (Task 5) →
 `MtuneMenuWidgetModel.repeat_count` (Task 6) → `mshellctl`'s
 `RepeatCount { value: Option<u32> }` (Task 7).

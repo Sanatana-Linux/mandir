@@ -88,10 +88,10 @@ fn config() -> DownloadsConfig {
 /// What is missing for `mode`.
 fn missing_for(mode: Mode) -> Vec<&'static str> {
     let mut m = Vec::new();
-    if !margo_fs::path::on_path("yt-dlp") {
+    if !mandir_fs::path::on_path("yt-dlp") {
         m.push("yt-dlp");
     }
-    if mode == Mode::Audio && !margo_fs::path::on_path("ffmpeg") {
+    if mode == Mode::Audio && !mandir_fs::path::on_path("ffmpeg") {
         m.push("ffmpeg");
     }
     m
@@ -122,7 +122,7 @@ async fn run(mut rx: mpsc::UnboundedReceiver<Command>) {
                 match cmd {
                     Command::Add(url, mode, cfg) => {
                         let cfg = *cfg;
-                        let home = margo_fs::xdg::home().unwrap_or_else(|| PathBuf::from("/"));
+                        let home = mandir_fs::xdg::home().unwrap_or_else(|| PathBuf::from("/"));
                         let dir = engine::target_dir(&cfg, mode, &home, xdg_dir(mode));
                         let id = queue.add(&url, mode, dir);
                         missing = missing_for(mode);

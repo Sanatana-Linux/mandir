@@ -4,11 +4,11 @@
 //! (parsed from `/etc/passwd` + `/etc/group`) and lets you edit them —
 //! avatar, full name, account type (Standard / Administrator), password —
 //! plus add / remove users. Privileged changes run through `pkexec`, so the
-//! margo polkit agent prompts for authentication (same UX as GNOME's
+//! mandir polkit agent prompts for authentication (same UX as GNOME's
 //! AccountsService route); avatars for the current user just write `~/.face`
 //! and need no privilege.
 //!
-//! Not yet covered (needs subsystems margo doesn't expose yet): automatic
+//! Not yet covered (needs subsystems mandir doesn't expose yet): automatic
 //! login (mlogind has no autologin setting) and fingerprint enrolment (no
 //! fprintd on this build).
 

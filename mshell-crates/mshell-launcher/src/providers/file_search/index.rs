@@ -555,7 +555,7 @@ pub fn build_index(spec: &BuildSpec, cancel: &Cancel) -> Option<Index> {
 
 // ── On disk ─────────────────────────────────────────────────────────
 
-const MAGIC: &str = "margo-fs-index 1";
+const MAGIC: &str = "mandir-fs-index 1";
 /// Index files kept in the cache folder (least recently written dropped).
 const KEEP_FILES: usize = 8;
 
@@ -570,10 +570,10 @@ fn fnv1a(s: &str) -> u64 {
     h
 }
 
-/// The index cache folder: `~/.cache/margo/file-search`.
+/// The index cache folder: `~/.cache/mandir/file-search`.
 pub fn cache_dir() -> PathBuf {
-    margo_fs::xdg::cache_home()
-        .join("margo")
+    mandir_fs::xdg::cache_home()
+        .join("mandir")
         .join("file-search")
 }
 
@@ -738,7 +738,7 @@ mod tests {
     use super::*;
 
     // Real `fd --follow … . /home/kenan` lines (fd 10.5) with folder marks.
-    pub(crate) const FD_OUT: &str = "/home/kenan/Documents/\n/home/kenan/Documents/Alpemix/\n/home/kenan/Documents/Alpemix/AlpemixListem.ini\n/home/kenan/alpakademi.txt\n/home/kenan/margo-git-r2525.34b3f55c-1-x86_64.pkg.tar.zst\n";
+    pub(crate) const FD_OUT: &str = "/home/kenan/Documents/\n/home/kenan/Documents/Alpemix/\n/home/kenan/Documents/Alpemix/AlpemixListem.ini\n/home/kenan/alpakademi.txt\n/home/kenan/mandir-git-r2525.34b3f55c-1-x86_64.pkg.tar.zst\n";
 
     fn root(path: &str, kind: RootKind, prune: &[&str]) -> Root {
         Root {
@@ -880,7 +880,7 @@ mod tests {
     /// not installed).
     #[test]
     fn fd_prunes_on_a_temp_tree() {
-        if !margo_fs::path::on_path("fd") {
+        if !mandir_fs::path::on_path("fd") {
             return;
         }
         let dir = std::env::temp_dir().join(format!("fs-fd-{}", std::process::id()));

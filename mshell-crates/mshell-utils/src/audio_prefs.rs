@@ -4,7 +4,7 @@
 //! BT device has no audio device name at all, so it needs its own
 //! identifier space).
 //!
-//! Small JSON file at `$XDG_CACHE_HOME/margo/audio_device_prefs.json`.
+//! Small JSON file at `$XDG_CACHE_HOME/mandir/audio_device_prefs.json`.
 //! `devices` is keyed by device *name* (the same stable string
 //! identifier `pick_device`/`next_index`/`routable_outputs` already key
 //! by — wayle-audio's `DeviceKey` is a WirePlumber object id that
@@ -155,8 +155,8 @@ impl AudioPrefsStore {
 }
 
 fn default_path() -> PathBuf {
-    let base = margo_fs::xdg::cache_home();
-    base.join("margo").join("audio_device_prefs.json")
+    let base = mandir_fs::xdg::cache_home();
+    base.join("mandir").join("audio_device_prefs.json")
 }
 
 static STORE: OnceLock<Mutex<AudioPrefsStore>> = OnceLock::new();

@@ -2,7 +2,7 @@
 //!
 //! Configures the compositor's MRU (Super/Alt+Tab) most-recently-used window
 //! switcher — thumbnail size, count, theming and default scope/filter. Like the
-//! Animations / Behaviour pages these knobs live in margo's `config.conf` (not
+//! Animations / Behaviour pages these knobs live in mandir's `config.conf` (not
 //! the shell YAML); every control writes its key immediately and applies live
 //! via `mctl reload`.
 
@@ -13,8 +13,8 @@ use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
 /// The parsed compositor config (defaults filled in), for the initial control
 /// values. Writes go back through [`set_and_reload`], not this.
-fn read_config() -> margo_config::Config {
-    margo_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
+fn read_config() -> mandir_config::Config {
+    mandir_config::parse_config_with_defaults(Some(&conf_path())).unwrap_or_default()
 }
 
 fn adj(value: f64, lo: f64, hi: f64, step: f64) -> gtk::Adjustment {

@@ -452,7 +452,7 @@ fn fill_results(model: &WorldClocksModel, sender: &ComponentSender<WorldClocksMo
 /// `timedatectl set-timezone <zone>` off the GTK thread (systemd-timedated
 /// asks polkit). A failure — tool missing, auth refused — is a toast.
 fn pin_device_zone(zone: String, sender: ComponentSender<WorldClocksModel>) {
-    if !margo_fs::path::on_path("timedatectl") {
+    if !mandir_fs::path::on_path("timedatectl") {
         push_toast(ToastEvent {
             icon: "dialog-warning-symbolic".to_string(),
             title: "Can't change the timezone".to_string(),

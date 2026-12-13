@@ -28,7 +28,7 @@ pub(crate) mod test_home {
         _guard: MutexGuard<'static, ()>,
     }
 
-    /// Every variable `margo_fs::xdg` reads for the paths in `paths.rs`.
+    /// Every variable `mandir_fs::xdg` reads for the paths in `paths.rs`.
     /// The XDG ones are cleared so a developer's own `$XDG_CONFIG_HOME`
     /// can never send a test's writes into the real config dir.
     const VARS: [&str; 3] = ["HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"];
@@ -41,7 +41,7 @@ pub(crate) mod test_home {
                 .unwrap()
                 .as_nanos();
             let path =
-                std::env::temp_dir().join(format!("margo-{tag}-{}-{nanos}", std::process::id()));
+                std::env::temp_dir().join(format!("mandir-{tag}-{}-{nanos}", std::process::id()));
             let _ = std::fs::remove_dir_all(&path);
             std::fs::create_dir_all(&path).unwrap();
             let prev = VARS.iter().map(|v| (*v, std::env::var_os(v))).collect();

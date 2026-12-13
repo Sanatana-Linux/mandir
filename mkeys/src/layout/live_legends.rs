@@ -1,5 +1,5 @@
 //! Overrides the bundled per-language TOML legends with the keysyms
-//! margo's ACTUAL active xkb layout produces, so the on-screen labels
+//! mandir's ACTUAL active xkb layout produces, so the on-screen labels
 //! match what pressing the key really types instead of a static
 //! `en`/`tr` guess (the scan codes mkeys sends are layout-independent —
 //! only the printed legend was ever wrong).

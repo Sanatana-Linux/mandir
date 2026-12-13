@@ -8,14 +8,14 @@
 //! windows.
 //!
 //! Sits in `mshell-frame` (not `mshell-launcher`) because it
-//! pulls `mshell-margo-client` for the state.json reader —
+//! pulls `mshell-mandir-client` for the state.json reader —
 //! mirrors the pattern `WindowsProvider` already uses.
 
 use mshell_launcher::{LauncherItem, Provider};
-use mshell_margo_client::read_state_json;
+use mshell_mandir_client::read_state_json;
 use std::rc::Rc;
 
-/// Margo's per-output tag count. `mctl status` confirms 9 tags
+/// Mandir's per-output tag count. `mctl status` confirms 9 tags
 /// per output; we hardcode this rather than reading
 /// `state.tag_count` to stay deterministic when the file is
 /// briefly unavailable (booting, config reload race).
@@ -159,7 +159,7 @@ impl Provider for TagsProvider {
                     usage_key: Some(format!("tags:{n}")),
                     on_activate: Rc::new(move || {
                         // In-process `mctl tags <mask>`.
-                        mshell_margo_client::ctl::dispatch_detached("settagset", &[&mask_str, "0"]);
+                        mshell_mandir_client::ctl::dispatch_detached("settagset", &[&mask_str, "0"]);
                     }),
                 }
             })

@@ -4,7 +4,7 @@
 > **Companion doc:** [`protocol-comparison.md`](protocol-comparison.md) answers
 > *"what does each compositor advertise?"* (cross-project surface count).
 > **This** doc answers a different, internal question: *"for every protocol
-> **margo** advertises, how do we know it actually works?"* — the gap between
+> **mandir** advertises, how do we know it actually works?"* — the gap between
 > "the global is in the registry" and "a client round-trips against it in CI."
 
 This is a maturity ledger, not a marketing sheet. A protocol can be
@@ -16,19 +16,19 @@ backlog (`road_map.md` §15.2, test coverage) is driven by evidence, not vibes.
 
 | Column | ✅ means | Source of truth |
 |---|---|---|
-| **Advertised** | global bound into the registry at startup | `State::new` in `margo/src/state.rs` (the `*State::new::<Self>(&dh)` calls) + the `delegate_*!` macro set |
-| **Implemented** | real handler logic, not an advertise-only stub | the `*Handler` impls / `margo/src/protocols/*.rs` for hand-rolled ones; ⚠️ = partial (read-only, or a documented caveat) |
-| **Runtime-tested** | a live Wayland client exercises it | 🟢 headless integration fixture in `margo/src/tests/` (real `MargoState` + nested client over a `UnixStream`, run in CI); 🟡 manual on-hardware only ([`manual-checklist.md`](manual-checklist.md)); ❌ neither |
+| **Advertised** | global bound into the registry at startup | `State::new` in `mandir/src/state.rs` (the `*State::new::<Self>(&dh)` calls) + the `delegate_*!` macro set |
+| **Implemented** | real handler logic, not an advertise-only stub | the `*Handler` impls / `mandir/src/protocols/*.rs` for hand-rolled ones; ⚠️ = partial (read-only, or a documented caveat) |
+| **Runtime-tested** | a live Wayland client exercises it | 🟢 headless integration fixture in `mandir/src/tests/` (real `MandirState` + nested client over a `UnixStream`, run in CI); 🟡 manual on-hardware only ([`manual-checklist.md`](manual-checklist.md)); ❌ neither |
 | **Unit / snapshot-tested** | pure-unit or `insta` snapshot coverage | `#[test]` in the owning module / `insta::assert_snapshot!`; ❌ = none |
 | **Known gaps** | the caveat a maintainer must know | — |
 
-**Why two test columns.** They catch different bug classes, and margo runs
-both halves (see `margo/src/tests/fixture.rs` for the rationale, paraphrasing
+**Why two test columns.** They catch different bug classes, and mandir runs
+both halves (see `mandir/src/tests/fixture.rs` for the rationale, paraphrasing
 niri's "~5,280 snapshots *and* a fixture harness"):
 
 - **Unit / snapshot** locks *pure logic* — layout arithmetic, LUT generation,
   schedule math. The layout engine alone has **38 `insta` text snapshots**
-  (`margo/src/layout/snapshots/`) plus the colour/twilight unit suites
+  (`mandir/src/layout/snapshots/`) plus the colour/twilight unit suites
   (`render/icc_lut`, `render/hdr_metadata`, `twilight/*`). These don't touch
   the wire.
 - **Runtime (integration fixture)** locks *protocol behaviour over a real
@@ -79,7 +79,7 @@ runtime-checked even where the per-protocol behaviour isn't.
 | `xdg_foreign_v2` | ✅ | ✅ | ❌ | ❌ | export/import handle round-trip untested |
 | `xdg_wm_dialog_v1` | ✅ | ✅ | ❌ | ❌ | modal hint honoured by window rules, not asserted |
 | `xdg_system_bell_v1` | ✅ | ✅ | ❌ | ❌ | bell event reaches handler; no automated probe |
-| `xdg_toplevel_icon_v1` | ✅ | ✅ | ❌ | ❌ | **margo near-unique** (see comparison doc); no test |
+| `xdg_toplevel_icon_v1` | ✅ | ✅ | ❌ | ❌ | **mandir near-unique** (see comparison doc); no test |
 | `xdg_toplevel_tag_v1` | ✅ | ✅ | ❌ | ❌ | semantic tag plumbing; no test |
 | `org_kde_kwin_server_decoration` (KDE) | ✅ | ✅ | ❌ | ❌ | legacy decoration negotiation; covered de-facto by xdg_decoration |
 
@@ -108,7 +108,7 @@ runtime-checked even where the per-protocol behaviour isn't.
 | `zwlr_virtual_pointer_manager_v1` | ✅ | ✅ | ❌ | ❌ | hand-rolled (`protocols/virtual_pointer.rs`); feeds normal input path |
 | `zwp_tablet_manager_v2` | ⏸ | ❌ | ✅ | ❌ | global withdrawn until tablet tool events are routed (road_map W2.3); `tests/touch.rs` pins that it is not advertised |
 | `zwp_keyboard_shortcuts_inhibit_v1` | ✅ | ✅ | ❌ | ❌ | inhibit grant/revoke untested |
-| `zwp_xwayland_keyboard_grab_v1` | ✅ | ✅ | ❌ | ❌ | **margo-unique**; X11-side grab, hard to fixture |
+| `zwp_xwayland_keyboard_grab_v1` | ✅ | ✅ | ❌ | ❌ | **mandir-unique**; X11-side grab, hard to fixture |
 
 ## Output / colour / capture
 
@@ -150,7 +150,7 @@ runtime-checked even where the per-protocol behaviour isn't.
 | `ext_workspace_v1` | ✅ | ✅ | ❌ | ❌ | hand-rolled (`protocols/ext_workspace.rs`); 9 fixed tag-workspaces per output |
 | multi-monitor output assignment (internal) | — | ✅ | 🟢 `output_assignment.rs` (4) | ❌ | left-to-right placement + per-output pertag + named tagrule routing |
 | `focus_mon` / `tag_mon` (internal, multi-output) | — | ✅ | 🟢 `focus_mon.rs` (4), `tag_mon.rs` (4) | ❌ | active-monitor cycle + window migrate/re-tag across outputs |
-| Unix-socket IPC (`margo-ipc.sock`) | — | ✅ | 🟡 (`ipc::protocol` parse tests; manual via socat) | ❌ | margo↔mctl/mshell; `get`/`watch`/`dispatch`, JSON over `$MARGO_SOCKET`. Replaced the removed `dwl_ipc_unstable_v2` + `state.json`. See `docs/ipc.md` |
+| Unix-socket IPC (`mandir-ipc.sock`) | — | ✅ | 🟡 (`ipc::protocol` parse tests; manual via socat) | ❌ | mandir↔mctl/mshell; `get`/`watch`/`dispatch`, JSON over `$MANDIR_SOCKET`. Replaced the removed `dwl_ipc_unstable_v2` + `state.json`. See `docs/ipc.md` |
 
 ---
 
@@ -158,7 +158,7 @@ runtime-checked even where the per-protocol behaviour isn't.
 
 - **Advertised & implemented:** every protocol in this matrix (no advertise-only
   stubs — `⚠️` rows are *partial behaviour*, not missing handlers).
-- **Runtime-tested in CI (🟢):** the protocol areas above via `margo/src/tests/`
+- **Runtime-tested in CI (🟢):** the protocol areas above via `mandir/src/tests/`
   (`globals`, `xdg_shell`, `xdg_decoration`, `xdg_activation`, `layer_shell`,
   `session_lock`, `xwayland_shell`, `pointer_constraints`, `output_management`,
   `color_management`, `gamma_control`, `screencopy`, `dmabuf`, `idle`,

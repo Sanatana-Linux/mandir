@@ -2,7 +2,7 @@
 
 pub static VERSION: &str = env!("CARGO_PKG_VERSION");
 pub static GETTEXT_PACKAGE: &str = "mtune";
-pub static APPLICATION_ID: &str = "org.margo.Tune";
+pub static APPLICATION_ID: &str = "org.mandir.Tune";
 pub static PROFILE: &str = "";
 
 /// Localedir: the system dir in a packaged build, the source `po/` tree in dev.

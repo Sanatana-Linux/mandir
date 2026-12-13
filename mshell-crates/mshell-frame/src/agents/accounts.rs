@@ -147,7 +147,7 @@ pub(crate) fn set_configured(dirs: Vec<String>) {
 /// GTK thread.
 pub(crate) fn accounts(now_ms: i64) -> Vec<Account> {
     let primary = super::limits::claude_config_dir();
-    let home = margo_fs::xdg::home();
+    let home = mandir_fs::xdg::home();
     let Ok(mut k) = KNOWN.lock() else {
         return merge(&primary, &[], &[], home.as_deref(), |_| true);
     };

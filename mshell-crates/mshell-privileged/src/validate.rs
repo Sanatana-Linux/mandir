@@ -163,8 +163,8 @@ impl Signal {
 /// click "Resume". Ending them stays possible (a deliberate, confirmed
 /// act); only `STOP` is refused.
 pub const PAUSE_PROTECTED: &[&str] = &[
-    "margo",
-    "start-margo",
+    "mandir",
+    "start-mandir",
     "mshell",
     "mlogind",
     "mgreet",
@@ -273,7 +273,7 @@ pub fn charge_limit(arg: &OsStr) -> Result<u8, Error> {
 }
 
 /// The logind drop-in Settings writes (power key and lid actions).
-pub const LOGIND_DROPIN: &str = "/etc/systemd/logind.conf.d/99-margo.conf";
+pub const LOGIND_DROPIN: &str = "/etc/systemd/logind.conf.d/99-mandir.conf";
 /// A drop-in body larger than this is refused (Settings writes ~200 B).
 pub const MAX_LOGIND_DROPIN: usize = 4096;
 /// The `[Login]` keys Settings writes, each at most once.
@@ -594,8 +594,8 @@ mod tests {
     #[test]
     fn pausing_the_session_is_refused() {
         for comm in [
-            "margo",
-            "start-margo",
+            "mandir",
+            "start-mandir",
             "mshell",
             "mlogind",
             "login",
@@ -617,7 +617,7 @@ mod tests {
         for comm in [
             "firefox",
             "sleep",
-            "margo-helper",
+            "mandir-helper",
             "mshellctl",
             "systemd-journal",
             "",
@@ -687,7 +687,7 @@ mod tests {
 
     #[test]
     fn logind_dropins_carry_only_the_settings_keys() {
-        let ok = "# Managed by margo Settings — do not edit by hand.\n[Login]\nHandlePowerKey=ignore\nHandleLidSwitch=suspend\nHandleLidSwitchExternalPower=lock\nHandleLidSwitchDocked=suspend\n";
+        let ok = "# Managed by mandir Settings — do not edit by hand.\n[Login]\nHandlePowerKey=ignore\nHandleLidSwitch=suspend\nHandleLidSwitchExternalPower=lock\nHandleLidSwitchDocked=suspend\n";
         assert!(logind_dropin(ok.as_bytes()).is_ok());
         assert!(logind_dropin(b"; c\n\n[Login]\n\nHandleLidSwitch=suspend-then-hibernate").is_ok());
         for bad in [

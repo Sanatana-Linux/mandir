@@ -50,7 +50,7 @@
   version = (lib.importTOML ../Cargo.toml).workspace.package.version;
 in
   rustPlatform.buildRustPackage {
-    pname = "margo";
+    pname = "mandir";
     inherit version;
 
     src = lib.fileset.toSource {
@@ -132,7 +132,7 @@ in
     # merge them into one (which is what buildRustPackage's default build
     # does on a virtual workspace). Cargo unifies features per invocation:
     # building the shell crates together with the compositor turns on
-    # zbus's `tokio` feature for the zbus margo links, and margo — which
+    # zbus's `tokio` feature for the zbus mandir links, and mandir — which
     # drives zbus on async-io and never starts a Tokio runtime — panics at
     # startup ("there is no reactor running"). mtune gets its own
     # invocation for the same reason (async-io zbus, its own GStreamer
@@ -140,7 +140,7 @@ in
     buildPhase = ''
       runHook preBuild
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
-        -p margo -p start-margo \
+        -p mandir -p start-mandir \
         -p mctl -p mlock -p mlayout -p mscreenshot -p mvisual -p mlogind -p mpower \
         -p mdots -p mcal -p mtm
       # mshell runs its root helper by absolute path, and the polkit policy
@@ -150,7 +150,7 @@ in
         --features mshell/wasm-plugins \
         -p mshell -p mshellctl -p mshellshare -p mpicker -p mwizard \
         -p mkeys -p mvpn -p mgreet \
-        -p margo-portal -p mshell-privileged
+        -p mandir-portal -p mshell-privileged
       cargo build --frozen --release -j "$NIX_BUILD_CORES" -p mtune
       runHook postBuild
     '';
@@ -159,19 +159,19 @@ in
     doCheck = false;
 
     # Mirrors the PKGBUILD's package(): binaries, the uwsm session entry +
-    # its wrapper scripts, the user units, the margo-portal backend, data
+    # its wrapper scripts, the user units, the mandir-portal backend, data
     # files and man pages — with every /usr path rewritten to $out.
     installPhase = ''
       runHook preInstall
       rel=target/release
       for bin in \
-          margo start-margo \
+          mandir start-mandir \
           mctl mlock mlayout mscreenshot mvisual mlogind mgreet mpower \
           mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mdots mcal mtm \
           mtune; do
         install -Dm755 "$rel/$bin" "$out/bin/$bin"
       done
-      install -Dm755 "$rel/margo-portal" "$out/lib/margo/margo-portal"
+      install -Dm755 "$rel/mandir-portal" "$out/lib/mandir/mandir-portal"
       install -Dm755 "$rel/mshell-privileged" "$out/lib/mshell/mshell-privileged"
 
       # usr <file>: point the /usr (and /usr/local) paths at this package.
@@ -179,58 +179,58 @@ in
         substituteInPlace "$1" \
           --replace-quiet /usr/local/bin/ "$out/bin/" \
           --replace-quiet /usr/bin/ "$out/bin/" \
-          --replace-quiet /usr/lib/margo/ "$out/lib/margo/" \
+          --replace-quiet /usr/lib/mandir/ "$out/lib/mandir/" \
           --replace-quiet /usr/lib/mshell/ "$out/lib/mshell/"
       }
 
       # mshell's root helper's polkit actions (NixOS links share/polkit-1
       # of systemPackages); exec.path must be the store path pkexec runs.
-      install -Dm644 mshell-crates/mshell-privileged/data/org.margo.mshell.privileged.policy \
-        "$out/share/polkit-1/actions/org.margo.mshell.privileged.policy"
-      usr "$out/share/polkit-1/actions/org.margo.mshell.privileged.policy"
+      install -Dm644 mshell-crates/mshell-privileged/data/org.mandir.mshell.privileged.policy \
+        "$out/share/polkit-1/actions/org.mandir.mshell.privileged.policy"
+      usr "$out/share/polkit-1/actions/org.mandir.mshell.privileged.policy"
 
       # Session: the uwsm-managed entry only (the PKGBUILD's package() says
-      # why the bare `Exec=margo` entry is not offered).
-      install -Dm755 contrib/sessions/margo-uwsm-session "$out/bin/margo-uwsm-session"
-      install -Dm755 contrib/sessions/margo-session "$out/bin/margo-session"
-      install -Dm644 contrib/sessions/margo-uwsm.desktop \
-        "$out/share/wayland-sessions/margo-uwsm.desktop"
-      usr "$out/share/wayland-sessions/margo-uwsm.desktop"
-      install -Dm644 contrib/sessions/uwsm-env-margo "$out/etc/xdg/uwsm/env-margo"
+      # why the bare `Exec=mandir` entry is not offered).
+      install -Dm755 contrib/sessions/mandir-uwsm-session "$out/bin/mandir-uwsm-session"
+      install -Dm755 contrib/sessions/mandir-session "$out/bin/mandir-session"
+      install -Dm644 contrib/sessions/mandir-uwsm.desktop \
+        "$out/share/wayland-sessions/mandir-uwsm.desktop"
+      usr "$out/share/wayland-sessions/mandir-uwsm.desktop"
+      install -Dm644 contrib/sessions/uwsm-env-mandir "$out/etc/xdg/uwsm/env-mandir"
 
       # User units (NixOS: systemd.packages; the module adds the wants).
       install -Dm644 assets/mshell.service "$out/lib/systemd/user/mshell.service"
       install -Dm644 mpower/mpower.service "$out/lib/systemd/user/mpower.service"
-      install -Dm644 assets/margo-portal.service "$out/lib/systemd/user/margo-portal.service"
+      install -Dm644 assets/mandir-portal.service "$out/lib/systemd/user/mandir-portal.service"
       for unit in "$out"/lib/systemd/user/*.service; do usr "$unit"; done
 
       # Portal backend: registration, D-Bus activation, preferences.
-      install -Dm644 assets/margo.portal "$out/share/xdg-desktop-portal/portals/margo.portal"
-      install -Dm644 assets/margo-portals.conf "$out/share/xdg-desktop-portal/margo-portals.conf"
-      install -Dm644 assets/dbus/org.freedesktop.impl.portal.desktop.margo.service \
-        "$out/share/dbus-1/services/org.freedesktop.impl.portal.desktop.margo.service"
-      usr "$out/share/dbus-1/services/org.freedesktop.impl.portal.desktop.margo.service"
+      install -Dm644 assets/mandir.portal "$out/share/xdg-desktop-portal/portals/mandir.portal"
+      install -Dm644 assets/mandir-portals.conf "$out/share/xdg-desktop-portal/mandir-portals.conf"
+      install -Dm644 assets/dbus/org.freedesktop.impl.portal.desktop.mandir.service \
+        "$out/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service"
+      usr "$out/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service"
 
       # mtune: desktop entry, metainfo, D-Bus activation, GSettings schema
       # (compiled here; wrapGAppsHook4 puts it on XDG_DATA_DIRS), icons.
-      install -Dm644 mtune/data/org.margo.Tune.desktop.in "$out/share/applications/org.margo.Tune.desktop"
-      install -Dm644 mtune/data/org.margo.Tune.metainfo.xml "$out/share/metainfo/org.margo.Tune.metainfo.xml"
-      install -Dm644 mtune/data/org.margo.Tune.service "$out/share/dbus-1/services/org.margo.Tune.service"
-      usr "$out/share/dbus-1/services/org.margo.Tune.service"
-      install -Dm644 mtune/data/org.margo.Tune.gschema.xml \
-        "$out/share/gsettings-schemas/$name/glib-2.0/schemas/org.margo.Tune.gschema.xml"
+      install -Dm644 mtune/data/org.mandir.Tune.desktop.in "$out/share/applications/org.mandir.Tune.desktop"
+      install -Dm644 mtune/data/org.mandir.Tune.metainfo.xml "$out/share/metainfo/org.mandir.Tune.metainfo.xml"
+      install -Dm644 mtune/data/org.mandir.Tune.service "$out/share/dbus-1/services/org.mandir.Tune.service"
+      usr "$out/share/dbus-1/services/org.mandir.Tune.service"
+      install -Dm644 mtune/data/org.mandir.Tune.gschema.xml \
+        "$out/share/gsettings-schemas/$name/glib-2.0/schemas/org.mandir.Tune.gschema.xml"
       glib-compile-schemas "$out/share/gsettings-schemas/$name/glib-2.0/schemas"
-      install -Dm644 mtune/data/icons/hicolor/scalable/apps/org.margo.Tune.svg \
-        "$out/share/icons/hicolor/scalable/apps/org.margo.Tune.svg"
-      install -Dm644 mtune/data/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg \
-        "$out/share/icons/hicolor/symbolic/apps/org.margo.Tune-symbolic.svg"
+      install -Dm644 mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg \
+        "$out/share/icons/hicolor/scalable/apps/org.mandir.Tune.svg"
+      install -Dm644 mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg \
+        "$out/share/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg"
 
-      # Icons, the MargoMaterial icon theme, wallpapers, shell data.
-      install -Dm644 docs/assets/margo-icon.svg "$out/share/icons/hicolor/scalable/apps/margo.svg"
-      mkdir -p "$out/share/icons/MargoMaterial" "$out/share/mshell/scss"
-      cp -a assets/icons/MargoMaterial/. "$out/share/icons/MargoMaterial/"
-      install -Dm644 -t "$out/share/margo/wallpapers" assets/wallpapers/default.jpg assets/wallpapers/margo-hero.png
-      install -Dm644 -t "$out/share/margo/mshell/profiles" mshell/examples/profiles/*.yaml
+      # Icons, the MandirMaterial icon theme, wallpapers, shell data.
+      install -Dm644 docs/assets/mandir-icon.svg "$out/share/icons/hicolor/scalable/apps/mandir.svg"
+      mkdir -p "$out/share/icons/MandirMaterial" "$out/share/mshell/scss"
+      cp -a assets/icons/MandirMaterial/. "$out/share/icons/MandirMaterial/"
+      install -Dm644 -t "$out/share/mandir/wallpapers" assets/wallpapers/default.jpg assets/wallpapers/mandir-hero.png
+      install -Dm644 -t "$out/share/mandir/mshell/profiles" mshell/examples/profiles/*.yaml
       install -Dm644 -t "$out/share/mshell/sounds" mshell-crates/mshell-sounds/assets/*.ogg
       cp -a mshell-crates/mshell-style/scss/. "$out/share/mshell/scss/"
 
@@ -241,14 +241,14 @@ in
         install -Dm644 "contrib/completions/_$tool" "$out/share/zsh/site-functions/_$tool"
         install -Dm644 "contrib/completions/$tool.fish" "$out/share/fish/vendor_completions.d/$tool.fish"
       done
-      install -Dm644 margo/src/config.example.conf "$out/share/doc/margo/config.example.conf"
-      install -Dm644 -t "$out/share/doc/margo/layouts" mlayout/examples/layout_*.conf
-      install -Dm644 -t "$out/share/licenses/margo" LICENSE licenses/*
+      install -Dm644 mandir/src/config.example.conf "$out/share/doc/mandir/config.example.conf"
+      install -Dm644 -t "$out/share/doc/mandir/layouts" mlayout/examples/layout_*.conf
+      install -Dm644 -t "$out/share/licenses/mandir" LICENSE licenses/*
       for lic in mlogind/LICENSE-MIT mlogind/LICENSE-APACHE; do
-        install -Dm644 "$lic" "$out/share/licenses/margo/mlogind-$(basename "$lic")"
+        install -Dm644 "$lic" "$out/share/licenses/mandir/mlogind-$(basename "$lic")"
       done
       for lic in mtune/licenses/*; do
-        install -Dm644 "$lic" "$out/share/licenses/margo/mtune-$(basename "$lic")"
+        install -Dm644 "$lic" "$out/share/licenses/mandir/mtune-$(basename "$lic")"
       done
       runHook postInstall
     '';
@@ -272,13 +272,13 @@ in
 
     passthru = {
       # The wayland-sessions entry, for services.displayManager.sessionPackages.
-      providedSessions = ["margo-uwsm"];
+      providedSessions = ["mandir-uwsm"];
     };
 
     meta = {
-      mainProgram = "margo";
+      mainProgram = "mandir";
       description = "Rust/Smithay Wayland tiling compositor with a first-party GTK4 desktop shell (mshell)";
-      homepage = "https://github.com/kenanpelit/margo";
+      homepage = "https://github.com/kenanpelit/mandir";
       license = lib.licenses.gpl3Plus;
       maintainers = [];
       platforms = lib.platforms.linux;

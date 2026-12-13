@@ -1,6 +1,6 @@
 # Plugin / scripting system — design notes
 
-> Status: **Phase 3 landed**. `~/.config/margo/init.rhai` is
+> Status: **Phase 3 landed**. `~/.config/mandir/init.rhai` is
 > evaluated at compositor startup with full dispatch invocation,
 > state introspection, AND event hooks that actually fire mid-
 > event-loop. `on_focus_change`, `on_tag_switch`, and
@@ -54,12 +54,12 @@ no editor support, and we'd own every parser bug forever. Hard pass.
 
 ### Phase 1 — Engine boot + spawn (this commit)
 
-* `margo/src/scripting.rs` adds Rhai dependency.
+* `mandir/src/scripting.rs` adds Rhai dependency.
 * `init_engine()` builds a sandboxed engine. Limits: 64-deep
   call stack, 32-deep expression nesting, 1024-element arrays,
   64KB strings, strict variables.
-* `run_user_init()` evaluates `~/.config/margo/init.rhai`
-  (or `$XDG_CONFIG_HOME/margo/init.rhai`) once at startup.
+* `run_user_init()` evaluates `~/.config/mandir/init.rhai`
+  (or `$XDG_CONFIG_HOME/mandir/init.rhai`) once at startup.
   Errors are logged with line numbers, never panic.
 * Single binding: `spawn(cmd)` — equivalent to the config-file
   `spawn` action.
@@ -70,7 +70,7 @@ no editor support, and we'd own every parser bug forever. Hard pass.
 ### Phase 2 — Action bindings + state introspection ✓ shipped
 
 * `dispatch(action: string, args: [...])` — calls any registered
-  margo action. Args array maps positionally onto the `Arg` struct
+  mandir action. Args array maps positionally onto the `Arg` struct
   (strings → v/v2/v3, ints → i/ui & i2/ui2, floats → f/f2).
   Zero-arg overload `dispatch(action)` for `killclient`,
   `togglefloating`, etc.
@@ -82,7 +82,7 @@ no editor support, and we'd own every parser bug forever. Hard pass.
 * Threading: scripts run on the compositor thread, synchronously,
   during startup only. Heavy work blocks the event loop — keep it
   cheap or `spawn` it as a subprocess.
-* State-access pattern: thread-local raw pointer to `MargoState`
+* State-access pattern: thread-local raw pointer to `MandirState`
   set for the duration of the eval, cleared via RAII guard. Same
   contract reused in Phase 3.
 
@@ -101,7 +101,7 @@ no editor support, and we'd own every parser bug forever. Hard pass.
 
 ### Phase 3 — Event hooks ✓ shipped
 
-* `ScriptingState { engine, ast, hooks }` lives on `MargoState`
+* `ScriptingState { engine, ast, hooks }` lives on `MandirState`
   as `Option<Box<...>>`, so callbacks survive past startup.
 * `on_focus_change(fn())` fires from `focus_surface` after
   the focus broadcast, gated on `prev != new` so the speculative
@@ -114,11 +114,11 @@ no editor support, and we'd own every parser bug forever. Hard pass.
   app_id + title and `dispatch(...)` calls apply to the
   just-opened window.
 * Recursion guard: hooks fire by *taking* `ScriptingState` (the
-  engine) out of `MargoState`, running the FnPtrs, then putting
+  engine) out of `MandirState`, running the FnPtrs, then putting
   it back. A re-entrant `fire_*` finds `None` and is a no-op —
   so a hook that calls `dispatch(...)` triggering another event
   doesn't re-fire itself. The hook lists live on
-  `MargoState::script_hooks`, outside the taken box, so
+  `MandirState::script_hooks`, outside the taken box, so
   registrations made while a script runs are kept; each hook
   stores the AST of the script that registered it.
 * Hooks registered during a hook body are appended to the
@@ -155,7 +155,7 @@ Out-of-scope (future):
 
 ### Phase 5 — Plugin packaging (deferred)
 
-* `~/.config/margo/plugins/<name>/init.rhai` auto-loaded.
+* `~/.config/mandir/plugins/<name>/init.rhai` auto-loaded.
 * `mctl plugin {list,enable,disable,install <git-url>}` for
   package management.
 * Plugins can register their own dispatch actions which then show
@@ -207,7 +207,7 @@ deliberately.
 ## Example user script (forward-looking)
 
 ```rhai
-// ~/.config/margo/init.rhai
+// ~/.config/mandir/init.rhai
 //
 // Auto-tag Spotify into tag 8 when it opens; jump back to tag 1
 // after dismissing it.

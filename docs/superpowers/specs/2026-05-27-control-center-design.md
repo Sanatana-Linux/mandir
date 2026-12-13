@@ -1,4 +1,4 @@
-# margo Control Center — Design
+# mandir Control Center — Design
 
 **Date:** 2026-05-27
 **Status:** Approved (design); implementation pending
@@ -10,7 +10,7 @@ multi-task feature (edit-config is the last, independently-droppable task).
 
 ## Goal
 
-margo has all the backing services + a `quick_action` system + slider/connectivity/system widgets,
+mandir has all the backing services + a `quick_action` system + slider/connectivity/system widgets,
 but **no unified control-center surface** (quick-settings only exists as the right column of the
 `dashboard` combined menu — there is no standalone `quick-settings` IPC verb). This adds a dedicated
 Control Center menu that composes the existing services into the reference layout.

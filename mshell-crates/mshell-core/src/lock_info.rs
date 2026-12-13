@@ -3,11 +3,11 @@
 //! so the lock screen can show live desktop context it can't compute on
 //! its own (it's a separate process with no service access).
 //!
-//! Written to `<cache>/margo/lock-info` as hand-parsed key=value (mlock
+//! Written to `<cache>/mandir/lock-info` as hand-parsed key=value (mlock
 //! stays serde-free; see `mlock/src/sidecar.rs`). Refreshed on a short
 //! timer while the session is locked, rather than via per-service reactive
 //! effects — simpler; mlock re-reads it every couple of seconds while
-//! locked. The timer is armed by margo's pushed lock state, so nothing
+//! locked. The timer is armed by mandir's pushed lock state, so nothing
 //! runs while unlocked.
 
 use std::time::Duration;
@@ -29,7 +29,7 @@ const REFRESH: Duration = Duration::from_secs(3);
 enum Next {
     /// Unlocked: nothing reads the sidecar, sleep until the state changes.
     WaitForChange,
-    /// Locked, or unknown (an older margo; `session_locked()` then falls
+    /// Locked, or unknown (an older mandir; `session_locked()` then falls
     /// back to looking for our mlock): refresh, then again after [`REFRESH`].
     Refresh,
 }
@@ -43,7 +43,7 @@ fn next_step(compositor_locked: Option<bool>) -> Next {
 
 /// Start the refresh loop. Call once at shell startup (it owns its own
 /// state). It only wakes while the session is locked: only the lock screen
-/// (mlock) reads this sidecar, and the lock state is pushed by margo, so
+/// (mlock) reads this sidecar, and the lock state is pushed by mandir, so
 /// the unlocked case costs nothing.
 pub fn start() {
     glib::spawn_future_local(async move {
@@ -132,7 +132,7 @@ fn sanitize(s: &str) -> String {
 }
 
 fn write(body: &str) -> std::io::Result<()> {
-    let path = glib::user_cache_dir().join("margo").join("lock-info");
+    let path = glib::user_cache_dir().join("mandir").join("lock-info");
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }

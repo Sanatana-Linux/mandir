@@ -20,7 +20,7 @@ currently show only the baked blurred copy of the last user's wallpaper
   both consumers, so the compositor wallpaper and the mgreet backdrop can
   never disagree:
   - `write_greeter_conf` writes `wallpaper = <picked>` into the throwaway
-    margo config (instead of the baked raw), and
+    mandir config (instead of the baked raw), and
   - `spawn_greeter` exports `MLOGIND_BACKGROUND=<picked>` for mgreet.
 - mgreet's `background::load()` tries `MLOGIND_BACKGROUND` first via
   `gdk::Texture::from_filename` (GTK's own decoders — mgreet still links no
@@ -47,7 +47,7 @@ atrium ships themable greeters; mgreet's palette is matugen-or-Dracula.
 ### D3 — keyboard layout switcher + indicator (mgreet)
 
 The badge next to the password field currently *states* group 0 of
-`XKB_DEFAULT_LAYOUT` and nothing can change it. margo already has a
+`XKB_DEFAULT_LAYOUT` and nothing can change it. mandir already has a
 `cyclekblayout` dispatch, and the greeter conf already carries the full
 comma list (`xkb_rules_layout = tr,us`), so the compositor side has been
 switchable all along — only the greeter had no way to ask.
@@ -55,10 +55,10 @@ switchable all along — only the greeter had no way to ask.
 - `keyboard::layouts()` returns every group formatted (`tr(f)`, `us`, …),
   lock-step with variants, exactly like the existing group-0 logic.
 - With >1 layout the badge becomes a button: click → spawn
-  `mctl dispatch cyclekblayout` (mgreet inherits `MARGO_SOCKET` from the
+  `mctl dispatch cyclekblayout` (mgreet inherits `MANDIR_SOCKET` from the
   greeter compositor's startup shell — the same channel the existing
   `mctl dispatch quit` uses) → advance a local index → relabel the badge.
-  margo and the badge both start at group 0 and both step +1, so they stay
+  mandir and the badge both start at group 0 and both step +1, so they stay
   in lock step. (A `grp:` XKBOPTIONS hotkey switching behind our back can
   stale the badge; accepted and documented — the badge resyncs on the next
   click.)
@@ -104,7 +104,7 @@ switchable all along — only the greeter had no way to ask.
 - New knob `osk` (bool, default `false`). Gui host only. When on and
   `mkeys` is installed, the greeter compositor's startup command becomes
   `mkeys & OSK=$!; mgreet; kill $OSK 2>/dev/null; mctl dispatch quit` —
-  mkeys (layer-shell + zwp_virtual_keyboard, both already served by margo)
+  mkeys (layer-shell + zwp_virtual_keyboard, both already served by mandir)
   floats over the greeter for touch login, and is torn down with it.
   `preflight` is untouched: a missing mkeys just drops the OSK
   (`which` check at spawn), never the host.

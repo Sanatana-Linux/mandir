@@ -10,7 +10,7 @@ pub(super) fn cmd_mirror(action: &MirrorCmd) -> Result<()> {
     let (dispatch, source, target) = match action {
         MirrorCmd::Status { json } => {
             let m = mctl::ipc_client::request_once("get mirror")
-                .map_err(|e| anyhow::anyhow!("cannot query margo IPC: {e}"))?;
+                .map_err(|e| anyhow::anyhow!("cannot query mandir IPC: {e}"))?;
             if *json {
                 println!("{}", serde_json::to_string_pretty(&m)?);
             } else {
@@ -36,7 +36,7 @@ pub(super) fn cmd_mirror(action: &MirrorCmd) -> Result<()> {
         anyhow::bail!("mirror: {e}");
     }
     let m = mctl::ipc_client::request_once("get mirror")
-        .map_err(|e| anyhow::anyhow!("cannot query margo IPC: {e}"))?;
+        .map_err(|e| anyhow::anyhow!("cannot query mandir IPC: {e}"))?;
     println!("{}", mirror_status_line(&m));
     Ok(())
 }
@@ -49,7 +49,7 @@ fn mirror_status_line(m: &serde_json::Value) -> String {
     ) {
         (Some(s), Some(t)) => format!("mirroring {s} → {t}"),
         _ if m.get("active").is_none() => {
-            "mirror: not advertised by this compositor (older margo?)".into()
+            "mirror: not advertised by this compositor (older mandir?)".into()
         }
         _ => "not mirroring".into(),
     }
@@ -57,7 +57,7 @@ fn mirror_status_line(m: &serde_json::Value) -> String {
 
 /// Render `mctl status` from the richer state snapshot snapshot —
 /// per-output blocks with proper connector names + tag client
-/// counts. Used when the file exists (post-r143 margo).
+/// counts. Used when the file exists (post-r143 mandir).
 pub(super) fn print_status_rich(state: &serde_json::Value, output_filter: Option<&str>) {
     use std::io::IsTerminal;
     let tty = std::io::stdout().is_terminal();
@@ -207,11 +207,11 @@ pub(super) fn print_status_rich(state: &serde_json::Value, output_filter: Option
 
 pub(super) fn read_state_file() -> Result<serde_json::Value> {
     // Query the compositor's IPC socket for the full state snapshot.
-    // (Same document margo used to dump to state snapshot — the function
+    // (Same document mandir used to dump to state snapshot — the function
     // name is kept so every caller stays unchanged.)
     mctl::ipc_client::request_once("get state").with_context(|| {
         format!(
-            "query margo IPC socket {}: is margo running?",
+            "query mandir IPC socket {}: is mandir running?",
             mctl::ipc_client::socket_path().display()
         )
     })
@@ -412,7 +412,7 @@ fn available_scales(o: &serde_json::Value) -> Vec<f64> {
             .and_then(|v| u32::try_from(v).ok())
             .unwrap_or(0)
     };
-    margo_config::output_scale::exact_scales(
+    mandir_config::output_scale::exact_scales(
         dim("physical_width"),
         dim("physical_height"),
         0.5,
@@ -514,7 +514,7 @@ pub(super) fn cmd_perf(json_out: bool, watch: bool) -> Result<()> {
     if watch && !json_out {
         // Live-refresh mode: clear + redraw once a second. The compositor keeps
         // a rolling 60 s sample window, so the windowed columns are meaningful
-        // even on the very first frame. Loop exits (returns Err) if margo goes
+        // even on the very first frame. Loop exits (returns Err) if mandir goes
         // away — request_once fails and the `?` propagates out.
         loop {
             // Clear screen + home the cursor, then draw one snapshot.
@@ -533,7 +533,7 @@ fn perf_print_once(json_out: bool) -> Result<()> {
     use std::io::IsTerminal;
     let perf = mctl::ipc_client::request_once("get perf").with_context(|| {
         format!(
-            "query margo IPC socket {}: is margo running?",
+            "query mandir IPC socket {}: is mandir running?",
             mctl::ipc_client::socket_path().display()
         )
     })?;
@@ -645,7 +645,7 @@ mod tests {
         assert_eq!(mirror_status_line(&refused), "not mirroring");
         assert!(
             mirror_status_line(&json!({ "error": "unknown topic: mirror" }))
-                .contains("older margo")
+                .contains("older mandir")
         );
     }
 }

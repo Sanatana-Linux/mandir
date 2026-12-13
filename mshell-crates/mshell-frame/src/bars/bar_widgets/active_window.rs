@@ -5,7 +5,7 @@
 //! that marquees long titles (scroll → dwell → snap back) instead of
 //! ellipsizing; the app class rides along in the tooltip.
 //!
-//! Focus is read from `margo_service().focused_client`, the
+//! Focus is read from `mandir_service().focused_client`, the
 //! authoritative focus signal (resolved from `state.json`'s
 //! `focused_idx`). The focused client's `title` / `class` can
 //! also change without a focus change — typing in a browser, a
@@ -13,13 +13,13 @@
 //! `WatcherToken` that's reset whenever focus moves.
 //!
 //! An "X11" badge rides next to the glyph while the focused window is an
-//! XWayland client (margo's per-client `xwayland` flag), so blurry-scaling
+//! XWayland client (mandir's per-client `xwayland` flag), so blurry-scaling
 //! or input quirks can be traced to XWayland at a glance.
 
 use futures::StreamExt;
 use mshell_common::{WatcherToken, watch_cancellable};
-use mshell_margo_client::Client;
-use mshell_services::margo_service;
+use mshell_mandir_client::Client;
+use mshell_services::mandir_service;
 use relm4::gtk::glib;
 use relm4::gtk::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
@@ -150,7 +150,7 @@ impl Component for ActiveWindowModel {
         // from the current snapshot — whichever side a startup
         // focus update lands on, the pill fills in.
         sender.command(|out, shutdown| async move {
-            let mut stream = margo_service().focused_client.watch();
+            let mut stream = mandir_service().focused_client.watch();
             let _ = out.send(ActiveWindowCommandOutput::FocusChanged);
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
@@ -207,7 +207,7 @@ impl Component for ActiveWindowModel {
 }
 
 fn focused_client() -> Option<Arc<Client>> {
-    margo_service().focused_client.get()
+    mandir_service().focused_client.get()
 }
 
 /// Watch the focused client's `title` + `class` under a fresh

@@ -3,9 +3,9 @@
 # lowering one needs nothing. Prefer moving code into the module that owns
 # it over raising a limit.
 
-# MargoState's struct, constructor and the few methods with no better home.
-# Subsystem code lives in margo/src/state/*.rs.
-margo/src/state.rs 1248
+# MandirState's struct, constructor and the few methods with no better home.
+# Subsystem code lives in mandir/src/state/*.rs.
+mandir/src/state.rs 1248
 
 # mshell god files (split along their seams; new code goes into the submodule
 # that owns it).
@@ -40,10 +40,10 @@ mdots/src/lua/mod.rs 358
 mtune/src/window.rs 840
 
 # Existing oversized first-party files: frozen at adoption, not growth budgets.
-margo-config/src/parser.rs 759
-margo/src/backend/udev/mod.rs 1091
-margo/src/backend/udev/render_elements.rs 470
-margo/src/input_handler.rs 134
-margo/src/state/dispatch.rs 213
+mandir-config/src/parser.rs 759
+mandir/src/backend/udev/mod.rs 1091
+mandir/src/backend/udev/render_elements.rs 470
+mandir/src/input_handler.rs 134
+mandir/src/state/dispatch.rs 213
 mctl/src/bin/mctl.rs 599
-margo/src/render/blur.rs 666
+mandir/src/render/blur.rs 666

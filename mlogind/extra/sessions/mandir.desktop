@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=Mandir
+Comment=mandir Wayland compositor (supervised via start-mandir)
+# start-mandir supervises the compositor: respawn-on-crash, signal
+# forwarding, and PR_SET_PDEATHSIG so no mandir is orphaned if the launcher
+# dies. Preferred over a bare `Exec=mandir` when launched from a login
+# manager. Install to /usr/share/wayland-sessions/mandir.desktop (replacing
+# the bare entry) so mlogind lists a single, supervised "mandir" session.
+Exec=start-mandir
+TryExec=start-mandir
+Type=Application
+DesktopNames=mandir
+X-GDM-SessionType=wayland
+X-Session-Type=wayland

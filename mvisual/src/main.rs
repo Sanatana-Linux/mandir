@@ -1,4 +1,4 @@
-//! mvisual — interactive GTK4 design tool for margo's 11 tiling
+//! mvisual — interactive GTK4 design tool for mandir's 11 tiling
 //! layouts × per-tag layout pinning.
 //!
 //! niri ships `niri-visual-tests` to inspect a single layout under a
@@ -9,15 +9,15 @@
 //!    preview switches to it. Direct visual comparison, not click-
 //!    cycle inspection.
 //! 2. **Per-tag pinning preview.** A 1‒9 tag rail at the bottom acts
-//!    like margo's `Pertag` — switch tags, the active layout +
+//!    like mandir's `Pertag` — switch tags, the active layout +
 //!    parameters snap to whatever you pinned on that tag. Mirrors the
 //!    real compositor's per-tag layout state so you can rehearse a
 //!    workflow before committing to a config.
 //! 3. **Live geometry.** Every tweak (window count / mfact / nmaster
 //!    / gaps / focused index / scroller proportion) re-runs the same
 //!    `arrange()` the compositor calls. The arithmetic is the
-//!    standalone `margo-layouts` crate — what you see is what
-//!    margo will tile.
+//!    standalone `mandir-layouts` crate — what you see is what
+//!    mandir will tile.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -31,9 +31,9 @@ use gtk::{
 };
 use gtk4 as gtk;
 
-use margo_layouts::{ArrangeCtx, GapConfig, LayoutId, MAX_TAGS, Rect, arrange};
+use mandir_layouts::{ArrangeCtx, GapConfig, LayoutId, MAX_TAGS, Rect, arrange};
 
-const APP_ID: &str = "dev.margo.visual";
+const APP_ID: &str = "dev.mandir.visual";
 
 // ── State ────────────────────────────────────────────────────────────────────
 
@@ -621,14 +621,14 @@ fn build_ui(app: &Application) {
 
     let window = ApplicationWindow::builder()
         .application(app)
-        .title("margo • visual")
+        .title("mandir • visual")
         .default_width(1280)
         .default_height(820)
         .build();
 
     let header = HeaderBar::builder().show_title_buttons(true).build();
     let title = Label::new(None);
-    title.set_markup("<b>margo</b> • visual");
+    title.set_markup("<b>mandir</b> • visual");
     header.set_title_widget(Some(&title));
     window.set_titlebar(Some(&header));
 

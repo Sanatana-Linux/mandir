@@ -31,7 +31,7 @@ resolve lyrics — they keep using lrclib.net exactly as today.
   nothing to add there.
 - **mtune already shows up in the generic aggregator** — confirmed live,
   `mshellctl media list` lists an `identity: "Tune"` entry alongside Spotify/
-  MPD. mtune's MPRIS bus name is `org.mpris.MediaPlayer2.org.margo.Tune`
+  MPD. mtune's MPRIS bus name is `org.mpris.MediaPlayer2.org.mandir.Tune`
   (`mtune/src/audio/mpris_controller.rs`). `wayle_media::core::player::Player`
   carries `pub id: PlayerId`, and `PlayerId::bus_name(&self) -> &str` returns
   that exact string (`~/.cargo/.../wayle-media-0.1.2/src/types.rs`) — the
@@ -50,7 +50,7 @@ resolve lyrics — they keep using lrclib.net exactly as today.
   synced-lyrics frame) has no generic-`Tag` accessor in lofty — reading it
   needs the format-specific `id3v2` API, which is why synced embedded is out
   of scope for v1.
-- **`org.margo.Tune`** (`mtune/src/dbus.rs`) already exposes
+- **`org.mandir.Tune`** (`mtune/src/dbus.rs`) already exposes
   `Playing/HasSong/Title/Artist/Album/CoverArt/Position/Duration/Rate/
   Playlists/…` as zbus properties, mirrored into the shell by
   `mshell-services/mtune.rs`'s `MtunePlayer` (`wayle_core::Property<T>`
@@ -84,14 +84,14 @@ as-is" decision.
 
 No synced (SYLT) reading in v1 (see Background).
 
-### 2. Expose it on `org.margo.Tune`
+### 2. Expose it on `org.mandir.Tune`
 
 New read-only property `EmbeddedLyrics: String` — the current song's
 embedded text, or `""` when absent. Same shape as the existing
 `Title`/`Artist`/… properties: read from `player.current_song()` on the
 GTK/glib side (`mpris_controller.rs` pattern), no new signal — it changes
 exactly when `Title`/`Artist` change (song change), which already fires
-`org.margo.Tune`'s `Changed` signal via `refresh_bridge`.
+`org.mandir.Tune`'s `Changed` signal via `refresh_bridge`.
 
 ### 3. Mirror it in the shell
 
@@ -190,7 +190,7 @@ synced/unsynced.
 | file | change |
 |---|---|
 | `mtune/src/audio/song.rs` | `SongData.lyrics: Option<String>` + read in `from_uri` |
-| `mtune/src/dbus.rs` | `EmbeddedLyrics` read-only property on `org.margo.Tune` |
+| `mtune/src/dbus.rs` | `EmbeddedLyrics` read-only property on `org.mandir.Tune` |
 | `mshell-crates/mshell-services/src/mtune.rs` | `MtunePlayer.lyrics_embedded: Property<String>` + `refresh()` read; `BUS_NAME` → non-private |
 | `mshell-crates/mshell-frame/src/lyrics.rs` | `LyricsSource` enum; `fetch()` takes `embedded: Option<&str>`, returns `(Lyrics, LyricsSource)` |
 | `mshell-crates/mshell-frame/src/bars/bar_widgets/lyrics.rs` | build + pass the embedded hint; track `source`; status text gains the Embedded case |

@@ -335,7 +335,7 @@ pub(crate) struct ProcGroup {
 }
 
 /// Walk each row's parent chain until it hits a pid that owns a compositor
-/// window (`clients`: `(pid, app_id)` from margo). The process belongs to
+/// window (`clients`: `(pid, app_id)` from mandir). The process belongs to
 /// that window's app (a browser's renderers, a terminal's shell and its
 /// children…). Rows with no window ancestor land in the trailing
 /// `app: None` group. Groups sort by the summed `sort` key; several windows

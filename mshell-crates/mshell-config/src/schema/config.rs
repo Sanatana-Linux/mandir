@@ -138,7 +138,7 @@ pub struct Toasts {
     /// Toast when the keyboard layout changes.
     #[serde(default = "default_true")]
     pub kb_layout: bool,
-    /// Toast when margo's keymode (`setkeymode`) changes. Off by default so
+    /// Toast when mandir's keymode (`setkeymode`) changes. Off by default so
     /// existing setups see no new toast; turn it on to get a mode OSD.
     #[serde(default)]
     pub keymode: bool,
@@ -244,7 +244,7 @@ fn default_toast_distance() -> i32 {
 
 /// Game Mode — a single toggle that drops compositor effects, silences
 /// notifications, and keeps the session awake while gaming. Effects are
-/// disabled via a managed `conf.d/gamemode.conf` fragment margo sources after
+/// disabled via a managed `conf.d/gamemode.conf` fragment mandir sources after
 /// `config.conf` (so it wins) while active, and that is cleared on exit. The
 /// `active` flag persists so the state survives a shell restart; the rest pick
 /// *what* the mode affects.
@@ -293,7 +293,7 @@ pub struct GameMode {
     #[serde(default)]
     pub disable_osd: bool,
     /// Tear down the shell's wallpaper windows while active (frees their
-    /// GPU buffers); rebuilt on exit. A wallpaper margo draws is left alone.
+    /// GPU buffers); rebuilt on exit. A wallpaper mandir draws is left alone.
     #[serde(default)]
     pub disable_wallpaper: bool,
     /// Dismiss the notification popups on screen on enter (the history in
@@ -349,12 +349,12 @@ pub struct CalendarSubscription {
 
 /// Calendar sources feeding the clock-menu agenda + grid marks. `local_dir`
 /// holds `.ics` files / sub-directories; `subscriptions` are remote iCal URLs.
-/// A blank `local_dir` resolves to `~/.config/margo/calendars`. Consumed by the
+/// A blank `local_dir` resolves to `~/.config/mandir/calendars`. Consumed by the
 /// `mcal` core (see [`crate::schema::config::Calendars`]).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
 pub struct Calendars {
-    /// Local calendar directory (blank = `~/.config/margo/calendars`).
+    /// Local calendar directory (blank = `~/.config/mandir/calendars`).
     pub local_dir: String,
     /// Remote iCal subscriptions.
     pub subscriptions: Vec<CalendarSubscription>,
@@ -654,9 +654,9 @@ pub struct Wallpaper {
     pub daily_wallpaper_source: String,
     /// Bing market locale for the daily wallpaper (e.g. `en-US`); unused for NASA.
     pub daily_wallpaper_locale: String,
-    /// Hand the wallpaper to margo to draw instead of painting it in a
+    /// Hand the wallpaper to mandir to draw instead of painting it in a
     /// window per monitor, which holds about 100 MiB of GPU memory for a
-    /// static image. Looks the same; mshell keeps its windows when margo is
+    /// static image. Looks the same; mshell keeps its windows when mandir is
     /// older or can't draw it (nested session, other compositor).
     pub compositor_draws: bool,
     /// Wallpaper brightness in percent: below 100 dims, above brightens

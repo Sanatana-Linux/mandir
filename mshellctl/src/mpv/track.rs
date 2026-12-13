@@ -204,7 +204,7 @@ pub fn apply(store: &ProgressStore, update: &Update) -> std::io::Result<()> {
 /// Lock that keeps the tracker single-instance; released on exit.
 fn single_instance() -> Option<std::fs::File> {
     use std::os::fd::AsRawFd;
-    let dir = margo_fs::xdg::runtime_dir_or_tmp().join("mshellctl-mpv");
+    let dir = mandir_fs::xdg::runtime_dir_or_tmp().join("mshellctl-mpv");
     std::fs::create_dir_all(&dir).ok()?;
     let file = std::fs::OpenOptions::new()
         .create(true)

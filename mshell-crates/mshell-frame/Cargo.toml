@@ -8,9 +8,9 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
-margo-fs.workspace = true
-# Shared twilight schedule/preset parser (also used by margo).
-margo-config = { path = "../../margo-config" }
+mandir-fs.workspace = true
+# Shared twilight schedule/preset parser (also used by mandir).
+mandir-config = { path = "../../mandir-config" }
 gio-unix.workspace = true
 futures.workspace = true
 libc.workspace = true
@@ -57,7 +57,7 @@ wayle-audio.workspace = true
 wayle-battery.workspace = true
 wayle-bluetooth.workspace = true
 wayle-brightness.workspace = true
-mshell-margo-client.workspace = true
+mshell-mandir-client.workspace = true
 zbus.workspace = true
 wayle-media.workspace = true
 wayle-network.workspace = true

@@ -1,4 +1,4 @@
-# margo shell completions
+# mandir shell completions
 
 Shell completions for `mctl` (the compositor-control CLI), `mshellctl`
 (the shell-control CLI) and `mdots` (the dotfiles manager), for **bash**,
@@ -33,7 +33,7 @@ no diff.
 
 ## Install (per-user)
 
-Both `install.sh` and the AUR `margo-git` PKGBUILD install these
+Both `install.sh` and the AUR `mandir-git` PKGBUILD install these
 system-wide. To install by hand:
 
 ```sh

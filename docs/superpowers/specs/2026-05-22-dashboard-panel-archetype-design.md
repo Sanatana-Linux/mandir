@@ -123,7 +123,7 @@ standalone clock menu.
 
 ## 5. Verification
 
-Per DESIGN.md §11. The user builds via `~/.kod/margo_build/rebuild.sh`
+Per DESIGN.md §11. The user builds via `~/.kod/mandir_build/rebuild.sh`
 and reports back; then: `mshellctl menu dashboard`, screenshot (grim +
 crop), and check that — header reads as `[grid] Dashboard … (⚙)` with a
 dim date and no pink underline; ⚙ opens Settings; tiles read calm with

@@ -3,7 +3,7 @@
 //! variant, two of which panicked on non-ASCII input).
 
 /// Parse a hex colour into `(r, g, b, a)` bytes. Accepts `rgb`, `rgba`,
-/// `rrggbb` and `rrggbbaa`, with an optional `#` or `0x` prefix (margo's
+/// `rrggbb` and `rrggbbaa`, with an optional `#` or `0x` prefix (mandir's
 /// `0xrrggbbaa` form) and surrounding whitespace. `None` for anything else.
 pub fn parse_hex_bytes(text: &str) -> Option<(u8, u8, u8, u8)> {
     let t = text.trim();

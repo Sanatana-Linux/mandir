@@ -1,6 +1,6 @@
-//! mctl — margo compositor control tool (replaces mmsg)
+//! mctl — mandir compositor control tool (replaces mmsg)
 //!
-//! Talks to margo over its Unix-socket IPC (get / watch / dispatch).
+//! Talks to mandir over its Unix-socket IPC (get / watch / dispatch).
 //! Connects to the compositor via the standard WAYLAND_DISPLAY socket.
 
 // Submodules live in src/bin/mctl/: a bin root's own `mod x;` would resolve
@@ -45,7 +45,7 @@ fn main() -> Result<()> {
 
     // Subcommands that don't need (or want) a Wayland connection —
     // documentation / scripting / config-introspection helpers that
-    // should work outside a margo session, e.g. when the user is
+    // should work outside a mandir session, e.g. when the user is
     // generating completions during a package install or
     // sanity-checking a windowrule pattern in their editor.
     match &args.command {
@@ -60,7 +60,7 @@ fn main() -> Result<()> {
             return cmd_completions(*shell);
         }
         // doctor manages its own socket connection (and degrades when
-        // margo isn't running), so it lives among the no-preconnect group.
+        // mandir isn't running), so it lives among the no-preconnect group.
         Command::Doctor => {
             return mctl::doctor::run();
         }
@@ -76,7 +76,7 @@ fn main() -> Result<()> {
             return cmd_check_config(config.as_deref(), *strict);
         }
         // The state-file commands don't need a Wayland connection.
-        // They read whatever margo last wrote out.
+        // They read whatever mandir last wrote out.
         Command::Clients {
             json,
             tag,
@@ -121,7 +121,7 @@ fn main() -> Result<()> {
         } => {
             return cmd_twilight_preset(action);
         }
-        // Plugins live as files under ~/.config/margo/plugins/; list/toggle is
+        // Plugins live as files under ~/.config/mandir/plugins/; list/toggle is
         // pure filesystem, no compositor connection needed.
         Command::Plugin { action } => {
             return cmd_plugin(action);
@@ -142,12 +142,12 @@ fn main() -> Result<()> {
             LogCmd::Enable => send_dispatch("logenabled", &["true"])?,
             LogCmd::Disable => send_dispatch("logenabled", &["false"])?,
             LogCmd::Path => {
-                let dir = margo_logging::logs_dir();
+                let dir = mandir_logging::logs_dir();
                 println!("dir:     {}", dir.display());
-                println!("current: {}", dir.join("margo-latest.log").display());
+                println!("current: {}", dir.join("mandir-latest.log").display());
             }
             LogCmd::Open => {
-                let dir = margo_logging::logs_dir();
+                let dir = mandir_logging::logs_dir();
                 let _ = std::fs::create_dir_all(&dir);
                 std::process::Command::new("xdg-open")
                     .arg(&dir)
@@ -277,7 +277,7 @@ fn main() -> Result<()> {
             // line buried in journalctl. `--force` keeps the old
             // permissive behaviour.
             if !force {
-                let report = margo_config::validator::validate_config(None).unwrap_or_else(|e| {
+                let report = mandir_config::validator::validate_config(None).unwrap_or_else(|e| {
                     eprintln!("error: validator could not read config: {e}");
                     std::process::exit(2);
                 });
@@ -548,8 +548,8 @@ fn dispatch_request(action: &str, args: &[&str]) -> String {
     req
 }
 
-/// A dispatch succeeded only if margo said `ok: true`; anything else is a
-/// failure, with margo's `error` text when it sent one.
+/// A dispatch succeeded only if mandir said `ok: true`; anything else is a
+/// failure, with mandir's `error` text when it sent one.
 fn check_dispatch_reply(action: &str, reply: &serde_json::Value) -> Result<()> {
     match mctl::ipc_client::dispatch_reply_error(reply) {
         None => Ok(()),

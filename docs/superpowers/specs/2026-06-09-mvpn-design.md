@@ -4,7 +4,7 @@
 **Date:** 2026-06-09
 **Goal:** Replace the `osc-mullvad` bash script (v3.0.0, ~3000 lines) and the
 sandboxed `mullvad` WASM plugin with one native `mvpn` binary: a full CLI
-**and** a rich GTK4 layer-shell control panel, themed with margo's matugen
+**and** a rich GTK4 layer-shell control panel, themed with mandir's matugen
 palette, integrated into the bar as a config-only pill. After this lands the
 user needs neither `osc-mullvad` nor the WASM plugin.
 
@@ -162,7 +162,7 @@ blocking `recv()` on the main loop (per the GTK-blocking-recv discipline).
 
 ## 6. Config
 
-`~/.config/margo/mvpn.toml` (mvpn-owned, like `mkeys.toml`):
+`~/.config/mandir/mvpn.toml` (mvpn-owned, like `mkeys.toml`):
 
 ```toml
 default_country  = ""          # empty = no default
@@ -201,7 +201,7 @@ helper (idempotent), so the user doesn't hand-edit YAML.
 
 - The old WASM `mullvad` plugin is retired: removed from the default bar; a note
   in its README points to `mvpn`. (The plugin source stays in
-  `~/.kod/margo-plugins/mullvad` as history; not shipped.)
+  `~/.kod/mandir-plugins/mullvad` as history; not shipped.)
 - `osc-mullvad` is left on disk but unused; once the user confirms parity it can
   be deleted. `mvpn` reuses its files/env so nothing is lost on switch.
 - A short `docs/` page documents the `mvpn` CLI + pill install.

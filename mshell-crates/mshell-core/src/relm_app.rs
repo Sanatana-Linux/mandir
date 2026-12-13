@@ -26,7 +26,7 @@ use mshell_osd::toast_producer::ToastProducerModel;
 use mshell_osd::volume_osd::{VolumeOsdInit, VolumeOsdModel};
 use mshell_polkit::PolkitPromptModel;
 use mshell_process::SpawnReaped;
-use mshell_services::margo_service;
+use mshell_services::mandir_service;
 use mshell_services::notification_service;
 use mshell_session::session_lock::{lock_session, session_locked};
 use mshell_style::style_manager::{StyleManagerModel, StyleManagerOutput};
@@ -196,7 +196,7 @@ pub(crate) enum ShellInput {
     ToggleValentMenu(Option<String>),
     ToggleKeepAwakeMenu(Option<String>),
     ToggleTwilightMenu(Option<String>),
-    ToggleMargoLayoutMenu(Option<String>),
+    ToggleMandirLayoutMenu(Option<String>),
     ToggleWeatherMenu(Option<String>),
     ToggleKeybindsMenu(Option<String>),
     ToggleAlarmClockMenu(Option<String>),
@@ -284,7 +284,7 @@ impl Component for Shell {
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let icon_theme = gtk::IconTheme::for_display(&gtk::gdk::Display::default().unwrap());
-        icon_theme.add_search_path(dirs::home_dir().unwrap().join(".config/margo/mshell/icons"));
+        icon_theme.add_search_path(dirs::home_dir().unwrap().join(".config/mandir/mshell/icons"));
 
         root.init_layer_shell();
         root.set_layer(Layer::Background);
@@ -417,7 +417,7 @@ impl Component for Shell {
         // any glib context. We use a unit-typed tokio channel as
         // a thread-safe bridge: the closure fires a `()` ping,
         // and a glib-main-thread task drains the pings, queries
-        // active monitor via `margo_service`, and emits
+        // active monitor via `mandir_service`, and emits
         // `ShellInput::ToggleSettingsMenu(Some(monitor))` to the
         // shell.
         let (toggle_tx, mut toggle_rx) = tokio::sync::mpsc::unbounded_channel::<()>();
@@ -436,7 +436,7 @@ impl Component for Shell {
         let section_app_sender = sender.input_sender().clone();
         relm4::gtk::glib::spawn_future_local(async move {
             while let Some(section) = section_rx.recv().await {
-                let monitor = margo_service().active_monitor_name().await;
+                let monitor = mandir_service().active_monitor_name().await;
                 section_app_sender.emit(ShellInput::OpenSettingsAtSection(monitor, section));
             }
         });
@@ -453,7 +453,7 @@ impl Component for Shell {
                 // (typically eDP-1). The focused-client signal is
                 // live the moment a window has focus, so this
                 // resolves immediately even on a fresh session.
-                let monitor = margo_service().active_monitor_name().await;
+                let monitor = mandir_service().active_monitor_name().await;
                 toggle_app_sender.emit(ShellInput::ToggleSettingsMenu(monitor));
             }
         });
@@ -466,7 +466,7 @@ impl Component for Shell {
         let wizard_app_sender = sender.input_sender().clone();
         relm4::gtk::glib::spawn_future_local(async move {
             while wizard_rx.recv().await.is_some() {
-                let monitor = margo_service().active_monitor_name().await;
+                let monitor = mandir_service().active_monitor_name().await;
                 wizard_app_sender.emit(ShellInput::ToggleWizardMenu(monitor));
             }
         });
@@ -602,16 +602,16 @@ impl Component for Shell {
                     .clone();
                 if let Some(app) = apps.get((n.max(1) - 1) as usize) {
                     let class = app.app_id.clone();
-                    let mut matching: Vec<_> = margo_service()
+                    let mut matching: Vec<_> = mandir_service()
                         .clients
                         .get()
                         .into_iter()
                         .filter(|c| c.class.get() == class)
                         .collect();
                     matching.sort_by_key(|c| c.address.get());
-                    if let Some(id) = matching.first().and_then(|c| c.address.get().margo_id()) {
+                    if let Some(id) = matching.first().and_then(|c| c.address.get().mandir_id()) {
                         mshell_services::tokio_rt().spawn(async move {
-                            let _ = margo_service()
+                            let _ = mandir_service()
                                 .dispatch(&format!("dispatch focuswindowid {id}"))
                                 .await;
                         });
@@ -904,9 +904,9 @@ impl Component for Shell {
                     frame.emit(FrameInput::ToggleMenu(MenuId::Twilight));
                 }
             }
-            ShellInput::ToggleMargoLayoutMenu(monitor_name) => {
+            ShellInput::ToggleMandirLayoutMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::MargoLayout));
+                    frame.emit(FrameInput::ToggleMenu(MenuId::MandirLayout));
                 }
             }
             ShellInput::ToggleWeatherMenu(monitor_name) => {
@@ -1142,7 +1142,7 @@ impl Component for Shell {
                 }
             }
             ShellInput::QueueFrameRedraw => {
-                // The stylesheet changed: margo paints the wallpaper
+                // The stylesheet changed: mandir paints the wallpaper
                 // window's background colour when it draws the wallpaper.
                 mshell_wallpaper::handoff::style_changed();
                 self.window_groups.iter().for_each(|(_, wg)| {

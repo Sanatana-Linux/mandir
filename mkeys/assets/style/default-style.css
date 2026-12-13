@@ -8,7 +8,7 @@
  * color actually seen in the screenshot. */
 
 window {
-    /* Mostly see-through — margo's blur_layer (if the user has it on)
+    /* Mostly see-through — mandir's blur_layer (if the user has it on)
      * does the rest; even without it this keeps the panel from reading
      * as an opaque black slab like the previous round did. */
     background-color: rgba(18, 18, 20, 0.55);

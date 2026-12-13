@@ -607,7 +607,7 @@ impl Component for NetworkSettingsModel {
                 // Best-effort note
                 gtk::Label {
                     add_css_class: "label-small",
-                    set_label: "Applies to apps launched after this — margo has no runtime proxy applier; existing apps keep their current proxy.",
+                    set_label: "Applies to apps launched after this — mandir has no runtime proxy applier; existing apps keep their current proxy.",
                     set_halign: gtk::Align::Start,
                     set_xalign: 0.0,
                     set_wrap: true,
@@ -1077,7 +1077,7 @@ impl Component for NetworkSettingsModel {
             }
             NetworkSettingsCommandOutput::HotspotPasswordSaved(result) => {
                 self.hotspot_password_status = match result {
-                    Ok(()) => "Saved in NetworkManager (the margo-hotspot profile)".into(),
+                    Ok(()) => "Saved in NetworkManager (the mandir-hotspot profile)".into(),
                     Err(e) => e,
                 };
             }
@@ -1358,7 +1358,7 @@ impl Component for NetworkSettingsModel {
                         );
                     }
                     ProxyMode::Automatic => {
-                        // PAC URL is persisted; margo has no runtime PAC interpreter.
+                        // PAC URL is persisted; mandir has no runtime PAC interpreter.
                     }
                 }
             }

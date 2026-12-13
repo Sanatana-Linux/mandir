@@ -301,7 +301,7 @@ pub fn parse_query(rest: &str) -> CaseQuery<'_> {
 /// Primary selection, else the clipboard (blocking — worker thread only).
 /// Empty when `wl-paste` is missing or both are empty.
 fn read_selection() -> String {
-    if !margo_fs::path::on_path("wl-paste") {
+    if !mandir_fs::path::on_path("wl-paste") {
         return String::new();
     }
     let read = |primary: bool| {
@@ -469,7 +469,7 @@ impl Provider for CaseConvertProvider {
         match parse_query(rest) {
             CaseQuery::Text(text) => Self::rows(text, ""),
             CaseQuery::External(filter) => {
-                if !margo_fs::path::on_path("wl-paste") {
+                if !mandir_fs::path::on_path("wl-paste") {
                     return vec![Self::hint(
                         "nopaste",
                         "Type text to convert",
@@ -500,7 +500,7 @@ impl Provider for CaseConvertProvider {
             .into_iter()
             .find(|c| c.key == key)?
             .name;
-        if !margo_fs::path::on_path("wtype") {
+        if !mandir_fs::path::on_path("wtype") {
             return None;
         }
         let value = item.name.clone();

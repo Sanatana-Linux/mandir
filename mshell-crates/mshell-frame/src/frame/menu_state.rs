@@ -89,7 +89,7 @@ impl Frame {
     /// Switch the frame's layer-shell keyboard interactivity to track
     /// the current menu state. We need `Exclusive` while a menu is
     /// open so the compositor actually delivers keys to mshell — with
-    /// margo's `compute_desired_focus`, anything weaker (OnDemand,
+    /// mandir's `compute_desired_focus`, anything weaker (OnDemand,
     /// None) gets the focus stolen back by the active toplevel
     /// window between the pointer click and the next refresh, and
     /// the ESC shortcut on the frame never fires. When no menus are
@@ -100,7 +100,7 @@ impl Frame {
     /// last menu-state determines the applied mode. Without this,
     /// rapid widget clicks (open → close → open …) submit a flurry
     /// of `set_keyboard_interactivity` changes; each commit forces
-    /// margo to `arrange()` the layer map, ack a fresh configure,
+    /// mandir to `arrange()` the layer map, ack a fresh configure,
     /// recompute focus, and the bar visibly drops out for ~1 frame
     /// every cycle — the user sees the bar entirely disappear when
     /// clicking widgets in quick succession.
@@ -134,7 +134,7 @@ impl Frame {
                 // actually reaches the compositor. When a menu is closed via
                 // IPC (`mshellctl dock toggle`) rather than a keypress, there is
                 // no further input/render to flush the deferred layer-shell
-                // state, so margo never sees the Exclusive→None flip and keeps
+                // state, so mandir never sees the Exclusive→None flip and keeps
                 // the keyboard until the next event (the user had to press Esc).
                 root.queue_draw();
                 tracing::debug!(?mode, "frame: sync_keyboard_mode (applied)");

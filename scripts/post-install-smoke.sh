@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # vim: ft=bash sw=4 et
 #
-# Margo post-install smoke test.
+# Mandir post-install smoke test.
 #
-# Run after `pacman -U margo-git-*.pkg.tar.zst` (or `makepkg -i`) to
+# Run after `pacman -U mandir-git-*.pkg.tar.zst` (or `makepkg -i`) to
 # confirm the package landed correctly and a fresh user session would
 # come up clean. Designed to be cheap (no Wayland session needed) so
 # packagers can wire it into a `.install` hook or the PKGBUILD's
 # `check()` phase.
 #
 # Checks:
-#   1. `/usr/bin/margo` exists and prints --version cleanly.
+#   1. `/usr/bin/mandir` exists and prints --version cleanly.
 #   2. `/usr/bin/mctl` exists and `mctl check-config --config <example>`
 #      passes against the curated example config we ship.
 #   3. `mctl actions` returns at least 30 entries (sanity bound for
 #      the dispatch catalogue — drop a digit and the check trips).
 #   4. The Wayland session entry validates: `desktop-file-validate
-#      /usr/share/wayland-sessions/margo-uwsm.desktop` exits 0.
+#      /usr/share/wayland-sessions/mandir-uwsm.desktop` exits 0.
 #   5. xdg-desktop-portal config (when shipped) parses as TOML / INI.
 #   6. Shell completions land in the right places.
 #   7. License files / docs are installed (downstream attribution).
@@ -61,11 +61,11 @@ section() {
 
 section "1. Binaries"
 
-MARGO_BIN="$PREFIX/bin/margo"
-if [[ -x "$MARGO_BIN" ]]; then
-    ok "$MARGO_BIN exists"
+MANDIR_BIN="$PREFIX/bin/mandir"
+if [[ -x "$MANDIR_BIN" ]]; then
+    ok "$MANDIR_BIN exists"
 else
-    fail "$MARGO_BIN missing or not executable"
+    fail "$MANDIR_BIN missing or not executable"
 fi
 
 MCTL_BIN="$PREFIX/bin/mctl"
@@ -75,14 +75,14 @@ else
     fail "$MCTL_BIN missing or not executable"
 fi
 
-# `margo --help` exercises clap + every shared lib that link-time
+# `mandir --help` exercises clap + every shared lib that link-time
 # resolution depends on. A bad ld.so / missing libwayland-client
 # trips here.
-if [[ -x "$MARGO_BIN" ]]; then
-    if "$MARGO_BIN" --help >/dev/null 2>&1; then
-        ok "margo --help runs"
+if [[ -x "$MANDIR_BIN" ]]; then
+    if "$MANDIR_BIN" --help >/dev/null 2>&1; then
+        ok "mandir --help runs"
     else
-        fail "margo --help failed (missing shared lib?)"
+        fail "mandir --help failed (missing shared lib?)"
     fi
 fi
 
@@ -90,7 +90,7 @@ fi
 
 section "2. Example config"
 
-EXAMPLE_DIR="$PREFIX/share/doc/margo-git"
+EXAMPLE_DIR="$PREFIX/share/doc/mandir-git"
 EXAMPLE="$EXAMPLE_DIR/config.example.conf"
 if [[ -f "$EXAMPLE" ]]; then
     ok "example config: $EXAMPLE"
@@ -125,18 +125,18 @@ fi
 
 section "4. Wayland session entry"
 
-DESKTOP="$PREFIX/share/wayland-sessions/margo-uwsm.desktop"
+DESKTOP="$PREFIX/share/wayland-sessions/mandir-uwsm.desktop"
 if [[ -f "$DESKTOP" ]]; then
     ok "session entry: $DESKTOP"
     if command -v desktop-file-validate >/dev/null 2>&1; then
-        if desktop-file-validate "$DESKTOP" 2>&1 | tee /tmp/.margo-postinstall-desktop.log | grep -q .; then
+        if desktop-file-validate "$DESKTOP" 2>&1 | tee /tmp/.mandir-postinstall-desktop.log | grep -q .; then
             note "desktop-file-validate output:"
-            sed 's/^/    /' /tmp/.margo-postinstall-desktop.log
+            sed 's/^/    /' /tmp/.mandir-postinstall-desktop.log
             fail "desktop-file-validate flagged issues"
         else
             ok "desktop-file-validate clean"
         fi
-        rm -f /tmp/.margo-postinstall-desktop.log
+        rm -f /tmp/.mandir-postinstall-desktop.log
     else
         note "desktop-file-validate not installed — skipping syntax check"
     fi
@@ -150,14 +150,14 @@ if [[ -f "$DESKTOP" ]]; then
         fail "session entry missing Type, Exec, or Name"
     fi
 else
-    fail "session entry missing — display managers won't list margo"
+    fail "session entry missing — display managers won't list mandir"
 fi
 
 # ── 5. xdg-desktop-portal config (optional) ──────────────────────────────────
 
 section "5. xdg-desktop-portal config"
 
-PORTAL="$PREFIX/share/xdg-desktop-portal/margo-portals.conf"
+PORTAL="$PREFIX/share/xdg-desktop-portal/mandir-portals.conf"
 if [[ -f "$PORTAL" ]]; then
     ok "portal config: $PORTAL"
     # Lazy syntax check: must contain `[preferred]` section header.
@@ -199,14 +199,14 @@ done
 
 section "7. Licenses / docs"
 
-LICENSE_DIR="$PREFIX/share/licenses/margo-git"
+LICENSE_DIR="$PREFIX/share/licenses/mandir-git"
 if [[ -f "$LICENSE_DIR/LICENSE" ]]; then
     ok "primary LICENSE installed"
 else
     fail "primary LICENSE missing in $LICENSE_DIR"
 fi
 # Upstream attribution files (installed from licenses/ as basenames).
-# These may legitimately be absent if margo loses the corresponding
+# These may legitimately be absent if mandir loses the corresponding
 # code during refactors — note rather than fail so we don't trip every
 # release.
 for lic in mango dwl dwm OkShell niri noctalia; do

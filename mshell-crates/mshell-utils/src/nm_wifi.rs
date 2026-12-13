@@ -213,7 +213,7 @@ pub async fn active_wifi_on(bus: &zbus::Connection) -> Result<WifiShare, String>
     Err("Not connected to a Wi-Fi network".to_string())
 }
 
-/// The hotspot: the running access point, else the saved `margo-hotspot`
+/// The hotspot: the running access point, else the saved `mandir-hotspot`
 /// profile (so the code can be shown before the hotspot is started).
 pub async fn hotspot_on(bus: &zbus::Connection) -> Result<WifiShare, String> {
     for path in active_wifi_paths(bus).await? {

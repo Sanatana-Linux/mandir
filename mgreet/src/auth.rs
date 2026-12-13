@@ -113,7 +113,7 @@ mod tests {
     #[test]
     fn empty_username_is_rejected_before_the_runner_hears_anything() {
         assert_eq!(
-            decide_submit("", "margo", false, false, true),
+            decide_submit("", "mandir", false, false, true),
             Submit::Reject("Enter a username")
         );
     }
@@ -121,8 +121,8 @@ mod tests {
     #[test]
     fn preview_echoes_and_opens_no_conversation() {
         assert_eq!(
-            decide_submit("alice", "margo", false, false, false),
-            Submit::Preview("(preview) alice · margo".to_string())
+            decide_submit("alice", "mandir", false, false, false),
+            Submit::Preview("(preview) alice · mandir".to_string())
         );
     }
 
@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn a_filled_form_opens_a_conversation() {
         assert_eq!(
-            decide_submit("alice", "margo", false, false, true),
+            decide_submit("alice", "mandir", false, false, true),
             Submit::Begin
         );
     }
@@ -156,7 +156,7 @@ mod tests {
         // and it does not matter: the field holds an answer PAM is waiting for.
         assert_eq!(decide_submit("", "", true, true, true), Submit::Answer);
         assert_eq!(
-            decide_submit("alice", "margo", true, true, true),
+            decide_submit("alice", "mandir", true, true, true),
             Submit::Answer
         );
     }
@@ -166,7 +166,7 @@ mod tests {
         // Enter twice, fast. The runner is inside pam_authenticate; a second
         // Begin would reach its conversation callback and kill the attempt.
         assert_eq!(
-            decide_submit("alice", "margo", false, true, true),
+            decide_submit("alice", "mandir", false, true, true),
             Submit::Busy
         );
     }
@@ -175,7 +175,7 @@ mod tests {
     fn an_answer_still_wins_over_busy() {
         // A prompt is open: `conversing` is true, but the field holds its answer.
         assert_eq!(
-            decide_submit("alice", "margo", true, true, true),
+            decide_submit("alice", "mandir", true, true, true),
             Submit::Answer
         );
     }

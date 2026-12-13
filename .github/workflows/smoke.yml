@@ -1,6 +1,6 @@
-# Margo smoke — runs scripts/smoke-winit.sh end-to-end under Xvfb so we
+# Mandir smoke — runs scripts/smoke-winit.sh end-to-end under Xvfb so we
 # catch regressions in the nested winit path that `cargo test` can't:
-# margo --help, --winit boot, kitty as the test client, mctl status /
+# mandir --help, --winit boot, kitty as the test client, mctl status /
 # reload / dispatch focusstack / killclient, post-kill empty status.
 #
 # Runs in an Arch container (same reason as ci.yml — current GTK / the
@@ -33,12 +33,12 @@ jobs:
     timeout-minutes: 25
 
     steps:
-      # margo's compositor link deps (no GTK — we build just margo + mctl).
+      # mandir's compositor link deps (no GTK — we build just mandir + mctl).
       # No kitty / Xvfb here: the nested winit boot needs a real GPU
       # session, which a hosted runner doesn't have, so CI runs the script
       # with SMOKE_NO_NESTED=1 (build + --help + config-parse, headless).
       # The full nested e2e is a local check — run scripts/smoke-winit.sh
-      # inside your margo / Wayland desktop.
+      # inside your mandir / Wayland desktop.
       - name: System dependencies (pacman)
         run: |
           pacman -Syu --noconfirm --needed \
@@ -56,10 +56,10 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       # Clean-room release build of the binaries the smoke script probes
-      # for (target/release/{margo,mctl}) — distinct from ci.yml's cached
+      # for (target/release/{mandir,mctl}) — distinct from ci.yml's cached
       # workspace build.
       - name: cargo build (release)
-        run: cargo build --locked --release -p margo -p mctl
+        run: cargo build --locked --release -p mandir -p mctl
 
       - name: smoke (build + launch + config, headless)
         run: scripts/smoke-winit.sh
@@ -72,5 +72,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: smoke-logs
-          path: /tmp/margo-smoke-*/
+          path: /tmp/mandir-smoke-*/
           retention-days: 7

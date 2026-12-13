@@ -238,7 +238,7 @@ fn build_list() -> String {
 }
 
 fn show(cfg: &Config) -> Result<()> {
-    if !margo_fs::path::on_path("fzf") {
+    if !mandir_fs::path::on_path("fzf") {
         bail!("fzf is not installed");
     }
     std::fs::create_dir_all(fzf_dir())?;

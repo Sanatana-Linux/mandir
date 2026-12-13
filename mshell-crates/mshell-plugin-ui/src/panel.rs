@@ -219,7 +219,7 @@ fn apply_node_properties(widget: &gtk::Widget, props: &HashMap<String, String>) 
 }
 
 /// Accept hex colour strings in either web (`#rrggbb` / `#rrggbbaa`) or
-/// margo's compositor-conf (`0xrrggbbaa`) form. Returns `(r, g, b, a)` in
+/// mandir's compositor-conf (`0xrrggbbaa`) form. Returns `(r, g, b, a)` in
 /// the unit range; bogus input → opaque black so the swatch still renders.
 fn parse_hex_rgba(input: &str) -> (f64, f64, f64, f64) {
     mshell_common::color::parse_hex_rgba(input).unwrap_or((0.0, 0.0, 0.0, 1.0))
@@ -653,7 +653,7 @@ fn build(
                 .unwrap_or("");
             let inner_widget: gtk::Widget = match kind {
                 // A filled-rectangle colour swatch driven by `properties["color"]`
-                // (hex `#rrggbb` / `#rrggbbaa`, or margo's `0xrrggbbaa`) and an
+                // (hex `#rrggbb` / `#rrggbbaa`, or mandir's `0xrrggbbaa`) and an
                 // optional `properties["size"]`. Used by the colour-scheme
                 // editor + any plugin that wants to render arbitrary user
                 // colours without piercing the design language.
@@ -837,7 +837,7 @@ mod tests {
         // #rrggbb → opaque.
         let (r, g, b, a) = parse_hex_rgba("#ff0000");
         assert!(close(r, 1.0) && close(g, 0.0) && close(b, 0.0) && close(a, 1.0));
-        // margo's 0xrrggbbaa form, with alpha.
+        // mandir's 0xrrggbbaa form, with alpha.
         let (r, g, b, a) = parse_hex_rgba("0x00ff0080");
         assert!(close(r, 0.0) && close(g, 1.0) && close(b, 0.0) && close(a, 128.0 / 255.0));
         // #rrggbbaa web form.
