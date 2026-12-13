@@ -134,6 +134,15 @@ pub const ACTIONS: &[Action] = &[
         detail: "",
     },
     Action {
+        name: "viewback",
+        aliases: &[],
+        args: "",
+        group: Group::Tag,
+        summary: "Go back to the previously viewed workspace.",
+        detail: "awesome's tag-history restore (Mod4+Escape). Equivalent to \
+                 pressing the current workspace's own `view` bind again.",
+    },
+    Action {
         name: "view_insert",
         aliases: &[],
         args: "<prev|next>",
@@ -330,7 +339,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "",
         group: Group::Layout,
-        summary: "Cycle through the `circle_layout` config list.",
+        summary: "Cycle through the `circle_layout` config list (-1 arg = previous).",
         detail: "",
     },
     Action {

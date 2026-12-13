@@ -1,7 +1,7 @@
 //! Layout dispatch actions: set/switch/adaptive layouts, master count
 //! and factor, column proportions and gaps.
 
-use super::{MAX_GAP, MAX_NMASTER, layout_toast};
+use super::{layout_toast, MAX_GAP, MAX_NMASTER};
 use crate::layout::LayoutId;
 use crate::state::MandirState;
 
@@ -105,26 +105,36 @@ impl MandirState {
     }
 
     pub fn switch_layout(&mut self) {
+        self.switch_layout_dir(1);
+    }
+
+    /// Cycle through `circle_layout` (or the full catalogue when the
+    /// config list is empty) in `dir`'s direction: `+1` next,
+    /// `-1` previous (awesome's Mod4+Space / Mod4+Shift+Space).
+    pub fn switch_layout_dir(&mut self, dir: i32) {
         let mon_idx = self.focused_monitor();
-        if mon_idx >= self.monitors.len() {
+        if mon_idx >= self.monitors.len() || dir == 0 {
             return;
         }
         let current = self.monitors[mon_idx].current_layout().name();
         let layouts: Vec<String> = if self.config.circle_layouts.is_empty() {
-            vec![
-                "tile", "scroller", "grid", "monocle", "deck", "floating", "mosaic",
-            ]
-            .into_iter()
-            .map(str::to_string)
-            .collect()
+            crate::layout::LayoutId::all_tileable()
+                .iter()
+                .map(|l| l.name().to_string())
+                .collect()
         } else {
             self.config.circle_layouts.clone()
         };
         if layouts.is_empty() {
             return;
         }
-        let current_pos = layouts.iter().position(|name| name == current).unwrap_or(0);
-        let next = layouts[(current_pos + 1) % layouts.len()].clone();
+        let len = layouts.len() as i32;
+        let current_pos = layouts
+            .iter()
+            .position(|name| name == current)
+            .map(|p| p as i32)
+            .unwrap_or(0);
+        let next = layouts[(current_pos + dir).rem_euclid(len) as usize].clone();
         self.set_layout(&next);
         self.notify_layout(&next);
     }

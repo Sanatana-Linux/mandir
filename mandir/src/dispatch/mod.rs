@@ -633,7 +633,12 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
                 state.notify_layout(name);
             }
         }
-        "switch_layout" => state.switch_layout(),
+        "switch_layout" => {
+            state.switch_layout_dir(if arg.i < 0 { -1 } else { 1 });
+        }
+        // `viewback`: go back to the previously viewed workspace
+        // (awesome's Mod4+Escape / tag history restore).
+        "viewback" => state.view_back(),
         // ── IPC-only setters (ports of the old dwl-ipc protocol ops so
         //    mctl's `tags` / `client-tags` / `layout <index>` keep
         //    working over the socket). Applied to the focused monitor. ──

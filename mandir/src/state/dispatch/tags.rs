@@ -288,6 +288,19 @@ impl MandirState {
         self.view_tag(tagmask);
     }
 
+    /// Go back to the previously viewed workspace (awesome's
+    /// `tag.history.restore`, Mod4+Escape). Re-pressing the current
+    /// workspace's own number does the same thing via the two-slot
+    /// tagset swap in `view_tag_on`; this names it directly.
+    pub fn view_back(&mut self) {
+        let mon_idx = self.focused_monitor();
+        if mon_idx >= self.monitors.len() {
+            return;
+        }
+        let current = self.monitors[mon_idx].current_tagset();
+        self.view_tag(current);
+    }
+
     pub fn view_relative(&mut self, delta: i32) {
         let mon_idx = self.focused_monitor();
         if mon_idx >= self.monitors.len() || delta == 0 {

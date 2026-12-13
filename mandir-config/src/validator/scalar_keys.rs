@@ -84,6 +84,7 @@ pub(super) const BOOL_KEYS: &[&str] = &[
     "tag_carousel",
     "tag_gather",
     "taglayout_force",
+    "workspacelayout_force",
     "tap_and_drag",
     "tap_to_click",
     "trackpad_natural_scrolling",
