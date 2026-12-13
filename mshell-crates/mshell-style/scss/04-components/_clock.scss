@@ -1,0 +1,486 @@
+@use "../02-functions/index" as *;
+// Bar clock — uses the shared `--font-bar` token so all status
+// pills (battery / media / active window / clock / network)
+// stay in step.
+.clock-bar-label {
+  font-size: var(--font-bar);
+}
+
+// ── Quick-settings / dashboard clock hero ──────────────────────
+//
+// Re-tuned from a "header" to a "status strip": shorter padding,
+// smaller type, flat accent (no purple wash). The hero now reads
+// as the first row of the panel rather than a giant primary
+// banner. Time stays prominent (it's the headline) but the
+// weekday + date sit tight against it instead of sprawling.
+//
+// The accent treatment is intentionally subtle — a thin primary
+// underline on the bottom edge instead of a full background tint.
+// Keeps the hero from dominating the dashboard's visual weight.
+.qs-clock-hero {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  // Card shape from the M3 shape scale (--radius-md = 16), not the
+  // config-driven --radius-widget: corner geometry is design
+  // language, not a per-user knob (DESIGN.md §Shape scale).
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-1) 0;
+  // Single-pixel accent strip on the bottom edge — replaces the
+  // full primary fill so the hero reads as compositor chrome,
+  // not as a "big call-to-action" banner.
+  box-shadow: inset 0 -2px 0 0 var(--primary);
+  transition: background var(--motion-fast) var(--ease-standard);
+}
+
+.qs-clock-hero-time {
+  font-size: var(--font-xl);
+  font-weight: 600;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+// Combined single-line weekday · date label that replaces the
+// previous two-line weekday + date stack. Smaller-tracking
+// uppercase reads as a quiet date stamp next to the big time.
+.qs-clock-hero-meta {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Quick-settings / dashboard card stack ──────────────────────
+//
+// All non-hero menu widgets inside the quick-settings panel get
+// the surface-variant card treatment, mirroring the standalone
+// clock menu's layered look (hero card + grid card + weather
+// card). The hero clock keeps its primary tint above; everything
+// below reads as a surface-variant card so the panel feels like a
+// stack of focused tiles rather than a flat list.
+//
+// `.mdash-menu` reuses the same rules (mdash shares the
+// `.quick-settings-menu` class on the root) so the 2-col body's
+// nested widgets get card chrome automatically.
+.quick-settings-menu {
+  .network-menu-widget,
+  .bluetooth-menu-widget,
+  .audio-out-menu-widget,
+  .audio-in-menu-widget,
+  .power-profiles-menu-widget,
+  .system-status-menu-widget,
+  .connectivity-menu-widget,
+  .compact-audio-menu-widget,
+  .overview-intel-menu-widget,
+  .media-player-menu-widget,
+  .quick-actions-menu-widget,
+  .calendar-menu-widget,
+  .weather-menu-widget {
+    // Tile chrome — surface-container card. Switched from a
+    // crisp inset outline ring to contrast-only separation:
+    // the surface-container value itself is what reads the
+    // tile out from the menu background, no extra ring needed.
+    // Premium UIs tend to use contrast/shadow rather than
+    // borders for card delineation — this drops the "debug UI"
+    // feel from stacking visible rings on every tile.
+    //
+    // Padding pulled in slightly (12 vs 14) so the dashboard's
+    // 2-col layout doesn't feel sprawling.
+    background-color: var(--card-bg);
+    color: var(--on-surface);
+    // Tile = card → the central --card-radius (12, Adwaita card).
+    border-radius: var(--card-radius);
+    padding: var(--space-3) var(--space-4);
+    margin: var(--space-1) 0;
+    // Calm motion: tonal/seam changes (e.g. severity-driven
+    // child tints, the dashboard merge square-offs) ease in
+    // rather than hard-swapping (DESIGN.md §Motion).
+    transition: background-color var(--motion-fast) var(--ease-standard);
+  }
+
+  // Container widgets — used by the dashboard for the 2-col body
+  // — never get card chrome; they're layout-only wrappers and
+  // their children already paint the cards.
+  .container-menu-widget {
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+  }
+
+  // Spacers / dividers are layout helpers — no card chrome.
+  .spacer-menu-widget,
+  .divider-menu-widget {
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+  }
+
+  // QuickActions sits in its own tile (the rule above hands it
+  // surface-container chrome). The inner buttons should read as
+  // a compact control-center bar, not a tablet launcher — tight
+  // padding, no extra per-button chunk.
+  .quick-actions-menu-widget {
+    padding: var(--space-1) var(--space-2);
+    margin: var(--space-1) 0;
+
+    button {
+      padding: var(--space-2);
+      min-width: 36px;
+      min-height: 36px;
+      // Buttons take the central button corner (--button-radius, 9).
+      // The shared canonical state-layer (DESIGN.md §7) gives the same
+      // primary hover/press wash every bar pill and menu row uses.
+      border-radius: var(--button-radius);
+      @include state-layer();
+    }
+  }
+}
+
+// mdash-specific tweaks — applied on top of the
+// `.quick-settings-menu` shared rules above.
+.mdash-menu {
+  // ── Dashboard header hero (mdash-only) ─────────────────────────
+  // The panel header is shared and deliberately quiet across the
+  // narrow menus; the dashboard is a wider hero surface, so scope a
+  // stronger treatment here: a larger greeting, an accent-tinted
+  // glyph, and the live date as a quiet pill (metadata, not a label).
+  .panel-header {
+    padding: var(--space-1) var(--space-2) var(--space-2);
+  }
+  .panel-title {
+    font-size: var(--font-lg);
+    font-weight: 700;
+  }
+  .panel-header-icon {
+    color: var(--primary);
+  }
+  .panel-header-meta {
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-container);
+    color: var(--on-surface-variant);
+  }
+
+  // Dashboard widgets are distinct, fully-rounded cards (GNOME quick-settings
+  // style), each keeping the soft --radius-md corners on all four sides.
+  //
+  // We used to *fuse* the column pairs (Calendar+Weather, AudioOut+AudioIn,
+  // Network+Bluetooth) into one card by squaring the touching corners — but
+  // that squared the EARLIER widget's bottom *unconditionally* (GTK4 CSS has
+  // no `:has()` to make it depend on the pair actually following). Any layout
+  // where the pair wasn't present left an orphaned square-bottomed card (e.g.
+  // a calendar with no weather under it). Distinct rounded cards are robust
+  // for every dashboard layout and match the rest of the rounded shape scale.
+
+  // The footer Power row (QuickActions) sits flush below the
+  // body — give it its own card chrome, same as the in-body
+  // QuickActions tile, so it reads as a sibling tile rather
+  // than a borderless transparent strip.
+  > box > .quick-actions-menu-widget:last-child {
+    // A clearer gap + a quiet top hairline mark the shift from the
+    // toggle strip to the power / session actions, so Shutdown /
+    // Reboot / Lock read as a deliberate zone rather than one more
+    // toggle in the row (the config's own "stray click" worry).
+    margin-top: var(--space-3);
+    background-color: var(--surface-container);
+    border-radius: var(--radius-md);
+    padding: var(--space-1) var(--space-2);
+    box-shadow: inset 0 1px 0 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)");
+  }
+}
+
+// ── Clock menu calendar — noctalia-style two-card stack ──────
+//
+// The widget is `Calendar` from menus/menu_widgets/calendar.rs.
+// Wraps a hero header (primary-bg rectangle with the big day
+// number) over a gtk::Calendar month grid (surface-variant bg).
+
+.calendar-menu-widget {
+  margin: var(--space-1) 0;
+}
+
+// Tab switcher for the dashboard calendar (Month / Agenda).
+.calendar-tabs {
+  margin-bottom: var(--space-1);
+  > button {
+    min-width: 0;
+  }
+}
+
+// ── Hero card ────────────────────────────────────────────────
+.calendar-hero {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.calendar-hero-day {
+  font-size: var(--font-xxxl);
+  font-weight: 700;
+  color: var(--on-primary);
+  // Tabular-nums keeps the width steady across "1" → "31" so
+  // the rest of the header doesn't shift when the day rolls
+  // over.
+  font-variant-numeric: tabular-nums;
+  min-width: 60px;
+}
+
+.calendar-hero-month {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--on-primary);
+  // Dropped uppercase + tracking — same rationale as the QS
+  // clock hero. Reads cleaner at compositor-strip scale.
+}
+
+.calendar-hero-weekday {
+  font-size: var(--font-xs);
+  color: var(--on-primary);
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+.calendar-hero-time {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--on-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Month grid card ──────────────────────────────────────────
+//
+// gtk::Calendar's internal nodes are: `.view`, `.header`,
+// individual `button`s for prev/next + month label + day cells.
+// We restyle them to read as a card without rebuilding the
+// widget from scratch.
+.calendar-grid-card {
+  // Grid sits nested inside the calendar tile (--surface-container),
+  // so it steps up one tonal tier to --surface-container-high to
+  // read as a raised inner surface (DESIGN.md §Surface elevation),
+  // instead of the legacy flat --surface-variant.
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-1);
+
+  calendar {
+    background-color: transparent;
+    color: var(--on-surface-variant);
+    // The card supplies the chrome (bg + radius-md). Neutralize the
+    // global `calendar` fallback (2px outline + radius-sm + 10px pad)
+    // so no inner ring fights the card's rounded corners.
+    border: none;
+    border-radius: 0;
+    padding: 0;
+
+    // Month-year label + prev/next arrows row.
+    > header {
+      padding: var(--space-1) var(--space-2);
+
+      > label {
+        color: var(--on-surface-variant);
+        font-weight: 600;
+      }
+    }
+
+    // Day cells — base geometry + smooth state transitions.
+    > grid > label {
+      padding: var(--space-2) var(--space-1);
+      min-width: 28px;
+      color: var(--on-surface-variant);
+      border-radius: var(--radius-pill);
+      // Ease background + ring changes so state switches don't
+      // hard-swap (DESIGN.md §Motion).
+      transition: background var(--motion-fast) var(--ease-standard),
+                  box-shadow   var(--motion-fast) var(--ease-standard);
+
+      // Hover — 14 % primary tint; lifts the cell without
+      // competing with the today fill.
+      &:hover {
+        background: color-mix(in srgb, var(--primary) 14%, transparent);
+      }
+
+      // Days carrying ≥1 event. GTK4's `mark_day` sets
+      // GTK_STATE_FLAG_CHECKED on the day label → CSS `:checked` (NOT
+      // `:selected`, which is click-selection; the Gtk.Calendar doc
+      // comment misleadingly says "selected" but the C code sets
+      // CHECKED). This is the event indicator: a small primary dot
+      // centred just under the day number, drawn as a no-repeat radial
+      // gradient. Declared before `.today` so today's solid fill wins
+      // when today itself carries events.
+      &:checked {
+        background-image: radial-gradient(circle, var(--primary) 45%, transparent 50%);
+        background-size: 6px 6px;
+        background-repeat: no-repeat;
+        background-position: 50% 86%;
+      }
+
+      // Today — filled primary accent.  Declared AFTER :hover and
+      // :selected so the filled look wins the cascade; hover on
+      // today stays the solid primary fill (no jarring tint swap).
+      &.today {
+        background: var(--primary);
+        color: var(--on-primary);
+        font-weight: 700;
+        box-shadow: none;
+      }
+
+      // Inactive-month days — dimmed to a 55 % on-surface-variant
+      // tint instead of a blunt opacity: 0.35 so they read as
+      // "present but not this month" rather than "disabled".
+      &.other-month {
+        color: color-mix(in srgb, var(--on-surface-variant) 55%, transparent);
+        opacity: 1;
+      }
+    }
+
+    // Weekday header letters (M T W T F S S).
+    > grid > label.day-name {
+      color: var(--on-surface-variant);
+      opacity: 0.6;
+      font-weight: 600;
+      font-size: var(--font-2xs);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    // Prev / next arrow buttons.
+    button {
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      border-radius: var(--radius-pill);
+      min-height: 24px;
+      min-width: 24px;
+      padding: 2px;
+      @include state-layer();
+    }
+  }
+}
+
+// ── Agenda card ──────────────────────────────────────────────
+//
+// The selected day's events, below the month grid. Same raised inner
+// surface as the grid card so the two read as one stack.
+.calendar-agenda-card {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.calendar-agenda-heading {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--on-surface);
+  margin-bottom: var(--space-1);
+}
+
+.calendar-agenda-row {
+  padding: var(--space-1) 0;
+}
+
+// Time column — primary accent, tabular so start times line up.
+.calendar-agenda-time {
+  color: var(--primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-agenda-title {
+  color: var(--on-surface);
+  font-weight: 500;
+}
+
+.calendar-agenda-location {
+  color: color-mix(in srgb, var(--on-surface-variant) 70%, transparent);
+}
+
+// Empty state ("No events") — dimmed, sits where the list would be.
+.calendar-agenda-empty {
+  color: color-mix(in srgb, var(--on-surface-variant) 60%, transparent);
+  padding: var(--space-2) 0;
+}
+// ── World clocks (bar clock extras + Clock-menu section) ─────────
+// The inline cities ride the bar clock at the dimmer secondary tier so
+// the device time stays the headline.
+.clock-bar-zones {
+  font-size: var(--font-bar);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
+.world-clocks-section-label {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.world-clocks-empty {
+  font-size: var(--font-xs);
+  color: var(--on-surface-variant);
+  padding: var(--space-2);
+}
+
+.world-clock-row {
+  padding: var(--space-2) var(--space-3);
+}
+
+.world-clock-title {
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.world-clock-subtitle {
+  font-size: var(--font-xs);
+  color: var(--on-surface-variant);
+}
+
+.world-clock-time {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.world-clock-row.device .world-clock-time {
+  color: var(--primary);
+}
+
+// Hour strip: one cell per hour; now = primary chip, the working day a
+// faint tonal step, midnight carries the weekday + date.
+.world-clock-strip {
+  margin-top: var(--space-1);
+}
+.world-clock-cell {
+  font-size: var(--font-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+  padding: 2px 0;
+  border-radius: var(--radius-xs);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+
+  &.work {
+    background-color: var(--surface-container-high);
+  }
+  &.midnight {
+    color: var(--on-surface);
+    font-weight: 600;
+  }
+  &.now {
+    background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: var(--primary);
+    font-weight: 600;
+  }
+}
+
+.world-clock-action {
+  color: var(--on-surface-variant);
+}
+
+.world-clock-result {
+  padding: var(--space-1) var(--space-3);
+}

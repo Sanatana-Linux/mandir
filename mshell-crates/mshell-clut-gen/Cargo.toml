@@ -1,0 +1,14 @@
+[package]
+name = "mshell-clut-gen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell generates CLUTs for each static theme."
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+mshell-image.workspace = true
+
+[lints]
+workspace = true

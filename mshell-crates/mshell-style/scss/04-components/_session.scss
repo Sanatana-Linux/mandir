@@ -1,0 +1,114 @@
+// Session menu widget — the power menu (Lock / Logout / Suspend
+// / Reboot / Shutdown). Reboot and Shutdown carry a warning tint
+// so the destructive actions read at a glance.
+
+.session-menu-widget { padding: 0; }
+
+// The post-arm countdown / cancel hint ("Shutdown in 3…  (Esc to
+// cancel)"). Reference info, not a focal point — drop it to the dim
+// outline token (same as .clipboard-hint and the launcher binds
+// strip) so it recedes instead of shouting in bright --on-surface.
+.session-status {
+  color: var(--outline);
+}
+
+.session-button {
+  // The uniform Adwaita action button — central geometry, one family with
+  // the power / DNS / UFW action rows (DESIGN.md §21).
+  padding: var(--button-padding);
+  min-width: var(--button-min-width);
+  min-height: var(--button-min-height);
+  border-radius: var(--button-radius);
+}
+
+// Destructive actions — tint the icon so they stand apart from the
+// benign Lock / Logout / Suspend tiles. Two severity tiers (DESIGN.md
+// §2): reboot is the warn tier (--primary), shutdown the danger tier
+// (--error). Both are tokens, never literals, so they track the palette.
+.session-button.session-reboot image {
+  color: var(--primary);
+}
+.session-button.session-shutdown image {
+  color: var(--error);
+}
+
+// Keyboard focus = the active selection. As you step through the tiles
+// (number keys land focus, Tab / arrows walk it) the focused option fills
+// with the matugen --primary accent — the same treatment as
+// `.ok-button-surface.selected` — so the highlight tracks the wallpaper
+// palette. Declared after the per-action icon tints above: equal
+// specificity, so source order lets --on-primary win here and keep the
+// glyph + label legible on the accent fill (including reboot/shutdown).
+.session-button:focus {
+  background-color: var(--primary);
+
+  image,
+  label {
+    color: var(--on-primary);
+  }
+}
+
+// "Reboot into…" (session.reboot_into): a header row that reveals the UEFI
+// boot entries in one compact boxed-list (§5). The entry pending as
+// BootNext is the selected row (surface-container-high + check, §16).
+.session-reboot-into-header {
+  padding: var(--row-padding);
+  min-height: var(--row-min-height-compact);
+  border-radius: var(--list-radius);
+}
+
+.session-reboot-into-title {
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.session-reboot-into-meta {
+  font-size: var(--font-xs);
+  color: var(--outline);
+}
+
+// The boxed-list card owns the row chrome; the row's main button is flat
+// with the canonical 14% primary wash (same shape as the GitHub rows).
+.ok-boxed-list > .session-reboot-into-row {
+  padding: 0;
+
+  &.selected {
+    background-color: var(--surface-container-high);
+  }
+}
+
+.session-reboot-into-row-main {
+  all: unset;
+  padding: var(--space-2) var(--space-3);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+
+  &:hover {
+    background-color: unquote("color-mix(in srgb, var(--primary) 14%, transparent)");
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+
+  &:disabled {
+    opacity: 0.38;
+  }
+}
+
+.session-reboot-into-row-title {
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.session-reboot-into-row-subtitle {
+  font-size: var(--font-xs);
+  color: var(--on-surface-variant);
+}
+
+.session-reboot-into-check {
+  color: var(--primary);
+}
+
+.session-status.danger {
+  color: var(--error);
+}

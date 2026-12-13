@@ -1,0 +1,18 @@
+[package]
+name = "mshell-auth"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell auth utils."
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+futures.workspace = true
+libc.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+zbus.workspace = true
+zeroize.workspace = true
+[lints]
+workspace = true

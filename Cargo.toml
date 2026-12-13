@@ -1,0 +1,424 @@
+[workspace]
+members = [
+    "margo",
+    "margo-config",
+    "margo-fs",
+    "margo-layouts",
+    "margo-logging",
+    "margo-portal",
+    "mcal",
+    "mctl",
+    "mdots",
+    "mkeys",
+    "mlayout",
+    "mlock",
+    "mlogind",
+    "mlogind-proto",
+    "mgreet",
+    "mpicker",
+    "mpower",
+    "mscreenshot",
+    "mtm",
+    "mtune",
+    "mvpn",
+    "mvpn-proto",
+    "mvisual",
+    "mwizard",
+    "start-margo",
+    # Shell — port of OkShell. 3 binaries (mshell, mshellctl,
+    # mshellshare) + 39 helper crates under mshell-crates/
+    # (scripts/crate-table.sh lists them).
+    "mshell",
+    "mshellctl",
+    "mshellshare",
+    "mshell-crates/mshell-ai",
+    "mshell-crates/mshell-auth",
+    "mshell-crates/mshell-cache",
+    "mshell-crates/mshell-clipboard",
+    "mshell-crates/mshell-cli-style",
+    "mshell-crates/mshell-clut-gen",
+    "mshell-crates/mshell-common",
+    "mshell-crates/mshell-config",
+    "mshell-crates/mshell-core",
+    "mshell-crates/mshell-frame",
+    "mshell-crates/mshell-gamma",
+    "mshell-crates/mshell-idle",
+    "mshell-crates/mshell-launcher",
+    "mshell-crates/mshell-image",
+    "mshell-crates/mshell-ipc",
+    "mshell-crates/mshell-lockscreen",
+    "mshell-crates/mshell-logging",
+    "mshell-crates/mshell-margo-client",
+    "mshell-crates/mshell-matugen",
+    "mshell-crates/mshell-notification-popups",
+    "mshell-crates/mshell-osd",
+    "mshell-crates/mshell-plugin-host",
+    "mshell-crates/mshell-plugin-ui",
+    "mshell-crates/mshell-plugins",
+    "mshell-crates/mshell-polkit",
+    "mshell-crates/mshell-privileged",
+    "mshell-crates/mshell-process",
+    "mshell-crates/mshell-screenshot",
+    "mshell-crates/mshell-services",
+    "mshell-crates/mshell-session",
+    "mshell-crates/mshell-settings",
+    "mshell-crates/mshell-sounds",
+    "mshell-crates/mshell-style",
+    "mshell-crates/mshell-translate",
+    "mshell-crates/mshell-utils",
+    "mshell-crates/mshell-wallpaper",
+]
+# WASM plugin authoring SDK + test fixtures — built standalone for
+# wasm32-wasip2, not part of the host workspace build.
+exclude = [
+    # cargo-fuzz targets: nightly + libFuzzer, own workspace (fuzz/README.md).
+    "fuzz",
+    "mplugin-sdk",
+    "mshell-crates/mshell-plugin-host/tests/fixtures/hello-guest",
+    "mshell-crates/mshell-plugin-host/tests/fixtures/sdk-guest",
+    "mshell-crates/mshell-plugin-host/tests/fixtures/assistant-guest",
+]
+resolver = "2"
+
+[workspace.package]
+version = "5.7.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/kenanpelit/margo"
+rust-version = "1.93"
+
+# Clippy lints we accept project-wide (advisory in CI). Allowed
+# deliberately rather than churning intentional code:
+#  - too_many_arguments / type_complexity: relm4 + reactive_stores
+#    signatures and builder fns are intentionally wide / richly typed.
+#  - enum_variant_names: Settings input enums use a uniform `Set*` /
+#    `*Changed` naming on purpose so the message surface reads consistently.
+#  - module_inception: `mod foo` inside `foo.rs` is the house file layout.
+#  - result_large_err / large_enum_variant: the large payloads are config
+#    / theme values on cold paths (load, theme switch) — boxing them buys
+#    nothing measurable and only adds indirection.
+#  - doc_*: the aligned doc-comment list style is intentional.
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+enum_variant_names = "allow"
+module_inception = "allow"
+result_large_err = "allow"
+large_enum_variant = "allow"
+doc_overindented_list_items = "allow"
+doc_lazy_continuation = "allow"
+# An explicit `if divisor == 0 { fallback } else { n / divisor }` reads
+# clearer at the use sites (pct math) than `n.checked_div(d)`.
+manual_checked_ops = "allow"
+
+# Rustc lints. This crate is ~250 unsafe sites deep into DRM / PipeWire /
+# PAM / clipboard FFI, so make the edition-2024 default a hard gate: every
+# unsafe op must sit in an explicit `unsafe {}` even inside an `unsafe fn`,
+# so the audited boundary is always visible at the call site rather than
+# implied by the signature. (CI's `-D warnings` already enforced this; the
+# `deny` locks it in for local `cargo build` too.)
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.dependencies]
+# Core (shared by every crate)
+anyhow = "1.0"
+bitflags = "2.0"
+clap = { version = "4.0", features = ["derive"] }
+# Global allocator for the long-lived mshell binary (Rust-side allocations).
+# mimalloc fragments far less than glibc malloc across mshell's many threads
+# and returns freed memory to the OS, so the shell's RSS doesn't ratchet up
+# over a session. Complements `MALLOC_ARENA_MAX=2` in mshell.service, which
+# bounds the glibc arenas that GTK's C-side allocations still use.
+mimalloc = "0.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+# 1.x, the version system-deps already pulls in (0.8 was a second toml +
+# toml_edit/toml_datetime/serde_spanned/winnow stack). Note: since 0.9,
+# `str::parse::<toml::Value>()` parses one *value*; parse a document as
+# `toml::Table`.
+toml = "1"
+# Calendar OAuth (mcal): PKCE S256 + base64url via the `Engine` API. 0.22 to
+# reuse the version reqwest already pulls into the tree — 0.21 was the odd one
+# out (mcal only uses the Engine API, unchanged across 0.21→0.22).
+sha2 = "0.10"
+base64 = "0.22"
+tracing = "0.1"
+# WASM plugin host (mplugins WASM tier). Heavy — only pulled when the
+# `mshell-plugin-host` crate's `wasm` feature is enabled.
+# Only what the host uses (mshell-plugin-host runtime.rs: `Config::new()` +
+# component model + fuel, wasmtime_wasi::p2 sync linker): the runtime, the
+# cranelift JIT (parallel-compilation compiles a plugin's functions on
+# several threads), the component model, `async` (wasmtime-wasi requires
+# it) and `demangle` (readable Rust function names in a plugin trap's
+# backtrace). Left out from wasmtime's defaults: cache (on-disk module
+# cache, never configured), gc/gc-drc/gc-null, threads and stack-switching
+# (wasm proposals the wasm32-wasip2 guests don't use), wat (text-format
+# modules), profiling / coredump / debug-builtins / addr2line (profiler,
+# trap core dumps, gdb JIT and DWARF hooks the host never turns on), and
+# pooling-allocator (the host uses the default on-demand allocator).
+wasmtime = { version = "36.0.20", default-features = false, features = [
+    "async", "cranelift", "component-model", "demangle", "parallel-compilation",
+    "runtime", "std",
+] }
+# Without the default `preview1` (the wiggle-based WASI 0.1 shim): plugins are
+# components linked through wasmtime_wasi::p2 only.
+wasmtime-wasi = { version = "36.0.20", default-features = false }
+# Blocking HTTP for the plugin host's `http` capability (W3). Pure-Rust + rustls.
+ureq = "2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "2.0"
+
+# Compositor + protocol stack (margo, mlock, …)
+calloop = { version = "0.14", features = ["executor", "futures-io", "signals"] }
+wayland-server = "0.31"
+wayland-client = "0.31"
+wayland-backend = "0.3"
+wayland-scanner = "0.31"
+wayland-protocols = { version = "0.32", features = ["staging", "client"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+xkbcommon = { version = "0.9", features = ["wayland"] }
+xcursor = "0.3"
+
+# mshell GUI stack (gtk4 + relm4 + layer-shell + session-lock).
+# gtk-rs 0.11 generation (glib/gio/cairo/pango 0.22). This must stay one
+# self-consistent generation: `gtk4-sys` declares `links = "gtk-4"`, so
+# only ONE gtk4-sys may exist in the dependency graph — a mixed 0.10/0.11
+# set does not resolve at all. `mtune` (libadwaita 0.9 / gstreamer 0.25)
+# is what pulled the whole workspace onto 0.11.
+gtk4 = { version = "0.11", features = ["v4_20"] }
+gtk4-layer-shell = "0.8"
+gtk4-session-lock = { version = "0.4", features = ["v1_2"] }
+relm4 = "0.11"
+cairo-rs = "0.22"
+# gtk-rs 0.22 split the Unix-only bindings out of `glib` / `gio` into
+# companion crates: `glib::unix_fd_add_local` -> `glib_unix`,
+# `gio::DesktopAppInfo` / `gio::UnixInputStream` -> `gio_unix`.
+glib-unix = "0.22"
+gio-unix = "0.22"
+# Not the `glib` feature: it links glib-rs 0.20 next to gtk4-rs's 0.22.
+# mshell-core spawns onto gtk4-rs's glib with a CustomExecutor instead.
+any_spawner = { version = "0.3", features = ["async-executor"] }
+reactive_graph = { version = "0.2", features = ["effects"] }
+reactive_stores = "0.4"
+
+# Image / theming
+# Only the formats we actually decode — wallpapers (`image::open`) and
+# clipboard image previews (`ImageReader::with_guessed_format`): png, jpeg,
+# webp, gif, bmp. `default-features = false` drops image 0.25's heavy default
+# codecs (exr, tiff, qoi, hdr, dds, tga, pnm, ff, ico); none are referenced
+# anywhere (every decode path is format-guessed, not codec-specific), and they
+# dominate this dependency's compile time + binary size. webp/gif are kept
+# because they previously rode in via defaults and are common wallpaper /
+# copied-image formats — dropping them would silently regress those.
+image = { version = "0.25", default-features = false, features = [
+    "png",
+    "jpeg",
+    "webp",
+    "gif",
+    "bmp",
+] }
+# No default features: `commandline` is the grass binary and `random` only adds
+# the Sass random()/unique-id() functions (unused), which pulled rand 0.8 with
+# its ChaCha RNG.
+grass = { version = "0.13", default-features = false }
+lutgen = { version = "0.14", default-features = false, features = ["rayon"] }
+rayon = "1"
+
+# Filesystem / config / IPC plumbing
+dirs = "6"
+# Cross-platform keyring — Linux backend is the Secret Service (gnome-keyring
+# / kde-wallet). Used by mshell-plugins for `type = "secret"` settings, mcal
+# for OAuth refresh tokens, and mshell-ai for the API key.
+#
+# keyring 4 moved the backends into separate store crates. The `v1` feature
+# selects `zbus-secret-service-keyring-store` (zbus + secret-service 5, on the
+# workspace's own zbus 5) and installs it as the default store lazily on the
+# first `Entry::new`. Keep `default-features = false, features = ["v1"]`: the
+# `cli` feature additionally pulls `dbus-secret-service-keyring-store` (libdbus),
+# which silently fails to persist against gnome-keyring here (set_password Ok
+# but a later get returns NoEntry) — same trap as keyring 3's dbus backend.
+# Staying on the zbus store also keeps the tree off the duplicate zbus 4 stack
+# that keyring 3's async-secret-service was the last consumer of. `crypto-rust`
+# rides in via the store's default; zbus's own default runtime is async-io.
+keyring = { version = "4", default-features = false, features = ["v1"] }
+figment = "0.10"
+fontconfig = "0.10"
+futures = "0.3"
+libc = "0.2"
+memmap2 = "0.9"
+# Native async MPD client (tokio) — idle-based push updates + album_art.
+mpd_client = "1.4"
+nix = { version = "0.31", features = ["signal", "user"] }
+# Pre-release on purpose: margo's config watcher filters events in the kernel
+# with `Config::with_event_kinds` / `EventKindMask` (the fix for auto-reload
+# re-triggering itself), which only 9.0 has; 8.2.1, the newest stable, does
+# not. Pinned exactly because cargo treats every 9.0.0-rc as compatible with
+# the next, and the RCs change watcher behaviour (rc.5-rc.7 alone rework
+# recursive inotify watches and deleted-path handling), so a plain
+# `cargo update` must not move it.
+# Bump it deliberately, and move to "9.0" once 9.0.0 is released.
+notify = "=9.0.0-rc.4"
+notify-rust = "4"
+pam = "0.8"
+regex = "1"
+# Scrubs plaintext secrets (PAM/polkit passwords) from the heap on drop.
+zeroize = "1.8"
+rodio = { version = "0.22", default-features = false, features = ["vorbis", "playback"] }
+rustix = { version = "1", features = ["shm", "fs"] }
+schemars = "1"
+yaml_serde = "0.10"
+time = { version = "0.3", features = ["local-offset", "formatting"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+chrono-tz = "0.10"
+# Calendar core (mcal-core): RFC 5545 ICS parse/serialize + RRULE recurrence.
+icalendar = "0.16"
+rrule = "0.14"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = "0.1"
+tokio-util = "0.7"
+tracing-appender = "0.2"
+zbus = "5"
+
+# Wayle service crates (audio / battery / bt / brightness / media /
+# network / sysinfo / systray / weather …). `wayle-hyprland` is
+# intentionally excluded — replaced by the in-tree
+# `mshell-margo-client` crate that talks margo's Unix IPC socket
+# (`watch state`) + foreign-toplevel-list instead of Hyprland's socket.
+wayle-audio = "0.1"
+wayle-battery = "0.1"
+wayle-bluetooth = "0.1"
+wayle-brightness = "0.1"
+# Reactive Property<T> primitive — used directly (not just transitively via
+# wayle-media) so mshell-services' native MPD backend exposes the same
+# .get()/.watch() shape as every wayle-* player/device field.
+wayle-core = "0.1"
+wayle-media = "0.1"
+wayle-network = "0.1"
+wayle-notification = "0.1"
+wayle-power-profiles = "0.1"
+wayle-sysinfo = "0.1"
+wayle-systray = { version = "0.1", features = ["adapter-gtk"] }
+wayle-weather = "0.1"
+
+# Internal crates — paths relative to workspace root.
+mcal = { path = "mcal" }
+margo-fs = { path = "margo-fs" }
+mvpn-proto = { path = "mvpn-proto" }
+mshell-auth = { path = "mshell-crates/mshell-auth" }
+mshell-cache = { path = "mshell-crates/mshell-cache" }
+mshell-cli-style = { path = "mshell-crates/mshell-cli-style" }
+mshell-clipboard = { path = "mshell-crates/mshell-clipboard" }
+mshell-ai = { path = "mshell-crates/mshell-ai" }
+mshell-translate = { path = "mshell-crates/mshell-translate" }
+mshell-clut-gen = { path = "mshell-crates/mshell-clut-gen" }
+mshell-common = { path = "mshell-crates/mshell-common" }
+mshell-config = { path = "mshell-crates/mshell-config" }
+mshell-core = { path = "mshell-crates/mshell-core" }
+mshell-frame = { path = "mshell-crates/mshell-frame" }
+mshell-gamma = { path = "mshell-crates/mshell-gamma" }
+mshell-idle = { path = "mshell-crates/mshell-idle" }
+mshell-launcher = { path = "mshell-crates/mshell-launcher" }
+mshell-image = { path = "mshell-crates/mshell-image" }
+mshell-ipc = { path = "mshell-crates/mshell-ipc" }
+mshell-lockscreen = { path = "mshell-crates/mshell-lockscreen" }
+mshell-logging = { path = "mshell-crates/mshell-logging" }
+mshell-margo-client = { path = "mshell-crates/mshell-margo-client" }
+mshell-matugen = { path = "mshell-crates/mshell-matugen" }
+mshell-notification-popups = { path = "mshell-crates/mshell-notification-popups" }
+mshell-osd = { path = "mshell-crates/mshell-osd" }
+mshell-plugin-host = { path = "mshell-crates/mshell-plugin-host" }
+mshell-plugin-ui = { path = "mshell-crates/mshell-plugin-ui" }
+mshell-plugins = { path = "mshell-crates/mshell-plugins" }
+mshell-polkit = { path = "mshell-crates/mshell-polkit" }
+mshell-privileged = { path = "mshell-crates/mshell-privileged" }
+mshell-process = { path = "mshell-crates/mshell-process" }
+mshell-screenshot = { path = "mshell-crates/mshell-screenshot" }
+mshell-services = { path = "mshell-crates/mshell-services" }
+mshell-session = { path = "mshell-crates/mshell-session" }
+mshell-settings = { path = "mshell-crates/mshell-settings" }
+mshell-sounds = { path = "mshell-crates/mshell-sounds" }
+mshell-style = { path = "mshell-crates/mshell-style" }
+mshell-utils = { path = "mshell-crates/mshell-utils" }
+mshell-wallpaper = { path = "mshell-crates/mshell-wallpaper" }
+
+[workspace.dependencies.smithay]
+git = "https://github.com/Smithay/smithay.git"
+# Master HEAD 2026-11-19 — well past the v0.7.0 tag (a166cf4c); pinning
+# the tag would be a large downgrade, we track HEAD. This bump (from
+# 8a270232, 50 commits) carries: reference-counted KeymapFile and
+# set_keymap_from_keymap_file (virtual keyboards), a separate grab mutex
+# for input handles and a tablet set_grab deadlock fix, layer-shell layers
+# kept across unmap, xdg-decoration v2 and destroy handling, xwm ICCCM
+# withdraw / unmap-loop fixes, drm-syncobj timeline cleanup on drop,
+# negative/zero size guards, the gles y-inverted texture fix and
+# winit 0.31.0-beta.4. MSRV 1.88.
+rev = "a38bb709a0400759b6a4fab6129e0f1dd72808c3"
+default-features = false
+
+# Local dev + test builds default to full DWARF (`debug = 2`), which is the
+# bulk of what balloons `target/` (tens of GB) and slows linking. We almost
+# never step through a debugger here; line tables are enough for readable
+# backtraces and `addr2line`. This does NOT touch `debug-assertions` /
+# `overflow-checks` (still on for dev/test), only the emitted debuginfo. CI
+# already builds with DEBUG=0, so this just trims the local inner loop.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.test]
+debug = "line-tables-only"
+
+[profile.release]
+debug = "line-tables-only"
+overflow-checks = true
+lto = "thin"
+# Keep symbols + line tables in the built binary so crashes (looking at
+# you, mesa abort inside the render path on overview trigger) can be
+# symbolized. The PKGBUILD's `debug` option then moves them into the
+# separate `margo-git-debug` package (/usr/lib/debug); install.sh's
+# Debian path and `just` install them in the binary as built. Default
+# `cargo install` strips; this prevents that.
+strip = "none"
+
+# Release-grade distribution build. Inherits `release` but trades a longer
+# compile for a faster, smaller shipped binary: a single codegen unit (no
+# cross-unit inlining barriers) + fat LTO. Used by `install.sh` (the
+# cross-distro installer: `cargo build --profile dist`, installs from
+# target/dist). CI, `just` and the AUR PKGBUILD stay on `release`: AUR users
+# compile on their own machines, where fat LTO + one codegen unit over the
+# whole compositor + GTK shell stack makes every update build much longer.
+#
+# Measured for mshell alone (rustc 1.95, `size -A`): without wasm-plugins,
+# dist cuts .text from 67.4 MB to 50.0 MB (-26 %), .rodata 4.2 -> 3.6 MB and
+# the file 532 -> 365 MB, for a ~17 min build. But the packaged shell is built
+# `--features mshell/wasm-plugins`, and with it dist fails to link
+# ("rust-lld: relocation refers to a symbol in a discarded section:
+# wasmtime_fiber_switch_36_0_20"; wasmtime 36's fiber asm under fat LTO), so
+# the PKGBUILD can't move to dist until that is solved, and install.sh builds
+# its shell group with dist set back to thin LTO (`--config`).
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+
+# ── Vendored patches ─────────────────────────────────────────────────
+# wayle-notification is vendored (verbatim copy of 0.1.3 + a contained
+# margo extension): KDE-style inline reply — the `inline-reply`
+# capability, `Notification::reply(text)` and the
+# `NotificationReplied(id, text)` signal — plus advertising `sound`
+# (the shell plays notification sounds + honours sound hints), and
+# rejects malformed `image-data` hints that panicked the daemon thread.
+# Upstream PR-able; drop the patch when wayle grows the capability natively.
+#
+# wayle-systray is vendored (verbatim copy of 0.1.4 + a one-block fix):
+# the `NewIcon` handler now re-reads `IconThemePath` too. Electron apps
+# (Ferdium, Discord, …) write each tray icon into a fresh temp dir and
+# only emit `NewIcon`, so the cached theme path went stale and the tray
+# showed the missing-icon glyph. Upstream PR-able; drop the patch once
+# wayle refreshes the theme path on `NewIcon`.
+#
+# vendor/*/PATCH.md records each crate's exact diff against the upstream
+# release and how to regenerate it.
+[patch.crates-io]
+wayle-notification = { path = "vendor/wayle-notification" }
+wayle-systray = { path = "vendor/wayle-systray" }

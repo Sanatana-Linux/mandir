@@ -1,0 +1,23 @@
+switch {
+  all: unset;
+  padding: var(--space-1);
+  background-color: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-pill);
+
+  &:checked {
+    background-color: var(--primary);
+    border: 1px solid var(--outline);
+  }
+
+  slider {
+    all: unset;
+    border-radius: var(--radius-pill);
+    background-color: var(--outline);
+  }
+  &:checked {
+    slider {
+      background-color: var(--on-primary);
+    }
+  }
+}

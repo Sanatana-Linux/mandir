@@ -1,0 +1,31 @@
+[package]
+name = "mshell-osd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell on screen displays"
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+futures.workspace = true
+gtk4.workspace = true
+gtk4-layer-shell.workspace = true
+mshell-common.workspace = true
+mshell-config.workspace = true
+mshell-services.workspace = true
+mshell-margo-client.workspace = true
+mshell-sounds.workspace = true
+mshell-utils.workspace = true
+reactive_graph.workspace = true
+relm4.workspace = true
+tokio.workspace = true
+wayle-audio.workspace = true
+wayle-battery.workspace = true
+wayle-network.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

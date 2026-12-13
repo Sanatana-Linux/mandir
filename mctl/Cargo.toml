@@ -1,0 +1,37 @@
+[package]
+name = "mctl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "margo compositor IPC client: dispatch actions, query/watch state, check-config"
+
+[[bin]]
+name = "mctl"
+path = "src/bin/mctl.rs"
+
+[dependencies]
+margo-fs.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+clap_complete = "4"
+# Pulled in for `mctl rules` — config-only introspection, no Wayland.
+margo-config = { path = "../margo-config" }
+# `mctl log` reuses the shared log-dir resolver.
+margo-logging = { path = "../margo-logging" }
+regex = "1"
+# `mctl clients`/`outputs` use libc::getuid for the
+# /run/user/$UID fallback when XDG_RUNTIME_DIR isn't set.
+libc = "0.2"
+# `mctl config diff` renders a unified diff between a saved generation
+# and the live file.
+similar = "2.7"
+# `mctl config list` renders each generation's saved timestamp.
+chrono.workspace = true
+
+[dev-dependencies]
+# tests/check_config.rs writes scratch configs.
+tempfile = "3"
+
+[lints]
+workspace = true

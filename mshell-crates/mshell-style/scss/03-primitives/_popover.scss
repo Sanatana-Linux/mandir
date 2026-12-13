@@ -1,0 +1,40 @@
+@use "../03-primitives/buttons";
+
+popover > contents {
+    background-color: var(--surface);
+    border-radius: var(--radius-window);
+    border: var(--border-width) solid var(--outline);
+    padding: var(--space-2);
+}
+
+popover modelbutton {
+    @include buttons.button-base("--surface", "--on-surface");
+    @include buttons.state-layers("--surface", "--on-surface");
+
+    padding-left: 0;
+    min-width: 0;
+
+    box {
+        padding-left: 0;
+        margin-left: 0;
+    }
+}
+
+popover arrow {
+    margin: 0 var(--space-2) 0 0;
+}
+
+popover label.title {
+    all: unset;
+    margin: var(--space-1);
+    color: var(--primary);
+    font-size: var(--font-lg);
+    opacity: 1;
+}
+
+popover > arrow {
+    background-color: var(--surface);
+    border-color: var(--outline);
+    border-width: var(--border-width);
+    border-style: solid;
+}

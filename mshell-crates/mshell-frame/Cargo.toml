@@ -1,0 +1,90 @@
+[package]
+name = "mshell-frame"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell frame."
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+margo-fs.workspace = true
+# Shared twilight schedule/preset parser (also used by margo).
+margo-config = { path = "../../margo-config" }
+gio-unix.workspace = true
+futures.workspace = true
+libc.workspace = true
+gtk4-layer-shell.workspace = true
+mshell-process.workspace = true
+# The root helper pkexec runs (its request vocabulary + validators).
+mshell-privileged.workspace = true
+notify-rust.workspace = true
+mcal.workspace = true
+mshell-ai.workspace = true
+mshell-cache.workspace = true
+mshell-clipboard.workspace = true
+mshell-common.workspace = true
+mshell-config.workspace = true
+mshell-idle.workspace = true
+mshell-plugins.workspace = true
+mshell-launcher.workspace = true
+mshell-matugen.workspace = true
+mshell-osd.workspace = true
+nucleo-matcher = "0.3"
+mshell-screenshot.workspace = true
+mshell-services.workspace = true
+mshell-translate.workspace = true
+mshell-session.workspace = true
+mshell-settings.workspace = true
+mshell-sounds.workspace = true
+mshell-utils.workspace = true
+reactive_graph.workspace = true
+reactive_stores.workspace = true
+quick-xml = "0.39"
+regex.workspace = true
+relm4.workspace = true
+time.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+ureq.workspace = true
+zeroize.workspace = true
+wayle-audio.workspace = true
+wayle-battery.workspace = true
+wayle-bluetooth.workspace = true
+wayle-brightness.workspace = true
+mshell-margo-client.workspace = true
+zbus.workspace = true
+wayle-media.workspace = true
+wayle-network.workspace = true
+wayle-notification.workspace = true
+wayle-power-profiles.workspace = true
+wayle-systray.workspace = true
+wayle-weather.workspace = true
+# WASM plugin panels (mplugins WASM tier). Heavy (wasmtime) — off by default;
+# enabled via the `wasm-plugins` feature so the standard shell stays lean.
+mshell-plugin-ui = { workspace = true, optional = true }
+mshell-plugin-host = { workspace = true, optional = true }
+
+[features]
+default = []
+# Render in-shell sandboxed WASM plugin panels from a bar pill.
+wasm-plugins = [
+    "dep:mshell-plugin-ui",
+    "mshell-plugin-ui/wasm",
+    "dep:mshell-plugin-host",
+    "mshell-plugin-host/wasm",
+]
+
+[dev-dependencies]
+# Render fixtures drive reactive_graph effects on the GTK main context.
+any_spawner.workspace = true
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

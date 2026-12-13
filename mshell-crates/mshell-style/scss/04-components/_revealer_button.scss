@@ -1,0 +1,36 @@
+.revealer-button-icon-label-icon {
+  color: var(--on-surface);
+  -gtk-icon-size: 16px;
+}
+
+// Second line under the title — device port, group member summary, etc.
+// Empty string hides the row entirely (see revealer_button_icon_label.rs),
+// so this only ever paints when there's something worth saying.
+.revealer-button-subtitle {
+  font-size: var(--font-2xs);
+  color: var(--on-surface-variant);
+}
+
+// The active device's status line ("Active") tints primary + bold,
+// alongside the row's own soft primary-container background
+// (`.audio-dashboard-device-row.active` in _audio_dashboard.scss) — the
+// two together are the row's active signal, no separate check icon.
+.revealer-button-subtitle.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.revealer-button-content {
+  // Surfaces over borders: recessed tonal well + faint inset shadow
+  // instead of a hard 2px outline box (DESIGN.md §0/§1).
+  background-color: var(--surface-container-low);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transition: opacity var(--motion-medium) var(--ease-standard);
+}
+
+.revealer-button-content.revealed {
+  opacity: 1;
+}

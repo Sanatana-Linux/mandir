@@ -1,0 +1,16 @@
+[Unit]
+Description=mlogind
+After=systemd-user-sessions.service plymouth-quit-wait.service
+After=getty@tty2.service
+
+[Service]
+ExecStart=/usr/bin/mlogind
+StandardInput=tty
+TTYPath=/dev/tty2
+TTYReset=yes
+TTYVHangup=yes
+Type=idle
+
+[Install]
+Alias=display-manager.service
+

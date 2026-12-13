@@ -1,0 +1,284 @@
+// Base sizing for every `.ok-bar-widget` (icon-only pills, mostly).
+//
+// These rules used to set min-height 36 / 48 with 10 px padding,
+// which baked a ~56 px floor into every bar. The settings UI's
+// `Minimum Height` field only sets `gtk_box.height_request` — that's
+// a *minimum*, not a max, so the box grew to whatever the children
+// requested. End result: typing 24 in settings did nothing, because
+// every individual widget child still demanded 48+padding.
+//
+// Pulled the defaults down to a natural ~28 px (20 min-height + 4
+// padding * 2) so the user's setting takes effect for any value
+// down to ~28. To go below that we'd need either a SizeGroup
+// constraint per-bar or runtime CSS injection — not worth the
+// complexity for what is effectively asking for "a more compact
+// bar," which the smaller defaults already deliver.
+
+.bar-left .ok-bar-widget,
+.bar-right .ok-bar-widget {
+    min-width: 28px;
+    min-height: 20px;
+
+    > * {
+        padding: var(--space-1) var(--space-2);
+    }
+}
+
+.bar-top .ok-bar-widget,
+.bar-bottom .ok-bar-widget {
+    min-width: 20px;
+    min-height: 20px;
+
+    > * {
+        padding: var(--space-1) var(--space-2);
+    }
+}
+
+// Unify all bar pills against the margo-tag visual language:
+// a transparent surface that lets the bar's own background read
+// through, with a faint primary-tinted wash on hover. This drops
+// the "every widget is its own raised pill" look and makes the
+// bar read as one continuous strip where individual widgets
+// announce themselves only when hovered or in an active state.
+//
+// The override is scoped to `.ok-bar-widget` so non-bar uses of
+// `.ok-button-surface` (Settings cards, menu rows, etc.) keep
+// the filled surface they were designed for.
+.ok-bar-widget,
+.ok-bar-widget.ok-button-surface,
+.ok-bar-widget > button.ok-button-flat,
+.ok-bar-widget > button.ok-button-surface {
+    background-color: transparent;
+    // Drop the outline / inset shadow some widgets paint via
+    // their `.ok-button-surface` rule so the pill blends into
+    // the bar surface instead of stamping a chip outline.
+    box-shadow: none;
+    border-radius: var(--radius-widget);
+    // Calm motion (DESIGN.md §1 Motion): the hover/active state-layer
+    // fades in instead of snapping. Set on the base so the transition
+    // runs in both directions.
+    transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+// Theme-coloured hover for bar pills.
+//
+// Mirrors the margo-tag hover wash: a primary-tinted overlay
+// (14 %) over the otherwise-transparent pill. The pill rounds to
+// `--radius-widget` so the hover surface respects the same
+// rounded geometry the margo tags use.
+//
+// Targets both the outer Box (when it carries any of the
+// button-* primitive classes the bar widgets use) and the inner
+// `.ok-button-flat` Button — so the pill responds as one surface
+// whether the cursor enters the wrapper or the click target.
+.ok-bar-widget.ok-button-surface:hover,
+.ok-bar-widget.ok-button-flat:hover,
+.ok-bar-widget > button.ok-button-flat:hover,
+.ok-bar-widget > button.ok-button-surface:hover {
+    background-color: unquote("color-mix(in srgb, var(--primary) var(--bar-hover-strength), transparent)");
+    border-radius: var(--radius-widget);
+}
+
+// Pressed state-layer: a touch stronger than hover so a click reads
+// as tactile feedback (DESIGN.md §9 states: hover / pressed).
+.ok-bar-widget.ok-button-surface:active,
+.ok-bar-widget.ok-button-flat:active,
+.ok-bar-widget > button.ok-button-flat:active,
+.ok-bar-widget > button.ok-button-surface:active {
+    background-color: unquote("color-mix(in srgb, var(--primary) 22%, transparent)");
+    border-radius: var(--radius-widget);
+}
+
+// ── One wash per pill (uniform hover across the whole bar) ───────
+// Two pill structures coexist:
+//   • icon-only pills (clock / dashboard / keep-awake / notifications)
+//     put `ok-button-surface ok-bar-widget` on the *Button*, wrapped in
+//     a plain name-only Box → only the button washes.
+//   • most others wrap their click-target Button in an
+//     `ok-button-surface ok-bar-widget` *Box* → the box washes.
+// The hover/active rules above match BOTH a surface `.ok-bar-widget`
+// and a nested `> button`, so the wrapped pills painted the wash twice
+// (box + button ≈ 26 %) and read visibly darker than the icon-only
+// ones. Force any *nested* click target back to transparent so the
+// single wash always lives on the outermost bar element — every pill
+// then hovers at exactly the same strength and the same
+// `--radius-widget` shape. Placed last so it wins the source-order tie
+// against the equal-specificity wash rules above.
+.ok-bar-widget > button.ok-button-flat:hover,
+.ok-bar-widget > button.ok-button-surface:hover,
+.ok-bar-widget > button.ok-button-flat:active,
+.ok-bar-widget > button.ok-button-surface:active,
+.ok-bar-widget .ok-bar-widget.ok-button-flat:hover,
+.ok-bar-widget .ok-bar-widget.ok-button-surface:hover,
+.ok-bar-widget .ok-bar-widget.ok-button-flat:active,
+.ok-bar-widget .ok-bar-widget.ok-button-surface:active {
+    background-color: transparent;
+}
+
+// ── "Islands" mode (bars.islands) ───────────────────────────────────────
+// Opt-in inversion of the continuous-strip look: the bar goes transparent
+// and each pill floats as its own opaque rounded surface (the marker class
+// `.islands` is added to the bar root in islands mode). Higher specificity
+// than the base transparent-pill rules, so it wins.
+.bar.islands {
+    background-color: transparent;
+}
+
+.bar.islands .ok-bar-widget,
+.bar.islands .ok-bar-widget.ok-button-surface,
+.bar.islands .ok-bar-widget > button.ok-button-flat,
+.bar.islands .ok-bar-widget > button.ok-button-surface {
+    background-color: var(--surface-container);
+}
+
+// Hover / active wash composited over the island surface (so the pill keeps
+// its body instead of mixing toward transparent like the strip mode does).
+.bar.islands .ok-bar-widget.ok-button-surface:hover,
+.bar.islands .ok-bar-widget.ok-button-flat:hover,
+.bar.islands .ok-bar-widget > button.ok-button-flat:hover,
+.bar.islands .ok-bar-widget > button.ok-button-surface:hover {
+    background-color: unquote("color-mix(in srgb, var(--primary) var(--bar-hover-strength), var(--surface-container))");
+}
+
+.bar.islands .ok-bar-widget.ok-button-surface:active,
+.bar.islands .ok-bar-widget.ok-button-flat:active,
+.bar.islands .ok-bar-widget > button.ok-button-flat:active,
+.bar.islands .ok-bar-widget > button.ok-button-surface:active {
+    background-color: unquote("color-mix(in srgb, var(--primary) 22%, var(--surface-container))");
+}
+
+// ── Islands: uniform pill geometry + icon size ──────────────────────────
+// In strip mode the pills are transparent, so size differences hide; as
+// opaque islands they show. Normalize so every island reads the same.
+//
+// Uniform symbolic glyph size: this only hits images WITHOUT an explicit
+// `set_pixel_size` (GTK lets a set pixel-size override `-gtk-icon-size`),
+// so the intentionally-sized ones (media cover 20px, network badges 11px)
+// keep their size while the plain symbolic pills (shields / docs / etc.)
+// snap to one size.
+.bar.islands .ok-bar-widget image {
+    -gtk-icon-size: 16px;
+}
+
+// Uniform island height + a consistent gap so the row reads as an even
+// run of pills, vertically centred in the bar. MargoTags is wrapped as a
+// single island below, so it gets the same geometry.
+.bar.islands .ok-bar-widget,
+.bar.islands .margo-tags-bar-widget {
+    min-height: 28px;
+    margin: 0 2px;
+}
+
+// MargoTags doesn't carry `.ok-bar-widget`, so it stayed bare; give the
+// whole 1–9 strip one island surface to match its neighbours.
+.bar.islands .margo-tags-bar-widget {
+    background-color: var(--surface-container);
+    border-radius: var(--radius-widget);
+    padding: 0 var(--space-2);
+}
+
+// ── Uniform pill geometry (applies to hover wash AND islands surface) ────
+// Bar pills come in two internal structures: `.ok-bar-widget` on the click
+// Button (icon-only pills) or on a Box wrapping a Button (most others).
+// Left alone they end up different heights/sizes — the box-wrapped pills
+// pick up padding on BOTH the box (`> *` rule above) and the inner button,
+// so their hover wash / island surface reads larger and a different shape
+// than the icon-only pills. Force one geometry on every pill so the wash
+// is the same height + rounding everywhere; width still follows content.
+.bar .ok-bar-widget {
+    min-height: 28px;
+    min-width: 28px;
+    border-radius: var(--radius-widget);
+}
+
+// Kill the inner click button's own box so a wrapped pill matches an
+// icon-only one — the single padding level is the outer `> *` rule.
+.bar .ok-bar-widget > button {
+    padding: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+// ── Spacer / Separator (waybar-style blank + divider) ───────────────────
+// Render-only layout helpers placed between widgets. The spacer is a bare
+// gap (width from config); the separator is a thin vertical line, inset
+// vertically so it doesn't run the full bar height.
+.bar-separator {
+    // Colour follows matugen `--outline` unless Settings → Bar sets a manual
+    // separator colour (injected as `--bar-separator-color`).
+    background-color: var(--bar-separator-color, var(--outline));
+    min-width: 1px;
+    margin: var(--space-2) var(--space-1);
+}
+
+// ── Central pill standard (.bar-pill-std) ───────────────────────────────────
+// `bar.rs` adds `.bar-pill-std` to EVERY pill's root when it appends it (native
+// widgets AND plugin pills). The surface, hover wash, and geometry therefore
+// come from ONE place, so pills can no longer drift into different hover
+// sizes/shapes — the "every pill should look the same" requirement. The hover
+// is a matugen `--primary` wash at `--bar-hover-strength` (Settings → Bar);
+// islands mode swaps the transparent base for an opaque `--surface-container`
+// surface. Inner per-widget washes are neutralised below so the colour change
+// is ONE uniform rounded rectangle spanning the whole pill.
+.bar .bar-pill-std {
+    min-height: 28px;
+    border-radius: var(--radius-widget);
+    background-color: transparent;
+    transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+// Uniform HEIGHT. The inconsistency was vertical: icon-button pills + the tag
+// group rendered taller than the text/number pills (network, sysstat, audio)
+// because their inner buttons/boxes carried their own min-height + vertical
+// padding. Zero that inner vertical sizing so every pill collapses to the
+// root's single 28px — which makes every hover box the same height + shape.
+// (Horizontal padding is left alone, so width still follows content.)
+.bar .bar-pill-std > *,
+.bar .bar-pill-std button,
+.bar .bar-pill-std box {
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.bar .bar-pill-std:hover {
+    background-color: unquote("color-mix(in srgb, var(--primary) var(--bar-hover-strength), transparent)");
+}
+
+.bar .bar-pill-std:active {
+    background-color: unquote("color-mix(in srgb, var(--primary) 22%, transparent)");
+}
+
+// Islands: the pill root is an opaque themed surface; the hover composites the
+// same primary wash over it instead of mixing toward transparent.
+.bar.islands .bar-pill-std {
+    background-color: var(--surface-container);
+}
+
+.bar.islands .bar-pill-std:hover {
+    background-color: unquote("color-mix(in srgb, var(--primary) var(--bar-hover-strength), var(--surface-container))");
+}
+
+.bar.islands .bar-pill-std:active {
+    background-color: unquote("color-mix(in srgb, var(--primary) 22%, var(--surface-container))");
+}
+
+// Neutralise every inner wash/surface so `.bar-pill-std` is the single, uniform
+// hover + surface for the pill. Higher specificity than the legacy per-pill
+// `.ok-bar-widget` / `.margo-tags-bar-widget` rules, so it wins.
+.bar .bar-pill-std .ok-bar-widget,
+.bar .bar-pill-std .ok-bar-widget:hover,
+.bar .bar-pill-std .ok-bar-widget:active,
+.bar .bar-pill-std .ok-bar-widget > button:hover,
+.bar .bar-pill-std .ok-bar-widget > button:active,
+.bar .bar-pill-std > button:hover,
+.bar .bar-pill-std > button:active {
+    background-color: transparent;
+}
+
+.bar.islands .bar-pill-std .ok-bar-widget,
+.bar.islands .bar-pill-std .margo-tags-bar-widget {
+    background-color: transparent;
+}

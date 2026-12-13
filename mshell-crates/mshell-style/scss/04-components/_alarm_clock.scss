@@ -1,0 +1,257 @@
+// Alarm Clock — bar pill + tabbed Alarms / Stopwatch panel
+// (DMS alarmClock port). DESIGN.md: surface cards, radius tokens,
+// radius-pill chips, tabular numerals, matugen severity for the
+// ringing state (never hardcode colours).
+
+// ── Bar pill ──────────────────────────────────────────────
+// The inline stopwatch readout rides the default bar text colour so
+// it reads on the transparent pill; ringing tints the bell with the
+// error role (DESIGN.md danger severity) and pulses.
+.alarm-clock-bar-time {
+  font-size: var(--font-bar);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.alarm-clock-bar-widget .ringing image {
+  color: var(--error);
+  animation: alarm-ring-pulse 1s var(--ease-standard) infinite;
+}
+
+@keyframes alarm-ring-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+// ── Panel ─────────────────────────────────────────────────
+.alarm-clock-menu-widget {
+  padding: var(--space-1);
+}
+
+// "Ringing — Stop" banner: error-container surface, full-width.
+.alarm-ringing-banner {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  animation: alarm-ring-pulse 1.4s var(--ease-standard) infinite;
+
+  image,
+  label {
+    color: var(--on-error-container);
+  }
+  &:hover {
+    background-color: color-mix(in srgb, var(--error) 24%, var(--error-container));
+  }
+}
+
+// Tab switcher spans the panel width.
+.alarm-clock-tabs {
+  margin-bottom: var(--space-1);
+  > button {
+    min-width: 0;
+  }
+}
+
+// ── Alarm rows ────────────────────────────────────────────
+.alarm-row {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container);
+  transition: opacity var(--motion-fast) var(--ease-standard);
+
+  // Dim a disabled alarm so the enabled ones read first.
+  &.alarm-row-off {
+    opacity: 0.55;
+  }
+}
+
+.alarm-row-time {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.alarm-row-delete {
+  background: transparent;
+  color: var(--on-surface-variant);
+  &:hover {
+    color: var(--error);
+  }
+}
+
+// ── Add row ───────────────────────────────────────────────
+.alarm-add-row {
+  padding: var(--space-2) var(--space-1) var(--space-1);
+}
+
+.alarm-spin {
+  font-variant-numeric: tabular-nums;
+}
+
+// Repeat-day chips — pill toggles, primary when active.
+.alarm-day-toggle {
+  min-width: 30px;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--surface-container-high);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--primary) 14%, var(--surface-container-high));
+  }
+  &:checked {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+}
+
+// ── Stopwatch ─────────────────────────────────────────────
+.alarm-stopwatch {
+  padding: var(--space-4) var(--space-2);
+}
+
+.alarm-stopwatch-time {
+  font-size: 2.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+// ── Timers tab (one-line quick timers & reminders) ────────
+.alarm-timers {
+  padding: var(--space-1) 0;
+}
+
+// The live "Rings at 14:35 (in 10 min) — tea" line under the entry.
+.alarm-timer-preview {
+  color: var(--on-surface-variant);
+}
+// A line that doesn't parse, or an unreadable timers.json.
+.alarm-timer-error {
+  color: var(--error);
+}
+
+// A thin capsule under each countdown, as the Pomodoro tab's bar.
+.alarm-timer-progress {
+  min-height: 3px;
+  margin-top: var(--space-1);
+
+  trough {
+    min-height: 3px;
+    background-color: var(--surface-container-high);
+    border-radius: var(--radius-pill);
+    border: none;
+  }
+  progress {
+    min-height: 3px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    border: none;
+  }
+}
+
+// ── Pomodoro (bar pill + tab) ─────────────────────────────
+// A running focus session is "live" → primary tint (DESIGN.md §3); a
+// break reads calm with the stable success role; ready / paused stay
+// neutral. The tab hero mirrors the pill's tint.
+.pomodoro-bar-time {
+  font-size: var(--font-bar);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+.pomodoro-bar-widget image {
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+.pomodoro-bar-widget.running {
+  image,
+  .pomodoro-bar-time {
+    color: var(--primary);
+  }
+}
+.pomodoro-bar-widget.running.on-break {
+  image,
+  .pomodoro-bar-time {
+    color: var(--success);
+  }
+}
+
+.alarm-pomodoro {
+  padding: var(--space-4) var(--space-2);
+}
+
+.alarm-pomodoro-phase {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+.alarm-pomodoro.running .alarm-pomodoro-phase {
+  color: var(--primary);
+}
+.alarm-pomodoro.running.on-break .alarm-pomodoro-phase {
+  color: var(--success);
+}
+
+// Same inset capsule as the CPU dashboard bars.
+.alarm-pomodoro-progress {
+  min-height: 6px;
+
+  trough {
+    min-height: 6px;
+    background-color: var(--surface-container-high);
+    border-radius: var(--radius-pill);
+    border: none;
+  }
+  progress {
+    min-height: 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    border: none;
+    transition: background-color var(--motion-medium) var(--ease-standard);
+  }
+}
+.alarm-pomodoro.on-break .alarm-pomodoro-progress progress {
+  background-color: var(--success);
+}
+
+.alarm-pomodoro-hint {
+  color: var(--outline);
+}
+
+// ── Eye Care pill (20-20-20) ──────────────────────────────
+// Counting reads neutral; a running break is "live" → primary tint
+// (DESIGN.md §3); off and away are dimmed, never red — nothing is wrong.
+.eyecare-bar-time {
+  font-size: var(--font-bar);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+.eyecare-bar-widget image {
+  transition: color var(--motion-fast) var(--ease-standard),
+    opacity var(--motion-fast) var(--ease-standard);
+}
+.eyecare-bar-widget.on-break {
+  image,
+  .eyecare-bar-time {
+    color: var(--primary);
+  }
+}
+.eyecare-bar-widget.off image,
+.eyecare-bar-widget.away image {
+  color: var(--on-surface-variant);
+  opacity: 0.6;
+}

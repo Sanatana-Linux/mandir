@@ -1,0 +1,112 @@
+// Keybinds — bar pill + searchable cheatsheet panel. Shortcuts are
+// parsed live from margo's config.conf. DESIGN.md: §3 bar pill on the
+// shared surface (icon-only, no active tint — it's a launcher, not a
+// toggle); §1 soft-tinted chips per modifier; §5 menu chrome.
+
+// ── Bar pill ──────────────────────────────────────────────
+// Plain keyboard glyph; nothing to indicate "live", so the icon keeps
+// the default bar colour.
+.keybinds-bar-widget image {
+  color: var(--on-surface);
+}
+
+// ── Panel ─────────────────────────────────────────────────
+.keybinds-menu-widget {
+  padding: var(--space-1);
+}
+
+.keybinds-header-icon {
+  color: var(--primary);
+}
+
+// Filter field — compact Adwaita entry (DESIGN.md §1: --entry-radius;
+// the pill / xl idiom is panel-scoped only).
+.keybinds-search {
+  border-radius: var(--entry-radius);
+  background-color: var(--surface-container-highest);
+  padding: var(--space-1) var(--space-3);
+}
+
+// Category header above each shortcut group (DESIGN.md §1 section
+// label: small, SemiBold, tracked, on-surface-variant).
+.keybinds-section-label {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  margin-top: var(--space-2);
+  margin-bottom: 2px;
+}
+
+// One shortcut row: combo cluster (left) + description (right).
+.keybinds-row {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    background-color: var(--surface-container);
+  }
+}
+
+.keybinds-desc {
+  font-size: var(--font-bar);
+  color: var(--on-surface-variant);
+}
+
+// ── Key-combo chips ───────────────────────────────────────
+// Soft-tinted keycaps. Each modifier gets its own Material hue so a
+// combo reads at a glance; the trigger key is a neutral surface cap.
+.keybind-chip {
+  min-width: 18px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.keybind-mod.mod-super {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.keybind-mod.mod-ctrl {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+.keybind-mod.mod-shift {
+  background-color: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+.keybind-mod.mod-alt {
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+}
+.keybind-mod.mod-other {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+
+// Trigger key — neutral raised cap, distinct from the tinted mods.
+.keybind-key {
+  background-color: var(--surface-container-highest);
+  color: var(--on-surface);
+}
+
+// Conflict warning banner (Settings → Keybinds) — matugen --warning severity.
+// Shown only when a shortcut is bound more than once across all bind sources.
+.keybinds-conflict-banner {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: unquote("color-mix(in srgb, var(--warning) 20%, var(--surface-container-high))");
+  border: 1px solid unquote("color-mix(in srgb, var(--warning) 45%, transparent)");
+
+  image {
+    color: var(--warning);
+  }
+
+  .keybinds-conflict-label {
+    color: var(--on-surface);
+    font-weight: 500;
+  }
+}

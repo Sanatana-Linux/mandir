@@ -1,0 +1,9 @@
+.dynamic_box_revealer {
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-accelerate);
+}
+
+.dynamic_box_revealer.visible {
+  opacity: 1;
+  transition: opacity var(--motion-medium) var(--ease-decelerate) 50ms;
+}

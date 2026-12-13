@@ -1,0 +1,14 @@
+[package]
+name = "mshell-cli-style"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell CLI style"
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+clap.workspace = true
+
+[lints]
+workspace = true

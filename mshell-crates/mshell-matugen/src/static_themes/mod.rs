@@ -1,0 +1,11 @@
+pub mod catppuccin_mocha;
+pub mod everforest_dark_medium;
+pub mod gruvbox_material;
+pub mod horizon;
+pub mod iznik;
+pub mod kanagawa_wave;
+pub mod kenp;
+pub mod margo;
+pub mod one_dark;
+pub mod rose_pine;
+pub mod tokyo_night;

@@ -1,0 +1,173 @@
+// System-update bar pill — package-count label next to a
+// symbolic icon. Sized like the battery pill so the row reads
+// uniformly.
+.system-update-bar-label {
+  font-size: var(--font-bar);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+// Accent the pill when there are pending updates so the user
+// notices without having to read the count. Error state uses
+// the urgent-red tone the bar's other warning pills share.
+.system-update-bar-widget.has-updates {
+  color: var(--primary);
+}
+
+.system-update-bar-widget.error {
+  color: var(--error);
+}
+
+// ── System Updates panel ──────────────────────────────────────
+// The panel content for MenuType::SystemUpdate: a header row, a
+// per-source summary line, the scrollable grouped table, then the
+// full-width Update button. Follows DESIGN.md — surface-container
+// card, on-surface-variant for secondary text, radius-md/-sm
+// scale, tabular numerals for versions.
+.system-update-menu-widget {
+  padding: var(--space-1);
+}
+
+// Source toggle row — Repo / AUR / Flatpak switches sitting on
+// a faint surface chip so the controls read as one grouped band.
+.system-update-sources {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-container);
+
+  .system-update-source label {
+    font-size: var(--font-2xs);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--on-surface-variant);
+  }
+}
+
+.system-update-list {
+  padding: 2px 0;
+}
+
+// Source group header (Repo / AUR / Flatpak) — matches the
+// dashboard section-label treatment so headings read uniformly.
+.system-update-section-label {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  margin-top: var(--space-2);
+  margin-bottom: 2px;
+
+  // Drop the leading gap on the very first header so the table
+  // hugs the summary line above it.
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+// One pending package: name on the left, `old → new` on the
+// right. Flat by default (it isn't actionable); a faint surface
+// tint on hover keeps the row legible while scanning.
+.system-update-row {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+}
+
+.system-update-name {
+  font-size: var(--font-bar);
+  color: var(--on-surface);
+}
+
+.system-update-version {
+  font-family: monospace;
+  font-size: var(--font-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
+// Arch news heads-up card — a --surface-container card above the
+// list; `.warn` (Update pressed with unread posts) escalates the
+// title + icon to the §2 warn tier instead of blocking the upgrade.
+.system-update-news {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container);
+
+  .system-update-news-icon {
+    color: var(--on-surface-variant);
+  }
+
+  &.warn .system-update-news-icon,
+  &.warn > box > label {
+    color: var(--warning);
+  }
+}
+
+// Background upgrade card: status line, progress bar, and the last
+// lines of the log in the same monospace tier as the version column.
+.system-update-run {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container);
+
+  label.danger {
+    color: var(--error);
+  }
+}
+
+.system-update-log {
+  font-family: monospace;
+  font-size: var(--font-2xs);
+  color: var(--on-surface-variant);
+}
+
+// .pacnew review: a unified diff on a --surface-container card,
+// monospace like the version column. Added/removed lines take the §2
+// positive/danger tiers; hunk headers recede to --outline.
+.system-update-diff {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container);
+
+  label {
+    font-family: monospace;
+    font-size: var(--font-2xs);
+  }
+
+  .diff-context {
+    color: var(--on-surface-variant);
+  }
+
+  .diff-added {
+    color: var(--success);
+  }
+
+  .diff-removed {
+    color: var(--error);
+  }
+
+  .diff-hunk {
+    color: var(--outline);
+  }
+}
+
+.system-update-menu-widget label.danger {
+  color: var(--error);
+}
+
+// arch-audit badge on the pill + the Security tab's severity headers:
+// the §2 ladder (calm inherits, warn amber, danger error).
+.system-update-audit.warn,
+.system-update-section-label.warn {
+  color: var(--warning);
+}
+
+.system-update-audit.danger,
+.system-update-section-label.danger {
+  color: var(--error);
+}

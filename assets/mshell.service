@@ -1,0 +1,50 @@
+[Unit]
+Description=mshell — margo's desktop shell (bar, menus, notifications, OSD)
+Documentation=https://github.com/kenanpelit/margo
+PartOf=graphical-session.target
+After=graphical-session.target dbus.service
+
+# Guards. Without these the graphical-session.target.wants drop-in (which the
+# package installs to auto-start mshell) would also fire under GNOME/KDE/etc.
+#   * WAYLAND_DISPLAY — margo pushes it into the systemd user environment on
+#     startup, so this is only set once a Wayland compositor is live.
+#   * XDG_SESSION_DESKTOP=margo — keeps mshell to a margo session only.
+#   * the binary must actually be installed.
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=XDG_SESSION_DESKTOP=margo
+ConditionPathExists=/usr/bin/mshell
+
+[Service]
+Type=simple
+
+# Cap glibc's per-thread malloc arenas. mshell runs ~70 threads (a tokio pool
+# sized to the CPU count + wayle service workers); with the default unbounded
+# arena count glibc spins up an arena per contended thread (~150 × 64 MB on a
+# many-core box), bloating RSS with cross-arena fragmentation it never returns
+# to the OS — observed ~1.3 GB RSS / ~13 GB virtual where live data was a small
+# fraction. Two arenas keep malloc concurrency adequate for a desktop shell's
+# light allocation rate while collapsing that fragmentation.
+Environment=MALLOC_ARENA_MAX=2
+
+# mshell links mimalloc, whose arenas are eligible for transparent huge pages
+# (THP is `always` on many distros). Its large wallpaper/texture allocations
+# then sit in 2 MB pages that are returned lazily: measured on a 2-monitor
+# laptop over 20 min each (wallpaper rotating every 5 min), mean PSS 309 MB
+# with THP (76-146 MB AnonHugePages) vs 206 MB without, same restart.
+Environment=MIMALLOC_ALLOW_THP=0
+
+# One worker for runtimes built without an explicit `worker_threads`. That is
+# only zbus's internal blocking-API runtime (wayle-audio enables zbus's
+# `tokio` feature, so `zbus::block_on` lazily builds a multi-thread runtime
+# sized to the CPU count: 22 idle `tokio-rt-worker` threads here). mshell's
+# own runtimes (services: 4, relm4: RELM_THREADS) set their size explicitly.
+Environment=TOKIO_WORKER_THREADS=1
+
+ExecStart=/usr/bin/mshell
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=5
+Slice=session.slice
+
+[Install]
+WantedBy=graphical-session.target

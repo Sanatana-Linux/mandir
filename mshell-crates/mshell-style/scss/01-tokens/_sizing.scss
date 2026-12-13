@@ -1,0 +1,66 @@
+:root {
+  //overridden by style manager
+  --radius-widget: 8px;
+  //overridden by style manager
+  --radius-window: 8px;
+  // Painted shell-surface opacity (Settings → Appearance); overridden by the
+  // style manager from config. 100% = fully opaque.
+  --surface-opacity: 100%;
+
+  // Semantic shape scale — GNOME/libadwaita metrics (DESIGN.md §1).
+  // Adwaita: $button_radius 9, $card_radius 12, $window_radius 15.
+  // Components share one corner language instead of every surface using
+  // --radius-widget. Fixed (not config-driven): corner geometry is part of
+  // the design language, not a per-user knob — see DESIGN.md §Shape language.
+  --radius-xs: 6px;     // nested thumb in a card, inline badge, inner segment
+  --radius-sm: 9px;     // buttons, entries, list rows, dropdowns (Adwaita button)
+  --radius-md: 12px;    // cards, tiles, boxed-lists (Adwaita card)
+  --radius-lg: 15px;    // menu / panel surfaces (Adwaita window)
+  --radius-xl: 18px;    // launcher window / largest hero only
+  --radius-pill: 999px; // switches, progress, chips, panel search, CTAs
+
+  /* Spacing scale (DESIGN.md §1) — never hardcode raw px for gaps/padding. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  //overridden by style manager
+  --border-width: 2px;
+  // Bar pill hover tint strength (matugen --primary at this opacity).
+  // One source for every bar widget's hover. Overridden by style
+  // manager from config (Settings → Bar).
+  --bar-hover-strength: 14%;
+
+  --padding-sm: 4px;
+  --padding-md: 8px;
+  --padding-lg: 16px;
+  --padding-xl: 24px;
+
+  // ── Motion vocabulary (DESIGN.md §Motion) ─────────────────────────
+  // Calm, responsive motion: short durations + Material easing. Drives
+  // CSS transitions (hover / focus / selection). Heavier choreography
+  // (staggered lists, shared-axis) would live in Rust scoped_effects.
+  --motion-fast: 120ms;    // hover / state-layer
+  --motion-medium: 200ms;  // selection / focus glow
+  --motion-slow: 320ms;    // surface expand / reveal
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);    // most transitions
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);    // enter / expand
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);  // exit / collapse
+
+  --icon-sm: 16px;
+  --icon-md: 24px;
+  --icon-lg: 32px;
+
+  --font-sm: 14px;
+  --font-md: 16px;
+  --font-lg: 18px;
+  --font-xl: 26px;
+  --font-xxl: 32px;
+  --font-xxxl: 48px;
+
+  --frame-border-width: var(--border-width);
+  --frame-border-radius: var(--radius-window);
+}

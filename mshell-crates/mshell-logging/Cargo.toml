@@ -1,0 +1,14 @@
+[package]
+name = "mshell-logging"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell logging."
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+margo-logging = { path = "../../margo-logging" }
+
+[lints]
+workspace = true

@@ -1,0 +1,73 @@
+// Dashboard System tile — vertical labeled-value list.
+//
+// Each row: icon + caption on the left, value on the right.
+// Reads as a settings-style key/value list (Power Mode →
+// Performance / Battery → 84% / CPU Temp → 58°C) rather than a
+// horizontal trio of metric blocks.
+
+.system-status-menu-widget {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+// Card title — shares the Overview card's caption idiom so the
+// right column's cards read with one titled rhythm. A little bottom
+// margin since the row spacing (4px) is tighter than the caption
+// wants above the first metric.
+.system-status-header {
+  font-size: var(--font-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+  opacity: 0.9;
+  margin-bottom: var(--space-1);
+}
+
+.system-status-row {
+  padding: var(--space-1) 2px;
+
+  // Severity tinting on the value glyph + icon. Calm = inherit
+  // surface text colour; warn = primary accent; danger = error.
+  &.warn .system-status-value,
+  &.warn .system-status-icon {
+    color: var(--primary);
+  }
+  &.danger .system-status-value,
+  &.danger .system-status-icon {
+    color: var(--error);
+  }
+}
+
+// Semantic temperature colour classes — applied directly to the
+// temperature value label so the accent colour is never borrowed
+// for thermal state (DESIGN.md §Severity ladder).
+.metric-warning { color: var(--warning); }
+.metric-critical { color: var(--error); }
+
+.system-status-icon {
+  -gtk-icon-size: 16px;
+  color: var(--on-surface-variant);
+  opacity: 0.85;
+  // Severity tint fades in, never hard-swaps (DESIGN.md §Motion).
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+// The caption is the row *label* ("Power Mode" / "Battery" /
+// "CPU Temp"), so it sits on the secondary text tier — dim
+// against the bright SemiBold value. Hierarchy via weight +
+// opacity, not size soup (DESIGN.md §Typography).
+.system-status-caption {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  letter-spacing: 0;
+}
+
+.system-status-value {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+  transition: color var(--motion-fast) var(--ease-standard);
+}

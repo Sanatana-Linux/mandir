@@ -1,0 +1,19 @@
+[package]
+name = "mshell-process"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Fire-and-forget side effects from mshell: reaped child processes, scopes that outlive the shell, the user's terminal, notifications, opening URLs."
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+margo-fs.workspace = true
+notify-rust.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "mtune"
+version.workspace = true
+edition.workspace = true
+license = "GPL-3.0-or-later"
+repository.workspace = true
+rust-version.workspace = true
+description = "Folder-first music player for the margo desktop"
+
+[[bin]]
+name = "mtune"
+path = "src/main.rs"
+
+[dependencies]
+# GUI stack. gtk4 matches the workspace generation (0.11); libadwaita +
+# gstreamer are mtune-only (no other crate needs them) so they stay direct
+# deps here rather than in [workspace.dependencies].
+gtk = { version = "0.11", package = "gtk4", features = ["v4_20"] }
+gdk-pixbuf = { version = "0.22", features = ["v2_42"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
+gst = { package = "gstreamer", version = "0.25" }
+gst-audio = { package = "gstreamer-audio", version = "0.25" }
+gst-play = { package = "gstreamer-play", version = "0.25" }
+color-thief = "0.2.1"
+lofty = "0.24"
+# `unstable` only exposes `LocalServer::connection()` (the feature is
+# otherwise empty) — mtune's supplementary `org.margo.Tune` interface is
+# served on the MPRIS server's own connection.
+mpris-server = { version = "0.10", features = ["unstable"] }
+# StatusNotifierItem tray. `async-io` executor to match zbus / mpris-server
+# (mtune never enters a tokio runtime).
+ksni = { version = "0.3", default-features = false, features = ["async-io"] }
+zbus = { workspace = true }
+sha2 = { workspace = true }
+fuzzy-matcher = "0.3.7"
+rand = { version = "0.10", features = ["thread_rng"] }
+itertools = "0.14"
+once_cell = "1"
+async-channel = "2.2"
+gettext-rs = { version = "0.8", features = ["gettext-system"] }
+log = "0.4"
+pretty_env_logger = "0.5"
+
+# Library subsystem
+ignore = "0.4"
+
+# Radio & podcasts: radio-browser.info / iTunes / RSS over HTTP (blocking,
+# always on a gio worker thread) and a pull parser for feeds.
+ureq = { workspace = true }
+quick-xml = "0.39"
+margo-fs = { workspace = true }
+
+# Shared with margo — pinned to the workspace
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+anyhow = { workspace = true }
+regex = { workspace = true }
+notify = { workspace = true }
+futures = { workspace = true }
+
+# glib-build-tools tracks the glib crate generation (gtk4 0.11 -> glib 0.22).
+[build-dependencies]
+glib-build-tools = "0.22"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
+
+[package.metadata.cargo-machete]
+# gettext-rs is used as `gettextrs::` (its lib name), which machete does not
+# map.
+ignored = ["gettext-rs"]

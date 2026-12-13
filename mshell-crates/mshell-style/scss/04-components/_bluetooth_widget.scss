@@ -1,0 +1,195 @@
+@use "../02-functions/index" as *;
+
+// Bluetooth bar indicator — connected accent.
+//
+// `bluetooth.rs::refresh` adds `.connected` to the widget root when
+// the adapter is on AND at least one device's `connected` Property
+// is true. Tint the icon with the matugen `--primary` so an active
+// headset / mouse / keyboard reads as "live" from across the bar
+// without enlarging the widget or stacking another badge.
+//
+// Disconnected / disabled states fall through to the default
+// `.ok-button-surface` styling — no extra rules needed.
+
+// Tint fades both ways (DESIGN.md §3 active tint + §Motion), so
+// connect/disconnect eases instead of snapping.
+.bluetooth-bar-widget image {
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+.bluetooth-bar-widget.connected image {
+  color: var(--primary);
+}
+
+// Connected device name (`bluetooth.rs::refresh` reveals it only when
+// a device is live). Match the bar type scale; left at the resting
+// on-surface colour so the accent stays on the icon (the "live" cue)
+// and the name reads as plain, legible text.
+.bluetooth-bar-label {
+  font-size: var(--font-bar);
+}
+
+// Menu row label — `set_bluetooth_label` adds `.bt-connected` to
+// the revealer-row label when a device is live, so the connected
+// device's name in the open Bluetooth menu (connectivity panel) and
+// bar reads in the matugen accent (matching the bar pill's connected
+// icon tint).  Kept: connectivity.rs + bar still apply this class.
+label.bt-connected {
+  color: var(--primary);
+  font-weight: 600;
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+// ── Bluetooth Dashboard menu surface ──────────────────────────────
+//
+// Visual language mirrors `.audio-dashboard-*`:
+//   flat sectioned layout, `--surface-container` card,
+//   primary-accent connected check, token-only colours.
+
+.bluetooth-dashboard-menu-widget {
+  // Container background comes from the popover surface rule
+  // (`bluetooth-dashboard-menu` on the GtkPopover); the inner box
+  // doesn't need a background of its own so it stays transparent.
+}
+
+.bluetooth-dashboard-section-label {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  margin-top: var(--space-1);
+}
+
+.bluetooth-dashboard-device-list {
+  margin-top: var(--space-1);
+}
+
+// Flat, clickable device row — mirrors `.audio-dashboard-device-row`.
+// One step up the type scale (`--font-sm`) so the device name reads
+// comfortably in the menu rather than at the dense bar-pill size.
+.bluetooth-dashboard-device-row {
+  all: unset;
+  padding: var(--space-2) var(--space-3);
+  // Content rows take the card corner + a resting surface so each device
+  // reads as a distinct row, not bare text on the panel (DESIGN.md §12).
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
+  color: var(--on-surface);
+  background-color: var(--surface-container);
+  @include state-layer(var(--surface-container));
+}
+
+// Connected = the scheme-harmonious "this is your device" highlight: a soft
+// --primary-container wash with --on-primary-container text/icons — the same
+// active language as the connected network row + control-center tiles.
+.bluetooth-dashboard-device-row.connected {
+  background-color: var(--primary-container);
+  @include state-layer(var(--primary-container));
+
+  .bluetooth-dashboard-icon,
+  .bluetooth-dashboard-device-name,
+  .bluetooth-dashboard-value,
+  .bluetooth-dashboard-device-check {
+    color: var(--on-primary-container);
+  }
+}
+
+// Primary-accent check shown when connected.
+.bluetooth-dashboard-device-check {
+  -gtk-icon-size: 14px;
+  color: var(--primary);
+}
+
+// Device type icon.
+.bluetooth-dashboard-icon {
+  -gtk-icon-size: 16px;
+  color: var(--on-surface-variant);
+}
+
+// Device name. Set explicitly on the label node (not inherited from the
+// row). --font-md (16px) so it's clearly larger than an unclassed label's
+// ~14px default — --font-sm read identical to the default and looked
+// unchanged.
+.bluetooth-dashboard-device-name {
+  font-size: var(--font-md);
+  color: var(--on-surface);
+}
+
+// Battery / secondary value label.
+.bluetooth-dashboard-value {
+  font-size: var(--font-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+}
+
+// Compact inline Forget / Trust buttons inside a device row. They carry a
+// real --surface-container-high fill (+ a shared min-width) so they read
+// unmistakably as buttons, not bare text (matching the network actions).
+.bluetooth-dashboard-action-button {
+  all: unset;
+  font-size: var(--font-xs);
+  min-width: 60px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  @include state-layer(var(--surface-container-high));
+}
+
+// PAIRED / AVAILABLE sub-section labels inside the device list — a
+// lighter echo of `.bluetooth-dashboard-section-label`.
+.bluetooth-dashboard-subsection-label {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-1);
+  padding-left: var(--space-1);
+}
+
+// In-flight connect/disconnect spinner (§16 loading) — primary-tinted,
+// sized to sit where the connected check normally is.
+.bluetooth-dashboard-spinner {
+  -gtk-icon-size: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  color: var(--primary);
+}
+
+// Auto-connect pin (★): calm when off, primary when the device is on
+// the login auto-connect list.
+.bluetooth-dashboard-pin-button {
+  all: unset;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  color: var(--on-surface-variant);
+  @include state-layer();
+
+  image {
+    -gtk-icon-size: 14px;
+  }
+
+  &.pinned {
+    color: var(--primary);
+  }
+}
+
+// Quick-connect number badge (#2, #3, …) — shown only once a device has
+// been assigned one (automatic on its first successful connect), so it's
+// always the "assigned" tonal chip, never the calm/unset state a button
+// needs. Sits right next to the device name, not in the Pin/Forget/Trust
+// action row — it's identity, not an action.
+.bluetooth-dashboard-number-badge {
+  all: unset;
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  @include state-layer(var(--primary-container));
+}

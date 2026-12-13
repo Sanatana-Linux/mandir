@@ -1,0 +1,25 @@
+[package]
+name = "mshell-launcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Provider-based application launcher runtime for mshell"
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+margo-fs.workspace = true
+dirs.workspace = true
+emojis = "0.7"
+mshell-margo-client.workspace = true
+mshell-process.workspace = true
+nucleo-matcher = "0.3"
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+yaml_serde.workspace = true
+tracing.workspace = true
+ureq.workspace = true
+
+[lints]
+workspace = true

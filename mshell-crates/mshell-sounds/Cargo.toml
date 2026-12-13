@@ -1,0 +1,17 @@
+[package]
+name = "mshell-sounds"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell sound assets and playing functions."
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+# mp3 added on top of the workspace default (vorbis + playback) for
+# play_bytes() — Edge TTS (mshell-translate::speak) returns mp3, rodio's
+# vorbis decoder can't touch it.
+rodio = { workspace = true, features = ["mp3"] }
+tracing.workspace = true
+[lints]
+workspace = true

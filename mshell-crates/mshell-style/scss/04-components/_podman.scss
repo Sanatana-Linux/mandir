@@ -1,0 +1,192 @@
+@use "../02-functions/index" as *;
+// Podman menu widget — container / image / pod tabs styling
+// using the same matugen tokens (`--primary`, `--surface-variant`,
+// `--outline`) every other layer-shell menu uses.
+
+.podman-menu-widget {
+  padding: 0;
+}
+
+// ── Bar pill icon tinting ────────────────────────────────────
+.podman-bar-widget.active image {
+  color: var(--primary);
+}
+.podman-bar-widget.error image {
+  color: var(--error);
+}
+
+// ── Header running counter chip ─────────────────────────────
+.podman-counter {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.85em;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+// ── Error banner ────────────────────────────────────────────
+.podman-error-banner {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+  font-size: 0.9em;
+}
+
+// ── Per-row container state badge ───────────────────────────
+.podman-state-badge {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: 0.8em;
+  font-weight: 600;
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+.podman-state-badge.podman-state-running {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+.podman-state-badge.podman-state-exited,
+.podman-state-badge.podman-state-stopped,
+.podman-state-badge.podman-state-created {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+.podman-state-badge.podman-state-paused {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.podman-state-badge.podman-state-degraded {
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+}
+
+// ── Row list ────────────────────────────────────────────────
+// Keep the ListBox + its ScrolledWindow transparent so scroll slack
+// below the last row reads as the panel surface rather than a dark
+// band between the list and the tab/footer chrome.
+.podman-menu-widget scrolledwindow,
+.podman-row-list {
+  background-color: transparent;
+}
+
+// Each row is a content-card (§12): one tonal step above the panel
+// surface, rounded at the card radius. Hover/press washes live on the
+// interactive *children* (the header + action rows), not the whole card,
+// so the card itself doesn't light up as one block.
+.podman-row-list row {
+  padding: 0;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+  background-color: var(--surface-container);
+}
+.podman-row-list row:last-child {
+  margin-bottom: 0;
+}
+
+// Images / pods rows keep the old inline layout — give them a touch of
+// inset hover feedback so they still feel interactive.
+.podman-row-list row > box {
+  border-radius: var(--radius-md);
+}
+
+// ── Container card: header (collapses the revealer) ─────────────────
+.podman-row-header {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  @include state-layer(transparent);
+}
+
+.podman-status-icon {
+  -gtk-icon-size: 18px;
+}
+.podman-status-icon.running {
+  color: var(--primary);
+}
+.podman-status-icon.paused {
+  color: var(--warning);
+}
+.podman-status-icon.stopped {
+  color: var(--on-surface-variant);
+  opacity: 0.65;
+}
+.podman-status-icon.error {
+  color: var(--error);
+}
+
+.podman-chevron {
+  -gtk-icon-size: 16px;
+  color: var(--on-surface-variant);
+}
+
+// ── Container card: revealed detail ─────────────────────────────────
+.podman-detail {
+  padding: 0 var(--space-3) var(--space-2) var(--space-3);
+}
+
+.podman-port-chip {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+// A published TCP port / host service chip is a button: click opens it in
+// the browser, right-click copies the URL. Same chip, plus the canonical
+// state layer and the §16 focus ring.
+button.podman-port-chip {
+  min-height: 0;
+  min-width: 0;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  @include state-layer(var(--secondary-container));
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+}
+
+// Host-service chips wrap in a FlowBox; its children carry no chrome.
+.podman-ports flowboxchild {
+  padding: 0;
+  background: transparent;
+}
+
+.podman-actions {
+  margin-top: var(--space-1);
+}
+
+// Full-width labelled action button (Restart / Pause / Stop / Shell /
+// Logs / Start / Remove). Flat at rest, canonical 14% primary wash on
+// hover; the destructive variant escalates to the error tint on hover.
+.podman-action-row {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  min-height: 34px;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--on-surface);
+  @include state-layer(transparent);
+}
+.podman-action-row image {
+  color: var(--on-surface-variant);
+}
+.podman-action-row.danger:hover {
+  background-color: unquote("color-mix(in srgb, var(--error) 14%, transparent)");
+  color: var(--error);
+}
+.podman-action-row.danger:hover image {
+  color: var(--error);
+}

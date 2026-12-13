@@ -1,0 +1,66 @@
+// Dashboard "Compact Audio" tile — Volume + Mic sliders in one
+// tight card, replacing the standalone AudioOutput + AudioInput
+// widgets when the user wants tighter density.
+
+.compact-audio-menu-widget {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+// Card title — shares the Overview card's caption idiom so the
+// right column's cards read with one titled rhythm.
+.compact-audio-header {
+  font-size: var(--font-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+  opacity: 0.9;
+}
+
+.compact-audio-row {
+  padding: var(--space-1) 2px;
+}
+
+.compact-audio-icon {
+  -gtk-icon-size: 16px;
+  color: var(--on-surface-variant);
+  opacity: 0.85;
+}
+
+// "Volume" / "Mic" are row labels → secondary tier, dim against
+// the bright tabular value (DESIGN.md §Typography hierarchy).
+.compact-audio-caption {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  min-width: 56px;
+}
+
+.compact-audio-value {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+// Slim GTK4 scale — match the media player's seek-bar rhythm.
+// Pill troughs/handle use the --radius-pill shape token.
+.compact-audio-slider {
+  trough {
+    min-height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-container-high);
+  }
+  highlight {
+    min-height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+  }
+  slider {
+    min-width: 12px;
+    min-height: 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    margin: calc(var(--space-1) * -1);
+  }
+}

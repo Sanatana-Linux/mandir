@@ -1,0 +1,49 @@
+[package]
+name = "mkeys"
+version.workspace = true
+edition.workspace = true
+license = "MIT"
+repository.workspace = true
+rust-version.workspace = true
+description = "On-screen keyboard for the margo Wayland compositor (zwp_virtual_keyboard)"
+
+[[bin]]
+name = "mkeys"
+path = "src/main.rs"
+
+[dependencies]
+# GTK / relm4 — pinned to the margo workspace generation (gtk-rs 0.11 gen).
+relm4 = { workspace = true }
+gtk4 = { workspace = true }
+gtk4-layer-shell = { workspace = true }
+gdk4 = "0.11"
+# Wayland virtual keyboard
+wayland-client = { workspace = true }
+wayland-protocols-misc = { version = "0.3", features = ["client", "wayland-client"] }
+xkbcommon = { workspace = true }
+evdev = "0.13"
+tempfile = "3"
+# Reads margo's config.conf for the active xkb RMLVO + queries `mctl` for
+# the active layout group — see src/xkb_config.rs.
+margo-config = { path = "../margo-config" }
+# `mctl::ipc_client` — the same socket client `mctl`'s own CLI uses
+# (timeout + real error handling), for the monitor-geometry query in
+# src/ui/main_view.rs instead of a hand-rolled subprocess+JSON parse.
+mctl = { path = "../mctl" }
+# Assets + config
+rust-embed = "8"
+toml = { workspace = true }
+serde = { workspace = true }
+# CLI + logging
+clap = { workspace = true }
+ctrlc = "3"
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[lints]
+workspace = true
+
+[package.metadata.cargo-machete]
+# gtk4 is not named in the source, but removing it breaks the build:
+# relm4's widget macros then fail to resolve `gtk::Accessible`.
+ignored = ["gtk4"]

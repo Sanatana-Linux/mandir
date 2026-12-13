@@ -1,0 +1,84 @@
+// ── gtk::Calendar global base ────────────────────────────────
+//
+// Fallback rules for any `calendar` widget that is NOT nested
+// inside `.calendar-grid-card`.  The dashboard calendar lives
+// inside `.calendar-grid-card` (see _clock.scss) and gets its
+// own higher-specificity overrides there.
+//
+// GTK4 Calendar CSS node tree:
+//   calendar
+//   ├── header
+//   │   ├── button (.previous, .next)
+//   │   └── label  (month-year)
+//   └── grid
+//       ├── label.day-name    (M T W T F S S)
+//       └── label.day-number  (day cells)
+//           ├── .today          — today's date  (GTK auto-applied)
+//           ├── .other-month    — days outside current month (GTK auto-applied)
+//           └── :checked        — MARKED days (mark_day). GTK4's mark_day
+//                                 sets GTK_STATE_FLAG_CHECKED → CSS `:checked`,
+//                                 NOT `:selected` (that is click-selection).
+//                                 The Gtk.Calendar doc comment says "selected"
+//                                 but the C code sets CHECKED. There is no
+//                                 `.marked` class.
+
+calendar {
+  background-color: var(--surface);
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+calendar header {
+  background-color: var(--surface);
+  color: var(--on-surface);
+  padding: var(--space-1);
+  border: none;
+}
+
+calendar button {
+  background-color: var(--surface);
+  color: var(--on-surface);
+}
+
+// Base day cell — transition so state changes ease in rather than
+// hard-swapping (DESIGN.md §Motion).
+calendar > grid > label {
+  background-color: transparent;
+  color: var(--on-surface);
+  border-radius: var(--radius-sm);
+  transition: background var(--motion-fast) var(--ease-standard),
+              box-shadow   var(--motion-fast) var(--ease-standard);
+}
+
+// Hover — gentle primary tint (14 % opacity) so the cell lifts
+// without competing with the today / selected fills.
+calendar > grid > label:hover {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+// Days carrying ≥1 event. GTK4's `mark_day` sets GTK_STATE_FLAG_CHECKED
+// on the day label → CSS `:checked` (NOT `:selected`, which is
+// click-selection). The event indicator: a small primary dot centred
+// under the day number. Declared before `.today` so today's fill wins.
+calendar > grid > label:checked {
+  background-image: radial-gradient(circle, var(--primary) 45%, transparent 50%);
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  background-position: 50% 86%;
+}
+
+// Today — filled primary.  Declared AFTER :selected and :hover so
+// it wins the cascade and the today cell stays fully filled.
+calendar > grid > label.today {
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+// Inactive-month days fade to a dimmed on-surface-variant tint.
+calendar > grid > label.other-month {
+  color: color-mix(in srgb, var(--on-surface-variant) 55%, transparent);
+}

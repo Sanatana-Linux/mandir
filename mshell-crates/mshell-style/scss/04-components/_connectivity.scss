@@ -1,0 +1,39 @@
+// Compact dashboard "Connectivity" tile — one horizontal row
+// with WiFi on the left and Bluetooth on the right.
+//
+// Replaces the stacked Network + Bluetooth widget pair when the
+// dashboard wants a single-line "what am I connected to" read.
+
+.connectivity-menu-widget {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+// Card title — shares the Overview card's caption idiom (small,
+// bold, tonal, letter-spaced) so the right column reads as one set.
+.connectivity-header {
+  font-size: var(--font-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+  opacity: 0.9;
+}
+
+.connectivity-cell {
+  padding: var(--space-1) 2px;
+}
+
+// Connected → primary active tint (DESIGN.md §3); the fade keeps
+// connect/disconnect from snapping colour.
+.connectivity-icon {
+  -gtk-icon-size: 18px;
+  color: var(--primary);
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+.connectivity-label {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+}

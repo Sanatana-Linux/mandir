@@ -1,0 +1,63 @@
+[package]
+name = "mshell-settings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell settings window."
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+dirs.workspace = true
+fontconfig.workspace = true
+futures.workspace = true
+margo-config = { path = "../../margo-config" }
+margo-fs.workspace = true
+margo-logging = { path = "../../margo-logging" }
+mcal.workspace = true
+mctl = { path = "../../mctl" }
+mpower = { path = "../../mpower" }
+mshell-ai.workspace = true
+mshell-cache.workspace = true
+mshell-clipboard.workspace = true
+mshell-common.workspace = true
+mshell-config.workspace = true
+mshell-image.workspace = true
+mshell-launcher.workspace = true
+mshell-logging.workspace = true
+mshell-margo-client.workspace = true
+mshell-matugen.workspace = true
+mshell-plugins.workspace = true
+mshell-privileged.workspace = true
+mshell-process.workspace = true
+mshell-services.workspace = true
+mshell-sounds.workspace = true
+mshell-style.workspace = true
+mshell-translate.workspace = true
+mshell-utils.workspace = true
+paste = "1"
+reactive_graph.workspace = true
+relm4.workspace = true
+serde = { workspace = true }
+serde_json.workspace = true
+toml = { workspace = true }
+tokio = { workspace = true }
+tracing.workspace = true
+wayle-audio.workspace = true
+wayle-battery.workspace = true
+wayle-bluetooth.workspace = true
+wayle-network.workspace = true
+wayle-power-profiles.workspace = true
+xcursor.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
+
+[package.metadata.cargo-machete]
+# futures is referenced by the expansion of the `watch!` macro, not in the
+# source text.
+ignored = ["futures"]

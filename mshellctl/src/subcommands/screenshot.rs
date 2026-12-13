@@ -1,0 +1,174 @@
+//! `mshellctl screenshot` — the single front door for screenshots.
+//!
+//! Drives the shell's own screenshot engine (the same one behind the GUI
+//! `mshellctl menu screenshot`: in-shell selectors + save / clipboard /
+//! editor / notify) headlessly over IPC. One engine, one tool — keybinds,
+//! the CLI, and the menu all run the exact same path.
+//!
+//! ```text
+//! mshellctl screenshot region|window|output|full|repeat [EDITOR] [--copy|--save|--edit] [--delay N]
+//! mshellctl screenshot region|window|output|full|repeat --pin
+//! mshellctl screenshot ocr [--lang eng+tur] [--translate [--to LANG]]
+//! mshellctl screenshot qr
+//! mshellctl screenshot palette [-n 8]
+//! mshellctl screenshot measure
+//! ```
+//! Default delivery is file + clipboard. `--copy` = clipboard only,
+//! `--save` = file only, `--edit` = editor → save (no clipboard),
+//! `--pin` = float the capture on screen (always on top, nothing saved).
+//! A positional editor name (`mshellctl screenshot region satty`) forces
+//! that annotation tool and implies `--edit`.
+
+use crate::bus::shell;
+use clap::{Args, Subcommand};
+
+#[derive(Subcommand, Debug)]
+pub enum ScreenshotCommands {
+    /// Region select (in-shell selector) → capture.
+    Region(Capture),
+    /// Focused window → capture.
+    Window(Capture),
+    /// Pick an output (monitor) → capture.
+    Output(Capture),
+    /// Whole layout (every output) → capture.
+    Full(Capture),
+    /// Re-capture the last selected region (no reselect). Falls back
+    /// to a normal region select the first time it's used.
+    Repeat(Capture),
+    /// Region select → OCR (tesseract) → copy the text. Runs the
+    /// `mscreenshot ocr` pipeline, which uses the in-shell selector.
+    Ocr {
+        /// tesseract languages joined with `+` (default:
+        /// $MSCREENSHOT_OCR_LANG, else eng+tur when installed).
+        #[arg(long, short = 'l')]
+        lang: Option<String>,
+        /// Translate the text (Settings → Translate) and copy that instead.
+        #[arg(long, short = 't')]
+        translate: bool,
+        /// Target language for `--translate` (e.g. `en`); implies it.
+        #[arg(long, value_name = "LANG")]
+        to: Option<String>,
+    },
+    /// Region select → measure: copy the size as `WxH` (device pixels)
+    /// and notify position / aspect / output. Runs `mscreenshot measure`.
+    Measure,
+    /// Region select → decode QR codes / barcodes (zbarimg) → copy.
+    Qr,
+    /// Region select → dominant colours → copy the hex codes.
+    Palette {
+        /// Number of colours (1-16, default 8).
+        #[arg(long, short = 'n')]
+        count: Option<u8>,
+    },
+    /// (internal) Open the in-shell area selector and print the chosen
+    /// region as "X,Y WxH" (slurp format). Used by the `mscreenshot` CLI's
+    /// region bridge; not meant for direct use.
+    SelectRegion,
+}
+
+/// Delivery flags shared by every capture area. If several are passed,
+/// precedence is pin > edit > save > copy; the default is file + clipboard.
+#[derive(Args, Debug, Default)]
+pub struct Capture {
+    /// Copy to clipboard only (no file, no editor).
+    #[arg(long)]
+    copy: bool,
+    /// Save to file only (no clipboard, no editor).
+    #[arg(long)]
+    save: bool,
+    /// Open the editor (satty / swappy) → save.
+    #[arg(long)]
+    edit: bool,
+    /// Pin the capture on screen: a floating, always-on-top image (drag
+    /// to move, scroll to zoom, Esc to close). Nothing is saved.
+    #[arg(long)]
+    pin: bool,
+    /// Wait N seconds before capturing (catch menus / tooltips).
+    #[arg(long, short = 'd')]
+    delay: Option<u32>,
+    /// Force a specific annotation editor (satty | swappy | gimp |
+    /// krita). Implies `--edit`. Omit to use the default chain
+    /// (`SCREENSHOT_EDITOR` env, then satty → swappy → gimp → krita).
+    #[arg(value_name = "EDITOR")]
+    editor: Option<String>,
+}
+
+impl Capture {
+    fn target(&self) -> &'static str {
+        // A named editor implies edit mode.
+        if self.pin {
+            "pin"
+        } else if self.edit || self.editor.is_some() {
+            "edit"
+        } else if self.save {
+            "save"
+        } else if self.copy {
+            "copy"
+        } else {
+            "default"
+        }
+    }
+}
+
+/// Fire the headless capture: `"<area> <target> <delay> <editor>"` over IPC.
+/// `<editor>` is `-` when unset.
+async fn capture(area: &str, c: &Capture) -> anyhow::Result<()> {
+    let editor = c.editor.as_deref().unwrap_or("-");
+    let spec = format!("{area} {} {} {editor}", c.target(), c.delay.unwrap_or(0));
+    shell().await?.screenshot_capture(&spec).await?;
+    Ok(())
+}
+
+pub async fn execute(command: ScreenshotCommands) -> anyhow::Result<()> {
+    match command {
+        ScreenshotCommands::Region(c) => capture("region", &c).await?,
+        ScreenshotCommands::Window(c) => capture("window", &c).await?,
+        ScreenshotCommands::Output(c) => capture("output", &c).await?,
+        ScreenshotCommands::Full(c) => capture("full", &c).await?,
+        ScreenshotCommands::Repeat(c) => capture("repeat", &c).await?,
+        ScreenshotCommands::Ocr {
+            lang,
+            translate,
+            to,
+        } => {
+            let mut args = vec!["ocr".to_string()];
+            if let Some(lang) = lang {
+                args.extend(["--lang".to_string(), lang]);
+            }
+            if translate {
+                args.push("--translate".to_string());
+            }
+            if let Some(to) = to {
+                args.extend(["--to".to_string(), to]);
+            }
+            run_mscreenshot(&args)?;
+        }
+        ScreenshotCommands::Measure => run_mscreenshot(&["measure".to_string()])?,
+        ScreenshotCommands::Qr => run_mscreenshot(&["qr".to_string()])?,
+        ScreenshotCommands::Palette { count } => {
+            let mut args = vec!["palette".to_string()];
+            if let Some(n) = count {
+                args.extend(["--count".to_string(), n.to_string()]);
+            }
+            run_mscreenshot(&args)?;
+        }
+        ScreenshotCommands::SelectRegion => {
+            let geom: String = shell().await?.select_region().await?;
+            println!("{}", geom);
+        }
+    }
+    Ok(())
+}
+
+/// Region tools (OCR, …) are one pipeline in the `mscreenshot` binary; run
+/// it in the foreground so the exit status reaches the caller.
+fn run_mscreenshot(args: &[String]) -> anyhow::Result<()> {
+    let status = std::process::Command::new("mscreenshot")
+        .args(args)
+        .status()
+        .map_err(|e| anyhow::anyhow!("spawn mscreenshot: {e}"))?;
+    if !status.success() {
+        anyhow::bail!("mscreenshot {} exited {status}", args.join(" "));
+    }
+    Ok(())
+}

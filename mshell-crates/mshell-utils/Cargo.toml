@@ -1,0 +1,51 @@
+[package]
+name = "mshell-utils"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "MShell utils."
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+margo-fs.workspace = true
+mvpn-proto.workspace = true
+anyhow.workspace = true
+futures.workspace = true
+gio-unix.workspace = true
+gtk4-layer-shell.workspace = true
+mshell-cache.workspace = true
+mshell-common.workspace = true
+mshell-config.workspace = true
+mshell-idle.workspace = true
+mshell-image.workspace = true
+mshell-privileged.workspace = true
+mshell-process.workspace = true
+mshell-services.workspace = true
+mshell-session.workspace = true
+notify-rust.workspace = true
+reactive_graph.workspace = true
+regex.workspace = true
+relm4.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+wayle-audio.workspace = true
+wayle-bluetooth.workspace = true
+mshell-margo-client.workspace = true
+wayle-media.workspace = true
+wayle-network.workspace = true
+wayle-power-profiles.workspace = true
+wayle-weather.workspace = true
+zbus.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }
+
+
+[lints]
+workspace = true

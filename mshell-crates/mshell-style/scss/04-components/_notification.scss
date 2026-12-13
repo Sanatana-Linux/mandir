@@ -1,0 +1,301 @@
+@use "../02-functions/index" as *;
+
+// ── Notification history menu — audio-dashboard flat design language ─
+//
+// Visual language mirrors `.audio-dashboard-*` and `.clipboard-*`:
+//   * `.notification` cards sit on `--surface-container` with
+//     `--radius-md` corners and comfortable token-based padding.
+//   * Flat rows: `all: unset` + `@include state-layer()` hover wash.
+//   * `--on-surface` titles, `--on-surface-variant` metadata / icons.
+//   * `--primary` only as active/accent cue: unread dot, left accent
+//     strip, code-copy chip focus wash, action button highlight.
+//   * `--space-*` / `--font-*` tokens everywhere — no hardcoded
+//     colours or arbitrary px (hairlines / icon pixel-sizes / min-
+//     sizes remain integers where CSS custom-property math is noisy).
+//   * Motion: `--motion-fast` / `--ease-standard` on every transition.
+//
+// ENGINE PRESERVED: notifications.rs rebuild_list / grouping / mute /
+// DnD / action dispatch are untouched. Only widget classes + layout
+// chrome were changed (DnD already used panel-action-btn; Clear-all
+// migrated from ok-button-surface → panel-action-btn icon button).
+
+// ── Individual notification card ─────────────────────────────────────
+// Raised tonal surface (--surface-container-high) so each notification
+// reads as a discrete tile when stacked — separation comes from the
+// tonal tier ALONE, never a per-card blurred box-shadow. The history
+// list is non-virtualized (a GtkBox of N cards), so a 12 px-blur shadow
+// on every card meant hundreds of blur passes on scroll/hover and a
+// sluggish menu. Flat (like the clipboard rows) keeps it responsive.
+.notification {
+  background-color: var(--surface-container-high);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+// ── Timeout bar (popup only) ─────────────────────────────────────────
+// A thin track across the top of a popup toast whose primary-tinted
+// fill shrinks 1.0 → 0.0 over the popup's on-screen lifetime (paused on
+// hover). GtkProgressBar paints `trough > progress`; we flatten both to
+// a 3 px rounded sliver on tokens (no hardcoded colours).
+.notification-timeout-bar {
+  min-height: 3px;
+
+  trough {
+    min-height: 3px;
+    background-color: unquote("color-mix(in srgb, var(--on-surface) 10%, transparent)");
+    border: none;
+    border-radius: var(--radius-full);
+  }
+
+  progress {
+    min-height: 3px;
+    background-color: var(--primary);
+    border-radius: var(--radius-full);
+  }
+}
+
+// ── Per-app icon (header leading glyph) ──────────────────────────────
+// Symbolic size (16 px), dim variant tier so the app name / summary
+// stays the focal point. Matches .audio-dashboard-icon treatment.
+.notification-app-icon {
+  -gtk-icon-size: var(--icon-sm);
+  color: var(--on-surface-variant);
+  opacity: 0.9;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+// ── Body image / album-art thumbnail ─────────────────────────────────
+// Card-shaped (--radius-sm) tile. Neutral fill while the image loads
+// so the space reads as intentional, not broken.
+.notification-image {
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container-highest);
+}
+
+// ── Clickable body row (default action) ──────────────────────────────
+// Flat audio-dashboard row pattern: all:unset + state-layer wash.
+// The GestureDrag (tap → action, swipe → dismiss) is on this node;
+// the class only controls the hover state-layer and the pointer cursor.
+// Negative margin + matching padding absorbs the inner spacing so the
+// hit-area reaches the card edge while the focus ring stays inset.
+.notification-clickable {
+  border-radius: var(--radius-sm);
+  margin: calc(var(--space-1) * -1);
+  padding: var(--space-1);
+  @include state-layer();
+}
+
+// ── Virtualized history list ─────────────────────────────────────────
+// The GtkListView is transparent; each `row` is just a spacing slot
+// (the .notification card / group header carries the visuals). Row
+// gap replaces the old Box `spacing: 10`.
+.notifications-list {
+  background: transparent;
+
+  > row {
+    padding: 0;
+    margin-bottom: var(--space-3);
+    background: transparent;
+  }
+
+  > row:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// ── Per-app collapsible group header ─────────────────────────────────
+// Matches .audio-dashboard-section-label semantics: uppercase, xs,
+// semibold, --on-surface-variant. The whole row is the activatable
+// surface (click → toggle), so it gets the canonical hover wash.
+.notification-group-header {
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  @include state-layer();
+
+  .notification-group-chevron {
+    -gtk-icon-size: var(--icon-sm);
+    color: var(--on-surface-variant);
+  }
+
+  .notification-group-title {
+    font-size: var(--font-xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+}
+
+// Notifications nested inside an expanded group — indented so the
+// grouping reads at a glance.
+.notification-group-child {
+  margin-left: var(--space-3);
+}
+
+// ── Muted-apps list row ───────────────────────────────────────────────
+// Flat row on a surface-container-high card: app name + remove button.
+// Token padding replaces the previous 4/10 px mix.
+.notification-mute-row {
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container-high);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+// Settings → Notifications → sounds per app or contact: a rule whose sound
+// file / folder is gone (badge on the row, and the message under the add
+// row when a typed path holds no playable sound). Warning tier, like the
+// Startup page's missing-script badge.
+.sound-rule-missing {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.sound-rule-path.error {
+  box-shadow: inset 0 0 0 var(--border-width) var(--error);
+}
+
+// ── 2FA / OTP one-click copy chip ────────────────────────────────────
+// Soft secondary-container fill (same tier as the clipboard's active
+// tab segment) so the chip invites the click without shouting. Flat:
+// `all: unset` + the canonical state-layer hover wash. Monospace so
+// the code digits align cleanly.
+.notification-code-copy {
+  all: unset;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-family-monospace);
+  @include state-layer(var(--secondary-container));
+
+  image {
+    -gtk-icon-size: var(--icon-sm);
+    color: var(--on-secondary-container);
+  }
+}
+
+// ── Action buttons (per-notification explicit actions) ────────────────
+// The Rust factory appends these as ok-button-primary. Override inside
+// .notification to flatten them to the audio-dashboard language:
+// a --primary-container tint with --on-primary-container text so they
+// read as accent-tier actions without the harsh full-primary fill.
+// All state-layer motion comes from the @include below.
+.notification .ok-button-primary {
+  all: unset;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  font-weight: 500;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  @include state-layer(var(--primary-container));
+
+  image {
+    -gtk-icon-size: var(--icon-sm);
+    color: var(--on-primary-container);
+  }
+}
+
+// ── Close button (header ✕) ───────────────────────────────────────────
+// The Rust factory adds ok-button-surface. Override inside .notification
+// to match the panel-action-btn flat pattern (same idiom the DnD button
+// and Clear-all button in the header use after this redesign).
+.notification .ok-button-surface {
+  all: unset;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  @include state-layer();
+
+  image {
+    color: var(--on-surface-variant);
+    -gtk-icon-size: var(--icon-sm);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  &:hover image {
+    color: var(--on-surface);
+  }
+}
+
+// ── Bar bell read/unread corner dot ──────────────────────────────────
+// Overlaid on the top-right of the bell glyph in the bar. Three states:
+// unread (urgent), read (calm history), empty (hidden from Rust side).
+.notif-dot {
+  border-radius: var(--radius-pill);
+  min-width: 7px;
+  min-height: 7px;
+  margin-top: 1px;
+  margin-right: 1px;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+// Unread: --primary accent (the single active/accent cue per DESIGN.md).
+// Previously used --error; --primary is calmer and consistent with
+// every other active-state indicator in the shell (clipboard selected
+// row, tab active segment, device-check icon).
+.notif-dot.unread {
+  background-color: var(--primary);
+}
+
+// Read history present but acknowledged: dim neutral dot at the
+// on-surface-variant tier — "history exists" without urgency.
+.notif-dot.read {
+  min-width: 5px;
+  min-height: 5px;
+  margin-top: 2px;
+  margin-right: 2px;
+  background-color: var(--on-surface-variant);
+  opacity: 0.55;
+}
+
+// ── Spec `value` hint → progress bar (downloads / transfers) ─────
+// A real bar (taller than the hairline timeout bar) with the fraction
+// text, tinted primary like every other determinate progress.
+.notification-progress {
+  min-height: var(--space-1);
+
+  trough {
+    min-height: var(--space-1);
+    background-color: unquote("color-mix(in srgb, var(--on-surface) 10%, transparent)");
+    border: none;
+    border-radius: var(--radius-pill);
+  }
+
+  progress {
+    min-height: var(--space-1);
+    background-color: var(--primary);
+    border: none;
+    border-radius: var(--radius-pill);
+  }
+
+  text {
+    color: var(--on-surface-variant);
+    font-size: var(--font-2xs);
+  }
+}
+
+// ── Inline reply (KDE-style) ─────────────────────────────────────
+// Entry + send button under the toast body. The entry is a quiet
+// tonal pill (same query-surface identity as DESIGN.md §12).
+.notification-reply {
+  entry {
+    background-color: var(--surface-container);
+    color: var(--on-surface);
+    border: none;
+    // Adwaita entry corner (DESIGN.md §1; the pill is panel-search only).
+    border-radius: var(--entry-radius);
+    padding: var(--space-1) var(--space-3);
+    caret-color: var(--primary);
+    transition: box-shadow var(--motion-fast) var(--ease-standard);
+
+    &:focus-within {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+}

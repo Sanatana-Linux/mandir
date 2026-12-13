@@ -1,0 +1,26 @@
+.screen-recording-menu-indicator-box {
+  background-color: transparent;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+}
+
+.screen-recording-menu-indicator-image {
+  color: var(--error);
+  -gtk-icon-size: 16px;
+}
+
+.screen-recording-bar-widget-image {
+  color: var(--error);
+}
+
+// Webcam picture-in-picture bubble (mshell-screenshot/src/webcam.rs). It is
+// recorded into the clip, so it stays plain: the camera image clipped to the
+// card radius, no chrome, no accent. Click-through (empty input region).
+.screen-record-webcam-window {
+  background: transparent;
+}
+
+.screen-record-webcam {
+  border-radius: var(--radius-lg);
+}

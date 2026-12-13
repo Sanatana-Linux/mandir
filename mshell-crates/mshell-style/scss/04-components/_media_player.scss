@@ -1,0 +1,132 @@
+// Media player — the rich menu surface plus its bar pill.
+//
+// The same `MediaPlayerModel` widget renders inside the
+// quick-settings panel and in the dedicated bar menu; the bar
+// pill (`media-player-bar-widget`) is a separate render-only
+// mirror of the active MPRIS player.
+
+.media-player-menu-widget {
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+  padding: var(--space-2);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+// ── Hero row: album cover + info column ─────────────────────
+// The cover↔info gap is GtkBox spacing (a widget property, not CSS) and
+// is set in media_player.rs (`set_spacing: 12` = --space-3).
+.media-player-hero {
+  margin-bottom: var(--space-2);
+}
+
+.media-player-cover {
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container-highest);
+  // Fixed 64 px square — the cover is a visual anchor, not the
+  // dominant element; 64 keeps proportions balanced in the hero row.
+  min-width: 64px;
+  min-height: 64px;
+}
+
+// Info column holds title + artist + progress bar.
+.media-player-info {
+}
+
+// Track title — prominent, single line, no clip.
+.media-player-track {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--on-surface);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+// Artist — dimmed secondary line.
+.media-player-artist {
+  font-size: var(--font-sm);
+  font-weight: 400;
+  color: var(--on-surface-variant);
+  line-height: 1.25;
+}
+
+// Progress row: time labels + seek bar.
+.media-player-progress-row {
+  margin-top: var(--space-1);
+}
+
+.media-player-time {
+  font-size: var(--font-2xs);
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+// Slim seek bar — 4 px trough stays proportional to the compact
+// info column; don't fight 03-primitives/_progress_bar.scss,
+// only set the height and ensure full-width fill.
+.media-player-menu-widget .ok-progress-bar {
+  trough { min-height: 4px; border-radius: var(--radius-pill); }
+  highlight { min-height: 4px; border-radius: var(--radius-pill); }
+}
+
+// ── Controls row ─────────────────────────────────────────────
+// Inter-button gap is GtkBox `set_spacing` (a widget property, not
+// CSS — `spacing` here would be a no-op), set in media_player.rs.
+// This block only owns the top gap + per-button sizing.
+.media-player-controls {
+  margin-top: var(--space-2);
+
+  // Secondary transport buttons (shuffle / prev / next / loop):
+  // round, comfortable tap targets instead of cramped squares.
+  > button {
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+
+    image {
+      -gtk-icon-size: 18px;
+    }
+  }
+}
+
+// Primary play/pause — the focal control: larger, filled with the
+// matugen accent so the row has a clear centre of gravity.
+.media-player-controls > button.media-player-ctl-primary {
+  min-width: 56px;
+  min-height: 56px;
+  background-color: var(--primary);
+
+  image {
+    color: var(--on-primary);
+    -gtk-icon-size: 26px;
+  }
+
+  &:disabled image {
+    color: var(--on-primary);
+    opacity: 0.5;
+  }
+}
+
+// ── Bar pill ────────────────────────────────────────────────
+.media-player-bar-label {
+  font-size: var(--font-bar);
+  font-weight: 500;
+}
+
+.media-player-bar-cover {
+  // On the shape scale (DESIGN.md §1) — the smallest token (--radius-xs,
+  // 8px), proportionally below the menu cover's --radius-sm; no arbitrary
+  // off-scale literal.
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-container-high);
+}
+
+// Paused → dim the whole pill so a glance tells playing from
+// paused without a separate state glyph.
+.media-player-bar-widget {
+  transition: opacity var(--motion-medium) var(--ease-standard);
+
+  &.paused {
+    opacity: 0.55;
+  }
+}

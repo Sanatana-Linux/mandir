@@ -1,0 +1,4 @@
+# Cargo workspace configuration.
+# Let clang-sys discover libclang using the platform's LLVM installation.
+# Do not pin LIBCLANG_PATH to /usr/lib: Debian stores it in /usr/lib/llvm-N/lib.
+# An explicit LIBCLANG_PATH from the caller remains supported.

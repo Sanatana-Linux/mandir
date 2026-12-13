@@ -1,0 +1,832 @@
+@use "../03-primitives/buttons";
+
+.monitor-chip {
+    padding-left: var(--space-3);
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+}
+
+.monitor-chip-empty {
+    margin-top: var(--space-1);
+    margin-left: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+}
+
+// Surfaces over borders (DESIGN.md §0.1): the section reads as a
+// tonal card, not a hard outline ring. --radius-md card shape.
+.settings-bar-widget-section {
+    padding: var(--padding-lg);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-container);
+}
+
+// Drag-to-reorder grip handle (the ≡ icon at the start of each
+// reorderable row). The drag gesture is bound to this widget, so it
+// needs a real hit area — a bare symbolic icon is only ~16 px. Pad it
+// out so it reads (and behaves) as a handle. The grab cursor is set in
+// code (`set_cursor_from_name`) — GTK4 CSS has no `cursor` property.
+.reorder-grip {
+    color: var(--on-surface-variant);
+    opacity: 0.7;
+    min-width: 28px;
+    min-height: 28px;
+
+    &:hover {
+        opacity: 1;
+    }
+}
+
+// Drag-to-reorder feedback (set by `reorder_dnd`, on the row's position
+// element — works for any list: bar / menu / quick / cc).
+//   .dragging    — the row being held, dimmed so its origin gap is clear.
+//   .drop-target — the row it will land on, highlighted live as you drag.
+.dragging {
+    opacity: 0.4;
+}
+
+.drop-target {
+    box-shadow: inset 0 0 0 2px var(--primary);
+    border-radius: var(--radius-sm);
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+    transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+.settings-bar-widget-section-list {
+    all: unset;
+
+    row {
+        background: transparent;
+        &:hover {
+            background: transparent;
+        }
+    }
+}
+
+// ── Add-widget popover ───────────────────────────────────────────
+//
+// Drops out of `MenuButton::set_popover`. The old `gio::Menu`
+// rendering didn't scroll, so a long widget catalogue overflowed
+// the panel and lower items were unreachable. Now a popover with a
+// height-capped ScrolledWindow holds one button per widget.
+.settings-bar-widget-add-popover {
+    > contents {
+        padding: var(--space-1);
+    }
+}
+
+.settings-bar-widget-add-list {
+    min-width: 200px;
+}
+
+.settings-bar-widget-add-item {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    // Canonical interaction wash — same primary state-layer as every
+    // menu row / button across the shell (DESIGN.md §7).
+    transition: background-color var(--motion-fast) var(--ease-standard);
+    label {
+        // Was `--font-medium`, which is not a defined token (the scale
+        // is --font-2xs … --font-xxxl) so it resolved to nothing and the
+        // label fell back to the inherited size. Use the real --font-md.
+        font-size: var(--font-md);
+    }
+
+    &:hover {
+        background-color: unquote("color-mix(in srgb, var(--primary) 14%, transparent)");
+    }
+}
+
+// Tonal card, not a hard outline ring (surfaces over borders).
+.settings-menu-widget-section {
+    padding: var(--padding-lg);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-container);
+}
+
+.settings-menu-widget-section-list {
+    all: unset;
+
+    row {
+        background: transparent;
+        &:hover {
+            background: transparent;
+        }
+    }
+}
+
+.settings-sidebar,
+.settings-subsidebar {
+    background-color: var(--surface);
+    padding: var(--space-3);
+
+    .sidebar-button {
+        @include buttons.button-base("--surface", "--on-surface");
+        @include buttons.state-layers("--surface", "--on-surface");
+        // 35px row: a touch more breathing room than the old 33 without
+        // reading as a gapped list (the box's own 2px spacing still groups
+        // them). The labels' own padding keeps glyph headroom.
+        min-height: calc(35px * var(--font-scale-settings, 1.0));
+
+        // Selected row — DESIGN.md's token table has the active nav item as
+        // `--surface-container-high` + a glyph, NOT a solid `--primary` fill
+        // (that reads as a toggle button and forced a pile of contrast-patch
+        // overrides). The container-high fill + a 3px `--primary` leading bar
+        // (inset shadow, so it never shifts the label) mark it; the label
+        // goes weight 600. Icon stays `--on-surface` — `--primary` is the
+        // section-header colour, the row is marked structurally not by hue.
+        &:checked {
+            @include buttons.button-base("--surface-container-high", "--on-surface");
+            @include buttons.state-layers("--surface-container-high", "--on-surface");
+            box-shadow: inset 3px 0 0 0 var(--primary);
+
+            label.settings-sidebar-label {
+                font-weight: 600;
+            }
+        }
+
+        label.settings-sidebar-label {
+            // Match the Settings page's +1pt baseline (15.5px), and avoid
+            // exact integer px sizes at scale 1.00. Maple Mono NF with hinting
+            // can overshoot/clamp glyph tops at exactly 15px; the fractional
+            // base keeps Pango off that bad rounding cliff.
+            font-size: calc(15.5px * var(--font-scale-settings, 1.0));
+            font-weight: 500;
+            // GTK clips the label's draw to its border-box; a font whose
+            // cap-ink overshoots the logical top edge gets shaved (the tops
+            // of "General", "Appearance", … were cut). Vertical padding opens
+            // a safe overshoot zone inside the border-box — same fix that
+            // cleared the section captions. Kept modest (min-height unchanged,
+            // and the button's own 38px min-height still drives the row
+            // height) so it adds headroom without opening row gaps.
+            line-height: 1.4;
+            min-height: calc(26px * var(--font-scale-settings, 1.0));
+            padding-top: 3px;
+            padding-bottom: 3px;
+        }
+
+        label:not(.settings-sidebar-label) {
+            font-size: calc(15.5px * var(--font-scale-settings, 1.0));
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        image {
+            -gtk-icon-size: 16px;
+        }
+    }
+}
+
+// Sidebar and content are both --surface (same tonal tier), so a
+// hairline is the justified fallback separator (DESIGN.md §0.1) —
+// a 1px rule at ~45% --outline-variant so it reads as a seam, not a bar.
+.settings-sidebar {
+    border-right: 1px solid transparent;
+    border-right-color: unquote("color-mix(in srgb, var(--outline-variant) 45%, transparent)");
+
+    // Fade the scrolled nav list into the sidebar background at both
+    // edges so a long list doesn't hard-cut under the search box or at
+    // the window bottom. GTK renders these nodes only when there is
+    // content scrolled past that edge.
+    scrolledwindow {
+        undershoot.top {
+            background: linear-gradient(to bottom, var(--surface), transparent);
+        }
+        undershoot.bottom {
+            background: linear-gradient(to top, var(--surface), transparent);
+        }
+    }
+}
+
+// ── Widgets sub-sidebar density overrides ──────────────────────
+// The widget catalogue has the longest names in the whole Settings
+// surface ("Screen Recording", "System Bluetooth", …) inside the
+// narrowest column. Trade a step of type size + button padding for
+// fitting the full names — placed after the shared block above so
+// these equal-specificity rules win by order.
+.settings-subsidebar {
+    .sidebar-button {
+        min-height: calc(31px * var(--font-scale-settings, 1.0));
+
+        // Tighter content padding than button-base's space-2/space-3:
+        // every horizontal pixel goes to the label.
+        > * {
+            padding: var(--space-1) var(--space-2);
+        }
+
+        label.settings-sidebar-label {
+            // Fractional size on purpose — exact integer px sizes sit on a
+            // Maple Mono hinting cliff that clips cap-height tops.
+            font-size: calc(14.5px * var(--font-scale-settings, 1.0));
+        }
+
+        image {
+            -gtk-icon-size: 14px;
+        }
+    }
+}
+
+// Collapsible group header in the sidebar (Appearance / Shell & Desktop /
+// …). A clickable row: leading icon + Title-Case name + a trailing chevron
+// that flips the group's revealer open/closed. The icon lines up with the
+// page-button icons below it (space-3 left padding + 12px gap match the
+// button content inset), so an expanded group scans as one column.
+.settings-sidebar-group {
+    // The group is just a vertical stack of header + revealer; spacing comes
+    // from the header's own margins.
+}
+.settings-sidebar-section {
+    // Flat, interactive header button — reset GTK's button chrome, then add
+    // the canonical primary hover wash so it reads as clickable.
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    min-height: 28px;
+    margin-top: var(--space-3);
+    margin-bottom: var(--space-1);
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    transition: background-color var(--motion-fast) var(--ease-standard);
+
+    &:hover {
+        background-color: unquote("color-mix(in srgb, var(--primary) 14%, transparent)");
+    }
+    &:active {
+        background-color: unquote("color-mix(in srgb, var(--primary) 22%, transparent)");
+    }
+}
+.settings-sidebar-section-icon {
+    // Primary-tinted: the group header has to read as a DIFFERENT element
+    // from the page rows below it, and tone can't carry that —
+    // `--on-surface-variant` == `--on-surface` in the default palette.
+    // The hue does the separating.
+    color: var(--primary);
+    -gtk-icon-size: 15px;
+}
+.settings-sidebar-section-label {
+    // Eyebrow category label: small, heavy, wide-tracked, UPPERCASE (cased
+    // in Rust — GTK CSS has no text-transform) and `--primary`-coloured so
+    // it can never be mistaken for a page row.
+    font-size: calc(12.5px * var(--font-scale-settings, 1.0));
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+}
+.settings-sidebar-chevron {
+    -gtk-icon-size: 14px;
+    color: var(--primary);
+    opacity: 0.7;
+}
+
+.settings-sidebar-title {
+    font-size: calc(15.5px * var(--font-scale-settings, 1.0));
+    font-weight: 600;
+    line-height: 1.4;
+    min-height: calc(26px * var(--font-scale-settings, 1.0));
+    // Same top-clip headroom as the nav labels.
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+.settings-stack {
+    background-color: var(--surface);
+}
+
+.settings-page {
+    padding: var(--space-5) var(--space-6) var(--space-6) var(--space-6);
+    background-color: var(--surface);
+    // Bump baseline typography +1 pt across every label inside
+    // a settings page so readers don't squint. Inherited by all
+    // children (label, image labels, hero subtitle, etc.). Per-class
+    // overrides below still win where we set explicit sizes (hero
+    // title 23px, section caption 11.5px, etc.).
+    font-size: calc(15.5px * var(--font-scale-settings, 1.0));
+
+    // ── Typographic hierarchy: title vs description ────────────
+    // Pages set titles in label-{medium,large}-bold and the explanatory
+    // line under them in plain label-small — but the primitive paints
+    // BOTH in --on-surface, so heading and description read at the same
+    // strength. NOTE: --on-surface-variant is NOT a reliable muted tier —
+    // several shipped schemes (e.g. Margo) map it to the exact same hex
+    // as --on-surface. Blend toward the page surface instead: a 62% mix
+    // is a guaranteed step down in contrast on every palette, light or
+    // dark, while still tracking the theme. Scoped to settings pages;
+    // -bold/-primary/-error label-small variants keep their own colours.
+    label.label-small {
+        color: unquote(
+            "color-mix(in srgb, var(--on-surface-variant) 62%, var(--surface))"
+        );
+    }
+}
+
+// Secondary action buttons (.ok-button-surface) share the page's
+// --surface fill, so at rest they vanish into the background and read
+// as flat text — "Open log folder", "Add … binding", "Refresh",
+// "Browse", "Connect home network now", the twilight/layout Preview
+// buttons, etc. Give every surface button on a settings page a clear
+// affordance: a one-step elevated fill + a hairline outline so it
+// obviously looks clickable. Primary-action buttons (.ok-button-primary,
+// e.g. "Open Lock settings") stay filled and are untouched. Scoped to
+// .settings-page so menus / dashboards / bar widgets keep their own look.
+.settings-page button.ok-button-surface {
+    background-color: var(--surface-container-high);
+    border: 1px solid var(--outline-variant);
+
+    &:hover {
+        background-color: unquote("color-mix(in srgb, var(--primary) 14%, var(--surface-container-high))");
+    }
+    &:active {
+        background-color: unquote("color-mix(in srgb, var(--primary) 22%, var(--surface-container-high))");
+    }
+    // Toggle-style surface buttons flip to a filled --primary when
+    // selected; drop the outline there so the filled state stays clean.
+    &.selected {
+        border-color: transparent;
+    }
+}
+
+// ── Apple-style hero header ────────────────────────────────────
+//
+// Top-of-page banner: large symbolic icon on the left, page title
+// (20-22 px bold) above a one-line description (13 px, dim). Used
+// once per page, right above the first section caption. Keeps the
+// page rooted visually so the user always knows which area they
+// landed in after a sidebar click.
+.settings-hero {
+    // The page Box already adds 16px child-spacing below the hero, and
+    // the first section caption carries its own 24px top margin, so a
+    // big hero margin here stacked into a ~64px void before the first
+    // control group. Trim to 16 (see also the adjacency reset below) for
+    // one clean, consistent hero→content gap on every page.
+    margin-bottom: var(--space-4);
+    padding: var(--space-1) 0;
+
+    .settings-hero-icon {
+        -gtk-icon-size: 40px;
+        color: var(--primary);
+        margin-right: var(--space-4);
+        opacity: 0.95;
+    }
+
+    .settings-hero-title {
+        font-size: calc(25.5px * var(--font-scale-settings, 1.0));
+        font-weight: 700;
+        color: var(--on-surface);
+        margin-bottom: 2px;
+    }
+
+    .settings-hero-subtitle {
+        font-size: calc(15.5px * var(--font-scale-settings, 1.0));
+        font-weight: 400;
+        // Surface-blend instead of variant+opacity: --on-surface-variant
+        // equals --on-surface on some schemes, so opacity alone barely
+        // registered. 70% keeps the hero line a notch stronger than the
+        // 62% body descriptions.
+        color: unquote(
+            "color-mix(in srgb, var(--on-surface-variant) 70%, var(--surface))"
+        );
+    }
+}
+
+// ── Account avatar (General page) ──────────────────────────────
+// Circular clip for the ~/.face preview. A tonal fill shows through
+// behind the fallback person glyph (and as a thin ring if the photo
+// isn't square); the pill radius + widget-side overflow:hidden do the
+// round clip.
+.settings-avatar {
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-container-high);
+
+    image {
+        color: var(--on-surface-variant);
+    }
+}
+
+// ── Font preview line (Settings → Fonts) ──────────────────────
+// A sample rendered in the chosen typeface, in a quiet recessed tile so
+// it reads as a specimen, not body copy.
+.font-preview {
+    color: var(--on-surface);
+    background-color: var(--surface-container);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2) var(--space-3);
+}
+
+// ── Sidebar search box ─────────────────────────────────────────
+// A calm Adwaita entry (DESIGN.md §1: compact search = --entry-radius;
+// the pill is panel-scoped only): quiet tonal fill at rest, the focus
+// ring as the only border.
+.settings-search {
+    background-color: var(--surface-container);
+    border-radius: var(--entry-radius);
+    transition: box-shadow var(--motion-medium) var(--ease-standard);
+
+    &:focus-within {
+        box-shadow: inset 0 0 0 2px var(--primary);
+    }
+}
+
+// ── Section caption (small uppercase header above a card) ──────
+//
+// Apple's pattern: a single small-caps line just above each
+// boxed-list, like "GENERAL" or "TEMPERATURES". Cheaper than a
+// full heading and reads as a category divider without visual
+// weight. ~11 px, dim, letter-spaced.
+.settings-section-caption {
+    margin: var(--space-4) var(--space-3) var(--space-2) var(--space-3);
+    font-size: calc(13.5px * var(--font-scale-settings, 1.0));
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    opacity: 0.7;
+    // Without an explicit line box GTK sizes the label to Pango's logical
+    // height, and some fonts' uppercase cap-ink sits a hair above that top
+    // edge — GTK clips the label draw to its content box and the tops of
+    // "PRIMARY" / "SECONDARY" get shaved. A taller line box + a little
+    // vertical padding gives the ascenders room.
+    line-height: 1.4;
+    padding-top: 2px;
+    padding-bottom: 1px;
+}
+
+// ── Boxed list (rounded surface holding action rows) ───────────
+//
+// One card per logical group. Slightly elevated background so the
+// card reads as distinct from the page surface; rounded corners,
+// internal padding zero (the rows handle their own padding so
+// dividers can run edge-to-edge).
+// Geometry comes from the central component-token layer (DESIGN.md §1
+// "Component tokens") — the Settings flavour of the shared boxed-list
+// (03-primitives/_boxed_list.scss). Works on a gtk::ListBox (children
+// are `row` nodes) or a plain vertical gtk::Box whose children are
+// `.action-row`s; rows carry their own padding so the hairline
+// separators run edge-to-edge.
+.boxed-list {
+    background-color: var(--card-bg);
+    border-radius: var(--list-radius);
+    padding: 0;
+    // Hairline edge so the card reads as a crisp plate against the
+    // --surface page even on low-contrast palettes where the tonal
+    // step alone almost vanishes (DESIGN.md §0.1 fallback separator).
+    border: 1px solid var(--list-separator);
+
+    // Internal row separator: the shared hairline treatment
+    // (DESIGN.md §1/§5) between ANY two adjacent rows.
+    > * + * {
+        border-top: 1px solid var(--list-separator);
+    }
+
+    // Rows paint no background of their own (the card is the surface);
+    // first/last inherit the card corners so hover washes clip clean.
+    > * {
+        background-color: transparent;
+        border-radius: 0;
+    }
+    > *:first-child {
+        border-top-left-radius: var(--list-radius);
+        border-top-right-radius: var(--list-radius);
+    }
+    > *:last-child {
+        border-bottom-left-radius: var(--list-radius);
+        border-bottom-right-radius: var(--list-radius);
+    }
+}
+
+// ── Action row (one setting in a boxed-list) ───────────────────
+//
+// Apple-style: padded row with a left label (and optional dim
+// subtitle below it) and a right-aligned control (slider /
+// switch / dropdown / value text). Subtitle is optional — bare
+// rows just have a label.
+.action-row {
+    padding: var(--space-3) var(--space-4);
+    min-height: var(--row-min-height);
+    // Canonical primary state-layer over the boxed-list's
+    // surface-container base — identical hover identity to every
+    // other row in the shell (DESIGN.md §7), eased on motion tokens.
+    transition: background-color var(--motion-fast) var(--ease-standard);
+
+    &:hover {
+        background-color: unquote("color-mix(in srgb, var(--primary) 14%, var(--surface-container))");
+    }
+
+    .action-row-title {
+        font-size: calc(17px * var(--font-scale-settings, 1.0));
+        font-weight: 500;
+        color: var(--on-surface);
+    }
+
+    .action-row-subtitle {
+        font-size: calc(15px * var(--font-scale-settings, 1.0));
+        font-weight: 400;
+        // Same surface-blend tier as the page descriptions (see
+        // .settings-page label.label-small) — variant+opacity was
+        // invisible on schemes where variant == on-surface.
+        color: unquote(
+            "color-mix(in srgb, var(--on-surface-variant) 62%, var(--surface-container))"
+        );
+        margin-top: 2px;
+    }
+
+    // Right-aligned value text (e.g. "3000K", "97 %") that's
+    // not a control — just the current value of an adjacent slider.
+    .action-row-value {
+        font-size: calc(16px * var(--font-scale-settings, 1.0));
+        font-weight: 500;
+        color: var(--on-surface-variant);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// ── Apple-style cascade for legacy label classes ────────────────
+//
+// Settings pages were built before the Apple-style direction; they
+// use `label-large-bold` / `label-medium-bold` / `label-small` to
+// render section headers + row titles + dim subtitles. Rather than
+// rename every label across the 14 settings files, we re-style
+// these classes *only when scoped inside .settings-page* so the
+// same classes used by menu widgets, polkit prompts, weather, etc.
+// keep their original look. The result: a consistent Apple-style
+// typography across every settings page without touching the
+// per-page view! macros.
+.settings-page {
+    // Section header — was a large bold label; now reads as a
+    // small-caps category cap above the following control group.
+    .label-large-bold {
+        font-size: calc(13.5px * var(--font-scale-settings, 1.0));
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--on-surface-variant);
+        opacity: 0.7;
+        margin: var(--space-5) 0 var(--space-2) 0;
+
+        // First header on the page doesn't need the big top margin
+        // (the hero already provides breathing room).
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    // First caption directly after the hero: the hero's own margin plus
+    // the page's child-spacing already separate it, so drop the 24px
+    // section top-margin to avoid a doubled hero→section gap.
+    .settings-hero + .label-large-bold {
+        margin-top: 0;
+    }
+
+    // Row title — was a medium bold label; now the primary text
+    // of an Apple action row (slightly bigger than 12 px, weight 500).
+    .label-medium-bold {
+        font-size: calc(17px * var(--font-scale-settings, 1.0));
+        font-weight: 500;
+        color: var(--on-surface);
+    }
+
+    // Subtitle / description — was a small label; now dim and a
+    // touch lighter to read as supporting copy below row titles.
+    .label-small {
+        font-size: calc(15.5px * var(--font-scale-settings, 1.0));
+        font-weight: 400;
+        color: var(--on-surface-variant);
+        opacity: 0.78;
+    }
+
+    // The separators between sections were the only thing visually
+    // anchoring sections. With the new typography they're noise —
+    // hide them so the section caption + spacing carries the rhythm.
+    > separator,
+    > * > separator {
+        opacity: 0;
+        min-height: 0;
+        margin: 0;
+    }
+}
+
+// ── Display → Layout panel ─────────────────────────────────────
+//
+// One row per `mlayout` entry. The active layout gets a primary-
+// tinted background so the user can spot it without reading.
+.layout-list {
+    padding: var(--space-1) 0;
+}
+
+.layout-row {
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-container-high);
+    color: var(--on-surface-variant);
+    transition: background-color var(--motion-fast) var(--ease-standard);
+
+    &:hover {
+        background-color: unquote("color-mix(in srgb, var(--primary) 14%, var(--surface-container-high))");
+    }
+}
+
+// Active layout: soft accent card (selected state, not a hover).
+.layout-row-active {
+    background-color: var(--primary-container);
+    color: var(--on-primary-container);
+}
+
+// Scaled monitor-arrangement map (cairo-drawn) — a recessed tonal tile so
+// the drawn rectangles read against the row.
+.layout-map {
+    border-radius: var(--radius-xs);
+    background-color: var(--surface-container);
+}
+
+// Drag-to-arrange canvas + its monitor tiles (the GNOME-style editor).
+.layout-editor {
+    border-radius: var(--radius-md);
+    background-color: var(--surface-container);
+    border: var(--border-width) solid var(--outline-variant);
+}
+
+.layout-tile {
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-container-highest);
+    border: var(--border-width) solid var(--outline);
+    color: var(--on-surface);
+    padding: 2px;
+    transition: background-color var(--motion-fast) var(--ease-standard);
+
+    &:hover {
+        background-color: unquote("color-mix(in srgb, var(--primary) 18%, var(--surface-container-highest))");
+    }
+
+    // Settings → Monitors: the display whose controls are shown below.
+    &.selected {
+        border-color: var(--primary);
+        background-color: unquote("color-mix(in srgb, var(--primary) 12%, var(--surface-container-highest))");
+    }
+}
+
+// Settings → Launcher: one editable script row (name + edit + trash).
+.launcher-script-row {
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+}
+
+// Settings → Startup: a read-only badge flagging an autostart-script name that
+// doesn't resolve to an executable on $PATH (a typo, or not installed yet).
+// Only shown for the missing case — a found script needs no decoration.
+.startup-script-missing {
+    color: var(--warning);
+    font-weight: 600;
+}
+
+// Hairline divider between grouped sub-sections on a settings page (e.g. the
+// Input page's Gesture / Mouse / Scroll binding blocks) so they read as
+// separate settings rather than one run-on list.
+.settings-section-sep {
+    min-height: 1px;
+    background-color: var(--outline-variant);
+}
+
+// Settings sliders (e.g. Sound → Volume): a proper coloured volume bar — a
+// filled --primary track + a knob — instead of GTK's faint default line.
+// Mirrors .control-center-slider so sliders read the same shell-wide.
+.settings-slider {
+    trough {
+        min-height: 6px;
+        border-radius: var(--radius-pill);
+        background-color: var(--surface-container-high);
+    }
+    highlight {
+        min-height: 6px;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+    }
+    slider {
+        min-width: 16px;
+        min-height: 16px;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+        margin: calc(var(--space-1) * -1);
+        box-shadow: 0 1px 3px unquote("color-mix(in srgb, var(--on-surface) 30%, transparent)");
+    }
+    // Breathing room between the bar and the trailing "NN%" value.
+    value {
+        margin-left: var(--space-3);
+        color: var(--on-surface-variant);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// Settings → Users: the inline status line turns error-coloured on a
+// failed / dismissed privileged action (matugen error role).
+.status-error {
+    color: var(--error);
+}
+
+// Settings → About: the project ethos blockquote under the hero —
+// a calm container card with a primary accent rule down the left.
+.settings-about-quote {
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    border-left: 3px solid var(--primary);
+    background-color: var(--surface-container);
+
+    .settings-about-quote-text {
+        font-style: italic;
+        color: var(--on-surface);
+    }
+
+    .settings-about-quote-attr {
+        color: var(--on-surface-variant);
+        margin-top: var(--space-2);
+    }
+}
+
+// Settings colour pickers: the inline hex Entry beside each
+// ColorDialogButton. It is the keyboard path — the dialog button opens a
+// separate toplevel that can't take keyboard focus under the layer-shell
+// Settings surface. `tabular-nums` keeps the 8 hex digits from jittering;
+// the `.error` class (toggled in Rust on an unparseable value) borrows the
+// matugen error role.
+.color-hex-entry {
+    font-family: monospace;
+    font-variant-numeric: tabular-nums;
+
+    &.error {
+        color: var(--error);
+        box-shadow: inset 0 0 0 var(--border-width) var(--error);
+    }
+}
+
+// ── KDE-style page extras (mshell-settings `page_defaults`) ──────────────
+// A row whose setting differs from its default: a 3px `--tertiary` leading
+// bar (inset, so nothing shifts) — the same structural mark the selected
+// sidebar row uses, in a different role colour so the two never read alike.
+.setting-changed {
+    box-shadow: inset 3px 0 0 0 var(--tertiary);
+}
+
+// Search jump target: a brief tonal wash that fades back out when the
+// class is removed (the transition is on the row itself).
+.action-row,
+.settings-page label.label-large-bold {
+    transition:
+        background-color var(--motion-medium) var(--ease-standard),
+        box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.action-row.search-hit,
+.settings-page label.label-large-bold.search-hit {
+    background-color: var(--primary-container);
+    color: var(--on-primary-container);
+}
+
+// Hero end: "N changed" chip + Defaults (+ inline confirm).
+.settings-page-actions {
+    .settings-changed-chip > button {
+        @include buttons.button-base("--tertiary-container", "--on-tertiary-container");
+        @include buttons.state-layers("--tertiary-container", "--on-tertiary-container");
+        border-radius: var(--radius-pill);
+        padding: var(--space-1) var(--space-3);
+        min-height: 0;
+    }
+}
+
+.settings-changed-popover > contents {
+    padding: var(--space-2);
+}
+
+.settings-changed-item {
+    padding: var(--space-1) var(--space-2);
+}
+
+// Sidebar header toggle for "Highlight changed settings".
+.settings-highlight-toggle {
+    @include buttons.button-base("--surface", "--on-surface-variant");
+    @include buttons.state-layers("--surface", "--on-surface-variant");
+    padding: var(--space-1);
+
+    &:checked {
+        @include buttons.button-base("--tertiary-container", "--on-tertiary-container");
+        @include buttons.state-layers("--tertiary-container", "--on-tertiary-container");
+    }
+}
+
+// A config snippet the user copies (e.g. the logo-LED udev rule):
+// monospace, selectable, on the recessed surface.
+.settings-code {
+  font-family: var(--font-family-monospace);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container);
+}
+
+// Multi-line list editors (one item per line), e.g. GitHub PR rules.
+.settings-textview {
+    border-radius: var(--entry-radius);
+    background-color: var(--surface-container-high);
+}
+.settings-textview text {
+    background-color: transparent;
+}

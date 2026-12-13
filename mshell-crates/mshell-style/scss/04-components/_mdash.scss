@@ -1,0 +1,730 @@
+@use "../02-functions/index" as *;
+
+// ── mdash — the tabbed dashboard ─────────────────────────────────
+//
+// `menus/menu_widgets/mdash/`. One card style for every tab
+// (`.mdash-card`: title INSIDE the card, --card-* tokens), a compact
+// header + status strip + the shared segmented control, and four pages at
+// their natural heights. ONE inset: header, strip, tabs and cards all
+// start at the menu's own margin (no extra padding here), and ONE gap
+// (`card::GAP`, --space-2) between cards, rows and tiles. Tokens only
+// (DESIGN.md §1, §15).
+//
+// Type scale (the owner's UI font is a monospace that breaks up when small
+// and bold): body text and row labels --font-sm, card titles --font-md 600,
+// values --font-md / --font-lg, the greeting --font-lg 700. Only true
+// metadata (timestamps, units, captions) drops to --font-xs, at weight
+// 400-500 with no letter-spacing. Nothing bold below --font-sm, no
+// --font-2xs, and dim text uses the dim colour token, never opacity. The
+// render fixture enforces the floor (`render_tests::assert_type_floor`).
+
+.mdash-dashboard {
+  // ── Header ─────────────────────────────────────────────────────
+  .mdash-header {
+    padding: 0;
+  }
+
+  .mdash-greeting {
+    font-size: var(--font-lg);
+    font-weight: 700;
+    color: var(--on-surface);
+  }
+
+  .mdash-datetime {
+    font-size: var(--font-sm);
+    color: var(--on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // The power MenuButton carries .panel-action-btn on its outer node;
+  // GTK puts the real button inside — give that the circular action look.
+  menubutton.mdash-power-button > button {
+    all: unset;
+    min-width: var(--button-circle-size);
+    min-height: var(--button-circle-size);
+    border-radius: var(--radius-pill);
+    @include state-layer();
+
+    image {
+      color: var(--on-surface-variant);
+      -gtk-icon-size: var(--icon-md);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  // ── Status strip ───────────────────────────────────────────────
+  .mdash-strip {
+    margin: 0;
+  }
+
+  button.mdash-chip {
+    all: unset;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-container);
+    color: var(--on-surface-variant);
+    font-size: var(--font-sm);
+    @include state-layer(var(--surface-container));
+
+    image {
+      -gtk-icon-size: var(--icon-sm);
+      color: var(--on-surface-variant);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  // ── Tabs ───────────────────────────────────────────────────────
+  .mdash-tabs > button.ok-segment {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-sm);
+    font-weight: 600;
+
+    label {
+      font-size: var(--font-sm);
+      font-weight: 600;
+    }
+  }
+
+  // Page scrollers paint nothing of their own.
+  scrolledwindow.mdash-page,
+  scrolledwindow.mdash-page > viewport {
+    background-color: transparent;
+  }
+
+  // ── Cards ──────────────────────────────────────────────────────
+  .mdash-card {
+    background-color: var(--card-bg);
+    border-radius: var(--card-radius);
+    padding: var(--space-3);
+    color: var(--on-surface);
+    transition: background-color var(--motion-fast) var(--ease-standard);
+
+    &.activatable:hover {
+      background-color: var(--surface-container-high);
+    }
+  }
+
+  .mdash-card-header {
+    min-height: 28px;
+  }
+
+  .mdash-card-icon {
+    color: var(--primary);
+    -gtk-icon-size: var(--icon-sm);
+  }
+
+  .mdash-card-title {
+    font-size: var(--font-md);
+    font-weight: 600;
+    color: var(--on-surface);
+  }
+
+  .mdash-card-meta {
+    font-size: var(--font-sm);
+    color: var(--on-surface-variant);
+  }
+
+  button.mdash-card-open,
+  button.mdash-icon-button {
+    all: unset;
+    min-width: 28px;
+    min-height: 28px;
+    border-radius: var(--radius-pill);
+    @include state-layer();
+
+    image {
+      -gtk-icon-size: var(--icon-sm);
+      color: var(--on-surface-variant);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  // Secondary text (a sub-line, a place, a condition): body size, dim.
+  .mdash-dim {
+    font-size: var(--font-sm);
+    color: var(--on-surface-variant);
+  }
+
+  // True metadata (an hour, a notification's age): the one place for
+  // --font-xs — regular weight, no letter-spacing.
+  .mdash-caption {
+    font-size: var(--font-xs);
+    font-weight: 400;
+    color: var(--on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mdash-empty {
+    font-size: var(--font-sm);
+    color: var(--on-surface-variant);
+  }
+
+  // Flat, labelled row actions inside a card (resume, a station).
+  button.mdash-row-button {
+    all: unset;
+    padding: var(--space-1) var(--space-2);
+    min-height: 32px;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-container-high);
+    font-size: var(--font-sm);
+    @include state-layer(var(--surface-container-high));
+
+    image {
+      -gtk-icon-size: var(--icon-sm);
+      color: var(--primary);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  // ── Today: calendar + agenda ───────────────────────────────────
+  calendar.mdash-calendar {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    color: var(--on-surface-variant);
+
+    > header {
+      padding: 0 0 var(--space-1);
+
+      > label {
+        font-size: var(--font-md);
+        font-weight: 600;
+        color: var(--on-surface);
+      }
+
+      > button {
+        background-color: transparent;
+        min-height: 28px;
+        min-width: 28px;
+      }
+    }
+
+    > grid > label {
+      padding: 2px 0;
+      min-width: 32px;
+      min-height: 26px;
+      font-size: var(--font-sm);
+      border-radius: var(--radius-pill);
+      color: var(--on-surface);
+
+      &.day-name {
+        font-size: var(--font-xs);
+        color: var(--on-surface-variant);
+        font-weight: 500;
+      }
+
+      // The dim colour token, not opacity: faded glyphs smear.
+      &.other-month {
+        color: var(--outline);
+      }
+
+      &:checked {
+        background-image: radial-gradient(circle, var(--primary) 45%, transparent 50%);
+        background-size: 4px 4px;
+        background-repeat: no-repeat;
+        background-position: 50% 94%;
+      }
+
+      &:selected {
+        background-color: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+
+      &.today {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-weight: 700;
+      }
+    }
+  }
+
+  // The Today card: one-line rows (an event: time · title · place; a
+  // notification: app icon · summary · time), day captions, and the flat
+  // "+N more" / "Mark all read" text buttons.
+  .mdash-today-lines {
+    .mdash-section-caption {
+      margin: var(--space-1) 0 0 0;
+    }
+  }
+
+  .mdash-today-row {
+    min-height: 28px;
+  }
+
+  .mdash-today-time,
+  .calendar-agenda-time {
+    min-width: 48px;
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mdash-today-title {
+    font-size: var(--font-sm);
+  }
+
+  .mdash-today-empty {
+    min-height: 28px;
+  }
+
+  button.mdash-note-row {
+    all: unset;
+    border-radius: var(--radius-sm);
+    @include state-layer();
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  .mdash-note-icon {
+    color: var(--on-surface-variant);
+  }
+
+  // Read notifications (the "Earlier" filler) sit back.
+  button.mdash-note-read .mdash-today-title {
+    color: var(--on-surface-variant);
+  }
+
+  button.mdash-more {
+    all: unset;
+    padding: 0 var(--space-1);
+    min-height: 24px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: var(--primary);
+    @include state-layer();
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  // ── Today: weather ─────────────────────────────────────────────
+  .mdash-weather-icon {
+    -gtk-icon-size: var(--icon-lg);
+    color: var(--primary);
+  }
+
+  .mdash-weather-temp {
+    font-size: var(--font-xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mdash-weather-condition {
+    font-weight: 600;
+    font-size: var(--font-md);
+  }
+
+  .mdash-weather-hours {
+    background-color: var(--surface-container-high);
+    border-radius: var(--radius-sm);
+    padding: var(--space-1) 0;
+  }
+
+  .mdash-weather-hour image {
+    -gtk-icon-size: var(--icon-sm);
+    color: var(--on-surface-variant);
+  }
+
+  .mdash-weather-hour-temp,
+  .mdash-weather-range {
+    font-size: var(--font-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mdash-weather-day {
+    font-size: var(--font-sm);
+    font-weight: 600;
+    min-width: 40px;
+  }
+
+  .mdash-weather-days image {
+    -gtk-icon-size: var(--icon-sm);
+    color: var(--on-surface-variant);
+  }
+
+  // ── Today: media ───────────────────────────────────────────────
+  .mdash-media-art {
+    min-width: 52px;
+    min-height: 52px;
+    border-radius: var(--radius-xs);
+    background-color: var(--surface-container-high);
+  }
+
+  .mdash-media-art-fallback {
+    -gtk-icon-size: var(--icon-md);
+    color: var(--on-surface-variant);
+  }
+
+  .mdash-media-title {
+    font-weight: 600;
+    font-size: var(--font-md);
+  }
+
+  progressbar.mdash-media-progress > trough,
+  progressbar.mdash-timer-progress > trough {
+    border: none;
+    min-height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-container-highest);
+
+    > progress {
+      border: none;
+      min-height: 4px;
+      border-radius: var(--radius-pill);
+      background-color: var(--primary);
+    }
+  }
+
+  button.mdash-transport {
+    all: unset;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: var(--radius-pill);
+    @include state-layer();
+
+    image {
+      -gtk-icon-size: var(--icon-sm);
+      color: var(--on-surface);
+    }
+
+    &.primary {
+      background-color: var(--primary);
+      @include state-layer-selected;
+
+      image {
+        color: var(--on-primary);
+      }
+    }
+
+    &:disabled image {
+      opacity: 0.38;
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  // ── Today: timers ──────────────────────────────────────────────
+  // The quick-entry field on the card's raised surface (the theme's own
+  // entry chrome would read as a white box on the card).
+  entry.mdash-entry {
+    min-height: 34px;
+    padding: 0 var(--space-2);
+    border: none;
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+    background-color: var(--surface-container-high);
+    color: var(--on-surface);
+    caret-color: var(--on-surface);
+    font-size: var(--font-sm);
+
+    placeholder {
+      color: var(--on-surface-variant);
+    }
+
+    &:focus-within {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  // The media card's second row (progress, or the station buttons) is
+  // one height in both states, so the card doesn't change size.
+  .mdash-media-row2 {
+    min-height: 32px;
+  }
+
+  button.mdash-preset {
+    all: unset;
+    min-height: 34px;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-container-high);
+    font-size: var(--font-sm);
+    font-weight: 600;
+    @include state-layer(var(--surface-container-high));
+
+    label {
+      padding: 0 var(--space-1);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  progressbar.mdash-timer-progress {
+    min-width: 56px;
+  }
+
+  .mdash-icon-row image {
+    -gtk-icon-size: var(--icon-sm);
+    color: var(--on-surface-variant);
+  }
+
+  .mdash-timer-left {
+    font-weight: 700;
+    font-size: var(--font-md);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ── System ─────────────────────────────────────────────────────
+  .mdash-metric-value {
+    font-size: var(--font-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &.warn {
+      color: var(--tertiary);
+    }
+
+    &.danger {
+      color: var(--error);
+    }
+  }
+
+  // The metric visual slot: a sparkline, or the disk's line + bar, all
+  // the same fixed height right under the card's text.
+  .mdash-sparkline,
+  .mdash-metric-visual {
+    color: var(--primary);
+    min-height: 36px;
+  }
+
+  button.mdash-inline-button {
+    padding: var(--space-1) var(--space-3);
+    min-height: 34px;
+    font-size: var(--font-sm);
+  }
+
+  levelbar.mdash-bar > trough {
+    min-height: 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-container-highest);
+    border: none;
+    padding: 0;
+
+    > block {
+      min-height: 6px;
+      border-radius: var(--radius-pill);
+      border: none;
+
+      &.filled {
+        background-color: var(--primary);
+      }
+
+      &.empty {
+        background-color: transparent;
+      }
+    }
+  }
+
+  levelbar.mdash-bar.warn > trough > block.filled {
+    background-color: var(--tertiary);
+  }
+
+  levelbar.mdash-bar.danger > trough > block.filled {
+    background-color: var(--error);
+  }
+
+  // The Control Center's power-profile switch inside a half-width card:
+  // tighter sides so three labelled segments fit, and the raised surface
+  // so it reads on the card (the CC paints it on the panel itself).
+  .control-center-power-profile .control-center-pp-btn {
+    padding: var(--space-2) var(--space-1);
+
+    &:not(.active) {
+      background: var(--surface-container-high);
+      @include state-layer(var(--surface-container-high));
+    }
+
+    label {
+      font-size: var(--font-sm);
+    }
+  }
+
+  .mdash-ai-label {
+    font-size: var(--font-sm);
+  }
+
+  .mdash-ai-percent {
+    font-size: var(--font-sm);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &.warn {
+      color: var(--tertiary);
+    }
+
+    &.danger {
+      color: var(--error);
+    }
+  }
+
+  // ── Controls ───────────────────────────────────────────────────
+  .mdash-sliders-card {
+    padding: var(--space-3);
+  }
+
+  // The Control Center's slider rows at their own size; only the
+  // percentage reads at body size (bold at 12 px breaks up).
+  .control-center-slider-value {
+    font-size: var(--font-sm);
+    letter-spacing: 0;
+    min-width: 44px;
+  }
+
+  // Where a slider row has no device chevron: the chevron's footprint
+  // (--icon-sm + its --space-1 padding on both sides).
+  .mdash-slider-slot {
+    min-width: calc(var(--icon-sm) + 2 * var(--space-1));
+  }
+
+  // A group heading ("Connectivity", "Upcoming · Thu"): body size,
+  // semibold, dim — no letter-spacing, no transform.
+  .mdash-section-caption {
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    margin: var(--space-1) 0 0 0;
+  }
+
+  // The tile: the frame IS the tile surface (one per tile, same size in
+  // the four equal columns); inside it the transparent tile button (icon,
+  // title, subtitle) and, when the tile leads to a menu, a round chevron
+  // button — no separate box, no divider. On = the accent fill.
+  .mdash-tile-frame {
+    background-color: var(--card-bg);
+    border-radius: var(--card-radius);
+    transition: background-color var(--motion-fast) var(--ease-standard);
+
+    &.active {
+      background-color: var(--primary-container);
+    }
+
+    > button.control-center-tile.mdash-tile {
+      background-color: transparent;
+      padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+      @include state-layer();
+
+      &:last-child {
+        padding-right: var(--space-3);
+      }
+
+      .control-center-tile-title {
+        font-size: var(--font-sm);
+        letter-spacing: 0;
+      }
+
+      .control-center-tile-subtitle {
+        font-size: var(--font-xs);
+      }
+
+      .control-center-tile-icon image {
+        -gtk-icon-size: var(--icon-md);
+      }
+    }
+
+    > button.mdash-tile-more {
+      all: unset;
+      min-width: 28px;
+      min-height: 28px;
+      margin: 0 var(--space-2) 0 0;
+      border-radius: var(--radius-pill);
+      @include state-layer();
+
+      image {
+        -gtk-icon-size: var(--icon-sm);
+        color: var(--on-surface-variant);
+      }
+
+      &:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--primary);
+      }
+    }
+
+    &.active > button.mdash-tile-more image {
+      color: var(--on-primary-container);
+    }
+  }
+
+  // ── Tools ──────────────────────────────────────────────────────
+  button.mdash-tool {
+    all: unset;
+    border-radius: var(--card-radius);
+    background-color: var(--card-bg);
+    min-height: 72px;
+    padding: var(--space-2) var(--space-1);
+    @include state-layer(var(--card-bg));
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  .mdash-tool-icon {
+    -gtk-icon-size: var(--icon-md);
+    color: var(--primary);
+  }
+
+  .mdash-tool-label {
+    font-size: var(--font-sm);
+    color: var(--on-surface);
+  }
+}
+
+// The power popover is a separate surface (not under .mdash-dashboard).
+popover.mdash-power-popover > contents {
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container);
+  min-width: 200px;
+
+  button.mdash-power-row {
+    all: unset;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    @include state-layer(var(--surface-container));
+
+    image {
+      -gtk-icon-size: var(--icon-sm);
+      color: var(--on-surface-variant);
+    }
+
+    &.destructive image {
+      color: var(--error);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  }
+
+  .mdash-power-question {
+    font-weight: 700;
+    font-size: var(--font-sm);
+  }
+
+  .mdash-power-hint {
+    font-size: var(--font-sm);
+    color: var(--on-surface-variant);
+  }
+}

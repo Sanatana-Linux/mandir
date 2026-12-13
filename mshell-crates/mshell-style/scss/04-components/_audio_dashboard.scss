@@ -1,0 +1,237 @@
+@use "../02-functions/index" as *;
+// Audio Dashboard bar pill + popover surface.
+//
+// Visual language follows the CPU Dashboard pill: chip chrome
+// from `ok-button-surface` + `ok-bar-widget`, inner cluster that
+// hosts the metric pairs, severity-friendly tinting (none today
+// — audio doesn't have a clear "danger" threshold), and a wide
+// Popover with sectioned controls.
+
+.audio-dashboard-bar-widget {
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+.audio-dashboard-bar-cluster {
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+.audio-dashboard-bar-label {
+  font-size: var(--font-bar);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-dashboard-bar-sep {
+  font-size: var(--font-bar);
+  opacity: 0.4;
+}
+
+// ── Popover surface ────────────────────────────────────────────
+.audio-dashboard-menu {
+  background: var(--surface-container);
+  border-radius: var(--radius-md);
+  transition: background var(--motion-fast) var(--ease-standard);
+  > contents { padding: 0; }
+}
+
+// One elevated surface per OUTPUT/INPUT section — the boxed-list-style
+// card treatment (§5) instead of the section label floating directly on
+// the panel background, so each half of the dashboard reads as a
+// distinct, self-contained control group.
+.audio-dashboard-card {
+  // One tier above the panel's own --surface-container (§1 tonal
+  // layering) so the card actually reads as a distinct surface instead
+  // of blending into the popover background.
+  background-color: var(--surface-container-high);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.audio-dashboard-card-icon {
+  -gtk-icon-size: 14px;
+  color: var(--on-surface-variant);
+}
+
+.audio-dashboard-section-label {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  margin-top: var(--space-1);
+}
+
+.audio-dashboard-icon {
+  -gtk-icon-size: 16px;
+  color: var(--on-surface-variant);
+}
+
+.audio-dashboard-value {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+}
+
+// Mute toggle button — flat, no chrome, hover gives the same
+// primary tint the bar pills use.
+.audio-dashboard-mute-button {
+  all: unset;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  @include state-layer();
+}
+
+// "Group outputs" trigger — a real text button (not icon+tooltip) so the
+// feature is discoverable at a glance instead of requiring a hover to
+// find out what the icon meant.
+.audio-dashboard-group-trigger {
+  all: unset;
+  font-size: var(--font-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  @include state-layer(var(--surface-container-high));
+}
+
+// Small icon-only row action (hide/show, rename) — same treatment as the
+// Bluetooth pin button, so every "…-icon-button" in the audio dashboard
+// reads consistently regardless of which row it sits on.
+.audio-dashboard-icon-button {
+  padding: var(--space-1);
+  color: var(--on-surface-variant);
+
+  image {
+    -gtk-icon-size: 14px;
+  }
+}
+
+// Small secondary action button — "Create group" / "Disband group",
+// mirrors the Bluetooth dashboard's Forget/Trust chip styling.
+.audio-dashboard-action-button {
+  all: unset;
+  font-size: var(--font-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  @include state-layer(var(--surface-container-high));
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+// Slim GTK4 scale matching the CompactAudio menu widget.
+.audio-dashboard-slider {
+  trough {
+    min-height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-container-high);
+  }
+  highlight {
+    min-height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+  }
+  slider {
+    min-width: 12px;
+    min-height: 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    margin: calc(var(--space-1) * -1);
+  }
+}
+
+// Device picker list — flat rows that highlight on hover and
+// show a check icon on the currently-active device.
+.audio-dashboard-device-list {
+  margin-top: var(--space-1);
+}
+
+.audio-dashboard-device-row {
+  all: unset;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  color: var(--on-surface);
+  @include state-layer();
+
+  // The device you're currently listening/recording through — the
+  // scheme-harmonious soft --primary-container fill (§13.2 controlled
+  // saturation), same idiom as `.audio-port-chip.selected` below.
+  // Paired with the "Active" subtitle line tinting the same color.
+  &.active {
+    background-color: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+}
+
+// "Use" CTA on every non-active row — a real button, not just a click
+// target buried in the row, so it's obvious how to switch devices.
+.audio-dashboard-use-button {
+  all: unset;
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--primary);
+  color: var(--on-primary);
+  @include state-layer(var(--primary));
+}
+
+.audio-dashboard-device-check {
+  -gtk-icon-size: 14px;
+  color: var(--primary);
+}
+
+// Active device name shown above each output/input row so the user
+// sees the current sink/source without expanding the picker.
+.audio-device-active-label {
+  font-size: var(--font-xs);
+  color: var(--on-surface-variant);
+  margin-left: var(--space-1);
+}
+
+// ── Per-application mixer (QSAP-style) ─────────────────────────
+.app-mixer-section {
+  margin-top: var(--space-1);
+}
+
+.app-mixer-icon {
+  -gtk-icon-size: 18px;
+  color: var(--on-surface-variant);
+}
+
+.app-mixer-name {
+  font-size: var(--font-sm);
+  color: var(--on-surface);
+}
+
+// ── Output/input port (route) switcher ─────────────────────────
+// Chips for the active device's ports (e.g. Speakers ↔ Headphones).
+.audio-port-row {
+  margin-top: var(--space-1);
+}
+
+.audio-port-chip {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-xs);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface-variant);
+
+  // Active port — the scheme-harmonious soft --primary-container fill,
+  // matching the connected network/device highlight (calmer than a full
+  // --primary flood, §13.2 controlled saturation).
+  &.selected {
+    background-color: var(--primary-container);
+    color: var(--on-primary-container);
+    label { color: var(--on-primary-container); }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}

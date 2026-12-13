@@ -1,0 +1,94 @@
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'road_map.md'
+      - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'margo/src/config.example.conf'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+# Pages deploy needs these. Per-job permissions stay tight by default.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Coalesce concurrent runs — only the latest deploys.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install docs deps
+        run: pip install -r requirements.txt
+
+      - name: Sync repo-root markdown into docs/
+        # The roadmap, CHANGELOG, and CONTRIBUTING file are source-of-
+        # truth at the repo root (referenced by README, by mctl + by
+        # every PR). Copy them into docs/ at build time so the site
+        # renders the current version without forcing two copies in git.
+        run: |
+          cp road_map.md     docs/roadmap.md
+          cp CHANGELOG.md    docs/changelog.md
+          cp CONTRIBUTING.md docs/contributing.md
+
+      - name: Build site
+        # --strict: a broken link or anchor, or a docs page missing from the
+        # nav, fails the build (mkdocs.yml `validation:`). The root files
+        # copied in above (road_map.md, CHANGELOG.md, CONTRIBUTING.md) render
+        # both on GitHub and here, so they link to other repo files with
+        # absolute GitHub URLs, not repo-root-relative paths.
+        run: mkdocs build --strict
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # Publishing the site is best-effort. The `build` job above is the real gate
+  # (it fails hard if the docs don't build); a GitHub Pages *backend* incident
+  # must not red-X every push. So the deploy is tolerated (continue-on-error)
+  # and its true outcome is surfaced as a warning annotation — a genuine deploy
+  # break is still visible, without failing the run during a Pages outage.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          # Fail fast (5 min) instead of hanging the default 10 when the Pages
+          # deployment queue is stuck during an incident.
+          timeout: 300000
+      - name: Report deploy outcome
+        if: always()
+        run: |
+          if [ "${{ steps.deployment.outcome }}" = "success" ]; then
+            echo "Pages deploy OK → ${{ steps.deployment.outputs.page_url }}"
+          else
+            echo "::warning title=Pages deploy did not succeed::The docs site was not updated (usually a transient GitHub Pages incident). The last good build stays live; re-run this workflow once Pages is healthy — see https://www.githubstatus.com/"
+          fi
