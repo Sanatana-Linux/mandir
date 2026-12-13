@@ -16,7 +16,11 @@
   min-width: var(--osd-width, 280px);
   border-radius: var(--osd-radius, 24px);
   border: var(--osd-border-width, 2px) solid var(--outline);
-  background-color: var(--surface-container-high);
+  // Solid Glass material (05-surfaces/_solid_glass.scss): heavy
+  // translucent fill + hairline light rim over the blurred backdrop.
+  border-color: unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
+  background-color: unquote("color-mix(in srgb, var(--surface-container-high) 88%, transparent)");
   padding: var(--padding-md) var(--padding-lg);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)"),
+    0 4px 16px rgba(0, 0, 0, 0.35);
 }

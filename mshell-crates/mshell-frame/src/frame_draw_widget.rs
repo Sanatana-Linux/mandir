@@ -809,6 +809,23 @@ pub(crate) fn paint_frame(
         let _ = cr.stroke();
         let _ = cr.restore();
     }
+    // Solid Glass rim light (deeplethe/solid-glass): a 1px
+    // white-alpha stroke centred on the hole edge, over the border,
+    // so the frame reads as the rim of a glass pane — light catching
+    // the edge — rather than inside a flat matte border. Subtle by
+    // design (8% white); the fill stays the user's surface opacity.
+    if border_a > 0.0 {
+        let _ = cr.save();
+        cr.set_operator(Operator::Over);
+        trace_rounded_polygon(cr, &vertices, border_radius);
+        cr.clip();
+        trace_rounded_polygon(cr, &vertices, border_radius);
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.08);
+        cr.set_line_width(1.0);
+        cr.set_line_join(LineJoin::Round);
+        let _ = cr.stroke();
+        let _ = cr.restore();
+    }
     let _ = cr.restore();
 }
 

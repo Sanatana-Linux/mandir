@@ -1,0 +1,49 @@
+// Solid Glass — mandir's own surfaces (layer-shell frame, menus, OSD,
+// lock screen), i.e. the surfaces a system GTK theme (e.g. sharabha-gtk,
+// itself inspired by this style) cannot reach because mshell paints
+// them itself. Adapted from deeplethe/solid-glass's dark tokens:
+//   heavy neutral grey panels (alpha 88–96%, never near-clear),
+//   hairline light border (white ~11%), inset top rim highlight,
+//   soft contact shadow, generous radius.
+// GTK has no backdrop-filter, so the "glass" translucency is alpha
+// over the compositor's blurred backdrop (`blur_layer = 1` in the
+// shipped default config): solid enough to read text over anything,
+// glassy enough to feel like a material pane, not a flat block.
+//
+// The `.solid-glass` class is available for any mshell surface;
+// the selectors below apply the same treatment to the built-in
+// surfaces directly.
+
+.solid-glass {
+  background-color: unquote("color-mix(in srgb, var(--surface-container-high) 88%, transparent)");
+  border: 1px solid unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)"),
+    0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+// Frameless mode (frame drawing off): bars + menus are discrete
+// floating glass panels instead of one connected frame. The fill
+// stays opacity-driven (`--surface-opacity`, see _frame_fallback);
+// only the edge material is glassified here.
+.frame-disabled {
+  .bar:not(.islands) {
+    border: 1px solid unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
+    box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)"),
+      0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .menu-scroll-window {
+    border: 1px solid unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
+    box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)"),
+      0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+}
+
+// Lock-screen password capsule: solid-glass pill over the blurred
+// wallpaper backdrop.
+.lockscreen-entry-wrapper {
+  background-color: unquote("color-mix(in srgb, var(--surface) 88%, transparent)");
+  border-color: unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
+  box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)");
+}

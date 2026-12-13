@@ -1,9 +1,10 @@
-// Compile-time baseline = the **Mandir** static theme palette
-// (matches mshell-matugen/src/static_themes/mandir.rs slot-for-slot).
+// Compile-time baseline = the **Sanatana Linux** static theme palette
+// (matches mshell-matugen/src/static_themes/sanatana_linux.rs
+// slot-for-slot; base16 from base16-sanatana-linux.yaml).
 // This is what paints on the very first frame, before style_manager
 // finishes its async matugen run and overrides the :root variables.
 //
-// Keeping the baseline aligned with mandir's brand theme means the
+// Keeping the baseline aligned with mandir's default theme means the
 // first-paint flash users see at first login is the same palette
 // as the steady-state theme — the most common case ("user kept
 // the default theme") becomes invisible. Once the matugen output
@@ -11,37 +12,37 @@
 // loaded on subsequent startups, even custom themes paint correctly
 // from the first frame.
 :root {
-  --surface: #282A36;
-  --on-surface: #CDD6F4;
-  --surface-variant: #44475A;
-  --on-surface-variant: #CDD6F4;
-  --surface-container-highest: #6272A4;
-  --surface-container-high: #3e4257;
-  --surface-container: #34374a;
-  --surface-container-low: #2b2d39;
-  --surface-container-lowest: #232530;
-  --inverse-surface: #CDD6F4;
-  --inverse-on-surface: #282A36;
-  --surface-tint: #BD93F9;
-  --surface-tint-color: #BD93F9;
-  --primary: #BD93F9;
-  --on-primary: #282A36;
-  --primary-container: #44475A;
-  --on-primary-container: #BD93F9;
-  --secondary: #FF79C6;
-  --on-secondary: #282A36;
-  --secondary-container: #44475A;
-  --on-secondary-container: #FF79C6;
-  --tertiary: #8BE9FD;
-  --on-tertiary: #282A36;
-  --tertiary-container: #44475A;
-  --on-tertiary-container: #8BE9FD;
-  --error: #FF5555;
-  --on-error: #282A36;
-  --error-container: #44475A;
-  --on-error-container: #FF5555;
-  --outline: #6272A4;
-  --outline-variant: #44475A;
+  --surface: #0c0c0c;
+  --on-surface: #bab6c0;
+  --surface-variant: #1c1c1c;
+  --on-surface-variant: #8b888f;
+  --surface-container-highest: #2c2c2c;
+  --surface-container-high: #1c1c1c;
+  --surface-container: #1c1c1c;
+  --surface-container-low: #0c0c0c;
+  --surface-container-lowest: #0c0c0c;
+  --inverse-surface: #bab6c0;
+  --inverse-on-surface: #0c0c0c;
+  --surface-tint: #c084e0;
+  --surface-tint-color: #c084e0;
+  --primary: #c084e0;
+  --on-primary: #0c0c0c;
+  --primary-container: #2c2c2c;
+  --on-primary-container: #d9d5df;
+  --secondary: #fc618d;
+  --on-secondary: #0c0c0c;
+  --secondary-container: #2c2c2c;
+  --on-secondary-container: #d9d5df;
+  --tertiary: #5ad4e6;
+  --on-tertiary: #0c0c0c;
+  --tertiary-container: #2c2c2c;
+  --on-tertiary-container: #d9d5df;
+  --error: #fc618d;
+  --on-error: #f7f1ff;
+  --error-container: #2c2c2c;
+  --on-error-container: #fc618d;
+  --outline: #59575f;
+  --outline-variant: #555566;
 
   /* Semantic accents — stable, wallpaper-independent (matugen never
      re-declares these keys, so they persist through theme regen). */
