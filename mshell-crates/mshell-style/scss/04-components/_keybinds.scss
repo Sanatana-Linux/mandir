@@ -54,6 +54,19 @@
   color: var(--on-surface-variant);
 }
 
+// Pager footer (awesome hotkeys_popup page strip): Prev / label / Next.
+.keybinds-pager {
+  margin-top: var(--space-2);
+}
+
+.keybinds-page-label {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
 // ── Key-combo chips ───────────────────────────────────────
 // Soft-tinted keycaps. Each modifier gets its own Material hue so a
 // combo reads at a glance; the trigger key is a neutral surface cap.

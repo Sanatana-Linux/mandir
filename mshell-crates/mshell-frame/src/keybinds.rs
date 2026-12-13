@@ -458,12 +458,16 @@ fn categorise(action: &str, args: &str) -> &'static str {
             }
         }
         "view" | "tag" | "toggleview" | "toggletag" | "viewall" | "focusstack" | "focusmon"
-        | "tagmon" => "Workspaces",
+        | "tagmon" | "viewback" | "viewtoleft" | "viewtoright" | "tagtoleft" | "tagtoright"
+        | "view_insert" | "settagset" | "tagview" => "Workspaces",
         "setlayout" | "cyclelayout" | "incnmaster" | "setmfact" | "incgaps" | "togglegaps"
-        | "decgaps" => "Layout",
+        | "decgaps" | "switch_layout" | "set_proportion"
+        | "switch_proportion_preset" => "Layout",
         "killclient" | "togglefloating" | "togglefullscreen" | "fullscreen" | "movewindow"
         | "resizewindow" | "zoom" | "swap" | "movestack" | "togglealwaysontop" | "summon"
-        | "unscratchpad" => "Windows",
+        | "unscratchpad" | "minimize" | "sticky_window" | "movewin" | "resizewin"
+        | "exchange_client" | "move_client" | "focuslast" | "focusdir"
+        | "focus_window_or_workspace" | "restore_last" => "Windows",
         _ => "General",
     }
 }
@@ -668,6 +672,11 @@ mod tests {
         assert_eq!(cat("bind = SUPER,l,spawn,mlock"), "System");
         assert_eq!(cat("bind = SUPER,Return,spawn,kitty"), "Launch");
         assert_eq!(cat("bind = SUPER,r,reload_config"), "General");
+        // awesome-style default binds land on their expected pages.
+        assert_eq!(cat("bind = SUPER,Escape,viewback"), "Workspaces");
+        assert_eq!(cat("bind = SUPER,n,minimize"), "Windows");
+        assert_eq!(cat("bind = SUPER,space,switch_layout"), "Layout");
+        assert_eq!(cat("bind = SUPER,Up,move_client,up"), "Windows");
         // Case-insensitive on the action.
         assert_eq!(cat("bind = SUPER,1,VIEW,1"), "Workspaces");
     }
