@@ -1,4 +1,4 @@
-use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
+use crate::json_struct::{color, Base16, Colors, MShell, MatugenTheme, Palettes};
 
 pub fn tokyo_night(mshell: MShell) -> MatugenTheme {
     MatugenTheme {

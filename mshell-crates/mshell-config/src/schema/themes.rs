@@ -19,6 +19,7 @@ pub enum Themes {
     Mandir,
     RosePine,
     TokyoNight,
+    SanatanaLinux,
 }
 
 impl PatchField for Themes {
@@ -52,6 +53,7 @@ impl Themes {
             Self::Mandir => "Mandir",
             Self::RosePine => "Rosé Pine",
             Self::TokyoNight => "Tokyo Night",
+            Self::SanatanaLinux => "Sanatana Linux",
         }
     }
 
@@ -74,6 +76,7 @@ impl Themes {
             Self::Mandir => "Mandir",
             Self::RosePine => "RosePine",
             Self::TokyoNight => "TokyoNight",
+            Self::SanatanaLinux => "SanatanaLinux",
         }
     }
 
@@ -121,6 +124,7 @@ impl Themes {
             Self::Mandir,
             Self::RosePine,
             Self::TokyoNight,
+            Self::SanatanaLinux,
         ]
     }
 }

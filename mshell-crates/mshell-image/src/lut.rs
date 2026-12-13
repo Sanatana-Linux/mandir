@@ -19,7 +19,7 @@ use tracing::warn;
 
 /// Every static theme that owns a CLUT, paired with its stable file/cache
 /// basename. `Wallpaper` is absent (it grades from the live wallpaper) and
-/// `Default` is absent as its own entry — it shares Kenp's CLUT.
+/// `Default` is absent as its own entry — it shares Sanatana Linux's CLUT.
 pub const CLUT_THEMES: &[(&str, Themes)] = &[
     ("catppuccin_mocha", Themes::CatppuccinMocha),
     ("everforest_dark_medium", Themes::EverforestDarkMedium),
@@ -32,16 +32,17 @@ pub const CLUT_THEMES: &[(&str, Themes)] = &[
     ("mandir", Themes::Mandir),
     ("rose_pine", Themes::RosePine),
     ("tokyo_night", Themes::TokyoNight),
+    ("sanatana_linux", Themes::SanatanaLinux),
 ];
 
 /// Stable CLUT basename for a theme, or `None` for `Wallpaper` (which has no
-/// static CLUT). `Default` aliases the house theme Kenp and shares its CLUT.
+/// static CLUT). `Default` aliases Sanatana Linux and shares its CLUT.
 /// This is the cheap predicate for "does this theme support recolouring" — it
 /// never triggers CLUT generation.
 pub fn clut_name(theme: &Themes) -> Option<&'static str> {
     match theme {
         Themes::Wallpaper => None,
-        Themes::Default => Some("kenp"),
+        Themes::Default => Some("sanatana_linux"),
         _ => CLUT_THEMES
             .iter()
             .find(|(_, t)| t == theme)
@@ -769,7 +770,7 @@ mod tests {
         names.sort_unstable();
         names.dedup();
         assert_eq!(names.len(), CLUT_THEMES.len(), "duplicate CLUT name");
-        // Every theme but Wallpaper recolours; Default shares Kenp's CLUT.
+        // Every theme but Wallpaper recolours; Default shares Sanatana Linux's CLUT.
         for theme in [
             Themes::Kenp,
             Themes::CatppuccinMocha,
@@ -782,10 +783,11 @@ mod tests {
             Themes::Mandir,
             Themes::RosePine,
             Themes::TokyoNight,
+            Themes::SanatanaLinux,
         ] {
             assert!(clut_name(&theme).is_some(), "{theme:?} has no CLUT");
         }
-        assert_eq!(clut_name(&Themes::Default), Some("kenp"));
+        assert_eq!(clut_name(&Themes::Default), Some("sanatana_linux"));
         assert_eq!(clut_name(&Themes::Wallpaper), None);
         assert!(!CLUT_THEMES.iter().any(|(_, t)| *t == Themes::Default));
     }
@@ -831,7 +833,8 @@ mod tests {
             load_clut_in(Some(&tmp.0), &Themes::Kenp),
             Some(fake.clone())
         );
-        // Default resolves to the same cache entry.
+        // Default resolves to Sanatana Linux's cache entry.
+        fs::write(tmp.0.join("sanatana_linux.bin"), &fake).expect("seed cache");
         assert_eq!(load_clut_in(Some(&tmp.0), &Themes::Default), Some(fake));
     }
 

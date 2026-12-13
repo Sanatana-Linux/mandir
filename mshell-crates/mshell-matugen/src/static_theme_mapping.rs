@@ -9,19 +9,18 @@ use crate::static_themes::kenp::kenp;
 use crate::static_themes::mandir::mandir;
 use crate::static_themes::one_dark::one_dark;
 use crate::static_themes::rose_pine::rose_pine;
+use crate::static_themes::sanatana_linux::sanatana_linux;
 use crate::static_themes::tokyo_night::tokyo_night;
 use mshell_config::schema::themes::Themes;
 
 pub fn static_theme(theme: &Themes, mshell: Option<MShell>) -> Option<MatugenTheme> {
     let mshell = mshell.unwrap_or_default();
     match theme {
-        // `Default` is the alias for "mandir's default colour scheme",
-        // which is now the house theme Kenp — so a profile carrying
-        // `theme: Default` lands on Kenp, not on the old brand look.
-        // `Mandir` still resolves to the original brand palette so it
-        // stays selectable. `Wallpaper` stays `None` because it *is*
-        // the dynamic-from-wallpaper mode.
-        Themes::Default => Some(kenp(mshell)),
+        // `Default` is the alias for "mandir's default colour scheme":
+        // Sanatana Linux (base16). A profile carrying `theme: Default`
+        // lands on it; Kenp/Mandir stay selectable. `Wallpaper` stays
+        // `None` because it *is* the dynamic-from-wallpaper mode.
+        Themes::Default => Some(sanatana_linux(mshell)),
         Themes::Wallpaper => None,
         Themes::Kenp => Some(kenp(mshell)),
         Themes::CatppuccinMocha => Some(catppuccin_mocha(mshell)),
@@ -34,6 +33,7 @@ pub fn static_theme(theme: &Themes, mshell: Option<MShell>) -> Option<MatugenThe
         Themes::RosePine => Some(rose_pine(mshell)),
         Themes::Iznik => Some(iznik(mshell)),
         Themes::TokyoNight => Some(tokyo_night(mshell)),
+        Themes::SanatanaLinux => Some(sanatana_linux(mshell)),
     }
 }
 

@@ -54,6 +54,28 @@ const ALL_LAYOUTS: &[LayoutId] = &[
     LayoutId::TgMix,
     LayoutId::Dwindle,
     LayoutId::Floating,
+    LayoutId::Cascade,
+    LayoutId::CascadeTile,
+    LayoutId::Thrizen,
+    LayoutId::EqualArea,
+    LayoutId::Termfair,
+    LayoutId::Mstab,
+    LayoutId::Spiral,
+    LayoutId::VStack,
+    LayoutId::HStack,
+    LayoutId::TopTile,
+    LayoutId::CenterWorkH,
+    LayoutId::Thrizen,
+    LayoutId::EqualArea,
+    LayoutId::Termfair,
+    LayoutId::Spiral,
+    LayoutId::VStack,
+    LayoutId::HStack,
+    LayoutId::TopTile,
+    LayoutId::CenterWorkH,
+    LayoutId::Cascade,
+    LayoutId::CascadeTile,
+    LayoutId::Mstab,
     LayoutId::Overview,
 ];
 
@@ -258,9 +280,9 @@ fn layout_symbols_round_trip() {
 }
 
 #[test]
-fn all_tileable_has_11_entries_and_excludes_overview() {
+fn all_tileable_has_22_entries_and_excludes_overview() {
     let tileable = LayoutId::all_tileable();
-    assert_eq!(tileable.len(), 11);
+    assert_eq!(tileable.len(), 22);
     assert!(!tileable.contains(&LayoutId::Overview));
     assert!(tileable.contains(&LayoutId::Floating));
     assert!(tileable.contains(&LayoutId::Mosaic));

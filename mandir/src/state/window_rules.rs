@@ -10,7 +10,7 @@ use super::*;
 
 impl MandirState {
     pub fn default_layout(&self) -> LayoutId {
-        LayoutId::from_name(&self.config.default_layout).unwrap_or(LayoutId::Tile)
+        LayoutId::from_name(&self.config.default_layout).unwrap_or(LayoutId::Deck)
     }
 
     /// Look up the "home monitor" for a given tag bitmask, by matching

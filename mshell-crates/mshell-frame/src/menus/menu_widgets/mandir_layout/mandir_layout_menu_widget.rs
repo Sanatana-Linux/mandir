@@ -402,6 +402,17 @@ fn default_layout_names() -> Vec<String> {
         "dwindle",
         "floating",
         "mosaic",
+        "cascade",
+        "cascade_tile",
+        "thrizen",
+        "equalarea",
+        "termfair",
+        "mstab",
+        "spiral",
+        "vstack",
+        "hstack",
+        "top_tile",
+        "centerwork_h",
     ]
     .iter()
     .map(|s| s.to_string())

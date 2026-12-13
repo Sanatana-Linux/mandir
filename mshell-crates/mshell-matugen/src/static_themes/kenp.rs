@@ -1,4 +1,4 @@
-use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
+use crate::json_struct::{color, Base16, Colors, MShell, MatugenTheme, Palettes};
 
 /// Kenp — the author's house theme and mandir's default. A dusk palette:
 /// deep twilight blue-violet surfaces, a bioluminescent teal primary, and

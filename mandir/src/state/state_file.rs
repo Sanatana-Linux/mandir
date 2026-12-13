@@ -333,25 +333,13 @@ impl MandirState {
 
         // The canonical layouts list — same set the live status bar
         // shows. It's compile-time constant, so build the JSON name
-        // array once and clone it instead of rebuilding the 11-element
+        // array once and clone it instead of rebuilding the layout-name
         // `LayoutId` array + re-running `name()` on every snapshot.
         static LAYOUT_NAMES: std::sync::OnceLock<Vec<serde_json::Value>> =
             std::sync::OnceLock::new();
         let layout_names = LAYOUT_NAMES
             .get_or_init(|| {
-                [
-                    crate::layout::LayoutId::Tile,
-                    crate::layout::LayoutId::Scroller,
-                    crate::layout::LayoutId::Grid,
-                    crate::layout::LayoutId::Monocle,
-                    crate::layout::LayoutId::Deck,
-                    crate::layout::LayoutId::CenterTile,
-                    crate::layout::LayoutId::RightTile,
-                    crate::layout::LayoutId::TgMix,
-                    crate::layout::LayoutId::Dwindle,
-                    crate::layout::LayoutId::Floating,
-                    crate::layout::LayoutId::Mosaic,
-                ]
+                crate::layout::LayoutId::all_tileable()
                 .iter()
                 .map(|l| serde_json::Value::String(l.name().to_string()))
                 .collect()

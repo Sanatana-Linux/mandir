@@ -13,7 +13,7 @@ general:
 theme:
   icons:
     app_icon_theme: kora
-  theme: Mandir
+  theme: SanatanaLinux
   apps:
     helium:
       enabled: true

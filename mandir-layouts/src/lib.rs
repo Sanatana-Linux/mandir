@@ -1,4 +1,5 @@
-//! Layout arithmetic for mandir's 11 tiling algorithms.
+//! Layout arithmetic for mandir's tiling algorithms (22 tileable
+//! layouts plus the pseudo-layout `Overview`).
 //!
 //! Pure functions — no Wayland, smithay, or wlroots dependencies. The
 //! compositor binary re-exports this crate via `crate::layout::*`; the
@@ -134,11 +135,12 @@ impl Pertag {
 /// Layout identifier matching C `enum { TILE, SCROLLER, ... }`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LayoutId {
-    #[default]
     Tile,
     Scroller,
     Grid,
     Monocle,
+    /// mandir's default layout: master column + tabbed stack column.
+    #[default]
     Deck,
     CenterTile,
     RightTile,
@@ -156,6 +158,34 @@ pub enum LayoutId {
     /// client's real xdg_toplevel min/max size and its own requested
     /// ("ideal") size instead of a fixed grid.
     Mosaic,
+    /// Diagonal cascade (awesomewm `cascade`): every window the same
+    /// size, each offset down-right from the previous.
+    Cascade,
+    /// Master column + diagonally cascaded stack column
+    /// (awesomewm `cascadetile`).
+    CascadeTile,
+    /// Three balanced columns (awesomewm `thrizen`).
+    Thrizen,
+    /// Recursive longest-side halving — every window ends up with
+    /// (near-)equal area (awesomewm `equalarea`, BSP-style).
+    EqualArea,
+    /// Fair terminal grid: balanced row counts, last row stretched
+    /// full-width (awesomewm `termfair`).
+    Termfair,
+    /// Master row on top + tabbed stack below (awesomewm `mstab`).
+    Mstab,
+    /// Fibonacci/golden spiral recursive split.
+    Spiral,
+    /// Every window a full-width row.
+    VStack,
+    /// Every window a full-height column.
+    HStack,
+    /// Master row on top, stack column below.
+    TopTile,
+    /// Centered master row, slaves split above/below
+    /// (horizontal counterpart of `CenterTile`; awesomewm
+    /// `centerworkh`).
+    CenterWorkH,
     Overview,
 }
 
@@ -170,6 +200,9 @@ impl LayoutId {
                 | LayoutId::Deck
                 | LayoutId::CenterTile
                 | LayoutId::TgMix
+                | LayoutId::CascadeTile
+                | LayoutId::Mstab
+                | LayoutId::TopTile
         )
     }
 
@@ -186,6 +219,17 @@ impl LayoutId {
             LayoutId::Dwindle => "DW",
             LayoutId::Floating => "F",
             LayoutId::Mosaic => "MO",
+            LayoutId::Cascade => "CS",
+            LayoutId::CascadeTile => "CTI",
+            LayoutId::Thrizen => "TZ",
+            LayoutId::EqualArea => "EA",
+            LayoutId::Termfair => "TF",
+            LayoutId::Mstab => "MS",
+            LayoutId::Spiral => "SP",
+            LayoutId::VStack => "VS",
+            LayoutId::HStack => "HS",
+            LayoutId::TopTile => "TP",
+            LayoutId::CenterWorkH => "CWH",
             LayoutId::Overview => "󰃇",
         }
     }
@@ -203,42 +247,30 @@ impl LayoutId {
             LayoutId::Dwindle => "dwindle",
             LayoutId::Floating => "floating",
             LayoutId::Mosaic => "mosaic",
+            LayoutId::Cascade => "cascade",
+            LayoutId::CascadeTile => "cascade_tile",
+            LayoutId::Thrizen => "thrizen",
+            LayoutId::EqualArea => "equalarea",
+            LayoutId::Termfair => "termfair",
+            LayoutId::Mstab => "mstab",
+            LayoutId::Spiral => "spiral",
+            LayoutId::VStack => "vstack",
+            LayoutId::HStack => "hstack",
+            LayoutId::TopTile => "top_tile",
+            LayoutId::CenterWorkH => "centerwork_h",
             LayoutId::Overview => "overview",
         }
     }
 
     pub fn from_symbol(s: &str) -> Option<Self> {
-        let all = [
-            LayoutId::Tile,
-            LayoutId::Scroller,
-            LayoutId::Grid,
-            LayoutId::Monocle,
-            LayoutId::Deck,
-            LayoutId::CenterTile,
-            LayoutId::RightTile,
-            LayoutId::TgMix,
-            LayoutId::Dwindle,
-            LayoutId::Floating,
-            LayoutId::Mosaic,
-        ];
-        all.iter().find(|l| l.symbol() == s).copied()
+        Self::all_tileable()
+            .iter()
+            .find(|l| l.symbol() == s)
+            .copied()
     }
 
     pub fn from_name(s: &str) -> Option<Self> {
-        let all = [
-            LayoutId::Tile,
-            LayoutId::Scroller,
-            LayoutId::Grid,
-            LayoutId::Monocle,
-            LayoutId::Deck,
-            LayoutId::CenterTile,
-            LayoutId::RightTile,
-            LayoutId::TgMix,
-            LayoutId::Dwindle,
-            LayoutId::Floating,
-            LayoutId::Mosaic,
-        ];
-        all.iter().find(|l| l.name() == s).copied()
+        Self::all_tileable().iter().find(|l| l.name() == s).copied()
     }
 
     /// All layouts offered in catalogues / pickers (excludes
@@ -259,6 +291,17 @@ impl LayoutId {
             LayoutId::Dwindle,
             LayoutId::Floating,
             LayoutId::Mosaic,
+            LayoutId::Cascade,
+            LayoutId::CascadeTile,
+            LayoutId::Thrizen,
+            LayoutId::EqualArea,
+            LayoutId::Termfair,
+            LayoutId::Mstab,
+            LayoutId::Spiral,
+            LayoutId::VStack,
+            LayoutId::HStack,
+            LayoutId::TopTile,
+            LayoutId::CenterWorkH,
         ]
     }
 }

@@ -967,6 +967,410 @@ pub fn dwindle(ctx: &ArrangeCtx) -> ArrangeResult {
     result
 }
 
+// ── Extra layouts (awesomewm-inspired + exotics) ─────────────────────────────
+//
+// Added for mandir: `vstack`, `hstack`, `top_tile`, `thrizen`,
+// `termfair`, `equalarea` (recursive longest-side BSP halving),
+// `spiral` (fibonacci/golden recursive split), `cascade`,
+// `cascade_tile`, `mstab`, `centerwork_h`. All honour the same
+// contract as the layouts above: every tiled client placed exactly
+// once, rects positive and inside the gap-inset work area. The
+// cascade family and `mstab`'s tabbed stack overlap by design (they
+// are excluded from the non-overlap proptest on purpose).
+
+/// Side-by-side analogue of [`stack_evenly`]: `idxs` left to right in
+/// one row of width `total_w` starting at `x0`, all at (`y`, `h`),
+/// separated by `ih`.
+fn row_evenly(
+    idxs: &[usize],
+    x0: i32,
+    y: i32,
+    total_w: i32,
+    h: i32,
+    ih: i32,
+    out: &mut ArrangeResult,
+) {
+    let count = idxs.len();
+    if count == 0 {
+        return;
+    }
+    let avail = (total_w - (count as i32 - 1) * ih).max(count as i32);
+    let mut consumed = 0;
+    for (i, &idx) in idxs.iter().enumerate() {
+        let w = ((avail - consumed) / (count - i) as i32).max(1);
+        out.push((idx, Rect::new(x0 + consumed + i as i32 * ih, y, w, h)));
+        consumed += w;
+    }
+}
+
+/// Inner (gap-inset) area shared by the extra layouts.
+fn inner_area(ctx: &ArrangeCtx) -> Rect {
+    let wa = &ctx.work_area;
+    let g = ctx.gaps;
+    Rect::new(
+        wa.x + g.gappoh,
+        wa.y + g.gappov,
+        (wa.width - 2 * g.gappoh).max(1),
+        (wa.height - 2 * g.gappov).max(1),
+    )
+}
+
+pub fn vstack(ctx: &ArrangeCtx) -> ArrangeResult {
+    let mut out = Vec::with_capacity(ctx.tiled.len());
+    let a = inner_area(ctx);
+    stack_evenly(
+        &ctx.tiled,
+        a.x,
+        a.y,
+        a.width,
+        a.height,
+        ctx.gaps.gappiv,
+        &mut out,
+    );
+    out
+}
+
+pub fn hstack(ctx: &ArrangeCtx) -> ArrangeResult {
+    let mut out = Vec::with_capacity(ctx.tiled.len());
+    let a = inner_area(ctx);
+    row_evenly(
+        &ctx.tiled,
+        a.x,
+        a.y,
+        a.width,
+        a.height,
+        ctx.gaps.gappih,
+        &mut out,
+    );
+    out
+}
+
+pub fn top_tile(ctx: &ArrangeCtx) -> ArrangeResult {
+    let n = ctx.tiled.len();
+    if n == 0 {
+        return vec![];
+    }
+    let a = inner_area(ctx);
+    let g = ctx.gaps;
+    let nm = (ctx.nmaster as usize).min(n);
+    let stack_count = n - nm;
+    let master_h = if stack_count > 0 {
+        ((a.height as f32 * ctx.mfact) as i32).max(1)
+    } else {
+        a.height
+    };
+    let mut out = Vec::with_capacity(n);
+    row_evenly(
+        &ctx.tiled[..nm],
+        a.x,
+        a.y,
+        a.width,
+        master_h,
+        g.gappih,
+        &mut out,
+    );
+    if stack_count > 0 {
+        let sy = a.y + master_h + g.gappiv;
+        let sh = (a.height - master_h - g.gappiv).max(1);
+        stack_evenly(&ctx.tiled[nm..], a.x, sy, a.width, sh, g.gappiv, &mut out);
+    }
+    out
+}
+
+pub fn thrizen(ctx: &ArrangeCtx) -> ArrangeResult {
+    let n = ctx.tiled.len();
+    if n == 0 {
+        return vec![];
+    }
+    let a = inner_area(ctx);
+    let g = ctx.gaps;
+    let cols = n.min(3);
+    let base = n / cols;
+    let extra = n % cols;
+    let mut out = Vec::with_capacity(n);
+    let avail_w = (a.width - (cols as i32 - 1) * g.gappih).max(cols as i32);
+    let mut consumed = 0;
+    let mut start = 0;
+    for c in 0..cols {
+        let count = base + usize::from(c < extra);
+        let w = ((avail_w - consumed) / (cols - c) as i32).max(1);
+        stack_evenly(
+            &ctx.tiled[start..start + count],
+            a.x + consumed + c as i32 * g.gappih,
+            a.y,
+            w,
+            a.height,
+            g.gappiv,
+            &mut out,
+        );
+        consumed += w;
+        start += count;
+    }
+    out
+}
+
+pub fn termfair(ctx: &ArrangeCtx) -> ArrangeResult {
+    let n = ctx.tiled.len();
+    if n == 0 {
+        return vec![];
+    }
+    let a = inner_area(ctx);
+    let g = ctx.gaps;
+    // Fair terminal grid: column count from the area aspect so cells
+    // stay roughly square-ish; row counts balanced (differ by ≤1) and
+    // every row spans the full width, so the last row stretches
+    // instead of leaving a ragged hole.
+    let aspect = (a.width.max(1) as f32) / (a.height.max(1) as f32);
+    let mut cols = ((n as f32 * aspect).sqrt().ceil() as usize).clamp(1, n);
+    if cols == 0 {
+        cols = 1;
+    }
+    let rows = n.div_ceil(cols);
+    let base = n / rows;
+    let extra = n % rows;
+    let avail_h = (a.height - (rows as i32 - 1) * g.gappiv).max(rows as i32);
+    let mut out = Vec::with_capacity(n);
+    let mut consumed = 0;
+    let mut start = 0;
+    for r in 0..rows {
+        let count = base + usize::from(r < extra);
+        let h = ((avail_h - consumed) / (rows - r) as i32).max(1);
+        row_evenly(
+            &ctx.tiled[start..start + count],
+            a.x,
+            a.y + consumed + r as i32 * g.gappiv,
+            a.width,
+            h,
+            g.gappih,
+            &mut out,
+        );
+        consumed += h;
+        start += count;
+    }
+    out
+}
+
+/// Recursive splitter shared by `equalarea` (half split along the
+/// longest axis) and `spiral` (golden-ratio split, alternating
+/// axes). `depth` drives the spiral's axis alternation.
+fn split_recursive(
+    rect: Rect,
+    idxs: &[usize],
+    gaps: &GapConfig,
+    golden: bool,
+    depth: usize,
+    out: &mut ArrangeResult,
+) {
+    if idxs.is_empty() {
+        return;
+    }
+    if idxs.len() == 1 {
+        out.push((idxs[0], rect));
+        return;
+    }
+    let split_w = if golden {
+        depth % 2 == 0
+    } else {
+        rect.width >= rect.height
+    };
+    let (first, second, gap) = if split_w {
+        let frac = if golden { 0.618 } else { 0.5 };
+        let avail = (rect.width - gaps.gappih).max(2);
+        let w1 = (((avail as f32) * frac) as i32).clamp(1, avail - 1);
+        (
+            Rect::new(rect.x, rect.y, w1, rect.height),
+            Rect::new(rect.x + w1 + gaps.gappih, rect.y, avail - w1, rect.height),
+            gaps.gappih,
+        )
+    } else {
+        let frac = if golden { 0.618 } else { 0.5 };
+        let avail = (rect.height - gaps.gappiv).max(2);
+        let h1 = (((avail as f32) * frac) as i32).clamp(1, avail - 1);
+        (
+            Rect::new(rect.x, rect.y, rect.width, h1),
+            Rect::new(rect.x, rect.y + h1 + gaps.gappiv, rect.width, avail - h1),
+            gaps.gappiv,
+        )
+    };
+    let _ = gap;
+    // First part takes the minority/majority share of *windows* the
+    // same way it takes area, so window sizes stay balanced.
+    let share = if golden {
+        (idxs.len() as f32 * 0.618).round() as usize
+    } else {
+        idxs.len() / 2
+    };
+    let first_count = share.clamp(1, idxs.len() - 1);
+    split_recursive(first, &idxs[..first_count], gaps, golden, depth + 1, out);
+    split_recursive(second, &idxs[first_count..], gaps, golden, depth + 1, out);
+}
+
+pub fn equalarea(ctx: &ArrangeCtx) -> ArrangeResult {
+    let mut out = Vec::with_capacity(ctx.tiled.len());
+    split_recursive(inner_area(ctx), &ctx.tiled, ctx.gaps, false, 0, &mut out);
+    out
+}
+
+pub fn spiral(ctx: &ArrangeCtx) -> ArrangeResult {
+    let mut out = Vec::with_capacity(ctx.tiled.len());
+    split_recursive(inner_area(ctx), &ctx.tiled, ctx.gaps, true, 0, &mut out);
+    out
+}
+
+/// Diagonal-cascade geometry inside `area` for `count` windows.
+fn cascade_in(area: Rect, count: usize, step_limit: i32) -> Vec<Rect> {
+    if count == 0 {
+        return vec![];
+    }
+    if count == 1 {
+        return vec![area];
+    }
+    let steps = (count - 1) as i32;
+    // Steps shrink as the window count grows so a window keeps at
+    // least a third of the area on each axis.
+    let step_x = step_limit.min(((area.width * 2 / 3) / steps).max(1));
+    let step_y = (step_limit * 3 / 4).min(((area.height * 2 / 3) / steps).max(1));
+    let w = (area.width - steps * step_x).max(1);
+    let h = (area.height - steps * step_y).max(1);
+    (0..count)
+        .map(|i| Rect::new(area.x + i as i32 * step_x, area.y + i as i32 * step_y, w, h))
+        .collect()
+}
+
+pub fn cascade(ctx: &ArrangeCtx) -> ArrangeResult {
+    let rects = cascade_in(inner_area(ctx), ctx.tiled.len(), 32);
+    ctx.tiled.iter().copied().zip(rects).collect()
+}
+
+pub fn cascade_tile(ctx: &ArrangeCtx) -> ArrangeResult {
+    let n = ctx.tiled.len();
+    if n == 0 {
+        return vec![];
+    }
+    let a = inner_area(ctx);
+    let g = ctx.gaps;
+    let nm = (ctx.nmaster as usize).min(n);
+    let stack_count = n - nm;
+    let master_w = if stack_count > 0 {
+        ((a.width as f32 * ctx.mfact) as i32).max(1)
+    } else {
+        a.width
+    };
+    let mut out = Vec::with_capacity(n);
+    stack_evenly(
+        &ctx.tiled[..nm],
+        a.x,
+        a.y,
+        master_w,
+        a.height,
+        g.gappiv,
+        &mut out,
+    );
+    if stack_count > 0 {
+        let sx = a.x + master_w + g.gappih;
+        let sw = (a.width - master_w - g.gappih).max(1);
+        let area = Rect::new(sx, a.y, sw, a.height);
+        for (idx, r) in ctx.tiled[nm..]
+            .iter()
+            .copied()
+            .zip(cascade_in(area, stack_count, 24))
+        {
+            out.push((idx, r));
+        }
+    }
+    out
+}
+
+pub fn mstab(ctx: &ArrangeCtx) -> ArrangeResult {
+    let n = ctx.tiled.len();
+    if n == 0 {
+        return vec![];
+    }
+    let a = inner_area(ctx);
+    let g = ctx.gaps;
+    let nm = (ctx.nmaster as usize).min(n);
+    let stack_count = n - nm;
+    let master_h = if stack_count > 0 {
+        ((a.height as f32 * ctx.mfact) as i32).max(1)
+    } else {
+        a.height
+    };
+    let mut out = Vec::with_capacity(n);
+    row_evenly(
+        &ctx.tiled[..nm],
+        a.x,
+        a.y,
+        a.width,
+        master_h,
+        g.gappih,
+        &mut out,
+    );
+    if stack_count > 0 {
+        // Tabbed stack: every slave shares the one rect below.
+        let rect = Rect::new(
+            a.x,
+            a.y + master_h + g.gappiv,
+            a.width,
+            (a.height - master_h - g.gappiv).max(1),
+        );
+        for &idx in &ctx.tiled[nm..] {
+            out.push((idx, rect));
+        }
+    }
+    out
+}
+
+pub fn centerwork_h(ctx: &ArrangeCtx) -> ArrangeResult {
+    let n = ctx.tiled.len();
+    if n == 0 {
+        return vec![];
+    }
+    let a = inner_area(ctx);
+    let g = ctx.gaps;
+    let nm = (ctx.nmaster as usize).min(n);
+    let stack_count = n - nm;
+    if stack_count == 0 {
+        let mut out = Vec::with_capacity(n);
+        row_evenly(&ctx.tiled, a.x, a.y, a.width, a.height, g.gappih, &mut out);
+        return out;
+    }
+    let master_h = ((a.height as f32 * ctx.mfact) as i32).max(1);
+    let rest = (a.height - master_h - 2 * g.gappiv).max(2);
+    let top_h = (rest / 2).max(1);
+    let bot_h = (rest - top_h).max(1);
+    let master_y = a.y + top_h + g.gappiv;
+    let mut out = Vec::with_capacity(n);
+    let top_count = (stack_count + 1) / 2;
+    row_evenly(
+        &ctx.tiled[..nm],
+        a.x,
+        master_y,
+        a.width,
+        master_h,
+        g.gappih,
+        &mut out,
+    );
+    row_evenly(
+        &ctx.tiled[nm..nm + top_count],
+        a.x,
+        a.y,
+        a.width,
+        top_h,
+        g.gappih,
+        &mut out,
+    );
+    row_evenly(
+        &ctx.tiled[nm + top_count..],
+        a.x,
+        master_y + master_h + g.gappiv,
+        a.width,
+        bot_h,
+        g.gappih,
+        &mut out,
+    );
+    out
+}
+
 // ── Arrange dispatcher ────────────────────────────────────────────────────────
 
 use crate::LayoutId;
@@ -984,6 +1388,17 @@ pub fn arrange(layout: LayoutId, ctx: &ArrangeCtx) -> ArrangeResult {
         LayoutId::Dwindle => dwindle(ctx),
         LayoutId::Floating => floating(ctx),
         LayoutId::Mosaic => mosaic(ctx),
+        LayoutId::Cascade => cascade(ctx),
+        LayoutId::CascadeTile => cascade_tile(ctx),
+        LayoutId::Thrizen => thrizen(ctx),
+        LayoutId::EqualArea => equalarea(ctx),
+        LayoutId::Termfair => termfair(ctx),
+        LayoutId::Mstab => mstab(ctx),
+        LayoutId::Spiral => spiral(ctx),
+        LayoutId::VStack => vstack(ctx),
+        LayoutId::HStack => hstack(ctx),
+        LayoutId::TopTile => top_tile(ctx),
+        LayoutId::CenterWorkH => centerwork_h(ctx),
         LayoutId::Overview => monocle(ctx), // overview handled elsewhere
     }
 }

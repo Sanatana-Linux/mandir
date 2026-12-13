@@ -8,4 +8,5 @@ pub mod kenp;
 pub mod mandir;
 pub mod one_dark;
 pub mod rose_pine;
+pub mod sanatana_linux;
 pub mod tokyo_night;

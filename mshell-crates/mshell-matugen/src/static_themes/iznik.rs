@@ -1,4 +1,4 @@
-use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
+use crate::json_struct::{color, Base16, Colors, MShell, MatugenTheme, Palettes};
 
 /// İznik — after the 16th-century İznik tiles: night-ink navy surfaces, a
 /// cobalt primary (focus border, selected rows), tile turquoise secondary,

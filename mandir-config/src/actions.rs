@@ -321,7 +321,9 @@ pub const ACTIONS: &[Action] = &[
         group: Group::Layout,
         summary: "Switch the current tag's layout by name.",
         detail: "Names: tile, scroller, grid, monocle, deck, center_tile, \
-                 right_tile, tgmix, dwindle, floating, mosaic.",
+                 right_tile, tgmix, dwindle, floating, mosaic, cascade, \
+                 cascade_tile, thrizen, equalarea, termfair, mstab, spiral, \
+                 vstack, hstack, top_tile, centerwork_h.",
     },
     Action {
         name: "switch_layout",
@@ -1263,6 +1265,17 @@ pub const LAYOUT_NAMES: &[&str] = &[
     "dwindle",
     "floating",
     "mosaic",
+    "cascade",
+    "cascade_tile",
+    "thrizen",
+    "equalarea",
+    "termfair",
+    "mstab",
+    "spiral",
+    "vstack",
+    "hstack",
+    "top_tile",
+    "centerwork_h",
 ];
 
 #[cfg(test)]
