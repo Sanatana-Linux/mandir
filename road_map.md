@@ -1,8 +1,8 @@
 # Mandir Road Map
 
-> **Last updated:** 2026-09-04, at **v3.1.0**; every release since is in [CHANGELOG.md](https://github.com/kenanpelit/mandir/blob/main/CHANGELOG.md) (its top entry is the current version). Phase 1 closed at v0.1.6; Phase 2 (Quality & growth) engineering bars met; Phase 3 (polish + ecosystem, §15.11) is the active phase. The legacy **dwl-ipc-v2 + `state.json` IPC** was removed (2026-06-01) for a single Unix control socket (`MANDIR_SOCKET`, `get`/`watch state`/`dispatch`). The first-party binary family is now **mshell, mshellctl, mctl, mlock, mlogind, mgreet, mpower, mlayout, mscreenshot, mkeys, mvpn, mcal, mtune, mpicker, mdots, mvisual, mwizard, mandir-portal, start-mandir** — `mplay` folded into native `mshellctl play`/`media` in **v3.0.0** (with automatic `mctl config` history), and **v3.1.0** added `mtune` (a folder-first music player: MPRIS + tray + its own bar pill/menu + `mshellctl mtune` CLI) and a **floating** (stacking) layout. The shell carries a control center, native AI assistant, alarm clock, privacy indicator, MRU window switcher, dock, keybinds editor, GNOME-parity Settings, the WASM plugin tier (`mplugin-sdk`), and first-login config bootstrap. Wayland protocol parity (§15.10): **15/17 Tier items + 5 bonus** — the last 2 (P11 drm-lease, P13 tearing) are blocked by mandir architecture / smithay capability, not effort. Packaged on the **AUR** (`mandir-git`). Side-by-side audit in `docs/protocol-comparison.md`.
+> **Last updated:** 2026-09-04, at **v3.1.0**; every release since is in [CHANGELOG.md](https://github.com/Sanatana-Linux/mandir/blob/main/CHANGELOG.md) (its top entry is the current version). Phase 1 closed at v0.1.6; Phase 2 (Quality & growth) engineering bars met; Phase 3 (polish + ecosystem, §15.11) is the active phase. The legacy **dwl-ipc-v2 + `state.json` IPC** was removed (2026-06-01) for a single Unix control socket (`MANDIR_SOCKET`, `get`/`watch state`/`dispatch`). The first-party binary family is now **mshell, mshellctl, mctl, mlock, mlogind, mgreet, mpower, mlayout, mscreenshot, mkeys, mvpn, mcal, mtune, mpicker, mdots, mvisual, mwizard, mandir-portal, start-mandir** — `mplay` folded into native `mshellctl play`/`media` in **v3.0.0** (with automatic `mctl config` history), and **v3.1.0** added `mtune` (a folder-first music player: MPRIS + tray + its own bar pill/menu + `mshellctl mtune` CLI) and a **floating** (stacking) layout. The shell carries a control center, native AI assistant, alarm clock, privacy indicator, MRU window switcher, dock, keybinds editor, GNOME-parity Settings, the WASM plugin tier (`mplugin-sdk`), and first-login config bootstrap. Wayland protocol parity (§15.10): **15/17 Tier items + 5 bonus** — the last 2 (P11 drm-lease, P13 tearing) are blocked by mandir architecture / smithay capability, not effort. Packaged on the **AUR** (`mandir-git`). Side-by-side audit in `docs/protocol-comparison.md`.
 > **Branch:** `main` (single-branch — Rust port complete; no C code remains in the repo)
-> **Status:** Daily-driver Wayland compositor + first-party desktop (shell, login, lock, portals, VPN, OSK, calendar, music) at niri-class parity and beyond, released continuously from `main` (current version: the top of [CHANGELOG.md](https://github.com/kenanpelit/mandir/blob/main/CHANGELOG.md)). What's open is upstream-blocked, hardware-gated, on-demand features, or community growth (§15).
+> **Status:** Daily-driver Wayland compositor + first-party desktop (shell, login, lock, portals, VPN, OSK, calendar, music) at niri-class parity and beyond, released continuously from `main` (current version: the top of [CHANGELOG.md](https://github.com/Sanatana-Linux/mandir/blob/main/CHANGELOG.md)). What's open is upstream-blocked, hardware-gated, on-demand features, or community growth (§15).
 >
 > *Sections §1–§13 are per-capability archaeology and intentionally describe the state at the time each capability shipped (e.g. §8 still documents the removed dwl-ipc wire); trust this header, the TL;DR table, and `CHANGELOG.md` for current status.*
 
@@ -366,7 +366,7 @@ cross-cutting ledger plus the comparison snapshot at Phase 1 close.
 | **W3.6** Per-tag wallpaper | 0.1.0 | `tagrule = id:N, wallpaper:path` |
 | **W4.1** Backend split | `4350657` (0.1.2) | helpers/mode/hotplug/frame submodules; mod.rs −27 % |
 | **W4.2** state.rs handler split | 0.1.0 | 17 handlers extracted; state.rs 7651 → 5905 LOC (−23 %) |
-| **W4.3** mkdocs site | 0.1.0 | <https://kenanpelit.github.io/mandir/> with gh-pages CI |
+| **W4.3** mkdocs site | 0.1.0 | <https://sanatana-linux.github.io/mandir/> with gh-pages CI |
 | **W4.4** mctl migrate | 0.1.0 | Hyprland / Sway → mandir translation, 9 tests |
 | **W4.5** mvisual GTK design tool | `57c7d3d` (0.1.2) | 14 layouts × 9 tag rail; `mandir-layouts` crate extract |
 | HDR Phase 4 ICC LUT scaffolding | `57c7d3d` (0.1.2) | colord D-Bus + lcms2 + 33³ atlas + GLSL trilinear shader |
@@ -726,7 +726,7 @@ conflict with §15.9 (which forbids mandir *inventing* new wire
 protocols, not consuming standardized ones).
 
 > 📊 **Side-by-side audit** of all three compositors lives in
-> [`docs/protocol-comparison.md`](https://github.com/kenanpelit/mandir/blob/main/docs/protocol-comparison.md) — read
+> [`docs/protocol-comparison.md`](https://github.com/Sanatana-Linux/mandir/blob/main/docs/protocol-comparison.md) — read
 > that file for "who advertises what." This section is the **work
 > plan**: which gaps to close, in what order, and with what cost.
 

@@ -278,7 +278,7 @@ const LRCLIB_BASE: &str = "https://lrclib.net/api";
 const USER_AGENT: &str = concat!(
     "mshell-lyrics/",
     env!("CARGO_PKG_VERSION"),
-    " (https://github.com/kenanpelit/mandir)"
+    " (https://github.com/Sanatana-Linux/mandir)"
 );
 const TIMEOUT: Duration = Duration::from_secs(12);
 

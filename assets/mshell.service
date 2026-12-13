@@ -1,6 +1,6 @@
 [Unit]
 Description=mshell — mandir's desktop shell (bar, menus, notifications, OSD)
-Documentation=https://github.com/kenanpelit/mandir
+Documentation=https://github.com/Sanatana-Linux/mandir
 PartOf=graphical-session.target
 After=graphical-session.target dbus.service
 

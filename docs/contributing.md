@@ -8,22 +8,25 @@ poke around the code, ship something small first, expand from there.
 ## Quick start
 
 ```bash
-git clone https://github.com/kenanpelit/mandir
+git clone https://github.com/Sanatana-Linux/mandir
 cd mandir
+nix develop                               # pinned toolchain + all native deps
 cargo build --workspace
 cargo test --workspace
 cargo run --bin mandir -- --winit         # nested mode for dev
 ```
 
-System dependencies (Arch / pacman names — translate for your distro):
+System dependencies (inside `nix develop` these are provided; names below
+are the usual distro package names — translate for yours):
 
 ```
 wayland libinput libxkbcommon mesa seatd pixman libdrm pcre2
 xorg-xwayland libnotify grim slurp wl-clipboard
 ```
 
-The PKGBUILD at the repo root is the canonical install recipe. For
-local dev, `cargo run -- --winit` runs mandir in a nested wayland window
+The flake (`flake.nix`) is the canonical install recipe: `nix build`
+builds the whole stack, and the NixOS/home-manager modules install it
+properly. For local dev, `cargo run -- --winit` runs mandir in a nested wayland window
 inside whatever compositor you're already in — the fastest iteration
 loop. `scripts/smoke-winit.sh` exercises the nested-mode end-to-end.
 
@@ -126,7 +129,7 @@ nobody agreed to ship.
 
 ## Documentation site
 
-The published docs at <https://kenanpelit.github.io/mandir/> are built
+The published docs at <https://sanatana-linux.github.io/mandir/> are built
 from `/docs/` via [mkdocs-material](https://squidfunk.github.io/mkdocs-material/).
 `mkdocs.yml` at the repo root drives the build. The CI workflow at
 `.github/workflows/docs.yml` syncs `road_map.md` and `CONTRIBUTING.md`

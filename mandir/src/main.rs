@@ -203,7 +203,7 @@ FILES:
 DOCUMENTATION:
   man mandir, man mctl, man mshellctl
   /usr/share/doc/mandir/        config example, road map, READMEs
-  https://github.com/kenanpelit/mandir"
+  https://github.com/Sanatana-Linux/mandir"
 )]
 struct Args {
     /// Path to config file (default: ~/.config/mandir/config.conf)

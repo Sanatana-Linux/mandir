@@ -1,7 +1,7 @@
 # Documentation site dependencies (W4.3).
 #
 # Used by .github/workflows/docs.yml to build the
-# https://kenanpelit.github.io/mandir/ site, and by contributors who
+# https://sanatana-linux.github.io/mandir/ site, and by contributors who
 # want to preview the docs locally:
 #
 #   python3 -m venv .venv && . .venv/bin/activate

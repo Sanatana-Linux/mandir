@@ -84,7 +84,7 @@ resolver = "2"
 version = "5.7.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/kenanpelit/mandir"
+repository = "https://github.com/Sanatana-Linux/mandir"
 rust-version = "1.93"
 
 # Clippy lints we accept project-wide (advisory in CI). Allowed

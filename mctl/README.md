@@ -29,7 +29,7 @@ you bind in `config.conf` is what you can run by hand.
 - **Live ops** — reload, twilight, output management, and more.
 - **Migration** — helpers for porting config from another compositor.
 
-See [Companion tools](https://kenanpelit.github.io/mandir/companion-tools/) for
+See [Companion tools](https://sanatana-linux.github.io/mandir/companion-tools/) for
 worked examples.
 
 ## Build

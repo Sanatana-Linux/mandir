@@ -11,7 +11,7 @@
 -->
 <policyconfig>
   <vendor>mandir</vendor>
-  <vendor_url>https://github.com/kenanpelit/mandir</vendor_url>
+  <vendor_url>https://github.com/Sanatana-Linux/mandir</vendor_url>
 
   <action id="org.mandir.mshell.privileged.kill">
     <description>End, pause or resume another user's process</description>

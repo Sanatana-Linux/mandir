@@ -278,7 +278,7 @@ in
     meta = {
       mainProgram = "mandir";
       description = "Rust/Smithay Wayland tiling compositor with a first-party GTK4 desktop shell (mshell)";
-      homepage = "https://github.com/kenanpelit/mandir";
+      homepage = "https://github.com/Sanatana-Linux/mandir";
       license = lib.licenses.gpl3Plus;
       maintainers = [];
       platforms = lib.platforms.linux;

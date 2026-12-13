@@ -15,7 +15,7 @@ Mandir ships several binaries that share its workspace:
 | **`mkeys`** | on-screen keyboard (layer-shell, virtual-keyboard protocol) |
 | **`mlogind`** | login / display manager (matugen-themed) — TUI or GTK4 greeter |
 | **`mgreet`** | GTK4 multi-monitor login greeter for `mlogind` (the default host) |
-| **`mdots`** | declarative Arch package + dotfiles manager (pacman/AUR/Flatpak/Nix, Lua modules, SOPS/age secrets) |
+| **`mdots`** | declarative dotfiles manager (pacman/AUR/Flatpak backend for Arch systems, Nix/home-manager integration, Lua modules, SOPS/age secrets) |
 | **`mpicker`** | native screen colour picker (frozen overlay + zoom lens) |
 | **`mlock`** | lock screen (PAM + `ext-session-lock-v1`) |
 | **`start-mandir`** | TTY launcher for a mandir session |
@@ -601,7 +601,7 @@ Bash, zsh, and fish completions ship under `/usr/share/{bash-completion,zsh,fish
 
 ## `mdots`
 
-Declarative Arch package + dotfiles manager — declares which pacman/AUR/Flatpak/Nix packages, systemd services, and SOPS/age-encrypted secrets each machine should have, then drives the appropriate package managers to converge reality to the declaration. Supports static YAML modules, Lua modules with runtime hardware/service detection, and Nix/home-manager integration.
+Declarative dotfiles manager — declares which packages, systemd services, and SOPS/age-encrypted secrets each machine should have, then drives the appropriate package managers to converge reality to the declaration. Its package backend is pacman/AUR/Flatpak; on NixOS (mandir's primary platform) the pacman backend is inert — mdots' Nix config generation is the live path there. Supports static YAML modules, Lua modules with runtime hardware/service detection, and Nix/home-manager integration.
 
 Full user guide: **[mdots](mdots.md)**
 

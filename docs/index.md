@@ -17,20 +17,22 @@ hide:
 </p>
 
 <p align="center">
-  <a href="https://github.com/kenanpelit/mandir/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License"></a>
+  <a href="https://github.com/Sanatana-Linux/mandir/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License"></a>
   <a href="roadmap/"><img src="https://img.shields.io/badge/status-daily%20driver-success" alt="Status"></a>
-  <a href="https://github.com/kenanpelit/mandir"><img src="https://img.shields.io/badge/built%20on-Smithay-blueviolet" alt="Smithay"></a>
-  <a href="https://github.com/kenanpelit/mandir/actions"><img src="https://github.com/kenanpelit/mandir/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Sanatana-Linux/mandir"><img src="https://img.shields.io/badge/built%20on-Smithay-blueviolet" alt="Smithay"></a>
+  <a href="https://github.com/Sanatana-Linux/mandir/actions"><img src="https://github.com/Sanatana-Linux/mandir/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
 <blockquote align="center">
-  <p><em>Mandir is a deeply personal Linux desktop environment built by a single
-  human amplified by AI — an experiment in whether one person can design,
-  implement, and maintain a complete modern desktop stack alone.</em></p>
+  <p><em>Mandir is Sanatana Linux's desktop — a fork of margo, reshaped around
+  independent workspaces, a 22-layout catalogue, awesome-style keybindings and
+  a Nix-first install. One integrated Rust stack: compositor, shell, login,
+  portals and tools.</em></p>
 </blockquote>
 
 **mandir** is a Wayland compositor in the dwl/dwm tradition — Rust + [Smithay],
-tags instead of workspaces, an 11-layout tiling catalogue. But mandir ships
+independent workspaces instead of multi-select tags, and a 22-layout tiling
+catalogue (deck by default). But mandir ships
 something the others don't: **[mshell](#the-shell-mshell)**, a complete GTK4
 desktop shell — bars, 50-plus widgets, an app launcher, a dashboard,
 quick-settings, notifications, OSD, a lock screen, and a settings app — all
@@ -66,8 +68,8 @@ piece and themed as one piece.
 | Native screenshot portal | ✅ mandir-portal | xdp-gnome | xdph | — |
 | Material You from wallpaper | ✅ matugen | BYO | BYO | BYO |
 | Blue-light filter (built-in) | ✅ twilight | — | hyprsunset | — |
-| Tags (not workspaces) | ✅ 9 multi-select | columns | workspaces | ✅ dwm tags |
-| Tiling layouts | 11 | scrollable + tabs | 4 + Lua layouts | 14 + overview |
+| Workspaces | ✅ 9 independent | columns | workspaces | ✅ dwm tags |
+| Tiling layouts | 22 | scrollable + tabs | 4 + Lua layouts | 14 + overview |
 | Embedded scripting | ✅ Rhai | — | ✅ Lua | — |
 | Hot-reload everything | ✅ `mctl reload` | ✅ | ✅ | ✅ |
 | [Wayland protocols](protocol-comparison.md)² | 58 | 41 | 69 | ~55 |
@@ -85,13 +87,13 @@ and works out of the box.
 
 ## The compositor
 
-- **Tags, not workspaces.** Nine multi-select tags, dwm-style: press the same tag twice to bounce back, view a union of several at once, pin tags to a home monitor, or regex-match windows into tags at map time.
-- **Layouts that remember.** Tile, scroller, grid, monocle, deck, dwindle, center / right mirrors, a global overview — a **floating** layout for a classic stacking desktop, and **mosaic**, [GNOME's content-aware self-arranging concept](https://blogs.gnome.org/tbernard/2023/07/26/rethinking-window-management/): windows keep their own size instead of a fixed grid, drag one onto another to swap places, and one that no longer fits moves itself to an empty tag. Each tag keeps its own layout; switch tags and the layout follows.
+- **Independent workspaces.** Nine workspaces, one viewed per monitor and exactly one home per window: press the current workspace's number to bounce back to the previous one, pin workspaces to a home monitor, or regex-match windows into workspaces at map time.
+- **Layouts that remember.** Twenty-two layouts per workspace — tile, deck (the default), scroller, grid, monocle, dwindle, spiral, cascade, thrizen, equalarea, termfair, mstab, center mirrors, a global overview, a **floating** stacking desktop, and **mosaic**, [GNOME's content-aware self-arranging concept](https://blogs.gnome.org/tbernard/2023/07/26/rethinking-window-management/): windows keep their own size, drag one onto another to swap places, and one that no longer fits moves itself to an empty workspace. Each workspace keeps its own layout.
 - **Animations done right.** Niri-style spring physics with mid-flight retarget for window movement; tuned bezier curves for open / close / tag / focus / layer transitions. Drop shadows, rounded corners, focus-fade opacity, optional rounded screen corners.
 - **Modern protocol stack.** DMA-BUF screencopy, `pointer_constraints` + `relative_pointer` for FPS games, `xdg_activation` with anti-focus-steal, runtime `wlr_output_management` (mode + position apply live), VBlank-accurate `presentation-time`, `wp_color_management_v1` for HDR-aware clients. See the [protocol comparison](protocol-comparison.md).
-- **Window rules with PCRE2.** Float password prompts, pin apps to tags, blackout password managers from screencasts, force CSD per-app — all by `app_id` / `title` regex.
+- **Window rules with PCRE2.** Float password prompts, pin apps to workspaces, blackout password managers from screencasts, force CSD per-app — all by `app_id` / `title` regex.
 - **Embedded scripting.** Drop `~/.config/mandir/init.rhai`; call any compositor action from a sandboxed Rhai interpreter and hook `on_focus_change` / `on_tag_switch` / `on_window_open` / `on_window_close`. Plugins via `~/.config/mandir/plugins/<name>/`.
-- **Hot-reload + DRM hotplug.** `mctl reload` (or Super+Ctrl+R) re-applies rules, keybinds, monitor topology, animation curves, and gestures with no logout. Dock / undock and multi-monitor hotplug work cleanly.
+- **Hot-reload + DRM hotplug.** `mctl reload` (or Super+R) re-applies rules, keybinds, monitor topology, animation curves, and gestures with no logout. Dock / undock and multi-monitor hotplug work cleanly.
 - **Scriptable Unix-socket IPC.** A single control socket (`$MANDIR_SOCKET`) speaks `get` / `watch` / `dispatch` as newline-delimited JSON — drive or observe the compositor from any language (`mctl`, `socat`, a script), no Wayland client needed. Third-party bars (sfwbar, ironbar) still get the standard `ext-workspace` + `foreign-toplevel-list` protocols. (The legacy `dwl-ipc-v2` + the polled `state.json` were removed.)
 
 ## The shell (mshell)
@@ -100,8 +102,8 @@ A GTK4 + relm4 desktop shell that subscribes to mandir's IPC socket (`watch stat
 its state live. Everything below is configured from a single YAML profile — no
 scripting glue.
 
-- **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, twilight, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a Mullvad **VPN** pill (with a built-in DNS / Blocky section), a native **AI** assistant (multi-provider streaming chat with live model discovery), system-update count, clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, IP, notes, tray — arrange any of them in any slot.
-- **App launcher with ~15 providers.** Apps (fuzzy + frecency), calculator, window switcher, SSH, clipboard, emoji, symbols, web search, Arch packages, audio devices, Bluetooth, power actions, scripts, settings deep-links — with Tab provider cycling, pin/unpin, exact-match toggle, and quick-activate keys.
+- **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, twilight, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a Mullvad **VPN** pill (with a built-in DNS / Blocky section), a native **AI** assistant (multi-provider streaming chat with live model discovery), clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, IP, notes, tray — arrange any of them in any slot.
+- **App launcher with ~15 providers.** Apps (fuzzy + frecency), calculator, window switcher, SSH, clipboard, emoji, symbols, web search, audio devices, Bluetooth, power actions, scripts, settings deep-links — with Tab provider cycling, pin/unpin, exact-match toggle, and quick-activate keys.
 - **Dashboard + quick-settings.** A hero clock, calendar + weather, an at-a-glance "overview intelligence" card, connectivity, audio, system status, media — plus a quick-action grid (airplane, nightlight, color picker, lock, logout, reboot, shutdown).
 - **Material You theming.** matugen extracts a palette from your wallpaper and recolours the whole shell **and** the compositor's window borders. Wallpaper rotation, dark/light, and a live theme picker are built in.
 - **Built-in twilight.** A blue-light filter with Auto / Manual / Static / Schedule modes, live temperature preview, and schedule presets — no `wlsunset`/`hyprsunset` needed.
@@ -126,23 +128,27 @@ mandir session needs **no `xdg-desktop-portal-gnome`** at all:
 
 ## Install
 
-Arch / CachyOS — straight from the AUR:
+Nix-first — mandir is developed on NixOS and package management stays in
+the terminal (the desktop ships no package manager):
 
 ```bash
-paru -S mandir-git        # or: yay -S mandir-git
+nix run github:Sanatana-Linux/mandir   # run the compositor
+nix build github:Sanatana-Linux/mandir # the whole stack in ./result
 ```
 
-Any distro — the bundled installer:
+On NixOS, enable `programs.mandir` from the flake's
+`nixosModules.mandir` (and `homeManagerModules.mandir` for declarative
+config). Anywhere else, the generic source installer builds the local
+tree and installs to `/usr`:
 
 ```bash
-git clone https://github.com/kenanpelit/mandir
+git clone https://github.com/Sanatana-Linux/mandir
 cd mandir
-./install.sh            # detects your distro: Arch/CachyOS or Ubuntu/Debian
+./install.sh            # build + install (needs GTK >= 4.20)
 ```
 
-One installer builds, installs, and uninstalls mandir. See the
-[install guide](install.md) for the per-distro details (and the GTK ≥ 4.20
-requirement on Debian/Ubuntu).
+See the [install guide](install.md) for the NixOS module, home-manager
+module, and source-install details.
 
 ## Where to next
 
@@ -152,7 +158,7 @@ requirement on Debian/Ubuntu).
 
     ---
 
-    `install.sh` for Arch/CachyOS or Ubuntu, source build, or Nix flake.
+    Nix flake / NixOS module first, generic source installer second.
 
     [:octicons-arrow-right-24: Install guide](install.md)
 
@@ -160,7 +166,7 @@ requirement on Debian/Ubuntu).
 
     ---
 
-    `~/.config/mandir/config.conf` — tags, rules, keys, animations.
+    `~/.config/mandir/config.conf` — workspaces, rules, keys, animations.
 
     [:octicons-arrow-right-24: Configuration](configuration.md) · [Full reference](config-reference.md)
 
@@ -207,7 +213,7 @@ scripts. The whole shell recolours itself from your wallpaper.
 
 <div class="grid" markdown>
 
-![Tiling layouts — 11 layouts, remembered per tag](assets/layout.webp){ loading=lazy }
+![Tiling layouts — 22 layouts, remembered per workspace](assets/layout.webp){ loading=lazy }
 
 ![System monitor — CPU, memory, and the top processes](assets/cpu.webp){ loading=lazy }
 

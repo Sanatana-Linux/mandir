@@ -12,9 +12,9 @@ mctl actions --verbose   # the always-current dispatch-action catalogue
 ```
 
 > **Full annotated reference:** every knob with inline commentary lives at
-> <https://kenanpelit.github.io/mandir/config-reference/>, rendered from
-> [`mandir/src/config.example.conf`](https://github.com/kenanpelit/mandir/blob/main/mandir/src/config.example.conf)
-> (also installed at `/usr/share/doc/mandir-git/config.example.conf`). This page
+> <https://sanatana-linux.github.io/mandir/config-reference/>, rendered from
+> [`mandir/src/config.example.conf`](https://github.com/Sanatana-Linux/mandir/blob/main/mandir/src/config.example.conf)
+> (also installed at `/usr/share/doc/mandir/config.example.conf`). This page
 > is the structured guide to the high-traffic options.
 
 ## Includes & multi-file configs
@@ -112,14 +112,15 @@ test, so every action mandir accepts is listed.
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `view` | `<MASK>` | Switch to tag(s) by bitmask. Pressing the same tag twice toggles to the previously active tag when `view_current_to_back = 1` (dwl/mango alt-tab-for-tags pattern). Mask is 1&lt;&lt;(tag-1) → tag 1=1, tag 8=128. |
-| `toggleview` | `<MASK>` | Add or remove a tag from the active set (multi-tag view). |
-| `tag`, `tagsilent` | `<MASK>` | Move the focused window to tag(s); user stays on the current tag. dwm/dwl style. Use `tagview` to follow the window to its new tag. |
-| `tagview`, `tag_view`, `tag-view`, `movetagview` | `<MASK>` | Move the focused window AND switch to that tag (Hyprland follow). |
-| `toggletag` | `<MASK>` | Add or remove a tag from the focused window's mask. |
-| `tagall` |  | Show every tag at once (mask = 2^32-1). |
+| `view` | `<MASK>` | Switch to a workspace by bitmask (single workspace). Pressing the same tag twice toggles to the previously active tag when `view_current_to_back = 1` (dwl/mango alt-tab-for-tags pattern). Mask is 1&lt;&lt;(tag-1) → tag 1=1, tag 8=128. |
+| `toggleview` | `<MASK>` | Legacy alias of `view`: workspaces are independent, there is no union view. Pressing the currently-viewed workspace bounces back to the previous one. |
+| `tag`, `tagsilent` | `<MASK>` | Move the focused window to a workspace; user stays on the current workspace. dwm/dwl style. Use `tagview` to follow the window to its new tag. |
+| `tagview`, `tag_view`, `tag-view`, `movetagview` | `<MASK>` | Move the focused window AND switch to its workspace (Hyprland follow). |
+| `toggletag` | `<MASK>` | Legacy alias of `tag`: a window has exactly one home workspace. |
+| `tagall` |  | No-op: independent workspaces have no all-workspaces view. |
 | `viewtoleft`, `viewtoleft_have_client` |  | Cycle view to the previous occupied tag on the focused monitor. |
 | `viewtoright`, `viewtoright_have_client` |  | Cycle view to the next occupied tag on the focused monitor. |
+| `viewback` |  | Go back to the previously viewed workspace. awesome's tag-history restore (Mod4+Escape). Equivalent to pressing the current workspace's own `view` bind again. |
 | `view_insert` | <code>&lt;prev&#124;next&gt;</code> | View the adjacent tag if empty, else insert a fresh empty tag and switch to it. Ported from mango 0.16.1. If the neighbouring tag already has windows, a new empty tag is inserted before (`prev`) or after (`next`) the current one — every later tag's clients and per-tag layout state shift up by one — and you land on it. No-op if the current view isn't a single tag, or there's no room to shift into (the last tag is already occupied). |
 | `tagtoleft` |  | Move the focused window to the previous tag. |
 | `tagtoright` |  | Move the focused window to the next tag. |
@@ -147,8 +148,8 @@ test, so every action mandir accepts is listed.
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, scroller, grid, monocle, deck, center_tile, right_tile, tgmix, dwindle, floating, mosaic. |
-| `switch_layout` |  | Cycle through the `circle_layout` config list. |
+| `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, scroller, grid, monocle, deck, center_tile, right_tile, tgmix, dwindle, floating, mosaic, cascade, cascade_tile, thrizen, equalarea, termfair, mstab, spiral, vstack, hstack, top_tile, centerwork_h. |
+| `switch_layout` |  | Cycle through the `circle_layout` config list (-1 arg = previous). |
 | `setlayoutindex` | `<INDEX>` | Switch the current tag's layout by 0-based index (arg 1). Same index space as `mctl layout <N>` and the `layouts` array in the state snapshot. `setlayout <name>` is more stable across config changes. |
 | `incnmaster` | `<DELTA>` | Change the master-slot count (+1 / -1) for the current tag. |
 | `setmfact` | `<DELTA>` | Adjust the master factor for the current tag (e.g. 0.05 / -0.05). Floating-point delta — clamped to [0.05, 0.95]. |
@@ -337,8 +338,8 @@ layerrule = animation_type_open:slide_left, animation_type_close:slide_left, lay
 
 ## See also
 
-- **Full annotated reference:** <https://kenanpelit.github.io/mandir/config-reference/>
-- **Configuration walkthrough (site):** <https://kenanpelit.github.io/mandir/configuration/>
+- **Full annotated reference:** <https://sanatana-linux.github.io/mandir/config-reference/>
+- **Configuration walkthrough (site):** <https://sanatana-linux.github.io/mandir/configuration/>
 - **Companion tools (`mctl`/`mlayout`/`mscreenshot`/`mlogind`/`mpower`):**
-  <https://kenanpelit.github.io/mandir/companion-tools/>
-- **Scripting (`init.rhai`):** <https://kenanpelit.github.io/mandir/scripting/>
+  <https://sanatana-linux.github.io/mandir/companion-tools/>
+- **Scripting (`init.rhai`):** <https://sanatana-linux.github.io/mandir/scripting/>

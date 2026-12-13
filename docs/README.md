@@ -1,7 +1,7 @@
 # docs/
 
 This folder is the source of the documentation site
-(<https://kenanpelit.github.io/mandir/>, built by `mkdocs build --strict` in
+(<https://sanatana-linux.github.io/mandir/>, built by `mkdocs build --strict` in
 `.github/workflows/docs.yml`; the page list is `nav:` in `mkdocs.yml`). This
 README is the one file the site leaves out — it is the "what's in this folder"
 index GitHub shows when you browse `/docs/`.

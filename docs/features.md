@@ -116,7 +116,7 @@ Standalone tools that ship with mandir. Full guide:
 | `mlogind` | Login / display manager (PAM); GTK4 multi-monitor greeter by default. |
 | `mgreet` | GTK4 graphical login greeter for `mlogind` — per-output, matugen-themed. |
 | `mlayout` | Saved tiling-layout snapshots. |
-| `mdots` | Declarative Arch package + dotfiles manager (pacman/AUR/Flatpak/Nix, SOPS/age secrets). |
+| `mdots` | Declarative dotfiles manager with a pacman/AUR/Flatpak backend (Linux terminal tool; on NixOS its Nix config generation is the live path and the pacman backend is inert), SOPS/age secrets. |
 | `start-mandir` | Hang-aware session supervisor (systemd watchdog, restart backoff). |
 
 ## Configuration & IPC

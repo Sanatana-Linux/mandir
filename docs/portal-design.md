@@ -157,13 +157,13 @@ sticks around for the session.
 * `pipewire = "0.8"` — for M2 only; gate behind `--features
   screencast`
 * `slurp` + `grim` runtime dependencies (already optdepends on
-  mandir-git)
+  the mandir flake)
 
 ## How packagers ship this
 
 Once M1 lands:
 
-* mandir-git PKGBUILD installs `/usr/lib/mandir/mandir-portal` and
+* the flake and install.sh install `/usr/lib/mandir/mandir-portal` and
   `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service`
 * Updates `/usr/share/xdg-desktop-portal/mandir-portals.conf` to
   switch `org.freedesktop.impl.portal.Screenshot=mandir`.

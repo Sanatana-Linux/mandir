@@ -29,7 +29,7 @@ sudo install -m755 target/release/mandir-portal /usr/lib/mandir/mandir-portal
 
 (The package installs the `.portal`, D-Bus activation, and systemd unit
 alongside it.) See [`mshellshare`](../mshellshare/) for the shell-side portal
-screencast helper, and the [portal design notes](https://kenanpelit.github.io/mandir/portal-design/)
+screencast helper, and the [portal design notes](https://sanatana-linux.github.io/mandir/portal-design/)
 for the architecture.
 
 ## License

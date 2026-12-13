@@ -53,7 +53,7 @@ rules). Control and introspect the running compositor with
 ## Documentation
 
 Full docs — configuration, the action reference, design notes — live at
-**<https://kenanpelit.github.io/mandir/>**. The repo [README](../README.md) is
+**<https://sanatana-linux.github.io/mandir/>**. The repo [README](../README.md) is
 the top-level tour.
 
 ## License

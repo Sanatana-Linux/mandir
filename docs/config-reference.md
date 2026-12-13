@@ -3,9 +3,9 @@
 The complete annotated reference config — every knob mandir exposes, with
 inline commentary explaining both syntax and the *why* behind each
 setting. This is the same file you get at
-`/usr/share/doc/mandir-git/config.example.conf` after installing the
+`/usr/share/doc/mandir/config.example.conf` after installing the
 package, and it lives in source at
-[`mandir/src/config.example.conf`](https://github.com/kenanpelit/mandir/blob/main/mandir/src/config.example.conf).
+[`mandir/src/config.example.conf`](https://github.com/Sanatana-Linux/mandir/blob/main/mandir/src/config.example.conf).
 
 Strip what you don't need; everything has a sane built-in default, so
 blank entries fall back to the compiled-in value.

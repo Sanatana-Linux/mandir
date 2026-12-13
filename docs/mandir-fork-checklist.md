@@ -49,6 +49,14 @@ where practical.
       custom layouts plus fibonacci-spiral/BSP exotics. Wired into
       the dispatcher, settings picker, layout menus and IPC state.
 
+- [x] Repo created at https://github.com/Sanatana-Linux/mandir (public)
+      and the full history pushed; documentation rewritten for mandir
+      (README, mkdocs pages, wiki, man URLs, install/contributing/
+      features/widgets/configuration spot-fixes; generated action
+      tables regenerated from the catalogue). Historical records
+      (CHANGELOG, superpowers specs/plans, roadmap bodies) are
+      preserved as the upstream record.
+
 ## Deviations / notes
 
 - Item 8 keeps the internal tag **bitmask encoding** (device/driver
