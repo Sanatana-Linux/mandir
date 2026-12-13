@@ -20,6 +20,7 @@
   libgudev,
   pcre2, # regex crate PCRE backend → window-rule regexes
   pam, # mlock / mlogind PAM auth
+  aws-lc, # system AWS-LC for aws-lc-sys (newer nixpkgs rust builder forces system mode)
   cairo, # mlock software renderer
   pango, # text shaping (mlock + mshell)
   dbus,
@@ -102,6 +103,7 @@ in
         pcre2
         # auth + text + ipc (mlock, mlogind, mshell)
         pam
+        aws-lc
         cairo
         pango
         glib
@@ -128,7 +130,7 @@ in
       ]
       ++ lib.optionals enableXWayland [xwayland];
 
-    # Three cargo invocations, exactly the PKGBUILD's build() groups — do NOT
+    # Three cargo invocations, exactly install.sh's build groups — do NOT
     # merge them into one (which is what buildRustPackage's default build
     # does on a virtual workspace). Cargo unifies features per invocation:
     # building the shell crates together with the compositor turns on
@@ -136,7 +138,7 @@ in
     # drives zbus on async-io and never starts a Tokio runtime — panics at
     # startup ("there is no reactor running"). mtune gets its own
     # invocation for the same reason (async-io zbus, its own GStreamer
-    # stack). The PKGBUILD's build() says which crate belongs where and why.
+    # stack). scripts/build-groups.sh says which crate belongs where and why.
     buildPhase = ''
       runHook preBuild
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
@@ -189,7 +191,7 @@ in
         "$out/share/polkit-1/actions/org.mandir.mshell.privileged.policy"
       usr "$out/share/polkit-1/actions/org.mandir.mshell.privileged.policy"
 
-      # Session: the uwsm-managed entry only (the PKGBUILD's package() says
+      # Session: the uwsm-managed entry only (install.sh's layout says
       # why the bare `Exec=mandir` entry is not offered).
       install -Dm755 contrib/sessions/mandir-uwsm-session "$out/bin/mandir-uwsm-session"
       install -Dm755 contrib/sessions/mandir-session "$out/bin/mandir-session"
