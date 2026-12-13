@@ -24,7 +24,6 @@ pub mod ufw;
 pub mod validate;
 
 use std::ffi::{OsStr, OsString};
-use std::path::PathBuf;
 pub use ufw::UfwOp;
 pub use validate::{BootTarget, FanLevel, PAUSE_PROTECTED, SelfTest, Signal, pause_protected};
 

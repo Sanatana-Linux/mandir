@@ -1309,13 +1309,19 @@ mod apply_tests {
             count(|e| matches!(e, MandirEvent::CreateWorkspaceV2 { .. })),
             9
         );
-        assert_eq!(count(|e| matches!(e, MandirEvent::MonitorAddedV2 { .. })), 2);
+        assert_eq!(
+            count(|e| matches!(e, MandirEvent::MonitorAddedV2 { .. })),
+            2
+        );
         assert_eq!(count(|e| matches!(e, MandirEvent::OpenWindow { .. })), 3);
         assert_eq!(
             count(|e| matches!(e, MandirEvent::WorkspaceV2 { id: 1, .. })),
             1
         );
-        assert_eq!(count(|e| matches!(e, MandirEvent::ActiveWindowV2 { .. })), 1);
+        assert_eq!(
+            count(|e| matches!(e, MandirEvent::ActiveWindowV2 { .. })),
+            1
+        );
     }
 
     #[test]

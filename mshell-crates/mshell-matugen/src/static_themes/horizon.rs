@@ -1,4 +1,4 @@
-use crate::json_struct::{color, Base16, Colors, MShell, MatugenTheme, Palettes};
+use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
 
 /// `Horizon` — dark theme imported from the community palette
 /// collection (noctalia format). M3 roles map from the palette's `m*`

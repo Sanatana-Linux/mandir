@@ -865,9 +865,9 @@ fn start_dbus_services(event_loop: &EventLoop<'static, MandirState>, mandir: &mu
         let (intr_tx, intr_rx) = calloop::channel::channel::<IntrospectToCompositor>();
         let (resp_tx, resp_rx) = async_channel::unbounded::<CompositorToIntrospect>();
 
-        match event_loop
-            .handle()
-            .insert_source(intr_rx, move |event, _, state: &mut MandirState| {
+        match event_loop.handle().insert_source(
+            intr_rx,
+            move |event, _, state: &mut MandirState| {
                 if let calloop::channel::Event::Msg(IntrospectToCompositor::GetWindows) = event {
                     let mut map: HashMap<u64, WindowProperties> = HashMap::new();
                     for c in &state.clients {
@@ -886,7 +886,8 @@ fn start_dbus_services(event_loop: &EventLoop<'static, MandirState>, mandir: &mu
                     }
                     let _ = resp_tx.try_send(CompositorToIntrospect::Windows(map));
                 }
-            }) {
+            },
+        ) {
             Err(e) => {
                 warn!("Introspect calloop source insert failed: {e}");
             }
@@ -942,9 +943,9 @@ fn start_dbus_services(event_loop: &EventLoop<'static, MandirState>, mandir: &mu
 
         let (shot_tx, shot_rx) = calloop::channel::channel::<ScreenshotToCompositor>();
 
-        match event_loop
-            .handle()
-            .insert_source(shot_rx, move |event, _, state: &mut MandirState| {
+        match event_loop.handle().insert_source(
+            shot_rx,
+            move |event, _, state: &mut MandirState| {
                 let calloop::channel::Event::Msg(msg) = event else {
                     return;
                 };
@@ -1038,7 +1039,8 @@ fn start_dbus_services(event_loop: &EventLoop<'static, MandirState>, mandir: &mu
                         let _ = reply.try_send(None);
                     }
                 }
-            }) {
+            },
+        ) {
             Err(e) => {
                 warn!("Screenshot calloop source insert failed: {e}");
             }
@@ -1556,12 +1558,15 @@ fn main() -> Result<()> {
     let socket_source = smithay::wayland::socket::ListeningSocketSource::new_auto()?;
     let socket_name = socket_source.socket_name().to_os_string();
     loop_handle
-        .insert_source(socket_source, |client_stream, _, state: &mut MandirState| {
-            state
-                .display_handle
-                .insert_client(client_stream, Arc::new(MandirClientData::default()))
-                .ok();
-        })
+        .insert_source(
+            socket_source,
+            |client_stream, _, state: &mut MandirState| {
+                state
+                    .display_handle
+                    .insert_client(client_stream, Arc::new(MandirClientData::default()))
+                    .ok();
+            },
+        )
         .map_err(|e| anyhow::anyhow!("socket source: {e}"))?;
 
     // Expose our socket to child processes.

@@ -1,4 +1,4 @@
-use crate::json_struct::{color, Base16, Colors, MShell, MatugenTheme, Palettes};
+use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
 
 /// Mandir — Dracula-family purple surfaces and accents with One Dark's softer
 /// foreground. Shipped as "One Mandir" until 4.3.0 replaced the brighter

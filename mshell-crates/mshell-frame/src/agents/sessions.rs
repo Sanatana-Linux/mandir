@@ -559,7 +559,9 @@ pub(crate) fn focus_session(pid: u32) -> bool {
         .collect();
     let parent = |p: u32| proc_stat(p).as_deref().and_then(stat_ppid);
     match window_for_process(anchor, &windows, parent) {
-        Some(id) => mshell_mandir_client::ctl::dispatch("focuswindowid", &[&id.to_string()]).is_ok(),
+        Some(id) => {
+            mshell_mandir_client::ctl::dispatch("focuswindowid", &[&id.to_string()]).is_ok()
+        }
         None => false,
     }
 }

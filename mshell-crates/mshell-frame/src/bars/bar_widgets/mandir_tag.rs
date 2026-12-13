@@ -350,7 +350,10 @@ impl Component for MandirTagModel {
                 // visible result is observed via the next state push.
                 let id = self.workspace.id.get();
                 if !(1..=32).contains(&id) {
-                    warn!(id, "MandirTag: out-of-range workspace id, skipping dispatch");
+                    warn!(
+                        id,
+                        "MandirTag: out-of-range workspace id, skipping dispatch"
+                    );
                     return;
                 }
                 let mask = 1u32 << (id - 1) as u32;

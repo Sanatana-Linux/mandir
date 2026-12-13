@@ -519,16 +519,17 @@ impl MandirState {
             return;
         }
         c.resume_scheduled = true;
-        self.loop_handle.insert_idle(move |state: &mut MandirState| {
-            let Some(c) = state.ipc.conns.get_mut(&token) else {
-                return;
-            };
-            c.resume_scheduled = false;
-            let mut budget = MAX_LINES_PER_WAKEUP;
-            if state.ipc_process_lines(token, &mut budget) {
-                state.ipc_schedule_resume(token);
-            }
-        });
+        self.loop_handle
+            .insert_idle(move |state: &mut MandirState| {
+                let Some(c) = state.ipc.conns.get_mut(&token) else {
+                    return;
+                };
+                c.resume_scheduled = false;
+                let mut budget = MAX_LINES_PER_WAKEUP;
+                if state.ipc_process_lines(token, &mut budget) {
+                    state.ipc_schedule_resume(token);
+                }
+            });
     }
 
     fn ipc_handle_request(&mut self, token: u32, line: &str) {

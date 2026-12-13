@@ -73,9 +73,7 @@ fn toggletag_skips_the_fade_when_animations_are_disabled() {
     fx.server.state.config.animations = false;
 
     let home_tags = fx.server.state.clients[0].tags;
-    fx.server
-        .state
-        .toggle_client_tag(home_tags.rotate_left(1));
+    fx.server.state.toggle_client_tag(home_tags.rotate_left(1));
 
     assert!(
         fx.server.state.closing_clients.is_empty(),

@@ -147,7 +147,10 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let base = dir.join("mandir-ipc.sock");
         let _live = UnixListener::bind(&base).unwrap();
-        assert_eq!(choose_socket_path(&base, 42), dir.join("mandir-ipc-42.sock"));
+        assert_eq!(
+            choose_socket_path(&base, 42),
+            dir.join("mandir-ipc-42.sock")
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

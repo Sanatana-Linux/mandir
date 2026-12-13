@@ -703,8 +703,8 @@ pub fn edge_scroller_decision(
 #[cfg(test)]
 mod decision_tests {
     use super::{
-        carousel_step, carousel_step_within, edge_scroller_decision, gather_wrap_len,
-        transition_forward, EdgeOutcome,
+        EdgeOutcome, carousel_step, carousel_step_within, edge_scroller_decision, gather_wrap_len,
+        transition_forward,
     };
     use crate::layout::LayoutId;
 

@@ -340,9 +340,9 @@ impl MandirState {
         let layout_names = LAYOUT_NAMES
             .get_or_init(|| {
                 crate::layout::LayoutId::all_tileable()
-                .iter()
-                .map(|l| serde_json::Value::String(l.name().to_string()))
-                .collect()
+                    .iter()
+                    .map(|l| serde_json::Value::String(l.name().to_string()))
+                    .collect()
             })
             .clone();
 

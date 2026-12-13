@@ -4,7 +4,7 @@
 //! detailed menu. The data comes from the shared services / polls (see
 //! the dashboard's live feeds), only while this tab is on screen.
 
-use super::card::{empty_label, value_label, Card, GAP};
+use super::card::{Card, GAP, empty_label, value_label};
 use super::layout::{self, Slot};
 use super::sparkline::Sparkline;
 use crate::frame::MenuId;

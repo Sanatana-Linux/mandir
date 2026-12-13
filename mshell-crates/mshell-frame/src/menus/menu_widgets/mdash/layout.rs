@@ -124,15 +124,7 @@ mod tests {
 
     #[test]
     fn system_every_subset_tiles_without_holes() {
-        let cards = [
-            Cpu,
-            Memory,
-            Temperature,
-            Disk,
-            Battery,
-            Network,
-            AiUsage,
-        ];
+        let cards = [Cpu, Memory, Temperature, Disk, Battery, Network, AiUsage];
         for mask in 0u32..256 {
             let shown: Vec<_> = cards
                 .iter()

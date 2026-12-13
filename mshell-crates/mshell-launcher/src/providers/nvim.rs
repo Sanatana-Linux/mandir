@@ -605,7 +605,10 @@ mod tests {
             session: None,
             used: SystemTime::UNIX_EPOCH,
         };
-        let ps = vec![mk("dots", "/home/u/mandir/dots"), mk("mandir", "/repo/mandir")];
+        let ps = vec![
+            mk("dots", "/home/u/mandir/dots"),
+            mk("mandir", "/repo/mandir"),
+        ];
         let empty = rank(&ps, "");
         assert_eq!(empty[0].0.name, "dots");
         let hits = rank(&ps, "mandir");

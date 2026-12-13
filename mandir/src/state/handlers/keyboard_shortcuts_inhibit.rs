@@ -34,7 +34,8 @@ impl KeyboardShortcutsInhibitHandler for MandirState {
         // never honours an inhibitor; a window rule
         // `allow_shortcuts_inhibit:0` refuses it per client. Layer
         // surfaces follow the global setting only.
-        let allowed = self.config.allow_shortcuts_inhibit == mandir_config::ShortcutsInhibit::Enable
+        let allowed = self.config.allow_shortcuts_inhibit
+            == mandir_config::ShortcutsInhibit::Enable
             && self
                 .client_idx_for_surface(&surface)
                 .is_none_or(|idx| self.clients[idx].allow_shortcuts_inhibit);

@@ -225,7 +225,10 @@ impl BackendData {
 
 // ── Entry point ───────────────────────────────────────────────────────────────
 
-pub fn run(state: &mut MandirState, event_loop: &mut EventLoop<'static, MandirState>) -> Result<()> {
+pub fn run(
+    state: &mut MandirState,
+    event_loop: &mut EventLoop<'static, MandirState>,
+) -> Result<()> {
     // ── 1. Open libseat session ───────────────────────────────────────────────
     let (mut session, session_notifier) =
         LibSeatSession::new().map_err(|e| anyhow::anyhow!("libseat session failed: {e}"))?;

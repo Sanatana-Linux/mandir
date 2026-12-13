@@ -306,7 +306,9 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
                 let warn_count = state
                     .last_reload_diagnostics
                     .iter()
-                    .filter(|d| matches!(d.severity, mandir_config::diagnostics::Severity::Warning,))
+                    .filter(
+                        |d| matches!(d.severity, mandir_config::diagnostics::Severity::Warning,),
+                    )
                     .count();
                 if warn_count > 0 {
                     tracing::info!("config reloaded with {warn_count} warning(s)");
@@ -448,11 +450,13 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
                                     Some(())
                                 }
                                 "manual" => {
-                                    state.config.twilight_mode = mandir_config::TwilightMode::Manual;
+                                    state.config.twilight_mode =
+                                        mandir_config::TwilightMode::Manual;
                                     Some(())
                                 }
                                 "static" => {
-                                    state.config.twilight_mode = mandir_config::TwilightMode::Static;
+                                    state.config.twilight_mode =
+                                        mandir_config::TwilightMode::Static;
                                     Some(())
                                 }
                                 "schedule" => {
@@ -670,8 +674,7 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
                 let current = state.clients[cidx].tags;
                 // Independent workspaces: the surgery result is
                 // normalised to the single workspace it names.
-                let new =
-                    crate::single_workspace_mask((current & arg.i as u32) ^ arg.i2 as u32);
+                let new = crate::single_workspace_mask((current & arg.i as u32) ^ arg.i2 as u32);
                 if new != 0 {
                     state.animate_tag_departure(cidx);
                     state.clients[cidx].old_tags = state.clients[cidx].tags;

@@ -494,7 +494,9 @@ fn apply(widgets: &MtuneModelWidgets, model: &MtuneModel) {
     widgets.label.set_max_width_chars(cfg.label_max_width_chars);
 
     if !model.running {
-        widgets.cover.set_icon_name(Some("org.mandir.Tune-symbolic"));
+        widgets
+            .cover
+            .set_icon_name(Some("org.mandir.Tune-symbolic"));
         widgets.num.set_visible(false);
         widgets.label.set_visible(false);
         widgets.time.set_visible(false);

@@ -8,7 +8,7 @@
 
 use super::fixture::Fixture;
 use crate::session::{
-    apply_to_state, MonitorSnapshot, PertagSnapshot, SessionSnapshot, CURRENT_VERSION,
+    CURRENT_VERSION, MonitorSnapshot, PertagSnapshot, SessionSnapshot, apply_to_state,
 };
 
 fn fixture() -> Fixture {

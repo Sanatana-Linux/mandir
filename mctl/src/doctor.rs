@@ -195,7 +195,11 @@ fn check_version_sync(r: &mut Report, snapshot: Option<&serde_json::Value>) {
 /// Distinct from the on-disk validate below: this is the live truth.
 fn check_runtime_config_errors(r: &mut Report, snapshot: Option<&serde_json::Value>) {
     let Some(snap) = snapshot else {
-        r.line(Level::Warn, "runtime config", "skipped (mandir unreachable)");
+        r.line(
+            Level::Warn,
+            "runtime config",
+            "skipped (mandir unreachable)",
+        );
         return;
     };
     let n = snap

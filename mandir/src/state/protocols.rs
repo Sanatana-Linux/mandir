@@ -319,9 +319,10 @@ impl Protocols {
             config.disable_middle_paste,
             std::sync::atomic::Ordering::Relaxed,
         );
-        let primary_selection = PrimarySelectionState::new_with_filter::<MandirState, _>(dh, |_| {
-            !middle_paste_disabled()
-        });
+        let primary_selection =
+            PrimarySelectionState::new_with_filter::<MandirState, _>(dh, |_| {
+                !middle_paste_disabled()
+            });
         let data_control = DataControlState::new::<MandirState, _>(
             dh,
             Some(&primary_selection),

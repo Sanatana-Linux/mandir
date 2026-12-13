@@ -385,7 +385,6 @@ impl BootTarget {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -659,5 +658,4 @@ mod tests {
             assert!(BootTarget::parse(os(bad)).is_err(), "{bad:?} accepted");
         }
     }
-
 }

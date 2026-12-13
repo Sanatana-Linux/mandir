@@ -14,7 +14,11 @@ use engine::{
 };
 
 #[derive(Parser, Debug)]
-#[command(name = "mvpn", version, about = "Native Mullvad VPN control for mandir")]
+#[command(
+    name = "mvpn",
+    version,
+    about = "Native Mullvad VPN control for mandir"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Option<Cmd>,

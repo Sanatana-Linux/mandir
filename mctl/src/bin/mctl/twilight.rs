@@ -80,7 +80,9 @@ fn twilight_dir() -> std::path::PathBuf {
     // currently expose it — they'll need `mctl reload` after manual
     // edits in that custom location (uncommon enough to defer).
     if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
-        return std::path::PathBuf::from(xdg).join("mandir").join("twilight");
+        return std::path::PathBuf::from(xdg)
+            .join("mandir")
+            .join("twilight");
     }
     if let Ok(home) = std::env::var("HOME") {
         return std::path::PathBuf::from(home)

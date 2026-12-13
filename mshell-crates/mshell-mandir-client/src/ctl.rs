@@ -248,7 +248,12 @@ mod tests {
     #[test]
     fn dispatch_sends_one_frame_and_accepts_ok() {
         let (dir, server) = fake_mandir("{\"ok\":true}\n");
-        dispatch_at(&dir.path().join("mandir-ipc.sock"), "settagset", &["4", "0"]).unwrap();
+        dispatch_at(
+            &dir.path().join("mandir-ipc.sock"),
+            "settagset",
+            &["4", "0"],
+        )
+        .unwrap();
         assert_eq!(server.join().unwrap(), "dispatch settagset 4 0\n");
     }
 

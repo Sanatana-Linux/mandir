@@ -61,10 +61,10 @@ use mshell_config::schema::config::{
     ConfigStoreFields, IconsStoreFields, LauncherStoreFields, PassStoreFields, ThemeStoreFields,
 };
 use mshell_launcher::providers::{
-    BluetoothProvider, CalculatorProvider, CaseConvertProvider,
-    CommandProvider, EmojiProvider, FileSearchProvider, MctlProvider, NvimProvider, PassProvider,
-    PlayerctlProvider, ProviderListProvider, ScriptsProvider, SessionProvider, SettingsProvider,
-    SshProvider, SymbolsProvider, SystemdProvider, TmuxProvider, WebappProvider, WebsearchProvider,
+    BluetoothProvider, CalculatorProvider, CaseConvertProvider, CommandProvider, EmojiProvider,
+    FileSearchProvider, MctlProvider, NvimProvider, PassProvider, PlayerctlProvider,
+    ProviderListProvider, ScriptsProvider, SessionProvider, SettingsProvider, SshProvider,
+    SymbolsProvider, SystemdProvider, TmuxProvider, WebappProvider, WebsearchProvider,
     WireplumberProvider, YoutubeProvider,
 };
 use mshell_launcher::{DisplayItem, FrecencyStore, LauncherItem, LauncherRuntime};

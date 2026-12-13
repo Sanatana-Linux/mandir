@@ -630,7 +630,8 @@ mod tests {
             line,
             "name:eDP-1,width:1920,height:1200,refresh:60,x:320,y:1440,scale:1,rr:1,vrr:1"
         );
-        let cfg = mandir_config::parse_config_str(&format!("monitorrule = {line}\n"), None).unwrap();
+        let cfg =
+            mandir_config::parse_config_str(&format!("monitorrule = {line}\n"), None).unwrap();
         let r = &cfg.monitor_rules[0];
         assert_eq!(r.name.as_deref(), Some("eDP-1"));
         assert_eq!(

@@ -1019,7 +1019,7 @@ pub fn vstack(ctx: &ArrangeCtx) -> ArrangeResult {
     let mut out = Vec::with_capacity(ctx.tiled.len());
     let a = inner_area(ctx);
     stack_evenly(
-        &ctx.tiled,
+        ctx.tiled,
         a.x,
         a.y,
         a.width,
@@ -1034,7 +1034,7 @@ pub fn hstack(ctx: &ArrangeCtx) -> ArrangeResult {
     let mut out = Vec::with_capacity(ctx.tiled.len());
     let a = inner_area(ctx);
     row_evenly(
-        &ctx.tiled,
+        ctx.tiled,
         a.x,
         a.y,
         a.width,
@@ -1169,7 +1169,7 @@ fn split_recursive(
         return;
     }
     let split_w = if golden {
-        depth % 2 == 0
+        depth.is_multiple_of(2)
     } else {
         rect.width >= rect.height
     };
@@ -1207,13 +1207,13 @@ fn split_recursive(
 
 pub fn equalarea(ctx: &ArrangeCtx) -> ArrangeResult {
     let mut out = Vec::with_capacity(ctx.tiled.len());
-    split_recursive(inner_area(ctx), &ctx.tiled, ctx.gaps, false, 0, &mut out);
+    split_recursive(inner_area(ctx), ctx.tiled, ctx.gaps, false, 0, &mut out);
     out
 }
 
 pub fn spiral(ctx: &ArrangeCtx) -> ArrangeResult {
     let mut out = Vec::with_capacity(ctx.tiled.len());
-    split_recursive(inner_area(ctx), &ctx.tiled, ctx.gaps, true, 0, &mut out);
+    split_recursive(inner_area(ctx), ctx.tiled, ctx.gaps, true, 0, &mut out);
     out
 }
 
@@ -1331,7 +1331,7 @@ pub fn centerwork_h(ctx: &ArrangeCtx) -> ArrangeResult {
     let stack_count = n - nm;
     if stack_count == 0 {
         let mut out = Vec::with_capacity(n);
-        row_evenly(&ctx.tiled, a.x, a.y, a.width, a.height, g.gappih, &mut out);
+        row_evenly(ctx.tiled, a.x, a.y, a.width, a.height, g.gappih, &mut out);
         return out;
     }
     let master_h = ((a.height as f32 * ctx.mfact) as i32).max(1);
@@ -1340,7 +1340,7 @@ pub fn centerwork_h(ctx: &ArrangeCtx) -> ArrangeResult {
     let bot_h = (rest - top_h).max(1);
     let master_y = a.y + top_h + g.gappiv;
     let mut out = Vec::with_capacity(n);
-    let top_count = (stack_count + 1) / 2;
+    let top_count = stack_count.div_ceil(2);
     row_evenly(
         &ctx.tiled[..nm],
         a.x,

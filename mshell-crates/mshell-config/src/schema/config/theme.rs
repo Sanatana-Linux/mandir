@@ -250,9 +250,11 @@ mod bundle_tests {
         assert_eq!(b.theme, Themes::TokyoNight);
         assert_eq!(b.mode, MatugenMode::Light);
         assert_eq!(b.wallpapers, ["/w/x.jpg"]);
-        assert!(ThemeBundle::from_current("Now", &theme, None)
-            .wallpapers
-            .is_empty());
+        assert!(
+            ThemeBundle::from_current("Now", &theme, None)
+                .wallpapers
+                .is_empty()
+        );
     }
 
     #[test]

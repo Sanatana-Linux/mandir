@@ -363,7 +363,10 @@ portal /run/user/1000/doc fuse.portal rw 0 0
     #[test]
     fn clean_roots_stay_inside_home() {
         let home = Path::new("/home/u");
-        assert!(safe_clean_root(Path::new("/home/u/.cache/thumbnails"), home));
+        assert!(safe_clean_root(
+            Path::new("/home/u/.cache/thumbnails"),
+            home
+        ));
         assert!(!safe_clean_root(home, home));
         assert!(!safe_clean_root(Path::new("/home/u/../etc"), home));
         assert!(!safe_clean_root(Path::new("/etc"), home));

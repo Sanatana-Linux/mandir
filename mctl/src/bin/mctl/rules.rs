@@ -202,7 +202,11 @@ mod tests {
         }
     }
 
-    fn verdict(r: &mandir_config::WindowRule, appid: &str, title: &str) -> Result<(), &'static str> {
+    fn verdict(
+        r: &mandir_config::WindowRule,
+        appid: &str,
+        title: &str,
+    ) -> Result<(), &'static str> {
         match classify_rule(r, appid, title) {
             Verdict::Match => Ok(()),
             Verdict::Reject(why) => Err(why),

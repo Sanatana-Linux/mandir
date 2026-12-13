@@ -8,7 +8,8 @@ use mshell_config::schema::config::{
 use mshell_osd::toast::{ToastEvent, ToastSeverity, push_toast};
 use mshell_services::mpd::mpd_service;
 use mshell_services::{
-    audio_service, brightness_service, mandir_service, media_service, notification_service, tokio_rt,
+    audio_service, brightness_service, mandir_service, media_service, notification_service,
+    tokio_rt,
 };
 use mshell_session::session_lock::{lock_session, session_locked};
 use mshell_settings::{close_settings, open_settings, open_wizard};

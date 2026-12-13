@@ -204,9 +204,9 @@ fn translate_hyprland_bind(spec: &str, lineno: usize, result: &mut MigrationResu
     };
 
     if mandir_arg.is_empty() {
-        result
-            .output
-            .push_str(&format!("bind = {mandir_mods},{mandir_key},{mandir_action}\n"));
+        result.output.push_str(&format!(
+            "bind = {mandir_mods},{mandir_key},{mandir_action}\n"
+        ));
     } else {
         result.output.push_str(&format!(
             "bind = {mandir_mods},{mandir_key},{mandir_action},{mandir_arg}\n"
@@ -303,9 +303,9 @@ fn translate_sway_bind(spec: &str, lineno: usize, result: &mut MigrationResult) 
     };
 
     if mandir_arg.is_empty() {
-        result
-            .output
-            .push_str(&format!("bind = {mandir_mods},{mandir_key},{mandir_action}\n"));
+        result.output.push_str(&format!(
+            "bind = {mandir_mods},{mandir_key},{mandir_action}\n"
+        ));
     } else {
         result.output.push_str(&format!(
             "bind = {mandir_mods},{mandir_key},{mandir_action},{mandir_arg}\n"

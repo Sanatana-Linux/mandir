@@ -113,7 +113,8 @@ impl MandirState {
                 Some(std::time::Instant::now() + std::time::Duration::from_secs(10));
             self.request_repaint();
         }
-        if let Some((summary, body)) = mandir_config::diagnostics::problem_notification(&diagnostics)
+        if let Some((summary, body)) =
+            mandir_config::diagnostics::problem_notification(&diagnostics)
         {
             tracing::warn!("{summary}: {body}");
             let timer = calloop::timer::Timer::from_duration(std::time::Duration::from_secs(8));

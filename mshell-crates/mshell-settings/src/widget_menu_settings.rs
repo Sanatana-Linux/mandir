@@ -13,13 +13,11 @@ use crate::cc_tiles_settings::{CcTilesSettingsInit, CcTilesSettingsModel};
 use crate::mdash_buttons_settings::{MdashButtonsSettingsInit, MdashButtonsSettingsModel};
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
-use mshell_config::schema::config::{
-    ConfigStoreFields, MenuStoreFields, MenusStoreFields,
-};
+use mshell_config::schema::config::{ConfigStoreFields, MenuStoreFields, MenusStoreFields};
 use mshell_config::schema::position::Position;
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
-use relm4::{gtk, Component, ComponentController, ComponentParts, ComponentSender, Controller};
+use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Controller, gtk};
 
 /// Which menu this settings page targets. The enum carries
 /// everything we need to read / write through `config_manager`

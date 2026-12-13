@@ -30,7 +30,6 @@ use mshell_utils::notifications::spawn_notifications_watcher;
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
-
 // Severity thresholds — kept high so the panel reads calm by
 // default and only fires the alert ladder when something is
 // genuinely worth a look.

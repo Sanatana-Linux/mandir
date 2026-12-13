@@ -39,7 +39,10 @@ use crate::state::MandirState;
 
 const REFRESH_HZ: u32 = 60;
 
-pub fn run(state: &mut MandirState, event_loop: &mut EventLoop<'static, MandirState>) -> Result<()> {
+pub fn run(
+    state: &mut MandirState,
+    event_loop: &mut EventLoop<'static, MandirState>,
+) -> Result<()> {
     let (mut backend, winit_evt) =
         winit::init::<GlesRenderer>().map_err(|e| anyhow::anyhow!("winit init failed: {e}"))?;
 

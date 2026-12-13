@@ -223,7 +223,9 @@ pub(super) fn parse_windowrule(cfg: &mut Config, val: &str, once: bool) -> Resul
             // Tag numbers are 1..=32 → bit 0..=31. Clamp the shift amount:
             // an out-of-range `tags:33` (typo) would otherwise overflow the
             // shift and panic in release (overflow-checks = true).
-            "tags" | "workspace" | "workspaces" => rule.tags = 1u32 << v.parse::<u32>().unwrap_or(1).saturating_sub(1).min(31),
+            "tags" | "workspace" | "workspaces" => {
+                rule.tags = 1u32 << v.parse::<u32>().unwrap_or(1).saturating_sub(1).min(31)
+            }
             // `monitor:eDP-1` (windowrule context) pins a window to the
             // named output. `monitor_name` is the tagrule key spelling
             // for the same concept — accept it as an alias here so a

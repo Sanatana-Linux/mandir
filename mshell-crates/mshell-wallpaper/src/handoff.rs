@@ -383,7 +383,8 @@ pub(crate) fn hand_over(
         return Err(format!("{}: {e}", path.display()));
     }
     let args = set_args(look, fade_ms, &path);
-    let result = mshell_mandir_client::ctl::dispatch_at(&endpoint.socket, "wallpaper_set", &[&args]);
+    let result =
+        mshell_mandir_client::ctl::dispatch_at(&endpoint.socket, "wallpaper_set", &[&args]);
     let _ = std::fs::remove_file(&path);
     result.map_err(|e| e.to_string())
 }

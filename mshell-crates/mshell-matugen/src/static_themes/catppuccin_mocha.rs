@@ -1,4 +1,4 @@
-use crate::json_struct::{color, Base16, Colors, MShell, MatugenTheme, Palettes};
+use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
 
 pub fn catppuccin_mocha(mshell: MShell) -> MatugenTheme {
     MatugenTheme {

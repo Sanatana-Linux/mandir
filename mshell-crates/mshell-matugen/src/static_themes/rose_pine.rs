@@ -1,4 +1,4 @@
-use crate::json_struct::{color, Base16, Colors, MShell, MatugenTheme, Palettes};
+use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
 
 pub fn rose_pine(mshell: MShell) -> MatugenTheme {
     MatugenTheme {

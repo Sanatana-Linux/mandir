@@ -11,7 +11,7 @@ use crate::keybinds::{self, Keybind, Section};
 use relm4::gtk::prelude::{
     BoxExt, ButtonExt, EditableExt, EntryExt, EventControllerExt, OrientableExt, WidgetExt,
 };
-use relm4::{gtk, Component, ComponentParts, ComponentSender};
+use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
 pub(crate) struct KeybindsMenuWidgetModel {
     sections: Vec<Section>,

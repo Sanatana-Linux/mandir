@@ -191,44 +191,6 @@ pub fn require_regular(root: &Sysroot, top: &str, logical: &Path) -> Result<InDi
     Ok(d)
 }
 
-fn read_capped(mut r: impl Read, what: &Path) -> Result<Vec<u8>, Error> {
-    let mut buf = Vec::new();
-    (&mut r)
-        .take(MAX_CONTENT + 1)
-        .read_to_end(&mut buf)
-        .map_err(|e| Error::Io(format!("reading {}: {e}", what.display())))?;
-    if buf.len() as u64 > MAX_CONTENT {
-        return Err(Error::Invalid(format!(
-            "{} is larger than 16 MiB",
-            what.display()
-        )));
-    }
-    Ok(buf)
-}
-
-/// Open a regular file in `d` read-only, re-checking the type on the
-/// open fd (the name could have been swapped after the lstat).
-fn open_regular(d: &InDir, name: &OsStr, shown: &Path) -> Result<File, Error> {
-    let fd = openat(&d.dir, name, libc::O_RDONLY | libc::O_NONBLOCK, 0).map_err(|e| {
-        if e.raw_os_error() == Some(libc::ELOOP) {
-            Error::Refused(format!("refusing {}: a symlink", shown.display()))
-        } else {
-            Error::Io(format!("{}: {e}", shown.display()))
-        }
-    })?;
-    let f = File::from(fd);
-    let m = f
-        .metadata()
-        .map_err(|e| Error::Io(format!("{}: {e}", shown.display())))?;
-    if !m.file_type().is_file() {
-        return Err(Error::Refused(format!(
-            "refusing {}: not a regular file",
-            shown.display()
-        )));
-    }
-    Ok(f)
-}
-
 /// Mode bits, owner and times a written file gets.
 struct Attrs {
     mode: u32,

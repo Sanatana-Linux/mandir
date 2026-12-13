@@ -1,7 +1,7 @@
 //! Layout dispatch actions: set/switch/adaptive layouts, master count
 //! and factor, column proportions and gaps.
 
-use super::{layout_toast, MAX_GAP, MAX_NMASTER};
+use super::{MAX_GAP, MAX_NMASTER, layout_toast};
 use crate::layout::LayoutId;
 use crate::state::MandirState;
 

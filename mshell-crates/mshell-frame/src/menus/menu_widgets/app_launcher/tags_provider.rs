@@ -159,7 +159,10 @@ impl Provider for TagsProvider {
                     usage_key: Some(format!("tags:{n}")),
                     on_activate: Rc::new(move || {
                         // In-process `mctl tags <mask>`.
-                        mshell_mandir_client::ctl::dispatch_detached("settagset", &[&mask_str, "0"]);
+                        mshell_mandir_client::ctl::dispatch_detached(
+                            "settagset",
+                            &[&mask_str, "0"],
+                        );
                     }),
                 }
             })

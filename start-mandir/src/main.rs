@@ -773,7 +773,9 @@ fn wait_for_mandir(
                                 sd_notify(&format!("STATUS={s}\n"), args.no_notify);
                             }
                             ProtoLine::Fatal => {
-                                error!("mandir reported an unrecoverable failure; will not restart");
+                                error!(
+                                    "mandir reported an unrecoverable failure; will not restart"
+                                );
                                 fatal = true;
                             }
                             ProtoLine::Other(s) => debug!(line = %s, "readiness pipe line"),
@@ -865,7 +867,8 @@ fn next_timeout_ms(
 fn run_loop(args: &Args, signalfd: RawFd) -> Result<i32> {
     let mandir_path = args.path.clone().unwrap_or_else(|| PathBuf::from("mandir"));
 
-    if let Some(code) = run_preflight(args.no_preflight, args.strict_preflight, &args.mandir_args)? {
+    if let Some(code) = run_preflight(args.no_preflight, args.strict_preflight, &args.mandir_args)?
+    {
         return Ok(code);
     }
 
