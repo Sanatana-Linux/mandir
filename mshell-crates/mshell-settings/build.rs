@@ -75,7 +75,6 @@ const PAGES: &[(&str, &[&str])] = &[
     ("widgets/clipboard", &["clipboard_settings.rs"]),
     ("widgets/dock", &["dock_settings.rs"]),
     ("widgets/system_tray", &["system_tray_settings.rs"]),
-    ("widgets/system_update", &["system_update_settings.rs"]),
     ("widgets/valent", &["valent_mirror_settings.rs"]),
     ("widgets/alarmclock", &["pomodoro_settings.rs"]),
     ("widgets/eyecare", &["eyecare_settings.rs"]),
@@ -91,7 +90,6 @@ const PAGES: &[(&str, &[&str])] = &[
 const USER_DATA: &[&str] = &[
     "/bars/widgets/custom_widgets",
     "/bars/widgets/hidden_bars",
-    "/bars/widgets/system_update/hidden_packages",
     "/game_mode/active",
     "/menus/clock_menu/widgets",
     "/calendars/subscriptions",

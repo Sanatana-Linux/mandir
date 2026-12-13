@@ -17,7 +17,6 @@ pub(super) const PRIVACY_MENU: &str = "privacy";
 pub(super) const BLUETOOTH_MENU: &str = "bluetooth";
 pub(super) const CPU_DASHBOARD_MENU: &str = "cpu_dashboard";
 pub(super) const AUDIO_DASHBOARD_MENU: &str = "audio_dashboard";
-pub(super) const SYSTEM_UPDATE_MENU: &str = "system_update";
 pub(super) const VALENT_MENU: &str = "valent";
 pub(super) const WEATHER_MENU: &str = "weather";
 pub(super) const KEEP_AWAKE_MENU: &str = "keep_awake";
@@ -82,7 +81,6 @@ pub enum MenuId {
     Bluetooth,
     CpuDashboard,
     AudioDashboard,
-    SystemUpdate,
     Valent,
     Weather,
     KeepAwake,
@@ -126,7 +124,7 @@ pub enum MenuId {
 impl MenuId {
     /// Every id, for tests that must cover each menu.
     #[cfg(test)]
-    pub(super) const ALL: [MenuId; 44] = [
+    pub(super) const ALL: [MenuId; 43] = [
         MenuId::Clock,
         MenuId::Clipboard,
         MenuId::Notification,
@@ -139,7 +137,6 @@ impl MenuId {
         MenuId::Bluetooth,
         MenuId::CpuDashboard,
         MenuId::AudioDashboard,
-        MenuId::SystemUpdate,
         MenuId::Valent,
         MenuId::Weather,
         MenuId::KeepAwake,
@@ -189,7 +186,6 @@ impl MenuId {
             MenuId::Bluetooth => BLUETOOTH_MENU,
             MenuId::CpuDashboard => CPU_DASHBOARD_MENU,
             MenuId::AudioDashboard => AUDIO_DASHBOARD_MENU,
-            MenuId::SystemUpdate => SYSTEM_UPDATE_MENU,
             MenuId::Valent => VALENT_MENU,
             MenuId::Weather => WEATHER_MENU,
             MenuId::KeepAwake => KEEP_AWAKE_MENU,
@@ -248,7 +244,6 @@ impl MenuId {
             MenuId::Bluetooth => MenuType::Bluetooth,
             MenuId::CpuDashboard => MenuType::CpuDashboard,
             MenuId::AudioDashboard => MenuType::AudioDashboard,
-            MenuId::SystemUpdate => MenuType::SystemUpdate,
             MenuId::Valent => MenuType::Valent,
             MenuId::Weather => MenuType::Weather,
             MenuId::KeepAwake => MenuType::KeepAwake,

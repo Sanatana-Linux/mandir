@@ -126,9 +126,6 @@ pub enum MenuWidget {
     /// in the dashboard's right column where each of the three
     /// metrics was previously its own widget.
     SystemStatus,
-    /// `system_update` bar pill's panel — pending updates grouped by
-    /// source (repo / AUR / Flatpak) with Refresh + Update.
-    SystemUpdate,
     /// `valent` bar pill's panel — paired phone status (battery,
     /// connectivity) + find / ping / browse / share / pair actions.
     Valent,
@@ -246,7 +243,6 @@ impl MenuWidget {
             MenuWidget::SectionLabel(_) => "Section Label",
             MenuWidget::PanelHeader(_) => "Panel Header",
             MenuWidget::SystemStatus => "System Status",
-            MenuWidget::SystemUpdate => "System Updates",
             MenuWidget::Valent => "Valent Connect",
             MenuWidget::KeepAwake => "Keep Awake",
             MenuWidget::Twilight => "Twilight",
@@ -330,7 +326,6 @@ impl MenuWidget {
             MenuWidget::SectionLabel(SectionLabelConfig::default()),
             MenuWidget::PanelHeader(PanelHeaderConfig::default()),
             MenuWidget::SystemStatus,
-            MenuWidget::SystemUpdate,
             MenuWidget::Valent,
             MenuWidget::KeepAwake,
             MenuWidget::Twilight,
@@ -390,7 +385,6 @@ pub enum QuickActionWidget {
     Session,
     Ip,
     AlarmClock,
-    SystemUpdate,
 }
 
 impl QuickActionWidget {
@@ -421,7 +415,6 @@ impl QuickActionWidget {
             QuickActionWidget::Session => "Session",
             QuickActionWidget::Ip => "IP",
             QuickActionWidget::AlarmClock => "Alarm Clock",
-            QuickActionWidget::SystemUpdate => "System Update",
         }
     }
 
@@ -456,7 +449,6 @@ impl QuickActionWidget {
             QuickActionWidget::Session,
             QuickActionWidget::Ip,
             QuickActionWidget::AlarmClock,
-            QuickActionWidget::SystemUpdate,
         ]
     }
 }

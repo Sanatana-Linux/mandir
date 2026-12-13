@@ -155,7 +155,7 @@ plausible story.
    `coredumpctl list` first.
 2. **Boring causes first.** Memory pressure and OOM kills (`journalctl -k`
    around the crash time, `free -h`), a full disk, and a package update
-   shortly before the crash (`/var/log/pacman.log` on Arch).
+   shortly before the crash (your package manager's log).
 3. **Timeline.** Read the journal a few minutes either side of the crash
    (`journalctl --since … --until …`) for related warnings from the same or
    neighbouring processes. Files modified in the same second can show what
@@ -199,7 +199,7 @@ Work from evidence, not guesswork:
 2. Check whether the message repeats across this boot or earlier ones
    (`journalctl -b -1`), and which unit logged it (`_SYSTEMD_UNIT`).
 3. Correlate with related units, hardware events and recent package updates
-   (`/var/log/pacman.log` on Arch).
+   (your package manager's log).
 
 Then explain what the message means, how serious it is, and what — if
 anything — should be done, keeping what the evidence proves apart from what

@@ -5,7 +5,6 @@
 //! alongside the rest of the GTK code.
 
 pub mod ai;
-pub mod archpkgs;
 pub(crate) mod bg_cache;
 pub mod bluetooth;
 pub(crate) mod calc_expr;
@@ -35,7 +34,6 @@ pub mod wireplumber;
 pub mod youtube;
 
 pub use ai::AiProvider;
-pub use archpkgs::ArchLinuxPkgsProvider;
 pub use bluetooth::BluetoothProvider;
 pub use calculator::CalculatorProvider;
 pub use case_convert::CaseConvertProvider;

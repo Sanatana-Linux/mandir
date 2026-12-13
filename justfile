@@ -5,7 +5,7 @@
 # build+install+restart commands from CLAUDE.md so you don't have to
 # remember the right `-p` flag and `/usr/bin` target each time.
 #
-# Install just: `pacman -S just` / `cargo install just`. Run `just` (no
+# Install just: `nix shell nixpkgs#just` / `cargo install just`. Run `just` (no
 # args) to list recipes.
 #
 # ── Two worlds, two restart stories (the trap this codifies) ──────────
@@ -32,7 +32,7 @@ mandir:
     sudo install -m755 target/release/mandir {{bindir}}/mandir
     @echo "installed mandir → re-login or reboot to run the new compositor (mctl reload won't swap the binary)"
 
-# Built with the WASM plugin panels on, like the package (PKGBUILD).
+# Built with the WASM plugin panels on, like the flake build.
 # Build + install the shell and restart it live (no logout needed). The
 # root helper its polkit prompts run (mshell-privileged + its policy) goes
 # with it, so a new pkexec verb never meets an older installed helper.
@@ -87,18 +87,17 @@ completions:
 docs-actions:
     MANDIR_BLESS_DOCS=1 cargo test -q -p mctl --lib actions::tests::docs_embed_the_current_action_reference
 
-# PKGBUILD build groups (compositor-side crates apart from the tokio/GTK
+# Build groups (compositor-side crates apart from the tokio/GTK
 # shell stack). mlogind/mgreet/mlock take effect at the next login / lock,
 # start-mandir and mandir-portal at the next session.
-# Build + install every other binary the package ships.
+# Build + install every other binary the flake ships.
 helpers:
     cargo build --release -p start-mandir -p mlock -p mlayout -p mvisual -p mlogind -p mpower -p mtm
     cargo build --release -p mshellshare -p mwizard -p mkeys -p mvpn -p mgreet -p mandir-portal
     for b in start-mandir mlock mlayout mvisual mlogind mpower mtm mshellshare mwizard mkeys mvpn mgreet; do sudo install -m755 target/release/$b {{bindir}}/$b; done
     sudo install -Dm755 target/release/mandir-portal /usr/lib/mandir/mandir-portal
 
-# scripts/install-parity.sh fails if a packaged binary is missing here.
-# Everything the package ships: compositor, shell, CLI tools, mtune, helpers.
+# Everything the flake ships: compositor, shell, CLI tools, mtune, helpers.
 all: mandir shell cli dots mtune helpers
 
 # Re-read the compositor config (config.conf + sourced fragments). Does NOT
@@ -109,13 +108,13 @@ reload:
 # The pre-push CI gate set: the steps of ci.yml's `check` and `wasm` jobs,
 # with the same `--locked`. Run this before pushing — a clean `cargo check`
 # is NOT enough: CI fails on clippy --all-targets -D warnings, fmt, the panic
-# ratchet, the file-size gate, the design lint, the packaging parity and
+# ratchet, the file-size gate, the design lint, the installer rust-bootstrap check and
 # completion-drift checks, the example-config check and the WASM plugin
 # host tests against the real guest fixtures (needs `rustup target add
 # wasm32-wasip2`). The package's build groups are each checked on their own
 # (`cargo check`, cheaper than CI's `cargo build`): a crate that only builds
 # because the workspace-wide feature union enables something for it fails
-# there, as it would in CI and makepkg. Not run here: the separate machete /
+# there, as it would in CI and the flake. Not run here: the separate machete /
 # MSRV / cargo-deny / debian jobs.
 check:
     cargo fmt --all -- --check
@@ -137,13 +136,8 @@ check:
     ./scripts/panic-ratchet.sh
     ./scripts/test-file-size-gate.sh
     ./scripts/file-size-gate.sh
-    ./scripts/install-parity.sh
-    ./scripts/test-install-parity.sh
-    ./scripts/test-install-arch.sh
+    bash -n install.sh
     ./scripts/test-install-rust.sh
-    ./scripts/test-install-pkgbuild.sh
-    ./scripts/optdepends-drift.sh
-    ./scripts/test-optdepends-drift.sh
     ./scripts/test-retire-old-sync-variables.sh
     ./scripts/mtune-debrand-gate.sh
     cargo build --locked -p mctl -p mshellctl -p mdots

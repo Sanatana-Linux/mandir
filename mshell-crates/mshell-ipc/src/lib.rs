@@ -86,7 +86,6 @@ pub trait Shell {
     fn media_list_json(&self) -> zbus::Result<String>;
     fn media_status_text(&self) -> zbus::Result<String>;
     fn media_status_json(&self) -> zbus::Result<String>;
-    fn system_update(&self) -> zbus::Result<()>;
     fn valent(&self) -> zbus::Result<()>;
     fn keep_awake(&self) -> zbus::Result<()>;
     fn twilight(&self) -> zbus::Result<()>;

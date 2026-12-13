@@ -75,8 +75,6 @@ pub enum MenuCommands {
     CpuDashboard,
     /// Toggle the Audio Dashboard menu (output + input mixer)
     AudioDashboard,
-    /// Toggle the System Updates menu (repo / AUR / Flatpak)
-    SystemUpdate,
     /// Toggle the Valent Connect menu (phone status + actions)
     Valent,
     /// Toggle the Keep Awake menu (duration grid + countdown)
@@ -239,9 +237,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         }
         MenuCommands::AudioDashboard => {
             shell().await?.audio_dashboard().await?;
-        }
-        MenuCommands::SystemUpdate => {
-            shell().await?.system_update().await?;
         }
         MenuCommands::Valent => {
             shell().await?.valent().await?;

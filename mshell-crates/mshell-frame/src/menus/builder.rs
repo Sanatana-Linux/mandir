@@ -132,9 +132,6 @@ use crate::menus::menu_widgets::storage::storage_menu_widget::{
     StorageMenuWidgetInit, StorageMenuWidgetModel,
 };
 use crate::menus::menu_widgets::system_status::{SystemStatusInit, SystemStatusModel};
-use crate::menus::menu_widgets::system_update::system_update_menu_widget::{
-    SystemUpdateMenuWidgetInit, SystemUpdateMenuWidgetModel, SystemUpdateMenuWidgetOutput,
-};
 use crate::menus::menu_widgets::theme_picker::theme_picker_menu_widget::{
     ThemePickerMenuWidgetInit, ThemePickerMenuWidgetModel,
 };
@@ -252,13 +249,6 @@ pub fn build_widget(
             CpuDashboardMenuWidgetModel::builder()
                 .launch(CpuDashboardMenuWidgetInit {})
                 .detach(),
-        ),
-        MenuWidget::SystemUpdate => Box::new(
-            SystemUpdateMenuWidgetModel::builder()
-                .launch(SystemUpdateMenuWidgetInit {})
-                .forward(sender.output_sender(), |msg| match msg {
-                    SystemUpdateMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
-                }),
         ),
         MenuWidget::Valent => Box::new(
             ValentMenuWidgetModel::builder()

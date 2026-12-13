@@ -248,7 +248,7 @@ impl DownloadsMenuWidgetModel {
         widgets.missing_label.set_visible(!missing.is_empty());
         if !missing.is_empty() {
             widgets.missing_label.set_label(&format!(
-                "{} not found. Install it (e.g. `pacman -S yt-dlp ffmpeg`) and try again.",
+                "{} not found. Install it with your package manager and try again.",
                 missing.join(" and ")
             ));
         }

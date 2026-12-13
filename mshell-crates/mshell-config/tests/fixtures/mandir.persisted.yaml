@@ -8,7 +8,6 @@ general:
 theme:
   icons:
     app_icon_theme: kora
-  theme: Mandir
   apps:
     helium:
       enabled: true
@@ -27,9 +26,6 @@ theme:
       frame_border_color: '#303345ff'
 bars:
   widgets:
-    system_update:
-      check_interval_minutes: 720
-      check_flatpak: false
     cpu_dashboard:
       show_gpu: true
       show_ram: true
@@ -101,7 +97,6 @@ bars:
     - Notes
     - Github
     - Podman
-    - SystemUpdate
     - Ai
     - Translate
     - Usb

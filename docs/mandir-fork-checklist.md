@@ -20,15 +20,29 @@ where practical.
       `Theme::default` uses it, CLUT included).
 - [x] 5. Default tiling layout = `deck` (compositor default, shipped
       configs, `LayoutId::default`, fallback in window rules).
-- [ ] 6. Default keybindings ≈ `/etc/nixos/external/awesome` bindings.
-- [ ] 7. Paged keybinding helper on Mod4+F1 (awesome `hotkeys_popup`
-      style: one section per page, ←/→/PgUp/PgDn paging).
-- [ ] 8. Tags → independent workspaces (exclusive single-workspace
-      view + assignment; no union/multi-home views).
-- [ ] 9. Solid Glass styling (deeplethe/solid-glass) on surfaces a GTK
-      theme cannot reach; mandir stays GTK-theme agnostic.
-- [ ] 10. Arch package functionality removed (PKGBUILD, install
-      script Arch paths, in-desktop pacman/AUR updaters); Nix-first.
+- [x] 6. Default keybindings ≈ `/etc/nixos/external/awesome` bindings
+      (rewritten `default-binds.conf`; deviations noted inline).
+- [x] 7. Paged keybinding helper on Mod4+F1 (awesome `hotkeys_popup`
+      style: one category per page, PgUp/PgDn + Prev/Next paging,
+      search falls back to an all-sections view).
+- [x] 8. Tags → independent workspaces (exclusive single-workspace
+      view + assignment enforced in view/tag/rules/session paths;
+      no union/multi-home views; `workspacerule` config aliases).
+- [x] 9. Solid Glass styling (deeplethe/solid-glass) on surfaces a GTK
+      theme cannot reach (frame rim-light, frameless bar/menu edge,
+      OSD, lock capsule; `blur_layer` on by default); mandir stays
+      GTK-theme agnostic.
+- [x] 10. Arch package functionality removed, Nix-first: PKGBUILD +
+      `.install` deleted, `install.sh` is now the generic source
+      installer, CI/justfile gates repointed at it, the desktop
+      system-updater (pacman/AUR/Flatpak GUI, bar pill, settings
+      page, dashboard cards) deleted, `mshell-privileged` pacman +
+      pacnew verbs and their polkit actions deleted, launcher Arch
+      provider and storage pacman/AUR items deleted.
+      One deliberate remainder: `mdots` (a terminal tool) still has
+      its pacman backend — it is its only package backend, and on
+      NixOS it is inert (no pacman present). Replacing it needs a
+      designed Nix backend for mdots; flagged, not half-done.
 - [x] 11. Eleven new tiling layouts (22 tileable total): cascade,
       cascade_tile, thrizen, equalarea, termfair, mstab, spiral,
       vstack, hstack, top_tile, centerwork_h — from awesomewm's

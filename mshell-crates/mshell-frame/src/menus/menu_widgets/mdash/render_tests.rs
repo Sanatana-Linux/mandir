@@ -12,7 +12,7 @@
 
 use super::dashboard::{DashboardInit, DashboardInput, DashboardModel};
 use super::strip::StripState;
-use super::system::{AiRow, UpdatesView};
+use super::system::AiRow;
 use super::today::media::{Idle, MediaView, NowPlaying};
 use super::today::timers::alarm_line;
 use super::today::today_card::{NoteLine, note_time};
@@ -103,7 +103,6 @@ impl DashboardFixture {
             volume: Some((45, false)),
             weather: Some(("11°".into(), "weather-overcast-symbolic")),
             unread: 3,
-            updates: 7,
         };
         if let Some(t) = today {
             t.calendar.follow_today(fixture_now().date());
@@ -257,11 +256,6 @@ impl DashboardFixture {
                     "On battery",
                     super::system::battery_time_line(false, 11_520, 0),
                 )
-            }));
-            s.apply_updates(Some(&UpdatesView {
-                total: 7,
-                detail: "5 Repo · 2 AUR".into(),
-                download: Some(182_000_000),
             }));
             s.apply_ai(&[
                 AiRow {

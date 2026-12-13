@@ -4,7 +4,7 @@
 //! detailed menu. The data comes from the shared services / polls (see
 //! the dashboard's live feeds), only while this tab is on screen.
 
-use super::card::{Card, GAP, empty_label, value_label};
+use super::card::{empty_label, value_label, Card, GAP};
 use super::layout::{self, Slot};
 use super::sparkline::Sparkline;
 use crate::frame::MenuId;
@@ -13,7 +13,7 @@ use crate::menus::menu_widgets::control_center::power_profile::{
 };
 use mshell_config::schema::dashboard::{DashboardCard, DashboardTabConfig};
 use relm4::gtk;
-use relm4::gtk::prelude::{BoxExt, ButtonExt, WidgetExt};
+use relm4::gtk::prelude::{BoxExt, WidgetExt};
 use relm4::{Component, ComponentController, Controller};
 use std::rc::Rc;
 
@@ -91,25 +91,6 @@ pub(crate) struct AiRow {
     pub(crate) percent: f64,
 }
 
-/// The pending updates: total + the per-source breakdown line.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub(crate) struct UpdatesView {
-    pub(crate) total: usize,
-    pub(crate) detail: String,
-    /// What pacman will download for the repo part (`None` = unknown).
-    pub(crate) download: Option<u64>,
-}
-
-/// The updates card's third line.
-pub(crate) fn download_line(u: &UpdatesView) -> String {
-    match (u.total, u.download) {
-        (0, _) => "Nothing to download".to_string(),
-        (_, Some(b)) if b > 0 => format!("{} to download", bytes_short(b)),
-        (_, Some(_)) => "Already downloaded".to_string(),
-        (_, None) => "Download size not known yet".to_string(),
-    }
-}
-
 /// A metric card: big value + dim detail + sparkline (or a bar).
 struct Metric {
     card: Card,
@@ -177,11 +158,6 @@ pub(crate) struct SystemTab {
     battery_time: gtk::Label,
     pub(crate) power_profile: Controller<ControlCenterPowerProfileModel>,
     network: Metric,
-    updates_card: Card,
-    updates_value: gtk::Label,
-    updates_detail: gtk::Label,
-    updates_download: gtk::Label,
-    updates_button: gtk::Button,
     ai_card: Card,
     ai_rows: gtk::Box,
     ai_empty: gtk::Label,
@@ -262,33 +238,6 @@ impl SystemTab {
             open.clone(),
         );
 
-        let updates_card = {
-            let open = open.clone();
-            Card::new("software-update-available-symbolic", "Updates")
-                .opens("Updates", move || open(MenuId::SystemUpdate))
-        };
-        // Count + sources on the left, the action inline on the right.
-        let updates_line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        let updates_text = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        updates_text.set_hexpand(true);
-        let updates_value = value_label("mdash-metric-value");
-        updates_text.append(&updates_value);
-        let updates_detail = value_label("mdash-dim");
-        updates_text.append(&updates_detail);
-        let updates_download = value_label("mdash-dim");
-        updates_text.append(&updates_download);
-        updates_line.append(&updates_text);
-        let updates_button = gtk::Button::with_label("Review & update");
-        updates_button.add_css_class("ok-button-primary");
-        updates_button.add_css_class("mdash-inline-button");
-        updates_button.set_valign(gtk::Align::Center);
-        {
-            let open = open.clone();
-            updates_button.connect_clicked(move |_| open(MenuId::SystemUpdate));
-        }
-        updates_line.append(&updates_button);
-        updates_card.body.append(&updates_line);
-
         let ai_card = {
             let open = open.clone();
             Card::new("ai-agents-symbolic", "AI usage")
@@ -313,11 +262,6 @@ impl SystemTab {
             battery_time,
             power_profile,
             network,
-            updates_card,
-            updates_value,
-            updates_detail,
-            updates_download,
-            updates_button,
             ai_card,
             ai_rows,
             ai_empty,
@@ -334,7 +278,6 @@ impl SystemTab {
                 DashboardCard::Disk => &tab.disk.card.root,
                 DashboardCard::Battery => &tab.battery_card.root,
                 DashboardCard::Network => &tab.network.card.root,
-                DashboardCard::Updates => &tab.updates_card.root,
                 DashboardCard::AiUsage => &tab.ai_card.root,
                 _ => continue,
             };
@@ -349,7 +292,6 @@ impl SystemTab {
             rows[row].append(widget);
         }
         tab.apply_ai(&[]);
-        tab.apply_updates(None);
         tab.apply_battery(None);
         tab
     }
@@ -435,31 +377,6 @@ impl SystemTab {
         }
     }
 
-    /// `None` = not known yet.
-    pub(crate) fn apply_updates(&self, updates: Option<&UpdatesView>) {
-        match updates {
-            None => {
-                self.updates_value.set_label("—");
-                self.updates_detail.set_label("Checking…");
-                self.updates_download.set_label("Repo, AUR and Flatpak");
-                self.updates_button.set_visible(false);
-            }
-            Some(u) if u.total == 0 => {
-                self.updates_value.set_label("Up to date");
-                self.updates_detail.set_label(&u.detail);
-                self.updates_download.set_label(&download_line(u));
-                self.updates_button.set_visible(false);
-            }
-            Some(u) => {
-                self.updates_value
-                    .set_label(&format!("{} pending", u.total));
-                self.updates_detail.set_label(&u.detail);
-                self.updates_download.set_label(&download_line(u));
-                self.updates_button.set_visible(true);
-            }
-        }
-    }
-
     pub(crate) fn apply_ai(&self, rows: &[AiRow]) {
         while let Some(child) = self.ai_rows.first_child() {
             self.ai_rows.remove(&child);
@@ -506,22 +423,6 @@ mod tests {
         assert_eq!(bytes_short(476_000_000_000), "476 GB");
         assert_eq!(rate(1_234_000), "1.2 MB/s");
         assert_eq!(rate(0), "0 B/s");
-    }
-
-    #[test]
-    fn download_line_says_what_is_known() {
-        let u = |total, download| UpdatesView {
-            total,
-            detail: String::new(),
-            download,
-        };
-        assert_eq!(
-            download_line(&u(7, Some(182_000_000))),
-            "182 MB to download"
-        );
-        assert_eq!(download_line(&u(7, Some(0))), "Already downloaded");
-        assert_eq!(download_line(&u(7, None)), "Download size not known yet");
-        assert_eq!(download_line(&u(0, None)), "Nothing to download");
     }
 
     #[test]

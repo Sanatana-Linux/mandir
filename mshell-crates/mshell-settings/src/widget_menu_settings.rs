@@ -14,13 +14,12 @@ use crate::mdash_buttons_settings::{MdashButtonsSettingsInit, MdashButtonsSettin
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
-    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, MenuStoreFields, MenusStoreFields,
-    SystemUpdateBarWidgetStoreFields,
+    ConfigStoreFields, MenuStoreFields, MenusStoreFields,
 };
 use mshell_config::schema::position::Position;
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
-use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Controller, gtk};
+use relm4::{gtk, Component, ComponentController, ComponentParts, ComponentSender, Controller};
 
 /// Which menu this settings page targets. The enum carries
 /// everything we need to read / write through `config_manager`
@@ -67,7 +66,6 @@ pub(crate) enum MenuKind {
     Qr,
     Power,
     Screenshot,
-    SystemUpdate,
     Valent,
     Weather,
     KeepAwake,
@@ -135,7 +133,6 @@ macro_rules! menu_read {
             MenuKind::Bluetooth => m.bluetooth_menu().$field().$g(),
             MenuKind::CpuDashboard => m.cpu_dashboard_menu().$field().$g(),
             MenuKind::AudioDashboard => m.audio_dashboard_menu().$field().$g(),
-            MenuKind::SystemUpdate => m.system_update_menu().$field().$g(),
             MenuKind::Valent => m.valent_menu().$field().$g(),
             MenuKind::Weather => m.weather_menu().$field().$g(),
             MenuKind::KeepAwake => m.keep_awake_menu().$field().$g(),
@@ -189,7 +186,6 @@ macro_rules! menu_write {
             MenuKind::Bluetooth => c.menus.bluetooth_menu.$field = $val,
             MenuKind::CpuDashboard => c.menus.cpu_dashboard_menu.$field = $val,
             MenuKind::AudioDashboard => c.menus.audio_dashboard_menu.$field = $val,
-            MenuKind::SystemUpdate => c.menus.system_update_menu.$field = $val,
             MenuKind::Valent => c.menus.valent_menu.$field = $val,
             MenuKind::Weather => c.menus.weather_menu.$field = $val,
             MenuKind::KeepAwake => c.menus.keep_awake_menu.$field = $val,
@@ -242,7 +238,6 @@ impl MenuKind {
             Self::Agents => "AI Agents",
             Self::Power => "Power Profile",
             Self::Screenshot => "Screenshot",
-            Self::SystemUpdate => "System Updates",
             Self::Valent => "Valent Connect",
             Self::Weather => "Weather",
             Self::KeepAwake => "Keep Awake",
@@ -285,7 +280,6 @@ impl MenuKind {
             MenuKind::Bluetooth,
             MenuKind::CpuDashboard,
             MenuKind::AudioDashboard,
-            MenuKind::SystemUpdate,
             MenuKind::Valent,
             MenuKind::Weather,
             MenuKind::KeepAwake,
@@ -390,10 +384,6 @@ pub(crate) struct WidgetMenuSettingsModel {
     minimum_width: i32,
     /// Maximum visible content height in pixels. 0 = no cap.
     maximum_height: i32,
-    /// SystemUpdate-only: the pill's poll cadence in minutes.
-    /// Unused (kept at 0) for every other kind — the view hides
-    /// the cadence section unless `kind == SystemUpdate`.
-    check_interval_minutes: u32,
     position_model: gtk::StringList,
     /// ControlCenter-only: the tiles order/visibility sub-section.
     /// `None` for every other menu kind.
@@ -419,8 +409,6 @@ pub(crate) enum WidgetMenuSettingsInput {
     PositionEffect(Position),
     MinWidthEffect(i32),
     MaxHeightEffect(i32),
-    CheckIntervalChanged(u32),
-    CheckIntervalEffect(u32),
 }
 
 #[derive(Debug)]
@@ -619,63 +607,6 @@ impl Component for WidgetMenuSettingsModel {
                         },
                     },
                 },
-
-                // ── System-update-only cadence ───────────────
-                //
-                // The repo / AUR / Flatpak source toggles live in
-                // the panel itself (open the menu → top row); only
-                // the poll cadence is a set-once preference, so it
-                // stays here. Hidden for every other menu kind.
-                gtk::Separator {
-                    #[watch]
-                    set_visible: model.kind == MenuKind::SystemUpdate,
-                },
-
-                gtk::Box {
-                    add_css_class: "boxed-list",
-                    set_orientation: gtk::Orientation::Vertical,
-                    #[watch]
-                    set_visible: model.kind == MenuKind::SystemUpdate,
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_valign: gtk::Align::Center,
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Check interval (minutes)",
-                                set_hexpand: true,
-                            },
-                            gtk::Label {
-                                add_css_class: "label-small",
-                                set_halign: gtk::Align::Start,
-                                set_label: "How often the pill re-checks pending upgrades. Default 180 (3 h). Right-click the pill for an immediate manual re-check. Which sources to probe (Repo / AUR / Flatpak) is toggled inside the panel itself.",
-                                set_hexpand: true,
-                                set_xalign: 0.0,
-                                set_wrap: true,
-                                set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                            },
-                        },
-
-                        gtk::SpinButton {
-                            set_valign: gtk::Align::Center,
-                            set_range: (1.0, 1440.0),
-                            set_increments: (5.0, 30.0),
-                            set_digits: 0,
-                            #[watch]
-                            #[block_signal(interval_handler)]
-                            set_value: model.check_interval_minutes as f64,
-                            connect_value_changed[sender] => move |s| {
-                                sender.input(WidgetMenuSettingsInput::CheckIntervalChanged(s.value() as u32));
-                            } @interval_handler,
-                        },
-                    },
-                },
             }
         }
     }
@@ -706,22 +637,6 @@ impl Component for WidgetMenuSettingsModel {
             let h = kind.tracked_max_height();
             sender_clone.input(WidgetMenuSettingsInput::MaxHeightEffect(h));
         });
-        // SystemUpdate-only: track the pill's poll cadence so an
-        // external `mshellctl config reload` repaints the spin.
-        // Harmless for other kinds — the read just doesn't drive
-        // a visible field.
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let v = config_manager()
-                .config()
-                .bars()
-                .widgets()
-                .system_update()
-                .check_interval_minutes()
-                .get();
-            sender_clone.input(WidgetMenuSettingsInput::CheckIntervalEffect(v));
-        });
-
         // ControlCenter-only: build the Tiles sub-section and append it to
         // the page box after the generic position/size controls.
         let cc_tiles_controller = if kind == MenuKind::ControlCenter {
@@ -764,13 +679,6 @@ impl Component for WidgetMenuSettingsModel {
             position: kind.read_position(),
             minimum_width: kind.read_min_width(),
             maximum_height: kind.read_max_height(),
-            check_interval_minutes: config_manager()
-                .config()
-                .bars()
-                .widgets()
-                .system_update()
-                .check_interval_minutes()
-                .get_untracked(),
             position_model,
             _cc_tiles_controller: cc_tiles_controller,
             _mdash_buttons_controller: mdash_buttons_controller,
@@ -833,18 +741,9 @@ impl Component for WidgetMenuSettingsModel {
                     self.kind.write_max_height(h);
                 }
             }
-            WidgetMenuSettingsInput::CheckIntervalChanged(v) => {
-                if self.check_interval_minutes != v {
-                    self.check_interval_minutes = v;
-                    config_manager().update_config(move |c| {
-                        c.bars.widgets.system_update.check_interval_minutes = v;
-                    });
-                }
-            }
             WidgetMenuSettingsInput::PositionEffect(p) => self.position = p,
             WidgetMenuSettingsInput::MinWidthEffect(w) => self.minimum_width = w,
             WidgetMenuSettingsInput::MaxHeightEffect(h) => self.maximum_height = h,
-            WidgetMenuSettingsInput::CheckIntervalEffect(v) => self.check_interval_minutes = v,
         }
     }
 }

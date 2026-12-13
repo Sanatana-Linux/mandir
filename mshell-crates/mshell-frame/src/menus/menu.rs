@@ -79,9 +79,6 @@ use crate::menus::menu_widgets::ssh_sessions::ssh_sessions_menu_widget::{
     SshSessionsMenuWidgetInput, SshSessionsMenuWidgetModel,
 };
 use crate::menus::menu_widgets::system_status::{SystemStatusInput, SystemStatusModel};
-use crate::menus::menu_widgets::system_update::system_update_menu_widget::{
-    SystemUpdateMenuWidgetInput, SystemUpdateMenuWidgetModel,
-};
 use crate::menus::menu_widgets::twilight::twilight_menu_widget::{
     TwilightMenuWidgetInput, TwilightMenuWidgetModel,
 };
@@ -138,9 +135,6 @@ pub(crate) enum MenuType {
     Bluetooth,
     CpuDashboard,
     AudioDashboard,
-    /// `system_update` bar pill's panel — pending updates grouped
-    /// by source (repo / AUR / Flatpak) with Refresh + Update.
-    SystemUpdate,
     /// `valent` bar pill's panel — paired phone status + actions.
     Valent,
     /// `weather` bar pill's panel — the Current / Hourly / Daily surface.
@@ -614,12 +608,6 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, audio_dashboard_menu);
                 effect_max_height!(effects, base_config, sender, audio_dashboard_menu);
             }
-            MenuType::SystemUpdate => {
-                css_class = "system-update-menu".to_string();
-                effect_widgets!(effects, base_config, sender, system_update_menu);
-                effect_min_width!(effects, base_config, sender, system_update_menu);
-                effect_max_height!(effects, base_config, sender, system_update_menu);
-            }
             MenuType::Valent => {
                 css_class = "valent-menu".to_string();
                 effect_widgets!(effects, base_config, sender, valent_menu);
@@ -1060,14 +1048,6 @@ impl Component for MenuModel {
                         controller
                             .sender()
                             .send(ControlCenterMenuWidgetInput::ParentRevealChanged(visible))
-                            .ok();
-                    }
-                    if let Some(controller) =
-                        controller.downcast_ref::<Controller<SystemUpdateMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(SystemUpdateMenuWidgetInput::ParentRevealChanged(visible))
                             .ok();
                     }
                     if let Some(controller) =

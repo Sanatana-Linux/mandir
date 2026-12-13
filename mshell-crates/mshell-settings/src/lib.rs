@@ -108,7 +108,6 @@ mod startup_env_settings;
 mod summon_settings;
 mod sys;
 mod system_tray_settings;
-mod system_update_settings;
 mod tag_layout_settings;
 mod tag_rules_settings;
 mod theme_bundle_settings;

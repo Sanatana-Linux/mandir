@@ -15,7 +15,7 @@ use super::card::GAP;
 use super::controls::ControlsTab;
 use super::header::{Header, HeaderEvent, datetime_line};
 use super::strip::{Strip, StripState};
-use super::system::{AiRow, SystemTab, UpdatesView};
+use super::system::{AiRow, SystemTab};
 use super::tab_state::{self, TabRequest};
 use super::today::TodayTab;
 use super::today::media::{Idle, MediaEvent, MediaView, NowPlaying, pick_player};
@@ -89,7 +89,6 @@ pub(crate) enum DashboardCommand {
     Events(Vec<mcal::Event>),
     WeatherChanged,
     Media(MediaView, Option<Arc<Player>>),
-    Updates(UpdatesView),
     Ai(Vec<AiRow>),
     Cpu(f64, Option<u64>, Option<f64>),
     Memory(u64, u64, f64),
@@ -493,26 +492,6 @@ fn ai_rows(snap: &crate::agents::UsageSnapshot) -> Vec<AiRow> {
     rows
 }
 
-fn updates_view(report: &crate::system_update::UpdateReport) -> UpdatesView {
-    use crate::system_update::Source;
-    let parts: Vec<String> = [Source::Repo, Source::Aur, Source::Flatpak]
-        .into_iter()
-        .filter_map(|s| {
-            let n = report.count(s);
-            (n > 0).then(|| format!("{n} {}", s.label()))
-        })
-        .collect();
-    UpdatesView {
-        total: report.total(),
-        detail: if parts.is_empty() {
-            "Nothing to install".to_string()
-        } else {
-            parts.join(" · ")
-        },
-        download: report.download_bytes,
-    }
-}
-
 /// Wrap a tab page in its own scroller: the page scrolls inside the tab
 /// when the screen (or `maximum_height`) is too small.
 fn page(child: &impl gtk::prelude::IsA<gtk::Widget>) -> gtk::ScrolledWindow {
@@ -735,15 +714,6 @@ impl Component for DashboardModel {
                     self.start_clock(&sender);
                     self.refresh_header();
                     self.refresh_strip();
-                    if self.live {
-                        let s = sender.clone();
-                        relm4::spawn(async move {
-                            if let Some(report) = crate::system_update::glance_report().await {
-                                s.command_sender()
-                                    .emit(DashboardCommand::Updates(updates_view(&report)));
-                            }
-                        });
-                    }
                     if self.current_tab() == DashboardTab::Today {
                         self.refresh_today(&sender);
                     }
@@ -830,13 +800,6 @@ impl Component for DashboardModel {
                 self.player = player;
                 if let Some(today) = &self.today {
                     today.apply_media(&view);
-                }
-            }
-            DashboardCommand::Updates(view) => {
-                self.strip_state.updates = view.total;
-                self.strip.apply(&self.strip_state);
-                if let Some(system) = &self.system {
-                    system.apply_updates(Some(&view));
                 }
             }
             DashboardCommand::Ai(rows) => {

@@ -72,7 +72,6 @@ impl Frame {
                 BarOutput::BluetoothClicked => FrameInput::ToggleMenu(MenuId::Bluetooth),
                 BarOutput::CpuDashboardClicked => FrameInput::ToggleMenu(MenuId::CpuDashboard),
                 BarOutput::AudioDashboardClicked => FrameInput::ToggleMenu(MenuId::AudioDashboard),
-                BarOutput::SystemUpdateClicked => FrameInput::ToggleMenu(MenuId::SystemUpdate),
                 BarOutput::ValentClicked => FrameInput::ToggleMenu(MenuId::Valent),
                 BarOutput::WeatherClicked => FrameInput::ToggleMenu(MenuId::Weather),
                 BarOutput::KeepAwakeClicked => FrameInput::ToggleMenu(MenuId::KeepAwake),

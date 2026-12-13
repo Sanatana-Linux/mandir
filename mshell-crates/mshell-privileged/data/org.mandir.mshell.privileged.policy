@@ -13,42 +13,6 @@
   <vendor>mandir</vendor>
   <vendor_url>https://github.com/kenanpelit/mandir</vendor_url>
 
-  <action id="org.mandir.mshell.privileged.pacnew-install">
-    <description>Replace a configuration file with its new default</description>
-    <message>Authentication is required to replace a configuration file in /etc with the new version pacman left next to it (the old file is kept as .mshell-bak)</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin</allow_active>
-    </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mshell/mshell-privileged</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">pacnew-install</annotate>
-  </action>
-
-  <action id="org.mandir.mshell.privileged.pacnew-merge">
-    <description>Install a merged configuration file</description>
-    <message>Authentication is required to replace a configuration file in /etc with the merge you reviewed (the old file is kept as .mshell-bak)</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin</allow_active>
-    </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mshell/mshell-privileged</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">pacnew-merge</annotate>
-  </action>
-
-  <action id="org.mandir.mshell.privileged.pacnew-remove">
-    <description>Delete a .pacnew / .pacsave file</description>
-    <message>Authentication is required to delete a .pacnew, .pacsave or .pacorig file in /etc (the live configuration is not changed)</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin</allow_active>
-    </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mshell/mshell-privileged</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">pacnew-remove</annotate>
-  </action>
-
   <action id="org.mandir.mshell.privileged.kill">
     <description>End, pause or resume another user's process</description>
     <message>Authentication is required to end (TERM or KILL), pause (STOP) or resume (CONT) a process owned by another user</message>
@@ -119,30 +83,6 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mshell/mshell-privileged</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">logind-dropin</annotate>
-  </action>
-
-  <action id="org.mandir.mshell.privileged.upgrade">
-    <description>Upgrade the system</description>
-    <message>Authentication is required to upgrade the system from the official repositories (pacman -Syu)</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin</allow_active>
-    </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mshell/mshell-privileged</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">upgrade</annotate>
-  </action>
-
-  <action id="org.mandir.mshell.privileged.rollback">
-    <description>Roll a package back</description>
-    <message>Authentication is required to reinstall an earlier version of a package from the pacman cache (pacman -U)</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin</allow_active>
-    </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mshell/mshell-privileged</annotate>
-    <annotate key="org.freedesktop.policykit.exec.argv1">rollback</annotate>
   </action>
 
   <action id="org.mandir.mshell.privileged.boot-next">

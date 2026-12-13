@@ -1,7 +1,7 @@
 //! The status strip under mdash's header: one line of small chips —
-//! battery, network, volume, weather now, unread notifications, pending
-//! updates. A chip shows only when it has something to say (no battery
-//! on a desktop, no "0 updates") and opens its menu on click.
+//! battery, network, volume, weather now, unread notifications. A chip
+//! shows only when it has something to say (no battery on a desktop)
+//! and opens its menu on click.
 
 use crate::frame::MenuId;
 use relm4::gtk;
@@ -22,7 +22,6 @@ pub(crate) struct StripState {
     /// Weather now ("10.8°C") with its icon; `None` = no reading.
     pub(crate) weather: Option<(String, &'static str)>,
     pub(crate) unread: usize,
-    pub(crate) updates: usize,
 }
 
 /// One chip on screen.
@@ -42,17 +41,15 @@ pub(crate) enum ChipKind {
     Volume,
     Weather,
     Notifications,
-    Updates,
 }
 
 impl ChipKind {
-    pub(crate) const ALL: [ChipKind; 6] = [
+    pub(crate) const ALL: [ChipKind; 5] = [
         ChipKind::Battery,
         ChipKind::Network,
         ChipKind::Volume,
         ChipKind::Weather,
         ChipKind::Notifications,
-        ChipKind::Updates,
     ];
 
     pub(crate) fn menu(self) -> MenuId {
@@ -62,7 +59,6 @@ impl ChipKind {
             ChipKind::Volume => MenuId::AudioDashboard,
             ChipKind::Weather => MenuId::Weather,
             ChipKind::Notifications => MenuId::Notification,
-            ChipKind::Updates => MenuId::SystemUpdate,
         }
     }
 }
@@ -137,18 +133,6 @@ pub(crate) fn chips(s: &StripState) -> Vec<Chip> {
                 s.unread,
                 if s.unread == 1 { "" } else { "s" }
             ),
-        });
-    }
-    if s.updates > 0 {
-        out.push(Chip {
-            kind: ChipKind::Updates,
-            icon: "software-update-available-symbolic",
-            label: format!(
-                "{} update{}",
-                s.updates,
-                if s.updates == 1 { "" } else { "s" }
-            ),
-            name: format!("{} pending updates — open Updates", s.updates),
         });
     }
     out
@@ -235,7 +219,6 @@ mod tests {
             volume: Some((45, true)),
             weather: Some(("10.8°C".into(), "weather-few-clouds-symbolic")),
             unread: 1,
-            updates: 3,
         };
         let c = chips(&s);
         assert_eq!(c.iter().map(|c| c.kind).collect::<Vec<_>>(), ChipKind::ALL);
@@ -243,13 +226,11 @@ mod tests {
         assert_eq!(c[2].label, "Muted");
         assert_eq!(c[4].label, "1 new");
         assert!(c[4].name.starts_with("1 new notification —"));
-        assert_eq!(c[5].label, "3 updates");
     }
 
     #[test]
     fn each_chip_opens_its_menu() {
         assert_eq!(ChipKind::Notifications.menu(), MenuId::Notification);
-        assert_eq!(ChipKind::Updates.menu(), MenuId::SystemUpdate);
         assert_eq!(ChipKind::Battery.menu(), MenuId::Power);
     }
 }

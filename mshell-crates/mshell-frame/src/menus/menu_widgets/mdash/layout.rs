@@ -52,13 +52,13 @@ pub(crate) fn today(shows: impl Fn(DashboardCard) -> bool) -> Vec<Vec<DashboardC
 }
 
 /// **System**: four metric cards across, then battery & power | network,
-/// then updates | AI usage.
+/// then AI usage.
 pub(crate) fn system(shows: impl Fn(DashboardCard) -> bool) -> Vec<Slot> {
-    use DashboardCard::{AiUsage, Battery, Cpu, Disk, Memory, Network, Temperature, Updates};
+    use DashboardCard::{AiUsage, Battery, Cpu, Disk, Memory, Network, Temperature};
     let rows: [&[DashboardCard]; 3] = [
         &[Cpu, Memory, Temperature, Disk],
         &[Battery, Network],
-        &[Updates, AiUsage],
+        &[AiUsage],
     ];
     let mut out = Vec::new();
     let mut r = 0;
@@ -131,7 +131,6 @@ mod tests {
             Disk,
             Battery,
             Network,
-            Updates,
             AiUsage,
         ];
         for mask in 0u32..256 {

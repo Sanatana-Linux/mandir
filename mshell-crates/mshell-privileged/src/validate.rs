@@ -9,12 +9,8 @@ use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
 
-/// The only directory the pacnew subcommands write under.
+/// The only directory the file-writing subcommands write under.
 pub const ETC: &str = "/etc";
-/// The only directory a rollback installs packages from.
-pub const PKG_CACHE: &str = "/var/cache/pacman/pkg";
-/// The suffixes pacman gives the files the review panel handles.
-pub const REVIEW_SUFFIXES: [&str; 3] = [".pacnew", ".pacsave", ".pacorig"];
 /// Linux `PATH_MAX` / `NAME_MAX`.
 const PATH_MAX: usize = 4096;
 const NAME_MAX: usize = 255;
@@ -44,39 +40,6 @@ pub fn etc_path(arg: &OsStr) -> Result<PathBuf, Error> {
     below(ETC, arg)
         .map(|_| PathBuf::from(arg))
         .ok_or_else(|| invalid("path (must be a plain path below /etc)", arg))
-}
-
-/// A `.pacnew` / `.pacsave` / `.pacorig` file below `/etc` whose live
-/// file is also below `/etc` (so `/etc/.pacnew` is refused).
-pub fn review_path(arg: &OsStr) -> Result<PathBuf, Error> {
-    let review = etc_path(arg)?;
-    let b = arg.as_bytes();
-    let live = REVIEW_SUFFIXES
-        .iter()
-        .find_map(|s| b.strip_suffix(s.as_bytes()))
-        .ok_or_else(|| invalid("review file (not a .pacnew/.pacsave/.pacorig)", arg))?;
-    if live.ends_with(b"/") || below(ETC, OsStr::from_bytes(live)).is_none() {
-        return Err(invalid("review file (no live file name)", arg));
-    }
-    Ok(review)
-}
-
-/// The `(live, review)` pair of a pacnew write: `review` is exactly
-/// `live` plus one of [`REVIEW_SUFFIXES`], both below `/etc`.
-pub fn pacnew_pair(live: &OsStr, review: &OsStr) -> Result<(PathBuf, PathBuf), Error> {
-    let live_p = etc_path(live)?;
-    let review_p = review_path(review)?;
-    let paired = REVIEW_SUFFIXES
-        .iter()
-        .any(|s| review.as_bytes().strip_suffix(s.as_bytes()) == Some(live.as_bytes()));
-    if !paired {
-        return Err(Error::Invalid(format!(
-            "{} is not the review file of {}",
-            review.to_string_lossy(),
-            live.to_string_lossy()
-        )));
-    }
-    Ok((live_p, review_p))
 }
 
 /// Decimal digits only: no sign, no space, no leading zero (one `0` is
@@ -422,47 +385,6 @@ impl BootTarget {
     }
 }
 
-/// Package file extensions pacman writes to its cache.
-const PKG_EXTS: [&str; 9] = [
-    ".pkg.tar",
-    ".pkg.tar.zst",
-    ".pkg.tar.xz",
-    ".pkg.tar.gz",
-    ".pkg.tar.bz2",
-    ".pkg.tar.lz4",
-    ".pkg.tar.lrz",
-    ".pkg.tar.lzo",
-    ".pkg.tar.Z",
-];
-
-/// A package file directly in [`PKG_CACHE`]: the name is
-/// `[A-Za-z0-9@._+:-]`, starts with a letter or digit, and ends in a
-/// package extension (never a `.sig`).
-pub fn package_file(arg: &OsStr) -> Result<PathBuf, Error> {
-    let bad = || {
-        invalid(
-            "package (must be a package file in /var/cache/pacman/pkg)",
-            arg,
-        )
-    };
-    let parts = below(PKG_CACHE, arg).ok_or_else(bad)?;
-    let [name] = parts.as_slice() else {
-        return Err(bad());
-    };
-    let charset = name
-        .iter()
-        .all(|c| c.is_ascii_alphanumeric() || b"@._+:-".contains(c));
-    let first = name.first().is_some_and(u8::is_ascii_alphanumeric);
-    let ext = PKG_EXTS.iter().any(|e| {
-        name.strip_suffix(e.as_bytes())
-            .is_some_and(|stem| !stem.is_empty())
-    });
-    if charset && first && ext {
-        Ok(PathBuf::from(arg))
-    } else {
-        Err(bad())
-    }
-}
 
 #[cfg(test)]
 mod tests {
@@ -503,44 +425,6 @@ mod tests {
             etc_path(&non_utf8).is_ok(),
             "any byte but / and NUL is a name"
         );
-    }
-
-    #[test]
-    fn review_files_carry_a_pacman_suffix_and_a_live_name() {
-        assert!(review_path(os("/etc/locale.gen.pacnew")).is_ok());
-        assert!(review_path(os("/etc/x/y.pacsave")).is_ok());
-        assert!(review_path(os("/etc/x/y.pacorig")).is_ok());
-        for bad in [
-            "/etc/.pacnew",
-            "/etc/x/.pacsave",
-            "/etc/passwd",
-            "/etc/shadow.pacnew.bak",
-            "/etc/../x.pacnew",
-            "/tmp/x.pacnew",
-        ] {
-            assert!(review_path(os(bad)).is_err(), "{bad:?} accepted");
-        }
-    }
-
-    #[test]
-    fn a_pacnew_pair_is_exactly_live_plus_suffix() {
-        let (l, r) = pacnew_pair(os("/etc/locale.gen"), os("/etc/locale.gen.pacnew")).unwrap();
-        assert_eq!(l, PathBuf::from("/etc/locale.gen"));
-        assert_eq!(r, PathBuf::from("/etc/locale.gen.pacnew"));
-        assert!(pacnew_pair(os("/etc/a"), os("/etc/a.pacsave")).is_ok());
-        for (live, review) in [
-            ("/etc/shadow", "/etc/locale.gen.pacnew"),
-            ("/etc/a", "/etc/b/a.pacnew"),
-            ("/etc/a", "/etc/a.pacnew.pacnew"),
-            ("/etc/../etc/a", "/etc/../etc/a.pacnew"),
-            ("/root/a", "/root/a.pacnew"),
-            ("/etc/a.pacnew", "/etc/a.pacnew"),
-        ] {
-            assert!(
-                pacnew_pair(os(live), os(review)).is_err(),
-                "{live} {review}"
-            );
-        }
     }
 
     #[test]
@@ -776,30 +660,4 @@ mod tests {
         }
     }
 
-    #[test]
-    fn packages_come_from_the_pacman_cache_only() {
-        let ok = "/var/cache/pacman/pkg/mkinitcpio-42.1-1-any.pkg.tar.zst";
-        assert_eq!(package_file(os(ok)).unwrap(), PathBuf::from(ok));
-        assert!(
-            package_file(os(
-                "/var/cache/pacman/pkg/python-1:3.11-1-x86_64.pkg.tar.xz"
-            ))
-            .is_ok()
-        );
-        for bad in [
-            "/var/cache/pacman/pkg/x;reboot.pkg.tar.zst",
-            "/var/cache/pacman/pkg/a-1-1-any.pkg.tar.zst.sig",
-            "/var/cache/pacman/pkg/../../../tmp/evil.pkg.tar.zst",
-            "/var/cache/pacman/pkg/sub/a-1-1-any.pkg.tar.zst",
-            "/var/cache/pacman/pkg/-U.pkg.tar.zst",
-            "/var/cache/pacman/pkg/.hidden.pkg.tar.zst",
-            "/var/cache/pacman/pkg/.pkg.tar.zst",
-            "/var/cache/pacman/pkg/a b.pkg.tar.zst",
-            "/tmp/a-1-1-any.pkg.tar.zst",
-            "a-1-1-any.pkg.tar.zst",
-            "/var/cache/pacman/pkg/a-1-1-any.tar.zst",
-        ] {
-            assert!(package_file(os(bad)).is_err(), "{bad:?} accepted");
-        }
-    }
 }

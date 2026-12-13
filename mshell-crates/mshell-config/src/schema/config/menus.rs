@@ -45,8 +45,6 @@ pub struct Menus {
     pub cpu_dashboard_menu: Menu,
     #[serde(default = "default_audio_dashboard_menu")]
     pub audio_dashboard_menu: Menu,
-    #[serde(default = "default_system_update_menu")]
-    pub system_update_menu: Menu,
     #[serde(default = "default_valent_menu")]
     pub valent_menu: Menu,
     #[serde(default = "default_keep_awake_menu")]
@@ -197,7 +195,7 @@ pub(super) fn default_mdash_menu() -> Menu {
 /// click can't reach Shutdown.
 ///
 /// What it intentionally does NOT do: cram in the full Notes hub / inline
-/// notification center / system-update panel. Those are tall, full-feature
+/// notification center panel. Those are tall, full-feature
 /// surfaces — stacking them here turned the panel into a giant scroll that
 /// pushed the quick actions off-screen and stretched the media tile. They
 /// live in their own menus (`mshellctl menu notifications`, etc.); the
@@ -285,7 +283,6 @@ pub(super) fn legacy_mdash_menu() -> Menu {
                     QuickActionWidget::Session,
                     QuickActionWidget::Ip,
                     QuickActionWidget::AlarmClock,
-                    QuickActionWidget::SystemUpdate,
                     QuickActionWidget::Logout,
                     QuickActionWidget::Lock,
                     QuickActionWidget::Reboot,
@@ -376,15 +373,6 @@ pub(super) fn default_mtune_menu() -> Menu {
         widgets: vec![MenuWidget::Mtune],
         minimum_width: 500,
         maximum_height: 760,
-    }
-}
-
-pub(super) fn default_system_update_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::SystemUpdate],
-        minimum_width: 460,
-        maximum_height: 620,
     }
 }
 
@@ -702,7 +690,6 @@ impl Default for Menus {
             bluetooth_menu: default_bluetooth_menu(),
             cpu_dashboard_menu: default_cpu_dashboard_menu(),
             audio_dashboard_menu: default_audio_dashboard_menu(),
-            system_update_menu: default_system_update_menu(),
             valent_menu: default_valent_menu(),
             keep_awake_menu: default_keep_awake_menu(),
             weather_menu: default_weather_menu(),

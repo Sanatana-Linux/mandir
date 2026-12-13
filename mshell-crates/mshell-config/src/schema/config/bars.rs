@@ -74,7 +74,6 @@ impl Default for Bars {
 #[serde(default)]
 #[derive(Default)]
 pub struct BarWidgets {
-    pub system_update: SystemUpdateBarWidget,
     /// Lyrics bar pill behaviour (whether the current line shows in the bar).
     #[serde(default)]
     pub lyrics: LyricsBarWidget,
@@ -697,113 +696,6 @@ pub struct CustomMenuRow {
     pub severity: String,
     /// Secrets `exec` references (see [`CustomWidgetConfig::secret_env`]).
     pub secret_env: Vec<PluginSecretEnv>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
-#[serde(default)]
-pub struct SystemUpdateBarWidget {
-    /// How often to re-check pending updates, in minutes. Default
-    /// 180 (= 3 h). The pill also supports right-click → immediate
-    /// manual refresh for when this cadence is too lazy.
-    pub check_interval_minutes: u32,
-    /// Count official-repo updates (pacman `checkupdates`, or the
-    /// distro fallback). Toggle in Settings → System Updates.
-    pub check_repo: bool,
-    /// Count AUR updates via an AUR helper (`paru -Qua` / `yay -Qua`).
-    pub check_aur: bool,
-    /// Count Flatpak updates (`flatpak remote-ls --updates`).
-    pub check_flatpak: bool,
-    /// Fetch the Arch Linux news feed when the panel opens and flag
-    /// posts published since the last full upgrade before upgrading.
-    pub check_news: bool,
-    /// How the panel's Update button runs the upgrade: in a terminal
-    /// (interactive, the default) or in the background through polkit
-    /// with a live log + result notification. Background upgrades the
-    /// official repos + Flatpak only; pending AUR updates are reviewed
-    /// in a terminal (never built unattended).
-    pub update_mode: SystemUpdateMode,
-    /// Package names hidden from the pending count in the panel. They
-    /// still upgrade (holding a package back is pacman.conf's
-    /// `IgnorePkg`, which the panel shows but never edits).
-    pub hidden_packages: Vec<String>,
-    /// Run `arch-audit --json` with each check: a CVE badge on the pill
-    /// and a Security tab in the panel. Skipped quietly (with an install
-    /// hint in the panel) when the `arch-audit` package is missing.
-    pub check_audit: bool,
-    /// What the Update button runs: the native pacman/AUR/Flatpak steps
-    /// (default) or `topgrade` (which also updates cargo, pipx, …).
-    pub upgrade_backend: SystemUpdateBackend,
-}
-
-/// Upgrade backend for [`SystemUpdateBarWidget`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum SystemUpdateBackend {
-    /// `paru`/`yay`/`pacman -Syu` + `flatpak update`.
-    #[default]
-    Native,
-    /// `topgrade` with the user's own topgrade.toml. Always runs in a
-    /// terminal: topgrade asks for sudo and prompts per step.
-    Topgrade,
-}
-
-impl PatchField for SystemUpdateBackend {
-    fn patch_field(
-        &mut self,
-        new: Self,
-        path: &StorePath,
-        notify: &mut dyn FnMut(&StorePath),
-        _keys: Option<&KeyMap>,
-    ) {
-        if *self != new {
-            *self = new;
-            notify(path);
-        }
-    }
-}
-
-/// How [`SystemUpdateBarWidget`] runs an upgrade.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum SystemUpdateMode {
-    /// A terminal window with the usual interactive `-Syu` (prompts,
-    /// PKGBUILD review and sudo work as on the command line).
-    #[default]
-    Terminal,
-    /// Detached and non-interactive: `pkexec` asks for the password,
-    /// the panel tails the log, a notification reports the result.
-    Background,
-}
-
-impl PatchField for SystemUpdateMode {
-    fn patch_field(
-        &mut self,
-        new: Self,
-        path: &StorePath,
-        notify: &mut dyn FnMut(&StorePath),
-        _keys: Option<&KeyMap>,
-    ) {
-        if *self != new {
-            *self = new;
-            notify(path);
-        }
-    }
-}
-
-impl Default for SystemUpdateBarWidget {
-    fn default() -> Self {
-        Self {
-            check_interval_minutes: 180,
-            check_repo: true,
-            check_aur: true,
-            check_flatpak: true,
-            check_news: true,
-            update_mode: SystemUpdateMode::default(),
-            hidden_packages: Vec::new(),
-            check_audit: true,
-            upgrade_backend: SystemUpdateBackend::default(),
-        }
-    }
 }
 
 /// CPU Dashboard pill (system monitor capsule): the metrics it shows, in

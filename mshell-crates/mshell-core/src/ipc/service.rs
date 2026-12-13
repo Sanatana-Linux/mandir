@@ -473,9 +473,6 @@ impl IPCService {
     async fn media_status_json(&self) -> String {
         render_media_status(true)
     }
-    async fn system_update(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::SystemUpdate)
-    }
     async fn valent(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Valent)
     }

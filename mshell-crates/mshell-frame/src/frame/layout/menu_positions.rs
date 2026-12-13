@@ -29,7 +29,6 @@ macro_rules! positioned_menus {
             BLUETOOTH_MENU => bluetooth_menu,
             CPU_DASHBOARD_MENU => cpu_dashboard_menu,
             AUDIO_DASHBOARD_MENU => audio_dashboard_menu,
-            SYSTEM_UPDATE_MENU => system_update_menu,
             VALENT_MENU => valent_menu,
             WEATHER_MENU => weather_menu,
             KEEP_AWAKE_MENU => keep_awake_menu,

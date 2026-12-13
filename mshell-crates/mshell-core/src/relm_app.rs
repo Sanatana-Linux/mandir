@@ -192,7 +192,6 @@ pub(crate) enum ShellInput {
     ToggleBluetoothMenu(Option<String>),
     ToggleCpuDashboardMenu(Option<String>),
     ToggleAudioDashboardMenu(Option<String>),
-    ToggleSystemUpdateMenu(Option<String>),
     ToggleValentMenu(Option<String>),
     ToggleKeepAwakeMenu(Option<String>),
     ToggleTwilightMenu(Option<String>),
@@ -882,11 +881,6 @@ impl Component for Shell {
             ShellInput::ToggleAudioDashboardMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::AudioDashboard));
-                }
-            }
-            ShellInput::ToggleSystemUpdateMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::SystemUpdate));
                 }
             }
             ShellInput::ToggleValentMenu(monitor_name) => {

@@ -61,7 +61,7 @@ use mshell_config::schema::config::{
     ConfigStoreFields, IconsStoreFields, LauncherStoreFields, PassStoreFields, ThemeStoreFields,
 };
 use mshell_launcher::providers::{
-    ArchLinuxPkgsProvider, BluetoothProvider, CalculatorProvider, CaseConvertProvider,
+    BluetoothProvider, CalculatorProvider, CaseConvertProvider,
     CommandProvider, EmojiProvider, FileSearchProvider, MctlProvider, NvimProvider, PassProvider,
     PlayerctlProvider, ProviderListProvider, ScriptsProvider, SessionProvider, SettingsProvider,
     SshProvider, SymbolsProvider, SystemdProvider, TmuxProvider, WebappProvider, WebsearchProvider,
@@ -597,9 +597,6 @@ impl Component for AppLauncherModel {
                     launcher.web_site_favicons().get_untracked(),
                 )
             }));
-        let archpkgs_provider =
-            ArchLinuxPkgsProvider::new().with_search_setter(make_search_setter());
-
         runtime.register(Box::new(AppsProviderHandle(apps_provider.clone())));
         runtime.register(Box::new(WindowsProvider::new()));
         runtime.register(Box::new(TagsProvider::new()));
@@ -617,7 +614,6 @@ impl Component for AppLauncherModel {
         runtime.register(Box::new(websearch_provider));
         runtime.register(Box::new(provider_list_provider));
         runtime.register(Box::new(PlayerctlProvider::new()));
-        runtime.register(Box::new(archpkgs_provider));
         runtime.register(Box::new(
             YoutubeProvider::new()
                 .with_search_setter(make_search_setter())

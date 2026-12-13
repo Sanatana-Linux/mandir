@@ -1,7 +1,7 @@
 //! `mshell-privileged`: the one root helper mshell runs through `pkexec`.
 //!
-//! Every privileged action the shell offers (pacnew review, rollback,
-//! the background upgrade, signalling another user's process, a SMART
+//! Every privileged action the shell offers (signalling another
+//! user's process, a SMART
 //! read, a ThinkPad fan level, the battery charge limit, the logind
 //! power-key/lid drop-in, the one-shot UEFI `BootNext`, a ThinkPad LED,
 //! a SMART self-test, the UFW firewall's switch, rules and unit)
@@ -50,18 +50,13 @@ pub fn installed() -> bool {
 }
 
 /// Every subcommand, in policy order.
-pub const SUBCOMMANDS: [&str; 18] = [
-    "pacnew-install",
-    "pacnew-merge",
-    "pacnew-remove",
+pub const SUBCOMMANDS: [&str; 13] = [
     "kill",
     "smart-read",
     "smart-selftest",
     "fan-set",
     "charge-limit",
     "logind-dropin",
-    "upgrade",
-    "rollback",
     "boot-next",
     "led-set",
     "ufw-status",
@@ -106,13 +101,6 @@ impl Error {
 /// One privileged action, as the shell asks for it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Request {
-    /// Replace `live` with the `review` file's content (backup kept
-    /// as `<live>.mshell-bak`, mode/owner kept), then remove `review`.
-    PacnewInstall { live: PathBuf, review: PathBuf },
-    /// The same with a merge the user resolved, read from stdin.
-    PacnewMerge { live: PathBuf, review: PathBuf },
-    /// Delete a `.pacnew` / `.pacsave` / `.pacorig`.
-    PacnewRemove { review: PathBuf },
     /// Signal `pid` only while it is still the process started at `start`.
     Kill {
         pid: i32,
@@ -131,10 +119,6 @@ pub enum Request {
     /// passes [`validate::logind_dropin`] (the power key and lid keys
     /// Settings manages, nothing else).
     LogindDropin,
-    /// `pacman -Syu --noconfirm` (official repositories only).
-    Upgrade,
-    /// `pacman -U --noconfirm <cached package>`.
-    Rollback { package: PathBuf },
     /// `efibootmgr --bootnext <entry>` for an entry efibootmgr lists, or
     /// `--delete-bootnext` (only when one is pending).
     BootNext { target: BootTarget },
@@ -156,16 +140,11 @@ pub enum Request {
 impl Request {
     pub fn subcommand(&self) -> &'static str {
         match self {
-            Request::PacnewInstall { .. } => "pacnew-install",
-            Request::PacnewMerge { .. } => "pacnew-merge",
-            Request::PacnewRemove { .. } => "pacnew-remove",
             Request::Kill { .. } => "kill",
             Request::SmartRead { .. } => "smart-read",
             Request::FanSet { .. } => "fan-set",
             Request::ChargeLimit { .. } => "charge-limit",
             Request::LogindDropin => "logind-dropin",
-            Request::Upgrade => "upgrade",
-            Request::Rollback { .. } => "rollback",
             Request::BootNext { .. } => "boot-next",
             Request::LedSet { .. } => "led-set",
             Request::SmartSelfTest { .. } => "smart-selftest",
@@ -179,12 +158,7 @@ impl Request {
     }
 
     fn args(&self) -> Vec<OsString> {
-        let p = |p: &PathBuf| p.clone().into_os_string();
         match self {
-            Request::PacnewInstall { live, review } | Request::PacnewMerge { live, review } => {
-                vec![p(live), p(review)]
-            }
-            Request::PacnewRemove { review } => vec![p(review)],
             Request::Kill { pid, start, signal } => vec![
                 pid.to_string().into(),
                 start.to_string().into(),
@@ -193,8 +167,7 @@ impl Request {
             Request::SmartRead { devices } => devices.iter().map(OsString::from).collect(),
             Request::FanSet { level } => vec![level.keyword().into()],
             Request::ChargeLimit { limit } => vec![limit.to_string().into()],
-            Request::LogindDropin | Request::Upgrade => Vec::new(),
-            Request::Rollback { package } => vec![p(package)],
+            Request::LogindDropin => Vec::new(),
             Request::BootNext { target } => vec![target.keyword().into()],
             Request::LedSet { name, value } => vec![name.into(), value.to_string().into()],
             Request::SmartSelfTest { device, test } => {
@@ -238,22 +211,6 @@ impl Request {
             return op.map(Request::Ufw);
         }
         Ok(match sub_b.to_str().unwrap_or("") {
-            "pacnew-install" => {
-                arity(2)?;
-                let (live, review) = validate::pacnew_pair(a(0), a(1))?;
-                Request::PacnewInstall { live, review }
-            }
-            "pacnew-merge" => {
-                arity(2)?;
-                let (live, review) = validate::pacnew_pair(a(0), a(1))?;
-                Request::PacnewMerge { live, review }
-            }
-            "pacnew-remove" => {
-                arity(1)?;
-                Request::PacnewRemove {
-                    review: validate::review_path(a(0))?,
-                }
-            }
             "kill" => {
                 arity(3)?;
                 Request::Kill {
@@ -290,16 +247,6 @@ impl Request {
             "logind-dropin" => {
                 arity(0)?;
                 Request::LogindDropin
-            }
-            "upgrade" => {
-                arity(0)?;
-                Request::Upgrade
-            }
-            "rollback" => {
-                arity(1)?;
-                Request::Rollback {
-                    package: validate::package_file(a(0))?,
-                }
             }
             "led-set" => {
                 arity(2)?;
@@ -388,17 +335,6 @@ mod tests {
 
     #[test]
     fn every_request_round_trips_through_its_argv() {
-        round_trip(Request::PacnewInstall {
-            live: "/etc/locale.gen".into(),
-            review: "/etc/locale.gen.pacnew".into(),
-        });
-        round_trip(Request::PacnewMerge {
-            live: "/etc/a".into(),
-            review: "/etc/a.pacsave".into(),
-        });
-        round_trip(Request::PacnewRemove {
-            review: "/etc/a.pacorig".into(),
-        });
         for signal in [Signal::Term, Signal::Kill, Signal::Stop, Signal::Cont] {
             round_trip(Request::Kill {
                 pid: 4242,
@@ -414,10 +350,6 @@ mod tests {
         });
         round_trip(Request::ChargeLimit { limit: 80 });
         round_trip(Request::LogindDropin);
-        round_trip(Request::Upgrade);
-        round_trip(Request::Rollback {
-            package: "/var/cache/pacman/pkg/a-1-1-any.pkg.tar.zst".into(),
-        });
         round_trip(Request::BootNext {
             target: BootTarget::Entry(0x1F),
         });
@@ -513,27 +445,32 @@ mod tests {
 
     #[test]
     fn the_shell_step_quotes_every_word() {
-        let cmd = Request::Rollback {
-            package: "/var/cache/pacman/pkg/a-1-1-any.pkg.tar.zst".into(),
+        let cmd = Request::LedSet {
+            name: "tpacpi::power".into(),
+            value: 1,
         }
         .pkexec_command();
         assert_eq!(
             cmd,
-            format!("pkexec '{HELPER}' 'rollback' '/var/cache/pacman/pkg/a-1-1-any.pkg.tar.zst'")
+            format!("pkexec '{HELPER}' 'led-set' 'tpacpi::power' '1'")
         );
         let out = std::process::Command::new("sh")
             .args([
                 "-c",
                 &format!(
                     "set -- {}; printf '%s|' \"$@\"",
-                    Request::Upgrade.pkexec_command()
+                    Request::LedSet {
+                        name: "tpacpi::power".into(),
+                        value: 1,
+                    }
+                    .pkexec_command()
                 ),
             ])
             .output()
             .unwrap();
         assert_eq!(
             String::from_utf8_lossy(&out.stdout),
-            format!("pkexec|{HELPER}|upgrade|")
+            format!("pkexec|{HELPER}|led-set|tpacpi::power|1|")
         );
     }
 
@@ -542,7 +479,7 @@ mod tests {
         let p = |v: &[&str]| Request::parse(&v.iter().map(OsString::from).collect::<Vec<_>>());
         assert_eq!(p(&[]).unwrap_err().code(), 2);
         assert_eq!(p(&["sh", "-c", "id"]).unwrap_err().code(), 2);
-        assert_eq!(p(&["upgrade", "--overwrite=*"]).unwrap_err().code(), 2);
+        assert_eq!(p(&["bogus-subcommand"]).unwrap_err().code(), 2);
         assert_eq!(p(&["kill", "5", "1"]).unwrap_err().code(), 2);
         assert_eq!(p(&["smart-read"]).unwrap_err().code(), 2);
         assert_eq!(p(&["charge-limit", "101"]).unwrap_err().code(), 2);
@@ -572,10 +509,10 @@ mod tests {
         let mut v = vec!["smart-read"];
         v.extend(many.iter().map(String::as_str));
         assert_eq!(p(&v).unwrap_err().code(), 2);
-        assert_eq!(p(&["pacnew-remove", "/etc/passwd"]).unwrap_err().code(), 2);
         assert!(
-            Request::PacnewRemove {
-                review: "/etc/../x.pacnew".into()
+            Request::LedSet {
+                name: "not a led".into(),
+                value: 1,
             }
             .validated()
             .is_err()

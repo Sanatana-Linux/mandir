@@ -1,24 +1,22 @@
 #!/usr/bin/env bash
 # The cargo build groups — the one list the CI build/check steps, the MSRV
-# and Debian jobs and `just check` read, so they all build the same `-p`
-# sets as the package.
+# jobs and `just check` read, so they all build the same `-p` sets as
+# install.sh and flake.nix.
 #
 # Why groups at all: cargo unifies features within one invocation, so
 # building the compositor together with the tokio/zbus shell stack would
 # switch shell-only features on in mandir's shared deps (mandir then panics
 # at startup with "there is no reactor running"). Each group is its own
 # `cargo build`; the PKGBUILD's build() comments say why each crate sits
-# where it does. The PKGBUILD and install.sh still spell their groups out
-# (makepkg must work from the PKGBUILD alone); `--check` fails when the
-# PKGBUILD's groups drift from this file, and scripts/install-parity.sh
-# holds install.sh to the PKGBUILD.
+# where it does. install.sh and flake.nix spell their groups out too;
+# `--check` fails when install.sh's groups drift from this file.
 #
 # Usage:
 #   build-groups.sh names                 the group names, one per line
 #   build-groups.sh run <group> <cmd…>    run `<cmd…> -p <crate> …` for one group
 #   build-groups.sh each <cmd…>           the same for every group, in order;
 #                                         stops at the first failure
-#   build-groups.sh --check [root]        exit 1 when the PKGBUILD's groups differ
+#   build-groups.sh --check [root]        exit 1 when install.sh's groups differ
 # e.g. `./scripts/build-groups.sh each cargo check --locked`. The script
 # builds the argument list itself, so the caller's shell never word-splits it.
 set -euo pipefail
@@ -49,20 +47,21 @@ check() {
     local root="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
     local ours theirs
     ours="$(for g in $(names); do sorted_set "$(crates "$g")"; echo; done | sort)"
-    # One line per `cargo build` in the PKGBUILD's build(), comments dropped
-    # and backslash-continued lines joined: its sorted -p list.
-    theirs="$(awk '/^build\(\) *\{/ {on=1} on {print} on && /^}/ {exit}' "$root/PKGBUILD" |
+    # One line per `cargo build` invocation in install.sh's build_all,
+    # comments dropped and backslash-continued lines joined: its sorted
+    # -p list.
+    theirs="$(awk '/^build_all\(\) *\{/ {on=1} on {print} on && /^}/ {exit}' "$root/install.sh" |
         grep -v '^[[:space:]]*#' | sed -e ':a' -e '/\\$/N' -e 's/\\\n/ /' -e 'ta' |
-        grep -E '^[[:space:]]*cargo build' | while read -r cmd; do
+        grep -E 'cargo build' | while read -r cmd; do
             sorted_set "$(grep -oE -- '-p [A-Za-z0-9_-]+' <<<"$cmd" | awk '{print $2}')"
             echo
         done | sort)"
     if [ "$ours" != "$theirs" ]; then
-        echo "build-groups: scripts/build-groups.sh and the PKGBUILD's cargo build groups differ"
-        diff <(echo "$ours") <(echo "$theirs") | sed -n 's/^< /  build-groups.sh only: /p; s/^> /  PKGBUILD only:       /p'
+        echo "build-groups: scripts/build-groups.sh and install.sh's cargo build groups differ"
+        diff <(echo "$ours") <(echo "$theirs") | sed -n 's/^< /  build-groups.sh only: /p; s/^> /  install.sh only:     /p'
         return 1
     fi
-    echo "build-groups: the PKGBUILD builds the same groups"
+    echo "build-groups: install.sh builds the same groups"
 }
 
 # run_group <group> <cmd…> — echo, then run `<cmd…> -p <crate> …`.

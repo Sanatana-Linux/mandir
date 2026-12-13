@@ -6,10 +6,6 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ItemId {
-    PacmanCache,
-    PacmanUninstalled,
-    AurCache,
-    Orphans,
     Journal,
     Trash,
     Thumbnails,
@@ -25,10 +21,6 @@ pub enum ItemId {
 impl ItemId {
     pub fn title(self) -> &'static str {
         match self {
-            Self::PacmanCache => "Old package downloads",
-            Self::PacmanUninstalled => "Downloads of removed packages",
-            Self::AurCache => "AUR build files",
-            Self::Orphans => "Unused dependencies",
             Self::Journal => "System journal",
             Self::Trash => "Trash",
             Self::Thumbnails => "Thumbnails",
@@ -44,18 +36,6 @@ impl ItemId {
 
     pub fn explain(self) -> &'static str {
         match self {
-            Self::PacmanCache => {
-                "pacman keeps every package it downloads. Keeps the two newest versions of each (paccache -rk2) so a downgrade stays possible."
-            }
-            Self::PacmanUninstalled => {
-                "Cached packages of software that is no longer installed (paccache -ruk0)."
-            }
-            Self::AurCache => {
-                "Sources and builds yay / paru keep after installing AUR packages. They are fetched again when needed."
-            }
-            Self::Orphans => {
-                "Packages installed as dependencies that nothing needs any more (pacman -Qdt). Review the list before removing."
-            }
             Self::Journal => {
                 "systemd's log. Vacuuming drops the oldest entries down to the size set in Settings."
             }
@@ -107,41 +87,6 @@ pub fn tilde(p: &Path, home: &Path) -> String {
     }
 }
 
-pub fn paccache_argv(uninstalled: bool) -> Vec<String> {
-    let flags = if uninstalled { "-ruk0" } else { "-rk2" };
-    vec!["paccache".into(), flags.into()]
-}
-
-/// Same selection as [`paccache_argv`], dry run (`-d`), for the size.
-pub fn paccache_dry_argv(uninstalled: bool) -> Vec<String> {
-    let flags = if uninstalled { "-duk0" } else { "-dk2" };
-    vec!["paccache".into(), flags.into()]
-}
-
-/// A package name pacman could have printed: no option-looking or
-/// shell-looking names reach the root command line.
-pub fn valid_pkg_name(name: &str) -> bool {
-    !name.is_empty()
-        && !name.starts_with('-')
-        && name
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "@._+-".contains(c))
-}
-
-/// `pacman -Rns --noconfirm -- <pkgs>`; `None` when the list is empty or a
-/// name looks wrong.
-pub fn orphans_argv(pkgs: &[String]) -> Option<Vec<String>> {
-    if pkgs.is_empty() || !pkgs.iter().all(|p| valid_pkg_name(p)) {
-        return None;
-    }
-    let mut argv: Vec<String> = ["pacman", "-Rns", "--noconfirm", "--"]
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
-    argv.extend(pkgs.iter().cloned());
-    Some(argv)
-}
-
 pub fn journal_vacuum_argv(mb: u32) -> Vec<String> {
     vec![
         "journalctl".into(),
@@ -186,7 +131,6 @@ impl Dirs {
     pub fn user_dirs(&self, id: ItemId) -> Vec<PathBuf> {
         let h = &self.home;
         match id {
-            ItemId::AurCache => vec![self.cache.join("yay"), self.cache.join("paru")],
             ItemId::Trash => ["files", "info", "expunged"]
                 .iter()
                 .map(|d| self.data.join("Trash").join(d))
@@ -204,10 +148,9 @@ impl Dirs {
 }
 
 /// Items cleaned by emptying user directories, in menu order.
-pub const USER_ITEMS: [ItemId; 9] = [
+pub const USER_ITEMS: [ItemId; 8] = [
     ItemId::Trash,
     ItemId::Thumbnails,
-    ItemId::AurCache,
     ItemId::Cargo,
     ItemId::Npm,
     ItemId::Pnpm,
@@ -222,10 +165,6 @@ mod tests {
 
     #[test]
     fn root_command_lines_are_fixed() {
-        assert_eq!(paccache_argv(false), ["paccache", "-rk2"]);
-        assert_eq!(paccache_argv(true), ["paccache", "-ruk0"]);
-        assert_eq!(paccache_dry_argv(false), ["paccache", "-dk2"]);
-        assert_eq!(paccache_dry_argv(true), ["paccache", "-duk0"]);
         assert_eq!(
             journal_vacuum_argv(200),
             ["journalctl", "--vacuum-size=200M"]
@@ -238,35 +177,18 @@ mod tests {
     }
 
     #[test]
-    fn orphan_removal_rejects_odd_names() {
-        let ok = vec!["lib32-foo".to_string(), "python-a.b+c".to_string()];
-        assert_eq!(
-            orphans_argv(&ok).unwrap(),
-            [
-                "pacman",
-                "-Rns",
-                "--noconfirm",
-                "--",
-                "lib32-foo",
-                "python-a.b+c"
-            ]
-        );
-        assert_eq!(orphans_argv(&[]), None);
-        assert_eq!(orphans_argv(&["--root=/".to_string()]), None);
-        assert_eq!(orphans_argv(&["a;rm -rf".to_string()]), None);
-        assert_eq!(orphans_argv(&["a b".to_string()]), None);
-    }
-
-    #[test]
     fn plans_describe_themselves() {
         let home = Path::new("/home/u");
-        let p = CleanPlan::ClearDirs(vec![home.join(".cache/yay"), home.join(".cache/paru")]);
+        let p = CleanPlan::ClearDirs(vec![home.join(".cache/thumbnails")]);
         assert_eq!(
             p.describe(home),
-            "Deletes everything inside ~/.cache/yay, ~/.cache/paru"
+            "Deletes everything inside ~/.cache/thumbnails"
         );
-        let r = CleanPlan::Root(paccache_argv(false));
-        assert_eq!(r.describe(home), "Runs as root: pkexec paccache -rk2");
+        let r = CleanPlan::Root(journal_vacuum_argv(200));
+        assert_eq!(
+            r.describe(home),
+            "Runs as root: pkexec journalctl --vacuum-size=200M"
+        );
         assert_eq!(tilde(Path::new("/var/x"), home), "/var/x");
     }
 

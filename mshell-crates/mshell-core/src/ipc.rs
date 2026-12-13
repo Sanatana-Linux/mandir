@@ -236,9 +236,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::AudioDashboard => {
                     app_sender.emit(ShellInput::ToggleAudioDashboardMenu(active_monitor().await));
                 }
-                IPCCommand::SystemUpdate => {
-                    app_sender.emit(ShellInput::ToggleSystemUpdateMenu(active_monitor().await));
-                }
                 IPCCommand::Valent => {
                     app_sender.emit(ShellInput::ToggleValentMenu(active_monitor().await));
                 }

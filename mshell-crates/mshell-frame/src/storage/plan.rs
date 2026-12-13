@@ -1,5 +1,5 @@
 //! Storage menu logic with no I/O: mount filtering, size parsing for
-//! `journalctl` / `paccache` / `pacman -Qi` output, byte formatting,
+//! `journalctl` output, byte formatting,
 //! thresholds with re-arm, and the path-safety checks the cleaners use.
 
 use std::collections::BTreeSet;
@@ -127,34 +127,6 @@ pub fn parse_size(s: &str) -> Option<u64> {
 pub fn parse_journal_usage(out: &str) -> Option<u64> {
     let rest = out.split("take up ").nth(1)?;
     parse_size(rest.split_whitespace().next()?)
-}
-
-/// `paccache -d…` (dry run): "==> finished dry run: 12 candidates (disk
-/// space saved: 1.20 GiB)" → (12, bytes); "no candidate packages found" →
-/// (0, 0).
-pub fn parse_paccache(out: &str) -> Option<(u32, u64)> {
-    if out.contains("no candidate packages found") {
-        return Some((0, 0));
-    }
-    let line = out.lines().find(|l| l.contains("finished dry run"))?;
-    let count: u32 = line
-        .split(':')
-        .nth(1)?
-        .split_whitespace()
-        .next()?
-        .parse()
-        .ok()?;
-    let saved = line.split("saved:").nth(1)?.trim().trim_end_matches(')');
-    Some((count, parse_size(saved)?))
-}
-
-/// Sum of the "Installed Size" lines of `pacman -Qi <pkgs…>`.
-pub fn parse_installed_sizes(out: &str) -> u64 {
-    out.lines()
-        .filter(|l| l.starts_with("Installed Size"))
-        .filter_map(|l| l.split_once(':'))
-        .filter_map(|(_, v)| parse_size(v))
-        .sum()
 }
 
 /// `1.2 GiB`, `340 MiB`, `0 B`.
@@ -343,27 +315,6 @@ portal /run/user/1000/doc fuse.portal rw 0 0
     }
 
     #[test]
-    fn paccache_dry_run_summary() {
-        let out = "==> candidate packages:\n/var/cache/pacman/pkg/a-1-x86_64.pkg.tar.zst\n\
-                   ==> finished dry run: 12 candidates (disk space saved: 1.20 GiB)\n";
-        let (n, b) = parse_paccache(out).unwrap();
-        assert_eq!(n, 12);
-        assert_eq!(b, parse_size("1.20 GiB").unwrap());
-        assert_eq!(
-            parse_paccache("==> no candidate packages found for pruning\n"),
-            Some((0, 0))
-        );
-        assert_eq!(parse_paccache("error: something"), None);
-    }
-
-    #[test]
-    fn installed_sizes_are_summed() {
-        let out = "Name            : a\nInstalled Size  : 1.00 MiB\n\nName : b\nInstalled Size  : 512.00 KiB\n";
-        assert_eq!(parse_installed_sizes(out), (1 << 20) + (512 << 10));
-        assert_eq!(parse_installed_sizes(""), 0);
-    }
-
-    #[test]
     fn bytes_read_well() {
         assert_eq!(format_bytes(0), "0 B");
         assert_eq!(format_bytes(1023), "1023 B");
@@ -412,7 +363,7 @@ portal /run/user/1000/doc fuse.portal rw 0 0
     #[test]
     fn clean_roots_stay_inside_home() {
         let home = Path::new("/home/u");
-        assert!(safe_clean_root(Path::new("/home/u/.cache/yay"), home));
+        assert!(safe_clean_root(Path::new("/home/u/.cache/thumbnails"), home));
         assert!(!safe_clean_root(home, home));
         assert!(!safe_clean_root(Path::new("/home/u/../etc"), home));
         assert!(!safe_clean_root(Path::new("/etc"), home));

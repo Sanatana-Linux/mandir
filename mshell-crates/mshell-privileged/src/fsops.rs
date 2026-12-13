@@ -12,7 +12,7 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 /// A merged file larger than this is refused (the panel reviews config
@@ -303,94 +303,6 @@ fn sync_dir(dir: &OwnedFd) {
     let _ = unsafe { libc::fsync(dir.as_raw_fd()) };
 }
 
-/// Where a pacnew install takes its new content from.
-pub enum Source<'a> {
-    /// The review file itself.
-    Review,
-    /// A merge read from this stream (stdin).
-    Stream(&'a mut dyn Read),
-}
-
-/// Replace `live` with the new content (the review file's or a merge),
-/// keeping the live file's mode/owner and a `<live>.mshell-bak` copy
-/// (mode, owner and times preserved), then remove `review`. A new live
-/// file (restoring a `.pacsave`) is `0644` owned by the caller (root).
-pub fn pacnew_install(
-    root: &Sysroot,
-    live: &Path,
-    review: &Path,
-    src: Source<'_>,
-) -> Result<(), Error> {
-    let d = open_parent(root, crate::validate::ETC, live)?;
-    let review_name = review
-        .file_name()
-        .ok_or_else(|| Error::Invalid("review file has no name".into()))?
-        .to_os_string();
-    if review.parent() != live.parent() {
-        return Err(Error::Invalid(
-            "live and review file are in different directories".into(),
-        ));
-    }
-    if !regular_or_absent(&d, &review_name, review)? {
-        return Err(Error::Refused(format!(
-            "{} does not exist",
-            review.display()
-        )));
-    }
-    let live_name = d.name.clone();
-    let live_exists = regular_or_absent(&d, &live_name, live)?;
-    let content = match src {
-        Source::Review => read_capped(open_regular(&d, &review_name, review)?, review)?,
-        Source::Stream(r) => read_capped(r, Path::new("the merged text"))?,
-    };
-    let attrs = if live_exists {
-        let old = open_regular(&d, &live_name, live)?;
-        let m = old
-            .metadata()
-            .map_err(|e| Error::Io(format!("{}: {e}", live.display())))?;
-        let times = std::fs::FileTimes::new()
-            .set_accessed(m.accessed().unwrap_or(std::time::UNIX_EPOCH))
-            .set_modified(m.modified().unwrap_or(std::time::UNIX_EPOCH));
-        let attrs = Attrs {
-            mode: m.mode() & 0o7777,
-            uid: m.uid(),
-            gid: m.gid(),
-            times: Some(times),
-        };
-        let backup = read_capped(old, live)?;
-        let mut bak = live_name.clone();
-        bak.push(".mshell-bak");
-        replace(&d, &bak, &backup, &attrs)?;
-        Attrs {
-            times: None,
-            ..attrs
-        }
-    } else {
-        // SAFETY: getters with no arguments.
-        let (uid, gid) = unsafe { (libc::geteuid(), libc::getegid()) };
-        Attrs {
-            mode: 0o644,
-            uid,
-            gid,
-            times: None,
-        }
-    };
-    replace(&d, &live_name, &content, &attrs)?;
-    unlink_at(&d.dir, &review_name)
-        .map_err(|e| Error::Io(format!("removing {}: {e}", review.display())))?;
-    sync_dir(&d.dir);
-    Ok(())
-}
-
-/// Delete a review file (a regular file; a symlink is refused).
-pub fn pacnew_remove(root: &Sysroot, review: &Path) -> Result<(), Error> {
-    let d = require_regular(root, crate::validate::ETC, review)?;
-    unlink_at(&d.dir, &d.name)
-        .map_err(|e| Error::Io(format!("removing {}: {e}", review.display())))?;
-    sync_dir(&d.dir);
-    Ok(())
-}
-
 /// The thinkpad_acpi control file.
 pub const FAN_FILE: &str = "/proc/acpi/ibm/fan";
 
@@ -612,7 +524,7 @@ pub fn led_set(root: &Sysroot, name: &str, value: u8) -> Result<(), Error> {
 /// `0644`, owned by root) with `body` (already validated), creating
 /// `logind.conf.d` (`0755`) when missing. The directory and the file
 /// must not be symlinks (an admin-managed link is left alone); the
-/// write is the same temp-file + rename as a pacnew install.
+/// write is the same temp-file + rename used for every file write.
 pub fn logind_dropin(root: &Sysroot, body: &[u8]) -> Result<(), Error> {
     let logical = Path::new(crate::validate::LOGIND_DROPIN);
     let dir_logical = logical

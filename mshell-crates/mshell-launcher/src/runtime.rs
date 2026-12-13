@@ -935,7 +935,6 @@ mod tests {
     fn search_category_contains_search_providers_not_help_cheatsheet() {
         let mut rt = LauncherRuntime::with_stores(ephemeral_frecency(), ephemeral_pins());
         rt.register(Box::new(crate::providers::WebsearchProvider::new()));
-        rt.register(Box::new(crate::providers::ArchLinuxPkgsProvider::new()));
         rt.register(Box::new(crate::providers::ProviderListProvider::new(
             Rc::new(|_| {}),
         )));
@@ -943,11 +942,6 @@ mod tests {
         rt.select_category("Search");
         let search = rt.query("");
         assert!(search.iter().any(|d| d.item.name == "Google search"));
-        assert!(
-            search
-                .iter()
-                .any(|d| d.item.name == "Arch / AUR package search")
-        );
         assert!(search.iter().all(|d| d.item.provider_name != "Providers"));
 
         rt.select_category("Help");

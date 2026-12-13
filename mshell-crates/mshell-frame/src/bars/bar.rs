@@ -61,7 +61,6 @@ use crate::bars::bar_widgets::shutdown::{ShutdownInit, ShutdownModel};
 use crate::bars::bar_widgets::ssh_sessions::{SshSessionsInit, SshSessionsModel};
 use crate::bars::bar_widgets::storage::{StorageInit, StorageModel, StorageOutput};
 use crate::bars::bar_widgets::system_tray::{SystemTrayInit, SystemTrayModel};
-use crate::bars::bar_widgets::system_update::{SystemUpdateInit, SystemUpdateModel};
 use crate::bars::bar_widgets::translate::{TranslateInit, TranslateModel, TranslateOutput};
 use crate::bars::bar_widgets::twilight::{TwilightInit, TwilightModel};
 use crate::bars::bar_widgets::ufw::{UfwInit, UfwModel};
@@ -239,7 +238,6 @@ pub(crate) enum BarOutput {
     UfwClicked,
     BluetoothClicked,
     CpuDashboardClicked,
-    SystemUpdateClicked,
     ValentClicked,
     WeatherClicked,
     KeepAwakeClicked,
@@ -1556,15 +1554,6 @@ impl BarModel {
                 SystemTrayModel::builder()
                     .launch(SystemTrayInit { orientation })
                     .detach(),
-            ),
-            BarWidget::SystemUpdate => Box::new(
-                SystemUpdateModel::builder()
-                    .launch(SystemUpdateInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::system_update::SystemUpdateOutput::Clicked => {
-                            BarOutput::SystemUpdateClicked
-                        }
-                    }),
             ),
             BarWidget::Valent => Box::new(
                 crate::bars::bar_widgets::valent::ValentModel::builder()

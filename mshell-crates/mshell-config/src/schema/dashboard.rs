@@ -82,7 +82,6 @@ impl DashboardTab {
                 C::Disk,
                 C::Battery,
                 C::Network,
-                C::Updates,
                 C::AiUsage,
             ],
             DashboardTab::Tools => &[C::Launchers],
@@ -110,7 +109,6 @@ pub enum DashboardCard {
     /// Battery (when present) + the power-profile selector.
     Battery,
     Network,
-    Updates,
     AiUsage,
     // ── Tools ──
     Launchers,
@@ -132,7 +130,6 @@ impl DashboardCard {
             DashboardCard::Disk => "Disk",
             DashboardCard::Battery => "Battery & power",
             DashboardCard::Network => "Network",
-            DashboardCard::Updates => "Updates",
             DashboardCard::AiUsage => "AI usage",
             DashboardCard::Launchers => "Launchers",
         }
@@ -326,7 +323,7 @@ mod tests {
                 all.push(*card);
             }
         }
-        assert_eq!(all.len(), 16);
+        assert_eq!(all.len(), 15);
     }
 
     #[test]

@@ -45,7 +45,6 @@ pub(super) enum IPCCommand {
     /// Cycle the default output to the next routable sink, HDMI/DP skipped
     /// (`mshellctl audio route-next` — bind to a key).
     AudioRouteCycle,
-    SystemUpdate,
     Valent,
     KeepAwake,
     /// Game Mode / Pomodoro / … — answered by `local::dispatch` with no UI

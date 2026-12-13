@@ -44,13 +44,13 @@ concurrency:
 
 jobs:
   check:
-    name: build / test / clippy / config (arch)
+    name: build / test / clippy / config (container)
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     timeout-minutes: 30
 
     steps:
-      # Build/link deps mirror the PKGBUILD depends + makedepends:
+      # Build/link deps mirror flake.nix's buildInputs:
       # smithay's native stack (wayland, libinput, libxkbcommon, libseat,
       # mesa, libdrm, libgudev, systemd-libs), the regex crate's PCRE2
       # backend, PAM/cairo/pango for mlock, and the full GTK4 + GStreamer
@@ -91,26 +91,25 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      # Build the two PKGBUILD groups separately — NOT `--workspace`.
+      # Build the groups separately — NOT `--workspace`.
       # Building the compositor and the GTK/tokio shell stack in one
       # cargo invocation lets feature unification enable shell-only
       # features (tokio, zbus via mpicker → mshell-screenshot → wayle-*)
       # on the compositor's shared deps, producing a mandir binary that
-      # differs from what the package ships. This split mirrors the
-      # PKGBUILD so CI validates the real production build configuration.
+      # differs from what flake.nix/install.sh ship. This split mirrors
+      # them so CI validates the real production build configuration.
       #
       # `--locked` on every cargo invocation that resolves dependencies:
-      # AUR `makepkg` builds with a frozen lockfile, so a `Cargo.toml`
-      # version bump whose `Cargo.lock` was never synced must fail *here*
-      # rather than in a user's `makepkg`. Without it cargo silently
-      # regenerates the lock and CI goes green on a tree that cannot be
-      # packaged.
+      # the flake builds with a frozen lockfile, so a `Cargo.toml`
+      # version bump whose `Cargo.lock` was never synced must fail
+      # *here* rather than in a user's `nix build`. Without it cargo
+      # silently regenerates the lock and CI goes green on a tree that
+      # cannot be packaged.
       #
       # The `-p` lists come from scripts/build-groups.sh, the one list CI,
-      # `just check` and the Debian/MSRV jobs share; `--check` fails when the
-      # PKGBUILD's groups drift from it (install-parity.sh holds install.sh
-      # to the PKGBUILD).
-      - name: build groups match the PKGBUILD (gate)
+      # `just check` and the MSRV jobs share; `--check` fails when
+      # install.sh's groups drift from it.
+      - name: build groups match install.sh (gate)
         run: |
           ./scripts/build-groups.sh --check
           ./scripts/test-build-groups.sh
@@ -122,7 +121,7 @@ jobs:
         run: ./scripts/build-groups.sh run shell cargo build --locked
 
       - name: cargo build (mtune)
-        # Built on its own in the PKGBUILD too (its GStreamer/libadwaita stack).
+        # Built on its own in flake.nix too (its GStreamer/libadwaita stack).
         run: ./scripts/build-groups.sh run mtune cargo build --locked
 
       - name: shell completions + mdots.1 drift (gate)
@@ -199,20 +198,12 @@ jobs:
           ./scripts/test-file-size-gate.sh
           ./scripts/file-size-gate.sh
 
-      - name: install.sh ⇄ PKGBUILD parity (gate)
-        # install.sh's Debian path is kept by hand next to the PKGBUILD; this
-        # fails when a build group, binary, unit or installed path exists in
-        # one and not the other (then the self-test of the check itself).
-        # test-install-arch.sh: the Arch path's makepkg call still runs
-        # prepare() (no `-e`).
+      - name: install.sh rust bootstrap (gate)
+        # install.sh must build with the rust-toolchain.toml pin and
+        # never change the user's global rustup default.
         run: |
-          ./scripts/install-parity.sh
-          ./scripts/test-install-parity.sh
-          ./scripts/test-install-arch.sh
-          ./scripts/optdepends-drift.sh
-          ./scripts/test-optdepends-drift.sh
+          bash -n install.sh
           ./scripts/test-install-rust.sh
-          ./scripts/test-install-pkgbuild.sh
 
       - name: mlogind old theme-sync retirement (test)
         # The packaging helper that replaces an /etc/mlogind/variables.toml
@@ -249,7 +240,7 @@ jobs:
           fi
           ./target/debug/mctl check-config $STRICT --config "$CFG"
 
-  # The WASM plugin path the package ships. The PKGBUILD builds the shell with
+  # The WASM plugin path the flake ships. flake.nix builds the shell with
   # `--features mshell/wasm-plugins`, which the `check` job never enables, so
   # the wasmtime host, the plugin panel renderer and mshell-frame's
   # cfg(feature = "wasm-plugins") code are built, linted and tested here —
@@ -368,7 +359,7 @@ jobs:
         with:
           key: debian
       - name: cargo check (install.sh build groups)
-        # install.sh's groups = the PKGBUILD's (install-parity.sh) = these.
+        # install.sh's groups = build-groups.sh's = these.
         run: ./scripts/build-groups.sh each cargo check --locked
 
   # Unused dependencies. cargo-machete is a static scan (no build), so it runs

@@ -1,34 +1,26 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# mandir — cross-distro install / uninstall
+# mandir — build + install / uninstall from source
 # ==============================================================================
-# One self-contained installer for the mandir Wayland compositor + mshell
-# desktop shell. Detects the distro from /etc/os-release and dispatches:
+# One generic installer for the mandir Wayland compositor + mshell desktop
+# shell. It builds the LOCAL working tree with cargo (the same three
+# feature-isolated build groups flake.nix builds) and installs the
+# binaries + assets to /usr, recording every path in a manifest so
+# uninstall removes exactly what was added.
 #
-#   * Arch / CachyOS (and arch-family) → builds + installs via the repo
-#     PKGBUILD with makepkg (a `-git` VCS package; installs what is
-#     PUSHED to the GitHub remote). Incremental on repeat runs (makepkg
-#     reuses the src/ checkout and its target/). Uninstall = `pacman -R`.
-#
-#   * Debian / Ubuntu → installs build deps via apt, bootstraps a
-#     recent Rust via rustup if needed (the workspace `rust-version`), builds
-#     the LOCAL working tree with cargo, and installs the binaries +
-#     assets to /usr — mirroring the PKGBUILD package() layout — while
-#     recording every path in a manifest. Uninstall = remove the
-#     manifested files.
-#
-# Requirements (Debian/Ubuntu): mandir's gtk4-rs needs GTK >= 4.19, i.e.
-# GTK 4.20+. Ubuntu 24.04 LTS ships GTK 4.14 and is NOT supported (apt
-# upgrades stay on 4.14 for the LTS lifetime). Use Ubuntu 25.10+ /
-# 26.04 LTS or a rolling distro with GTK 4.20+. The installer checks the
-# GTK version up front and stops with a clear message on older releases.
-# gtk4-layer-shell is built from source when it isn't in apt. Arch /
-# CachyOS already track current GTK, so no version gate is needed there.
+# mandir is developed on NixOS: the preferred install is the flake
+# (`nix build`, `nixosModules.mandir`, `homeManagerModules.mandir` — see
+# flake.nix / docs/install.md). This script is the distro-agnostic
+# source fallback for systems with a current GTK (>= 4.20; gtk4-rs
+# needs it) and a suitable Rust toolchain. On Debian/Ubuntu it can
+# also install the build dependencies with apt (`./install.sh deps`);
+# elsewhere it expects the deps to already be present (e.g. inside
+# `nix develop`) and just builds.
 #
 # Usage:
 #   ./install.sh [install]   build + install (default)
 #   ./install.sh uninstall   remove mandir
-#   ./install.sh deps        (Debian/Ubuntu) install build deps only
+#   ./install.sh deps        install build deps only (apt systems)
 #   ./install.sh --help
 #
 # Design: docs/install-script.md
@@ -37,10 +29,8 @@ set -euo pipefail
 
 # ── Paths / constants ─────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
-ARCH_PKGNAME="mandir-git"
-DEB_DOCNAME="mandir"                       # /usr/share/doc/<name> on Debian
+DOCNAME="mandir"                            # /usr/share/doc/<name>
 MANIFEST="/usr/local/share/mandir/install-manifest.txt"
-MANDIR_BUILD_DIR="${MANDIR_BUILD_DIR:-${HOME}/.kod/mandir_build}"
 # Rust floor = the workspace `rust-version` (deps need it, not just edition
 # 2024), read from Cargo.toml so the two can't drift.
 MIN_RUST_MINOR="$(sed -n 's/^rust-version = "1\.\([0-9]\+\).*/\1/p' "${REPO_ROOT}/Cargo.toml")"
@@ -68,62 +58,10 @@ need_sudo() {
   fi
 }
 
-# ── Distro detection ──────────────────────────────────────────────────────────
-detect_distro() {
-  [[ -r /etc/os-release ]] || die "cannot read /etc/os-release"
-  # shellcheck disable=SC1091
-  . /etc/os-release
-  local hay=" ${ID:-} ${ID_LIKE:-} "
-  case "$hay" in
-    *" arch "*|*" cachyos "*|*" manjaro "*|*" endeavouros "*) echo "arch" ;;
-    *" debian "*|*" ubuntu "*) echo "debian" ;;
-    *) echo "unsupported" ;;
-  esac
-}
-
 # ══════════════════════════════════════════════════════════════════════════════
-# Arch / CachyOS
+# Generic source install
 # ══════════════════════════════════════════════════════════════════════════════
-arch_install() {
-  have makepkg || die "makepkg not found — install base-devel"
-  [[ -f "${REPO_ROOT}/PKGBUILD" ]] || die "no PKGBUILD at repo root: ${REPO_ROOT}"
-
-  mkdir -p "$MANDIR_BUILD_DIR"
-  local cache_repo="${MANDIR_BUILD_DIR}/mandir" src_repo="${MANDIR_BUILD_DIR}/src/mandir"
-
-  log "syncing canonical PKGBUILD into ${MANDIR_BUILD_DIR}"
-  cp "${REPO_ROOT}/PKGBUILD" "${MANDIR_BUILD_DIR}/PKGBUILD"
-
-  cd "$MANDIR_BUILD_DIR"
-  # Always a plain `makepkg -fsi`, never `-e`: `-e` skips prepare(), which
-  # is where the PKGBUILD runs `cargo fetch --locked` and installs the
-  # rust-toolchain.toml pin. build() is `--frozen` (offline), so after a
-  # dependency bump an `-e` build fails on any crate the local registry
-  # doesn't hold yet. Repeat runs stay incremental anyway: makepkg updates
-  # the VCS cache and the existing src/ checkout in place (git fetch +
-  # checkout, no clean), so cargo's target/ survives.
-  if [[ -d "$cache_repo" && -d "$src_repo" ]]; then
-    log "existing checkout — incremental build (makepkg -fsi)"
-  else
-    log "no existing checkout — full build (makepkg -fsi)"
-  fi
-  exec makepkg -fsi --noconfirm
-}
-
-arch_uninstall() {
-  need_sudo
-  if pacman -Qq "$ARCH_PKGNAME" >/dev/null 2>&1; then
-    log "removing ${ARCH_PKGNAME}"
-    $SUDO pacman -R --noconfirm "$ARCH_PKGNAME"
-  else
-    warn "${ARCH_PKGNAME} is not installed — nothing to do"
-  fi
-}
-
-# ══════════════════════════════════════════════════════════════════════════════
-# Debian / Ubuntu
-# ══════════════════════════════════════════════════════════════════════════════
-DEBIAN_DEPS=(
+BUILD_DEPS=(
   # toolchain
   clang libclang-dev pkg-config git meson ninja-build curl ca-certificates
   # wayland
@@ -170,30 +108,38 @@ DEBIAN_DEPS=(
 # compile. Fail fast here with the real reason instead. Run AFTER deps
 # are installed so gtk4.pc exists to query.
 MIN_GTK_MINOR=19
-debian_check_gtk4() {
+check_gtk4() {
   local ver minor
   ver="$(pkg-config --modversion gtk4 2>/dev/null || echo 0.0)"
   minor="$(printf '%s' "$ver" | sed -n 's/^4\.\([0-9]\+\).*/\1/p')"
   minor="${minor:-0}"
   if (( minor < MIN_GTK_MINOR )); then
     die "GTK ${ver} is too old: mandir's gtk4-rs needs GTK >= 4.${MIN_GTK_MINOR} (GTK 4.20+).
-       Ubuntu 24.04 LTS ships GTK 4.14 and cannot build the mshell/mpicker
-       shell. Use a release with GTK >= 4.20 (e.g. Ubuntu 25.10+ or a
-       rolling distro), or install on Arch/CachyOS."
+       Older LTS releases shipping GTK < 4.20 cannot build the mshell
+       shell. Use a release with GTK >= 4.20, or build inside
+       'nix develop' where the pinned GTK is provided."
   fi
   log "gtk4: ${ver} (>= 4.${MIN_GTK_MINOR}, ok)"
 }
 
-debian_install_deps() {
-  need_sudo
-  log "enabling 'universe' (best effort) and refreshing apt"
-  if have add-apt-repository; then
-    $SUDO add-apt-repository -y universe >/dev/null 2>&1 || true
+install_deps() {
+  if have apt-get; then
+    need_sudo
+    log "enabling 'universe' (best effort) and refreshing apt"
+    if have add-apt-repository; then
+      $SUDO add-apt-repository -y universe >/dev/null 2>&1 || true
+    fi
+    $SUDO apt-get update
+    log "installing build dependencies (${#BUILD_DEPS[@]} packages)"
+    $SUDO apt-get install -y "${BUILD_DEPS[@]}"
+    ensure_gtk4_layer_shell
+  else
+    log "no apt found — assuming build deps are already present (e.g. 'nix develop')"
+    if ! pkg-config --exists gtk4-layer-shell-0 2>/dev/null; then
+      die "gtk4-layer-shell-0 not found via pkg-config.
+       Install the build deps for your distro, or run inside 'nix develop'."
+    fi
   fi
-  $SUDO apt-get update
-  log "installing build dependencies (${#DEBIAN_DEPS[@]} packages)"
-  $SUDO apt-get install -y "${DEBIAN_DEPS[@]}"
-  ensure_gtk4_layer_shell
 }
 
 # gtk4-layer-shell is the one dep that may be absent on a given
@@ -227,8 +173,7 @@ ensure_gtk4_layer_shell() {
 # Ensure a Rust toolchain that can build the tree, without touching the
 # user's global rustup default. With rustup, cargo inside the repo uses the
 # toolchain rust-toolchain.toml pins (the one CI builds, tests and lints
-# with), so install exactly that — the same step as the PKGBUILD's
-# prepare(). Without rustup, a system toolchain at least the workspace
+# with), so install exactly that — the same step flake.nix's build performs. Without rustup, a system toolchain at least the workspace
 # `rust-version` is used as-is; otherwise bootstrap rustup with no default
 # toolchain and install the pin.
 ensure_rust() {
@@ -260,11 +205,11 @@ ensure_rust() {
   log "rust: rustup has no default toolchain; mandir builds with the pin. Run 'rustup default stable' if you want one."
 }
 
-# Three cargo invocations, the PKGBUILD's build groups with the same
-# features, so the tokio/zbus shell stack doesn't contaminate the
-# compositor build via feature unification. `--locked` builds exactly
-# Cargo.lock, like the PKGBUILD (`--frozen`) and CI.
-debian_build() {
+# Three cargo invocations, the same feature-isolated build groups
+# flake.nix builds, so the tokio/zbus shell stack doesn't contaminate
+# the compositor build via feature unification. `--locked` builds
+# exactly Cargo.lock, like the flake and CI.
+build_all() {
   cd "$REPO_ROOT"
   # Ship with the `dist` profile (fat LTO + single codegen unit) — the
   # installer is not the dev inner loop, so the longer compile buys a
@@ -273,11 +218,11 @@ debian_build() {
   cargo build --locked --profile dist -p mandir -p start-mandir \
     -p mctl -p mlock -p mlayout -p mscreenshot -p mvisual -p mdots \
     -p mlogind -p mpower -p mcal -p mtm
-  # The shell group gets the PKGBUILD's `--features mshell/wasm-plugins`
+  # The shell group gets `--features mshell/wasm-plugins`
   # (the sandboxed WASM plugin panels, e.g. the assistant chat). wasmtime's
   # fiber asm does not link under fat LTO (Cargo.toml [profile.dist]), so
   # this one invocation sets dist back to release's thin LTO + default 16
-  # codegen units — the settings the PKGBUILD links this group with. The
+  # codegen units — the settings flake.nix links this group with. The
   # binaries still land in target/dist with the other groups.
   log "building shell group (dist with thin LTO, WASM plugins on)"
   cargo build --locked --profile dist --features mshell/wasm-plugins \
@@ -286,7 +231,7 @@ debian_build() {
     -p mpicker -p mwizard -p mkeys -p mvpn -p mandir-portal -p mgreet \
     -p mshell-privileged
   # mtune on its own — its async-io zbus stack must not feature-unify with
-  # the shell group's tokio (matches the PKGBUILD's isolated invocation).
+  # the shell group's tokio (matches flake.nix's isolated invocation).
   log "building mtune (dist)"
   cargo build --locked --profile dist -p mtune
 }
@@ -321,7 +266,7 @@ install_tree() {
   done
 }
 
-debian_install_files() {
+install_files() {
   local tgt="$1"   # target build dir (e.g. target/dist)
   log "installing to /usr (recorded in ${MANIFEST})"
   $SUDO install -d "$(dirname "$MANIFEST")"
@@ -376,10 +321,10 @@ debian_install_files() {
   # activates graphical-session.target). Kept under doc/ for manual /
   # no-systemd launching only.
   install_file 644 "${REPO_ROOT}/mandir.desktop" \
-    "/usr/share/doc/${DEB_DOCNAME}/sessions/mandir-bare.desktop"
+    "/usr/share/doc/${DOCNAME}/sessions/mandir-bare.desktop"
   # The full contrib/sessions set as reference (README, the optional
-  # wayland-wm@ lifecycle drop-in), as the PKGBUILD ships it.
-  install_tree "${REPO_ROOT}/contrib/sessions" "/usr/share/doc/${DEB_DOCNAME}/sessions"
+  # wayland-wm@ lifecycle drop-in), for reference.
+  install_tree "${REPO_ROOT}/contrib/sessions" "/usr/share/doc/${DOCNAME}/sessions"
 
   # ── icons ──
   install_file 644 "${REPO_ROOT}/docs/assets/mandir-icon.svg" \
@@ -404,19 +349,19 @@ debian_install_files() {
 
   # ── example config + layouts ──
   install_file 644 "${REPO_ROOT}/mandir/src/config.example.conf" \
-    "/usr/share/doc/${DEB_DOCNAME}/config.example.conf"
+    "/usr/share/doc/${DOCNAME}/config.example.conf"
   install_file 644 "${REPO_ROOT}/contrib/scripts/init.example.rhai" \
-    "/usr/share/doc/${DEB_DOCNAME}/init.example.rhai"
-  install_file 644 "${REPO_ROOT}/mlayout/README.md" "/usr/share/doc/${DEB_DOCNAME}/mlayout.md"
+    "/usr/share/doc/${DOCNAME}/init.example.rhai"
+  install_file 644 "${REPO_ROOT}/mlayout/README.md" "/usr/share/doc/${DOCNAME}/mlayout.md"
   local doc
   for doc in README.md CHANGELOG.md road_map.md CONTRIBUTING.md; do
-    install_file 644 "${REPO_ROOT}/$doc" "/usr/share/doc/${DEB_DOCNAME}/$doc"
+    install_file 644 "${REPO_ROOT}/$doc" "/usr/share/doc/${DOCNAME}/$doc"
   done
-  install_file 644 "${REPO_ROOT}/mshell/README.md" "/usr/share/doc/${DEB_DOCNAME}/mshell/README.md"
+  install_file 644 "${REPO_ROOT}/mshell/README.md" "/usr/share/doc/${DOCNAME}/mshell/README.md"
   local layout
   for layout in "${REPO_ROOT}"/mlayout/examples/layout_*.conf; do
     [[ -e "$layout" ]] || continue
-    install_file 644 "$layout" "/usr/share/doc/${DEB_DOCNAME}/layouts/$(basename "$layout")"
+    install_file 644 "$layout" "/usr/share/doc/${DOCNAME}/layouts/$(basename "$layout")"
   done
 
   # ── default wallpaper (mlock fallback) ──
@@ -443,7 +388,7 @@ debian_install_files() {
   # graphical-session.target is what starts the shell: without these the
   # session comes up with no bar. Both units carry
   # ConditionEnvironment=XDG_CURRENT_DESKTOP=mandir, so the global wants
-  # links never fire under another desktop (same as the PKGBUILD).
+  # links never fire under another desktop.
   install_file 644 "${REPO_ROOT}/assets/mshell.service" \
     "/usr/lib/systemd/user/mshell.service"
   install_link "../mshell.service" \
@@ -454,12 +399,12 @@ debian_install_files() {
     "/usr/lib/systemd/user/graphical-session.target.wants/mpower.service"
 
   # ── mlogind display manager (opt-in; inert until `systemctl enable`) ──
-  # The same file set the Arch PKGBUILD ships; before this block the
+  # The same file set the flake ships; before this block the
   # cross-distro path installed only the binary, so `host = "gui"` had no
   # greeter user, no PAM stacks and no unit to enable. The /etc files are
   # real config an admin may have edited: an existing file is left alone
   # and deliberately NOT recorded in the manifest, so uninstall never
-  # deletes an admin's edits (pacman gets the same via backup=()).
+  # deletes an admin's edits (package managers get the same via backup=()).
   # One exception: a variables.toml the old `mlogind sync-theme` copied out
   # of a user's home is not an admin's edit. The helper puts the packaged
   # default back over that file only (it keeps it as .old-sync).
@@ -491,9 +436,9 @@ MLOGIND_ETC
   install_file 644 "${REPO_ROOT}/mlogind/extra/60-mlogind-greeter.rules" \
     "/usr/share/polkit-1/rules.d/60-mlogind-greeter.rules"
   install_file 644 "${REPO_ROOT}/mlogind/extra/sessions/mandir.desktop" \
-    "/usr/share/doc/${DEB_DOCNAME}/mlogind/mandir-supervised.desktop"
-  install_file 644 "${REPO_ROOT}/mlogind/README.md" "/usr/share/doc/${DEB_DOCNAME}/mlogind/README.md"
-  # pacman creates the greeter user through its systemd-sysusers hook;
+    "/usr/share/doc/${DOCNAME}/mlogind/mandir-supervised.desktop"
+  install_file 644 "${REPO_ROOT}/mlogind/README.md" "/usr/share/doc/${DOCNAME}/mlogind/README.md"
+  # a packaged install creates the greeter user through a sysusers hook;
   # dpkg has no such hook, so run it here. mlogind survives the user being
   # missing (it logs and falls back to the TTY greeter), hence warn-and-continue.
   $SUDO systemd-sysusers /usr/lib/sysusers.d/mlogind.conf 2>/dev/null || \
@@ -538,31 +483,31 @@ MLOGIND_ETC
     "/usr/share/fish/vendor_completions.d/mdots.fish"
 
   # ── license ──
-  install_file 644 "${REPO_ROOT}/LICENSE" "/usr/share/licenses/${DEB_DOCNAME}/LICENSE"
+  install_file 644 "${REPO_ROOT}/LICENSE" "/usr/share/licenses/${DOCNAME}/LICENSE"
   # Upstream attributions (mango/dwl/dwm/OkShell/niri/noctalia).
   local lic
   for lic in "${REPO_ROOT}"/licenses/*; do
     [ -f "$lic" ] || continue
-    install_file 644 "$lic" "/usr/share/licenses/${DEB_DOCNAME}/$(basename "$lic")"
+    install_file 644 "$lic" "/usr/share/licenses/${DOCNAME}/$(basename "$lic")"
   done
   # mlogind is a fork of lemurs (MIT OR Apache-2.0); mtune of a GPL-3.0 player.
   for lic in "${REPO_ROOT}"/mlogind/LICENSE-MIT "${REPO_ROOT}"/mlogind/LICENSE-APACHE; do
     [ -f "$lic" ] || continue
-    install_file 644 "$lic" "/usr/share/licenses/${DEB_DOCNAME}/mlogind-$(basename "$lic")"
+    install_file 644 "$lic" "/usr/share/licenses/${DOCNAME}/mlogind-$(basename "$lic")"
   done
   for lic in "${REPO_ROOT}"/mtune/licenses/*; do
     [ -f "$lic" ] || continue
-    install_file 644 "$lic" "/usr/share/licenses/${DEB_DOCNAME}/mtune-$(basename "$lic")"
+    install_file 644 "$lic" "/usr/share/licenses/${DOCNAME}/mtune-$(basename "$lic")"
   done
 }
 
-debian_install() {
-  debian_install_deps
-  debian_check_gtk4
+do_install() {
+  install_deps
+  check_gtk4
   ensure_rust
-  debian_build
+  build_all
   need_sudo
-  debian_install_files "${CARGO_TARGET_DIR:-${REPO_ROOT}/target}/dist"
+  install_files "${CARGO_TARGET_DIR:-${REPO_ROOT}/target}/dist"
   $SUDO systemctl daemon-reload >/dev/null 2>&1 || true
   log "done."
   cat <<EOF
@@ -574,7 +519,7 @@ debian_install() {
 EOF
 }
 
-debian_uninstall() {
+do_uninstall() {
   need_sudo
   if [[ ! -f "$MANIFEST" ]]; then
     warn "no manifest at ${MANIFEST} — removing known fixed paths only"
@@ -606,17 +551,17 @@ debian_uninstall() {
 
   # Prune now-empty mandir-owned directories (deepest first under the
   # copied contrib/sessions reference tree).
-  [[ -d /usr/share/doc/${DEB_DOCNAME}/sessions ]] &&
-    $SUDO find /usr/share/doc/${DEB_DOCNAME}/sessions -depth -type d -empty -delete 2>/dev/null || true
+  [[ -d /usr/share/doc/${DOCNAME}/sessions ]] &&
+    $SUDO find /usr/share/doc/${DOCNAME}/sessions -depth -type d -empty -delete 2>/dev/null || true
   local d
   for d in /usr/lib/mandir /usr/lib/mshell /usr/lib/systemd/user/graphical-session.target.wants \
            /usr/share/mandir/wallpapers \
            /usr/share/mandir/mshell/profiles /usr/share/mandir/mshell /usr/share/mandir \
            /usr/share/icons/MandirMaterial /usr/share/mshell/sounds \
            /usr/share/mshell/scss /usr/share/mshell \
-           /usr/share/doc/${DEB_DOCNAME}/layouts /usr/share/doc/${DEB_DOCNAME}/mshell \
-           /usr/share/doc/${DEB_DOCNAME}/mlogind /usr/share/doc/${DEB_DOCNAME}/sessions \
-           /usr/share/doc/${DEB_DOCNAME} /usr/share/licenses/${DEB_DOCNAME} \
+           /usr/share/doc/${DOCNAME}/layouts /usr/share/doc/${DOCNAME}/mshell \
+           /usr/share/doc/${DOCNAME}/mlogind /usr/share/doc/${DOCNAME}/sessions \
+           /usr/share/doc/${DOCNAME} /usr/share/licenses/${DOCNAME} \
            /usr/local/share/mandir; do
     [[ -d "$d" ]] && $SUDO rmdir --ignore-fail-on-non-empty "$d" 2>/dev/null || true
   done
@@ -632,17 +577,14 @@ usage() {
 mandir installer — build, install, and uninstall mandir
 
 Usage:
-  ./install.sh [install]   detect distro, build + install (default)
+  ./install.sh [install]   build + install (default)
   ./install.sh uninstall   remove mandir
-  ./install.sh deps        (Debian/Ubuntu) install build deps only
+  ./install.sh deps        install build deps only (apt systems)
   ./install.sh --help
 
-Env:
-  MANDIR_BUILD_DIR   Arch build dir (default: ~/.kod/mandir_build)
-
-Arch/CachyOS uses the repo PKGBUILD (installs the pushed GitHub HEAD).
-Debian/Ubuntu builds the local tree and installs to /usr, tracked in
-${MANIFEST}. See docs/install-script.md.
+Builds the local tree with cargo and installs to /usr, tracked in
+${MANIFEST}. On NixOS prefer the flake (nix build / the nixos and
+home-manager modules in flake.nix). See docs/install-script.md.
 EOF
 }
 
@@ -650,22 +592,10 @@ main() {
   local cmd="${1:-install}"
   case "$cmd" in
     -h|--help|help) usage; exit 0 ;;
-  esac
-
-  local distro; distro="$(detect_distro)"
-  [[ "$distro" == "unsupported" ]] && die "unsupported distro (need arch-family or debian/ubuntu)"
-  log "detected: ${distro}"
-
-  case "$cmd" in
-    install)
-      case "$distro" in arch) arch_install ;; debian) debian_install ;; esac ;;
-    uninstall)
-      case "$distro" in arch) arch_uninstall ;; debian) debian_uninstall ;; esac ;;
-    deps)
-      [[ "$distro" == "debian" ]] || die "'deps' is Debian/Ubuntu only (Arch resolves deps via makepkg)"
-      debian_install_deps ;;
-    *)
-      die "unknown command: ${cmd} (try --help)" ;;
+    install) do_install ;;
+    uninstall) do_uninstall ;;
+    deps) install_deps ;;
+    *) die "unknown command: ${cmd} (try --help)" ;;
   esac
 }
 

@@ -64,11 +64,7 @@ pub(crate) const TOOLS: &[Tool] = &[
         "Audio",
         MenuId::AudioDashboard,
     ),
-    tool(
-        "software-update-available-symbolic",
-        "Updates",
-        MenuId::SystemUpdate,
-    ),
+    tool("drive-harddisk-symbolic", "Storage", MenuId::Storage),
     tool("dialog-warning-symbolic", "Crashes", MenuId::Crashes),
     tool("camera-video-symbolic", "Privacy", MenuId::Privacy),
     tool("network-wireless-symbolic", "Network", MenuId::Network),
@@ -167,7 +163,6 @@ mod tests {
                 Q::Dns => in_tools(MenuId::Dns),
                 Q::Ip => in_tools(MenuId::Ip),
                 Q::AlarmClock => in_tools(MenuId::AlarmClock),
-                Q::SystemUpdate => in_tools(MenuId::SystemUpdate),
                 Q::Keybinds => in_tools(MenuId::Keybinds),
                 // Twilight: its Controls tile's chevron; Power: the battery
                 // chip and card; Control Center: its tiles ARE the

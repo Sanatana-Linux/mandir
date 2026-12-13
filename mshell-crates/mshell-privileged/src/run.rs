@@ -1,9 +1,9 @@
 //! The helper's `main`: parse + validate the argv ([`Request::parse`]),
-//! then run exactly one fixed operation. Programs it starts (pacman,
-//! smartctl, efibootmgr, ufw, systemctl) are absolute paths with a fixed
-//! argv; nothing goes through a shell.
+//! then run exactly one fixed operation. Programs it starts
+//! (smartctl, efibootmgr, ufw, systemctl) are absolute paths with a
+//! fixed argv; nothing goes through a shell.
 
-use crate::fsops::{self, Source, Sysroot};
+use crate::fsops::{self, Sysroot};
 use crate::{Error, Request, validate};
 use std::ffi::OsString;
 use std::io::Read;
@@ -25,8 +25,6 @@ pub fn sysroot_from_env(var: Option<OsString>) -> Result<Sysroot, Error> {
     }
 }
 
-/// The pacman binary (Arch: always here).
-const PACMAN: &str = "/usr/bin/pacman";
 /// Root-owned places smartctl is installed (Arch/Debian, NixOS).
 const SMARTCTL: [&str; 3] = [
     "/usr/bin/smartctl",
@@ -63,9 +61,6 @@ pub const SELFTEST_WATCH_MAX: Duration = Duration::from_secs(24 * 3600);
 /// Test hook (fixture sysroot only, like [`SYSROOT_ENV`]): the poll
 /// interval in milliseconds.
 pub const POLL_MS_ENV: &str = "MSHELL_PRIVILEGED_POLL_MS";
-/// pacman's non-interactive flags, shared by upgrade and rollback.
-const QUIET: [&str; 4] = ["--noconfirm", "--noprogressbar", "--color", "never"];
-
 fn program(root: &Sysroot, candidates: &[&str], name: &str) -> Result<PathBuf, Error> {
     candidates
         .iter()
@@ -79,22 +74,6 @@ fn program(root: &Sysroot, candidates: &[&str], name: &str) -> Result<PathBuf, E
 fn exec(prog: &Path, args: &[OsString]) -> Error {
     let e = std::process::Command::new(prog).args(args).exec();
     Error::Io(format!("{}: {e}", prog.display()))
-}
-
-/// The pacman argv (after the binary) for a request, `None` when the
-/// request isn't a pacman one.
-pub fn pacman_args(req: &Request, package: Option<&Path>) -> Option<Vec<OsString>> {
-    let mut v: Vec<OsString> = match req {
-        Request::Upgrade => vec!["-Syu".into()],
-        Request::Rollback { .. } => vec!["-U".into()],
-        _ => return None,
-    };
-    v.extend(QUIET.iter().map(OsString::from));
-    if let Some(p) = package {
-        v.push("--".into());
-        v.push(p.as_os_str().to_owned());
-    }
-    Some(v)
 }
 
 /// Whether a node is a drive smartctl may open: any block device, or
@@ -364,16 +343,9 @@ fn ufw_op(root: &Sysroot, op: &crate::UfwOp) -> Result<(), Error> {
     }
 }
 
-/// Run one request. `stdin` feeds `pacnew-merge` and `logind-dropin`.
+/// Run one request. `stdin` feeds `logind-dropin`.
 pub fn execute(root: &Sysroot, req: Request, stdin: &mut dyn std::io::Read) -> Result<(), Error> {
     match &req {
-        Request::PacnewInstall { live, review } => {
-            fsops::pacnew_install(root, live, review, Source::Review)
-        }
-        Request::PacnewMerge { live, review } => {
-            fsops::pacnew_install(root, live, review, Source::Stream(stdin))
-        }
-        Request::PacnewRemove { review } => fsops::pacnew_remove(root, review),
         Request::Kill { pid, start, signal } => crate::procsig::kill(*pid, *start, *signal),
         Request::SmartRead { devices } => smart_read(root, devices),
         Request::FanSet { level } => fsops::fan_set(root, *level),
@@ -386,18 +358,6 @@ pub fn execute(root: &Sysroot, req: Request, stdin: &mut dyn std::io::Read) -> R
                 .map_err(|e| Error::Io(format!("reading the drop-in: {e}")))?;
             validate::logind_dropin(&body)?;
             fsops::logind_dropin(root, &body)
-        }
-        Request::Upgrade => {
-            let pacman = program(root, &[PACMAN], "pacman")?;
-            let args = pacman_args(&req, None).unwrap_or_default();
-            Err(exec(&pacman, &args))
-        }
-        Request::Rollback { package } => {
-            fsops::require_regular(root, validate::PKG_CACHE, package)?;
-            let pacman = program(root, &[PACMAN], "pacman")?;
-            let phys = root.phys(package);
-            let args = pacman_args(&req, Some(&phys)).unwrap_or_default();
-            Err(exec(&pacman, &args))
         }
         Request::BootNext { target } => boot_next(root, *target),
         Request::LedSet { name, value } => fsops::led_set(root, name, *value),
@@ -426,44 +386,6 @@ pub fn main(argv: &[OsString]) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn pacman_argv_is_fixed() {
-        let up = pacman_args(&Request::Upgrade, None).unwrap();
-        assert_eq!(
-            up,
-            ["-Syu", "--noconfirm", "--noprogressbar", "--color", "never"]
-        );
-        let pkg = Path::new("/var/cache/pacman/pkg/a-1-1-any.pkg.tar.zst");
-        let rb = pacman_args(
-            &Request::Rollback {
-                package: pkg.into(),
-            },
-            Some(pkg),
-        )
-        .unwrap();
-        assert_eq!(
-            rb,
-            [
-                "-U",
-                "--noconfirm",
-                "--noprogressbar",
-                "--color",
-                "never",
-                "--",
-                "/var/cache/pacman/pkg/a-1-1-any.pkg.tar.zst"
-            ]
-        );
-        assert_eq!(
-            pacman_args(
-                &Request::PacnewRemove {
-                    review: "/etc/a.pacnew".into()
-                },
-                None
-            ),
-            None
-        );
-    }
 
     #[test]
     fn boot_next_argv_is_fixed_and_checked_against_the_listing() {

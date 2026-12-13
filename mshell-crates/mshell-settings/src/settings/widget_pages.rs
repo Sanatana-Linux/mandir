@@ -30,7 +30,6 @@ pub(super) enum WidgetEntry {
     Catwalk,
     Privacy,
     Clipboard,
-    SystemUpdate,
     Dock,
     SystemTray,
     /// A page stacked from several settings components (each scrolls as
@@ -188,7 +187,6 @@ impl WidgetEntry {
     pub(super) fn label(&self) -> &'static str {
         match self {
             Self::Clipboard => "Clipboard",
-            Self::SystemUpdate => "System Updates",
             Self::Dock => "Mandir Dock",
             Self::SystemTray => "System Tray",
             Self::Menu { label, .. } | Self::Pill { label, .. } | Self::Composite { label, .. } => {
@@ -226,7 +224,6 @@ impl WidgetEntry {
             Self::Catwalk => "catwalk",
             Self::Privacy => "privacy",
             Self::Clipboard => "clipboard",
-            Self::SystemUpdate => "system_update",
             Self::Dock => "dock",
             Self::SystemTray => "system_tray",
         }
@@ -377,9 +374,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             label: "Audio Dashboard",
             icon: "audio-volume-high-symbolic",
         },
-        // System Updates owns a richer page (menu size + check
-        // interval + per-source toggles), so it's a dedicated entry.
-        WidgetEntry::SystemUpdate,
         WidgetEntry::Menu {
             kind: MenuKind::Valent,
             stack_name: "valent",
@@ -1053,22 +1047,6 @@ pub(super) fn register_widget_entries(
                 widget_registry.borrow_mut().insert(
                     "clipboard".to_string(),
                     page_factory!(crate::clipboard_settings::ClipboardSettingsModel => crate::clipboard_settings::ClipboardSettingsInit {}),
-                );
-            }
-            WidgetEntry::SystemUpdate => {
-                let btn = make_sub_btn(
-                    "System Updates",
-                    "software-update-available-symbolic",
-                    "system_update",
-                    group_anchor.as_ref(),
-                );
-                if group_anchor.is_none() {
-                    group_anchor = Some(btn.clone());
-                }
-                widgets_sub_sidebar_box.append(&btn);
-                widget_registry.borrow_mut().insert(
-                    "system_update".to_string(),
-                    page_factory!(crate::system_update_settings::SystemUpdateSettingsModel => crate::system_update_settings::SystemUpdateSettingsInit {}),
                 );
             }
             WidgetEntry::Dock => {

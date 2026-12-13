@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for scripts/build-groups.sh. Works on a copy of the PKGBUILD in a temp
+# Tests for scripts/build-groups.sh. Works on a copy of install.sh in a temp
 # dir; touches nothing in the real checkout.
 #   ./scripts/test-build-groups.sh
 set -euo pipefail
@@ -12,17 +12,17 @@ fail=0
 check() { # name expected actual
     if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (expected '$2', got '$3')"; fail=1; fi
 }
-fresh() { cp "$root/PKGBUILD" "$tmp/"; }
+fresh() { cp "$root/install.sh" "$tmp/"; }
 run() { set +e; "$here/build-groups.sh" "$@" >/dev/null 2>&1; echo $?; set -e; }
 
 fresh
-check "the checked-in PKGBUILD matches" 0 "$(run --check "$tmp")"
+check "the checked-in install.sh matches" 0 "$(run --check "$tmp")"
 
-fresh; sed -i 's/ -p mcal -p mtm$/ -p mcal/' "$tmp/PKGBUILD"
-check "a crate missing from a PKGBUILD group fails" 1 "$(run --check "$tmp")"
+fresh; sed -i 's/ -p mcal -p mtm$/ -p mcal/' "$tmp/install.sh"
+check "a crate missing from an install.sh group fails" 1 "$(run --check "$tmp")"
 
-fresh; sed -i 's/ -p mcal -p mtm$/ -p mcal -p mtm -p mpicker/; s/-p mshell -p mshellctl -p mshellshare/-p mshell -p mshellctl -p mshellshare -p mtm/' "$tmp/PKGBUILD"
-check "a crate moved to another PKGBUILD group fails" 1 "$(run --check "$tmp")"
+fresh; sed -i 's/ -p mcal -p mtm$/ -p mcal -p mtm -p mpicker/; s/-p mshell -p mshellctl -p mshellshare/-p mshell -p mshellctl -p mshellshare -p mtm/' "$tmp/install.sh"
+check "a crate moved to another install.sh group fails" 1 "$(run --check "$tmp")"
 
 check "an unknown group fails" 1 "$(run run nope true)"
 check "run without a command is a usage error" 2 "$(run run mtune)"

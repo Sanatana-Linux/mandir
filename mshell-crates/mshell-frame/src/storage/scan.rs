@@ -145,65 +145,6 @@ pub fn measure(dirs: &Dirs, journal_mb: u32, deadline: Instant) -> Vec<ItemRow> 
     let pkexec = on_path("pkexec");
     let need_pkexec = "pkexec (polkit) is needed to clean this".to_string();
 
-    if on_path("pacman") {
-        let pkg_dir = Path::new("/var/cache/pacman/pkg");
-        if on_path("paccache") {
-            for (id, uninstalled) in [
-                (ItemId::PacmanCache, false),
-                (ItemId::PacmanUninstalled, true),
-            ] {
-                let out = run_capture(&items::paccache_dry_argv(uninstalled), TOOL_TIMEOUT);
-                if let Some((n, bytes)) = out.and_then(|(_, o)| plan::parse_paccache(&o))
-                    && n > 0
-                {
-                    let mut r = ItemRow::new(id, bytes);
-                    r.detail = Some(format!("{n} package files"));
-                    if pkexec {
-                        r.plan = Some(CleanPlan::Root(items::paccache_argv(uninstalled)));
-                    } else {
-                        r.note = Some(need_pkexec.clone());
-                    }
-                    rows.push(r);
-                }
-            }
-        } else {
-            let (size, done) = dir_size(pkg_dir, deadline);
-            if size > 0 {
-                let mut r = ItemRow::new(ItemId::PacmanCache, size);
-                r.partial = !done;
-                r.detail = Some("whole package cache".into());
-                r.note = Some("Install pacman-contrib for paccache to clean it safely".into());
-                rows.push(r);
-            }
-        }
-
-        let orphans = run_capture(&["pacman".to_string(), "-Qdtq".to_string()], TOOL_TIMEOUT)
-            .map(|(_, o)| {
-                o.lines()
-                    .map(str::trim)
-                    .filter(|l| items::valid_pkg_name(l))
-                    .map(str::to_string)
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        if !orphans.is_empty() {
-            let mut argv = vec!["pacman".to_string(), "-Qi".to_string()];
-            argv.extend(orphans.iter().cloned());
-            let size = run_capture(&argv, TOOL_TIMEOUT)
-                .map(|(_, o)| plan::parse_installed_sizes(&o))
-                .unwrap_or(0);
-            let mut r = ItemRow::new(ItemId::Orphans, size);
-            r.detail = Some(format!("{} packages", orphans.len()));
-            match (pkexec, items::orphans_argv(&orphans)) {
-                (true, Some(argv)) => r.plan = Some(CleanPlan::Root(argv)),
-                (false, _) => r.note = Some(need_pkexec.clone()),
-                (true, None) => r.note = Some("Unexpected package names; not offered".into()),
-            }
-            r.packages = orphans;
-            rows.push(r);
-        }
-    }
-
     if on_path("journalctl")
         && let Some((_, out)) = run_capture(
             &["journalctl".to_string(), "--disk-usage".to_string()],
@@ -377,7 +318,7 @@ mod tests {
     fn clearing_never_follows_symlinks_out() {
         let tmp = tempfile::tempdir().unwrap();
         let home = tmp.path().join("home");
-        let cache = home.join(".cache/yay");
+        let cache = home.join(".cache/thumbnails");
         let outside = tmp.path().join("precious");
         std::fs::create_dir_all(cache.join("pkg/src")).unwrap();
         std::fs::create_dir_all(&outside).unwrap();

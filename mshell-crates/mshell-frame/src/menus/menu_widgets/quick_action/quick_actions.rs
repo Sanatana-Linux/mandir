@@ -228,12 +228,6 @@ impl QuickActionsModel {
             QuickActionWidget::AlarmClock => {
                 Self::menu_btn(sender, MenuId::AlarmClock, "alarm-symbolic", "Alarm clock")
             }
-            QuickActionWidget::SystemUpdate => Self::menu_btn(
-                sender,
-                MenuId::SystemUpdate,
-                "software-update-available-symbolic",
-                "System updates",
-            ),
         }
     }
 

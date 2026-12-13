@@ -16,39 +16,28 @@ It installs every binary (compositor + shell + helpers), the
 `mandir-portal` screencast/screenshot backend, the Wayland session entry,
 example configs and layouts, and shell completions.
 
-## Arch / CachyOS
+# Install
 
-**From the AUR (recommended).** [`mandir-git`](https://aur.archlinux.org/packages/mandir-git)
-builds the full stack (compositor + shell + helpers) from GitHub HEAD; any
-AUR helper resolves the build dependencies:
-
-```bash
-paru -S mandir-git        # or: yay -S mandir-git
-```
-
-It's a VCS (`-git`) package — re-running the same command rebuilds against
-the latest `main`. Uninstall with `pacman -Rns mandir-git`.
-
-The binaries are stripped; their symbols and line tables are built into a
-separate `mandir-git-debug` package (`/usr/lib/debug`, ~0.9 GB). Install it
-when you want symbolized crash reports — `coredumpctl info` / gdb and
-mandir's own panic backtraces find it automatically. Without it a panic
-still names its source file and line, but the backtrace frames are bare
-addresses. AUR helpers build it alongside the main package (paru keeps it
-in `~/.cache/paru/clone/mandir-git/`); `./install.sh` leaves it in its build
-directory (or your `PKGDEST`):
-`sudo pacman -U ~/.kod/mandir_build/mandir-git-debug-*.pkg.tar.zst`.
-
-**From the repo.** `./install.sh` runs the bundled `PKGBUILD` through
-`makepkg` + `pacman` — the same flow as `makepkg -si`, handy when working
-on the tree locally. Build dependencies are resolved by `makepkg`.
+mandir is developed on NixOS and distributed through its flake (see
+[Nix flake](#nix-flake) below): package management happens with Nix in
+the terminal, and the desktop itself ships no package manager. For
+non-Nix systems a generic source installer is provided — it builds the
+local tree with cargo and installs to `/usr`, tracking every installed
+path in a manifest for exact uninstalls. Clone the repo and run it:
 
 ```bash
-./install.sh            # makepkg build + pacman install
-./install.sh uninstall  # pacman -R mandir-git
+git clone https://github.com/kenanpelit/mandir
+cd mandir
+./install.sh            # build + install from source
+./install.sh uninstall  # remove mandir
+./install.sh --help
 ```
 
-## Ubuntu / Debian
+It installs every binary (compositor + shell + helpers), the
+`mandir-portal` screencast/screenshot backend, the Wayland session entry,
+example configs and layouts, and shell completions.
+
+## Source install (apt-based systems)
 
 !!! warning "Requires GTK ≥ 4.20"
     mandir's GTK4 bindings need GTK 4.19+, so **Ubuntu 24.04 LTS (GTK 4.14)
@@ -57,7 +46,7 @@ on the tree locally. Build dependencies are resolved by `makepkg`.
     distro with GTK 4.20+). The installer verifies the GTK version up front
     and stops early with a clear message on older releases.
 
-The Ubuntu path installs the build dependencies via `apt`, installs the
+The apt path installs the build dependencies via `apt`, installs the
 Rust toolchain the repo pins (`rust-toolchain.toml`) through `rustup` —
 bootstrapping rustup when the system toolchain is missing or too old, and
 never changing your rustup default — builds `gtk4-layer-shell` from source when it isn't
@@ -117,10 +106,9 @@ nix run github:kenanpelit/mandir     # run the compositor
 nix build github:kenanpelit/mandir   # the whole stack in ./result
 ```
 
-The package builds the same three cargo groups as the PKGBUILD (one
-invocation would leak zbus's `tokio` feature into the compositor) and
-installs what the Arch package does, with `/usr` paths pointed at the
-Nix store.
+The package builds the same three cargo groups as `install.sh` (one
+invocation would leak zbus's `tokio` feature into the compositor), with
+`/usr` paths pointed at the Nix store.
 
 **NixOS.** The module installs the package, offers the *Mandir (UWSM)*
 session to the display manager (and enables `programs.uwsm`), registers
