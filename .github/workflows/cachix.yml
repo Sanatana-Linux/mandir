@@ -1,0 +1,64 @@
+name: cachix
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cachix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  push:
+    runs-on: ubuntu-24.04
+    # A release-profile workspace build fits comfortably inside this.
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+
+      # The Nix store + cargo artifacts need room; the hosted runner's /
+      # partition is small.
+      - name: Reclaim disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      # Restores the store from the previous run so a rebuild only
+      # recompiles what actually changed. The cache is bounded so it
+      # never evicts the mandir closure itself.
+      - name: Cache the Nix store
+        uses: nix-community/cache-nix-action@v6
+        with:
+          primary-key: nix-x86_64-linux-${{ hashFiles('flake.lock', 'flake.nix', 'nix/**', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml') }}
+          restore-prefixes-first-match: nix-x86_64-linux-
+          gc-max-store-size-linux: 9G
+          purge: true
+          purge-prefixes: nix-x86_64-linux-
+          purge-created: 0
+          purge-primary-key: never
+
+      # Configures the cache as a substituter and installs the post-build-hook
+      # that pushes every derivation built below. Same cache as pyrefox
+      # (Sanatana-Linux/pyrefox .github/workflows/cachix.yml) so consumers
+      # (e.g. the Sanatana-Linux/nixos configuration) hit these paths.
+      - name: Set up Cachix
+        uses: cachix/cachix-action@v15
+        with:
+          name: sanatana
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build and push mandir
+        run: |
+          nix build .#mandir --print-build-logs
+          # The post-build-hook covers `nix build`, but push explicitly so a
+          # substituted (not rebuilt) store path still lands in the cache.
+          cachix push sanatana "$(readlink -f result)"
