@@ -21,6 +21,7 @@
   pcre2, # regex crate PCRE backend → window-rule regexes
   pam, # mlock / mlogind PAM auth
   aws-lc, # system AWS-LC for aws-lc-sys (newer nixpkgs rust builder forces system mode)
+  sqlite, # -lsqlite3 (newer nixpkgs no longer propagates it transitively)
   cairo, # mlock software renderer
   pango, # text shaping (mlock + mshell)
   dbus,
@@ -104,6 +105,7 @@ in
         # auth + text + ipc (mlock, mlogind, mshell)
         pam
         aws-lc
+        sqlite
         cairo
         pango
         glib
