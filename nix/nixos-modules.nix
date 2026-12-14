@@ -88,6 +88,14 @@ in {
     # NixOS system profile, and creates the greeter user. The GUI greeter
     # falls back to the in-process TTY greeter if mandir/mgreet cannot
     # start, so a broken graphical stack cannot lock the machine out.
+    # mlogind discovers sessions by scanning these directories in the
+    # system profile; link them in (DM modules that generate their own
+    # session lists don't need this, a scanning greeter does).
+    environment.pathsToLink = lib.mkIf cfg.greeter.enable [
+      "/share/xsessions"
+      "/share/wayland-sessions"
+    ];
+
     systemd.services.mlogind = lib.mkIf cfg.greeter.enable {
       wantedBy = ["graphical.target"];
       # mlogind owns /dev/tty2 (its unit's TTYPath); a console getty there
