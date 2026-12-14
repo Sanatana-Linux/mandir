@@ -58,7 +58,15 @@ in {
     environment.systemPackages = [cfg.package];
     # Wallpapers and starter profiles (share/mandir) and the shell's data
     # (share/mshell) are looked up through XDG_DATA_DIRS.
-    environment.pathsToLink = ["/share/mandir" "/share/mshell"];
+    # With the mlogind greeter on, also link the session directories it
+    # scans for its session list (DM modules that generate their own
+    # lists don't need this, a scanning greeter does).
+    environment.pathsToLink =
+      ["/share/mandir" "/share/mshell"]
+      ++ lib.optionals cfg.greeter.enable [
+        "/share/xsessions"
+        "/share/wayland-sessions"
+      ];
 
     # The login entry is the uwsm-managed session (share/wayland-sessions/
     # mandir-uwsm.desktop); uwsm activates graphical-session.target, which
