@@ -14,53 +14,55 @@
 // Tokens mirror sharabha-gtk-theme/src/sass/_glass.scss dark branch.
 
 :root {
-  // Panes / page
-  --sg-page:      #0c0c0c;                  // base00
-  --sg-panel:     rgba(28, 28, 28, 0.45);   // base01 @ 45%
-  --sg-card:      rgba(28, 28, 28, 0.55);   // base01 @ 55%
-  --sg-popover:   rgba(12, 12, 12, 0.85);   // base00 @ 85%
-  --sg-sidebar:   rgba(12, 12, 12, 0.50);   // base00 @ 50%
+  // Panes / page. Derived from the active M3 palette vars so the same glass
+  // material tracks the Sanatana ramp by default and any explicit Material
+  // You palette (theme: Wallpaper) without hardcoding a second palette.
+  --sg-page:      var(--surface);                  // base00
+  --sg-panel:     color-mix(in srgb, var(--surface-container) 45%, transparent);    // base01 @ 45%
+  --sg-card:      color-mix(in srgb, var(--surface-container) 55%, transparent);    // base01 @ 55%
+  --sg-popover:   color-mix(in srgb, var(--surface) 85%, transparent);              // base00 @ 85%
+  --sg-sidebar:   color-mix(in srgb, var(--surface) 50%, transparent);              // base00 @ 50%
 
   // Finish
   --sg-rim:           rgba(247, 241, 255, 0.16); // base07 @ 16%
   --sg-inner:         rgba(247, 241, 255, 0.04);
   --sg-edge:          rgba(247, 241, 255, 0.06);
   --sg-border:        rgba(247, 241, 255, 0.11);
-  --sg-shade:         rgba(12, 12, 12, 0.60);
-  --sg-contact:       rgba(12, 12, 12, 0.10);
-  --sg-lift:          rgba(12, 12, 12, 0.22);
+  --sg-shade:         color-mix(in srgb, var(--surface) 60%, transparent);
+  --sg-contact:       color-mix(in srgb, var(--surface) 10%, transparent);
+  --sg-lift:          color-mix(in srgb, var(--surface) 22%, transparent);
   --sg-popover-edge:  rgba(247, 241, 255, 0.06);
   --sg-popover-under: transparent;
 
   // Clear glass: buttons, chips, keys, toggle tracks
-  --sg-control:       rgba(28, 28, 28, 0.55);
+  --sg-control:       color-mix(in srgb, var(--surface-container) 55%, transparent);
   --sg-control-rim:   rgba(247, 241, 255, 0.11);
-  --sg-state:         rgba(44, 44, 44, 0.60);
+  --sg-state:         color-mix(in srgb, var(--surface-container-highest) 60%, transparent);
   --sg-state-rim:     rgba(247, 241, 255, 0.11);
   --sg-state-edge:    rgba(247, 241, 255, 0.06);
-  --sg-hover:         rgba(44, 44, 44, 0.55);
-  --sg-hover-faint:   rgba(28, 28, 28, 0.40);
+  --sg-hover:         color-mix(in srgb, var(--surface-container-highest) 55%, transparent);
+  --sg-hover-faint:   color-mix(in srgb, var(--surface-container) 40%, transparent);
 
   // Ink: primary action / selected / switch-on (base07, not a hue)
   --sg-ink:           #f7f1ff;
   --sg-ink-fg:        #0c0c0c;
   --sg-ink-rim:       #f7f1ff;
-  --sg-ink-under:     rgba(12, 12, 12, 0.22);
-  --sg-ink-inner:     rgba(12, 12, 12, 0.07);
+  --sg-ink-under:     color-mix(in srgb, var(--surface) 22%, transparent);
+  --sg-ink-inner:     color-mix(in srgb, var(--surface) 7%, transparent);
   --sg-ink-edge:      rgba(247, 241, 255, 0.26);
 
   // Fields, grooves, knobs, focus
-  --sg-field:         rgba(28, 28, 28, 0.50);
+  --sg-field:         color-mix(in srgb, var(--surface-container) 50%, transparent);
   --sg-field-rim:     rgba(247, 241, 255, 0.15);
   --sg-field-edge:    rgba(247, 241, 255, 0.08);
-  --sg-well-shade:    rgba(12, 12, 12, 0.38);
+  --sg-well-shade:    color-mix(in srgb, var(--surface) 38%, transparent);
   --sg-well-rim:      rgba(247, 241, 255, 0.09);
   --sg-focus:         rgba(247, 241, 255, 0.40);
   --sg-knob:          #d9d5df;
-  --sg-knob-shade:    rgba(12, 12, 12, 0.55);
+  --sg-knob-shade:    color-mix(in srgb, var(--surface) 55%, transparent);
 
   // Semantic hues from the Sanatana base16 slots
-  --sg-destructive:   #fc618d; // base08
+  --sg-destructive:   var(--error); // base08 / template error
   --sg-warning:       #ff9e64; // base09
   --sg-success:       #7ed6a8; // base0B
   --sg-link:          #8fa6e0; // base0D
