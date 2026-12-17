@@ -1,38 +1,38 @@
 // mgreet greeter stylesheet.
 //
-// Baked default palette (mandir's Dracula baseline) lives in `:root` so the
-// greeter always looks right even before any matugen colours are overlaid.
-// At runtime mgreet loads this CSS first, then — if present — a matugen
-// colours file as a second, higher-priority provider, so the login screen
-// tracks the wallpaper theme exactly like the shell.
+// Baked default palette is the Sanatana Linux scheme (same as mshell), so the
+// greeter renders the house palette even before mlogind publishes theme.css.
+// At runtime mgreet layers the user's synced palette as a second provider, so
+// the login screen tracks the desktop theme exactly like the shell.
 //
 // EVERY COLOUR TOKEN HERE MUST BE ONE MATUGEN WRITES. The overlay only sets the
 // M3 names emitted by `mshell-matugen::css_mapping::to_css`; a token outside
-// that set can never be overridden, so it silently keeps its Dracula value while
-// everything around it turns. `--bg` and `--danger` were exactly that: the dim
-// over the wallpaper stayed cold blue-grey under a warm palette, and Caps Lock
-// warned in the wrong red. They are now `--surface-container-lowest` (the
-// darkest surface in the M3 ladder) and `--error`. `style.rs` has a test.
+// that set can never be overridden, so it silently keeps its baked value while
+// everything around it turns. `--surface-container-lowest` and `--error` are
+// the M3 roles for the dim over the wallpaper and the Caps Lock warning.
+// `style.rs` tests the sync with `mlogind-proto::theme_css::GREETER_DEFAULTS`.
 //
-// Only the geometry tokens (`--radius-*`) are ours alone, and matugen has no
-// opinion about those.
+// The material is Solid Glass (matching mshell): translucent Sanatana panes
+// with inset rims, outer hairline rings, soft shade shadows and ink controls.
+// All geometry tokens (`--radius-*`) are ours alone.
 
 :root {
-  --surface: #282a36;
-  --surface-container-lowest: #1e1f29;
-  --surface-container: #313442;
-  --surface-container-high: #3a3d4d;
-  --surface-container-highest: #444759;
-  --on-surface: #f8f8f2;
-  --on-surface-variant: #bcc0cc;
-  --primary: #bd93f9;
-  --on-primary: #1e1f29;
-  --primary-container: #44415a;
-  --on-primary-container: #e9defa;
-  --outline: #6272a4;
-  --error: #ff5555;
-  --radius-lg: 22px;
-  --radius-md: 14px;
+  --surface: #0c0c0c;
+  --surface-container-lowest: #0c0c0c;
+  --surface-container: #1c1c1c;
+  --surface-container-high: #1c1c1c;
+  --surface-container-highest: #2c2c2c;
+  --on-surface: #bab6c0;
+  --on-surface-variant: #8b888f;
+  --primary: #8b888f;
+  --on-primary: #0c0c0c;
+  --primary-container: #2c2c2c;
+  --on-primary-container: #d9d5df;
+  --outline: #59575f;
+  --error: #fc618d;
+  // Solid Glass radii: controls 11, panes/cards/popovers 14.
+  --radius-lg: 14px;
+  --radius-md: 11px;
   --radius-pill: 999px;
   --greet-scale: 1;
 }
@@ -66,18 +66,18 @@
 // that bleed through (neither around the card nor on any uncovered edge). Both
 // the window and the scrim are solid so the surface is fully opaque end to end.
 window.mgreet-root {
-  background: var(--surface-container-lowest);
+  background-color: var(--surface-container-lowest);
   // The sheet's typography is built around GTK's default 11pt face; scaling the
   // root font size carries that into entries, buttons and the session picker
   // whose text has no explicit size below.
   font-size: calc(11pt * var(--greet-scale));
 }
 
-// Solid backdrop behind the card (a subtle vertical wash of the palette for a
-// little depth). Opaque on purpose — see above. Used only when no wallpaper has
-// been synced; with one, `.mgreet-dim` takes this job.
+// Opaque fallback backdrop used only when no wallpaper has been synced; with
+// a wallpaper, `.mgreet-dim` dims the blurred image and the card is glass
+// over it. Flat page colour — Solid Glass has no decorative gradients.
 .mgreet-scrim {
-  background: linear-gradient(180deg, var(--surface-container-lowest) 0%, var(--surface) 100%);
+  background-color: var(--surface-container-lowest);
 }
 
 // The wallpaper mlogind's theme sync baked for us (downscaled + blurred) sits
@@ -192,12 +192,18 @@ window.mgreet-root {
 // ── The login card ────────────────────────────────────────────────
 .mgreet-card {
   animation: mgreet-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  background-color: var(--surface);
+  // Solid Glass pane (sharabha/mshell): base01 @ 55%, top rim, inner
+  // hairline, outer edge ring, contact shadow and a long soft shade.
+  background-color: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
   color: var(--on-surface);
   border-radius: calc(var(--radius-lg) * var(--greet-scale));
   padding: calc(32px * var(--greet-scale)) calc(36px * var(--greet-scale));
-  border: 1px solid rgba(#ffffff, 0.06);
-  box-shadow: 0 calc(24px * var(--greet-scale)) calc(60px * var(--greet-scale)) rgba(#000, 0.45);
+  border: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 16%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--on-surface) 4%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent),
+    0 1px 2px rgba(#000, 0.10),
+    0 12px 32px -14px rgba(#000, 0.60);
   min-width: calc(380px * var(--greet-scale));
 }
 
@@ -219,8 +225,11 @@ window.mgreet-root {
 // give the monogram somewhere to sit. Square, so a pill radius is a circle.
 .mgreet-avatar {
   border-radius: var(--radius-pill);
-  background-color: var(--primary-container);
-  border: 1px solid var(--outline);
+  background-color: color-mix(in srgb, var(--primary-container) 60%, transparent);
+  border: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 11%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent),
+    0 1px 2px rgba(#000, 0.10);
 }
 
 .mgreet-monogram {
@@ -236,8 +245,8 @@ window.mgreet-root {
   font-weight: 700;
   font-feature-settings: "tnum";
   color: var(--on-surface-variant);
-  background-color: var(--surface-container-high);
-  border: 1px solid var(--outline);
+  background-color: color-mix(in srgb, var(--surface-container) 45%, transparent);
+  border: none;
   border-radius: var(--radius-pill);
   padding: calc(1px * var(--greet-scale)) calc(8px * var(--greet-scale));
 
@@ -246,16 +255,20 @@ window.mgreet-root {
   // the only tell that it became a control.
   min-height: 0;
   min-width: 0;
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 11%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent),
+    0 1px 2px rgba(#000, 0.10);
 
   &:hover {
-    background-color: var(--surface-container-highest);
+    background-color: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
     color: var(--on-surface);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 11%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent);
   }
 
   &:active {
-    background-color: var(--primary-container);
-    color: var(--on-primary-container);
+    background-color: color-mix(in srgb, var(--surface-container-highest) 60%, transparent);
+    color: var(--on-surface);
   }
 }
 
@@ -279,17 +292,21 @@ window.mgreet-root {
 
 // Text entries (username, password).
 .mgreet-field {
-  background-color: var(--surface-container);
+  // Clear-glass field: faint Sanatana tint, top rim and inner hairline.
+  background-color: color-mix(in srgb, var(--surface-container) 45%, transparent);
   color: var(--on-surface);
   border-radius: calc(var(--radius-md) * var(--greet-scale));
-  border: 1px solid var(--outline);
+  border: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 15%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 8%, transparent);
   padding: calc(10px * var(--greet-scale)) calc(14px * var(--greet-scale));
   min-height: calc(22px * var(--greet-scale));
   caret-color: var(--primary);
 }
 .mgreet-field:focus-within {
-  border-color: var(--primary);
-  background-color: var(--surface-container-high);
+  background-color: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 15%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 40%, transparent);
 }
 // The inner GtkText node must not paint a background of its own — otherwise the
 // stock GTK theme draws a box around the typed text that differs from the field.
@@ -316,21 +333,33 @@ window.mgreet-root {
 // rule — our provider outranks the theme's per property, so one `none` covers
 // every state we don't override ourselves.
 .mgreet-login {
-  background-color: var(--primary);
+  // A pane of ink (Solid Glass): base07 @ 86%, lit on top, shaded at the
+  // foot, hairline all round — never a brand-hue fill.
+  background-color: color-mix(in srgb, var(--on-surface) 86%, transparent);
   background-image: none;
-  color: var(--on-primary);
+  color: var(--surface-container-lowest);
   border: none;
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 var(--on-surface),
+    inset 0 -1px 0 color-mix(in srgb, var(--surface-container-lowest) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--surface-container-lowest) 7%, transparent),
+    0 1px 2px rgba(#000, 0.10),
+    0 8px 18px -9px rgba(#000, 0.60);
   text-shadow: none;
   border-radius: var(--radius-pill);
   padding: calc(12px * var(--greet-scale)) calc(18px * var(--greet-scale));
   font-weight: 700;
 }
 .mgreet-login:hover {
-  background-image: linear-gradient(rgba(#fff, 0.08), rgba(#fff, 0.08));
+  background-color: color-mix(in srgb, var(--on-surface) 76%, transparent);
+  background-image: none;
 }
 .mgreet-login:active {
-  background-image: linear-gradient(rgba(#000, 0.14), rgba(#000, 0.14));
+  background-color: color-mix(in srgb, var(--on-surface) 72%, transparent);
+  background-image: none;
+  box-shadow: inset 0 1px 0 var(--on-surface),
+    inset 0 -1px 0 color-mix(in srgb, var(--surface-container-lowest) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--surface-container-lowest) 7%, transparent),
+    0 1px 1px rgba(#000, 0.10);
 }
 
 // Session picker (GtkDropDown of wayland/x sessions).
@@ -346,15 +375,18 @@ window.mgreet-root {
 // toggle button, and needs the same treatment or the square box comes back the
 // moment the list opens.
 .mgreet-session {
-  background-color: var(--surface-container);
+  background-color: color-mix(in srgb, var(--surface-container) 45%, transparent);
   color: var(--on-surface);
   border-radius: calc(var(--radius-md) * var(--greet-scale));
-  border: 1px solid var(--outline);
+  border: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 15%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 8%, transparent);
   padding: 0;
 }
 .mgreet-session:focus-within {
-  border-color: var(--primary);
-  background-color: var(--surface-container-high);
+  background-color: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 15%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 40%, transparent);
 }
 .mgreet-session > button {
   background: none;
@@ -369,14 +401,15 @@ window.mgreet-root {
   color: var(--on-surface);
 }
 .mgreet-session > button:hover {
-  background-color: rgba(#fff, 0.06);
+  background-color: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
 }
 .mgreet-session > button:checked,
 .mgreet-session > button:active {
-  background-color: rgba(#fff, 0.1);
+  background-color: color-mix(in srgb, var(--surface-container-highest) 60%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 11%, transparent);
 }
 .mgreet-session arrow {
-  color: var(--on-surface-variant);
+  color: var(--outline);
   min-width: calc(16px * var(--greet-scale));
   min-height: calc(16px * var(--greet-scale));
   margin-left: calc(6px * var(--greet-scale));
@@ -393,12 +426,16 @@ window.mgreet-root {
   background-color: transparent;
 }
 .mgreet-session popover > contents {
-  background-color: var(--surface-container-high);
+  // Thick Solid Glass popover: base00 @ 85% with rim/hairline/shade.
+  background-color: color-mix(in srgb, var(--surface) 85%, transparent);
   color: var(--on-surface);
-  border: 1px solid var(--outline);
-  border-radius: calc(var(--radius-md) * var(--greet-scale));
+  border: none;
+  border-radius: calc(var(--radius-lg) * var(--greet-scale));
   padding: calc(4px * var(--greet-scale));
-  box-shadow: 0 calc(12px * var(--greet-scale)) calc(32px * var(--greet-scale)) rgba(#000, 0.45);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 16%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent),
+    0 24px 60px -18px rgba(#000, 0.60),
+    0 6px 16px -6px rgba(#000, 0.22);
 }
 .mgreet-session popover scrolledwindow,
 .mgreet-session popover listview {
@@ -413,11 +450,15 @@ window.mgreet-root {
   color: var(--on-surface);
 }
 .mgreet-session popover listview > row:hover {
-  background-color: rgba(#fff, 0.06);
+  background-color: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 11%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent);
 }
 .mgreet-session popover listview > row:selected {
-  background-color: var(--primary-container);
-  color: var(--on-primary-container);
+  background-color: color-mix(in srgb, var(--surface-container-highest) 60%, transparent);
+  color: var(--on-surface);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 11%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent);
 }
 
 // ── Focus rings ───────────────────────────────────────────────────
@@ -435,7 +476,8 @@ window.mgreet-root {
 }
 .mgreet-login:focus-visible,
 .mgreet-session > button:focus-visible {
-  outline: calc(2px * var(--greet-scale)) solid var(--primary);
+  outline: calc(1px * var(--greet-scale)) solid
+    color-mix(in srgb, var(--on-surface) 40%, transparent);
   outline-offset: calc(2px * var(--greet-scale));
 }
 
@@ -464,11 +506,14 @@ window.mgreet-root {
 
 // Battery indicator, top-right corner.
 .mgreet-battery {
-  background-color: rgba(#000, 0.28);
+  background-color: color-mix(in srgb, var(--surface-container) 45%, transparent);
   border-radius: var(--radius-pill);
   padding: calc(4px * var(--greet-scale)) calc(12px * var(--greet-scale));
   margin-top: calc(16px * var(--greet-scale));
   margin-right: calc(20px * var(--greet-scale));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 11%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent),
+    0 1px 2px rgba(#000, 0.10);
 }
 .mgreet-battery-icon {
   font-family: "Symbols Nerd Font Mono", "Symbols Nerd Font", monospace;
@@ -483,13 +528,17 @@ window.mgreet-root {
 
 // Power-action footer: a row of "[F1] Shutdown" chips, bottom-centre.
 .mgreet-power {
-  background-color: rgba(#000, 0.28);
+  background-color: color-mix(in srgb, var(--surface-container) 45%, transparent);
   border-radius: var(--radius-pill);
   padding: calc(8px * var(--greet-scale)) calc(18px * var(--greet-scale));
   margin-bottom: calc(22px * var(--greet-scale));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 16%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent),
+    0 1px 2px rgba(#000, 0.10),
+    0 12px 32px -14px rgba(#000, 0.60);
 }
 .mgreet-power-key {
-  color: var(--primary);
+  color: var(--on-surface);
   font-weight: 700;
   font-feature-settings: "tnum";
 }

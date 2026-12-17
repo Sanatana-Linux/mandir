@@ -58,19 +58,19 @@ pub const TOKENS: &[&str] = &[
 /// `:root`), which every token the overlay leaves out keeps. mgreet tests that
 /// the two agree.
 pub const GREETER_DEFAULTS: &[(&str, &str)] = &[
-    ("surface", "#282a36"),
-    ("surface-container-lowest", "#1e1f29"),
-    ("surface-container", "#313442"),
-    ("surface-container-high", "#3a3d4d"),
-    ("surface-container-highest", "#444759"),
-    ("on-surface", "#f8f8f2"),
-    ("on-surface-variant", "#bcc0cc"),
-    ("primary", "#bd93f9"),
-    ("on-primary", "#1e1f29"),
-    ("primary-container", "#44415a"),
-    ("on-primary-container", "#e9defa"),
-    ("outline", "#6272a4"),
-    ("error", "#ff5555"),
+    ("surface", "#0c0c0c"),
+    ("surface-container-lowest", "#0c0c0c"),
+    ("surface-container", "#1c1c1c"),
+    ("surface-container-high", "#1c1c1c"),
+    ("surface-container-highest", "#2c2c2c"),
+    ("on-surface", "#bab6c0"),
+    ("on-surface-variant", "#8b888f"),
+    ("primary", "#8b888f"),
+    ("on-primary", "#0c0c0c"),
+    ("primary-container", "#2c2c2c"),
+    ("on-primary-container", "#d9d5df"),
+    ("outline", "#59575f"),
+    ("error", "#fc618d"),
 ];
 
 /// `(text, background)` pairs the greeter draws for what a user must read to
