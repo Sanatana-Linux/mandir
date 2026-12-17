@@ -288,6 +288,30 @@ in
       )
     '';
 
+    # smithay/wayland-sys, xkbcommon, EGL/GBM, libinput, libseat and udev are
+    # dlopen()ed at runtime, so they never land in DT_NEEDED and the linker
+    # drops them from the rpath; without this the compositor dies at start
+    # with "could not load libwayland-server.so". Patch every ELF, including
+    # the real binaries wrapGAppsHook4 moved to .<name>-wrapped.
+    postFixup = ''
+      runtimeRpath=${lib.makeLibraryPath [
+        wayland
+        libxkbcommon
+        libinput
+        seatd
+        libgbm
+        mesa
+        libGL
+        libdrm
+        pixman
+        systemd
+      ]}
+      for f in "$out"/bin/* "$out"/bin/.*-wrapped "$out"/lib/mandir/* "$out"/lib/mshell/*; do
+        [ -f "$f" ] && isELF "$f" || continue
+        patchelf --add-rpath "$runtimeRpath" "$f"
+      done
+    '';
+
     passthru = {
       # The wayland-sessions entry, for services.displayManager.sessionPackages.
       providedSessions = ["mandir-uwsm"];
