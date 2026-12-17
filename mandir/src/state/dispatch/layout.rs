@@ -151,7 +151,10 @@ impl MandirState {
         // are. Format: `<name> (<pos>/<total>) → <next>`. Falls
         // back to bare name when not in `circle_layout`.
         let cycle: Vec<String> = if self.config.circle_layouts.is_empty() {
-            vec![]
+            crate::layout::LayoutId::all_tileable()
+                .iter()
+                .map(|l| l.name().to_string())
+                .collect()
         } else {
             self.config.circle_layouts.clone()
         };

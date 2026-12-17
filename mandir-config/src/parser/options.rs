@@ -83,7 +83,11 @@ pub(super) fn parse_option(cfg: &mut Config, key: &str, val: &str) -> Result<()>
                 .collect()
         }
         "circle_layout" => {
-            cfg.circle_layouts = val.split(',').map(|s| s.trim().to_string()).collect()
+            cfg.circle_layouts = val
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect()
         }
 
         // focus / layout

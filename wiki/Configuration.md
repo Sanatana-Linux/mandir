@@ -51,7 +51,8 @@ zoom-out **overview** mode; each tag remembers its own choice. Set one with
 
 ```ini
 default_layout = scroller          # any tag without a tagrule uses this
-circle_layout  = scroller, tile, center_tile, grid, deck, monocle, dwindle
+# Unset = every LayoutId::all_tileable() layout; set a subset to restrict
+#circle_layout  = scroller, tile, center_tile, grid, deck, monocle, dwindle
 
 bind = super, t, setlayout, tile   # set the current tag's layout
 bind = super, e, switch_layout     # cycle circle_layout
@@ -149,7 +150,7 @@ test, so every action mandir accepts is listed.
 | Action | Arg | Description |
 | --- | --- | --- |
 | `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, scroller, grid, monocle, deck, center_tile, right_tile, tgmix, dwindle, floating, mosaic, cascade, cascade_tile, thrizen, equalarea, termfair, mstab, spiral, vstack, hstack, top_tile, centerwork_h. |
-| `switch_layout` |  | Cycle through the `circle_layout` config list (-1 arg = previous). |
+| `switch_layout` |  | Cycle through `circle_layout`, or every `all_tileable()` layout when unset (-1 arg = previous). |
 | `setlayoutindex` | `<INDEX>` | Switch the current tag's layout by 0-based index (arg 1). Same index space as `mctl layout <N>` and the `layouts` array in the state snapshot. `setlayout <name>` is more stable across config changes. |
 | `incnmaster` | `<DELTA>` | Change the master-slot count (+1 / -1) for the current tag. |
 | `setmfact` | `<DELTA>` | Adjust the master factor for the current tag (e.g. 0.05 / -0.05). Floating-point delta — clamped to [0.05, 0.95]. |
