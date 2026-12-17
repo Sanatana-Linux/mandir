@@ -23,24 +23,23 @@
 //! tag's window count, urgency and minimap, the service's tag masks, and
 //! the config store.
 //!
-//! Click sends `dispatch view <bitmask>` directly on mandir's IPC
-//! socket (`mshell_mandir_client::ctl`).
+//! Click sends `dispatch viewon <monitor> <bitmask>` (or `view` when the
+//! bar has no monitor identity) directly on mandir's IPC socket
+//! (`mshell_mandir_client::ctl`), so each monitor's bar switches its own
+//! output's tagset.
 
-use crate::bars::bar_widgets::mandir_tags::{active_mask, shown_tags};
+use crate::bars::bar_widgets::mandir_tags::{monitor_tag_state, shown_tags};
 use futures::StreamExt;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
     BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, MandirTagsConfig,
 };
-use mshell_mandir_client::indicators::TagMasks;
+use mshell_mandir_client::indicators::{MonitorTag, MonitorTags, TagMasks};
 use mshell_mandir_client::minimap::TagMinimap;
-use mshell_mandir_client::{Workspace, WorkspaceInfo};
 use mshell_services::mandir_service;
-use mshell_utils::mandir::get_active_workspaces;
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk::prelude::{ButtonExt, FixedExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
-use std::sync::Arc;
 use tracing::warn;
 
 /// Height of a tag minimap in px; its width follows the tag's aspect.
@@ -154,14 +153,23 @@ pub(crate) fn minimap_rect(
 }
 
 #[derive(Debug)]
+pub(crate) struct MandirTagInit {
+    /// Connector name of the output this bar lives on.
+    pub(crate) monitor: String,
+    /// 1-based tag id (1..=32).
+    pub(crate) id: i64,
+}
+
+#[derive(Debug)]
 pub(crate) struct MandirTagModel {
-    workspace: Arc<Workspace>,
+    monitor: String,
+    id: i64,
     is_active: bool,
     windows: u16,
     urgent: bool,
     minimap: TagMinimap,
     masks: TagMasks,
-    /// Mask of the focused tag(s), for the display mode.
+    /// Mask of this monitor's active tag(s), for the display mode.
     active: u32,
     cfg: MandirTagsConfig,
     _effects: mshell_common::scoped_effects::EffectScope,
@@ -173,7 +181,7 @@ impl MandirTagModel {
     }
 
     fn shown(&self) -> bool {
-        let id = self.workspace.id.get();
+        let id = self.id;
         if !(1..=32).contains(&id) {
             return true;
         }
@@ -182,7 +190,7 @@ impl MandirTagModel {
     }
 
     fn label(&self) -> String {
-        tag_label(&self.cfg, self.state(), self.workspace.id.get())
+        tag_label(&self.cfg, self.state(), self.id)
     }
 
     fn classes(&self) -> Vec<&'static str> {
@@ -193,11 +201,38 @@ impl MandirTagModel {
             minimap_shown(&self.cfg, &self.minimap),
         )
     }
+
+    /// Adopt this monitor's tag state from the service snapshot.
+    fn apply_state(&mut self, state: &MonitorTags) {
+        let idx = self.id;
+        let bit = if (1..=32).contains(&idx) {
+            1u32 << (idx - 1)
+        } else {
+            0
+        };
+        self.is_active = bit != 0 && state.active_mask & bit != 0;
+        self.active = state.active_mask;
+        let tag = if idx >= 1 {
+            state
+                .tags
+                .get((idx - 1) as usize)
+                .cloned()
+                .unwrap_or_default()
+        } else {
+            MonitorTag::default()
+        };
+        self.windows = tag.windows;
+        self.urgent = tag.urgent;
+        self.minimap = tag.minimap;
+        self.masks = TagMasks {
+            occupied: state.occupied_mask,
+            urgent: state.urgent_mask,
+        };
+    }
 }
 
 #[derive(Debug)]
 pub(crate) enum MandirTagInput {
-    ActiveUpdate(Vec<WorkspaceInfo>),
     WorkspaceClicked,
     /// `bars.widgets.mandir_tags` changed.
     Config(MandirTagsConfig),
@@ -211,7 +246,7 @@ impl Component for MandirTagModel {
     type CommandOutput = MandirTagCommandOutput;
     type Input = MandirTagInput;
     type Output = MandirTagOutput;
-    type Init = Arc<Workspace>;
+    type Init = MandirTagInit;
 
     view! {
         #[root]
@@ -264,26 +299,25 @@ impl Component for MandirTagModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        // The tag's own reactive fields, and the service-wide tag masks the
-        // display mode needs (the "next empty" tag depends on every tag).
-        // Each stream yields its current value first. Without these the
-        // pill would only refresh on the coarse WorkspacesChanged cascade
-        // (workspace add/remove), missing a window opening on its tag.
-        let ws = params.clone();
+        // This monitor's tag state, live from the service (change-only map:
+        // `MonitorTags` is set only when some monitor's tag state changed).
+        // The first stream item is the current map, so the pill fills in
+        // without waiting for a later state push.
+        let watch_monitor = params.monitor.clone();
         sender.command(move |out, shutdown| async move {
-            let mut windows = ws.windows.watch();
-            let mut urgent = ws.urgent.watch();
-            let mut minimap = ws.minimap.watch();
-            let mut masks = mandir_service().tag_masks.watch();
+            let mut stream = mandir_service().monitor_tags.watch();
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
             loop {
                 let msg = tokio::select! {
                     () = &mut shutdown_fut => break,
-                    Some(v) = windows.next() => MandirTagCommandOutput::WindowsChanged(v),
-                    Some(v) = urgent.next() => MandirTagCommandOutput::UrgentChanged(v),
-                    Some(v) = minimap.next() => MandirTagCommandOutput::MinimapChanged(v),
-                    Some(v) = masks.next() => MandirTagCommandOutput::MasksChanged(v),
+                    Some(map) = stream.next() => {
+                        let state = map
+                            .get(&watch_monitor)
+                            .cloned()
+                            .unwrap_or_default();
+                        MandirTagCommandOutput::State(state)
+                    }
                     else => break,
                 };
                 let _ = out.send(msg);
@@ -305,24 +339,25 @@ impl Component for MandirTagModel {
             });
         }
 
-        let active_infos = get_active_workspaces();
-        let id = params.id.get();
-        let model = MandirTagModel {
-            is_active: active_infos.iter().any(|p| p.id == id),
-            active: active_mask(&active_infos),
-            windows: params.windows.get(),
-            urgent: params.urgent.get(),
-            minimap: params.minimap.get(),
-            masks: mandir_service().tag_masks.get(),
+        let initial = monitor_tag_state(&params.monitor);
+        let mut model = MandirTagModel {
+            monitor: params.monitor,
+            id: params.id,
+            is_active: false,
+            windows: 0,
+            urgent: false,
+            minimap: TagMinimap::default(),
+            masks: TagMasks::default(),
+            active: 0,
             cfg: config_manager()
                 .config()
                 .bars()
                 .widgets()
                 .mandir_tags()
                 .get_untracked(),
-            workspace: params,
             _effects: effects,
         };
+        model.apply_state(&initial);
 
         let widgets = view_output!();
         render_minimap(&widgets.minimap, &model.minimap);
@@ -338,26 +373,23 @@ impl Component for MandirTagModel {
         _root: &Self::Root,
     ) {
         match message {
-            MandirTagInput::ActiveUpdate(workspace_infos) => {
-                let id = self.workspace.id.get();
-                self.is_active = workspace_infos.iter().any(|p| p.id == id);
-                self.active = active_mask(&workspace_infos);
-            }
             MandirTagInput::Config(cfg) => self.cfg = cfg,
             MandirTagInput::WorkspaceClicked => {
-                // `dispatch view <bitmask>` on mandir's socket. Tag id
-                // 1..=9 maps directly to bit (id-1). Fire-and-forget: the
-                // visible result is observed via the next state push.
-                let id = self.workspace.id.get();
+                // `dispatch viewon <monitor> <bitmask>` (or plain `view` when
+                // the bar has no monitor identity): tag id 1..=9 maps directly
+                // to bit (id-1). Fire-and-forget: the visible result is
+                // observed via the next state push.
+                let id = self.id;
                 if !(1..=32).contains(&id) {
-                    warn!(
-                        id,
-                        "MandirTag: out-of-range workspace id, skipping dispatch"
-                    );
+                    warn!(id, "MandirTag: out-of-range tag id, skipping dispatch");
                     return;
                 }
-                let mask = 1u32 << (id - 1) as u32;
-                mshell_mandir_client::ctl::dispatch_detached("view", &[&mask.to_string()]);
+                let mask = (1u32 << (id - 1) as u32).to_string();
+                if self.monitor.trim().is_empty() {
+                    mshell_mandir_client::ctl::dispatch_detached("view", &[&mask]);
+                } else {
+                    mshell_mandir_client::ctl::dispatch_detached("viewon", &[&self.monitor, &mask]);
+                }
             }
         }
         // Overriding `update_with_view` skips relm4's automatic
@@ -374,12 +406,10 @@ impl Component for MandirTagModel {
         _root: &Self::Root,
     ) {
         match message {
-            MandirTagCommandOutput::WindowsChanged(count) => self.windows = count,
-            MandirTagCommandOutput::UrgentChanged(urgent) => self.urgent = urgent,
-            MandirTagCommandOutput::MasksChanged(masks) => self.masks = masks,
-            MandirTagCommandOutput::MinimapChanged(map) => {
-                if map != self.minimap {
-                    self.minimap = map;
+            MandirTagCommandOutput::State(state) => {
+                let old_minimap = self.minimap.clone();
+                self.apply_state(&state);
+                if self.minimap != old_minimap {
                     render_minimap(&widgets.minimap, &self.minimap);
                 }
             }
@@ -390,10 +420,7 @@ impl Component for MandirTagModel {
 
 #[derive(Debug)]
 pub(crate) enum MandirTagCommandOutput {
-    WindowsChanged(u16),
-    UrgentChanged(bool),
-    MinimapChanged(TagMinimap),
-    MasksChanged(TagMasks),
+    State(MonitorTags),
 }
 
 /// Rebuild the minimap: one box per window (tiled first, floating on top),

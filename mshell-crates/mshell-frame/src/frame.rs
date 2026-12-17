@@ -532,14 +532,12 @@ impl Component for Frame {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        info!(
-            monitor = params
-                .monitor
-                .connector()
-                .map(|c| c.to_string())
-                .unwrap_or_else(|| "<unknown>".to_string()),
-            "Initializing frame"
-        );
+        let monitor_name = params
+            .monitor
+            .connector()
+            .map(|c| c.to_string())
+            .unwrap_or_else(|| "<unknown>".to_string());
+        info!(monitor = %monitor_name, "Initializing frame");
 
         root.init_layer_shell();
         root.set_monitor(Some(&params.monitor));
@@ -574,8 +572,10 @@ impl Component for Frame {
         let left_menu_expansion_type = untracked_config.menus.left_menu_expansion_type;
         let right_menu_expansion_type = untracked_config.menus.right_menu_expansion_type;
 
-        let top_bar: Controller<BarModel> = Self::build_bar(&sender, BarType::Top);
-        let bottom_bar: Controller<BarModel> = Self::build_bar(&sender, BarType::Bottom);
+        let top_bar: Controller<BarModel> =
+            Self::build_bar(&sender, BarType::Top, monitor_name.clone());
+        let bottom_bar: Controller<BarModel> =
+            Self::build_bar(&sender, BarType::Bottom, monitor_name);
 
         // The 36 uniform [`MenuId`] menus are no longer built here: each is
         // deferred to first open via [`ensure_menu_built`], keyed into the
@@ -628,7 +628,7 @@ impl Component for Frame {
         });
 
         let frame_draw_widget = FrameDrawWidget::new();
-        frame_draw_widget.set_overlay_clear(true);
+        frame_draw_widget.set_overlay_scrim(true);
         let top_bar_widget: Widget = top_bar.widget().clone().upcast();
         let bottom_bar_widget: Widget = bottom_bar.widget().clone().upcast();
         let strips = strips::EdgeStrips::new(

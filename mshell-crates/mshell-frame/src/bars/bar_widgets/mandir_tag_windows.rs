@@ -42,6 +42,9 @@ pub(crate) enum MandirTagWindowsOutput {}
 
 pub(crate) struct MandirTagWindowsInit {
     pub(crate) orientation: Orientation,
+    /// Connector name of the output this bar lives on; the icon row follows
+    /// that output's own active tag.
+    pub(crate) monitor: String,
 }
 
 #[derive(Debug)]
@@ -72,15 +75,21 @@ impl Component for MandirTagWindowsModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        sender.command(|out, shutdown| async move {
+        let monitor = params.monitor.clone();
+        let watch_monitor = monitor.clone();
+        sender.command(move |out, shutdown| async move {
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
-            let mut stream = mandir_service().active_tag_windows.watch();
+            let mut stream = mandir_service().monitor_tags.watch();
             loop {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
                     next = stream.next() => match next {
-                        Some(w) => {
+                        Some(map) => {
+                            let w = map
+                                .get(&watch_monitor)
+                                .map(|m| m.active_windows.clone())
+                                .unwrap_or_default();
                             let _ = out.send(MandirTagWindowsCommandOutput::Windows(w));
                         }
                         None => break,
@@ -106,8 +115,9 @@ impl Component for MandirTagWindowsModel {
             });
         }
 
+        let windows = super::mandir_tags::monitor_tag_state(&monitor).active_windows;
         let model = MandirTagWindowsModel {
-            windows: mandir_service().active_tag_windows.get(),
+            windows,
             enabled: config_manager()
                 .config()
                 .bars()

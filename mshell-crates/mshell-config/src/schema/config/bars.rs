@@ -6,14 +6,13 @@ use super::*;
 #[serde(default)]
 /// Mandir's mshell ships only horizontal bars — vertical Left /
 /// Right bar surfaces were removed because they conflict with the
-/// scroller-default column flow. The default top-bar layout below
-/// is the OkShell upstream's default left-bar layout migrated onto
-/// a horizontal axis:
-///   * `top_widgets`    → `left_widgets`   (start cluster)
-///   * `center_widgets` → `center_widgets` (middle)
-///   * `bottom_widgets` → `right_widgets`  (end cluster)
-/// Bottom bar starts empty; users add their own widgets via the
-/// settings UI / YAML.
+/// scroller-default column flow. Both bars auto-hide by default and
+/// reveal on screen-edge hover:
+///   * the top bar is the slim media bar (`MediaPlayer` / `Lyrics` /
+///     `Mtune`);
+///   * the bottom bar is the main system bar: tags + active window on
+///     the left, the open-windows dock centred, the CPU dashboard,
+///     the applet drawer ("...") and the clock pill right-aligned.
 pub struct Bars {
     pub frame: Frame,
     pub widgets: BarWidgets,
@@ -42,80 +41,15 @@ impl Default for Bars {
         Self {
             frame: Frame::default(),
             widgets: BarWidgets::default(),
-            // Both bars are visible by default: the full system bar on top
-            // and the media bar along the bottom. Users can still auto-hide
-            // or disable either from Settings → Bar.
+            // Both bars auto-hide: they stay hidden until the pointer reaches
+            // the screen edge, then slide in. The slim media bar (MediaPlayer /
+            // Lyrics / Tune) sits on top; the main system bar sits at the
+            // bottom with the open-windows dock centred, the CPU dashboard and
+            // applet drawer right-aligned, and the clock pill farthest right.
             top_bar: HorizontalBar {
                 enabled: true,
-                minimum_height: 36,
-                reveal_by_default: true,
-                auto_hide_delay_ms: default_auto_hide_delay_ms(),
-                left_widgets: vec![
-                    BarWidget::MandirLayoutSwitcher,
-                    BarWidget::Separator,
-                    BarWidget::MandirTags,
-                    BarWidget::Separator,
-                    BarWidget::ActiveWindow,
-                ],
-                center_widgets: vec![
-                    BarWidget::Catwalk,
-                    BarWidget::Separator,
-                    BarWidget::Weather,
-                    BarWidget::Separator,
-                    BarWidget::Mdash,
-                    BarWidget::Separator,
-                    BarWidget::Notifications,
-                    BarWidget::Separator,
-                    BarWidget::Agents,
-                    BarWidget::Separator,
-                    BarWidget::HiddenBar,
-                    BarWidget::VpnIndicator,
-                ],
-                right_widgets: vec![
-                    BarWidget::HiddenBarNamed("right".to_string()),
-                    BarWidget::Separator,
-                    BarWidget::AudioDashboard,
-                    BarWidget::Separator,
-                    BarWidget::Bluetooth,
-                    BarWidget::Separator,
-                    BarWidget::Valent,
-                    BarWidget::Separator,
-                    BarWidget::Clipboard,
-                    BarWidget::Separator,
-                    BarWidget::Vpn,
-                    BarWidget::Separator,
-                    BarWidget::Ufw,
-                    BarWidget::Separator,
-                    BarWidget::Power,
-                    BarWidget::Separator,
-                    BarWidget::ControlCenter,
-                    BarWidget::Privacy,
-                    BarWidget::Separator,
-                    BarWidget::Tray,
-                ],
-                hidden_widgets: vec![
-                    BarWidget::Twilight,
-                    BarWidget::Screenshot,
-                    BarWidget::AlarmClock,
-                    BarWidget::KeepAwake,
-                    BarWidget::Notes,
-                    BarWidget::Github,
-                    BarWidget::Podman,
-                    BarWidget::Ai,
-                    BarWidget::Translate,
-                    BarWidget::Usb,
-                    BarWidget::Lyrics,
-                    BarWidget::Countdown,
-                    BarWidget::Lock,
-                    BarWidget::RecordingIndicator,
-                    BarWidget::Scratchpads,
-                    BarWidget::Agents,
-                ],
-            },
-            bottom_bar: HorizontalBar {
-                enabled: true,
                 minimum_height: 28,
-                reveal_by_default: true,
+                reveal_by_default: false,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
                 left_widgets: vec![
                     BarWidget::Spacer(8),
@@ -139,6 +73,54 @@ impl Default for Bars {
                     BarWidget::Spacer(8),
                 ],
                 hidden_widgets: Vec::new(),
+            },
+            bottom_bar: HorizontalBar {
+                enabled: true,
+                minimum_height: 36,
+                reveal_by_default: false,
+                auto_hide_delay_ms: default_auto_hide_delay_ms(),
+                left_widgets: vec![
+                    BarWidget::MandirLayoutSwitcher,
+                    BarWidget::Separator,
+                    BarWidget::MandirTags,
+                    BarWidget::Separator,
+                    BarWidget::ActiveWindow,
+                ],
+                center_widgets: vec![BarWidget::MandirDock],
+                right_widgets: vec![
+                    BarWidget::CpuDashboard,
+                    BarWidget::Separator,
+                    BarWidget::HiddenBar,
+                    BarWidget::Separator,
+                    BarWidget::Mdash,
+                ],
+                hidden_widgets: vec![
+                    BarWidget::Catwalk,
+                    BarWidget::Notifications,
+                    BarWidget::AudioDashboard,
+                    BarWidget::Bluetooth,
+                    BarWidget::Clipboard,
+                    BarWidget::Network,
+                    BarWidget::Ufw,
+                    BarWidget::Power,
+                    BarWidget::ControlCenter,
+                    BarWidget::Privacy,
+                    BarWidget::Tray,
+                    BarWidget::Twilight,
+                    BarWidget::Screenshot,
+                    BarWidget::AlarmClock,
+                    BarWidget::KeepAwake,
+                    BarWidget::Notes,
+                    BarWidget::Github,
+                    BarWidget::Ai,
+                    BarWidget::Translate,
+                    BarWidget::Usb,
+                    BarWidget::Lyrics,
+                    BarWidget::Countdown,
+                    BarWidget::Lock,
+                    BarWidget::RecordingIndicator,
+                    BarWidget::Scratchpads,
+                ],
             },
             islands: false,
             slide_duration_ms: default_bar_slide_ms(),
@@ -195,18 +177,9 @@ impl Default for BarWidgets {
             cpu_dashboard: CpuDashboardBarWidget::default(),
             agents: AgentsConfig::default(),
             hidden_bar: HiddenBarConfig::default(),
-            // The default top bar drops Network + CPU into this right-hand
-            // drawer; define it here so `!HiddenBarNamed right` resolves out
-            // of the box.
-            hidden_bars: vec![HiddenBarConfig {
-                name: "right".to_string(),
-                widgets: vec![
-                    BarWidget::Network,
-                    BarWidget::Separator,
-                    BarWidget::CpuDashboard,
-                ],
-                ..HiddenBarConfig::default()
-            }],
+            // No named drawers by default: the main bar's Hidden Bar renders
+            // the bar's `hidden_widgets` applet list, revealed on hover.
+            hidden_bars: Vec::new(),
             catwalk: CatwalkConfig::default(),
             mandir_tags: MandirTagsConfig::default(),
             privacy: PrivacyWidgetConfig::default(),

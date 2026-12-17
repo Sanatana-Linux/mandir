@@ -529,6 +529,11 @@ pub struct MandirService {
     /// Which tags hold visible windows / an urgent one, as bit masks (bit
     /// `n - 1` = tag `n`), change-only: the MandirTags display modes.
     pub tag_masks: Reactive<crate::indicators::TagMasks>,
+    /// Per-output tag state (active / occupied / urgent masks, per-tag
+    /// window counts + minimaps, active-tag windows), keyed by output name.
+    /// Each monitor's bar tag row reads its own entry so every monitor
+    /// shows and switches its own tagset independently.
+    pub monitor_tags: Reactive<std::collections::BTreeMap<String, crate::indicators::MonitorTags>>,
     /// The focused output's tiling layout. `None` until the first
     /// snapshot, or while the output's `layout_idx` is past the
     /// layouts list (transient during a config reload). The layout
@@ -586,6 +591,7 @@ impl MandirService {
             minimized: Reactive::new(Vec::new()),
             active_tag_windows: Reactive::new(Vec::new()),
             tag_masks: Reactive::new(Default::default()),
+            monitor_tags: Reactive::new(Default::default()),
             active_layout: Reactive::new(None),
             config_errors: Reactive::new(Vec::new()),
             fullscreen_outputs: Reactive::new(Vec::new()),

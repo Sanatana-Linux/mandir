@@ -111,6 +111,10 @@ pub(crate) struct BarModel {
     v_expand: bool,
     orientation: Orientation,
     bar_type: BarType,
+    /// Connector name of the output this bar belongs to (e.g. `eDP-1`), so
+    /// monitor-scoped widgets such as `MandirTags` read/switch this output's
+    /// own tagset instead of the focused output's.
+    monitor: String,
     start_widgets: Vec<Box<dyn GenericWidgetController>>,
     center_widgets: Vec<Box<dyn GenericWidgetController>>,
     end_widgets: Vec<Box<dyn GenericWidgetController>>,
@@ -303,6 +307,8 @@ pub(crate) enum BarOutput {
 
 pub(crate) struct BarInit {
     pub(crate) bar_type: BarType,
+    /// Connector name of the output this bar lives on.
+    pub(crate) monitor: String,
 }
 
 #[relm4::component(pub)]
@@ -612,6 +618,7 @@ impl Component for BarModel {
             v_expand,
             orientation,
             bar_type: params.bar_type,
+            monitor: params.monitor,
             start_widgets: Vec::new(),
             center_widgets: Vec::new(),
             end_widgets: Vec::new(),
@@ -776,33 +783,51 @@ impl Component for BarModel {
                 }
                 if holds_drawer(&self.start_widget_kinds) {
                     let kinds = self.start_widget_kinds.clone();
+                    let monitor = self.monitor.clone();
                     clear_box(&widgets.start_container);
                     self.start_widgets.clear();
                     for item in &kinds {
-                        let c =
-                            BarModel::build_widget(self.orientation, self.bar_type, item, &sender);
+                        let c = BarModel::build_widget(
+                            self.orientation,
+                            self.bar_type,
+                            item,
+                            &monitor,
+                            &sender,
+                        );
                         widgets.start_container.append(&c.root_widget());
                         self.start_widgets.push(c);
                     }
                 }
                 if holds_drawer(&self.center_widget_kinds) {
                     let kinds = self.center_widget_kinds.clone();
+                    let monitor = self.monitor.clone();
                     clear_box(&widgets.center_container);
                     self.center_widgets.clear();
                     for item in &kinds {
-                        let c =
-                            BarModel::build_widget(self.orientation, self.bar_type, item, &sender);
+                        let c = BarModel::build_widget(
+                            self.orientation,
+                            self.bar_type,
+                            item,
+                            &monitor,
+                            &sender,
+                        );
                         widgets.center_container.append(&c.root_widget());
                         self.center_widgets.push(c);
                     }
                 }
                 if holds_drawer(&self.end_widget_kinds) {
                     let kinds = self.end_widget_kinds.clone();
+                    let monitor = self.monitor.clone();
                     clear_box(&widgets.end_container);
                     self.end_widgets.clear();
                     for item in &kinds {
-                        let c =
-                            BarModel::build_widget(self.orientation, self.bar_type, item, &sender);
+                        let c = BarModel::build_widget(
+                            self.orientation,
+                            self.bar_type,
+                            item,
+                            &monitor,
+                            &sender,
+                        );
                         widgets.end_container.append(&c.root_widget());
                         self.end_widgets.push(c);
                     }
@@ -906,6 +931,7 @@ impl BarModel {
     ) {
         let orientation = self.orientation;
         let bar_type = self.bar_type;
+        let monitor = self.monitor.clone();
         let (cached, controllers) = match slot {
             Slot::Start => (&mut self.start_widget_kinds, &mut self.start_widgets),
             Slot::Center => (&mut self.center_widget_kinds, &mut self.center_widgets),
@@ -917,7 +943,7 @@ impl BarModel {
         clear_box(container);
         controllers.clear();
         for item in &new {
-            let controller = BarModel::build_widget(orientation, bar_type, item, sender);
+            let controller = BarModel::build_widget(orientation, bar_type, item, &monitor, sender);
             container.append(&controller.root_widget());
             controllers.push(controller);
         }
@@ -935,6 +961,7 @@ impl BarModel {
     ) {
         let orientation = self.orientation;
         let bar_type = self.bar_type;
+        let monitor = self.monitor.clone();
         let (kinds, controllers) = match slot {
             Slot::Start => (&self.start_widget_kinds, &mut self.start_widgets),
             Slot::Center => (&self.center_widget_kinds, &mut self.center_widgets),
@@ -944,7 +971,7 @@ impl BarModel {
             if !hit(kind) {
                 continue;
             }
-            let fresh = BarModel::build_widget(orientation, bar_type, kind, sender);
+            let fresh = BarModel::build_widget(orientation, bar_type, kind, &monitor, sender);
             let old_root = slot_controller.root_widget();
             container.insert_child_after(&fresh.root_widget(), Some(&old_root));
             container.remove(&old_root);
@@ -956,6 +983,7 @@ impl BarModel {
         orientation: Orientation,
         bar_type: BarType,
         widget: &BarWidget,
+        monitor: &str,
         sender: &ComponentSender<Self>,
     ) -> Box<dyn GenericWidgetController> {
         // Every pill — native widget AND plugin (`BarWidget::Custom`) — is
@@ -1025,7 +1053,7 @@ impl BarModel {
                     if matches!(w, BarWidget::HiddenBar | BarWidget::HiddenBarNamed(_)) {
                         continue; // no nesting a drawer inside itself
                     }
-                    let ctrl = Self::build_widget(orientation, bar_type, w, sender);
+                    let ctrl = Self::build_widget(orientation, bar_type, w, monitor, sender);
                     children.push(ctrl.root_widget());
                     child_controllers.push(ctrl);
                 }
@@ -1069,7 +1097,7 @@ impl BarModel {
                     if matches!(w, BarWidget::HiddenBar | BarWidget::HiddenBarNamed(_)) {
                         continue;
                     }
-                    let ctrl = Self::build_widget(orientation, bar_type, w, sender);
+                    let ctrl = Self::build_widget(orientation, bar_type, w, monitor, sender);
                     children.push(ctrl.root_widget());
                     child_controllers.push(ctrl);
                 }
@@ -1358,7 +1386,10 @@ impl BarModel {
             ),
             BarWidget::MandirTags => Box::new(
                 MandirTagsModel::builder()
-                    .launch(MandirTagsInit { orientation })
+                    .launch(MandirTagsInit {
+                        orientation,
+                        monitor: monitor.to_string(),
+                    })
                     .detach(),
             ),
             BarWidget::Scratchpads => Box::new(

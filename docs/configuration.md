@@ -520,6 +520,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | --- | --- | --- |
 | `view` | `<MASK>` | Switch to a workspace by bitmask (single workspace). Pressing the same tag twice toggles to the previously active tag when `view_current_to_back = 1` (dwl/mango alt-tab-for-tags pattern). Mask is 1&lt;&lt;(tag-1) → tag 1=1, tag 8=128. |
 | `toggleview` | `<MASK>` | Legacy alias of `view`: workspaces are independent, there is no union view. Pressing the currently-viewed workspace bounces back to the previous one. |
+| `viewon`, `view_on` | `<MONITOR> <MASK>` | Switch the named output's workspace by bitmask. Per-monitor `view`: sets the tagset slot on the named output (e.g. `viewon eDP-1 4`) without focusing it first. Used by the shell's per-monitor tag rows. |
 | `tag`, `tagsilent` | `<MASK>` | Move the focused window to a workspace; user stays on the current workspace. dwm/dwl style. Use `tagview` to follow the window to its new tag. |
 | `tagview`, `tag_view`, `tag-view`, `movetagview` | `<MASK>` | Move the focused window AND switch to its workspace (Hyprland follow). |
 | `toggletag` | `<MASK>` | Legacy alias of `tag`: a window has exactly one home workspace. |
@@ -555,7 +556,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | Action | Arg | Description |
 | --- | --- | --- |
 | `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, scroller, grid, monocle, deck, center_tile, right_tile, tgmix, dwindle, floating, mosaic, cascade, cascade_tile, thrizen, equalarea, termfair, mstab, spiral, vstack, hstack, top_tile, centerwork_h. |
-| `switch_layout` |  | Cycle through `circle_layout`, or every `all_tileable()` layout when unset (-1 arg = previous). |
+| `switch_layout` |  | Cycle through the `circle_layout` config list (-1 arg = previous). |
 | `setlayoutindex` | `<INDEX>` | Switch the current tag's layout by 0-based index (arg 1). Same index space as `mctl layout <N>` and the `layouts` array in the state snapshot. `setlayout <name>` is more stable across config changes. |
 | `incnmaster` | `<DELTA>` | Change the master-slot count (+1 / -1) for the current tag. |
 | `setmfact` | `<DELTA>` | Adjust the master factor for the current tag (e.g. 0.05 / -0.05). Floating-point delta — clamped to [0.05, 0.95]. |

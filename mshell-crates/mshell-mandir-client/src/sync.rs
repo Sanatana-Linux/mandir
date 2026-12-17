@@ -430,6 +430,79 @@ fn apply(service: &MandirService, state: &StateJson) {
     if service.tag_masks.get() != masks {
         service.tag_masks.set(masks);
     }
+
+    // Per-output tag state for the per-monitor bar tag rows: each output's
+    // own active/occupied/urgent masks, per-tag window counts + minimaps,
+    // and the windows on its active tag. Computed from the same snapshot so
+    // a monitor's bar never shows another monitor's tag state.
+    {
+        use crate::indicators::{MonitorTag, MonitorTags, TagWindow};
+        let mut map: std::collections::BTreeMap<String, MonitorTags> =
+            std::collections::BTreeMap::new();
+        for o in &state.outputs {
+            let mut tags = vec![MonitorTag::default(); tag_count];
+            for c in &state.clients {
+                if c.monitor != o.name {
+                    continue;
+                }
+                let mut bits = c.tags & tag_mask;
+                while bits != 0 {
+                    let idx = bits.trailing_zeros() as usize;
+                    bits &= bits - 1;
+                    if let Some(tag) = tags.get_mut(idx)
+                        && !c.minimized
+                    {
+                        tag.windows = tag.windows.saturating_add(1);
+                        tag.urgent |= c.urgent;
+                    }
+                }
+            }
+            for (idx, tag) in tags.iter_mut().enumerate() {
+                tag.minimap = crate::minimap::tag_minimap(state, o, 1u32 << idx);
+            }
+            let occupied_mask = tags.iter().enumerate().fold(0u32, |m, (idx, tag)| {
+                if tag.windows > 0 {
+                    m | (1u32 << idx)
+                } else {
+                    m
+                }
+            });
+            let urgent_mask =
+                tags.iter().enumerate().fold(
+                    0u32,
+                    |m, (idx, tag)| {
+                        if tag.urgent { m | (1u32 << idx) } else { m }
+                    },
+                );
+            let active_mask = o.active_tag_mask;
+            let active_windows: Vec<TagWindow> = state
+                .clients
+                .iter()
+                .enumerate()
+                .filter(|(_, c)| c.monitor == o.name && c.tags & active_mask != 0)
+                .filter(|(_, c)| !c.minimized && (!c.scratchpad || c.scratchpad_shown))
+                .map(|(idx, c)| TagWindow {
+                    id: c.id,
+                    app_id: c.app_id.clone(),
+                    title: c.title.clone(),
+                    focused: state.focused_idx == Some(idx as i64),
+                })
+                .collect();
+            map.insert(
+                o.name.clone(),
+                MonitorTags {
+                    active_mask,
+                    occupied_mask,
+                    urgent_mask,
+                    tags,
+                    active_windows,
+                },
+            );
+        }
+        if service.monitor_tags.get() != map {
+            service.monitor_tags.set(map);
+        }
+    }
     // Workspace lifecycle events (Create / Destroy) so widget watchers
     // light up. Compare ID sets between prev/next; emit per added or
     // removed tag. mshell config locks `tag_count = 9`, so in steady
@@ -1161,6 +1234,7 @@ mod apply_tests {
             minimized: Reactive::new(Vec::new()),
             active_tag_windows: Reactive::new(Vec::new()),
             tag_masks: Reactive::new(Default::default()),
+            monitor_tags: Reactive::new(Default::default()),
             config_errors: Reactive::new(Vec::new()),
             active_layout: Reactive::new(None),
             fullscreen_outputs: Reactive::new(Vec::new()),
@@ -1321,6 +1395,27 @@ mod apply_tests {
         assert_eq!(
             count(|e| matches!(e, MandirEvent::ActiveWindowV2 { .. })),
             1
+        );
+    }
+
+    #[test]
+    fn monitor_tags_are_scoped_per_output() {
+        let svc = service();
+        apply(&svc, &frame());
+        let map = svc.monitor_tags.get();
+        let dp1 = map.get("DP-1").expect("DP-1 tag state");
+        assert_eq!(dp1.active_mask, 0b1);
+        assert_eq!(dp1.tags.len(), 9);
+        assert_eq!(dp1.tags[0].windows, 2);
+        assert_eq!(dp1.tags[1].windows, 0);
+        assert_eq!(dp1.active_windows.len(), 2);
+        let hdmi = map.get("HDMI-A-1").expect("HDMI-A-1 tag state");
+        assert_eq!(hdmi.active_mask, 0b10);
+        assert_eq!(hdmi.tags[0].windows, 0);
+        assert_eq!(hdmi.tags[1].windows, 1);
+        assert_eq!(
+            hdmi.active_windows.iter().map(|w| w.id).collect::<Vec<_>>(),
+            vec![3]
         );
     }
 

@@ -34,82 +34,13 @@ bars:
       show_ram: true
     agents:
       ask_model: ''
-    hidden_bars:
-    - name: right
-      widgets:
-      - Network
-      - Separator
-      - CpuDashboard
-      start_expanded: false
-      auto_expand: true
-      hover_delay_ms: 0
-      auto_collapse: true
-      collapse_delay_ms: 1000
     catwalk:
       minimum_threshold: 20
       size: 24
     privacy:
       hide_inactive: true
   top_bar:
-    minimum_height: 36
-    left_widgets:
-    - MandirLayoutSwitcher
-    - Separator
-    - MandirTags
-    - Separator
-    - ActiveWindow
-    center_widgets:
-    - Catwalk
-    - Separator
-    - Weather
-    - Separator
-    - Mdash
-    - Separator
-    - Notifications
-    - Separator
-    - Agents
-    - Separator
-    - HiddenBar
-    - VpnIndicator
-    right_widgets:
-    - !HiddenBarNamed right
-    - Separator
-    - AudioDashboard
-    - Separator
-    - Bluetooth
-    - Separator
-    - Valent
-    - Separator
-    - Clipboard
-    - Separator
-    - Vpn
-    - Separator
-    - Ufw
-    - Separator
-    - Power
-    - Separator
-    - ControlCenter
-    - Privacy
-    - Separator
-    - Tray
-    hidden_widgets:
-    - Twilight
-    - Screenshot
-    - AlarmClock
-    - KeepAwake
-    - Notes
-    - Github
-    - Podman
-    - Ai
-    - Translate
-    - Usb
-    - Lyrics
-    - Countdown
-    - Lock
-    - RecordingIndicator
-    - Scratchpads
-    - Agents
-  bottom_bar:
+    reveal_by_default: false
     minimum_height: 28
     left_widgets:
     - !Spacer 8
@@ -129,6 +60,49 @@ bars:
     - !Spacer 8
     - Separator
     - !Spacer 8
+  bottom_bar:
+    reveal_by_default: false
+    minimum_height: 36
+    left_widgets:
+    - MandirLayoutSwitcher
+    - Separator
+    - MandirTags
+    - Separator
+    - ActiveWindow
+    center_widgets:
+    - MandirDock
+    right_widgets:
+    - CpuDashboard
+    - Separator
+    - HiddenBar
+    - Separator
+    - Mdash
+    hidden_widgets:
+    - Catwalk
+    - Notifications
+    - AudioDashboard
+    - Bluetooth
+    - Clipboard
+    - Network
+    - Ufw
+    - Power
+    - ControlCenter
+    - Privacy
+    - Tray
+    - Twilight
+    - Screenshot
+    - AlarmClock
+    - KeepAwake
+    - Notes
+    - Github
+    - Ai
+    - Translate
+    - Usb
+    - Lyrics
+    - Countdown
+    - Lock
+    - RecordingIndicator
+    - Scratchpads
 menus:
   clipboard_menu:
     minimum_width: 720

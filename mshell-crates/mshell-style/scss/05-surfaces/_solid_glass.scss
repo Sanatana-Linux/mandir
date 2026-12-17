@@ -70,13 +70,14 @@
 }
 
 // ── The menu overlay ──────────────────────────────────────────────
-// The root frame overlay map exists only while a popup menu is open. It no
-// longer paints a frame-coloured sheet across the output: the overlay is
-// transparent (the compositor layer blur makes the frosted backdrop) and the
-// menu panes paint themselves below. Keep the input region intact — only the
+// The root frame overlay map exists only while a popup menu is open. It
+// paints a 60%-transparent black scrim over the area between the bars (the
+// menus paint their own thick-glass panes on top), so the screen below stays
+// visible but dimmed. The Rust constant `MENU_OVERLAY_OPACITY` (0.4) is what
+// the widget actually fills with. Keep the input region intact — only the
 // painted fill/border go transparent.
 .frame-menu-overlay {
-  --frame-bg: rgba(0, 0, 0, 0.0);
+  --frame-bg: rgba(0, 0, 0, 0.4);
   --frame-border: rgba(0, 0, 0, 0.0);
   --frame-border-width: 0px;
 }

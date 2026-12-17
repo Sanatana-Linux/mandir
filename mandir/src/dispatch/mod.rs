@@ -610,6 +610,24 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
             state.warp_cursor_to_focus(false);
         }
         "view" => state.view_tag(tag_arg(arg)),
+        // `viewon <MONITOR> <MASK>`: switch the named output's tagset without
+        // requiring it to hold keyboard focus (the shell's per-monitor tag
+        // rows). Both args are strings: `arg.v` = output name, `arg.v2` = mask.
+        "viewon" | "view_on" | "view-on" => {
+            let mask = crate::single_workspace_mask(
+                arg.v2
+                    .as_deref()
+                    .and_then(|s| s.trim().parse::<u32>().ok())
+                    .unwrap_or(0),
+            );
+            if mask != 0
+                && let Some(name) = arg.v.as_deref()
+                && let Some(idx) = state.monitors.iter().position(|m| m.name == name)
+            {
+                state.view_tag_on(idx, mask);
+                state.mark_state_dirty();
+            }
+        }
         "toggleview" => state.toggle_view_tag(tag_arg(arg)),
         "tag" | "tagsilent" => state.tag_focused(tag_arg(arg)),
         // `tagview` = move the focused window to <tag> AND switch the

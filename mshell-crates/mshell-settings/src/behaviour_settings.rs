@@ -4,7 +4,7 @@
 use crate::compositor_conf::{read_bool, read_f64, read_int, read_raw, set_and_reload};
 use crate::row::Row;
 use relm4::gtk::prelude::*;
-use relm4::{gtk, Component, ComponentParts, ComponentSender};
+use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
 #[derive(Debug)]
 pub(crate) enum BehaviourInput {
@@ -467,7 +467,7 @@ impl Component for BehaviourModel {
             br_custom,
             axis_bind_apply_timeout: read_int("axis_bind_apply_timeout", 100) as f64,
             axis_scroll_factor: read_f64("axis_scroll_factor", 1.0),
-            scratchpad_cross_monitor: read_bool("scratchpad_cross_monitor", true),
+            scratchpad_cross_monitor: read_bool("scratchpad_cross_monitor", false),
             single_scratchpad: read_bool("single_scratchpad", true),
             minimize_restore_in_place: read_bool("minimize_restore_in_place", false),
             session_restore_windows: read_bool("session_restore_windows", false),

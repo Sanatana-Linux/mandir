@@ -1,18 +1,15 @@
-use crate::bars::bar_widgets::mandir_tag::{MandirTagInput, MandirTagModel};
+use crate::bars::bar_widgets::mandir_tag::MandirTagModel;
 use crate::bars::bar_widgets::mandir_tag_windows::{MandirTagWindowsInit, MandirTagWindowsModel};
 use futures::StreamExt;
 use mshell_common::dynamic_box::dynamic_box::{
     DynamicBoxFactory, DynamicBoxInit, DynamicBoxInput, DynamicBoxModel,
 };
-use mshell_common::dynamic_box::generic_widget_controller::{
-    GenericWidgetController, GenericWidgetControllerExtSafe,
-};
+use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetController;
 use mshell_config::schema::config::MandirTagsDisplay;
-use mshell_mandir_client::indicators::TagMasks;
+use mshell_mandir_client::indicators::{MonitorTags, TagMasks};
 use mshell_mandir_client::{MandirEvent, Workspace, WorkspaceId, WorkspaceInfo};
 use mshell_services::mandir_service;
 use mshell_utils::hover_scroll::attach_hover_scroll;
-use mshell_utils::mandir::{get_active_workspaces, go_down_workspace, go_up_workspace};
 use relm4::gtk::{Orientation, RevealerTransitionType};
 use relm4::{
     Component, ComponentController, ComponentParts, ComponentSender, Controller, gtk,
@@ -46,12 +43,42 @@ pub(crate) enum MandirTagsOutput {}
 
 pub(crate) struct MandirTagsInit {
     pub(crate) orientation: Orientation,
+    /// Connector name of the output whose bar owns this tag row.
+    pub(crate) monitor: String,
+}
+
+/// The live tag state for one output's tag row. Falls back to the focused
+/// output when the widget wasn't given a connector name (standalone use).
+pub(crate) fn monitor_tag_state(monitor: &str) -> MonitorTags {
+    let service = mandir_service();
+    let map = service.monitor_tags.get();
+    if let Some(state) = map.get(monitor) {
+        return state.clone();
+    }
+    if monitor.trim().is_empty() {
+        let monitors = service.monitors.get();
+        if let Some(mon) = monitors.iter().find(|m| m.focused.get())
+            && let Some(state) = map.get(&mon.name.get())
+        {
+            return state.clone();
+        }
+        if let Some((_, state)) = map.iter().next() {
+            return state.clone();
+        }
+        let active = crate::bars::bar_widgets::mandir_tags::active_mask(
+            &mshell_utils::mandir::get_active_workspaces(),
+        );
+        return MonitorTags {
+            active_mask: active,
+            ..MonitorTags::default()
+        };
+    }
+    MonitorTags::default()
 }
 
 #[derive(Debug)]
 pub(crate) enum MandirTagsCommandOutput {
     WorkspacesChanged,
-    ActiveWorkspaceChanged,
 }
 
 #[relm4::component(pub)]
@@ -81,14 +108,20 @@ impl Component for MandirTagsModel {
         Self::spawn_main_watcher(&sender);
         Self::spawn_workspace_list_watcher(&sender);
 
+        let monitor = params.monitor.clone();
+        let monitor_for_factory = monitor.clone();
         let factory = DynamicBoxFactory::<WsRow, WsRowKey> {
             id: Box::new(|item| match item {
                 WsRow::Workspace(workspace) => WsRowKey::Workspace(workspace.id.get()),
             }),
             create: Box::new(move |item| match item {
                 WsRow::Workspace(workspace) => {
-                    let controller: Controller<MandirTagModel> =
-                        MandirTagModel::builder().launch(workspace.clone()).detach();
+                    let controller: Controller<MandirTagModel> = MandirTagModel::builder()
+                        .launch(super::mandir_tag::MandirTagInit {
+                            monitor: monitor_for_factory.clone(),
+                            id: workspace.id.get(),
+                        })
+                        .detach();
                     Box::new(controller) as Box<dyn GenericWidgetController>
                 }
             }),
@@ -126,6 +159,7 @@ impl Component for MandirTagsModel {
         let tag_windows = MandirTagWindowsModel::builder()
             .launch(MandirTagWindowsInit {
                 orientation: params.orientation,
+                monitor: params.monitor.clone(),
             })
             .detach();
 
@@ -151,11 +185,31 @@ impl Component for MandirTagsModel {
             .send(DynamicBoxInput::SetItems(workspaces))
             .unwrap();
 
+        let scroll_monitor = monitor;
         let _handles = attach_hover_scroll(&widgets.workspace_box, move |_dx, dy, _hovered, _| {
-            if dy < 0.0 {
-                go_up_workspace()
-            } else if dy > 0.0 {
-                go_down_workspace()
+            if dy == 0.0 {
+                return;
+            }
+            // Scroll the tag row on *this* monitor, not whichever output
+            // currently holds keyboard focus.
+            let state = monitor_tag_state(&scroll_monitor);
+            let count = state.tags.len() as u32;
+            if count == 0 {
+                return;
+            }
+            let cur = if state.active_mask == 0 {
+                0
+            } else {
+                state.active_mask.trailing_zeros().min(count - 1)
+            };
+            let delta: i32 = if dy < 0.0 { -1 } else { 1 };
+            let next = (cur as i32 + delta).rem_euclid(count as i32) as u32;
+            let mask = 1u32 << next;
+            let mask = mask.to_string();
+            if scroll_monitor.trim().is_empty() {
+                mshell_mandir_client::ctl::dispatch_detached("view", &[&mask]);
+            } else {
+                mshell_mandir_client::ctl::dispatch_detached("viewon", &[&scroll_monitor, &mask]);
             }
         });
 
@@ -190,21 +244,6 @@ impl Component for MandirTagsModel {
                     .send(DynamicBoxInput::SetItems(workspaces))
                     .unwrap();
             }
-            MandirTagsCommandOutput::ActiveWorkspaceChanged => {
-                let active_workspaces = get_active_workspaces();
-
-                self.dynamic_box.model().for_each_entry(|_, entry| {
-                    if let Some(ctrl) = entry
-                        .controller
-                        .as_ref()
-                        .downcast_ref::<Controller<MandirTagModel>>()
-                    {
-                        let _ = ctrl
-                            .sender()
-                            .send(MandirTagInput::ActiveUpdate(active_workspaces.clone()));
-                    }
-                })
-            }
         }
     }
 }
@@ -223,14 +262,10 @@ impl MandirTagsModel {
                     event = events.next() => {
                         let Some(event) = event else { continue; };
                         match event {
-                            MandirEvent::WorkspaceV2 { .. } => {
-                                let _ = out.send(MandirTagsCommandOutput::ActiveWorkspaceChanged);
-                            }
                             MandirEvent::CreateWorkspaceV2 { .. }
                             | MandirEvent::DestroyWorkspaceV2 { .. }
                             | MandirEvent::MoveWorkspaceV2 { .. }
                             | MandirEvent::RenameWorkspace { .. }
-                            | MandirEvent::ActiveSpecialV2 { .. }
                             | MandirEvent::MonitorAddedV2 { .. }
                             | MandirEvent::MonitorRemovedV2 { .. } => {
                                 let _ = out.send(MandirTagsCommandOutput::WorkspacesChanged);

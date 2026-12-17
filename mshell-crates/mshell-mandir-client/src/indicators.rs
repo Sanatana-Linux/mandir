@@ -241,6 +241,30 @@ pub struct TagMasks {
     pub urgent: u32,
 }
 
+/// One tag's live state on a single output, scoped to that output's
+/// monitor: window count, whether any window is urgent, and the tag's
+/// minimap. Read by the per-monitor bar's tag row.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MonitorTag {
+    pub windows: u16,
+    pub urgent: bool,
+    pub minimap: crate::minimap::TagMinimap,
+}
+
+/// One output's tag state: its active / occupied / urgent masks, the
+/// per-tag state list (index `n - 1` = tag `n`) and the windows on its
+/// active tag. Keyed by output name in `MandirService::monitor_tags`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MonitorTags {
+    pub active_mask: u32,
+    pub occupied_mask: u32,
+    pub urgent_mask: u32,
+    pub tags: Vec<MonitorTag>,
+    /// Windows on this output's active tag, in client order (the optional
+    /// tag-row window icons read this per monitor).
+    pub active_windows: Vec<TagWindow>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

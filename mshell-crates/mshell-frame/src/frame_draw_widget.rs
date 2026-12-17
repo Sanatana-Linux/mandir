@@ -1,7 +1,7 @@
 use mshell_common::css_vars::CssVars;
 use relm4::gtk::{
     self,
-    cairo::{Context, LineCap, LineJoin, Operator, RectangleInt, Region},
+    cairo::{Context, FillRule, LineCap, LineJoin, Operator, RectangleInt, Region},
     glib::{self, object_subclass},
     prelude::*,
     subclass::prelude::*,
@@ -786,19 +786,24 @@ pub(crate) fn paint_frame(
         cr.clip();
     }
 
-    // 1) Paint full background
+    // 1) Paint the frame shape: the outer rect minus the hole, as one
+    // even-odd fill. Filling then clearing the hole with
+    // `Operator::Clear` is dropped by GTK's snapshot cairo path, which
+    // left the strip's overhang below / above the bar bands painted as
+    // a solid strip over the window edge.
     cr.set_operator(Operator::Over);
     let (bg_r, bg_g, bg_b, bg_a) = style.background_rgba;
     cr.set_source_rgba(bg_r, bg_g, bg_b, bg_a);
+    cr.set_fill_rule(FillRule::EvenOdd);
+    // `trace_rounded_polygon` resets the path, so build the hole first and
+    // append the outer rectangle as the second subpath (cairo's `rectangle`
+    // appends to the current path).
+    trace_rounded_polygon(cr, &vertices, border_radius);
     cr.rectangle(0.0, 0.0, total_width, total_height);
     let _ = cr.fill();
+    cr.set_fill_rule(FillRule::Winding);
 
-    // 2) Clear the hole
-    cr.set_operator(Operator::Clear);
-    trace_rounded_polygon(cr, &vertices, border_radius);
-    let _ = cr.fill();
-
-    // 3) Border, stroked inside the hole (clipped to it).
+    // 2) Border, stroked inside the hole (clipped to it).
     let (border_r, border_g, border_b, border_a) = style.border_rgba;
     if style.border_width > 0.0 && border_a > 0.0 {
         let _ = cr.save();
@@ -830,6 +835,37 @@ pub(crate) fn paint_frame(
         let _ = cr.stroke();
         let _ = cr.restore();
     }
+    let _ = cr.restore();
+}
+
+/// Opacity of the dim scrim painted behind open menus, the launcher and
+/// applet popovers: 60% transparent, so the screen below stays readable.
+pub(crate) const MENU_OVERLAY_OPACITY: f64 = 0.4;
+
+/// Paint the menu overlay's dark scrim across its owned area (the region
+/// between the bars), translating / clipping exactly like [`paint_frame`].
+pub(crate) fn paint_menu_scrim(
+    cr: &Context,
+    total_width: f64,
+    total_height: f64,
+    viewport: &Viewport,
+) {
+    if total_width <= 0.0 || total_height <= 0.0 {
+        return;
+    }
+    let _ = cr.save();
+    let (origin_x, origin_y) = viewport.origin;
+    cr.translate(-origin_x, -origin_y);
+    if let Some(owned) = &viewport.owned {
+        for rect in owned.iter().filter(|r| !r.is_empty()) {
+            cr.rectangle(rect.x, rect.y, rect.w, rect.h);
+        }
+        cr.clip();
+    }
+    cr.set_operator(Operator::Over);
+    cr.set_source_rgba(0.0, 0.0, 0.0, MENU_OVERLAY_OPACITY);
+    cr.rectangle(0.0, 0.0, total_width, total_height);
+    let _ = cr.fill();
     let _ = cr.restore();
 }
 
@@ -1039,10 +1075,10 @@ mod imp {
         pub(super) style: RefCell<FrameStyle>,
         pub(super) resolved_style: RefCell<Option<FrameStyle>>,
         pub(super) css_hash: Cell<u64>,
-        /// This widget is the full-screen menu overlay: never paint its own
-        /// fill/border, only act as the input + menu-embedding surface (the
-        /// menus paint their own Solid Glass panes).
-        pub(super) overlay_clear: Cell<bool>,
+        /// This widget is the full-screen menu overlay: paint the dark
+        /// scrim (not the frame shape) across its owned area while a menu
+        /// is open, and act as the input + menu-embedding surface.
+        pub(super) overlay_scrim: Cell<bool>,
         /// Which part of the output-wide frame this widget draws.
         pub(super) viewport: RefCell<Viewport>,
         /// Set when the widget's window got a new surface (first realize,
@@ -1167,11 +1203,15 @@ mod imp {
             let (total_width, total_height) =
                 viewport.output.unwrap_or((widget_width, widget_height));
 
-            if style.draw_frame {
+            if self.overlay_scrim.get() || style.draw_frame {
                 let bounds =
                     gtk::graphene::Rect::new(0.0, 0.0, widget_width as f32, widget_height as f32);
                 let cr = snapshot.append_cairo(&bounds);
-                paint_frame(&cr, &style, total_width, total_height, &viewport);
+                if self.overlay_scrim.get() {
+                    paint_menu_scrim(&cr, total_width, total_height, &viewport);
+                } else {
+                    paint_frame(&cr, &style, total_width, total_height, &viewport);
+                }
             }
 
             self.schedule_input_region_update(RegionArgs {
@@ -1199,14 +1239,6 @@ mod imp {
                 let mut style = self.style.borrow().clone();
                 let vars = CssVars::parse(css_str.as_str());
                 apply_css_vars(&mut style, &vars);
-                if self.overlay_clear.get() {
-                    // The menu overlay stays fully transparent regardless of
-                    // theme CSS/provider cascade; the menus paint their own
-                    // opaque-glazed popover surfaces on top of it.
-                    style.background_rgba.3 = 0.0;
-                    style.border_rgba.3 = 0.0;
-                    style.border_width = 0.0;
-                }
 
                 self.css_hash.set(new_hash);
                 let metrics = (style.border_radius, style.border_width);
@@ -1329,10 +1361,10 @@ impl FrameDrawWidget {
         self.queue_draw();
     }
 
-    /// Keep this widget's own painted frame fully transparent (the root
-    /// full-screen menu overlay: only its menus should be visible).
-    pub fn set_overlay_clear(&self, clear: bool) {
-        self.imp().overlay_clear.set(clear);
+    /// Paint this widget's owned area as the dark menu-overlay scrim (the
+    /// root full-screen menu overlay; menus draw their own panes on top).
+    pub fn set_overlay_scrim(&self, scrim: bool) {
+        self.imp().overlay_scrim.set(scrim);
         self.imp().invalidate_css_cache();
         self.queue_draw();
     }
@@ -1492,6 +1524,31 @@ pub(crate) mod tests {
         assert_eq!(
             &a[150 * stride + 200 * 4..150 * stride + 200 * 4 + 4],
             &[0, 0, 0, 0]
+        );
+    }
+
+    #[test]
+    fn strip_overhang_below_the_top_band_is_not_painted() {
+        let mut style = owner_style();
+        style.border_radius = 0.0;
+        style.border_width = 0.0;
+        style.background_rgba = (0.0, 0.0, 0.0, 1.0);
+        style.border_rgba = (0.0, 0.0, 0.0, 0.0);
+        style.top_thickness = 36.0;
+        style.bottom_thickness = 0.0;
+        let viewport = Viewport {
+            origin: (0.0, 0.0),
+            output: Some((100.0, 100.0)),
+            owned: Some(vec![Rect::new(0.0, 0.0, 100.0, 37.0)]),
+        };
+        let px = pixels(render(&style, (100.0, 100.0), &viewport, 100, 37));
+        let band = (10 * 100 + 50) * 4;
+        assert_eq!(&px[band..band + 4], &[0, 0, 0, 255], "band is painted");
+        let overhang = (36 * 100 + 50) * 4;
+        assert_eq!(
+            &px[overhang..overhang + 4],
+            &[0, 0, 0, 0],
+            "the strip overhang below the band belongs to the hole"
         );
     }
 

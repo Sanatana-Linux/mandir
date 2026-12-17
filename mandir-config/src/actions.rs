@@ -86,6 +86,16 @@ pub const ACTIONS: &[Action] = &[
         detail: "Pressing the currently-viewed workspace bounces back to the previous one.",
     },
     Action {
+        name: "viewon",
+        aliases: &["view_on"],
+        args: "<MONITOR> <MASK>",
+        group: Group::Tag,
+        summary: "Switch the named output's workspace by bitmask.",
+        detail: "Per-monitor `view`: sets the tagset slot on the named output \
+                 (e.g. `viewon eDP-1 4`) without focusing it first. Used by \
+                 the shell's per-monitor tag rows.",
+    },
+    Action {
         name: "tag",
         aliases: &["tagsilent"],
         args: "<MASK>",

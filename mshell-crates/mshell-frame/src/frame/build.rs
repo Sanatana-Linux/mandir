@@ -51,10 +51,11 @@ impl Frame {
     pub(super) fn build_bar(
         sender: &ComponentSender<Self>,
         bar_type: BarType,
+        monitor: String,
     ) -> Controller<BarModel> {
-        BarModel::builder().launch(BarInit { bar_type }).forward(
-            sender.input_sender(),
-            move |msg| match msg {
+        BarModel::builder()
+            .launch(BarInit { bar_type, monitor })
+            .forward(sender.input_sender(), move |msg| match msg {
                 BarOutput::ReserveHeight(h) => FrameInput::SpacerReserve {
                     is_top: matches!(bar_type, BarType::Top),
                     height: h,
@@ -139,8 +140,7 @@ impl Frame {
                 BarOutput::TranslateClicked => FrameInput::ToggleMenu(MenuId::Translate),
                 BarOutput::ColorPickerClicked => FrameInput::ToggleMenu(MenuId::ColorPicker),
                 BarOutput::CloseMenu => FrameInput::CloseMenus,
-            },
-        )
+            })
     }
 
     pub(super) fn build_menu(
