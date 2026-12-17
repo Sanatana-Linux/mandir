@@ -57,11 +57,14 @@ impl StepKind {
     }
 }
 
-/// Visit order: Welcome → Theme → Keyboard → [Touchpad] → [Display] →
+/// Visit order: Welcome → Keyboard → [Touchpad] → [Display] →
 /// [Power] → Twilight → [Wi-Fi] → Wallpaper → Bar → Review. Hardware-
 /// gated steps are dropped when irrelevant.
 pub(crate) fn build_steps(hw: &HwInfo) -> Vec<StepKind> {
-    let mut v = vec![StepKind::Welcome, StepKind::Theme, StepKind::Keyboard];
+    // The Theme step is gone: the shell is hard-wired to the Sanatana Linux
+    // scheme (no wallpaper-derived colours), so a theme pick here changed
+    // nothing — a dead onboarding question. Everything else still applies.
+    let mut v = vec![StepKind::Welcome, StepKind::Keyboard];
     if hw.has_touchpad {
         v.push(StepKind::Touchpad);
     }
@@ -121,7 +124,9 @@ mod tests {
         assert!(!s.contains(&StepKind::Wifi), "no wifi card");
         assert!(!s.contains(&StepKind::Power), "no battery");
         assert!(!s.contains(&StepKind::Display), "single monitor");
-        assert!(s.contains(&StepKind::Theme));
+        // The Theme step was removed: the shell is hard-wired to the
+        // Sanatana Linux scheme, so a theme pick changed nothing.
+        assert!(!s.contains(&StepKind::Theme), "theme step is dead");
         assert!(s.contains(&StepKind::Twilight));
     }
 

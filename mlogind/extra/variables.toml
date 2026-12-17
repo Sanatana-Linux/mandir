@@ -17,7 +17,7 @@ subtext      = "#8b888f"   # secondary text / unfocused neighbours
 muted        = "#8b888f"   # hints / movers  (--on-surface-variant)
 
 # Accent / state
-accent       = "#c084e0"   # focus / active  (--primary)
+accent       = "#8b888f"   # focus / active  (--primary) — Sanatana grey base04
 accent_soft  = "#e0b07a"   # softer accent for selected text  (--tertiary)
 danger       = "#fc618d"   # error / no-sessions  (--error)
 

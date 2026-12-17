@@ -34,7 +34,7 @@ focus_behaviour = "default"
 # wallpaper, so the greeter tracks the desktop theme.
 
 [background]
-show_background = true
+show_background = false
 
 [background.style]
 color = "$bg"
