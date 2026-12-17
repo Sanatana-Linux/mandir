@@ -1,39 +1,15 @@
 use crate::json_struct::{MShell, MatugenTheme};
-use crate::static_themes::catppuccin_mocha::catppuccin_mocha;
-use crate::static_themes::everforest_dark_medium::everforest_dark_medium;
-use crate::static_themes::gruvbox_material::gruvbox_material;
-use crate::static_themes::horizon::horizon;
-use crate::static_themes::iznik::iznik;
-use crate::static_themes::kanagawa_wave::kanagawa_wave;
-use crate::static_themes::kenp::kenp;
-use crate::static_themes::mandir::mandir;
-use crate::static_themes::one_dark::one_dark;
-use crate::static_themes::rose_pine::rose_pine;
 use crate::static_themes::sanatana_linux::sanatana_linux;
-use crate::static_themes::tokyo_night::tokyo_night;
 use mshell_config::schema::themes::Themes;
 
+/// The shell's palette source. Sanatana Linux is the one static scheme (and
+/// the default); `Wallpaper` is the explicit Material You opt-in and derives
+/// its palette from the wallpaper through matugen, so it has no static theme.
 pub fn static_theme(theme: &Themes, mshell: Option<MShell>) -> Option<MatugenTheme> {
     let mshell = mshell.unwrap_or_default();
     match theme {
-        // `Default` is the alias for "mandir's default colour scheme":
-        // Sanatana Linux (base16). A profile carrying `theme: Default`
-        // lands on it; Kenp/Mandir stay selectable. `Wallpaper` stays
-        // `None` because it *is* the dynamic-from-wallpaper mode.
-        Themes::Default => Some(sanatana_linux(mshell)),
-        Themes::Wallpaper => None,
-        Themes::Kenp => Some(kenp(mshell)),
-        Themes::CatppuccinMocha => Some(catppuccin_mocha(mshell)),
-        Themes::EverforestDarkMedium => Some(everforest_dark_medium(mshell)),
-        Themes::GruvboxMaterial => Some(gruvbox_material(mshell)),
-        Themes::Horizon => Some(horizon(mshell)),
-        Themes::KanagawaWave => Some(kanagawa_wave(mshell)),
-        Themes::OneDark => Some(one_dark(mshell)),
-        Themes::Mandir => Some(mandir(mshell)),
-        Themes::RosePine => Some(rose_pine(mshell)),
-        Themes::Iznik => Some(iznik(mshell)),
-        Themes::TokyoNight => Some(tokyo_night(mshell)),
         Themes::SanatanaLinux => Some(sanatana_linux(mshell)),
+        Themes::Wallpaper => None,
     }
 }
 
@@ -54,7 +30,6 @@ mod theme_invariant_tests {
         ))
     }
 
-    /// WCAG relative luminance of an sRGB colour.
     fn luminance((r, g, b): (u8, u8, u8)) -> f64 {
         let lin = |c: u8| {
             let c = c as f64 / 255.0;
@@ -67,15 +42,12 @@ mod theme_invariant_tests {
         0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
     }
 
-    /// WCAG contrast ratio between two colours (1.0 .. 21.0).
     fn contrast(a: (u8, u8, u8), b: (u8, u8, u8)) -> f64 {
         let (la, lb) = (luminance(a), luminance(b));
         let (hi, lo) = if la >= lb { (la, lb) } else { (lb, la) };
         (hi + 0.05) / (lo + 0.05)
     }
 
-    /// Collect every `"color": "#..."` value in a serialized theme, so the
-    /// check covers base16 + all M3 roles + palettes without listing fields.
     fn collect_colors(v: &serde_json::Value, out: &mut Vec<String>) {
         match v {
             serde_json::Value::Object(map) => {
@@ -96,10 +68,6 @@ mod theme_invariant_tests {
 
     #[test]
     fn every_static_theme_reaches_the_login_screen() {
-        // mlogind publishes `to_css` of the user's theme to the greeter only
-        // through `theme_css::sanitize`, which refuses a palette whose login
-        // text would be unreadable. A shipped theme it refused would leave
-        // the greeter on its default palette instead of the user's theme.
         for theme in Themes::all() {
             let Some(built) = static_theme(theme, None) else {
                 continue;
@@ -115,54 +83,24 @@ mod theme_invariant_tests {
 
     #[test]
     fn wallpaper_is_the_only_dynamic_theme() {
-        // `Wallpaper` *is* the dynamic matugen mode, so it has no static palette.
-        assert!(
-            static_theme(&Themes::Wallpaper, None).is_none(),
-            "Wallpaper must not map to a static palette",
-        );
+        assert!(static_theme(&Themes::Wallpaper, None).is_none());
+        assert!(static_theme(&Themes::SanatanaLinux, None).is_some());
     }
 
     #[test]
-    fn every_static_theme_produces_a_valid_dark_palette() {
-        for theme in Themes::all() {
-            if *theme == Themes::Wallpaper {
-                continue;
-            }
-            let built = static_theme(theme, None)
-                .unwrap_or_else(|| panic!("theme {:?} produced no MatugenTheme", theme.ident()));
-
-            // Every colour (base16 + M3 roles + palettes) must be a well-formed
-            // `#RRGGBB` — a truncated/malformed hex silently renders as black
-            // through `ColorEntry::as_rgb`.
-            let json = serde_json::to_value(&built).expect("theme serializes");
-            let mut colors = Vec::new();
-            collect_colors(&json, &mut colors);
-            assert!(
-                colors.len() >= 16,
-                "theme {:?} produced only {} colours",
-                theme.ident(),
-                colors.len(),
-            );
-            for c in &colors {
-                assert!(
-                    parse_hex(c).is_some(),
-                    "theme {:?} has a malformed colour {c:?}",
-                    theme.ident(),
-                );
-            }
-
-            // The catalogue is dark-only, and the default foreground must be
-            // legible on the surface. 3.0:1 is a lenient legibility floor that
-            // still catches a broken (e.g. near-black-on-black) palette.
-            assert!(built.is_dark_mode, "theme {:?} must be dark", theme.ident());
-            let bg = parse_hex(&built.colors.surface.default.color).unwrap();
-            let fg = parse_hex(&built.colors.on_surface.default.color).unwrap();
-            let ratio = contrast(bg, fg);
-            assert!(
-                ratio >= 3.0,
-                "theme {:?} surface/on_surface contrast {ratio:.2} is below 3.0:1",
-                theme.ident(),
-            );
+    fn the_sanatana_palette_is_dark_and_legible() {
+        let built = static_theme(&Themes::SanatanaLinux, None).expect("sanatana");
+        let json = serde_json::to_value(&built).expect("theme serializes");
+        let mut colors = Vec::new();
+        collect_colors(&json, &mut colors);
+        assert!(colors.len() >= 16);
+        for c in &colors {
+            assert!(parse_hex(c).is_some(), "malformed colour {c:?}");
         }
+        assert!(built.is_dark_mode);
+        let bg = parse_hex(&built.colors.surface.default.color).unwrap();
+        let fg = parse_hex(&built.colors.on_surface.default.color).unwrap();
+        let ratio = contrast(bg, fg);
+        assert!(ratio >= 3.0, "contrast {ratio:.2} below 3.0:1");
     }
 }

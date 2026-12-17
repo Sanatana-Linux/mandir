@@ -17,36 +17,16 @@ use relm4::gtk::prelude::{
 };
 use tracing::warn;
 
-/// Every static theme that owns a CLUT, paired with its stable file/cache
-/// basename. `Wallpaper` is absent (it grades from the live wallpaper) and
-/// `Default` is absent as its own entry — it shares Sanatana Linux's CLUT.
-pub const CLUT_THEMES: &[(&str, Themes)] = &[
-    ("catppuccin_mocha", Themes::CatppuccinMocha),
-    ("everforest_dark_medium", Themes::EverforestDarkMedium),
-    ("gruvbox_material", Themes::GruvboxMaterial),
-    ("horizon", Themes::Horizon),
-    ("iznik", Themes::Iznik),
-    ("kanagawa_wave", Themes::KanagawaWave),
-    ("kenp", Themes::Kenp),
-    ("one_dark", Themes::OneDark),
-    ("mandir", Themes::Mandir),
-    ("rose_pine", Themes::RosePine),
-    ("tokyo_night", Themes::TokyoNight),
-    ("sanatana_linux", Themes::SanatanaLinux),
-];
+/// The only static palette (Sanatana Linux) owns one CLUT; Material You
+/// (`Wallpaper`) grades from the live wallpaper and has none.
+pub const CLUT_THEMES: &[(&str, Themes)] = &[("sanatana_linux", Themes::SanatanaLinux)];
 
-/// Stable CLUT basename for a theme, or `None` for `Wallpaper` (which has no
-/// static CLUT). `Default` aliases Sanatana Linux and shares its CLUT.
-/// This is the cheap predicate for "does this theme support recolouring" — it
-/// never triggers CLUT generation.
+/// Stable CLUT basename for a theme, or `None` for the explicit Material You
+/// `Wallpaper` mode (no static CLUT).
 pub fn clut_name(theme: &Themes) -> Option<&'static str> {
     match theme {
         Themes::Wallpaper => None,
-        Themes::Default => Some("sanatana_linux"),
-        _ => CLUT_THEMES
-            .iter()
-            .find(|(_, t)| t == theme)
-            .map(|(name, _)| *name),
+        Themes::SanatanaLinux => Some("sanatana_linux"),
     }
 }
 
@@ -770,26 +750,9 @@ mod tests {
         names.sort_unstable();
         names.dedup();
         assert_eq!(names.len(), CLUT_THEMES.len(), "duplicate CLUT name");
-        // Every theme but Wallpaper recolours; Default shares Sanatana Linux's CLUT.
-        for theme in [
-            Themes::Kenp,
-            Themes::CatppuccinMocha,
-            Themes::EverforestDarkMedium,
-            Themes::GruvboxMaterial,
-            Themes::Horizon,
-            Themes::Iznik,
-            Themes::KanagawaWave,
-            Themes::OneDark,
-            Themes::Mandir,
-            Themes::RosePine,
-            Themes::TokyoNight,
-            Themes::SanatanaLinux,
-        ] {
-            assert!(clut_name(&theme).is_some(), "{theme:?} has no CLUT");
-        }
-        assert_eq!(clut_name(&Themes::Default), Some("sanatana_linux"));
+        assert!(clut_name(&Themes::SanatanaLinux).is_some());
+        assert_eq!(clut_name(&Themes::SanatanaLinux), Some("sanatana_linux"));
         assert_eq!(clut_name(&Themes::Wallpaper), None);
-        assert!(!CLUT_THEMES.iter().any(|(_, t)| *t == Themes::Default));
     }
 
     #[test]
@@ -813,12 +776,15 @@ mod tests {
     #[test]
     fn cache_write_is_atomic_and_overwrites() {
         let tmp = TempDir::new("write");
-        let path = tmp.0.join("nested").join("kenp.bin");
+        let path = tmp.0.join("nested").join("sanatana_linux.bin");
         write_clut_cache(&path, b"first").expect("write");
         write_clut_cache(&path, b"second").expect("overwrite");
         assert_eq!(fs::read(&path).expect("read"), b"second");
         // No temp files are left beside the cache entry.
-        assert_eq!(file_names(&tmp.0.join("nested")), vec!["kenp.bin"]);
+        assert_eq!(
+            file_names(&tmp.0.join("nested")),
+            vec!["sanatana_linux.bin"]
+        );
         let err = write_clut_cache(Path::new("/"), b"x").expect_err("no parent");
         assert_eq!(err.kind(), std::io::ErrorKind::InvalidInput);
     }
@@ -828,45 +794,48 @@ mod tests {
         let tmp = TempDir::new("hit");
         // Not a real CLUT: proves the cached bytes are returned as they are.
         let fake = vec![7u8; CLUT_BYTE_LEN];
-        fs::write(tmp.0.join("kenp.bin"), &fake).expect("seed cache");
+        fs::write(tmp.0.join("sanatana_linux.bin"), &fake).expect("seed cache");
         assert_eq!(
-            load_clut_in(Some(&tmp.0), &Themes::Kenp),
+            load_clut_in(Some(&tmp.0), &Themes::SanatanaLinux),
             Some(fake.clone())
         );
         // Default resolves to Sanatana Linux's cache entry.
         fs::write(tmp.0.join("sanatana_linux.bin"), &fake).expect("seed cache");
-        assert_eq!(load_clut_in(Some(&tmp.0), &Themes::Default), Some(fake));
+        assert_eq!(
+            load_clut_in(Some(&tmp.0), &Themes::SanatanaLinux),
+            Some(fake)
+        );
     }
 
     #[test]
     fn load_clut_generates_caches_and_repairs_a_corrupt_cache() {
         let tmp = TempDir::new("gen");
         let dir = tmp.0.join("cluts");
-        let path = dir.join("tokyo_night.bin");
+        let path = dir.join("sanatana_linux.bin");
 
         // Missing cache: generated, then written (directory created).
-        let generated = load_clut_in(Some(&dir), &Themes::TokyoNight).expect("generate");
+        let generated = load_clut_in(Some(&dir), &Themes::SanatanaLinux).expect("generate");
         assert_eq!(generated.len(), CLUT_BYTE_LEN);
         assert_eq!(fs::read(&path).expect("cached"), generated);
-        assert_eq!(file_names(&dir), vec!["tokyo_night.bin"]);
+        assert_eq!(file_names(&dir), vec!["sanatana_linux.bin"]);
 
         // A truncated cache is regenerated and rewritten; generation is
         // deterministic, so the bytes match the first run.
         fs::write(&path, &generated[..1000]).expect("corrupt cache");
-        let repaired = load_clut_in(Some(&dir), &Themes::TokyoNight).expect("regenerate");
+        let repaired = load_clut_in(Some(&dir), &Themes::SanatanaLinux).expect("regenerate");
         assert_eq!(repaired, generated);
         assert_eq!(fs::read(&path).expect("rewritten"), generated);
 
         // Wallpaper has no CLUT and must not touch the cache.
         assert_eq!(load_clut_in(Some(&dir), &Themes::Wallpaper), None);
-        assert_eq!(file_names(&dir), vec!["tokyo_night.bin"]);
+        assert_eq!(file_names(&dir), vec!["sanatana_linux.bin"]);
     }
 
     #[test]
     fn load_clut_without_a_cache_dir_still_generates() {
-        let clut = load_clut_in(None, &Themes::Horizon).expect("generate");
+        let clut = load_clut_in(None, &Themes::SanatanaLinux).expect("generate");
         assert_eq!(clut.len(), CLUT_BYTE_LEN);
-        assert_eq!(Some(clut), generate_clut(&Themes::Horizon));
+        assert_eq!(Some(clut), generate_clut(&Themes::SanatanaLinux));
         assert_eq!(generate_clut(&Themes::Wallpaper), None);
     }
 
@@ -983,7 +952,7 @@ mod tests {
             filter_with_clut(
                 test_image(4, 4),
                 &clut,
-                &Themes::Kenp,
+                &Themes::SanatanaLinux,
                 1.0,
                 1.0,
                 0.0,
@@ -1001,8 +970,8 @@ mod tests {
         let img = test_image(9, 5);
         let mut expected = img.clone();
         reference_grade(&mut expected, &clut, 0.6, 1.2);
-        let got =
-            filter_with_clut(img, &clut, &Themes::Kenp, 0.6, 1.2, 0.0, &cancel).expect("graded");
+        let got = filter_with_clut(img, &clut, &Themes::SanatanaLinux, 0.6, 1.2, 0.0, &cancel)
+            .expect("graded");
         assert_eq!(got.dimensions(), (9, 5));
         assert_eq!(got.as_raw(), expected.as_raw());
     }

@@ -1197,13 +1197,11 @@ impl Component for WallpaperMenuWidgetModel {
                 });
             }
             WallpaperMenuWidgetInput::ThemeEffect(theme) => {
-                if theme == Themes::Wallpaper {
-                    self.settings_visible_child = "wallpaper".to_string();
-                } else if theme == Themes::Default {
-                    self.settings_visible_child = "none".to_string();
+                self.settings_visible_child = if theme == Themes::Wallpaper {
+                    "wallpaper".to_string()
                 } else {
-                    self.settings_visible_child = "static".to_string();
-                }
+                    "sanatana".to_string()
+                };
             }
             WallpaperMenuWidgetInput::MatugenTypeEffect(matugen_type) => {
                 self.active_matugen_type = matugen_type;

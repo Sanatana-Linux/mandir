@@ -23,16 +23,11 @@ use relm4::gtk::prelude::{
 use relm4::gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
-/// Curated theme presets (the full theme catalogue lives on the
-/// Theme page). `Wallpaper` is the matugen-from-wallpaper Material You mode.
+/// The shell's only two schemes: Sanatana Linux (default) and the explicit
+/// Material You wallpaper palette.
 const SETUP_THEMES: &[(Themes, &str)] = &[
-    (Themes::Wallpaper, "Wallpaper (Material You)"),
-    (Themes::Default, "Default"),
-    (Themes::Iznik, "İznik"),
-    (Themes::RosePine, "Rosé Pine"),
-    (Themes::CatppuccinMocha, "Catppuccin Mocha"),
-    (Themes::KanagawaWave, "Kanagawa Wave"),
-    (Themes::TokyoNight, "Tokyo Night"),
+    (Themes::SanatanaLinux, "Sanatana Linux (Default)"),
+    (Themes::Wallpaper, "Material You"),
 ];
 
 /// Global UI font-scale presets (multiplies every `--font-*` token).

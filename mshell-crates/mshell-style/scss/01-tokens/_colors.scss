@@ -12,15 +12,17 @@
 // loaded on subsequent startups, even custom themes paint correctly
 // from the first frame.
 :root {
-  --surface: #0c0c0c;
+  // Surface roles carry Solid Glass alpha over Sanatana RGB (same mapping as
+  // css_mapping::to_css, so the first frame matches the steady-state theme).
+  --surface: rgba(12, 12, 12, 0.85);
   --on-surface: #bab6c0;
-  --surface-variant: #1c1c1c;
+  --surface-variant: rgba(28, 28, 28, 0.45);
   --on-surface-variant: #8b888f;
-  --surface-container-highest: #2c2c2c;
-  --surface-container-high: #1c1c1c;
-  --surface-container: #1c1c1c;
-  --surface-container-low: #0c0c0c;
-  --surface-container-lowest: #0c0c0c;
+  --surface-container-highest: rgba(44, 44, 44, 0.60);
+  --surface-container-high: rgba(28, 28, 28, 0.55);
+  --surface-container: rgba(28, 28, 28, 0.45);
+  --surface-container-low: rgba(12, 12, 12, 0.50);
+  --surface-container-lowest: rgba(12, 12, 12, 0.50);
   --inverse-surface: #bab6c0;
   --inverse-on-surface: #0c0c0c;
   --surface-tint: #8b888f;

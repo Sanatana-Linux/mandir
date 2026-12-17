@@ -73,7 +73,7 @@ impl FactoryComponent for ThemeCardModel {
 
                 gtk::Image {
                     add_css_class: "image-surface",
-                    set_visible: self.theme == Themes::Default,
+                    set_visible: false,
                     set_halign: gtk::Align::Center,
                     set_icon_name: Some("palette-symbolic"),
                     set_pixel_size: 60,
@@ -88,7 +88,7 @@ impl FactoryComponent for ThemeCardModel {
                 },
 
                 gtk::Box {
-                    set_visible: self.theme != Themes::Wallpaper && self.theme != Themes::Default,
+                    set_visible: self.theme != Themes::Wallpaper,
                     set_orientation: gtk::Orientation::Horizontal,
                     set_halign: gtk::Align::Center,
                     set_spacing: 8,
@@ -100,7 +100,7 @@ impl FactoryComponent for ThemeCardModel {
                 },
 
                 gtk::Box {
-                    set_visible: self.theme != Themes::Wallpaper && self.theme != Themes::Default,
+                    set_visible: self.theme != Themes::Wallpaper,
                     set_orientation: gtk::Orientation::Horizontal,
                     set_halign: gtk::Align::Center,
                     set_spacing: 8,

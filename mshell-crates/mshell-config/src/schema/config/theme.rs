@@ -59,7 +59,7 @@ impl Default for ThemeBundle {
     fn default() -> Self {
         Self {
             name: String::new(),
-            theme: Themes::Wallpaper,
+            theme: Themes::SanatanaLinux,
             scheme_type: MatugenType::TonalSpot,
             mode: MatugenMode::Dark,
             wallpapers: Vec::new(),
@@ -225,14 +225,14 @@ mod bundle_tests {
         let before_contrast = theme.matugen.contrast.clone();
         let b = ThemeBundle {
             name: "Rose".into(),
-            theme: Themes::RosePine,
+            theme: Themes::Wallpaper,
             scheme_type: MatugenType::Vibrant,
             mode: MatugenMode::Light,
             wallpapers: vec!["/w/a.png".into()],
             preview: String::new(),
         };
         b.apply_to(&mut theme);
-        assert_eq!(theme.theme, Themes::RosePine);
+        assert_eq!(theme.theme, Themes::Wallpaper);
         assert_eq!(theme.matugen.scheme_type, MatugenType::Vibrant);
         assert_eq!(theme.matugen.mode, MatugenMode::Light);
         assert_eq!(theme.active_bundle, "Rose");
@@ -242,17 +242,19 @@ mod bundle_tests {
     #[test]
     fn from_current_captures_the_look_in_use() {
         let mut theme = Theme {
-            theme: Themes::TokyoNight,
+            theme: Themes::SanatanaLinux,
             ..Theme::default()
         };
         theme.matugen.mode = MatugenMode::Light;
         let b = ThemeBundle::from_current("Now", &theme, Some("/w/x.jpg"));
-        assert_eq!(b.theme, Themes::TokyoNight);
+        assert_eq!(b.theme, Themes::SanatanaLinux);
         assert_eq!(b.mode, MatugenMode::Light);
         assert_eq!(b.wallpapers, ["/w/x.jpg"]);
-        assert!(ThemeBundle::from_current("Now", &theme, None)
-            .wallpapers
-            .is_empty());
+        assert!(
+            ThemeBundle::from_current("Now", &theme, None)
+                .wallpapers
+                .is_empty()
+        );
     }
 
     #[test]
@@ -362,7 +364,7 @@ mod bundle_tests {
         assert!(theme.bundles.is_empty());
         assert!(theme.active_bundle.is_empty());
         let b: ThemeBundle = serde_json::from_str(r#"{"name":"x"}"#).expect("parse");
-        assert_eq!(b.theme, Themes::Wallpaper);
+        assert_eq!(b.theme, Themes::SanatanaLinux);
     }
 }
 
@@ -568,15 +570,16 @@ impl Default for Sizing {
             // settings panel) corner radius — matches the semantic shape
             // scale's gentle rounding. The value Settings → Theme → Sizing
             // "Reset to defaults" restores.
-            radius_widget: 16,
-            radius_window: 18,
-            border_width: 2,
+            radius_widget: 11,
+            radius_window: 14,
+            border_width: 0,
             bar_hover_strength: 14,
             settings_font_scale: 1.0,
             font_scale: 1.0,
             bar_font_scale: 1.0,
-            // Dark, slightly transparent glass by default.
-            surface_opacity: 60,
+            // Solid Glass carries its own alpha fills; keep the user knob at
+            // 100% by default so it does not double-fade the glass.
+            surface_opacity: 100,
             frame_color: String::new(),
             frame_border_color: String::new(),
             separator_color: String::new(),

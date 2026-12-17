@@ -34,15 +34,11 @@ use std::path::PathBuf;
 use super::hw_info::HwInfo;
 use super::steps;
 
-/// Curated theme presets (full catalogue lives in Settings → Theme).
+/// The shell's only two schemes: Sanatana Linux (default) and the explicit
+/// Material You wallpaper palette.
 const THEMES: &[(Themes, &str)] = &[
-    (Themes::Wallpaper, "Wallpaper (Material You)"),
-    (Themes::Default, "Default"),
-    (Themes::Iznik, "İznik"),
-    (Themes::RosePine, "Rosé Pine"),
-    (Themes::CatppuccinMocha, "Catppuccin Mocha"),
-    (Themes::KanagawaWave, "Kanagawa Wave"),
-    (Themes::TokyoNight, "Tokyo Night"),
+    (Themes::SanatanaLinux, "Sanatana Linux (Default)"),
+    (Themes::Wallpaper, "Material You"),
 ];
 
 const FONT_SCALES: &[(f64, &str)] = &[

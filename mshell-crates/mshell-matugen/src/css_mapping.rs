@@ -43,6 +43,20 @@ pub fn to_mlogind_variables(theme: &MatugenTheme) -> String {
     )
 }
 
+/// A hex colour with a Solid Glass alpha fill: `#rrggbb` → `rgba(r, g, b, a)`.
+/// The RGB channels stay the active Sanatana (or explicit Material You)
+/// palette; only the opacity carries the glass material.
+fn glass(hex: &str, alpha: f64) -> String {
+    let h = hex.trim().trim_start_matches('#');
+    if h.len() >= 6 && h[..6].bytes().all(|b| b.is_ascii_hexdigit()) {
+        let ch = |i: usize| u8::from_str_radix(&h[i..i + 2], 16);
+        if let (Ok(r), Ok(g), Ok(b)) = (ch(0), ch(2), ch(4)) {
+            return format!("rgba({r}, {g}, {b}, {alpha:.2})");
+        }
+    }
+    hex.to_string()
+}
+
 pub fn to_css(theme: &MatugenTheme) -> String {
     let c = &theme.colors;
     let mode = &theme.mode;
@@ -56,6 +70,16 @@ pub fn to_css(theme: &MatugenTheme) -> String {
             }
         };
     }
+
+    // Solid Glass surface ladder (sharabha-gtk-theme _glass.scss):
+    // panel 45%, card 55%, popover 85%, sidebar 50%, raised/state 60%.
+    let surface = glass(col!(c.surface), 0.85);
+    let surface_variant = glass(col!(c.surface_variant), 0.45);
+    let surface_container_highest = glass(col!(c.surface_container_highest), 0.60);
+    let surface_container_high = glass(col!(c.surface_container_high), 0.55);
+    let surface_container = glass(col!(c.surface_container), 0.45);
+    let surface_container_low = glass(col!(c.surface_container_low), 0.50);
+    let surface_container_lowest = glass(col!(c.surface_container_lowest), 0.50);
 
     format!(
         r#":root {{
@@ -91,15 +115,15 @@ pub fn to_css(theme: &MatugenTheme) -> String {
     --outline: {outline};
     --outline-variant: {outline_variant};
 }}"#,
-        surface = col!(c.surface),
+        surface = surface,
         on_surface = col!(c.on_surface),
-        surface_variant = col!(c.surface_variant),
+        surface_variant = surface_variant,
         on_surface_variant = col!(c.on_surface_variant),
-        surface_container_highest = col!(c.surface_container_highest),
-        surface_container_high = col!(c.surface_container_high),
-        surface_container = col!(c.surface_container),
-        surface_container_low = col!(c.surface_container_low),
-        surface_container_lowest = col!(c.surface_container_lowest),
+        surface_container_highest = surface_container_highest,
+        surface_container_high = surface_container_high,
+        surface_container = surface_container,
+        surface_container_low = surface_container_low,
+        surface_container_lowest = surface_container_lowest,
         inverse_surface = col!(c.inverse_surface),
         inverse_on_surface = col!(c.inverse_on_surface),
         surface_tint = col!(c.surface_tint),

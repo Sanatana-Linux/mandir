@@ -3,23 +3,18 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, Store, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize, Store, JsonSchema)]
 pub enum Themes {
-    Default,
-    Wallpaper,
-    Kenp,
-    CatppuccinMocha,
-    EverforestDarkMedium,
-    GruvboxMaterial,
-    Horizon,
-    Iznik,
-    KanagawaWave,
-    OneDark,
-    #[serde(alias = "OneMandir")]
-    Mandir,
-    RosePine,
-    TokyoNight,
+    /// The one house scheme: Sanatana Linux, derived from base16-sanatana-linux.
+    /// `Default` is accepted on disk so older profiles keep parsing; migration
+    /// rewrites it to the canonical ident.
+    #[default]
+    #[serde(alias = "Default")]
     SanatanaLinux,
+    /// Material You — explicitly opt-in. Derives colours from the wallpaper
+    /// through matugen; never the default.
+    #[serde(alias = "MaterialYou", alias = "Material You", alias = "materialyou")]
+    Wallpaper,
 }
 
 impl PatchField for Themes {
@@ -40,20 +35,8 @@ impl PatchField for Themes {
 impl Themes {
     pub fn label(&self) -> &'static str {
         match self {
-            Self::Default => "Default",
-            Self::Wallpaper => "Wallpaper",
-            Self::Kenp => "Kenp",
-            Self::CatppuccinMocha => "Catppuccin Mocha",
-            Self::EverforestDarkMedium => "Everforest Dark Medium",
-            Self::GruvboxMaterial => "Gruvbox Material",
-            Self::Horizon => "Horizon",
-            Self::Iznik => "İznik",
-            Self::KanagawaWave => "Kanagawa Wave",
-            Self::OneDark => "One Dark",
-            Self::Mandir => "Mandir",
-            Self::RosePine => "Rosé Pine",
-            Self::TokyoNight => "Tokyo Night",
             Self::SanatanaLinux => "Sanatana Linux",
+            Self::Wallpaper => "Material You",
         }
     }
 
@@ -63,30 +46,14 @@ impl Themes {
     /// printed name round-trips back through [`Self::from_cli`].
     pub fn ident(&self) -> &'static str {
         match self {
-            Self::Default => "Default",
-            Self::Wallpaper => "Wallpaper",
-            Self::Kenp => "Kenp",
-            Self::CatppuccinMocha => "CatppuccinMocha",
-            Self::EverforestDarkMedium => "EverforestDarkMedium",
-            Self::GruvboxMaterial => "GruvboxMaterial",
-            Self::Horizon => "Horizon",
-            Self::Iznik => "Iznik",
-            Self::KanagawaWave => "KanagawaWave",
-            Self::OneDark => "OneDark",
-            Self::Mandir => "Mandir",
-            Self::RosePine => "RosePine",
-            Self::TokyoNight => "TokyoNight",
             Self::SanatanaLinux => "SanatanaLinux",
+            Self::Wallpaper => "Wallpaper",
         }
     }
 
     /// Resolve a user-typed name to a theme, tolerant of case and of
-    /// separators. We compare on the ASCII-alphanumeric skeleton of both
-    /// the [`Self::ident`] and the [`Self::label`], so `kenp`, `Kenp`,
-    /// `tokyo-night`, `tokyo_night`, `TokyoNight` and
-    /// `"Tokyo Night"` all resolve. Matching the ident (which carries no
-    /// accents) is what lets `catppuccin-frappe` / `rose-pine` work even
-    /// though their labels are accented ("Frappé" / "Rosé").
+    /// separators. `Default` is an alias for Sanatana Linux; `materialyou`
+    /// / `material-you` / `wallpaper` all name the explicit Material You mode.
     pub fn from_cli(input: &str) -> Option<Self> {
         let skeleton = |s: &str| -> String {
             s.chars()
@@ -98,10 +65,12 @@ impl Themes {
         if target.is_empty() {
             return None;
         }
-        // Renamed in 4.3.0; keeps old profiles (and the v3 → v4 liveness
-        // check in the migration) on the same scheme.
-        if target == "onemandir" {
-            return Some(Self::Mandir);
+        if target == "default" || target == "sanatana" || target == "material" {
+            return Some(if target == "material" {
+                Self::Wallpaper
+            } else {
+                Self::SanatanaLinux
+            });
         }
         Self::all()
             .iter()
@@ -110,22 +79,7 @@ impl Themes {
     }
 
     pub fn all() -> &'static [Self] {
-        &[
-            Self::Default,
-            Self::Wallpaper,
-            Self::Kenp,
-            Self::CatppuccinMocha,
-            Self::EverforestDarkMedium,
-            Self::GruvboxMaterial,
-            Self::Horizon,
-            Self::Iznik,
-            Self::KanagawaWave,
-            Self::OneDark,
-            Self::Mandir,
-            Self::RosePine,
-            Self::TokyoNight,
-            Self::SanatanaLinux,
-        ]
+        &[Self::SanatanaLinux, Self::Wallpaper]
     }
 }
 
@@ -422,26 +376,40 @@ mod theme_ident_tests {
 
     #[test]
     fn from_cli_ignores_case_and_separators() {
-        for input in ["kenp", "Kenp", "KENP"] {
-            assert_eq!(Themes::from_cli(input), Some(Themes::Kenp));
+        for input in [
+            "sanatana",
+            "sanatana-linux",
+            "SanatanaLinux",
+            "Sanatana Linux",
+            "default",
+            "Default",
+        ] {
+            assert_eq!(
+                Themes::from_cli(input),
+                Some(Themes::SanatanaLinux),
+                "{input}"
+            );
         }
-        // The label's dotted İ is dropped by the skeleton; the ident resolves.
-        assert_eq!(Themes::from_cli("iznik"), Some(Themes::Iznik));
-        for input in ["tokyo-night", "tokyo_night", "TokyoNight", "Tokyo Night"] {
-            assert_eq!(Themes::from_cli(input), Some(Themes::TokyoNight));
+        for input in [
+            "material-you",
+            "MaterialYou",
+            "materialyou",
+            "Material You",
+            "wallpaper",
+            "Wallpaper",
+        ] {
+            assert_eq!(Themes::from_cli(input), Some(Themes::Wallpaper), "{input}");
         }
-        // Accented labels still resolve via the (accent-free) ident.
-        assert_eq!(Themes::from_cli("rose-pine"), Some(Themes::RosePine));
-        // Space-separated multi-word labels resolve too.
-        assert_eq!(
-            Themes::from_cli("catppuccin mocha"),
-            Some(Themes::CatppuccinMocha),
-        );
     }
 
     #[test]
     fn from_cli_rejects_unknown_and_empty() {
         assert_eq!(Themes::from_cli("not-a-real-theme"), None);
+        assert_eq!(
+            Themes::from_cli("Kenp"),
+            None,
+            "removed themes do not resolve"
+        );
         assert_eq!(Themes::from_cli(""), None);
         assert_eq!(Themes::from_cli("   "), None);
     }

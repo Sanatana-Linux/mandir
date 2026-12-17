@@ -36,7 +36,7 @@ use crate::schema::themes::Themes;
 
 /// The current on-disk profile format version. A profile file with a lower (or
 /// absent → treated as 0) `config_version` is migrated up to this on load.
-pub const CONFIG_VERSION: u32 = 4;
+pub const CONFIG_VERSION: u32 = 5;
 
 /// The YAML key carrying the format version.
 const VERSION_KEY: &str = "config_version";
@@ -84,19 +84,19 @@ fn apply_step(from: u32, doc: &mut Mapping) {
         migrate_v2_to_v3(doc);
     }
     if from == 3 {
-        // v3 → v4: the catalogue was culled again to eleven schemes (Dracula,
-        // Nord, Solarized, … dropped; "One Mandir" took over the Mandir name, and
-        // a stored `OneMandir` still loads via a serde alias). Same liveness
-        // rule as v2 → v3.
+        // v3 → v4: the catalogue was culled again; same liveness rule.
+        migrate_v2_to_v3(doc);
+    }
+    if from == 4 {
+        // v4 → v5: the catalogue is cut to the two supported schemes —
+        // Sanatana Linux (default) and the explicit Material You
+        // (`Wallpaper`). Any removed theme lands on Sanatana Linux.
         migrate_v2_to_v3(doc);
     }
 }
 
-/// v1 → v2: the "Eventide" scheme was promoted to mandir's house theme and
-/// renamed "Kenp", and the old `Kenp` / `KenpLight` themes were dropped.
-/// Rewrite any profile still selecting a now-dead variant onto the surviving
-/// `Kenp` — otherwise the unknown enum value fails to deserialize and the
-/// *whole* profile silently resets to defaults on load.
+/// v1 → v2: rewrite dead schemes onto the house Sanatana Linux scheme —
+/// an unknown enum value fails to deserialize and resets the whole profile.
 fn migrate_v1_to_v2(doc: &mut Mapping) {
     let Some(Value::Mapping(theme)) = doc.get_mut("theme") else {
         return;
@@ -108,16 +108,14 @@ fn migrate_v1_to_v2(doc: &mut Mapping) {
     if dead {
         theme.insert(
             Value::String("theme".to_string()),
-            Value::String("Kenp".to_string()),
+            Value::String("SanatanaLinux".to_string()),
         );
     }
 }
 
-/// v2 → v3: the theme catalogue was culled to a curated set of 20 (every light
-/// scheme plus a number of dark variants were dropped). Rewrite any profile
-/// still selecting a variant that no longer exists onto the house theme `Kenp`
-/// — an unknown enum value would otherwise fail to deserialize and reset the
-/// *whole* profile to defaults on load.
+/// Rewrite any profile selecting a variant that no longer exists onto the
+/// house Sanatana Linux scheme — an unknown enum value would otherwise fail
+/// to deserialize and reset the *whole* profile to defaults on load.
 ///
 /// Liveness is decided by [`Themes::from_cli`], which resolves against the
 /// current variant set, so this step needs no hardcoded name list and keeps
@@ -133,7 +131,7 @@ fn migrate_v2_to_v3(doc: &mut Mapping) {
     if dead {
         theme.insert(
             Value::String("theme".to_string()),
-            Value::String("Kenp".to_string()),
+            Value::String("SanatanaLinux".to_string()),
         );
     }
 }
@@ -248,16 +246,20 @@ idle:
     }
 
     #[test]
-    fn v1_to_v2_rewrites_dead_theme_to_kenp() {
+    fn v1_to_v2_rewrites_dead_theme_to_sanatana() {
         for dead in ["Eventide", "KenpLight"] {
             let old = format!("config_version: 1\ntheme:\n  theme: {dead}\n  css_file: \"\"\n");
             let m = migrate_yaml(&old).unwrap();
-            assert!(m.changed, "{dead} → Kenp is a content change");
+            assert!(m.changed, "{dead} → SanatanaLinux is a content change");
 
             let out: Value = yaml_serde::from_str(&m.yaml).unwrap();
             assert_eq!(read_version(&out), CONFIG_VERSION);
             let theme = out.get("theme").and_then(|t| t.get("theme")).unwrap();
-            assert_eq!(theme.as_str(), Some("Kenp"), "{dead} rewritten to Kenp");
+            assert_eq!(
+                theme.as_str(),
+                Some("SanatanaLinux"),
+                "{dead} rewritten to SanatanaLinux"
+            );
 
             // Idempotent: re-running leaves it on Kenp and reports no change.
             let again = migrate_yaml(&m.yaml).unwrap();
@@ -266,27 +268,35 @@ idle:
     }
 
     #[test]
-    fn v1_to_v2_leaves_a_live_theme_untouched() {
-        let old = "config_version: 1\ntheme:\n  theme: TokyoNight\n";
+    fn v1_to_v2_leaves_the_live_scheme_untouched() {
+        let old = "config_version: 1\ntheme:\n  theme: SanatanaLinux\n";
         let m = migrate_yaml(old).unwrap();
         let out: Value = yaml_serde::from_str(&m.yaml).unwrap();
         let theme = out.get("theme").and_then(|t| t.get("theme")).unwrap();
-        assert_eq!(theme.as_str(), Some("TokyoNight"), "live theme preserved");
+        assert_eq!(
+            theme.as_str(),
+            Some("SanatanaLinux"),
+            "live scheme preserved"
+        );
     }
 
     #[test]
-    fn v2_to_v3_rewrites_culled_theme_to_kenp() {
+    fn v2_to_v3_rewrites_culled_theme_to_sanatana() {
         // A sampling of variants dropped in the v3 catalogue cull: a light
         // scheme, a dropped dark variant, and a removed brand theme.
         for dead in ["SolarizedLight", "Miasma", "Cyberpunk", "TokyoNightStorm"] {
             let old = format!("config_version: 2\ntheme:\n  theme: {dead}\n  css_file: \"\"\n");
             let m = migrate_yaml(&old).unwrap();
-            assert!(m.changed, "{dead} → Kenp is a content change");
+            assert!(m.changed, "{dead} → SanatanaLinux is a content change");
 
             let out: Value = yaml_serde::from_str(&m.yaml).unwrap();
             assert_eq!(read_version(&out), CONFIG_VERSION);
             let theme = out.get("theme").and_then(|t| t.get("theme")).unwrap();
-            assert_eq!(theme.as_str(), Some("Kenp"), "{dead} rewritten to Kenp");
+            assert_eq!(
+                theme.as_str(),
+                Some("SanatanaLinux"),
+                "{dead} rewritten to SanatanaLinux"
+            );
 
             // The rewritten profile deserializes into the live Config type.
             yaml_serde::from_str::<crate::schema::config::Config>(&m.yaml)
@@ -299,15 +309,19 @@ idle:
     }
 
     #[test]
-    fn v3_to_v4_rewrites_culled_theme_to_kenp() {
+    fn v3_to_v4_rewrites_culled_theme_to_sanatana() {
         for dead in ["Dracula", "NordDark", "Vesper", "AyuDark"] {
             let old = format!("config_version: 3\ntheme:\n  theme: {dead}\n");
             let m = migrate_yaml(&old).unwrap();
             let out: Value = yaml_serde::from_str(&m.yaml).unwrap();
             let theme = out.get("theme").and_then(|t| t.get("theme")).unwrap();
-            assert_eq!(theme.as_str(), Some("Kenp"), "{dead} rewritten to Kenp");
+            assert_eq!(
+                theme.as_str(),
+                Some("SanatanaLinux"),
+                "{dead} rewritten to SanatanaLinux"
+            );
         }
-        for live in ["Mandir", "Iznik", "GruvboxMaterial", "Horizon"] {
+        for live in ["SanatanaLinux", "Wallpaper"] {
             let old = format!("config_version: 3\ntheme:\n  theme: {live}\n");
             let m = migrate_yaml(&old).unwrap();
             let out: Value = yaml_serde::from_str(&m.yaml).unwrap();
@@ -317,25 +331,19 @@ idle:
     }
 
     #[test]
-    fn one_mandir_profile_loads_as_mandir() {
-        for version in [3, CONFIG_VERSION] {
+    fn removed_theme_profiles_land_on_sanatana() {
+        for version in [3, 4] {
             let yaml = format!("config_version: {version}\ntheme:\n  theme: OneMandir\n");
             let m = migrate_yaml(&yaml).unwrap();
             let cfg: crate::schema::config::Config = yaml_serde::from_str(&m.yaml).unwrap();
-            assert_eq!(cfg.theme.theme, Themes::Mandir, "from v{version}");
+            assert_eq!(cfg.theme.theme, Themes::SanatanaLinux, "from v{version}");
         }
     }
 
     #[test]
     fn v2_to_v3_leaves_surviving_themes_untouched() {
         // Both a retained classic and a newly-imported community theme survive.
-        for live in [
-            "TokyoNight",
-            "Horizon",
-            "GruvboxMaterial",
-            "Default",
-            "Wallpaper",
-        ] {
+        for live in ["SanatanaLinux", "Default", "Wallpaper", "MaterialYou"] {
             let old = format!("config_version: 2\ntheme:\n  theme: {live}\n");
             let m = migrate_yaml(&old).unwrap();
             let out: Value = yaml_serde::from_str(&m.yaml).unwrap();

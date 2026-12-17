@@ -51,12 +51,12 @@ mod tests {
             },
             ThemeBundle {
                 name: "Night".into(),
-                theme: Themes::TokyoNight,
+                theme: Themes::SanatanaLinux,
                 ..ThemeBundle::default()
             },
         ];
         theme.active_bundle = "Night".into();
-        let night = Themes::TokyoNight.ident();
+        let night = Themes::SanatanaLinux.ident();
         let day = Themes::Wallpaper.ident();
         assert_eq!(
             list(&theme),

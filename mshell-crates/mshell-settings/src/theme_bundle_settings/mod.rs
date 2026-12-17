@@ -585,16 +585,16 @@ mod tests {
         };
         assert_eq!(
             bundle_summary(&b, 2),
-            "Wallpaper · Vibrant · Light · 2 wallpapers"
+            "Material You · Vibrant · Light · 2 wallpapers"
         );
         assert_eq!(
             bundle_summary(&b, 1),
-            "Wallpaper · Vibrant · Light · 1 of 2 wallpapers found"
+            "Material You · Vibrant · Light · 1 of 2 wallpapers found"
         );
-        b.theme = Themes::TokyoNight;
+        b.theme = Themes::SanatanaLinux;
         b.wallpapers.truncate(1);
-        assert_eq!(bundle_summary(&b, 1), "Tokyo Night · 1 wallpaper");
+        assert_eq!(bundle_summary(&b, 1), "Sanatana Linux · 1 wallpaper");
         b.wallpapers.clear();
-        assert_eq!(bundle_summary(&b, 0), "Tokyo Night · no wallpapers");
+        assert_eq!(bundle_summary(&b, 0), "Sanatana Linux · no wallpapers");
     }
 }

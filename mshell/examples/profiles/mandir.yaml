@@ -26,8 +26,6 @@ theme:
       tertiary: Maple Mono NF
       monospace: Maple Mono NF
     sizing:
-      radius_widget: 12
-      radius_window: 12
       bar_hover_strength: 32
 bars:
   widgets:
