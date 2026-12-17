@@ -1427,7 +1427,7 @@ impl Component for ThemeSettingsModel {
             }
             ThemeSettingsInput::SurfaceOpacitySelected(pct) => {
                 config_manager().update_config(move |config| {
-                    config.theme.attributes.sizing.surface_opacity = pct.clamp(60, 100);
+                    config.theme.attributes.sizing.surface_opacity = pct.clamp(0, 100);
                 });
             }
             ThemeSettingsInput::ThemeSelected(theme) => {

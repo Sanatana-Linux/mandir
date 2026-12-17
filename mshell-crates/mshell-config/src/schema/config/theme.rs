@@ -546,9 +546,9 @@ pub struct Sizing {
     pub bar_font_scale: f64,
     /// Painted shell-surface opacity, as a percentage (`100` = opaque). Lower
     /// values frost the bar + menu/panel backgrounds so the wallpaper shows
-    /// through (ashell-style). Clamped to `60..=100` so a surface never
-    /// disappears. Drives `--surface-opacity` (the frame-draw fill alpha +
-    /// the frameless panel backgrounds).
+    /// through (ashell-style). Clamped to `0..=100` so a surface can be as
+    /// transparent as the user asks. Drives `--surface-opacity` (the frame-draw
+    /// fill alpha + the frameless panel backgrounds).
     pub surface_opacity: i32,
     /// Manual frame FILL colour override as a CSS hex string
     /// (`#rrggbbaa`). Empty = follow the matugen `--surface` role. Set from

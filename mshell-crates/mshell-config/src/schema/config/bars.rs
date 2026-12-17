@@ -42,30 +42,104 @@ impl Default for Bars {
         Self {
             frame: Frame::default(),
             widgets: BarWidgets::default(),
-            // The system bar sits at the top of each screen and auto-hides
-            // (reveal_by_default = false); the bottom bar starts empty.
+            // Both bars are visible by default: the full system bar on top
+            // and the media bar along the bottom. Users can still auto-hide
+            // or disable either from Settings → Bar.
             top_bar: HorizontalBar {
                 enabled: true,
-                minimum_height: 0,
-                reveal_by_default: false,
+                minimum_height: 36,
+                reveal_by_default: true,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
-                left_widgets: vec![BarWidget::MandirTags],
-                center_widgets: vec![BarWidget::MandirDock],
-                right_widgets: vec![
-                    BarWidget::RecordingIndicator,
-                    BarWidget::Tray,
-                    BarWidget::Screenshot,
-                    BarWidget::Wallpaper,
-                    BarWidget::Clipboard,
+                left_widgets: vec![
+                    BarWidget::MandirLayoutSwitcher,
+                    BarWidget::Separator,
+                    BarWidget::MandirTags,
+                    BarWidget::Separator,
+                    BarWidget::ActiveWindow,
+                ],
+                center_widgets: vec![
+                    BarWidget::Catwalk,
+                    BarWidget::Separator,
+                    BarWidget::Weather,
+                    BarWidget::Separator,
+                    BarWidget::Mdash,
+                    BarWidget::Separator,
                     BarWidget::Notifications,
+                    BarWidget::Separator,
+                    BarWidget::Agents,
+                    BarWidget::Separator,
+                    BarWidget::HiddenBar,
+                    BarWidget::VpnIndicator,
+                ],
+                right_widgets: vec![
+                    BarWidget::HiddenBarNamed("right".to_string()),
+                    BarWidget::Separator,
                     BarWidget::AudioDashboard,
+                    BarWidget::Separator,
                     BarWidget::Bluetooth,
-                    BarWidget::Network,
-                    BarWidget::Clock,
+                    BarWidget::Separator,
+                    BarWidget::Valent,
+                    BarWidget::Separator,
+                    BarWidget::Clipboard,
+                    BarWidget::Separator,
+                    BarWidget::Vpn,
+                    BarWidget::Separator,
+                    BarWidget::Ufw,
+                    BarWidget::Separator,
+                    BarWidget::Power,
+                    BarWidget::Separator,
+                    BarWidget::ControlCenter,
+                    BarWidget::Privacy,
+                    BarWidget::Separator,
+                    BarWidget::Tray,
+                ],
+                hidden_widgets: vec![
+                    BarWidget::Twilight,
+                    BarWidget::Screenshot,
+                    BarWidget::AlarmClock,
+                    BarWidget::KeepAwake,
+                    BarWidget::Notes,
+                    BarWidget::Github,
+                    BarWidget::Podman,
+                    BarWidget::Ai,
+                    BarWidget::Translate,
+                    BarWidget::Usb,
+                    BarWidget::Lyrics,
+                    BarWidget::Countdown,
+                    BarWidget::Lock,
+                    BarWidget::RecordingIndicator,
+                    BarWidget::Scratchpads,
+                    BarWidget::Agents,
+                ],
+            },
+            bottom_bar: HorizontalBar {
+                enabled: true,
+                minimum_height: 28,
+                reveal_by_default: true,
+                auto_hide_delay_ms: default_auto_hide_delay_ms(),
+                left_widgets: vec![
+                    BarWidget::Spacer(8),
+                    BarWidget::Separator,
+                    BarWidget::Spacer(8),
+                    BarWidget::MediaPlayer,
+                    BarWidget::Spacer(8),
+                    BarWidget::Separator,
+                ],
+                center_widgets: vec![
+                    BarWidget::Separator,
+                    BarWidget::Lyrics,
+                    BarWidget::Separator,
+                ],
+                right_widgets: vec![
+                    BarWidget::Separator,
+                    BarWidget::Spacer(8),
+                    BarWidget::Mtune,
+                    BarWidget::Spacer(8),
+                    BarWidget::Separator,
+                    BarWidget::Spacer(8),
                 ],
                 hidden_widgets: Vec::new(),
             },
-            bottom_bar: HorizontalBar::default(),
             islands: false,
             slide_duration_ms: default_bar_slide_ms(),
         }
@@ -74,7 +148,6 @@ impl Default for Bars {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
-#[derive(Default)]
 pub struct BarWidgets {
     /// Lyrics bar pill behaviour (whether the current line shows in the bar).
     #[serde(default)]
@@ -112,6 +185,36 @@ pub struct BarWidgets {
     pub ufw: UfwBarWidget,
     /// User-defined pills, referenced from a bar slot via `!Custom <name>`.
     pub custom_widgets: Vec<CustomWidgetConfig>,
+}
+
+impl Default for BarWidgets {
+    fn default() -> Self {
+        Self {
+            lyrics: LyricsBarWidget::default(),
+            mtune: TuneBarWidget::default(),
+            cpu_dashboard: CpuDashboardBarWidget::default(),
+            agents: AgentsConfig::default(),
+            hidden_bar: HiddenBarConfig::default(),
+            // The default top bar drops Network + CPU into this right-hand
+            // drawer; define it here so `!HiddenBarNamed right` resolves out
+            // of the box.
+            hidden_bars: vec![HiddenBarConfig {
+                name: "right".to_string(),
+                widgets: vec![
+                    BarWidget::Network,
+                    BarWidget::Separator,
+                    BarWidget::CpuDashboard,
+                ],
+                ..HiddenBarConfig::default()
+            }],
+            catwalk: CatwalkConfig::default(),
+            mandir_tags: MandirTagsConfig::default(),
+            privacy: PrivacyWidgetConfig::default(),
+            wallpaper: WallpaperBarWidget::default(),
+            ufw: UfwBarWidget::default(),
+            custom_widgets: Vec::new(),
+        }
+    }
 }
 
 /// Which themed accent the [`crate::schema::bar_widgets::BarWidget::Privacy`]

@@ -628,6 +628,7 @@ impl Component for Frame {
         });
 
         let frame_draw_widget = FrameDrawWidget::new();
+        frame_draw_widget.set_overlay_clear(true);
         let top_bar_widget: Widget = top_bar.widget().clone().upcast();
         let bottom_bar_widget: Widget = bottom_bar.widget().clone().upcast();
         let strips = strips::EdgeStrips::new(

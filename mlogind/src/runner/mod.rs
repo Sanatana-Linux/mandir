@@ -278,6 +278,13 @@ fn spawn_greeter(
             let startup = greeter_startup(&launcher, &mgreet, &mctl, mkeys.as_deref());
 
             let mut cmd = Command::new(&mandir);
+            // The greeter host runs under a greeter-session PAM stack and
+            // minimal service environment; keep the standard NixOS system
+            // paths on PATH so helper spawns (`systemctl --user`,
+            // `dbus-update-activation-environment`, `grim`, …) resolve.
+            if let Some(path) = greeter_path() {
+                cmd.env("PATH", path);
+            }
             cmd.arg("--config")
                 .arg(&greeter_conf)
                 // Pure-Wayland greeter — never bring up an X server as root.
@@ -386,6 +393,32 @@ fn spawn_greeter(
 /// the card for touch login and is stopped the moment mgreet is done — mandir's
 /// quit would reap it anyway, but not before it repainted over a session that
 /// is trying to start.
+/// PATH for the greeter host: the daemon's PATH plus the standard NixOS and
+/// POSIX directories, de-duplicated in order. `pam_env` and minimal unit
+/// environments can otherwise hide executables the compositor spawns.
+fn greeter_path() -> Option<std::ffi::OsString> {
+    let mut dirs: Vec<std::path::PathBuf> = std::env::var_os("PATH")
+        .map(|p| std::env::split_paths(&p).collect())
+        .unwrap_or_default();
+    for extra in [
+        "/run/current-system/sw/bin",
+        "/nix/var/nix/profiles/default/bin",
+        "/run/wrappers/bin",
+        "/usr/local/sbin",
+        "/usr/local/bin",
+        "/usr/sbin",
+        "/usr/bin",
+        "/sbin",
+        "/bin",
+    ] {
+        let p = std::path::PathBuf::from(extra);
+        if !dirs.contains(&p) {
+            dirs.push(p);
+        }
+    }
+    std::env::join_paths(dirs).ok()
+}
+
 fn greeter_startup(launcher: &Path, mgreet: &Path, mctl: &Path, mkeys: Option<&Path>) -> String {
     let mut words = vec![
         launcher.as_os_str(),

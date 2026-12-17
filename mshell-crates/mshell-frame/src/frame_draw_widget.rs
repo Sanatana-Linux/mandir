@@ -1039,6 +1039,10 @@ mod imp {
         pub(super) style: RefCell<FrameStyle>,
         pub(super) resolved_style: RefCell<Option<FrameStyle>>,
         pub(super) css_hash: Cell<u64>,
+        /// This widget is the full-screen menu overlay: never paint its own
+        /// fill/border, only act as the input + menu-embedding surface (the
+        /// menus paint their own Solid Glass panes).
+        pub(super) overlay_clear: Cell<bool>,
         /// Which part of the output-wide frame this widget draws.
         pub(super) viewport: RefCell<Viewport>,
         /// Set when the widget's window got a new surface (first realize,
@@ -1195,6 +1199,14 @@ mod imp {
                 let mut style = self.style.borrow().clone();
                 let vars = CssVars::parse(css_str.as_str());
                 apply_css_vars(&mut style, &vars);
+                if self.overlay_clear.get() {
+                    // The menu overlay stays fully transparent regardless of
+                    // theme CSS/provider cascade; the menus paint their own
+                    // opaque-glazed popover surfaces on top of it.
+                    style.background_rgba.3 = 0.0;
+                    style.border_rgba.3 = 0.0;
+                    style.border_width = 0.0;
+                }
 
                 self.css_hash.set(new_hash);
                 let metrics = (style.border_radius, style.border_width);
@@ -1313,6 +1325,14 @@ impl FrameDrawWidget {
 
     pub fn set_style(&self, style: FrameStyle) {
         *self.imp().style.borrow_mut() = style;
+        self.imp().invalidate_css_cache();
+        self.queue_draw();
+    }
+
+    /// Keep this widget's own painted frame fully transparent (the root
+    /// full-screen menu overlay: only its menus should be visible).
+    pub fn set_overlay_clear(&self, clear: bool) {
+        self.imp().overlay_clear.set(clear);
         self.imp().invalidate_css_cache();
         self.queue_draw();
     }

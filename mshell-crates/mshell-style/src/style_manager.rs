@@ -545,7 +545,7 @@ impl Component for StyleManagerModel {
                     // clamped so a frosted surface never fully vanishes. Read
                     // by the frame-draw widget (fill alpha) and color-mix on
                     // the frameless panel backgrounds.
-                    attributes.sizing.surface_opacity.clamp(60, 100),
+                    attributes.sizing.surface_opacity.clamp(0, 100),
                     osd_width,
                     osd_radius,
                     osd_border,

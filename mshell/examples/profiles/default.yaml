@@ -28,29 +28,114 @@ theme:
     mode: Dark
 
 # ── Bars ────────────────────────────────────────────────────────────────
-# One top bar with the essentials; the bottom bar stays hidden. Add or
-# reorder widgets from Settings → Bar.
+# Both bars visible by default: a full system top bar and a media bottom bar.
+# Everything is configurable from Settings → Bar.
 bars:
+  widgets:
+    cpu_dashboard:
+      show_gpu: true
+      show_ram: true
+    agents:
+      ask_model: ''
+    hidden_bars:
+    - name: right
+      widgets:
+      - Network
+      - Separator
+      - CpuDashboard
+      start_expanded: false
+      auto_expand: true
+      hover_delay_ms: 0
+      auto_collapse: true
+      collapse_delay_ms: 1000
+    catwalk:
+      minimum_threshold: 20
+      size: 24
+    privacy:
+      hide_inactive: true
   top_bar:
+    enabled: true
     reveal_by_default: true
+    minimum_height: 36
     left_widgets:
+    - MandirLayoutSwitcher
+    - Separator
     - MandirTags
+    - Separator
     - ActiveWindow
     center_widgets:
-    - Clock
-    right_widgets:
-    - Network
-    - AudioDashboard
-    - Bluetooth
-    - Clipboard
+    - Catwalk
+    - Separator
+    - Weather
+    - Separator
+    - Mdash
+    - Separator
     - Notifications
+    - Separator
+    - Agents
+    - Separator
+    - HiddenBar
+    - VpnIndicator
+    right_widgets:
+    - !HiddenBarNamed right
+    - Separator
+    - AudioDashboard
+    - Separator
+    - Bluetooth
+    - Separator
+    - Valent
+    - Separator
+    - Clipboard
+    - Separator
+    - Vpn
+    - Separator
+    - Ufw
+    - Separator
     - Power
+    - Separator
+    - ControlCenter
+    - Privacy
+    - Separator
     - Tray
+    hidden_widgets:
+    - Twilight
+    - Screenshot
+    - AlarmClock
+    - KeepAwake
+    - Notes
+    - Github
+    - Podman
+    - Ai
+    - Translate
+    - Usb
+    - Lyrics
+    - Countdown
+    - Lock
+    - RecordingIndicator
+    - Scratchpads
+    - Agents
   bottom_bar:
-    reveal_by_default: false
-    left_widgets: []
-    center_widgets: []
-    right_widgets: []
+    enabled: true
+    reveal_by_default: true
+    minimum_height: 28
+    left_widgets:
+    - !Spacer 8
+    - Separator
+    - !Spacer 8
+    - MediaPlayer
+    - !Spacer 8
+    - Separator
+    center_widgets:
+    - Separator
+    - Lyrics
+    - Separator
+    right_widgets:
+    - Separator
+    - !Spacer 8
+    - Mtune
+    - !Spacer 8
+    - Separator
+    - !Spacer 8
 
 # ── Wallpaper ───────────────────────────────────────────────────────────
 # Set your wallpaper folder from Settings → Wallpaper (or the setup wizard).

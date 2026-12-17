@@ -36,9 +36,8 @@
 //! * `pinned` — true if the item's `usage_key` is in [`PinStore`].
 //!   Pinned items bubble to the top of empty-browse regardless of
 //!   their raw score / frecency.
-//! * `quick_key` — `"1"`..`"9"` for the first nine rows, empty
-//!   string thereafter. The UI renders this next to the row and
-//!   binds Alt+N to "activate the row whose quick_key is N".
+//! * `quick_key` — legacy field, always empty: launcher rows are not bound
+//!   to number keys.
 
 use crate::{
     frecency::FrecencyStore,
@@ -557,8 +556,7 @@ impl LauncherRuntime {
         let mut matcher = (!needle.is_empty()).then(crate::scoring::make_matcher);
         items
             .into_iter()
-            .enumerate()
-            .map(|(idx, item)| {
+            .map(|item| {
                 let pinned = item
                     .usage_key
                     .as_deref()
@@ -569,11 +567,8 @@ impl LauncherRuntime {
                     .as_deref()
                     .map(|k| self.hidden.is_hidden(k))
                     .unwrap_or(false);
-                let quick_key = if idx < 9 {
-                    (idx + 1).to_string()
-                } else {
-                    String::new()
-                };
+                // Apps are never bound to number keys in the launcher.
+                let quick_key = String::new();
                 let match_indices = match matcher.as_mut() {
                     Some(m) => crate::scoring::fuzzy_indices(m, needle, &item.name),
                     None => Vec::new(),
@@ -790,7 +785,7 @@ mod tests {
     }
 
     #[test]
-    fn quick_keys_assigned_to_first_nine_rows() {
+    fn launcher_rows_are_not_bound_to_numbers() {
         let mut rt = LauncherRuntime::with_stores(ephemeral_frecency(), ephemeral_pins());
         let items: Vec<(String, f64)> = (0..12)
             .map(|i| (format!("i{i}"), 1.0 - i as f64 * 0.01))
@@ -800,10 +795,7 @@ mod tests {
             items,
         }));
         let out = rt.query("q");
-        assert_eq!(out[0].quick_key, "1");
-        assert_eq!(out[8].quick_key, "9");
-        assert_eq!(out[9].quick_key, "");
-        assert_eq!(out[11].quick_key, "");
+        assert!(out.iter().all(|d| d.quick_key.is_empty()));
     }
 
     #[test]

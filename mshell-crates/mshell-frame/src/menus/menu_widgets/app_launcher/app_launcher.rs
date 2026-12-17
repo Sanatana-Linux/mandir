@@ -755,31 +755,8 @@ impl Component for AppLauncherModel {
             let shift = modifier.contains(gdk::ModifierType::SHIFT_MASK);
             let alt = modifier.contains(gdk::ModifierType::ALT_MASK);
 
-            // Ctrl+1..Ctrl+9 → quick activate. Handled first so the
-            // digit keys don't fall through to the search entry as
-            // typed input. Bound to Ctrl rather than Alt because
-            // mandir's compositor config already uses Alt+N for
-            // user-defined dispatches; the launcher's keyboard
-            // grab catches Ctrl+digit cleanly without colliding
-            // with the compositor binds.
-            if ctrl && !alt {
-                let digit = match key {
-                    gdk::Key::_1 => Some(1u8),
-                    gdk::Key::_2 => Some(2),
-                    gdk::Key::_3 => Some(3),
-                    gdk::Key::_4 => Some(4),
-                    gdk::Key::_5 => Some(5),
-                    gdk::Key::_6 => Some(6),
-                    gdk::Key::_7 => Some(7),
-                    gdk::Key::_8 => Some(8),
-                    gdk::Key::_9 => Some(9),
-                    _ => None,
-                };
-                if let Some(n) = digit {
-                    sender_clone.input(AppLauncherInput::QuickActivate(n));
-                    return glib::Propagation::Stop;
-                }
-            }
+            // Numbers are plain search text in the launcher; no row is
+            // bound to a numeric quick-activate key.
 
             // Tab / Shift+Tab → category cycle. Replaces the old
             // "Tab = Down" binding — that's still available via
@@ -1715,12 +1692,8 @@ fn regroup_by_section(results: &mut Vec<DisplayItem>, section_order: &[String]) 
     if grouped.len() != results.len() {
         return;
     }
-    for (idx, d) in grouped.iter_mut().enumerate() {
-        d.quick_key = if idx < 9 {
-            (idx + 1).to_string()
-        } else {
-            String::new()
-        };
+    for d in grouped.iter_mut() {
+        d.quick_key.clear();
     }
     *results = grouped;
 }

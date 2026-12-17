@@ -138,16 +138,50 @@ pub fn with_loop_signals_unblocked<R>(f: impl FnOnce() -> R) -> R {
     }
 }
 
+/// Resolve an executable by name: PATH first, then the standard NixOS
+/// locations. The greeter/session environment does not always carry a full
+/// PATH, and a missing `sh`/`setsid` used to take the whole compositor down.
+fn resolve_executable(program: &OsStr) -> Option<std::path::PathBuf> {
+    let path = std::path::Path::new(program);
+    if program.to_string_lossy().contains('/') {
+        return path.is_file().then(|| path.to_path_buf());
+    }
+    let mut dirs: Vec<std::path::PathBuf> = std::env::var_os("PATH")
+        .map(|p| std::env::split_paths(&p).collect())
+        .unwrap_or_default();
+    for fallback in [
+        "/run/current-system/sw/bin",
+        "/nix/var/nix/profiles/default/bin",
+        "/run/wrappers/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin",
+    ] {
+        dirs.push(std::path::PathBuf::from(fallback));
+    }
+    dirs.into_iter()
+        .filter(|dir| !dir.as_os_str().is_empty())
+        .map(|dir| dir.join(program))
+        .find(|candidate| candidate.is_file())
+}
+
+/// The shell used for `sh -c` startup/bind commands, resolved without
+/// relying on PATH alone.
+fn shell_program() -> std::ffi::OsString {
+    resolve_executable(OsStr::new("sh"))
+        .or_else(|| resolve_executable(OsStr::new("bash")))
+        .map(std::ffi::OsString::from)
+        .unwrap_or_else(|| std::ffi::OsString::from("/bin/sh"))
+}
+
 /// Spawn a program asynchronously (mirrors C `spawn`).
 ///
-/// Goes through `setsid --fork` so the command runs in its own session
-/// and the short-lived setsid shim exits immediately — the real
-/// process then reparents to init, which reaps it. Without this, every
-/// short-lived keybind spawn (mlock via the `alt+l` bind, screenshot
-/// tools, …) piled up as a `<defunct>` zombie under mandir, because the
-/// old code dropped the `Child` without ever `wait()`ing. (A global
-/// SIGCHLD reaper would race the explicit `wait()`s mandir does for
-/// grim / xwayland, so detach-and-reparent is the safe fix.)
+/// The child calls `setsid()` in its `pre_exec` hook (no external
+/// `setsid` binary needed) and is reaped on a detached thread, so a
+/// short-lived keybind spawn (mlock, screenshot tools, …) never piles
+/// up as a `<defunct>` zombie under mandir. (A global SIGCHLD reaper
+/// would race the explicit `wait()`s mandir does for grim / xwayland,
+/// so the per-child waiter is the safe fix.)
 pub fn spawn<I, S>(args: I) -> Result<()>
 where
     I: IntoIterator<Item = S>,
@@ -157,18 +191,18 @@ where
     let program = it
         .next()
         .ok_or_else(|| anyhow::anyhow!("empty spawn args"))?;
-    let cmd = Command::new("setsid");
-    spawn_detached(cmd, |c| {
-        c.arg("--fork").arg(program).args(it);
-    })
+    let program = program.as_ref();
+    let resolved = resolve_executable(program).unwrap_or_else(|| std::path::PathBuf::from(program));
+    let mut cmd = Command::new(resolved);
+    cmd.args(it);
+    spawn_detached(cmd)
 }
 
 /// Spawn a shell command via `sh -c` (detached + reaped, see [`spawn`]).
 pub fn spawn_shell(cmd: &str) -> Result<()> {
-    let command = Command::new("setsid");
-    spawn_detached(command, |c| {
-        c.arg("--fork").arg("sh").arg("-c").arg(cmd);
-    })
+    let mut command = Command::new(shell_program());
+    command.arg("-c").arg(cmd);
+    spawn_detached(command)
 }
 
 /// Take a descriptor a parent handed us through `$var` (a decimal fd number):
@@ -198,8 +232,8 @@ pub fn take_handoff_fd(var: &str) -> Option<OwnedFd> {
 pub fn spawn_shell_with_fd(cmd: &str, var: &str, fd: &OwnedFd) -> Result<()> {
     use std::os::unix::process::CommandExt;
     let raw = fd.as_raw_fd();
-    let mut command = Command::new("setsid");
-    command.env(var, raw.to_string());
+    let mut command = Command::new(shell_program());
+    command.env(var, raw.to_string()).arg("-c").arg(cmd);
     // SAFETY: the hook makes one fcntl call on a descriptor number.
     unsafe {
         command.pre_exec(move || {
@@ -209,16 +243,29 @@ pub fn spawn_shell_with_fd(cmd: &str, var: &str, fd: &OwnedFd) -> Result<()> {
             Ok(())
         });
     }
-    spawn_detached(command, |c| {
-        c.arg("--fork").arg("sh").arg("-c").arg(cmd);
-    })
+    spawn_detached(command)
 }
 
-/// Finish configuring `cmd` (null stdio + the caller's args via `build`),
-/// launch it, and reap the short-lived `setsid` shim on a detached
-/// thread so it can't linger as a zombie either.
-fn spawn_detached(mut cmd: Command, build: impl FnOnce(&mut Command)) -> Result<()> {
-    build(&mut cmd);
+/// Finish configuring `cmd` (null stdio, new session via `pre_exec`),
+/// launch it, and reap it on a detached thread so it can't linger as a
+/// zombie either.
+fn spawn_detached(mut cmd: Command) -> Result<()> {
+    use std::os::unix::process::CommandExt;
+    // SAFETY: the hook only calls async-signal-safe functions between fork
+    // and exec: `setsid()` and error reporting through the raw errno.
+    unsafe {
+        cmd.pre_exec(|| {
+            if libc::setsid() < 0 {
+                let err = std::io::Error::last_os_error();
+                // Already a session leader is harmless; any other failure
+                // still lets the child exec (it simply keeps our session).
+                if err.raw_os_error() != Some(libc::EPERM) {
+                    return Err(err);
+                }
+            }
+            Ok(())
+        });
+    }
     apply_child_env(&mut cmd);
     let mut child = cmd
         .stdin(Stdio::null())

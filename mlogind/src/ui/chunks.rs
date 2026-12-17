@@ -31,10 +31,20 @@ const CARD_H: u16 = 7;
 const CLOCK_H: u16 = 5;
 
 /// A large VT gets the same responsive treatment as the GTK greeter: a wider
-/// card, a wider label column, roomier gaps, and a 2× block clock. 80×24 and
-/// 100×30 terminals keep the baseline layout byte-for-byte.
+/// card, a wider label column, roomier gaps, and a larger block clock scaled
+/// to both columns and rows. 80×24 and 100×30 terminals keep the baseline
+/// layout byte-for-byte; 240×67 (1080p console) gets a 2/3-width card and 3×
+/// clock block.
 fn clock_scale(fw: u16, fh: u16) -> u16 {
-    if fw >= 120 && fh >= 36 { 2 } else { 1 }
+    if fw >= 320 && fh >= 88 {
+        4
+    } else if fw >= 240 && fh >= 66 {
+        3
+    } else if fw >= 120 && fh >= 36 {
+        2
+    } else {
+        1
+    }
 }
 
 /// Vertical placement of the whole login block within the leftover space:
@@ -98,10 +108,10 @@ impl Chunks {
         let clock_scale = clock_scale(fw, fh);
         let clock_h = CLOCK_H * clock_scale;
 
-        // Grow the card with a wide terminal (60% of columns) but keep the
-        // baseline cap until the terminal is wider than 120 columns.
+        // Grow the card with a wide terminal (up to 2/3 of columns) but keep
+        // the baseline cap until the terminal is wider than 120 columns.
         let card_cap = CARD_W_MAX
-            .max(fw.saturating_mul(3) / 5)
+            .max(fw.saturating_mul(2) / 3)
             .min(fw.saturating_sub(6).max(CARD_W_MIN));
         let card_w = fw.saturating_sub(6).clamp(CARD_W_MIN, card_cap).min(fw);
         let content_w = card_w.max(24).min(fw);
@@ -121,7 +131,7 @@ impl Chunks {
         // secondary monitor while the centred card still showed.) Everything
         // else is added only while it fits, most-important-first, so a short
         // console drops decorations rather than pushing anything off-screen.
-        let gap: u16 = if avail >= 40 { 2 } else { 1 };
+        let gap: u16 = if avail >= 40 { clock_scale.max(2) } else { 1 };
         let mut used = CARD_H + gap + 1; // card + gap + chips row
         let show_clock = used + clock_h + gap <= avail;
         if show_clock {
@@ -150,7 +160,14 @@ impl Chunks {
         };
 
         let free = avail.saturating_sub(used) as u32;
-        let top_pad = (free * SPACE_ABOVE / (SPACE_ABOVE + SPACE_BELOW)) as u16;
+        // Small VTs keep the baseline slightly-high placement; large monitors
+        // centre the block vertically so it fills the screen instead of
+        // hugging the top.
+        let top_pad = if fh >= 36 {
+            free / 2
+        } else {
+            (free * SPACE_ABOVE / (SPACE_ABOVE + SPACE_BELOW)) as u32
+        } as u16;
         let mut y = body_top + top_pad;
 
         let greeting = if show_greeting {
@@ -278,8 +295,9 @@ mod tests {
     fn a_wide_tall_vt_grows_the_card_and_clock() {
         let c = chunks(240, 67);
         assert!(c.card.width > 72, "card stayed a sliver: {}", c.card.width);
-        assert_eq!(c.clock_scale, 2);
-        assert_eq!(c.clock.height, 10);
-        assert_eq!(c.switcher.width, c.card.width - 4 - 24);
+        assert_eq!(c.clock_scale, 3);
+        assert_eq!(c.clock.height, 15);
+        let label_w = LABEL_W.max(c.card.width / 6).min(c.card.width - 4 - 1);
+        assert_eq!(c.switcher.width, c.card.width - 4 - label_w);
     }
 }
