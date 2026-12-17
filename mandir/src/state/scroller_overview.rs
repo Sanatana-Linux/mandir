@@ -12,7 +12,7 @@
 //! independently. The physics live in [`MandirState::tick_scroller_overview`].
 
 use super::{FocusTarget, MandirState};
-use crate::layout::{MAX_TAGS, Rect};
+use crate::layout::{Rect, MAX_TAGS};
 
 /// One tag cell in the overview strip: which tag it shows, where it
 /// renders (output-logical coords), and a `key` unique among the cells
@@ -425,30 +425,15 @@ impl MandirState {
         }
     }
 
-    /// Tags (1-based) shown as cells for `mon_idx`: every tag with at
-    /// least one mapped, non-minimized client, plus the monitor's current
-    /// tag so the strip is never empty. Ascending order. Stable as you
-    /// scroll (doesn't depend on the live selection).
+    /// Workspaces (1-based) shown as cells for `mon_idx`: every workspace,
+    /// 1..=MAX_TAGS, empty or not, so the overview is a map of all
+    /// desktops (an empty one is still a place you can go). Ascending
+    /// order. Stable as you scroll.
     pub fn scroller_overview_tags(&self, mon_idx: usize) -> Vec<usize> {
-        let current = self
-            .monitors
-            .get(mon_idx)
-            .map(|m| m.pertag.curtag.clamp(1, MAX_TAGS))
-            .unwrap_or(1);
-
-        (1..=MAX_TAGS)
-            .filter(|&tag| {
-                tag == current
-                    || self.clients.iter().any(|c| {
-                        c.monitor == mon_idx
-                            && (c.tags & (1 << (tag - 1))) != 0
-                            && !c.is_initial_map_pending
-                            && !c.is_minimized
-                            && !c.is_killing
-                            && !c.is_in_scratchpad
-                    })
-            })
-            .collect()
+        if mon_idx >= self.monitors.len() {
+            return Vec::new();
+        }
+        (1..=MAX_TAGS).collect()
     }
 
     /// 0-based tag index of the cell currently centered on `mon_idx`
@@ -639,7 +624,7 @@ impl MandirState {
 
 #[cfg(test)]
 mod tests {
-    use super::{Rect, overview_cells};
+    use super::{overview_cells, Rect};
 
     const OUT: Rect = Rect {
         x: 0,
