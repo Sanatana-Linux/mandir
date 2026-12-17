@@ -356,31 +356,36 @@ impl Component for StyleManagerModel {
                 self.user_css_provider.load_from_string(&css);
                 let _ = sender.output(QueueFrameRedraw);
             }
-            ReloadTheme(_theme) => {
-                // mandir ships one palette: Sanatana Linux on dark glass. No
-                // Material You / wallpaper-derived colours, whatever the
-                // profile's `theme:` says.
-                let theme = Themes::SanatanaLinux;
-                if let Some(static_theme) = static_theme(&theme, Some(build_mshell_matugen())) {
-                    sender.input(SetMatugenCssWithStaticTheme(static_theme));
-                } else {
-                    if theme == Themes::Default {
+            ReloadTheme(requested) => {
+                // Material You is opt-in and explicit (`theme: Wallpaper`).
+                // Everything else — including the default — is the Sanatana
+                // Linux scheme on Solid Glass, never a wallpaper-derived
+                // palette by accident.
+                if requested == Themes::Wallpaper {
+                    let source = source_path();
+                    if source.exists() {
+                        let matugen = config_manager().config().theme().matugen().get_untracked();
+                        sender.input(SetMatugenCssWithWallpaper(matugen));
+                    } else {
                         self.theme_css_provider.load_from_string("");
-                    } else if theme == Themes::Wallpaper {
-                        let source = source_path();
-                        if source.exists() {
-                            let matugen =
-                                config_manager().config().theme().matugen().get_untracked();
-                            sender.input(SetMatugenCssWithWallpaper(matugen));
-                        } else {
-                            self.theme_css_provider.load_from_string("");
-                        }
+                    }
+                } else {
+                    let theme = Themes::SanatanaLinux;
+                    if let Some(static_theme) = static_theme(&theme, Some(build_mshell_matugen())) {
+                        sender.input(SetMatugenCssWithStaticTheme(static_theme));
                     }
                 }
                 let _ = sender.output(QueueFrameRedraw);
             }
             WallpaperRevisionChanged => {
-                // Wallpaper changes never recolour the shell.
+                // Only an explicit Material You profile recolours on
+                // wallpaper rotation; Sanatana is a fixed scheme.
+                if config_manager().config().theme().theme().get_untracked() == Themes::Wallpaper
+                    && source_path().exists()
+                {
+                    let matugen = config_manager().config().theme().matugen().get_untracked();
+                    sender.input(SetMatugenCssWithWallpaper(matugen));
+                }
             }
             MatugenUpdate(_matugen) => {
                 // Always dark: the Sanatana palette is a dark scheme.

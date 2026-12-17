@@ -23,9 +23,9 @@
   --surface-container-lowest: #0c0c0c;
   --inverse-surface: #bab6c0;
   --inverse-on-surface: #0c0c0c;
-  --surface-tint: #c084e0;
-  --surface-tint-color: #c084e0;
-  --primary: #c084e0;
+  --surface-tint: #8b888f;
+  --surface-tint-color: #8b888f;
+  --primary: #8b888f;
   --on-primary: #0c0c0c;
   --primary-container: #2c2c2c;
   --on-primary-container: #d9d5df;
@@ -51,8 +51,8 @@
 
   -gtk-icon-palette: warning var(--warning), error var(--error), success var(--success);
 
-  --frame-bg: var(--surface);
-  --frame-border: var(--outline);
+  --frame-bg: var(--sg-panel);
+  --frame-border: var(--sg-edge);
 
   //overridden by style manager
   --window-opacity: 1;

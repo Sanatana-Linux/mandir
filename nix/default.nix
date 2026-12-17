@@ -46,6 +46,7 @@
   grim,
   slurp,
   wl-clipboard,
+  matugen, # explicit Material You (theme: Wallpaper) palette extraction
   enableXWayland ? true,
 }: let
   # One source of truth for the version: the workspace manifest.
@@ -283,6 +284,7 @@ in
           slurp
           wl-clipboard
           gtk4 # gtk4-launch: how mshell starts desktop apps
+          matugen # explicit Material You (theme: Wallpaper) palette extraction
         ]
         ++ lib.optionals enableXWayland [xwayland])}
       )

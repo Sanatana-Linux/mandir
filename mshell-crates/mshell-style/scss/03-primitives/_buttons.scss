@@ -1,7 +1,25 @@
 @mixin button-base($bg, $fg, $fg-content: $fg) {
   all: unset;
-  background-color: var(#{$bg});
+  background-color: var(--sg-control);
   color: var(#{$fg});
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-control-rim),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact);
+  @if $bg == '--primary' {
+    background-color: rgba(247, 241, 255, 0.86);
+    color: var(--sg-ink-fg);
+    box-shadow: inset 0 1px 0 var(--sg-ink-rim),
+      inset 0 -1px 0 var(--sg-ink-under),
+      inset 0 0 0 1px var(--sg-ink-inner),
+      0 1px 2px var(--sg-contact),
+      0 8px 18px -9px var(--sg-shade);
+  } @else if $bg == '--error' {
+    background-color: rgba(252, 97, 141, 0.16);
+    box-shadow: inset 0 1px 0 rgba(252, 97, 141, 0.30),
+      inset 0 0 0 1px rgba(252, 97, 141, 0.16),
+      0 1px 2px var(--sg-contact);
+  }
   // Geometry comes from the central component-token layer
   // (01-tokens/_components.scss) — Adwaita anatomy: 9px corner, 34px
   // target. The config-driven --radius-widget is reserved for bar
@@ -13,7 +31,7 @@
   // snapping, matching every other surface (DESIGN.md §Motion).
   transition: background-color var(--motion-fast) var(--ease-standard);
   image, label {
-    color: var(#{$fg-content});
+    color: if($bg == '--primary', var(--sg-ink-fg), var(#{$fg-content}));
     -gtk-icon-size: var(--icon-sm);
   }
   // Icon-only buttons that pin their own min-width/height (e.g. 48×48)
@@ -33,23 +51,25 @@
 @mixin state-layers($base, $on) {
   &:hover {
     @if $base == '--primary' {
-      background-color: unquote("color-mix(in srgb, var(#{$on}) 10%, var(#{$base}))");
+      background-color: rgba(247, 241, 255, 0.76);
     } @else {
-      background-color: unquote("color-mix(in srgb, var(--primary) 14%, var(#{$base}))");
+      background-color: var(--sg-hover);
+      box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
     }
   }
   &:active {
     @if $base == '--primary' {
-      background-color: unquote("color-mix(in srgb, var(#{$on}) 16%, var(#{$base}))");
+      background-color: rgba(247, 241, 255, 0.72);
     } @else {
-      background-color: unquote("color-mix(in srgb, var(--primary) 22%, var(#{$base}))");
+      background-color: var(--sg-state);
     }
   }
   &:disabled {
-    background-color: unquote("color-mix(in srgb, var(--on-surface) 12%, transparent)");
-    color: unquote("color-mix(in srgb, var(--on-surface) 38%, transparent)");
+    background-color: rgba(28, 28, 28, 0.35);
+    color: rgba(186, 182, 192, 0.35);
+    box-shadow: none;
     > * {
-      color: unquote("color-mix(in srgb, var(--on-surface) 38%, transparent)");
+      color: rgba(186, 182, 192, 0.35);
       opacity: 1;
       -gtk-icon-filter: none;
     }

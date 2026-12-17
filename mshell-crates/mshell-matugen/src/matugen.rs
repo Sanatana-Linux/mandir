@@ -237,36 +237,17 @@ fn apply_matugen(
 }
 
 fn apply_matugen_from_theme(theme: &MatugenTheme) -> MatugenResult {
-    let theme_json = match serde_json::to_string(&theme) {
-        Ok(s) => s,
-        Err(e) => {
-            return MatugenResult {
-                css: Err(e.into()),
-                waiter: None,
-            };
-        }
-    };
-    let child = Command::new("matugen")
-        .args([
-            "color",
-            "hex",
-            "000000",
-            "--quiet",
-            "--json",
-            "hex",
-            "--import-json-string",
-            theme_json.as_str(),
-        ])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn();
-
-    match child {
-        Ok(child) => read_json_from_child(child),
-        Err(e) => MatugenResult {
-            css: Err(e.into()),
-            waiter: None,
-        },
+    // A static theme is already a complete MatugenTheme. Previously this
+    // shelled out to `matugen color ... --import-json-string` just to echo
+    // it back; on a box without the matugen binary that failed with ENOENT
+    // and the shell silently stayed on the stale baseline palette. Emit the
+    // CSS and sidecars directly.
+    write_mandir_colors(theme);
+    write_mlogind_variables(theme);
+    write_mshell_colors(theme);
+    MatugenResult {
+        css: Ok(to_css(theme)),
+        waiter: None,
     }
 }
 

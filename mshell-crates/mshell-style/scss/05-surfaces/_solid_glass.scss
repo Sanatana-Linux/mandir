@@ -1,49 +1,279 @@
-// Solid Glass — mandir's own surfaces (layer-shell frame, menus, OSD,
-// lock screen), i.e. the surfaces a system GTK theme (e.g. sharabha-gtk,
-// itself inspired by this style) cannot reach because mshell paints
-// them itself. Adapted from deeplethe/solid-glass's dark tokens:
-//   heavy neutral grey panels (alpha 88–96%, never near-clear),
-//   hairline light border (white ~11%), inset top rim highlight,
-//   soft contact shadow, generous radius.
-// GTK has no backdrop-filter, so the "glass" translucency is alpha
-// over the compositor's blurred backdrop (`blur_layer = 1` in the
-// shipped default config): solid enough to read text over anything,
-// glassy enough to feel like a material pane, not a flat block.
+// Solid Glass — mandir's material, ported from deeplethe/solid-glass via
+// sharabha-gtk-theme (the GTK theme). Hue and the neutral ramp are the
+// Sanatana base16 palette (base00–base07); the material is Solid Glass:
 //
-// The `.solid-glass` class is available for any mshell surface;
-// the selectors below apply the same treatment to the built-in
-// surfaces directly.
+//   fill      faint Sanatana tint, or the ink (base07) itself
+//   rim       line of light along the top edge   (inset 0 1px 0)
+//   hairline  thin line all round               (0 0 0 1px)
+//   shade     soft shadow below
+//
+// A pane never keeps a border: its hairline is the ring, because a border
+// plus a ring reads as a double outline. No gradients; all colour maths is
+// Sass/rgba so the values are identical on every GTK 4 version mshell runs on.
+//
+// Tokens mirror sharabha-gtk-theme/src/sass/_glass.scss dark branch.
 
-.solid-glass {
-  background-color: unquote("color-mix(in srgb, var(--surface-container-high) 88%, transparent)");
-  border: 1px solid unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
-  border-radius: var(--radius-lg);
-  box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)"),
-    0 4px 16px rgba(0, 0, 0, 0.35);
+:root {
+  // Panes / page
+  --sg-page:      #0c0c0c;                  // base00
+  --sg-panel:     rgba(28, 28, 28, 0.45);   // base01 @ 45%
+  --sg-card:      rgba(28, 28, 28, 0.55);   // base01 @ 55%
+  --sg-popover:   rgba(12, 12, 12, 0.85);   // base00 @ 85%
+  --sg-sidebar:   rgba(12, 12, 12, 0.50);   // base00 @ 50%
+
+  // Finish
+  --sg-rim:           rgba(247, 241, 255, 0.16); // base07 @ 16%
+  --sg-inner:         rgba(247, 241, 255, 0.04);
+  --sg-edge:          rgba(247, 241, 255, 0.06);
+  --sg-border:        rgba(247, 241, 255, 0.11);
+  --sg-shade:         rgba(12, 12, 12, 0.60);
+  --sg-contact:       rgba(12, 12, 12, 0.10);
+  --sg-lift:          rgba(12, 12, 12, 0.22);
+  --sg-popover-edge:  rgba(247, 241, 255, 0.06);
+  --sg-popover-under: transparent;
+
+  // Clear glass: buttons, chips, keys, toggle tracks
+  --sg-control:       rgba(28, 28, 28, 0.55);
+  --sg-control-rim:   rgba(247, 241, 255, 0.11);
+  --sg-state:         rgba(44, 44, 44, 0.60);
+  --sg-state-rim:     rgba(247, 241, 255, 0.11);
+  --sg-state-edge:    rgba(247, 241, 255, 0.06);
+  --sg-hover:         rgba(44, 44, 44, 0.55);
+  --sg-hover-faint:   rgba(28, 28, 28, 0.40);
+
+  // Ink: primary action / selected / switch-on (base07, not a hue)
+  --sg-ink:           #f7f1ff;
+  --sg-ink-fg:        #0c0c0c;
+  --sg-ink-rim:       #f7f1ff;
+  --sg-ink-under:     rgba(12, 12, 12, 0.22);
+  --sg-ink-inner:     rgba(12, 12, 12, 0.07);
+  --sg-ink-edge:      rgba(247, 241, 255, 0.26);
+
+  // Fields, grooves, knobs, focus
+  --sg-field:         rgba(28, 28, 28, 0.50);
+  --sg-field-rim:     rgba(247, 241, 255, 0.15);
+  --sg-field-edge:    rgba(247, 241, 255, 0.08);
+  --sg-well-shade:    rgba(12, 12, 12, 0.38);
+  --sg-well-rim:      rgba(247, 241, 255, 0.09);
+  --sg-focus:         rgba(247, 241, 255, 0.40);
+  --sg-knob:          #d9d5df;
+  --sg-knob-shade:    rgba(12, 12, 12, 0.55);
+
+  // Semantic hues from the Sanatana base16 slots
+  --sg-destructive:   #fc618d; // base08
+  --sg-warning:       #ff9e64; // base09
+  --sg-success:       #7ed6a8; // base0B
+  --sg-link:          #8fa6e0; // base0D
 }
 
-// Frameless mode (frame drawing off): bars + menus are discrete
-// floating glass panels instead of one connected frame. The fill
-// stays opacity-driven (`--surface-opacity`, see _frame_fallback);
-// only the edge material is glassified here.
+// ── The menu overlay ──────────────────────────────────────────────
+// The root frame overlay map exists only while a popup menu is open. It no
+// longer paints a frame-coloured sheet across the output: the overlay is
+// transparent (the compositor layer blur makes the frosted backdrop) and the
+// menu panes paint themselves below. Keep the input region intact — only the
+// painted fill/border go transparent.
+.frame-menu-overlay {
+  --frame-bg: rgba(0, 0, 0, 0.0);
+  --frame-border: rgba(0, 0, 0, 0.0);
+  --frame-border-width: 0px;
+}
+
+// ── Menu / popup panes (the thickest glass) ───────────────────────
+.menu-scroll-window,
+.glass-popover {
+  background-color: var(--sg-popover);
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--sg-rim),
+    inset 0 -1px 0 var(--sg-popover-under),
+    0 0 0 1px var(--sg-popover-edge),
+    0 24px 60px -18px var(--sg-shade),
+    0 6px 16px -6px var(--sg-lift);
+}
+
+// ── Panes (the thinnest glass) ────────────────────────────────────
+.solid-glass,
+.glass-pane,
+.settings-bar-widget-section,
+.settings-menu-widget-section,
+.ok-boxed-list,
+.mdash-card,
+.settings-bar-widget-section,
+.agents-card,
+.download-row,
+.clipboard-row,
+.network-row,
+.audio-row,
+.bluetooth-row {
+  background-color: var(--sg-card);
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-rim),
+    inset 0 0 0 1px var(--sg-inner),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact),
+    0 12px 32px -14px var(--sg-shade);
+}
+
+.settings-page,
+.settings-sidebar,
+.settings-subsidebar {
+  background-color: var(--sg-panel);
+}
+
+// ── Small controls: clear glass ───────────────────────────────────
+.glass-control,
+button.ok-button-surface,
+button.ok-button-primary,
+button.ok-button-error,
+button.ok-entry-with-border,
+.ok-segmented,
+.menu-search,
+.settings-search,
+entry,
+spinbutton {
+  background-color: var(--sg-control);
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-control-rim),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact);
+}
+
+// The one state: chosen, held open, under the pointer.
+.glass-state,
+.ok-segmented > button.ok-segment.active,
+.settings-sidebar .sidebar-button:checked,
+.quick-settings-menu button:hover,
+row:hover {
+  background-color: var(--sg-state);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+}
+
+// The primary action is a pane of ink, not a brand fill.
+.glass-primary,
+button.ok-button-primary,
+.ok-button-surface.selected,
+dropdown popover listview row:selected {
+  background-color: rgba(247, 241, 255, 0.86);
+  color: var(--sg-ink-fg);
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-ink-rim),
+    inset 0 -1px 0 var(--sg-ink-under),
+    inset 0 0 0 1px var(--sg-ink-inner),
+    0 1px 2px var(--sg-contact),
+    0 8px 18px -9px var(--sg-shade);
+
+  label,
+  image {
+    color: var(--sg-ink-fg);
+  }
+}
+
+// A destructive control is glass tinted the colour of failure.
+.glass-destructive,
+button.ok-button-error {
+  background-color: rgba(252, 97, 141, 0.16);
+  color: var(--on-surface);
+  box-shadow: inset 0 1px 0 rgba(252, 97, 141, 0.30),
+    inset 0 0 0 1px rgba(252, 97, 141, 0.16),
+    0 1px 2px var(--sg-contact);
+}
+
+// ── Dialogs / OSD / notifications: thick glass ─────────────────────
+.osd-window,
+.dialog-window,
+.polkit-window,
+.popup-notifications-window,
+.notification-card {
+  background-color: var(--sg-popover);
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-rim),
+    inset 0 -1px 0 var(--sg-popover-under),
+    0 0 0 1px var(--sg-popover-edge),
+    0 24px 60px -18px var(--sg-shade),
+    0 6px 16px -6px var(--sg-lift);
+}
+
+// Frameless mode: bars and menus are standalone panes using the same glass.
 .frame-disabled {
   .bar:not(.islands) {
-    border: 1px solid unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
-    box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)"),
-      0 2px 8px rgba(0, 0, 0, 0.35);
+    background-color: var(--sg-panel);
+    border: none;
+    box-shadow: inset 0 1px 0 var(--sg-rim),
+      inset 0 0 0 1px var(--sg-inner),
+      0 0 0 1px var(--sg-edge),
+      0 1px 2px var(--sg-contact),
+      0 12px 32px -14px var(--sg-shade);
+  }
+
+  .bar.frameless-flush:not(.islands) {
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .menu-scroll-window {
-    border: 1px solid unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
-    box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)"),
-      0 4px 16px rgba(0, 0, 0, 0.45);
+    background-color: var(--sg-popover);
+    border: none;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 1px 0 var(--sg-rim),
+      inset 0 -1px 0 var(--sg-popover-under),
+      0 0 0 1px var(--sg-popover-edge),
+      0 24px 60px -18px var(--sg-shade),
+      0 6px 16px -6px var(--sg-lift);
   }
 }
 
-// Lock-screen password capsule: solid-glass pill over the blurred
-// wallpaper backdrop.
+// Lock-screen password capsule: clear glass pill.
 .lockscreen-entry-wrapper {
-  background-color: unquote("color-mix(in srgb, var(--surface) 88%, transparent)");
-  border-color: unquote("color-mix(in srgb, var(--on-surface) 11%, transparent)");
-  box-shadow: inset 0 1px 0 unquote("color-mix(in srgb, var(--on-surface) 8%, transparent)");
+  background-color: var(--sg-field);
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-field-rim),
+    0 0 0 1px var(--sg-field-edge),
+    0 1px 2px var(--sg-contact);
+}
+
+// ── Bar pills: clear glass, neutral state pane ─────────────────────
+// Solid Glass has one look for "this one" and it never invents a hue:
+// the old primary-tinted hover wash becomes the shared glass state pane.
+.bar.islands .ok-bar-widget,
+.bar.islands .ok-bar-widget.ok-button-surface,
+.bar.islands .bar-pill-std,
+.bar.islands .mandir-tags-bar-widget {
+  background-color: var(--sg-control);
+  border-radius: var(--radius-widget);
+  box-shadow: inset 0 1px 0 var(--sg-control-rim),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact);
+}
+
+.ok-bar-widget.ok-button-surface:hover,
+.ok-bar-widget.ok-button-flat:hover,
+.ok-bar-widget > button.ok-button-flat:hover,
+.ok-bar-widget > button.ok-button-surface:hover,
+.bar .bar-pill-std:hover,
+.bar.islands .ok-bar-widget.ok-button-surface:hover,
+.bar.islands .ok-bar-widget.ok-button-flat:hover,
+.bar.islands .ok-bar-widget > button.ok-button-flat:hover,
+.bar.islands .ok-bar-widget > button.ok-button-surface:hover,
+.bar.islands .bar-pill-std:hover {
+  background-color: var(--sg-hover);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+}
+
+.ok-bar-widget.ok-button-surface:active,
+.ok-bar-widget.ok-button-flat:active,
+.ok-bar-widget > button.ok-button-flat:active,
+.ok-bar-widget > button.ok-button-surface:active,
+.bar .bar-pill-std:active,
+.bar.islands .ok-bar-widget.ok-button-surface:active,
+.bar.islands .ok-bar-widget.ok-button-flat:active,
+.bar.islands .bar-pill-std:active {
+  background-color: var(--sg-state);
+}
+
+// ── Settings sidebar rows: the state pane, not a primary bar ───────
+.settings-sidebar .sidebar-button:checked,
+.settings-subsidebar .sidebar-button:checked {
+  background-color: var(--sg-state);
+  color: var(--on-surface);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
 }

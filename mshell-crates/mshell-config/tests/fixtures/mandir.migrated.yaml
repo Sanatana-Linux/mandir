@@ -29,8 +29,6 @@ theme:
       radius_widget: 12
       radius_window: 12
       bar_hover_strength: 32
-      frame_color: '#1f1f2eff'
-      frame_border_color: '#303345ff'
 bars:
   widgets:
     cpu_dashboard:

@@ -3,7 +3,7 @@
 /* The button itself */
 dropdown button {
   @include buttons.button-base('--surface', '--on-surface');
-  border: var(--border-width) solid var(--outline);
+  border: none;
 }
 
 dropdown button {
@@ -11,14 +11,16 @@ dropdown button {
 }
 
 dropdown popover > contents {
-  background-color: var(--surface);
-  border: var(--border-width) solid var(--outline);
-  border-radius: var(--radius-sm);
+  background-color: var(--sg-popover);
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--sg-rim), 0 0 0 1px var(--sg-popover-edge),
+    0 24px 60px -18px var(--sg-shade), 0 6px 16px -6px var(--sg-lift);
 }
 
 /* The popover list */
 dropdown popover listview {
-  background: var(--surface);
+  background: transparent;
 }
 
 dropdown popover listview label {

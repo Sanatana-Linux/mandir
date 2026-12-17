@@ -21,12 +21,10 @@
   all: unset;
   padding: var(--space-1) var(--space-2);
   min-height: var(--entry-min-height);
-  box-shadow: none;
-  background-color: transparent;
-  border-style: solid;
-  border-width: var(--border-width);
+  background-color: var(--sg-field);
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-field-rim), 0 0 0 1px var(--sg-field-edge);
   border-radius: var(--entry-radius);
-  border-color: var(--outline);
   color: var(--on-surface);
   caret-color: var(--on-surface);
 
@@ -46,11 +44,12 @@
 // change to the Settings window's search (.settings-search) can't restyle
 // them; the §12 panel search is the only pill.
 .menu-search {
-  background-color: var(--surface-container);
+  background-color: var(--sg-field);
   border-radius: var(--entry-radius);
+  box-shadow: inset 0 1px 0 var(--sg-field-rim), 0 0 0 1px var(--sg-field-edge);
   transition: box-shadow var(--motion-medium) var(--ease-standard);
 
   &:focus-within {
-    box-shadow: inset 0 0 0 2px var(--primary);
+    box-shadow: inset 0 1px 0 var(--sg-field-rim), 0 0 0 1px var(--sg-focus);
   }
 }

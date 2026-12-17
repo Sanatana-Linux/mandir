@@ -1,8 +1,8 @@
 :root {
   //overridden by style manager
-  --radius-widget: 8px;
+  --radius-widget: 11px;
   //overridden by style manager
-  --radius-window: 8px;
+  --radius-window: 14px;
   // Painted shell-surface opacity (Settings → Appearance); overridden by the
   // style manager from config. 100% = fully opaque.
   --surface-opacity: 100%;
@@ -12,11 +12,11 @@
   // Components share one corner language instead of every surface using
   // --radius-widget. Fixed (not config-driven): corner geometry is part of
   // the design language, not a per-user knob — see DESIGN.md §Shape language.
-  --radius-xs: 6px;     // nested thumb in a card, inline badge, inner segment
-  --radius-sm: 9px;     // buttons, entries, list rows, dropdowns (Adwaita button)
-  --radius-md: 12px;    // cards, tiles, boxed-lists (Adwaita card)
-  --radius-lg: 15px;    // menu / panel surfaces (Adwaita window)
-  --radius-xl: 18px;    // launcher window / largest hero only
+  --radius-xs: 5px;     // checkbox / nested thumb
+  --radius-sm: 11px;    // controls: buttons, entries, rows, dropdowns
+  --radius-md: 14px;    // panes: cards, tiles, boxed-lists, menus
+  --radius-lg: 14px;    // menu / panel surfaces (pane radius)
+  --radius-xl: 20px;    // launcher / largest hero only
   --radius-pill: 999px; // switches, progress, chips, panel search, CTAs
 
   /* Spacing scale (DESIGN.md §1) — never hardcode raw px for gaps/padding. */
@@ -61,6 +61,8 @@
   --font-xxl: 32px;
   --font-xxxl: 48px;
 
-  --frame-border-width: var(--border-width);
-  --frame-border-radius: var(--radius-window);
+  // The screen content is square and has no frame stroke around it: the
+  // bars are the shell chrome, the workspace content stays edge to edge.
+  --frame-border-width: 0px;
+  --frame-border-radius: 0px;
 }

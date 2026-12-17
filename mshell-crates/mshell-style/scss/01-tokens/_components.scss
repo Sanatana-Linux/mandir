@@ -8,7 +8,7 @@
   --button-min-height: 34px;              // Adwaita standard target
   --button-min-width: 80px;               // labelled action buttons match in a row
   --button-padding: var(--space-1) var(--space-3);
-  --button-bg: var(--surface-container-high); // resting fill on page surfaces
+  --button-bg: var(--sg-control); // resting fill on page surfaces
   --button-fg: var(--on-surface);
   // Icon-only circular actions (panel-header ⌫ / ⚙, media controls).
   --button-circle-size: 40px;
@@ -22,7 +22,7 @@
 
   // ── Cards / tiles ──────────────────────────────────────────
   --card-radius: var(--radius-md);
-  --card-bg: var(--surface-container);
+  --card-bg: var(--sg-card);
   --card-padding: var(--space-4);
 
   // ── Entries ────────────────────────────────────────────────

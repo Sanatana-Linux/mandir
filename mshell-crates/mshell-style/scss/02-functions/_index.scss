@@ -17,10 +17,11 @@
   transition: background-color var(--motion-fast) var(--ease-standard);
 
   &:hover {
-    background-color: unquote("color-mix(in srgb, var(--primary) 14%, #{$base})");
+    background-color: var(--sg-hover);
+    box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
   }
   &:active {
-    background-color: unquote("color-mix(in srgb, var(--primary) 22%, #{$base})");
+    background-color: var(--sg-state);
   }
 }
 
@@ -31,6 +32,6 @@
   transition: background-color var(--motion-fast) var(--ease-standard);
 
   &:hover {
-    background-color: unquote("color-mix(in srgb, var(--on-primary) 10%, var(--primary))");
+    background-color: rgba(247, 241, 255, 0.76);
   }
 }

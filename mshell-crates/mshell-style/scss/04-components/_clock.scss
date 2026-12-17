@@ -18,19 +18,18 @@
 // underline on the bottom edge instead of a full background tint.
 // Keeps the hero from dominating the dashboard's visual weight.
 .qs-clock-hero {
-  background: var(--surface-container-high);
+  background-color: var(--sg-card);
   color: var(--on-surface);
-  // Card shape from the M3 shape scale (--radius-md = 16), not the
-  // config-driven --radius-widget: corner geometry is design
-  // language, not a per-user knob (DESIGN.md §Shape scale).
+  border: none;
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   margin: var(--space-1) 0;
-  // Single-pixel accent strip on the bottom edge — replaces the
-  // full primary fill so the hero reads as compositor chrome,
-  // not as a "big call-to-action" banner.
-  box-shadow: inset 0 -2px 0 0 var(--primary);
-  transition: background var(--motion-fast) var(--ease-standard);
+  box-shadow: inset 0 1px 0 var(--sg-rim),
+    inset 0 0 0 1px var(--sg-inner),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact),
+    0 12px 32px -14px var(--sg-shade);
+  transition: background-color var(--motion-fast) var(--ease-standard);
 }
 
 .qs-clock-hero-time {
@@ -88,12 +87,17 @@
     //
     // Padding pulled in slightly (12 vs 14) so the dashboard's
     // 2-col layout doesn't feel sprawling.
-    background-color: var(--card-bg);
+    background-color: var(--sg-card);
     color: var(--on-surface);
-    // Tile = card → the central --card-radius (12, Adwaita card).
+    border: none;
     border-radius: var(--card-radius);
     padding: var(--space-3) var(--space-4);
     margin: var(--space-1) 0;
+    box-shadow: inset 0 1px 0 var(--sg-rim),
+      inset 0 0 0 1px var(--sg-inner),
+      0 0 0 1px var(--sg-edge),
+      0 1px 2px var(--sg-contact),
+      0 12px 32px -14px var(--sg-shade);
     // Calm motion: tonal/seam changes (e.g. severity-driven
     // child tints, the dashboard merge square-offs) ease in
     // rather than hard-swapping (DESIGN.md §Motion).
@@ -154,12 +158,12 @@
     font-weight: 700;
   }
   .panel-header-icon {
-    color: var(--primary);
+    color: var(--on-surface);
   }
   .panel-header-meta {
     padding: 2px var(--space-2);
     border-radius: var(--radius-pill);
-    background-color: var(--surface-container);
+    background-color: var(--sg-control);
     color: var(--on-surface-variant);
   }
 

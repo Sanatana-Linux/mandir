@@ -2,7 +2,7 @@
 # │ Default — the clean, minimal mandir shell profile                        │
 # │                                                                         │
 # │ A quiet starting point: a single top bar with just the essentials, the  │
-# │ stock Material-You dark theme, and built-in defaults for everything     │
+# │ Sanatana Linux dark theme, and built-in defaults for everything     │
 # │ else. Pick this in the setup wizard for a bare canvas, then add widgets │
 # │ and menus from Settings as you go. (The richer "mandir" profile turns    │
 # │ everything on.)                                                         │
@@ -16,13 +16,14 @@ general:
   clock_format_24_h: true
 
 # ── Theme ───────────────────────────────────────────────────────────────
-# Kenp — the house theme (a teal/dusk dark palette) on the bundled
-# MandirMaterial icons. This is mandir's default colour scheme.
+# Sanatana Linux — the house theme (monochrome grey ramp with Monokai
+# accents) on the bundled MandirMaterial icons. Material You is opt-in:
+# set `theme: Wallpaper` explicitly if you want wallpaper-derived colours.
 theme:
   icons:
     shell_icon_theme: MandirMaterial
     app_icon_theme: MandirMaterial
-  theme: Kenp
+  theme: SanatanaLinux
   matugen:
     mode: Dark
 

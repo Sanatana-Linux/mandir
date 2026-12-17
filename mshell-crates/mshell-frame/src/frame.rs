@@ -519,6 +519,7 @@ impl Component for Frame {
 
                 #[local_ref]
                 frame_draw_widget -> FrameDrawWidget {
+                    set_css_classes: &["frame-menu-overlay"],
                     set_hexpand: true,
                     set_vexpand: true,
                 }
