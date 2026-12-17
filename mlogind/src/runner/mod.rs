@@ -291,6 +291,14 @@ fn spawn_greeter(
                 .arg("--no-xwayland")
                 .arg("--startup-command")
                 .arg(&startup)
+                // The configured session directories, so mgreet lists exactly
+                // the sessions this runner will resolve by name (NixOS keeps
+                // them in the system profile, not /usr/share).
+                .env(
+                    "MLOGIND_WAYLAND_SESSIONS",
+                    &config.wayland.wayland_sessions_path,
+                )
+                .env("MLOGIND_XSESSIONS", &config.x11.xsessions_path)
                 // Power controls (F-key footer) mirrored from the TUI greeter.
                 .env("MLOGIND_POWER", power_env(config))
                 // Read-only: mgreet pre-fills the last user + session. The
