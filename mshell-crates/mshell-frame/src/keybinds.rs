@@ -156,12 +156,12 @@ fn parse_bind(line: &str) -> Option<(&'static str, Keybind)> {
         .find(|c: char| !c.is_ascii_alphabetic())
         .unwrap_or(rest.len());
     let (flags, rest) = rest.split_at(flags_end);
-    // Only the flags mandir's parser accepts (`is_bind_key`: s/l/r/p/c).
-    // Hyprland's `binde`/`bindm` are not mandir binds — mandir skips them, so
-    // the cheatsheet must not list them.
+    // Only the flags mandir's parser accepts (`mandir-config` `is_bind_key`:
+    // s/l/r/p/c/n). Hyprland's `binde`/`bindm` are not mandir binds — mandir
+    // skips them, so the cheatsheet must not list them.
     if !flags
         .chars()
-        .all(|c| matches!(c, 's' | 'l' | 'r' | 'p' | 'c'))
+        .all(|c| matches!(c, 's' | 'l' | 'r' | 'p' | 'c' | 'n'))
     {
         return None;
     }
@@ -578,7 +578,8 @@ mod tests {
     #[test]
     fn bind_flag_suffixes_follow_mandir() {
         for ok in [
-            "bind", "binds", "bindl", "bindr", "bindp", "bindc", "bindsl", "bindlr",
+            "bind", "binds", "bindl", "bindr", "bindp", "bindc", "bindsl", "bindlr", "bindn",
+            "bindln",
         ] {
             assert!(
                 parse_bind(&format!("{ok} = SUPER,q,killclient")).is_some(),
