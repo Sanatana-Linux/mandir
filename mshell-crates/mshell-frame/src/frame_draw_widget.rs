@@ -116,12 +116,16 @@ fn apply_css_vars(style: &mut FrameStyle, vars: &CssVars) {
     }
 
     // Shell-surface opacity (Settings → Appearance). A percentage that scales
-    // the painted frame fill so the wallpaper shows through (ashell-style);
-    // the border stays at full alpha for definition. Clamped 60–100 %.
+    // the painted frame fill so the desktop shows through (ashell-style); the
+    // border stays at full alpha for definition. The full-screen fill behind an
+    // open menu is this same shape, so a low opacity reads as a translucent
+    // scrim over the desktop rather than a flat black sheet. Clamped 0–100 %:
+    // no artificial floor, so the backdrop can be as see-through as the user
+    // asks for.
     if let Some(pct) = vars.get("--surface-opacity")
         && let Ok(p) = pct.trim().trim_end_matches('%').parse::<f64>()
     {
-        style.background_rgba.3 *= (p / 100.0).clamp(0.6, 1.0);
+        style.background_rgba.3 *= (p / 100.0).clamp(0.0, 1.0);
     }
 
     if let Some(c) = vars.color("--frame-border") {

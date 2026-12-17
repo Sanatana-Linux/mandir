@@ -576,7 +576,7 @@ impl Default for Sizing {
             font_scale: 1.0,
             bar_font_scale: 1.0,
             // Dark, slightly transparent glass by default.
-            surface_opacity: 88,
+            surface_opacity: 60,
             frame_color: String::new(),
             frame_border_color: String::new(),
             separator_color: String::new(),
