@@ -15,7 +15,7 @@ use mshell_config::schema::config::{
 };
 use reactive_graph::prelude::GetUntracked;
 use relm4::gtk::prelude::*;
-use relm4::{ComponentParts, ComponentSender, SimpleComponent, gtk};
+use relm4::{gtk, ComponentParts, ComponentSender, SimpleComponent};
 
 /// The four tag states, in row order: (label, config-writer).
 const GLYPH_STATES: [(&str, fn(&mut MandirTagsConfig) -> &mut String); 4] = [
@@ -109,7 +109,7 @@ impl SimpleComponent for MandirTagsSettingsModel {
         root.append(&row(
             "setting:/bars/widgets/mandir_tags/display",
             "Show",
-            "All tags, or only the focused and occupied ones (optionally with the next empty tag to open a new one).",
+            "All workspaces, or only the focused and occupied ones (optionally with the next empty workspace to open a new one).",
             &display,
         ));
 
@@ -122,7 +122,7 @@ impl SimpleComponent for MandirTagsSettingsModel {
         root.append(&row(
             "setting:/bars/widgets/mandir_tags/minimap",
             "Minimap",
-            "Draw each tag as a tiny map of its windows' layout (focused, urgent and floating windows tinted; the visible area outlined when the scroller strip runs wider than the screen) instead of its number.",
+            "Draw each workspace as a tiny map of its windows' layout (focused, urgent and floating windows tinted; the visible area outlined when the scroller strip runs wider than the screen) instead of its number.",
             &minimap,
         ));
 
@@ -139,7 +139,7 @@ impl SimpleComponent for MandirTagsSettingsModel {
             root.append(&row(
                 &format!("setting:/bars/widgets/mandir_tags/glyph_{}", state.to_lowercase()),
                 &format!("{state} glyph"),
-                "Text or emoji shown for a tag in this state (e.g. 🌕). Empty shows the tag number.",
+                "Text or emoji shown for a workspace in this state (e.g. 🌕). Empty shows the workspace number.",
                 &entry,
             ));
         }
@@ -154,7 +154,7 @@ impl SimpleComponent for MandirTagsSettingsModel {
             root.append(&row(
                 &format!("setting:/bars/widgets/mandir_tags/accent_{}", state.to_lowercase()),
                 &format!("{state} colour"),
-                "Theme colour for this state: the capsule fill on a focused / urgent tag, the glyph tint on an occupied one. Default keeps the standard look.",
+                "Theme colour for this state: the capsule fill on a focused / urgent workspace, the glyph tint on an occupied one. Default keeps the standard look.",
                 &dd,
             ));
         }

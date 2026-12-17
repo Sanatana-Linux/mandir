@@ -24,8 +24,8 @@
 use mshell_launcher::{LauncherItem, Provider};
 use mshell_mandir_client::read_state_json;
 use nucleo_matcher::{
-    Config, Matcher, Utf32Str,
     pattern::{CaseMatching, Normalization, Pattern},
+    Config, Matcher, Utf32Str,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -92,7 +92,7 @@ impl WindowsProvider {
                 };
                 let tag_num = first_tag_index(c.tags);
                 let description = format!(
-                    "{}{} · tag {}",
+                    "{}{} · workspace {}",
                     c.monitor,
                     if c.focused { " · focused" } else { "" },
                     tag_num + 1

@@ -219,7 +219,7 @@ fn write_files(default_sel: usize, rows: &[(usize, usize)], force: bool) -> Resu
             updated.push('\n');
         }
         updated.push_str(
-            "\n# Per-tag tiling layouts (managed by mshell).\nsource = conf.d/taglayouts.conf\n",
+            "\n# Per-workspace tiling layouts (managed by mshell).\nsource = conf.d/taglayouts.conf\n",
         );
         std::fs::write(&config_conf, updated).map_err(|e| e.to_string())?;
     }
@@ -262,7 +262,7 @@ fn rebuild_rows(
 
     if rows.is_empty() {
         let empty = gtk::Label::new(Some(
-            "No per-tag overrides — every tag uses the default layout above. Add one below.",
+            "No per-workspace overrides — every workspace uses the default layout above. Add one below.",
         ));
         empty.add_css_class("label-small");
         empty.set_halign(gtk::Align::Start);
@@ -272,7 +272,7 @@ fn rebuild_rows(
         return;
     }
 
-    let tag_options: Vec<String> = (1..=MAX_TAGS).map(|t| format!("Tag {t}")).collect();
+    let tag_options: Vec<String> = (1..=MAX_TAGS).map(|t| format!("Workspace {t}")).collect();
     let tag_refs: Vec<&str> = tag_options.iter().map(String::as_str).collect();
 
     for (idx, (tag, lay)) in rows.iter().enumerate() {
@@ -310,7 +310,7 @@ fn rebuild_rows(
         remove.add_css_class("ok-button-flat");
         remove.set_valign(gtk::Align::Center);
         remove.set_tooltip_text(Some(
-            "Remove this override (the tag falls back to the default)",
+            "Remove this override (the workspace falls back to the default)",
         ));
         let s = sender.clone();
         remove.connect_clicked(move |_| {
@@ -365,7 +365,7 @@ impl Component for TagLayoutSettingsModel {
                         },
                         gtk::Label {
                             add_css_class: "settings-hero-subtitle",
-                            set_label: "Pick a default tiling layout, then override individual tags.",
+                            set_label: "Pick a default tiling layout, then override individual workspaces.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,
@@ -394,7 +394,7 @@ impl Component for TagLayoutSettingsModel {
                             gtk::Label {
                                 add_css_class: "label-small",
                                 set_halign: gtk::Align::Start,
-                                set_label: "Used by every tag without an override below.",
+                                set_label: "Used by every workspace without an override below.",
                                 set_xalign: 0.0,
                                 set_wrap: true,
                             },
@@ -411,7 +411,7 @@ impl Component for TagLayoutSettingsModel {
                 gtk::Label {
                     add_css_class: "label-medium-bold",
                     set_halign: gtk::Align::Start,
-                    set_label: "Per-tag overrides",
+                    set_label: "Per-workspace overrides",
                 },
 
                 // Per-tag override rows (rebuilt in init / on add+remove).
@@ -424,7 +424,7 @@ impl Component for TagLayoutSettingsModel {
                 gtk::Button {
                     add_css_class: "ok-button-surface",
                     set_halign: gtk::Align::Start,
-                    set_label: "＋ Add tag",
+                    set_label: "＋ Add workspace",
                     connect_clicked => TagLayoutSettingsInput::AddRow,
                 },
 
@@ -543,7 +543,7 @@ impl Component for TagLayoutSettingsModel {
                     self.rows.push((tag, self.default_sel));
                     rebuild_rows(&widgets.tags_box, &self.rows, &sender);
                 } else {
-                    self.status = "All tags already have an override.".to_string();
+                    self.status = "All workspaces already have an override.".to_string();
                 }
             }
             TagLayoutSettingsInput::RemoveRow(idx) => {

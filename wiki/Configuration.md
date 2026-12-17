@@ -108,7 +108,7 @@ test, so every action mandir accepts is listed.
 
 <!-- BEGIN dispatch-actions: generated from mandir-config/src/actions.rs by `just docs-actions`; do not edit by hand -->
 
-### Tag / Workspace
+### Workspaces
 
 | Action | Arg | Description |
 | --- | --- | --- |

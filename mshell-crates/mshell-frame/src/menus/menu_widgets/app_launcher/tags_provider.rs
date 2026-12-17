@@ -60,7 +60,7 @@ fn snapshot() -> Option<TagSnapshot> {
 
 impl Provider for TagsProvider {
     fn name(&self) -> &str {
-        "Tags"
+        "Workspaces"
     }
 
     fn category(&self) -> &str {
@@ -68,25 +68,32 @@ impl Provider for TagsProvider {
     }
 
     fn handles_search(&self) -> bool {
-        // Don't bleed nine tag rows into the regular app
-        // browse. Reach tags via the `tag` prefix.
+        // Don't bleed nine workspace rows into the regular app
+        // browse. Reach them via the `tag` / `workspace` prefix.
         false
     }
 
     fn handles_command(&self, query: &str) -> bool {
         let q = query.trim_start();
-        q == "tag" || q.starts_with("tag ") || q == "tags" || q.starts_with("tags ")
+        q == "tag"
+            || q.starts_with("tag ")
+            || q == "tags"
+            || q.starts_with("tags ")
+            || q == "workspace"
+            || q.starts_with("workspace ")
+            || q == "workspaces"
+            || q.starts_with("workspaces ")
     }
 
     fn commands(&self) -> Vec<LauncherItem> {
         vec![LauncherItem {
             id: "tags:palette".into(),
-            name: "tag".into(),
-            description: "Switch the focused output to a specific tag (1-9)".into(),
+            name: "workspace".into(),
+            description: "Switch the focused output to a specific workspace (1-9)".into(),
             icon: "view-grid-symbolic".into(),
             icon_is_path: false,
             score: 0.0,
-            provider_name: "Tags".into(),
+            provider_name: "Workspaces".into(),
             usage_key: None,
             on_activate: Rc::new(|| {}),
         }]
@@ -94,10 +101,20 @@ impl Provider for TagsProvider {
 
     fn search(&self, query: &str) -> Vec<LauncherItem> {
         let q = query.trim_start();
-        if !(q == "tag" || q.starts_with("tag ") || q == "tags" || q.starts_with("tags ")) {
+        if !(q == "tag"
+            || q.starts_with("tag ")
+            || q == "tags"
+            || q.starts_with("tags ")
+            || q == "workspace"
+            || q.starts_with("workspace ")
+            || q == "workspaces"
+            || q.starts_with("workspaces "))
+        {
             return Vec::new();
         }
         let filter = q
+            .trim_start_matches("workspaces")
+            .trim_start_matches("workspace")
             .trim_start_matches("tags")
             .trim_start_matches("tag")
             .trim()
@@ -111,12 +128,14 @@ impl Provider for TagsProvider {
 
         (1..=TAG_COUNT)
             .filter(|n| {
-                // Numeric filter — `tag 3` shows only tag 3.
+                // Numeric filter — `tag 3` shows only workspace 3.
                 // Empty filter shows everything.
                 if filter.is_empty() {
                     return true;
                 }
-                filter == n.to_string() || format!("tag {n}").contains(&filter)
+                filter == n.to_string()
+                    || format!("tag {n}").contains(&filter)
+                    || format!("workspace {n}").contains(&filter)
             })
             .enumerate()
             .map(|(idx, n)| {
@@ -146,7 +165,7 @@ impl Provider for TagsProvider {
                 let mask_str = mask.to_string();
                 LauncherItem {
                     id: format!("tags:{n}"),
-                    name: format!("{glyph}Tag {n}"),
+                    name: format!("{glyph}Workspace {n}"),
                     description: descr,
                     // Same glyph regardless of state — the active /
                     // occupied / empty distinction is carried by the
@@ -155,7 +174,7 @@ impl Provider for TagsProvider {
                     icon_is_path: false,
                     // Ordered 1..9; score puts tag 1 at top.
                     score: 200.0 - idx as f64,
-                    provider_name: "Tags".into(),
+                    provider_name: "Workspaces".into(),
                     usage_key: Some(format!("tags:{n}")),
                     on_activate: Rc::new(move || {
                         // In-process `mctl tags <mask>`.
@@ -169,8 +188,9 @@ impl Provider for TagsProvider {
             .collect()
     }
 
-    /// Compositor tab — show the 9 tag rows without the `tag`
-    /// prefix; `filter` narrows to the matching tag number.
+    /// Compositor tab — show the 9 workspace rows without the
+    /// `tag`/`workspace` prefix; `filter` narrows to the matching
+    /// workspace number.
     fn browse(&self, filter: &str) -> Vec<LauncherItem> {
         if filter.is_empty() {
             self.search("tag")

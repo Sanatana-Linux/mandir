@@ -7,7 +7,7 @@
 use crate::compositor_conf::{read_block, write_block};
 use crate::row::Row;
 use relm4::gtk::prelude::*;
-use relm4::{Component, ComponentParts, ComponentSender, gtk};
+use relm4::{gtk, Component, ComponentParts, ComponentSender};
 
 #[derive(Debug)]
 pub(crate) enum WindowRulesInput {
@@ -161,7 +161,7 @@ impl Component for WindowRulesModel {
                     },
                 },
                 #[template] Row {
-                    #[template_child] title { set_label: "Pin to tag" },
+                    #[template_child] title { set_label: "Pin to workspace" },
                     gtk::DropDown {
                         set_valign: gtk::Align::Center,
                         set_model: Some(&model.tags_model),

@@ -53,7 +53,7 @@ pub enum Group {
 impl Group {
     pub const fn label(self) -> &'static str {
         match self {
-            Group::Tag => "Tag / Workspace",
+            Group::Tag => "Workspaces",
             Group::Focus => "Focus",
             Group::Layout => "Layout",
             Group::Scroller => "Scroller",
@@ -66,7 +66,7 @@ impl Group {
 }
 
 pub const ACTIONS: &[Action] = &[
-    // ── Tag / Workspace ─────────────────────────────────────────────
+    // ── Workspaces ──────────────────────────────────────────────────
     Action {
         name: "view",
         aliases: &[],

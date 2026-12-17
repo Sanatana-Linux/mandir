@@ -20,7 +20,7 @@ use mshell_config::schema::config::{
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk::glib;
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
-use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Controller, gtk};
+use relm4::{gtk, Component, ComponentController, ComponentParts, ComponentSender, Controller};
 
 use crate::mandir_tags_settings::MandirTagsSettingsModel;
 
@@ -53,7 +53,7 @@ impl BarPillKind {
             Self::KeyboardLayout => "Keyboard Layout",
             Self::Keymode => "Keymode",
             Self::Logout => "Logout",
-            Self::MandirTags => "Mandir Tags",
+            Self::MandirTags => "Mandir Workspaces",
             Self::ScrollerRibbon => "Scroller Ribbon",
             Self::Scratchpads => "Scratchpads",
             Self::Reboot => "Reboot",
@@ -67,7 +67,7 @@ impl BarPillKind {
     fn description(self) -> &'static str {
         match self {
             Self::ActiveWindow => {
-                "Shows the title of the currently focused window. Click to cycle through windows on the active tag."
+                "Shows the title of the currently focused window. Click to cycle through windows on the active workspace."
             }
             Self::AudioVisualizer => {
                 "Live audio spectrum — a strip of bars driven by the `cava` CLI (raw mode). Pulses with whatever is playing; sits as a flat resting strip on silence. Needs `cava` installed."
@@ -86,7 +86,7 @@ impl BarPillKind {
             }
             Self::Logout => "Logs out of the session. Confirms with a dialog.",
             Self::MandirTags => {
-                "1–9 tag pills with focus / occupied / urgent states. Click to switch tags, scroll to cycle. Optionally shows only the tags in use, a glyph and theme colour per state, a tiny map of each tag's windows, and the active tag's windows as clickable app icons."
+                "1–9 workspace pills with focus / occupied / urgent states. Click to switch workspaces, scroll to cycle. Optionally shows only the workspaces in use, a glyph and theme colour per state, a tiny map of each workspace's windows, and the active workspace's windows as clickable app icons."
             }
             Self::ScrollerRibbon => {
                 "One small segment per column of the focused output's scroller strip: lit inside the viewport, accented for the focused column, dim when scrolled off, with ‹N / N› counts of the columns hidden on each side. Click a segment to focus that column; scroll over the pill to move focus left / right. Hidden outside the scroller layout."
@@ -217,7 +217,7 @@ impl Component for BarPillSettingsModel {
                             gtk::Label {
                                 add_css_class: "label-small",
                                 set_halign: gtk::Align::Start,
-                                set_label: "Show the active tag's windows as app icons after the tags. Click an icon to focus that window.",
+                                set_label: "Show the active workspace's windows as app icons after the workspace pills. Click an icon to focus that window.",
                                 set_hexpand: true,
                                 set_xalign: 0.0,
                                 set_wrap: true,

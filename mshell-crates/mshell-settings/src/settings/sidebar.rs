@@ -120,7 +120,7 @@ pub(super) const SIDEBAR: &[SidebarEntry] = &[
     Page {
         route: "summon",
         icon: "workspace-symbolic",
-        label: "Tags",
+        label: "Workspaces",
     },
     Page {
         route: "behaviour",
@@ -140,7 +140,7 @@ pub(super) const SIDEBAR: &[SidebarEntry] = &[
     Page {
         route: "tag_rules",
         icon: "window-symbolic",
-        label: "Tag Rules",
+        label: "Workspace Rules",
     },
     Section {
         name: "Input",

@@ -564,8 +564,35 @@ mod tests {
         std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
 
+    /// Directories of the utilities SCRIPT needs (sh, grep, timeout, cut,
+    /// tail, basename), resolved from this test process's own PATH. A
+    /// hardcoded `/usr/bin:/bin` does not exist as a utility home on
+    /// NixOS, where every tool lives in /nix/store — the script then died
+    /// on `grep: command not found` and every probe "failed".
+    fn util_path() -> String {
+        let mut dirs: Vec<String> = Vec::new();
+        for util in ["sh", "grep", "timeout", "cut", "tail", "basename"] {
+            if let Ok(out) = Command::new("sh")
+                .arg("-c")
+                .arg(format!("command -v {util}"))
+                .output()
+                && let Some(s) = String::from_utf8(out.stdout).ok()
+            {
+                let s = s.trim().to_string();
+                if !s.is_empty() && let Some(parent) = Path::new(&s).parent() {
+                    let d = parent.display().to_string();
+                    if !dirs.contains(&d) {
+                        dirs.push(d);
+                    }
+                }
+            }
+        }
+        dirs.join(":")
+    }
+
     /// Run [`SCRIPT`] with a fake `$HOME` whose `~/.local/bin` holds the
-    /// given agents; `/usr/bin:/bin` stays on PATH for sh, grep, timeout.
+    /// given agents; the resolved utility directories stay on PATH for
+    /// sh, grep, timeout.
     fn run_script(agents: &[(&str, &str)], probe: bool, order: &[&str]) -> String {
         let home = tempfile::tempdir().unwrap();
         let bin = home.path().join(".local/bin");
@@ -579,7 +606,7 @@ mod tests {
                     .skip(1),
             )
             .env("HOME", home.path())
-            .env("PATH", "/usr/bin:/bin")
+            .env("PATH", util_path())
             .stdin(std::process::Stdio::null())
             .output()
             .unwrap();

@@ -183,7 +183,7 @@ impl FlatpakBackgroundMenuWidgetModel {
         } else if s.apps.is_empty() {
             "Every running Flatpak app has a window.".to_string()
         } else {
-            "Running, but with no window on any tag. Stop ends the app's sandbox (flatpak kill)."
+            "Running, but with no window on any workspace. Stop ends the app's sandbox (flatpak kill)."
                 .to_string()
         });
     }

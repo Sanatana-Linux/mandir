@@ -1773,6 +1773,10 @@ fn should_auto_close_after_activation(id: &str) -> bool {
     // "Google search", etc. immediately reveals the real result set.
     if id.starts_with("providers:")
         || id.starts_with("websearch:engine:")
+        // The archpkgs community plugin seeds the search entry with a
+        // package-search query; selecting it must keep the launcher open
+        // so the result set appears.
+        || id.starts_with("archpkgs:")
         // `ai`: asking (and the answer streaming in) happens in place.
         || matches!(id, "ai:ask" | "ai:state" | "ai:hint")
     {
@@ -1815,6 +1819,8 @@ fn seeded_text_uses_explicit_provider(text: &str) -> bool {
                 | "pass"
                 | "tag"
                 | "tags"
+                | "workspace"
+                | "workspaces"
                 | "win"
                 | "windows"
                 | "player"

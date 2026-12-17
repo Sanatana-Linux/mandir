@@ -4,7 +4,7 @@
 use crate::compositor_conf::{read_block, write_block};
 use crate::row::Row;
 use relm4::gtk::prelude::*;
-use relm4::{Component, ComponentParts, ComponentSender, gtk};
+use relm4::{gtk, Component, ComponentParts, ComponentSender};
 
 #[derive(Debug)]
 pub(crate) enum TagRulesInput {
@@ -41,7 +41,7 @@ fn rebuild_list(model: &TagRulesModel, sender: &ComponentSender<TagRulesModel>) 
     if model.rules.is_empty() {
         let row = gtk::ListBoxRow::new();
         row.set_selectable(false);
-        let lbl = gtk::Label::new(Some("No tag rules yet."));
+        let lbl = gtk::Label::new(Some("No workspace rules yet."));
         lbl.add_css_class("label-small");
         lbl.set_halign(gtk::Align::Start);
         lbl.set_margin_top(8);
@@ -114,10 +114,10 @@ impl Component for TagRulesModel {
                     gtk::Box {
                         set_orientation: gtk::Orientation::Vertical,
                         set_valign: gtk::Align::Center,
-                        gtk::Label { add_css_class: "settings-hero-title", set_label: "Tag Rules", set_halign: gtk::Align::Start },
+                        gtk::Label { add_css_class: "settings-hero-title", set_label: "Workspace Rules", set_halign: gtk::Align::Start },
                         gtk::Label {
                             add_css_class: "settings-hero-subtitle",
-                            set_label: "Pin a tag to a monitor and/or give it a layout, master factor or master count. Applied live via mctl reload.",
+                            set_label: "Pin a workspace to a monitor and/or give it a layout, master factor or master count. Applied live via mctl reload.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,
@@ -132,7 +132,7 @@ impl Component for TagRulesModel {
                     set_orientation: gtk::Orientation::Vertical,
 
                 #[template] Row {
-                    #[template_child] title { set_label: "Tag" },
+                    #[template_child] title { set_label: "Workspace" },
                     gtk::DropDown {
                         set_valign: gtk::Align::Center,
                         set_model: Some(&model.tags_model),

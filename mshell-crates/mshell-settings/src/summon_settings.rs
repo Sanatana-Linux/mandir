@@ -20,9 +20,9 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use relm4::gtk::prelude::*;
-use relm4::{Component, ComponentParts, ComponentSender, gtk};
+use relm4::{gtk, Component, ComponentParts, ComponentSender};
 
-use crate::keybinds_settings::{Bind, load_binds, persist};
+use crate::keybinds_settings::{load_binds, persist, Bind};
 
 const TAG_CHOICES: [&str; 10] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "All"];
 const ACTION_CHOICES: [&str; 2] = ["Move here", "Toggle"];
@@ -106,12 +106,12 @@ impl Component for SummonSettingsModel {
                         set_valign: gtk::Align::Center,
                         gtk::Label {
                             add_css_class: "settings-hero-title",
-                            set_label: "Tags",
+                            set_label: "Workspaces",
                             set_halign: gtk::Align::Start,
                         },
                         gtk::Label {
                             add_css_class: "settings-hero-subtitle",
-                            set_label: "Tag-related keybinds: summon an app to the current tag, and move the focused window onto a tag. Saved as keybinds; live via mctl reload.",
+                            set_label: "Workspace-related keybinds: summon an app to the current workspace, and move the focused window onto a workspace. Saved as keybinds; live via mctl reload.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,
@@ -127,7 +127,7 @@ impl Component for SummonSettingsModel {
                 },
                 gtk::Label {
                     add_css_class: "label-small",
-                    set_label: "Bind a key to bring an app to the current tag — or launch it if it isn't open. App ID is a regex (“^Spotify$” exact, “^(discord|WebCord)$” alternatives). Title optional; command runs only when no match is open.",
+                    set_label: "Bind a key to bring an app to the current workspace — or launch it if it isn't open. App ID is a regex (“^Spotify$” exact, “^(discord|WebCord)$” alternatives). Title optional; command runs only when no match is open.",
                     set_halign: gtk::Align::Start,
                     set_xalign: 0.0,
                     set_wrap: true,
@@ -160,12 +160,12 @@ impl Component for SummonSettingsModel {
                 // ── Move window to a tag ───────────────────────────
                 gtk::Label {
                     add_css_class: "label-large-bold",
-                    set_label: "Move window to a tag",
+                    set_label: "Move window to a workspace",
                     set_halign: gtk::Align::Start,
                 },
                 gtk::Label {
                     add_css_class: "label-small",
-                    set_label: "Bind a key to send the focused window to a tag (“Move here”) or add/remove it from a tag (“Toggle” — a window can live on several tags at once).",
+                    set_label: "Bind a key to send the focused window to a workspace (“Move here”) or add/remove it from a workspace (“Toggle” — a window can live on several workspaces at once).",
                     set_halign: gtk::Align::Start,
                     set_xalign: 0.0,
                     set_wrap: true,
@@ -177,7 +177,7 @@ impl Component for SummonSettingsModel {
                     gtk::Label { set_label: "Mod", set_width_request: 110, set_xalign: 0.0, add_css_class: "label-small" },
                     gtk::Label { set_label: "Key", set_width_request: 60, set_xalign: 0.0, add_css_class: "label-small" },
                     gtk::Label { set_label: "Action", set_hexpand: true, set_xalign: 0.0, add_css_class: "label-small" },
-                    gtk::Label { set_label: "Tag", set_hexpand: true, set_xalign: 0.0, add_css_class: "label-small" },
+                    gtk::Label { set_label: "Workspace", set_hexpand: true, set_xalign: 0.0, add_css_class: "label-small" },
                     gtk::Label { set_label: "", set_width_request: 36 },
                 },
                 #[name = "tag_list"]
@@ -188,7 +188,7 @@ impl Component for SummonSettingsModel {
                 gtk::Button {
                     set_halign: gtk::Align::Start,
                     add_css_class: "ok-button-surface",
-                    set_label: "＋ Add tag key",
+                    set_label: "＋ Add workspace key",
                     connect_clicked => SummonSettingsInput::AddTag,
                 },
             },
@@ -342,7 +342,11 @@ impl SummonSettingsModel {
 
 // ── Conversions between the friendly Tag dropdown and the raw mask ──────────
 fn tag_index_to_mask(i: u32) -> u32 {
-    if i >= 9 { u32::MAX } else { 1 << i }
+    if i >= 9 {
+        u32::MAX
+    } else {
+        1 << i
+    }
 }
 fn mask_to_tag_index(mask: u32) -> u32 {
     if mask == u32::MAX {
@@ -354,7 +358,11 @@ fn mask_to_tag_index(mask: u32) -> u32 {
     }
 }
 fn index_to_action(i: u32) -> &'static str {
-    if i == 1 { "toggletag" } else { "tag" }
+    if i == 1 {
+        "toggletag"
+    } else {
+        "tag"
+    }
 }
 fn action_to_index(a: &str) -> u32 {
     if a.eq_ignore_ascii_case("toggletag") {

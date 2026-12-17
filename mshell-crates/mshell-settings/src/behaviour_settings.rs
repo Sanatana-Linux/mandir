@@ -4,7 +4,7 @@
 use crate::compositor_conf::{read_bool, read_f64, read_int, read_raw, set_and_reload};
 use crate::row::Row;
 use relm4::gtk::prelude::*;
-use relm4::{Component, ComponentParts, ComponentSender, gtk};
+use relm4::{gtk, Component, ComponentParts, ComponentSender};
 
 #[derive(Debug)]
 pub(crate) enum BehaviourInput {
@@ -85,8 +85,8 @@ const CORNER_ACTIONS: &[(&str, &str)] = &[
     ("Zoom to master", "zoom"),
     ("Cycle layout", "switch_layout"),
     ("Toggle gaps", "togglegaps"),
-    ("Previous tag", "viewtoleft"),
-    ("Next tag", "viewtoright"),
+    ("Previous workspace", "viewtoleft"),
+    ("Next workspace", "viewtoright"),
 ];
 
 /// Build a hot-corner action dropdown from the current config value:
@@ -193,17 +193,17 @@ impl Component for BehaviourModel {
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("exchange_cross_monitor", s.is_active())) } },
                     #[template] Row {
                         set_widget_name: "setting:conf:focus_cross_tag",
-                        #[template_child] title { set_label: "Let focus cross tags" },
+                        #[template_child] title { set_label: "Let focus cross workspaces" },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.focus_cross_tag,
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("focus_cross_tag", s.is_active())) } },
                     #[template] Row {
                         set_widget_name: "setting:conf:view_current_to_back",
-                        #[template_child] title { set_label: "Super+N on the same tag returns to previous" },
+                        #[template_child] title { set_label: "Super+N on the same workspace returns to previous" },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.view_current_to_back,
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("view_current_to_back", s.is_active())) } },
                     #[template] Row {
                         set_widget_name: "setting:conf:tag_gather",
-                        #[template_child] title { set_label: "Compact tags to close gaps (renumber on every arrange)" },
+                        #[template_child] title { set_label: "Compact workspaces to close gaps (renumber on every arrange)" },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.tag_gather,
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("tag_gather", s.is_active())) } },
                     #[template] Row {
@@ -226,7 +226,7 @@ impl Component for BehaviourModel {
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("drag_tile_to_tile", s.is_active())) } },
                     #[template] Row {
                         set_widget_name: "setting:conf:mosaic_auto_overflow_tag",
-                        #[template_child] title { set_label: "Mosaic: move overflowing windows to an empty tag" },
+                        #[template_child] title { set_label: "Mosaic: move overflowing windows to an empty workspace" },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.mosaic_auto_overflow_tag,
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("mosaic_auto_overflow_tag", s.is_active())) } },
                     #[template] Row {
@@ -347,7 +347,7 @@ impl Component for BehaviourModel {
                     #[template] Row {
                         set_widget_name: "setting:conf:minimize_restore_in_place",
                         #[template_child] title { set_label: "Restore minimized windows in place" },
-                        #[template_child] desc { set_label: "Off: a restored window comes to the tag you are on. On: it goes back to its own tag and the view follows." },
+                        #[template_child] desc { set_label: "Off: a restored window comes to the workspace you are on. On: it goes back to its own workspace and the view follows." },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.minimize_restore_in_place,
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("minimize_restore_in_place", s.is_active())) } },
                 },
@@ -361,7 +361,7 @@ impl Component for BehaviourModel {
                     #[template] Row {
                         set_widget_name: "setting:conf:session_restore_windows",
                         #[template_child] title { set_label: "Restore windows with the session" },
-                        #[template_child] desc { set_label: "Loading the saved session also moves open windows back to their saved monitor and tag, and relaunches saved apps that aren't open. Never closes windows." },
+                        #[template_child] desc { set_label: "Loading the saved session also moves open windows back to their saved monitor and workspace, and relaunches saved apps that aren't open. Never closes windows." },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.session_restore_windows,
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("session_restore_windows", s.is_active())) } },
                     #[template] Row {
@@ -373,14 +373,14 @@ impl Component for BehaviourModel {
                     #[template] Row {
                         set_widget_name: "setting:conf:session_auto_add",
                         #[template_child] title { set_label: "Add new apps to the saved session" },
-                        #[template_child] desc { set_label: "An app you open that the saved session doesn't list yet is added on the tag it opened on." },
+                        #[template_child] desc { set_label: "An app you open that the saved session doesn't list yet is added on the workspace it opened on." },
                         gtk::Switch { set_valign: gtk::Align::Center, set_active: model.session_auto_add,
                             connect_active_notify[sender] => move |s| sender.input(BehaviourInput::SetBool("session_auto_add", s.is_active())) } },
                     // An action, not a setting: no `setting:` row tag (those
                     // must name a config field the page's Defaults covers).
                     #[template] Row {
                         #[template_child] title { set_label: "Save the session now" },
-                        #[template_child] desc { set_label: "Record every monitor's tags and layouts and each open window's place (session_save)." },
+                        #[template_child] desc { set_label: "Record every monitor's workspaces and layouts and each open window's place (session_save)." },
                         gtk::Button { set_valign: gtk::Align::Center, set_label: "Save", add_css_class: "ok-button-surface",
                             connect_clicked => move |_| mshell_mandir_client::ctl::dispatch_detached("session_save", &[]) } },
                 },

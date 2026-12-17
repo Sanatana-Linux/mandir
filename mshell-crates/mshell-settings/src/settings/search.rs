@@ -57,7 +57,7 @@ pub(super) const PAGE_KEYWORDS: &[(&str, &str)] = &[
     ),
     (
         "summon",
-        "tags tag apps summon bring here mango-here app hotkey per-tag launch app-id workspace move window to tag toggletag tag key",
+        "tags tag workspaces workspace apps summon bring here mango-here app hotkey per-tag launch app-id move window to tag toggletag key",
     ),
     (
         "input",
@@ -95,7 +95,7 @@ pub(super) const PAGE_KEYWORDS: &[(&str, &str)] = &[
     ),
     (
         "tag_rules",
-        "tag rule tagrule pin monitor home layout mfact master nmaster workspace",
+        "tag rule tagrule workspaces workspace pin monitor home layout mfact master nmaster",
     ),
     (
         "startup_env",
@@ -291,6 +291,9 @@ pub(super) const SEARCH_ALIASES: &[(&str, &str)] = &[
     ("layerrule", "layer_rules"),
     ("tag rules", "tag_rules"),
     ("tagrule", "tag_rules"),
+    ("workspace rules", "tag_rules"),
+    ("workspaces", "summon"),
+    ("workspace", "summon"),
     ("startup", "startup_env"),
     ("scripts", "startup_env"),
     ("autostart", "startup_env"),
@@ -310,6 +313,7 @@ pub(super) const SEARCH_ALIASES: &[(&str, &str)] = &[
     ("input", "input"),
     ("keybinds", "keybinds"),
     ("tag apps", "summon"),
+    ("workspace apps", "summon"),
     ("summon", "summon"),
     ("launcher", "launcher"),
     ("menus", "menus"),
@@ -343,7 +347,7 @@ pub(super) const SEARCH_ALIASES: &[(&str, &str)] = &[
 
 #[cfg(test)]
 mod registry_tests {
-    use super::{PAGE_KEYWORDS, SEARCH_ALIASES, keywords_for};
+    use super::{keywords_for, PAGE_KEYWORDS, SEARCH_ALIASES};
     use std::collections::HashSet;
 
     #[test]

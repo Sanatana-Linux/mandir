@@ -134,7 +134,7 @@ impl Component for WallpaperSettingsModel {
                         },
                         gtk::Label {
                             add_css_class: "settings-hero-subtitle",
-                            set_label: "Per-tag wallpaper assignment with optional rotation and source directory.",
+                            set_label: "Per-workspace wallpaper assignment with optional rotation and source directory.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,

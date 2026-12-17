@@ -513,7 +513,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 
 <!-- BEGIN dispatch-actions: generated from mandir-config/src/actions.rs by `just docs-actions`; do not edit by hand -->
 
-### Tag / Workspace
+### Workspaces
 
 | Action | Arg | Description |
 | --- | --- | --- |

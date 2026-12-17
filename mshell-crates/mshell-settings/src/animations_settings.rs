@@ -517,8 +517,8 @@ impl Component for AnimationsSettingsModel {
                     #[template]
                     Row {
                         set_widget_name: "setting:conf:animation_duration_tag",
-                        #[template_child] title { set_label: "Tag-switch duration" },
-                        #[template_child] desc { set_label: "How long a window fades/slides when it moves to another tag or monitor (ms)." },
+                        #[template_child] title { set_label: "Workspace-switch duration" },
+                        #[template_child] desc { set_label: "How long a window fades/slides when it moves to another workspace or monitor (ms)." },
                         gtk::SpinButton {
                             set_valign: gtk::Align::Center,
                             #[watch]

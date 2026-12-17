@@ -186,7 +186,7 @@ pub(super) fn print_status_rich(state: &serde_json::Value, output_filter: Option
             }
             row.push_str(&cell);
         }
-        println!("    {dim}tags{reset}: {row}");
+        println!("    {dim}workspaces{reset}: {row}");
     }
 
     if printed_any {

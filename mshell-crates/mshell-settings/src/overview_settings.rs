@@ -239,7 +239,7 @@ impl Component for OverviewSettingsModel {
                         set_widget_name: "setting:conf:scroller_overview_zoom",
                         #[template_child] title { set_label: "Zoom" },
                         #[template_child] desc {
-                            set_label: "Mini-desktop size = screen × zoom. Lower fits more tags on screen.",
+                            set_label: "Mini-desktop size = screen × zoom. Lower fits more workspaces on screen.",
                         },
                         gtk::SpinButton {
                             set_valign: gtk::Align::Center,
@@ -257,7 +257,7 @@ impl Component for OverviewSettingsModel {
                     Row {
                         set_widget_name: "setting:conf:scroller_overview_gap",
                         #[template_child] title { set_label: "Gap" },
-                        #[template_child] desc { set_label: "Vertical gap between tag cells, in pixels." },
+                        #[template_child] desc { set_label: "Vertical gap between workspace cells, in pixels." },
                         gtk::SpinButton {
                             set_valign: gtk::Align::Center,
                             set_range: (0.0, 300.0),
@@ -275,7 +275,7 @@ impl Component for OverviewSettingsModel {
                         set_widget_name: "setting:conf:scroller_overview_loop",
                         #[template_child] title { set_label: "Loop" },
                         #[template_child] desc {
-                            set_label: "Wrap around: scrolling past the last tag continues to the first (and back), instead of stopping at the ends.",
+                            set_label: "Wrap around: scrolling past the last workspace continues to the first (and back), instead of stopping at the ends.",
                         },
                         gtk::Switch {
                             set_valign: gtk::Align::Center,
@@ -528,7 +528,7 @@ impl Component for OverviewSettingsModel {
             },
             backdrop_image: cfg.overview_backdrop_image.clone().unwrap_or_default(),
             style_model: gtk::StringList::new(&["Scroller (Recommended)", "Grid"]),
-            cycle_model: gtk::StringList::new(&["Most recent (MRU)", "Tag order", "Mixed"]),
+            cycle_model: gtk::StringList::new(&["Most recent (MRU)", "Workspace order", "Mixed"]),
         };
         let widgets = view_output!();
         ComponentParts { model, widgets }
