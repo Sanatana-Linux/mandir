@@ -1047,7 +1047,11 @@ pub struct Config {
     pub tag_gather: bool,
 
     // scratchpad
+    /// Default scratchpad size as a fraction of the output's width
+    /// (`0.7` = 70 %); 0 leaves the window's own width.
     pub scratchpad_width_ratio: f32,
+    /// Default scratchpad size as a fraction of the output's height
+    /// (`0.7` = 70 %); 0 leaves the window's own height.
     pub scratchpad_height_ratio: f32,
     pub single_scratchpad: bool,
 
@@ -1463,8 +1467,8 @@ impl Default for Config {
             tag_carousel: false,
             tag_gather: false,
 
-            scratchpad_width_ratio: 0.8,
-            scratchpad_height_ratio: 0.9,
+            scratchpad_width_ratio: 0.7,
+            scratchpad_height_ratio: 0.7,
             single_scratchpad: true,
 
             session_restore_windows: false,

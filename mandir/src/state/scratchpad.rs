@@ -65,6 +65,33 @@ impl MatchOp {
     }
 }
 
+/// Place a scratchpad of `w` × `h` inside `work_area`. Its top edge follows
+/// the focused window's top edge and it is centred horizontally over that
+/// window, clamped so it stays fully on-screen. With no focused window
+/// (`None`) it sits top-centre of the work area.
+pub(crate) fn place_scratchpad_geom(
+    work_area: Rect,
+    w: i32,
+    h: i32,
+    focus_anchor: Option<Rect>,
+) -> Rect {
+    let width = w.max(100);
+    let height = h.max(100);
+    let max_x = (work_area.x + work_area.width - width).max(work_area.x);
+    let max_y = (work_area.y + work_area.height - height).max(work_area.y);
+    let (x, y) = match focus_anchor {
+        Some(anchor) if anchor.width > 0 && anchor.height > 0 => (
+            (anchor.x + (anchor.width - width) / 2).clamp(work_area.x, max_x),
+            anchor.y.clamp(work_area.y, max_y),
+        ),
+        _ => (
+            (work_area.x + (work_area.width - width) / 2).clamp(work_area.x, max_x),
+            work_area.y,
+        ),
+    };
+    Rect::new(x, y, width, height)
+}
+
 impl MandirState {
     /// Find the index of the first client whose `app_id` matches `name`
     /// (regex; same matcher as windowrule appid) and, if `title` is
@@ -104,10 +131,9 @@ impl MandirState {
         None
     }
 
-    /// Bring a scratchpad client onto the active tagset and centre it
-    /// at its `float_geom` (already populated by the windowrule's
-    /// width/height/offsetx/offsety, or falls back to the
-    /// `scratchpad_*_ratio` config defaults).
+    /// Bring a scratchpad client onto the active tagset, sized from the
+    /// default ratios and anchored to the top of the focused window
+    /// (centred horizontally over it), then focus it.
     fn show_scratchpad_client(&mut self, idx: usize) {
         if idx >= self.clients.len() {
             return;
@@ -141,19 +167,28 @@ impl MandirState {
         if target_mon_idx >= self.monitors.len() {
             return;
         }
-        // Apply the migration before reading work_area / tagset so
-        // the scratchpad rect is centred on its new home.
         self.clients[idx].monitor = target_mon_idx;
         let work_area = self.monitors[target_mon_idx].work_area;
         let active_tagset = self.monitors[target_mon_idx].current_tagset();
 
-        // Re-centre the float_geom on the target monitor's work
-        // area while preserving the rule-supplied size+offset. The
-        // windowrule's offsetx/offsety is a hint about *where on
-        // the active monitor* the scratchpad should sit, not an
-        // absolute screen position — using the absolute coords
-        // baked at first-map time would put the panel on whichever
-        // monitor it was originally arranged for.
+        // Anchor the scratchpad's top edge to the currently focused window
+        // on this output (the monitor's selected client), falling back to
+        // the top of the work area when nothing is focused on it. Read
+        // before mutating the scratchpad client or focus below.
+        let focus_anchor = self
+            .monitors
+            .get(target_mon_idx)
+            .and_then(|m| m.selected)
+            .filter(|&sel| sel != idx)
+            .and_then(|sel| self.clients.get(sel))
+            .filter(|c| {
+                c.monitor == target_mon_idx
+                    && c.geom.width > 0
+                    && c.geom.height > 0
+                    && c.is_visible_on(target_mon_idx, active_tagset)
+            })
+            .map(|c| c.geom);
+
         // A minimized window promoted to a scratchpad (a named-scratchpad
         // bind matching it) drops its minimized order / X11 hidden hint.
         self.clear_minimized(idx);
@@ -199,19 +234,12 @@ impl MandirState {
                 },
             )
         };
-        // Recentre on the active monitor's work area, then layer
-        // the rule's offset on top so user-tuned positioning still
-        // applies (the user has e.g. `offsety:-100` on
-        // dropdown-terminal so it docks near the top of whatever
-        // monitor it lands on).
-        let center_x = work_area.x + (work_area.width - w) / 2;
-        let center_y = work_area.y + (work_area.height - h) / 2;
-        c.float_geom = Rect {
-            x: center_x,
-            y: center_y,
-            width: w.max(100),
-            height: h.max(100),
-        };
+        // Place the panel inside the target monitor's work area: top edge
+        // at the focused window's top edge, horizontally centred over that
+        // window (clamped on-screen); with no focused window, top-centre of
+        // the work area. The default 0.7 ratios make it 70% × 70% of the
+        // work area.
+        c.float_geom = place_scratchpad_geom(work_area, w, h, focus_anchor);
         c.geom = c.float_geom;
         c.tags = active_tagset; // join the current tagset
 
@@ -646,5 +674,34 @@ impl MandirState {
         if let Some(i) = target {
             self.switch_scratchpad_state(i);
         }
+    }
+}
+
+#[cfg(test)]
+mod geom_tests {
+    use super::*;
+
+    #[test]
+    fn scratchpad_anchors_top_of_focused_window_and_centres_over_it() {
+        let area = Rect::new(0, 0, 1920, 1080);
+        let focused = Rect::new(40, 36, 1840, 1000);
+        let g = place_scratchpad_geom(area, 1344, 756, Some(focused));
+        assert_eq!(g, Rect::new(40 + (1840 - 1344) / 2, 36, 1344, 756));
+    }
+
+    #[test]
+    fn scratchpad_geometry_clamps_inside_the_work_area() {
+        let area = Rect::new(0, 0, 1920, 1080);
+        // Anchor touches the right edge and sits low: the panel shifts in.
+        let focused = Rect::new(1860, 1000, 60, 60);
+        let g = place_scratchpad_geom(area, 1344, 756, Some(focused));
+        assert_eq!(g, Rect::new(1920 - 1344, 1080 - 756, 1344, 756));
+    }
+
+    #[test]
+    fn scratchpad_without_focus_sits_top_centre() {
+        let area = Rect::new(0, 0, 1920, 1080);
+        let g = place_scratchpad_geom(area, 1344, 756, None);
+        assert_eq!(g, Rect::new((1920 - 1344) / 2, 0, 1344, 756));
     }
 }
