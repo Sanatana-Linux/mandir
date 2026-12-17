@@ -20,7 +20,7 @@
     min-height: 20px;
 
     > * {
-        padding: var(--space-1) var(--space-2);
+        padding: var(--space-1) 0;
     }
 }
 
@@ -30,7 +30,7 @@
     min-height: 20px;
 
     > * {
-        padding: var(--space-1) var(--space-2);
+        padding: var(--space-1) 0;
     }
 }
 
@@ -222,9 +222,20 @@
 // is ONE uniform rounded rectangle spanning the whole pill.
 .bar .bar-pill-std {
     min-height: 28px;
+    // Rounded rectangle, not a circle: every bar button keeps horizontal
+    // breathing room around its content (icon / label / cluster) and grows
+    // to fit that content instead of clipping it.
+    padding: 0 var(--space-3);
     border-radius: var(--radius-widget);
     background-color: transparent;
     transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+// The tag row's own buttons carry their padding (each tag is a button), so
+// the row container itself needs none horizontally.
+.bar .bar-pill-std.mandir-tags-bar-widget {
+    padding-left: 0;
+    padding-right: 0;
 }
 
 // Uniform HEIGHT. The inconsistency was vertical: icon-button pills + the tag
@@ -232,15 +243,26 @@
 // because their inner buttons/boxes carried their own min-height + vertical
 // padding. Zero that inner vertical sizing so every pill collapses to the
 // root's single 28px — which makes every hover box the same height + shape.
-// (Horizontal padding is left alone, so width still follows content.)
+// Descendant-only (`> * *`) so a pill root that is itself a button keeps its
+// own min-height / rounded-rectangle padding.
 .bar .bar-pill-std > *,
-.bar .bar-pill-std button,
-.bar .bar-pill-std box {
+.bar .bar-pill-std > * * {
     min-height: 0;
     padding-top: 0;
     padding-bottom: 0;
     margin-top: 0;
     margin-bottom: 0;
+}
+
+// Icon buttons nested inside a pill container (dock items, app launcher,
+// tray items) keep their own rounded-rectangle hit box with horizontal
+// padding around the icon instead of a tight square.
+.bar .mandir-dock-item button.ok-bar-widget,
+.bar .app-launcher-bar-widget button.ok-bar-widget,
+.bar .system-tray-bar-widget button.ok-bar-widget {
+    min-height: 28px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-widget);
 }
 
 .bar .bar-pill-std:hover {
