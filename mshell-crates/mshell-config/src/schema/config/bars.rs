@@ -42,7 +42,13 @@ impl Default for Bars {
         Self {
             frame: Frame::default(),
             widgets: BarWidgets::default(),
+            // The system bar sits at the bottom of each screen; the top
+            // bar starts empty and disabled.
             top_bar: HorizontalBar {
+                enabled: false,
+                ..HorizontalBar::default()
+            },
+            bottom_bar: HorizontalBar {
                 enabled: true,
                 minimum_height: 0,
                 reveal_by_default: true,
@@ -63,7 +69,6 @@ impl Default for Bars {
                 ],
                 hidden_widgets: Vec::new(),
             },
-            bottom_bar: HorizontalBar::default(),
             islands: false,
             slide_duration_ms: default_bar_slide_ms(),
         }

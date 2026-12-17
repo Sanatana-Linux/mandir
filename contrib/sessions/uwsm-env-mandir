@@ -17,3 +17,13 @@
 # (language toolchains, plugin managers, …) belong in the per-user
 # ~/.config/uwsm/env, which uwsm sources at higher priority.
 export PATH="${HOME}/.local/bin:${HOME}/bin:${PATH}"
+
+# mandir is a Wayland session. A systemd user manager that outlived an X
+# session (awesome, xfce) still carries GDK_BACKEND=x11 & co., and uwsm
+# copies that into this session: GTK then runs on XWayland, gtk4-layer-shell
+# cannot attach, and mshell's bar/menus/wizard become plain tiled windows
+# that ignore clicks. Prefer Wayland explicitly, with X11 as fallback.
+export GDK_BACKEND=wayland,x11
+export QT_QPA_PLATFORM="wayland;xcb"
+export SDL_VIDEODRIVER=wayland,x11
+export MOZ_ENABLE_WAYLAND=1

@@ -1,4 +1,4 @@
-use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
+use crate::json_struct::{color, Base16, Colors, MShell, MatugenTheme, Palettes};
 
 /// Sanatana Linux — the mandir default scheme.
 ///
@@ -8,8 +8,8 @@ use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
 /// with Monokai-Pro-derived accents (base08–base0F). The Material
 /// slots map onto the ramp by role: surfaces walk base00→base02,
 /// containers step through base01/base02, on-surface text is base05,
-/// muted text is base04, outlines are base03, primary is the violet
-/// base0E, secondary the red base08, tertiary the cyan base0C and
+/// muted text is base04, outlines are base03, primary (the accent)
+/// is the grey base04, secondary the red base08, tertiary the cyan base0C and
 /// error base08.
 pub fn sanatana_linux(mshell: MShell) -> MatugenTheme {
     // base16 ramp (sanatana-linux)
@@ -66,8 +66,8 @@ pub fn sanatana_linux(mshell: MShell) -> MatugenTheme {
             surface_container_lowest: color(B00),
             inverse_surface: color(B05),
             inverse_on_surface: color(B00),
-            surface_tint: color(B0E),
-            primary: color(B0E),
+            surface_tint: color(B04),
+            primary: color(B04),
             on_primary: color(B00),
             primary_container: color(B02),
             on_primary_container: color(B06),
@@ -88,8 +88,8 @@ pub fn sanatana_linux(mshell: MShell) -> MatugenTheme {
             background: color(B00),
             on_background: color(B05),
             inverse_primary: color(B02),
-            primary_fixed: color(B0E),
-            primary_fixed_dim: color(B0D),
+            primary_fixed: color(B04),
+            primary_fixed_dim: color(B03),
             on_primary_fixed: color(B00),
             on_primary_fixed_variant: color(B00),
             secondary_fixed: color(B08),
@@ -102,7 +102,7 @@ pub fn sanatana_linux(mshell: MShell) -> MatugenTheme {
             on_tertiary_fixed_variant: color(B00),
             scrim: color(B00),
             shadow: color(B00),
-            source_color: color(B0E),
+            source_color: color(B04),
             surface_bright: color(B02),
             surface_dim: color(B00),
         },
