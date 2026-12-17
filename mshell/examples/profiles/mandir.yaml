@@ -54,7 +54,7 @@ bars:
       size: 24
     privacy:
       hide_inactive: true
-  bottom_bar:
+  top_bar:
     minimum_height: 36
     left_widgets:
     - MandirLayoutSwitcher
@@ -113,7 +113,7 @@ bars:
     - RecordingIndicator
     - Scratchpads
     - Agents
-  top_bar:
+  bottom_bar:
     minimum_height: 28
     left_widgets:
     - !Spacer 8

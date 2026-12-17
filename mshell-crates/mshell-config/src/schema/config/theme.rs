@@ -250,11 +250,9 @@ mod bundle_tests {
         assert_eq!(b.theme, Themes::TokyoNight);
         assert_eq!(b.mode, MatugenMode::Light);
         assert_eq!(b.wallpapers, ["/w/x.jpg"]);
-        assert!(
-            ThemeBundle::from_current("Now", &theme, None)
-                .wallpapers
-                .is_empty()
-        );
+        assert!(ThemeBundle::from_current("Now", &theme, None)
+            .wallpapers
+            .is_empty());
     }
 
     #[test]
@@ -577,7 +575,8 @@ impl Default for Sizing {
             settings_font_scale: 1.0,
             font_scale: 1.0,
             bar_font_scale: 1.0,
-            surface_opacity: 100,
+            // Dark, slightly transparent glass by default.
+            surface_opacity: 88,
             frame_color: String::new(),
             frame_border_color: String::new(),
             separator_color: String::new(),

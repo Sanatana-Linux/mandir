@@ -78,8 +78,13 @@ in {
     # package; NixOS ignores their [Install] sections, so the wants are
     # declared here.
     systemd.packages = [cfg.package];
-    systemd.user.services.mshell.wantedBy = lib.mkIf cfg.shell.enable ["graphical-session.target"];
-    systemd.user.services.mpower.wantedBy = lib.mkIf cfg.mpower.enable ["graphical-session.target"];
+    # Declared on the target, NOT as systemd.user.services.<name>.wantedBy:
+    # any services.<name> attribute makes NixOS emit an overrides.conf that
+    # pins PATH to coreutils/systemd, which hides every user app from the
+    # launcher (GLib drops .desktop entries whose Exec isn't on PATH).
+    systemd.user.targets.graphical-session.wants =
+      lib.optional cfg.shell.enable "mshell.service"
+      ++ lib.optional cfg.mpower.enable "mpower.service";
 
     # mandir-portal serves ScreenCast / Screenshot / GlobalShortcuts; the gtk
     # backend serves the rest. The routing is the package's

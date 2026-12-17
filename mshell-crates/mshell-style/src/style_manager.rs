@@ -356,7 +356,11 @@ impl Component for StyleManagerModel {
                 self.user_css_provider.load_from_string(&css);
                 let _ = sender.output(QueueFrameRedraw);
             }
-            ReloadTheme(theme) => {
+            ReloadTheme(_theme) => {
+                // mandir ships one palette: Sanatana Linux on dark glass. No
+                // Material You / wallpaper-derived colours, whatever the
+                // profile's `theme:` says.
+                let theme = Themes::SanatanaLinux;
                 if let Some(static_theme) = static_theme(&theme, Some(build_mshell_matugen())) {
                     sender.input(SetMatugenCssWithStaticTheme(static_theme));
                 } else {
@@ -376,25 +380,11 @@ impl Component for StyleManagerModel {
                 let _ = sender.output(QueueFrameRedraw);
             }
             WallpaperRevisionChanged => {
-                if config_manager().config().theme().theme().get_untracked() == Themes::Wallpaper {
-                    let source = source_path();
-                    if source.exists() {
-                        let matugen = config_manager().config().theme().matugen().get_untracked();
-                        sender.input(SetMatugenCssWithWallpaper(matugen));
-                    }
-                }
+                // Wallpaper changes never recolour the shell.
             }
-            MatugenUpdate(matugen) => {
-                let theme = config_manager().config().theme().theme().get_untracked();
-                if theme == Themes::Wallpaper && source_path().exists() {
-                    // The wallpaper apply path resolves the effective mode
-                    // (auto-polarity) and syncs GTK there.
-                    sender.input(SetMatugenCssWithWallpaper(matugen));
-                } else {
-                    // Static / Default / no-wallpaper: GTK follows the
-                    // explicit Mode (the Dark Mode toggle).
-                    sync_gtk_appearance(matugen.mode == MatugenMode::Dark);
-                }
+            MatugenUpdate(_matugen) => {
+                // Always dark: the Sanatana palette is a dark scheme.
+                sync_gtk_appearance(true);
             }
             SetMatugenCssWithStaticTheme(theme) => {
                 let sender = sender.clone();
