@@ -80,13 +80,9 @@ impl WindowWidgets {
 /// Ordering is not the compositor's promise to keep, so this reads the geometry
 /// rather than trusting the enumeration.
 pub fn preferred_output(monitors: &[(String, i32, i32)]) -> Option<String> {
-    // The laptop panel wins first: eDP-1 is the screen the user looks at
-    // with the lid open, whatever the compositor's layout origin happens
-    // to be. Then the origin monitor, then whichever we were handed first.
     monitors
         .iter()
-        .find(|(connector, _, _)| connector.starts_with("eDP"))
-        .or_else(|| monitors.iter().find(|(_, x, y)| *x == 0 && *y == 0))
+        .find(|(_, x, y)| *x == 0 && *y == 0)
         .or_else(|| monitors.first())
         .map(|(connector, _, _)| connector.clone())
 }
@@ -199,20 +195,6 @@ pub fn build_window(
     // real per-output geometry makes coverage deterministic.
     let geo = monitor.geometry();
     window.set_default_size(geo.width().max(1), geo.height().max(1));
-
-    // Responsive: when the compositor changes this output's geometry (mode
-    // change, scale change, hotplug re-negotiation), re-seed the window so
-    // it keeps filling the panel instead of keeping the size it was born
-    // with. The four-edge anchors ask the compositor to stretch; this makes
-    // sure a geometry change never leaves a stale size behind.
-    {
-        let w = window.clone();
-        monitor.connect_geometry_notify(move |mon| {
-            let geo = mon.geometry();
-            w.set_default_size(geo.width().max(1), geo.height().max(1));
-            w.queue_resize();
-        });
-    }
 
     let overlay = gtk::Overlay::new();
     build_backdrop(&overlay, &window, state.background.as_ref());

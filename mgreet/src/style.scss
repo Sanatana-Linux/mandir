@@ -18,23 +18,19 @@
 // opinion about those.
 
 :root {
-  // Sanatana Linux: monochrome grey ramp. Surfaces base00→base02,
-  // on-surface base05, muted base04, outline base03, primary the grey
-  // base04, error base08. Same mapping as the shell's static theme and
-  // mlogind-proto's GREETER_DEFAULTS — keep the three in sync.
-  --surface: #0c0c0c;
-  --surface-container-lowest: #0c0c0c;
-  --surface-container: #1c1c1c;
-  --surface-container-high: #2c2c2c;
-  --surface-container-highest: #2c2c2c;
-  --on-surface: #bab6c0;
-  --on-surface-variant: #8b888f;
-  --primary: #8b888f;
-  --on-primary: #0c0c0c;
-  --primary-container: #2c2c2c;
-  --on-primary-container: #bab6c0;
-  --outline: #59575f;
-  --error: #fc618d;
+  --surface: #282a36;
+  --surface-container-lowest: #1e1f29;
+  --surface-container: #313442;
+  --surface-container-high: #3a3d4d;
+  --surface-container-highest: #444759;
+  --on-surface: #f8f8f2;
+  --on-surface-variant: #bcc0cc;
+  --primary: #bd93f9;
+  --on-primary: #1e1f29;
+  --primary-container: #44415a;
+  --on-primary-container: #e9defa;
+  --outline: #6272a4;
+  --error: #ff5555;
   --radius-lg: 22px;
   --radius-md: 14px;
   --radius-pill: 999px;
