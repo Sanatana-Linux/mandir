@@ -34,7 +34,32 @@
   --radius-lg: 22px;
   --radius-md: 14px;
   --radius-pill: 999px;
+  --greet-scale: 1;
 }
+
+// Screen-size buckets. `ui::scale_percent` picks the bucket from the monitor's
+// logical geometry and puts the matching class on each greeter window; the
+// custom property inherits down to the card, idle clock and chrome. Every
+// geometric length in this sheet is `calc(Npx * var(--greet-scale))` so a 2K
+// laptop gets a proportionally larger card than a 1080p monitor instead of the
+// sheet's 1080p design hanging tiny in the middle. Keep in sync with
+// `SCALE_PERCENTS` in ui.rs.
+.mgreet-root.mgreet-scale-70 { --greet-scale: 0.70; }
+.mgreet-root.mgreet-scale-80 { --greet-scale: 0.80; }
+.mgreet-root.mgreet-scale-90 { --greet-scale: 0.90; }
+.mgreet-root.mgreet-scale-100 { --greet-scale: 1.00; }
+.mgreet-root.mgreet-scale-110 { --greet-scale: 1.10; }
+.mgreet-root.mgreet-scale-120 { --greet-scale: 1.20; }
+.mgreet-root.mgreet-scale-130 { --greet-scale: 1.30; }
+.mgreet-root.mgreet-scale-140 { --greet-scale: 1.40; }
+.mgreet-root.mgreet-scale-150 { --greet-scale: 1.50; }
+.mgreet-root.mgreet-scale-160 { --greet-scale: 1.60; }
+.mgreet-root.mgreet-scale-170 { --greet-scale: 1.70; }
+.mgreet-root.mgreet-scale-180 { --greet-scale: 1.80; }
+.mgreet-root.mgreet-scale-190 { --greet-scale: 1.90; }
+.mgreet-root.mgreet-scale-200 { --greet-scale: 2.00; }
+.mgreet-root.mgreet-scale-220 { --greet-scale: 2.20; }
+.mgreet-root.mgreet-scale-250 { --greet-scale: 2.50; }
 
 // The greeter paints an OPAQUE backdrop: the host compositor renders its own
 // default wallpaper behind the layer surface, and a login screen must never let
@@ -42,6 +67,10 @@
 // the window and the scrim are solid so the surface is fully opaque end to end.
 window.mgreet-root {
   background: var(--surface-container-lowest);
+  // The sheet's typography is built around GTK's default 11pt face; scaling the
+  // root font size carries that into entries, buttons and the session picker
+  // whose text has no explicit size below.
+  font-size: calc(11pt * var(--greet-scale));
 }
 
 // Solid backdrop behind the card (a subtle vertical wash of the palette for a
@@ -147,17 +176,17 @@ window.mgreet-root {
 // A clock, and how to bring the card here. Deliberately quiet: the eye should
 // land on the screen that is listening, not on the ones that are not.
 .mgreet-idle-clock {
-  font-size: 84px;
+  font-size: calc(84px * var(--greet-scale));
   font-weight: 200;
   font-feature-settings: "tnum";
   color: var(--on-surface);
 }
 
 .mgreet-idle-hint {
-  font-size: 13px;
+  font-size: calc(13px * var(--greet-scale));
   color: var(--on-surface-variant);
   opacity: 0.75;
-  margin-top: 10px;
+  margin-top: calc(10px * var(--greet-scale));
 }
 
 // ── The login card ────────────────────────────────────────────────
@@ -165,11 +194,11 @@ window.mgreet-root {
   animation: mgreet-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
   background-color: var(--surface);
   color: var(--on-surface);
-  border-radius: var(--radius-lg);
-  padding: 32px 36px;
+  border-radius: calc(var(--radius-lg) * var(--greet-scale));
+  padding: calc(32px * var(--greet-scale)) calc(36px * var(--greet-scale));
   border: 1px solid rgba(#ffffff, 0.06);
-  box-shadow: 0 24px 60px rgba(#000, 0.45);
-  min-width: 380px;
+  box-shadow: 0 calc(24px * var(--greet-scale)) calc(60px * var(--greet-scale)) rgba(#000, 0.45);
+  min-width: calc(380px * var(--greet-scale));
 }
 
 // `.shake` is added on a rejected password and pulled again once the keyframe
@@ -195,7 +224,7 @@ window.mgreet-root {
 }
 
 .mgreet-monogram {
-  font-size: 34px;
+  font-size: calc(34px * var(--greet-scale));
   font-weight: 600;
   color: var(--on-primary-container);
 }
@@ -203,14 +232,14 @@ window.mgreet-root {
 // The keyboard layout, bottom-right of the password row. Quiet: it is there to
 // be found when a password keeps failing, not to be read on every login.
 .mgreet-kbd {
-  font-size: 11px;
+  font-size: calc(11px * var(--greet-scale));
   font-weight: 700;
   font-feature-settings: "tnum";
   color: var(--on-surface-variant);
   background-color: var(--surface-container-high);
   border: 1px solid var(--outline);
   border-radius: var(--radius-pill);
-  padding: 1px 8px;
+  padding: calc(1px * var(--greet-scale)) calc(8px * var(--greet-scale));
 
   // With two or more layouts the badge is a GtkButton (the switcher). The
   // theme's own button chrome must not leak through the chip; the states are
@@ -231,20 +260,20 @@ window.mgreet-root {
 }
 
 .mgreet-greeting {
-  font-size: 22px;
+  font-size: calc(22px * var(--greet-scale));
   font-weight: 700;
   color: var(--on-surface);
 }
 
 .mgreet-clock {
-  font-size: 52px;
+  font-size: calc(52px * var(--greet-scale));
   font-weight: 300;
   font-feature-settings: "tnum";
   color: var(--on-surface);
 }
 
 .mgreet-date {
-  font-size: 14px;
+  font-size: calc(14px * var(--greet-scale));
   color: var(--on-surface-variant);
 }
 
@@ -252,10 +281,10 @@ window.mgreet-root {
 .mgreet-field {
   background-color: var(--surface-container);
   color: var(--on-surface);
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--radius-md) * var(--greet-scale));
   border: 1px solid var(--outline);
-  padding: 10px 14px;
-  min-height: 22px;
+  padding: calc(10px * var(--greet-scale)) calc(14px * var(--greet-scale));
+  min-height: calc(22px * var(--greet-scale));
   caret-color: var(--primary);
 }
 .mgreet-field:focus-within {
@@ -294,7 +323,7 @@ window.mgreet-root {
   box-shadow: none;
   text-shadow: none;
   border-radius: var(--radius-pill);
-  padding: 12px 18px;
+  padding: calc(12px * var(--greet-scale)) calc(18px * var(--greet-scale));
   font-weight: 700;
 }
 .mgreet-login:hover {
@@ -319,7 +348,7 @@ window.mgreet-root {
 .mgreet-session {
   background-color: var(--surface-container);
   color: var(--on-surface);
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--radius-md) * var(--greet-scale));
   border: 1px solid var(--outline);
   padding: 0;
 }
@@ -334,9 +363,9 @@ window.mgreet-root {
   border: none;
   box-shadow: none;
   outline: none;
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
-  min-height: 22px;
+  border-radius: calc(var(--radius-md) * var(--greet-scale));
+  padding: calc(10px * var(--greet-scale)) calc(14px * var(--greet-scale));
+  min-height: calc(22px * var(--greet-scale));
   color: var(--on-surface);
 }
 .mgreet-session > button:hover {
@@ -348,9 +377,9 @@ window.mgreet-root {
 }
 .mgreet-session arrow {
   color: var(--on-surface-variant);
-  min-width: 16px;
-  min-height: 16px;
-  margin-left: 6px;
+  min-width: calc(16px * var(--greet-scale));
+  min-height: calc(16px * var(--greet-scale));
+  margin-left: calc(6px * var(--greet-scale));
 }
 
 // The drop-down list itself (popover; carries the `.menu` class, and GtkDropDown
@@ -367,9 +396,9 @@ window.mgreet-root {
   background-color: var(--surface-container-high);
   color: var(--on-surface);
   border: 1px solid var(--outline);
-  border-radius: var(--radius-md);
-  padding: 4px;
-  box-shadow: 0 12px 32px rgba(#000, 0.45);
+  border-radius: calc(var(--radius-md) * var(--greet-scale));
+  padding: calc(4px * var(--greet-scale));
+  box-shadow: 0 calc(12px * var(--greet-scale)) calc(32px * var(--greet-scale)) rgba(#000, 0.45);
 }
 .mgreet-session popover scrolledwindow,
 .mgreet-session popover listview {
@@ -379,8 +408,8 @@ window.mgreet-root {
 .mgreet-session popover listview > row {
   background: none;
   background-color: transparent;
-  border-radius: var(--radius-md);
-  padding: 6px 10px;
+  border-radius: calc(var(--radius-md) * var(--greet-scale));
+  padding: calc(6px * var(--greet-scale)) calc(10px * var(--greet-scale));
   color: var(--on-surface);
 }
 .mgreet-session popover listview > row:hover {
@@ -406,13 +435,13 @@ window.mgreet-root {
 }
 .mgreet-login:focus-visible,
 .mgreet-session > button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline: calc(2px * var(--greet-scale)) solid var(--primary);
+  outline-offset: calc(2px * var(--greet-scale));
 }
 
 // Inline error / status line under the fields.
 .mgreet-status {
-  font-size: 13px;
+  font-size: calc(13px * var(--greet-scale));
   color: var(--on-surface-variant);
 }
 .mgreet-status.error {
@@ -422,13 +451,13 @@ window.mgreet-root {
 
 // Hostname line under the clock.
 .mgreet-host {
-  font-size: 13px;
+  font-size: calc(13px * var(--greet-scale));
   color: var(--on-surface-variant);
 }
 
 // Caps Lock warning under the password field.
 .mgreet-caps {
-  font-size: 12px;
+  font-size: calc(12px * var(--greet-scale));
   font-weight: 600;
   color: var(--error);
 }
@@ -437,15 +466,17 @@ window.mgreet-root {
 .mgreet-battery {
   background-color: rgba(#000, 0.28);
   border-radius: var(--radius-pill);
-  padding: 4px 12px;
+  padding: calc(4px * var(--greet-scale)) calc(12px * var(--greet-scale));
+  margin-top: calc(16px * var(--greet-scale));
+  margin-right: calc(20px * var(--greet-scale));
 }
 .mgreet-battery-icon {
   font-family: "Symbols Nerd Font Mono", "Symbols Nerd Font", monospace;
-  font-size: 16px;
+  font-size: calc(16px * var(--greet-scale));
   color: var(--on-surface);
 }
 .mgreet-battery-pct {
-  font-size: 13px;
+  font-size: calc(13px * var(--greet-scale));
   font-feature-settings: "tnum";
   color: var(--on-surface-variant);
 }
@@ -454,7 +485,8 @@ window.mgreet-root {
 .mgreet-power {
   background-color: rgba(#000, 0.28);
   border-radius: var(--radius-pill);
-  padding: 8px 18px;
+  padding: calc(8px * var(--greet-scale)) calc(18px * var(--greet-scale));
+  margin-bottom: calc(22px * var(--greet-scale));
 }
 .mgreet-power-key {
   color: var(--primary);

@@ -107,6 +107,13 @@ in {
       # would fight it for the keyboard.
       conflicts = ["getty@tty2.service"];
       after = ["getty@tty2.service"];
+      # Declaring systemd.services.mlogind makes NixOS emit an
+      # overrides.conf that pins PATH to coreutils/findutils/systemd. The
+      # greeter ladder resolves `mandir`, `mgreet` and `mctl` through
+      # PATH (`crate::which`), so without this they vanish and mlogind
+      # silently falls back to the TTY greeter. The optional cage host's
+      # `cage`/`foot` live in the system profile, if installed.
+      path = [cfg.package config.system.path];
     };
 
     users = lib.mkIf cfg.greeter.enable {
@@ -156,7 +163,22 @@ in {
         mode = "0755";
       };
       "pam.d/mlogind".source = "${cfg.package}/share/mlogind/pam.d/mlogind";
-      "pam.d/mlogind-greeter".source = "${cfg.package}/share/mlogind/pam.d/mlogind-greeter";
+      # The greeter opens its own logind session for XDG_RUNTIME_DIR and DRM.
+      # NixOS's PAM has no shared module directory that includes systemd's
+      # pam_systemd.so, so the upstream raw file's optional line silently fails
+      # to load and mandir aborts with "XDG_RUNTIME_DIR is not set". Rewrite the
+      # same stack with absolute module paths.
+      "pam.d/mlogind-greeter".source = pkgs.writeText "mlogind-greeter.pam" ''
+        #%PAM-1.0
+        auth        required    ${config.security.pam.package}/lib/security/pam_env.so
+        auth        required    ${config.security.pam.package}/lib/security/pam_permit.so
+        account     required    ${config.security.pam.package}/lib/security/pam_permit.so
+        password    required    ${config.security.pam.package}/lib/security/pam_deny.so
+        session     optional    ${config.security.pam.package}/lib/security/pam_keyinit.so force revoke
+        session     required    ${config.security.pam.package}/lib/security/pam_limits.so
+        session     required    ${config.security.pam.package}/lib/security/pam_loginuid.so
+        -session    optional    ${config.systemd.package}/lib/security/pam_systemd.so
+      '';
       "pam.d/mlogind-autologin".source = "${cfg.package}/share/mlogind/pam.d/mlogind-autologin";
       "polkit-1/rules.d/60-mlogind-greeter.rules".source = "${cfg.package}/share/polkit-1/rules.d/60-mlogind-greeter.rules";
     };

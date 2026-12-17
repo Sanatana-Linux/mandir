@@ -18,7 +18,7 @@ use gtk::glib;
 use gtk::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use mlogind_proto::Request;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use zeroize::Zeroizing;
@@ -33,9 +33,69 @@ pub type Windows = Rc<RefCell<HashMap<String, WindowWidgets>>>;
 /// `style.scss`, or the class is pulled while the animation is still running.
 const SHAKE_MS: u64 = 420;
 
-/// The avatar circle, in logical pixels. Also its corner radius — `.mgreet-avatar`
-/// is a pill, and a square pill is a circle.
+/// The avatar circle at the stylesheet's 1080p design size, in logical pixels.
+/// Scaled per monitor like every other geometric length in `style.scss`.
 const AVATAR_PX: i32 = 84;
+
+/// Height the stylesheet is drawn for; a shorter output shrinks, a taller one
+/// grows proportionally.
+const BASE_HEIGHT: f64 = 1080.0;
+/// Approximate outer card width at scale 1 (380 px min-width + 2×36 px padding)
+/// used only to stop a big vertical scale overflowing a narrow output.
+const BASE_CARD_WIDTH: f64 = 452.0;
+
+/// Layout buckets; the matching `.mgreet-root.mgreet-scale-<pct>` rules live in
+/// `style.scss`.
+const SCALE_PERCENTS: &[u32] = &[
+    70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 220, 250,
+];
+
+/// Pick the layout bucket for a monitor's logical geometry.
+///
+/// Height sets the type/card scale (so a 2560×1600 panel gets the 150% card a
+/// 1080p panel got at 100%), width caps it so the card still fits a narrow or
+/// portrait output, and the result snaps to the nearest stylesheet bucket.
+pub fn scale_percent(width: i32, height: i32) -> u32 {
+    let vertical = height.max(1) as f64 / BASE_HEIGHT;
+    let fit = width.max(1) as f64 * 0.9 / BASE_CARD_WIDTH;
+    let raw = vertical.min(fit).clamp(0.70, 2.50);
+    SCALE_PERCENTS
+        .iter()
+        .copied()
+        .min_by(|a, b| {
+            let da = (*a as f64 / 100.0 - raw).abs();
+            let db = (*b as f64 / 100.0 - raw).abs();
+            da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
+        })
+        .unwrap_or(100)
+}
+
+/// A stylesheet scale bucket as a factor.
+pub fn scale_factor(percent: u32) -> f64 {
+    percent as f64 / 100.0
+}
+
+/// A design pixel length at `scale`, rounded and never collapsing to zero.
+fn scaled(base: i32, scale: f64) -> i32 {
+    (base as f64 * scale).round().max(1.0) as i32
+}
+
+/// Put the geometry bucket class on `window` (removing any earlier bucket) and
+/// return `(percent, factor)`.
+fn apply_window_scale(window: &gtk::Window, width: i32, height: i32) -> (u32, f64) {
+    let pct = scale_percent(width, height);
+    for p in SCALE_PERCENTS {
+        window.remove_css_class(&format!("mgreet-scale-{p}"));
+    }
+    window.add_css_class(&format!("mgreet-scale-{pct}"));
+    (pct, scale_factor(pct))
+}
+
+fn apply_scaled_boxes(boxes: &[(gtk::Box, i32)], scale: f64) {
+    for (b, base) in boxes {
+        b.set_spacing(scaled(*base, scale));
+    }
+}
 
 /// Every control on the one login card.
 ///
@@ -51,6 +111,25 @@ pub struct CardWidgets {
     pub login: gtk::Button,
     pub login_label: gtk::Label,
     pub spinner: gtk::Spinner,
+    avatar_frame: gtk::Box,
+    avatar_picture: Option<gtk::Image>,
+    scaled_boxes: Vec<(gtk::Box, i32)>,
+}
+
+impl CardWidgets {
+    /// Re-apply the code-set geometry (box spacing, avatar size) for `scale`.
+    /// CSS lengths follow the window's `mgreet-scale-*` class on their own; a
+    /// shared card moving between monitors only needs the Rust-set lengths.
+    pub fn apply_scale(&self, scale: f64) {
+        apply_scaled_boxes(&self.scaled_boxes, scale);
+        let px = scaled(AVATAR_PX, scale);
+        self.avatar_frame.set_size_request(px, px);
+        self.avatar_frame.set_halign(gtk::Align::Center);
+        self.avatar_frame.set_valign(gtk::Align::Center);
+        if let Some(picture) = &self.avatar_picture {
+            picture.set_pixel_size(px);
+        }
+    }
 }
 
 /// One monitor's surface: the backdrop, whatever is over it, and the clock that
@@ -63,6 +142,9 @@ pub struct WindowWidgets {
     /// `overlay` — the card is added to that one *last*, so it would land on
     /// top of the blanking.
     blank: gtk::Box,
+    /// Current layout scale factor for this monitor (updated on geometry
+    /// changes). Shared with the monitor's notify handler.
+    scale: Rc<Cell<f64>>,
 }
 
 impl WindowWidgets {
@@ -134,6 +216,7 @@ pub fn activate(state: &Rc<State>, windows: &Windows, connector: &str) {
         }
         target.overlay.add_overlay(&card.card);
         target.idle.set_visible(false);
+        card.apply_scale(target.scale.get());
     }
 
     *state.active.borrow_mut() = Some(connector.to_string());
@@ -195,27 +278,55 @@ pub fn build_window(
     // real per-output geometry makes coverage deterministic.
     let geo = monitor.geometry();
     window.set_default_size(geo.width().max(1), geo.height().max(1));
+    let (_, initial_scale) = apply_window_scale(&window, geo.width(), geo.height());
+    let scale = Rc::new(Cell::new(initial_scale));
+    let mut scaled_boxes: Vec<(gtk::Box, i32)> = Vec::new();
 
     let overlay = gtk::Overlay::new();
     build_backdrop(&overlay, &window, state.background.as_ref());
 
     // The clock this monitor shows while the card is elsewhere. `activate` hides
     // it on the monitor it moves the card to.
-    let idle = build_idle_panel();
+    let idle = build_idle_panel(&mut scaled_boxes);
     overlay.add_overlay(&idle);
 
     // Battery indicator, top-right (laptops only — None on a desktop).
-    if let Some(battery) = build_battery() {
+    if let Some(battery) = build_battery(&mut scaled_boxes) {
         overlay.add_overlay(&battery);
     }
 
     // Power-action footer (F-key chips), bottom-centre.
     if !state.power.is_empty() {
-        let footer = build_power_footer(&state.power);
+        let footer = build_power_footer(&state.power, &mut scaled_boxes);
         footer.set_halign(gtk::Align::Center);
         footer.set_valign(gtk::Align::End);
-        footer.set_margin_bottom(22);
         overlay.add_overlay(&footer);
+    }
+    apply_scaled_boxes(&scaled_boxes, initial_scale);
+
+    // Responsive: when the compositor changes this output's geometry (mode
+    // change, scale change, hotplug re-negotiation), re-seed the window and
+    // its scale bucket so nothing keeps the size it was born with. If the card
+    // is on this monitor, its code-set geometry follows too.
+    {
+        let w = window.clone();
+        let state_g = state.clone();
+        let connector_g = connector.to_string();
+        let scale_g = scale.clone();
+        let scaled_g = scaled_boxes.clone();
+        monitor.connect_geometry_notify(move |mon| {
+            let geo = mon.geometry();
+            w.set_default_size(geo.width().max(1), geo.height().max(1));
+            let (_, new_scale) = apply_window_scale(&w, geo.width(), geo.height());
+            scale_g.set(new_scale);
+            apply_scaled_boxes(&scaled_g, new_scale);
+            if state_g.active.borrow().as_deref() == Some(connector_g.as_str())
+                && let Some(card) = state_g.card.get()
+            {
+                card.apply_scale(new_scale);
+            }
+            w.queue_resize();
+        });
     }
 
     // The blanking sheet lives above the whole overlay rather than inside it, so
@@ -337,6 +448,7 @@ pub fn build_window(
         overlay,
         idle,
         blank,
+        scale,
     }
 }
 
@@ -415,8 +527,9 @@ fn blank(state: &Rc<State>, windows: &Windows) {
 /// Its clock ticks off a weak reference and stops itself once the panel is gone.
 /// The old per-monitor card held its labels strongly, so every unplugged monitor
 /// left a 1 Hz timer running over widgets nobody could see.
-fn build_idle_panel() -> gtk::Box {
+fn build_idle_panel(scaled_boxes: &mut Vec<(gtk::Box, i32)>) -> gtk::Box {
     let panel = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    scaled_boxes.push((panel.clone(), 8));
     panel.add_css_class("mgreet-idle");
     panel.set_halign(gtk::Align::Center);
     panel.set_valign(gtk::Align::Center);
@@ -491,6 +604,7 @@ fn build_backdrop(overlay: &gtk::Overlay, window: &gtk::Window, background: Opti
 
 fn build_card(state: &Rc<State>) -> CardWidgets {
     let card = gtk::Box::new(gtk::Orientation::Vertical, 14);
+    let mut scaled_boxes: Vec<(gtk::Box, i32)> = vec![(card.clone(), 14)];
     card.add_css_class("mgreet-card");
     card.set_halign(gtk::Align::Center);
     card.set_valign(gtk::Align::Center);
@@ -521,7 +635,8 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
     card.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
     // ── Avatar ──
-    card.append(&build_avatar(state));
+    let (avatar, avatar_frame, avatar_picture) = build_avatar(state);
+    card.append(&avatar);
 
     // ── Username ──
     // No visible caption on any of the three rows: each control already names
@@ -554,9 +669,11 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
     // A login screen that will not take your password is a bad place to find out
     // the machine booted `us` while your keyboard is Turkish-F.
     let password_group = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    scaled_boxes.push((password_group.clone(), 6));
     password_group.append(&password);
 
     let meta = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    scaled_boxes.push((meta.clone(), 8));
     let caps = label(&["mgreet-caps"]);
     caps.set_text("\u{2191} Caps Lock is on");
     caps.set_visible(false);
@@ -621,6 +738,7 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
     let login = gtk::Button::new();
     login.add_css_class("mgreet-login");
     let login_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    scaled_boxes.push((login_content.clone(), 8));
     login_content.set_halign(gtk::Align::Center);
     let spinner = gtk::Spinner::new();
     spinner.set_visible(false);
@@ -663,6 +781,9 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
         login,
         login_label,
         spinner,
+        avatar_frame,
+        avatar_picture,
+        scaled_boxes,
     }
 }
 
@@ -753,7 +874,7 @@ fn build_layout_badge(state: &Rc<State>) -> Option<gtk::Widget> {
 /// avatar. `pixel_size` is the ceiling. `avatar::load` has already cropped the
 /// texture square, because a `GtkImage` fits its paintable rather than cropping
 /// it and the circle would otherwise show two wedges of background.
-fn build_avatar(state: &Rc<State>) -> gtk::Widget {
+fn build_avatar(state: &Rc<State>) -> (gtk::Widget, gtk::Box, Option<gtk::Image>) {
     let frame = gtk::Box::new(gtk::Orientation::Vertical, 0);
     frame.add_css_class("mgreet-avatar");
     frame.set_overflow(gtk::Overflow::Hidden);
@@ -769,11 +890,13 @@ fn build_avatar(state: &Rc<State>) -> gtk::Widget {
     monogram.add_css_class("mgreet-monogram");
     stack.add_named(&monogram, Some("monogram"));
 
+    let mut avatar_picture = None;
     if let Some(texture) = state.avatar.as_ref() {
         let picture = gtk::Image::from_paintable(Some(texture));
         picture.set_pixel_size(AVATAR_PX);
         picture.set_can_target(false);
         stack.add_named(&picture, Some("picture"));
+        avatar_picture = Some(picture);
     }
     frame.append(&stack);
 
@@ -806,7 +929,7 @@ fn build_avatar(state: &Rc<State>) -> gtk::Widget {
             .connect_text_notify(move |buffer| refresh(&buffer.text()));
     }
 
-    frame.upcast()
+    (frame.clone().upcast(), frame, avatar_picture)
 }
 
 /// Lock the card while PAM is thinking, unlock it when PAM asks a question.
@@ -885,15 +1008,14 @@ fn hostname() -> Option<String> {
 
 /// Top-right battery indicator (icon + percent), refreshed every 30 s. `None`
 /// on a host with no battery, so desktops show nothing.
-fn build_battery() -> Option<gtk::Widget> {
+fn build_battery(scaled_boxes: &mut Vec<(gtk::Box, i32)>) -> Option<gtk::Widget> {
     crate::battery::read()?; // gate: no battery → no indicator
 
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    scaled_boxes.push((row.clone(), 6));
     row.add_css_class("mgreet-battery");
     row.set_halign(gtk::Align::End);
     row.set_valign(gtk::Align::Start);
-    row.set_margin_top(16);
-    row.set_margin_end(20);
 
     let icon = label(&["mgreet-battery-icon"]);
     let pct = label(&["mgreet-battery-pct"]);
@@ -916,11 +1038,16 @@ fn build_battery() -> Option<gtk::Widget> {
 }
 
 /// A centred row of `[F1] Shutdown  [F2] Reboot …` chips for the power actions.
-fn build_power_footer(actions: &[crate::power::PowerAction]) -> gtk::Box {
+fn build_power_footer(
+    actions: &[crate::power::PowerAction],
+    scaled_boxes: &mut Vec<(gtk::Box, i32)>,
+) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+    scaled_boxes.push((row.clone(), 18));
     row.add_css_class("mgreet-power");
     for action in actions {
         let chip = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        scaled_boxes.push((chip.clone(), 6));
         chip.add_css_class("mgreet-power-chip");
         let key = gtk::Label::new(Some(&format!("[{}]", action.key)));
         key.add_css_class("mgreet-power-key");
@@ -1175,10 +1302,38 @@ fn set_time(clock: &gtk::Label, date: &gtk::Label) {
 
 #[cfg(test)]
 mod tests {
-    use super::preferred_output;
+    use super::{preferred_output, scale_percent};
 
     fn at(connector: &str, x: i32, y: i32) -> (String, i32, i32) {
         (connector.to_string(), x, y)
+    }
+
+    #[test]
+    fn the_2k_laptop_gets_the_150_percent_layout() {
+        assert_eq!(scale_percent(2560, 1600), 150);
+    }
+
+    #[test]
+    fn a_1080p_monitor_is_the_design_size() {
+        assert_eq!(scale_percent(1920, 1080), 100);
+    }
+
+    #[test]
+    fn a_4k_output_is_twice_the_layout() {
+        assert_eq!(scale_percent(3840, 2160), 200);
+    }
+
+    #[test]
+    fn height_scales_a_portrait_panel() {
+        // Rotated 1080×1920: height is the driver, width still leaves room.
+        assert_eq!(scale_percent(1080, 1920), 180);
+    }
+
+    #[test]
+    fn a_narrow_output_caps_the_card_to_fit() {
+        // A tall, narrow output must not pick the height's 180% card: 452×1.8
+        // would not fit in 480 px.
+        assert!(scale_percent(480, 1920) <= 100);
     }
 
     #[test]

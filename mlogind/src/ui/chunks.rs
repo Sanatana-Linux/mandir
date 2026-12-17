@@ -16,15 +16,26 @@
 
 use ratatui::{Frame, layout::Rect};
 
-/// Cells reserved on the left of each card row for its label ("Password").
+/// Cells reserved on the left of each card row for its label ("Password") at
+/// the 80-column baseline.
 const LABEL_W: u16 = 12;
-/// Card width target; clamped to the terminal. Wide so session names and
-/// the password have room to breathe.
+/// Card width at the 80-column baseline; clamped to the terminal. Wide so
+/// session names and the password have room to breathe. On a wide VT the card
+/// grows with the terminal (up to 60% of its columns) instead of staying a
+/// 72-column sliver in the middle of a 240-column console.
 const CARD_W_MAX: u16 = 72;
 const CARD_W_MIN: u16 = 40;
 /// Card height: 1 border + 1 pad + 3 rows + 1 pad + 1 border.
 const CARD_H: u16 = 7;
+/// Clock art height at 1×; scaled by `clock_scale` on a large terminal.
 const CLOCK_H: u16 = 5;
+
+/// A large VT gets the same responsive treatment as the GTK greeter: a wider
+/// card, a wider label column, roomier gaps, and a 2× block clock. 80×24 and
+/// 100×30 terminals keep the baseline layout byte-for-byte.
+fn clock_scale(fw: u16, fh: u16) -> u16 {
+    if fw >= 120 && fh >= 36 { 2 } else { 1 }
+}
 
 /// Vertical placement of the whole login block within the leftover space:
 /// the free rows above/below the block are split with this top:bottom weight
@@ -48,6 +59,8 @@ pub struct Chunks {
     pub status_message: Rect,
     /// Centred power-control chip row, pinned near the bottom.
     pub key_menu: Rect,
+    /// Block-clock font multiplier (1 normally, 2 on a large VT).
+    pub clock_scale: u16,
 }
 
 fn centered_x(frame_w: u16, w: u16) -> u16 {
@@ -82,8 +95,15 @@ impl Chunks {
     pub fn new(frame: &Frame) -> Self {
         let size = frame.area();
         let (fw, fh) = (size.width, size.height);
+        let clock_scale = clock_scale(fw, fh);
+        let clock_h = CLOCK_H * clock_scale;
 
-        let card_w = fw.saturating_sub(6).clamp(CARD_W_MIN, CARD_W_MAX).min(fw);
+        // Grow the card with a wide terminal (60% of columns) but keep the
+        // baseline cap until the terminal is wider than 120 columns.
+        let card_cap = CARD_W_MAX
+            .max(fw.saturating_mul(3) / 5)
+            .min(fw.saturating_sub(6).max(CARD_W_MIN));
+        let card_w = fw.saturating_sub(6).clamp(CARD_W_MIN, card_cap).min(fw);
         let content_w = card_w.max(24).min(fw);
 
         // Chips pinned one row up from the bottom (so they sit *inside* a
@@ -101,23 +121,23 @@ impl Chunks {
         // secondary monitor while the centred card still showed.) Everything
         // else is added only while it fits, most-important-first, so a short
         // console drops decorations rather than pushing anything off-screen.
-        const GAP: u16 = 1;
-        let mut used = CARD_H + GAP + 1; // card + gap + chips row
-        let show_clock = used + CLOCK_H + GAP <= avail;
+        let gap: u16 = if avail >= 40 { 2 } else { 1 };
+        let mut used = CARD_H + gap + 1; // card + gap + chips row
+        let show_clock = used + clock_h + gap <= avail;
         if show_clock {
-            used += CLOCK_H + GAP;
+            used += clock_h + gap;
         }
-        let show_status = used + 2 <= avail; // gap + status, between card & chips
+        let show_status = used + gap + 1 <= avail; // gap + status, between card & chips
         if show_status {
-            used += 2;
+            used += gap + 1;
         }
-        let show_date = show_clock && used + 2 <= avail;
+        let show_date = show_clock && used + gap + 1 <= avail;
         if show_date {
-            used += 2;
+            used += gap + 1;
         }
-        let show_greeting = show_clock && used + 2 <= avail;
+        let show_greeting = show_clock && used + gap + 1 <= avail;
         if show_greeting {
-            used += 2;
+            used += gap + 1;
         }
 
         let cx = centered_x(fw, content_w);
@@ -135,7 +155,7 @@ impl Chunks {
 
         let greeting = if show_greeting {
             let r = line(y);
-            y += 2;
+            y += gap + 1;
             r
         } else {
             ZERO
@@ -146,9 +166,9 @@ impl Chunks {
                 x: cx,
                 y,
                 width: content_w,
-                height: CLOCK_H,
+                height: clock_h,
             };
-            y += CLOCK_H + GAP;
+            y += clock_h + gap;
             r
         } else {
             ZERO
@@ -156,7 +176,7 @@ impl Chunks {
 
         let date = if show_date {
             let r = line(y);
-            y += 2;
+            y += gap + 1;
             r
         } else {
             ZERO
@@ -173,7 +193,7 @@ impl Chunks {
         // Power chips sit directly below the card (one gap), so they stay
         // with it on every monitor; the transient status line goes below
         // them rather than wedging an always-reserved row in between.
-        y += GAP;
+        y += gap;
         let key_menu = Rect {
             x: 0,
             y,
@@ -183,7 +203,7 @@ impl Chunks {
         y += 1;
 
         let status_message = if show_status {
-            y += GAP;
+            y += gap;
             line(y)
         } else {
             ZERO
@@ -192,14 +212,15 @@ impl Chunks {
         // Card inner: skip the border (1) + one pad row, then 3 content rows.
         let inner_x = card.x + 2;
         let inner_w = card.width.saturating_sub(4);
-        let value_x = inner_x + LABEL_W;
-        let value_w = inner_w.saturating_sub(LABEL_W);
+        let label_w = LABEL_W.max(card_w / 6).min(inner_w.saturating_sub(1));
+        let value_x = inner_x + label_w;
+        let value_w = inner_w.saturating_sub(label_w);
         let row = |ry: u16| {
             (
                 Rect {
                     x: inner_x,
                     y: ry,
-                    width: LABEL_W,
+                    width: label_w,
                     height: 1,
                 },
                 Rect {
@@ -229,6 +250,36 @@ impl Chunks {
             password_field: clamp(password_field, size),
             status_message: clamp(status_message, size),
             key_menu: clamp(key_menu, size),
+            clock_scale,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ratatui::{Terminal, backend::TestBackend};
+
+    fn chunks(w: u16, h: u16) -> Chunks {
+        let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
+        let mut got = None;
+        term.draw(|f| got = Some(Chunks::new(f))).unwrap();
+        got.unwrap()
+    }
+
+    #[test]
+    fn the_80x24_baseline_keeps_the_72_column_card() {
+        let c = chunks(80, 24);
+        assert_eq!(c.card.width, 72);
+        assert_eq!(c.clock_scale, 1);
+    }
+
+    #[test]
+    fn a_wide_tall_vt_grows_the_card_and_clock() {
+        let c = chunks(240, 67);
+        assert!(c.card.width > 72, "card stayed a sliver: {}", c.card.width);
+        assert_eq!(c.clock_scale, 2);
+        assert_eq!(c.clock.height, 10);
+        assert_eq!(c.switcher.width, c.card.width - 4 - 24);
     }
 }

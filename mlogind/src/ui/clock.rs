@@ -24,6 +24,29 @@ fn glyph(c: char) -> [&'static str; 5] {
     }
 }
 
+/// Render `s` (e.g. "21:04") at `scale`× (1 = the baseline 5-row blocks,
+/// 2 = every cell doubled for a large VT console), each row joined by newlines
+/// by the caller. The clock is the greeter's one piece of display type; a big
+/// console gets a proportionate clock rather than five rows lost in the middle.
+pub fn big_time_scaled(s: &str, scale: u16) -> Vec<String> {
+    let scale = usize::from(scale.max(1));
+    let rows = big_time(s);
+    if scale == 1 {
+        return rows.to_vec();
+    }
+    let mut out = Vec::with_capacity(rows.len() * scale);
+    for row in rows {
+        let wide: String = row
+            .chars()
+            .flat_map(|c| std::iter::repeat_n(c, scale))
+            .collect();
+        for _ in 0..scale {
+            out.push(wide.clone());
+        }
+    }
+    out
+}
+
 /// Render `s` (e.g. "21:04") to 5 rows of block art, glyphs separated by a
 /// single space column.
 pub fn big_time(s: &str) -> [String; 5] {

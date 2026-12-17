@@ -57,8 +57,9 @@ mod tests {
     /// publishes) and `matugen_css` (when it loads) keep only these.
     const MATUGEN_TOKENS: &[&str] = mlogind_proto::theme_css::TOKENS;
 
-    /// Geometry. Ours alone; matugen has no opinion about a corner radius.
-    const OURS: &[&str] = &["radius-lg", "radius-md", "radius-pill"];
+    /// Geometry. Ours alone; matugen has no opinion about a corner radius or
+    /// the screen-size layout scale.
+    const OURS: &[&str] = &["radius-lg", "radius-md", "radius-pill", "greet-scale"];
 
     /// Every `var(--name)` in the compiled stylesheet.
     fn used() -> Vec<String> {

@@ -917,9 +917,11 @@ fn login_form_render(
     // Big block clock (mlock's centrepiece). The 5 equal-width rows centre
     // as a block; `text` colour keeps accent reserved for focus.
     frame.render_widget(
-        Paragraph::new(clock::big_time(&now.format("%H:%M").to_string()).join("\n"))
-            .alignment(Alignment::Center)
-            .style(Style::default().fg(theme.text).add_modifier(Modifier::BOLD)),
+        Paragraph::new(
+            clock::big_time_scaled(&now.format("%H:%M").to_string(), chunks.clock_scale).join("\n"),
+        )
+        .alignment(Alignment::Center)
+        .style(Style::default().fg(theme.text).add_modifier(Modifier::BOLD)),
         chunks.clock,
     );
 
