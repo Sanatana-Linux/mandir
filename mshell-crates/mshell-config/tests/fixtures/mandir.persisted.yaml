@@ -48,6 +48,26 @@ bars:
     privacy:
       hide_inactive: true
   top_bar:
+    minimum_height: 28
+    left_widgets:
+    - !Spacer 8
+    - Separator
+    - !Spacer 8
+    - MediaPlayer
+    - !Spacer 8
+    - Separator
+    center_widgets:
+    - Separator
+    - Lyrics
+    - Separator
+    right_widgets:
+    - Separator
+    - !Spacer 8
+    - Mtune
+    - !Spacer 8
+    - Separator
+    - !Spacer 8
+  bottom_bar:
     minimum_height: 36
     left_widgets:
     - MandirLayoutSwitcher
@@ -106,26 +126,6 @@ bars:
     - RecordingIndicator
     - Scratchpads
     - Agents
-  bottom_bar:
-    minimum_height: 28
-    left_widgets:
-    - !Spacer 8
-    - Separator
-    - !Spacer 8
-    - MediaPlayer
-    - !Spacer 8
-    - Separator
-    center_widgets:
-    - Separator
-    - Lyrics
-    - Separator
-    right_widgets:
-    - Separator
-    - !Spacer 8
-    - Mtune
-    - !Spacer 8
-    - Separator
-    - !Spacer 8
 menus:
   clipboard_menu:
     minimum_width: 720
