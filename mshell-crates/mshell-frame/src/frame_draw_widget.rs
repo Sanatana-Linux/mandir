@@ -1051,14 +1051,6 @@ pub(crate) fn surface_input_region(
     hover_edge: Option<HoverEdge>,
 ) -> Region {
     let region = output_input_region(style, total_width, total_height);
-    if let Some(edge) = hover_edge {
-        let w = total_width.ceil().max(0.0) as i32;
-        let y = match edge {
-            HoverEdge::Top => 0,
-            HoverEdge::Bottom => (total_height.floor() as i32 - 1).max(0),
-        };
-        let _ = region.union_rectangle(&RectangleInt::new(0, y, w, 1));
-    }
     if let Some(owned) = &viewport.owned {
         let mask = Region::create();
         for rect in owned.iter().filter(|r| !r.is_empty()) {
@@ -1074,6 +1066,21 @@ pub(crate) fn surface_input_region(
     let (origin_x, origin_y) = viewport.origin;
     region.translate(-(origin_x.round() as i32), -(origin_y.round() as i32));
     let _ = region.intersect_rectangle(&RectangleInt::new(0, 0, widget_width, widget_height));
+    // Union the screen-edge hover target AFTER the owned-rect clip and in
+    // widget-local coordinates: a collapsed 1 px strip's measured viewport
+    // can be stale/zero, and intersecting the hover row with an empty owned
+    // mask erased the bottom bar's only pointer target. The strip window is
+    // anchored to its edge, so its own first/last row is that screen edge.
+    if let Some(edge) = hover_edge
+        && widget_width > 0
+        && widget_height > 0
+    {
+        let y = match edge {
+            HoverEdge::Top => 0,
+            HoverEdge::Bottom => widget_height - 1,
+        };
+        let _ = region.union_rectangle(&RectangleInt::new(0, y, widget_width, 1));
+    }
     region
 }
 
