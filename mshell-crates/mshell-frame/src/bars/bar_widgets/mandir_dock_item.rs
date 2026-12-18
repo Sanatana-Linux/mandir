@@ -552,6 +552,14 @@ impl Component for MandirDockItemModel {
                 popover.insert_action_group("main", Some(&action_group));
                 popover.set_parent(&widgets.root);
 
+                // A replaced popover never emits `closed`, which would leave
+                // the bar held open forever: close it explicitly first (its
+                // `closed` handler releases the previous hold).
+                if let Some(old) = self.popover.take() {
+                    old.popdown();
+                    old.unparent();
+                }
+
                 // Hold the bar open while the menu is up: the pointer moves
                 // from the dock icon into the popup, which would otherwise
                 // read as "left the bar" and auto-hide it (dismissing the
@@ -562,7 +570,6 @@ impl Component for MandirDockItemModel {
                         let _ = bar.input(crate::bars::bar::BarInput::SetPopupHeld(false));
                     });
                 }
-
                 popover.popup();
 
                 self.popover = Some(popover);

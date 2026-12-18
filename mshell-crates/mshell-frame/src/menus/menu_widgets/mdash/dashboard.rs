@@ -434,7 +434,7 @@ async fn media_snapshot(picked: Option<String>) -> (MediaView, Option<Arc<Player
     (MediaView::Playing(view), Some(p))
 }
 
-/// Nothing plays: no mtune-backed resume / radio offers remain.
+/// Nothing plays: no resume / radio offers remain, only the media menu.
 fn idle_offers() -> Idle {
     Idle {
         resume: None,
@@ -818,7 +818,7 @@ impl Component for DashboardModel {
 }
 
 impl DashboardModel {
-    fn media_event(&mut self, event: MediaEvent, _sender: &ComponentSender<Self>) {
+    fn media_event(&mut self, event: MediaEvent, sender: &ComponentSender<Self>) {
         if !self.live {
             return;
         }
@@ -858,7 +858,9 @@ impl DashboardModel {
             }
             MediaEvent::Resume => {}
             MediaEvent::PlayStation(_) => {}
-            MediaEvent::OpenMusic => {}
+            MediaEvent::OpenMusic => {
+                let _ = sender.output(DashboardOutput::OpenMenu(MenuId::MediaPlayer));
+            }
         }
     }
 }

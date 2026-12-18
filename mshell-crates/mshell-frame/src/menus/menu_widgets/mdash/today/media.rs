@@ -398,7 +398,7 @@ impl MediaCard {
                         self.resume.set_visible(true);
                     }
                     None => {
-                        self.resume_label.set_label("Start a station or open Music");
+                        self.resume_label.set_label("Open the media player");
                         self.resume.set_visible(false);
                     }
                 }
