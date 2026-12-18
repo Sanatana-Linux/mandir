@@ -921,7 +921,9 @@ impl Component for BarModel {
         // the target. Measured off `bar_center` (the Revealer's child),
         // whose natural height is independent of the slide animation, so
         // this fires only on real state changes — never per slide frame.
-        let visible = self.enabled && !self.is_widgetless() && (self.revealed || self.hovered);
+        let visible = self.enabled
+            && !self.is_widgetless()
+            && (self.revealed || self.hovered || self.popup_held);
         let natural = widgets.bar_center.measure(gtk::Orientation::Vertical, -1).1;
         if natural > 0 {
             self.full_height = natural;
