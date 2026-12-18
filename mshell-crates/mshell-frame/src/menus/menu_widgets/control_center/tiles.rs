@@ -5,15 +5,14 @@
 //! at the end in canonical order so nothing silently disappears after an
 //! upgrade.
 //!
-//! Wi-Fi, Bluetooth, Audio Out, Mic, Battery, VPN, Valent, Twilight,
+//! Wi-Fi, Bluetooth, Audio Out, Mic, Battery, VPN, Valent,
 //! Keep Awake, Firewall (UFW), and Podman tiles are *expandable*:
 //! left-clicking them emits `ControlCenterTilesOutput::ExpandPage` so the
 //! parent `ControlCenterMenuWidgetModel` can switch the Stack to the
-//! matching detail sub-page. The Twilight tile shows the active profile
-//! (mode + temperature) as its subtitle; Podman shows the running
+//! matching detail sub-page. Podman shows the running
 //! machine name(s) (or a container summary); Firewall shows Active/Inactive.
 //!
-//! Bluetooth, Twilight, Keep Awake, Firewall, and Podman additionally
+//! Bluetooth, Keep Awake, Firewall, and Podman additionally
 //! support a **secondary (right) click** that quick-toggles their state
 //! without leaving the grid (left-click opens the detail page; right-click
 //! flips on/off — UFW enable/disable via pkexec, Podman stops the running
@@ -75,7 +74,6 @@ use tile_probes::{
     BatterySnapshot, DiskUsage, read_airplane_state, read_audio_out_subtitle, read_battery,
     read_bt_state, read_disk_usage, read_mic_subtitle, read_podman_tile_state, read_ufw_tile_state,
     read_vpn_state, read_wifi_state, stop_podman_machines, toggle_mirror_and_probe,
-    toggle_twilight_and_probe,
 };
 use visuals::apply_visuals;
 use wayle_power_profiles::types::profile::PowerProfile;
@@ -89,10 +87,6 @@ pub(crate) struct ControlCenterTilesModel {
     dnd: bool,
     // Dark Mode
     dark: MatugenMode,
-    // Twilight — enabled flag (drives the active tint) + the live profile
-    // line shown as the tile subtitle (e.g. "Schedule · 3500K").
-    twilight_enabled: bool,
-    twilight_subtitle: String,
     // Airplane Mode
     airplane_mode: bool,
     airplane_available: bool,
@@ -140,7 +134,7 @@ pub(crate) struct ControlCenterTilesModel {
     custom: custom::CustomState,
     // Lazy-start guard — watchers only start on first reveal
     watchers_started: bool,
-    // Shared with the pollers (twilight / ufw / podman / disk / valent):
+    // Shared with the pollers (ufw / podman / disk / valent):
     // they wait on it with no timer armed while the panel is hidden, so a
     // closed control center neither wakes nor spawns `mctl` / `systemctl`
     // / `podman`.
@@ -170,7 +164,6 @@ pub(crate) enum DetailPage {
     Battery,
     Vpn,
     Valent,
-    Twilight,
     KeepAwake,
     Ufw,
     Podman,
@@ -193,7 +186,6 @@ pub(crate) enum ControlCenterTilesInput {
     ClickMirror,
     /// Secondary-click quick toggles on the expandable tiles (left-click
     /// opens the detail page, right-click flips the state).
-    ToggleTwilight,
     ToggleBluetooth,
     /// Right-click on the Firewall tile → enable/disable UFW (pkexec).
     ToggleUfw,
@@ -241,8 +233,6 @@ pub(crate) enum ControlCenterTilesOutput {
 pub(crate) enum ControlCenterTilesCommandOutput {
     KeepAwakeChanged,
     DndChanged,
-    /// Twilight poll result — (enabled, profile-line subtitle).
-    TwilightChanged(bool, String),
     BatteryChanged,
     DiskRefreshed(DiskUsage),
     SubtitlesRefreshed,
@@ -364,8 +354,6 @@ impl Component for ControlCenterTilesModel {
             keep_awake,
             dnd,
             dark,
-            twilight_enabled: false,
-            twilight_subtitle: String::from("…"),
             airplane_mode,
             airplane_available,
             disk,
@@ -521,18 +509,6 @@ impl Component for ControlCenterTilesModel {
                 });
             }
 
-            ControlCenterTilesInput::ToggleTwilight => {
-                // Right-click quick toggle: flip the filter, then re-probe
-                // so the subtitle (active profile) updates promptly.
-                sender.command(|out, _shutdown| async move {
-                    if let Some((enabled, subtitle)) = toggle_twilight_and_probe().await {
-                        let _ = out.send(ControlCenterTilesCommandOutput::TwilightChanged(
-                            enabled, subtitle,
-                        ));
-                    }
-                });
-            }
-
             ControlCenterTilesInput::ToggleBluetooth => {
                 // Right-click quick toggle: flip the adapter power. The 5s
                 // subtitle poller picks up the new state. No-op without an
@@ -663,10 +639,6 @@ impl Component for ControlCenterTilesModel {
             }
             ControlCenterTilesCommandOutput::DndChanged => {
                 self.dnd = notification_service().map(|s| s.dnd.get()).unwrap_or(false);
-            }
-            ControlCenterTilesCommandOutput::TwilightChanged(enabled, subtitle) => {
-                self.twilight_enabled = enabled;
-                self.twilight_subtitle = subtitle;
             }
             ControlCenterTilesCommandOutput::BatteryChanged => {
                 self.battery = read_battery();

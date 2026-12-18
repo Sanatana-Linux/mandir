@@ -107,17 +107,6 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
         MatugenMode::Light => "weather-clear-night-symbolic",
     });
 
-    // Twilight — expandable tile; subtitle shows the active profile
-    // (e.g. "Schedule · 3500K"), active tint when the filter is on.
-    let night_light = w.tile(TileId::NightLight);
-    night_light.set_active(model.twilight_enabled);
-    night_light.set_subtitle(&model.twilight_subtitle);
-    night_light.set_icon(if model.twilight_enabled {
-        "night-light-symbolic"
-    } else {
-        "night-light-disabled-symbolic"
-    });
-
     // Airplane Mode
     let airplane = w.tile(TileId::AirplaneMode);
     airplane.set_active(model.airplane_mode);

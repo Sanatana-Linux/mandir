@@ -1,5 +1,5 @@
 //! Service-state probes for the control-center tiles: the pure/async helpers
-//! that read live system state (battery, disk, twilight, UFW, podman, Wi-Fi,
+//! that read live system state (battery, disk, UFW, podman, Wi-Fi,
 //! Bluetooth, audio, VPN, Valent, airplane) into the `(subtitle, is_active)`
 //! shape the tile widgets render. Kept separate from the widget wiring so these I/O helpers are
 //! independently reviewable; their tests live here too.
@@ -151,47 +151,6 @@ pub(super) async fn toggle_mirror_and_probe() -> (String, bool) {
     }
     tokio::time::sleep(Duration::from_millis(150)).await;
     read_mirror_tile_state().await
-}
-
-// ── Twilight helpers ───────────────────────────────────────────────────────
-
-/// Flip the twilight filter (right-click quick toggle), settle briefly,
-/// then re-probe so the caller can refresh the tile to the new state.
-pub(super) async fn toggle_twilight_and_probe() -> Option<(bool, String)> {
-    if let Err(e) =
-        mshell_mandir_client::ctl::dispatch_async("twilight_toggle".into(), Vec::new()).await
-    {
-        tracing::warn!(error = %e, "twilight toggle failed");
-    }
-    tokio::time::sleep(Duration::from_millis(150)).await;
-    let status = crate::twilight::probe().await?;
-    Some((status.enabled, twilight_subtitle(&status)))
-}
-
-/// The tile subtitle = the active twilight profile. Off → "Off"; otherwise
-/// the source mode plus the current colour temperature (e.g.
-/// "Schedule · 3500K"), falling back to just the mode when mandir isn't
-/// reporting a live temperature yet.
-pub(super) fn twilight_subtitle(s: &crate::twilight::TwilightStatus) -> String {
-    if !s.enabled {
-        return "Off".to_string();
-    }
-    let mode = twilight_mode_label(&s.mode);
-    match s.current_temp_k {
-        Some(k) => format!("{mode} · {k}K"),
-        None => mode.to_string(),
-    }
-}
-
-/// Source-mode id → human label (mirrors the Twilight menu's selector).
-pub(super) fn twilight_mode_label(mode: &str) -> &'static str {
-    match mode {
-        "geo" => "Auto",
-        "manual" => "Manual",
-        "static" => "Static",
-        "schedule" => "Schedule",
-        _ => "On",
-    }
 }
 
 // ── Firewall (UFW) helpers ──────────────────────────────────────────────────
@@ -446,10 +405,7 @@ pub(super) fn read_airplane_state() -> (bool, bool) {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        PodmanMachine, mirror_tile_state, podman_tile_state, twilight_mode_label,
-        twilight_subtitle, valent_state_from_report,
-    };
+    use super::{PodmanMachine, mirror_tile_state, podman_tile_state, valent_state_from_report};
     use crate::bars::bar_widgets::podman::PodmanSummary;
 
     /// The Podman tile reads the shared poll's summary: machines win,
@@ -492,7 +448,6 @@ mod tests {
             ("Stopped".into(), false)
         );
     }
-    use crate::twilight::TwilightStatus;
     use crate::valent::{Device, ValentReport};
 
     fn device(name: &str, reachable: bool, paired: bool) -> Device {
@@ -502,43 +457,6 @@ mod tests {
             paired,
             ..Default::default()
         }
-    }
-
-    #[test]
-    fn twilight_mode_labels() {
-        assert_eq!(twilight_mode_label("geo"), "Auto");
-        assert_eq!(twilight_mode_label("manual"), "Manual");
-        assert_eq!(twilight_mode_label("static"), "Static");
-        assert_eq!(twilight_mode_label("schedule"), "Schedule");
-        assert_eq!(twilight_mode_label("???"), "On"); // fallback differs from twilight.rs
-    }
-
-    #[test]
-    fn twilight_subtitle_off_when_disabled() {
-        let s = TwilightStatus {
-            enabled: false,
-            ..Default::default()
-        };
-        assert_eq!(twilight_subtitle(&s), "Off");
-    }
-
-    #[test]
-    fn twilight_subtitle_mode_with_and_without_temp() {
-        let s = TwilightStatus {
-            enabled: true,
-            mode: "schedule".into(),
-            current_temp_k: Some(3500),
-            ..Default::default()
-        };
-        assert_eq!(twilight_subtitle(&s), "Schedule \u{b7} 3500K");
-
-        let s2 = TwilightStatus {
-            enabled: true,
-            mode: "geo".into(),
-            current_temp_k: None,
-            ..Default::default()
-        };
-        assert_eq!(twilight_subtitle(&s2), "Auto");
     }
 
     #[test]

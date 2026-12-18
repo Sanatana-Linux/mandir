@@ -966,48 +966,6 @@ pub const ACTIONS: &[Action] = &[
                  Wrapper: `mctl log enable` / `mctl log disable`.",
     },
     Action {
-        name: "twilight_toggle",
-        aliases: &[],
-        args: "",
-        group: Group::System,
-        summary: "Toggle the built-in blue-light filter (twilight) on / off.",
-        detail: "Resets to the configured schedule and resamples on the \
-                 next frame.",
-    },
-    Action {
-        name: "twilight_preview",
-        aliases: &[],
-        args: "<KELVIN> [GAMMA%]",
-        group: Group::System,
-        summary: "Preview a fixed twilight colour temperature until reset.",
-        detail: "Arg 1 = Kelvin (default 4000), arg 2 = gamma % (default \
-                 keep current).",
-    },
-    Action {
-        name: "twilight_test",
-        aliases: &[],
-        args: "[SECONDS]",
-        group: Group::System,
-        summary: "Sweep twilight day→night over a few seconds, then restore.",
-        detail: "Arg 1 = duration in seconds (default 5, CLI clamps 1–60).",
-    },
-    Action {
-        name: "twilight_reset",
-        aliases: &[],
-        args: "",
-        group: Group::System,
-        summary: "Drop any twilight preview/test and return to the schedule.",
-        detail: "",
-    },
-    Action {
-        name: "twilight_set",
-        aliases: &[],
-        args: "<field=value>",
-        group: Group::System,
-        summary: "Live-tweak a twilight config field (e.g. `day_temp=5500`).",
-        detail: "Not persisted — lasts until the next `mctl reload`.",
-    },
-    Action {
         name: "global_shortcuts_bind",
         aliases: &[],
         args: "<SPEC>",

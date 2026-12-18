@@ -243,9 +243,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::KeepAwake => {
                     app_sender.emit(ShellInput::ToggleKeepAwakeMenu(active_monitor().await));
                 }
-                IPCCommand::Twilight => {
-                    app_sender.emit(ShellInput::ToggleTwilightMenu(active_monitor().await));
-                }
                 IPCCommand::MandirLayoutMenu => {
                     app_sender.emit(ShellInput::ToggleMandirLayoutMenu(active_monitor().await));
                 }
@@ -316,9 +313,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 }
                 IPCCommand::MediaPlayer => {
                     app_sender.emit(ShellInput::ToggleMediaPlayerMenu(active_monitor().await));
-                }
-                IPCCommand::Mtune => {
-                    app_sender.emit(ShellInput::ToggleMtuneMenu(active_monitor().await));
                 }
                 IPCCommand::Lyrics => {
                     app_sender.emit(ShellInput::ToggleLyricsMenu(active_monitor().await));

@@ -67,7 +67,6 @@ piece and themed as one piece.
 | **GNOME-free window screen-share** | ✅ mandir-portal | xdp-gnome | xdph | — |
 | Native screenshot portal | ✅ mandir-portal | xdp-gnome | xdph | — |
 | Material You from wallpaper | ✅ matugen | BYO | BYO | BYO |
-| Blue-light filter (built-in) | ✅ twilight | — | hyprsunset | — |
 | Workspaces | ✅ 9 independent | columns | workspaces | ✅ dwm tags |
 | Tiling layouts | 22 | scrollable + tabs | 4 + Lua layouts | 14 + overview |
 | Embedded scripting | ✅ Rhai | — | ✅ Lua | — |
@@ -102,19 +101,11 @@ A GTK4 + relm4 desktop shell that subscribes to mandir's IPC socket (`watch stat
 its state live. Everything below is configured from a single YAML profile — no
 scripting glue.
 
-- **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, twilight, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a Mullvad **VPN** pill (with a built-in DNS / Blocky section), a native **AI** assistant (multi-provider streaming chat with live model discovery), clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, IP, notes, tray — arrange any of them in any slot.
+- **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a Mullvad **VPN** pill (with a built-in DNS / Blocky section), a native **AI** assistant (multi-provider streaming chat with live model discovery), clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, IP, notes, tray — arrange any of them in any slot.
 - **App launcher with ~15 providers.** Apps (fuzzy + frecency), calculator, window switcher, SSH, clipboard, emoji, symbols, web search, audio devices, Bluetooth, power actions, scripts, settings deep-links — with Tab provider cycling, pin/unpin, exact-match toggle, and quick-activate keys.
 - **Dashboard + quick-settings.** A hero clock, calendar + weather, an at-a-glance "overview intelligence" card, connectivity, audio, system status, media — plus a quick-action grid (airplane, nightlight, color picker, lock, logout, reboot, shutdown).
 - **Material You theming.** matugen extracts a palette from your wallpaper and recolours the whole shell **and** the compositor's window borders. Wallpaper rotation, dark/light, and a live theme picker are built in.
-- **Built-in twilight.** A blue-light filter with Auto / Manual / Static / Schedule modes, live temperature preview, and schedule presets — no `wlsunset`/`hyprsunset` needed.
 - **The essentials, integrated.** Corner-toast notifications with history, volume/brightness OSD pulses, a PAM lock screen, idle management (dim → lock → suspend), clipboard history with pinning, polkit auth dialogs, and a native settings window.
-- **A folder-first music player.** `mtune` — an Amberol fork re-themed to the mandir look: point it at folders, MPRIS + tray + a dedicated bar pill and menu (seek bar, speed, playlists), pitch-preserving speed, and a `mshellctl mtune` CLI. See [Companion tools → mtune](companion-tools.md#mtune).
-
-## Screen sharing & screenshots — GNOME-free
-
-mandir ships **`mandir-portal`**, its own `xdg-desktop-portal` backend, so a
-mandir session needs **no `xdg-desktop-portal-gnome`** at all:
-
 - **Window & full-screen sharing** in Helium / Chromium / Firefox meeting
   clients (Meet, Jitsi, …). The source picker is mshell's own chooser; capture
   runs through the compositor's PipeWire pipeline.
@@ -233,7 +224,6 @@ scripts. The whole shell recolours itself from your wallpaper.
 
 ![App launcher — fuzzy apps with frecency, plus ~15 providers and category tabs](assets/launcher.webp){ loading=lazy }
 
-![Twilight — the built-in blue-light filter with schedule presets](assets/twilight.webp){ loading=lazy }
 
 ![Weather — current conditions plus an hourly and daily forecast](assets/weather.webp){ loading=lazy }
 

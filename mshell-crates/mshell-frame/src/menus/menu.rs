@@ -79,9 +79,6 @@ use crate::menus::menu_widgets::ssh_sessions::ssh_sessions_menu_widget::{
     SshSessionsMenuWidgetInput, SshSessionsMenuWidgetModel,
 };
 use crate::menus::menu_widgets::system_status::{SystemStatusInput, SystemStatusModel};
-use crate::menus::menu_widgets::twilight::twilight_menu_widget::{
-    TwilightMenuWidgetInput, TwilightMenuWidgetModel,
-};
 use crate::menus::menu_widgets::ufw::ufw_menu_widget::{UfwMenuWidgetInput, UfwMenuWidgetModel};
 use crate::menus::menu_widgets::vpn::vpn_menu_widget::{VpnMenuWidgetInput, VpnMenuWidgetModel};
 use crate::menus::menu_widgets::vpn_indicator::vpn_indicator_menu_widget::{
@@ -141,9 +138,6 @@ pub(crate) enum MenuType {
     Weather,
     /// `keep_awake` bar pill's panel — duration grid + countdown.
     KeepAwake,
-    /// `twilight` bar pill's panel — toggle + temperature + mode +
-    /// schedule presets.
-    Twilight,
     /// `keybinds` bar pill's panel — searchable cheatsheet of every
     /// shortcut parsed live from mandir's `config.conf`.
     Keybinds,
@@ -172,9 +166,6 @@ pub(crate) enum MenuType {
     /// clearable mic / camera / screen-share access log.
     Privacy,
     MediaPlayer,
-    /// `mtune` bar pill's panel — now-playing + transport + the
-    /// folder-first library controls (folder picker, scan status).
-    Mtune,
     /// `lyrics` bar pill's panel — scrolling synced lyrics of the
     /// now-playing track.
     Lyrics,
@@ -631,12 +622,6 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, keep_awake_menu);
                 effect_max_height!(effects, base_config, sender, keep_awake_menu);
             }
-            MenuType::Twilight => {
-                css_class = "twilight-menu".to_string();
-                effect_widgets!(effects, base_config, sender, twilight_menu);
-                effect_min_width!(effects, base_config, sender, twilight_menu);
-                effect_max_height!(effects, base_config, sender, twilight_menu);
-            }
             MenuType::Keybinds => {
                 css_class = "keybinds-menu".to_string();
                 effect_widgets!(effects, base_config, sender, keybinds_menu);
@@ -732,17 +717,6 @@ impl Component for MenuModel {
                 effect_widgets!(effects, base_config, sender, media_player_menu);
                 effect_min_width!(effects, base_config, sender, media_player_menu);
                 effect_max_height!(effects, base_config, sender, media_player_menu);
-            }
-            MenuType::Mtune => {
-                css_class = "mtune-menu".to_string();
-                effect_widgets!(effects, base_config, sender, mtune_menu);
-                effect_min_width!(effects, base_config, sender, mtune_menu);
-                // NOTE: like the clipboard, notifications, and lyrics
-                // menus, this does NOT cap its *outer* scroller at
-                // `maximum_height`. The mtune widget applies that cap to
-                // its own inner queue scroller instead (see mtune.rs),
-                // so the header + hero + seek + controls stay fixed
-                // while only the queue scrolls.
             }
             MenuType::Lyrics => {
                 css_class = "lyrics-menu".to_string();
@@ -1150,14 +1124,6 @@ impl Component for MenuModel {
                         controller
                             .sender()
                             .send(NetworkMenuWidgetInput::ParentRevealChanged(visible))
-                            .ok();
-                    }
-                    if let Some(controller) =
-                        controller.downcast_ref::<Controller<TwilightMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(TwilightMenuWidgetInput::ParentRevealChanged(visible))
                             .ok();
                     }
                     if let Some(controller) =

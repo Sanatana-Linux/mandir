@@ -15,8 +15,7 @@
 > (v5.7.0) — itself a Rust/Smithay rewrite of [mango](https://github.com/mangowm/mango),
 > a fork of [dwl](https://codeberg.org/dwl/dwl), a dwm-on-wlroots descendant. The
 > shell (mshell) forked from OkShell, the login manager (mlogind) from
-> [lemurs](https://github.com/coastalwhite/lemurs), and the music player (mtune)
-> from [Amberol](https://gitlab.gnome.org/World/amberol); Wayland protocol and
+> [lemurs](https://github.com/coastalwhite/lemurs); Wayland protocol and
 > widget patterns were ported from [niri](https://github.com/YaLTeR/niri) and
 > [noctalia](https://github.com/noctalia-dev/noctalia-shell). Full attributions
 > are preserved under `licenses/`.
@@ -88,8 +87,8 @@ Inside a dev shell: `nix develop` provides the full build environment.
 ## Configure
 
 All user config lives in `~/.config/mandir/` (`config.conf`, `binds.conf`,
-`init.rhai` for Rhai scripting, `mtune.toml`, monitor profiles, twilight
-presets, and `mshell/` for the shell). Validate before reloading with
+`init.rhai` for Rhai scripting, monitor profiles, and `mshell/` for
+the shell). Validate before reloading with
 `mctl check-config`, reload with `mctl reload` (or `Mod4+r`). Start with the
 [configuration guide](docs/configuration.md) and the
 [full key reference](docs/config-reference.md).
@@ -108,7 +107,7 @@ bindn = super+shift,1,tag,1
 Each binary lives in its own top-level directory (compositor `mandir`,
 supervisor `start-mandir`, `mctl`, `mshell`/`mshellctl`, `mlock`, `mlogind` +
 `mgreet`, `mpower`, `mlayout`, `mscreenshot`, `mkeys`, `mvpn`, `mcal`,
-`mtune`, `mtm`, `mpicker`, `mdots`, `mvisual`, `mwizard`, `mandir-portal`) —
+`mtm`, `mpicker`, `mdots`, `mvisual`, `mwizard`, `mandir-portal`) —
 see the [companion tools guide](docs/companion-tools.md).
 
 ## Documentation

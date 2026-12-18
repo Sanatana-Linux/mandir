@@ -559,7 +559,7 @@ impl MandirState {
             //    wallpaper between the bar and the border — unnoticeable
             //    left/right (it abuts the bezel) but an obvious gap top/bottom
             //    against the dark bar.
-            let bw = self.config.borderpx as i32;
+            let bw = self.config.borderpx.round() as i32;
             gaps.gappoh = 2 * bw;
             gaps.gappov = bw;
         }
@@ -1156,7 +1156,7 @@ impl MandirState {
             // left/right (the work area is flush with the monitor edge there),
             // but only `borderpx` top/bottom so the border lands flush against
             // the bar with no wallpaper strip showing through.
-            let bw = self.config.borderpx as i32;
+            let bw = self.config.borderpx.round() as i32;
             gaps.gappoh = 2 * bw;
             gaps.gappov = bw;
         }

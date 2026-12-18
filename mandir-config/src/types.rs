@@ -187,32 +187,6 @@ pub enum ShortcutsInhibit {
     DenyNew,
 }
 
-/// Twilight (blue-light filter) schedule mode.
-///
-/// * `Geo` — sun-elevation-driven. Uses lat/lon to figure out where
-///   in the day/night cycle we are.
-/// * `Manual` — explicit `twilight_sunrise` / `twilight_sunset`
-///   wall-clock times. Useful at high latitudes where the solar
-///   curve degenerates, or for users who prefer a fixed clock.
-/// * `Static` — a single fixed temperature and gamma 24/7. Reads
-///   `twilight_static_temp` / `twilight_static_gamma` and ignores
-///   the schedule.
-/// * `Schedule` — multi-step time-of-day preset schedule.
-///   Reads a directory of presets (each pinning a `static_temp` +
-///   `static_gamma`) and a `schedule.conf` mapping `HH:MM` to
-///   preset names. Interpolates in mired space between consecutive
-///   presets. Path knob: `twilight_schedule_dir`, default
-///   `~/.config/mandir/twilight`. First-run seeds a starter set
-///   of six presets the user can edit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
-pub enum TwilightMode {
-    #[default]
-    Geo,
-    Manual,
-    Static,
-    Schedule,
-}
-
 /// Order `alt+Tab` walks the overview thumbnails in.
 ///
 /// * `Mru` — most-recently-used first, driven by `focus_history`.
@@ -964,50 +938,6 @@ pub struct Config {
     /// (empty value) keeps the solid colour. `~` expands to `$HOME`.
     pub overview_backdrop_image: Option<String>,
 
-    // ── Twilight (blue-light filter) ───────────────────────────────
-    /// Master switch. `false` disables every twilight code path —
-    /// no timer, no gamma writes, no `pending_gamma` traffic. Off
-    /// by default so the user opts in.
-    pub twilight: bool,
-    pub twilight_mode: TwilightMode,
-    /// Kelvin. Daylight reference, default `6500` (D65).
-    pub twilight_day_temp: u32,
-    /// Kelvin. Night reference; users typically pick 2800–3500.
-    pub twilight_night_temp: u32,
-    /// Brightness percentage at day. `100` = pass-through.
-    pub twilight_day_gamma: u32,
-    /// Brightness percentage at night. Typical 85–95.
-    pub twilight_night_gamma: u32,
-    /// Total transition window in seconds. The schedule centres the
-    /// transition on sunrise / sunset (manual mode) or the sun-
-    /// elevation crossing of −2° / +6° (geo mode).
-    pub twilight_transition_s: u32,
-    /// Idle tick interval in seconds. Only matters at stable
-    /// Day / Night phases; during a transition the tick is fixed
-    /// at ~250 ms regardless.
-    pub twilight_update_interval: u32,
-    /// Geo mode latitude (degrees north positive).
-    pub twilight_latitude: f32,
-    /// Geo mode longitude (degrees east positive).
-    pub twilight_longitude: f32,
-    /// Manual-mode sunrise in seconds since local midnight.
-    /// 0 ⇒ "unset, fall back to geo mode if mode = manual".
-    pub twilight_sunrise_sec: u32,
-    /// Manual-mode sunset in seconds since local midnight.
-    pub twilight_sunset_sec: u32,
-    /// Static-mode temperature override.
-    pub twilight_static_temp: u32,
-    /// Static-mode gamma percentage.
-    pub twilight_static_gamma: u32,
-    /// Schedule-mode directory. Holds `presets/<name>.toml`
-    /// (each pinning `static_temp` + `static_gamma`) and a
-    /// `schedule.conf` with `HH:MM PRESET_NAME` lines. Default
-    /// is `~/.config/mandir/twilight`. The first time the
-    /// directory is touched, mandir seeds it with a six-preset
-    /// starter schedule the user can edit. Tilde expansion is
-    /// handled at load time. Empty string = use the default.
-    pub twilight_schedule_dir: String,
-
     // hot corners — niri pattern. Each corner names a dispatch action
     // (or empty string = off). Pointer enters the corner pixel and
     // dwell threshold (`hot_corner_dwell_ms`) fires the action.
@@ -1037,7 +967,7 @@ pub struct Config {
     pub gappiv: u32,
     pub gappoh: u32,
     pub gappov: u32,
-    pub borderpx: u32,
+    pub borderpx: f32,
 
     // tags
     pub tag_carousel: bool,
@@ -1387,7 +1317,7 @@ impl Default for Config {
             snap_distance: 30,
             enable_floating_snap: false,
             drag_tile_to_tile: false,
-            drag_tile_small: true,
+            drag_tile_small: false,
             mosaic_auto_overflow_tag: true,
             mosaic_overflow_stack: false,
             swipe_min_threshold: 1,
@@ -1428,21 +1358,6 @@ impl Default for Config {
             scroller_overview_loop: false,
             overview_backdrop_color: Rgba([0.15, 0.15, 0.15, 1.0]),
             overview_backdrop_image: None,
-            twilight: false,
-            twilight_mode: TwilightMode::Geo,
-            twilight_day_temp: 6500,
-            twilight_night_temp: 3300,
-            twilight_day_gamma: 100,
-            twilight_night_gamma: 90,
-            twilight_transition_s: 2700, // 45 min, sunsetr's documented default
-            twilight_update_interval: 60,
-            twilight_latitude: 0.0,
-            twilight_longitude: 0.0,
-            twilight_sunrise_sec: 0,
-            twilight_sunset_sec: 0,
-            twilight_static_temp: 4000,
-            twilight_static_gamma: 95,
-            twilight_schedule_dir: String::new(),
             hot_corner_top_left: String::new(),
             hot_corner_top_right: String::new(),
             hot_corner_bottom_left: String::new(),
@@ -1462,7 +1377,7 @@ impl Default for Config {
             gappiv: 5,
             gappoh: 10,
             gappov: 10,
-            borderpx: 4,
+            borderpx: 4.0,
 
             tag_carousel: false,
             tag_gather: false,

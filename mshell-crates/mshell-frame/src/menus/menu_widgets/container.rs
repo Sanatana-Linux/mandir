@@ -4,7 +4,7 @@ use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetControll
 use mshell_config::schema::menu_widgets::ContainerConfig;
 use mshell_config::schema::position::Orientation;
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
-use relm4::{gtk, ComponentParts, ComponentSender, SimpleComponent};
+use relm4::{ComponentParts, ComponentSender, SimpleComponent, gtk};
 
 pub(crate) struct ContainerModel {
     widget_controllers: Vec<Box<dyn GenericWidgetController>>,

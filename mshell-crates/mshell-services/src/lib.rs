@@ -42,7 +42,6 @@ pub mod audio_watchdog;
 pub mod bluetooth;
 pub mod login_net;
 pub mod mpd;
-pub mod mtune;
 pub mod systemd;
 pub mod vpn_trust;
 

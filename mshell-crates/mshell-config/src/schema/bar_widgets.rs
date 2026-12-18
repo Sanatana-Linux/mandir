@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, JsonSchema)]
 pub enum BarWidget {
     ActiveWindow,
+    /// Focused-window control buttons (minimize / maximize / close).
+    WindowControls,
     /// AI assistant pill — opens the native streaming chat menu
     /// (`MenuType::Ai`). Provider / model / key live in Settings → AI.
     Ai,
@@ -84,11 +86,6 @@ pub enum BarWidget {
     /// their preferred date/time wording without any extra config.
     Mdash,
     DarkMode,
-    /// Twilight (built-in blue-light filter) pill. Left-click opens
-    /// the Twilight panel (toggle + temperature + mode + presets);
-    /// right-click flips the filter on/off. State polled from
-    /// `mctl twilight status`.
-    Twilight,
     KeepAwake,
     /// Sleep timer — hidden while no timer runs; shows the minutes left
     /// until the players are paused. Click opens the Keep Awake menu.
@@ -148,11 +145,6 @@ pub enum BarWidget {
     /// setup wizard) — a layer-shell surface, not a separate window.
     Setup,
     MediaPlayer,
-    /// Tune pill — the dedicated entry point for the `mtune` folder-first
-    /// music player. Mirrors *only* mtune (via `org.mandir.Tune`); its menu
-    /// (`MenuType::Mtune`) carries the library / folder-picker controls
-    /// MPRIS can't express. Separate from the generic `MediaPlayer` pill.
-    Mtune,
     /// Lyrics pill — current synced line of the now-playing track. Opens the
     /// scrolling lyrics panel (`MenuType::Lyrics`).
     Lyrics,
@@ -215,6 +207,7 @@ impl BarWidget {
     pub fn display_name(&self) -> &'static str {
         match self {
             BarWidget::ActiveWindow => "Active Window",
+            BarWidget::WindowControls => "Window Controls",
             BarWidget::AlarmClock => "Alarm Clock",
             BarWidget::Countdown => "Countdown",
             BarWidget::Pomodoro => "Pomodoro",
@@ -231,7 +224,6 @@ impl BarWidget {
             BarWidget::CpuDashboard => "CPU Dashboard",
             BarWidget::Mdash => "Mdash",
             BarWidget::DarkMode => "Dark Mode Toggle",
-            BarWidget::Twilight => "Twilight (blue-light filter)",
             BarWidget::KeepAwake => "Keep Awake",
             BarWidget::SleepTimer => "Sleep Timer",
             BarWidget::Keybinds => "Keyboard Shortcuts",
@@ -257,7 +249,6 @@ impl BarWidget {
             BarWidget::Logout => "Logout",
             BarWidget::Setup => "Setup",
             BarWidget::MediaPlayer => "Media Player",
-            BarWidget::Mtune => "Tune",
             BarWidget::Lyrics => "Lyrics",
             BarWidget::Vpn => "VPN",
             BarWidget::Dns => "DNS",
@@ -296,6 +287,7 @@ impl BarWidget {
     pub fn all() -> &'static [BarWidget] {
         &[
             BarWidget::ActiveWindow,
+            BarWidget::WindowControls,
             BarWidget::AlarmClock,
             BarWidget::Countdown,
             BarWidget::Pomodoro,
@@ -311,7 +303,6 @@ impl BarWidget {
             BarWidget::CpuDashboard,
             BarWidget::Mdash,
             BarWidget::DarkMode,
-            BarWidget::Twilight,
             BarWidget::KeepAwake,
             BarWidget::SleepTimer,
             BarWidget::Keybinds,
@@ -337,7 +328,6 @@ impl BarWidget {
             BarWidget::Logout,
             BarWidget::Setup,
             BarWidget::MediaPlayer,
-            BarWidget::Mtune,
             BarWidget::Lyrics,
             BarWidget::Vpn,
             BarWidget::Dns,

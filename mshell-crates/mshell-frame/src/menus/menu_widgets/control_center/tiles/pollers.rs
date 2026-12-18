@@ -4,7 +4,7 @@
 
 use super::tile_probes::{
     podman_machines_cached, podman_tile_state, read_disk_usage, read_mirror_tile_state,
-    read_ufw_tile_state, twilight_subtitle, valent_state_from_report,
+    read_ufw_tile_state, valent_state_from_report,
 };
 use super::{ControlCenterTilesCommandOutput, ControlCenterTilesModel};
 use crate::menus::reveal_poll::RevealGate;
@@ -37,12 +37,11 @@ pub(super) fn start_watchers(
     spawn_battery_watcher(sender, || ControlCenterTilesCommandOutput::BatteryChanged);
     spawn_battery_online_watcher(sender, || ControlCenterTilesCommandOutput::BatteryChanged);
 
-    // Twilight poller — reads the full status so the tile can
-    // show the active profile (mode + temperature), not just
-    // an on/off flag. Skips probing while the panel is hidden.
+    // Mirror poller — rides the same slow cadence, gated on the panel
+    // being visible; one cheap IPC `get`, and it can end on its own
+    // (unplug).
     let revealed = model.revealed.clone();
     sender.command(move |out, shutdown| async move {
-        use crate::twilight;
         let shutdown_fut = shutdown.wait();
         tokio::pin!(shutdown_fut);
         let mut first = true;
@@ -53,15 +52,6 @@ pub(super) fn start_watchers(
                 () = &mut shutdown_fut => break,
                 () = tile_tick(&revealed, delay) => {}
             }
-            if let Some(status) = twilight::probe().await {
-                let subtitle = twilight_subtitle(&status);
-                let _ = out.send(ControlCenterTilesCommandOutput::TwilightChanged(
-                    status.enabled,
-                    subtitle,
-                ));
-            }
-            // Mirror rides the same cadence: one cheap IPC
-            // `get`, and it can end on its own (unplug).
             let (sub, active) = read_mirror_tile_state().await;
             let _ = out.send(ControlCenterTilesCommandOutput::MirrorRefreshed(
                 sub, active,

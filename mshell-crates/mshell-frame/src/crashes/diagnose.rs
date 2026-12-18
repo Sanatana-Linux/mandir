@@ -579,7 +579,9 @@ mod tests {
                 && let Some(s) = String::from_utf8(out.stdout).ok()
             {
                 let s = s.trim().to_string();
-                if !s.is_empty() && let Some(parent) = Path::new(&s).parent() {
+                if !s.is_empty()
+                    && let Some(parent) = Path::new(&s).parent()
+                {
                     let d = parent.display().to_string();
                     if !dirs.contains(&d) {
                         dirs.push(d);

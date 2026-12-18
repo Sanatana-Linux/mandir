@@ -79,8 +79,6 @@ pub enum MenuCommands {
     Valent,
     /// Toggle the Keep Awake menu (duration grid + countdown)
     KeepAwake,
-    /// Toggle the Twilight menu (toggle + temperature + mode + presets)
-    Twilight,
     /// Toggle the Mandir Layout Switcher menu (pick the current tag's tiling
     /// layout — same picker as the bar's Mandir Layout Switcher pill)
     #[command(name = "mandir-layout")]
@@ -140,8 +138,6 @@ pub enum MenuCommands {
     Power,
     /// Toggle the Media Player menu
     MediaPlayer,
-    /// Toggle the Tune (mtune folder-first music player) menu
-    Mtune,
     /// Toggle the Lyrics menu (synced lyrics of the now-playing track)
     Lyrics,
     /// Toggle the session / power menu, or run a session action
@@ -244,9 +240,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         MenuCommands::KeepAwake => {
             shell().await?.keep_awake().await?;
         }
-        MenuCommands::Twilight => {
-            shell().await?.twilight().await?;
-        }
         MenuCommands::MandirLayout => {
             shell().await?.mandir_layout_menu().await?;
         }
@@ -336,9 +329,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         }
         MenuCommands::MediaPlayer => {
             shell().await?.media_player().await?;
-        }
-        MenuCommands::Mtune => {
-            shell().await?.mtune().await?;
         }
         MenuCommands::Lyrics => {
             shell().await?.lyrics().await?;

@@ -32,7 +32,7 @@ pub(super) fn repaint_tick(backend_data: &Rc<RefCell<BackendData>>, state: &mut 
         let mut bd = backend_data.borrow_mut();
         apply_pending_mode_changes(&mut bd, state);
     }
-    // Gamma ramps (twilight, wlr-gamma-control) are CRTC
+    // Gamma ramps (wlr-gamma-control) are CRTC
     // properties, not frames: their producers only wake this
     // source, so apply them whether or not anything renders.
     if kms_usable && !state.output_pending.gamma.is_empty() {

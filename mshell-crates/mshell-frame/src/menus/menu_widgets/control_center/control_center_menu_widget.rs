@@ -50,9 +50,6 @@ use crate::menus::menu_widgets::podman::podman_menu_widget::{
 use crate::menus::menu_widgets::power::power_menu_widget::{
     PowerMenuWidgetInit, PowerMenuWidgetModel,
 };
-use crate::menus::menu_widgets::twilight::twilight_menu_widget::{
-    TwilightMenuWidgetInit, TwilightMenuWidgetInput, TwilightMenuWidgetModel,
-};
 use crate::menus::menu_widgets::ufw::ufw_menu_widget::{
     UfwMenuWidgetInit, UfwMenuWidgetInput, UfwMenuWidgetModel,
 };
@@ -75,7 +72,6 @@ const PAGE_MIC: &str = "mic";
 const PAGE_BATTERY: &str = "battery";
 const PAGE_VPN: &str = "vpn";
 const PAGE_VALENT: &str = "valent";
-const PAGE_TWILIGHT: &str = "twilight";
 const PAGE_KEEP_AWAKE: &str = "keep_awake";
 const PAGE_UFW: &str = "ufw";
 const PAGE_PODMAN: &str = "podman";
@@ -100,7 +96,6 @@ pub(crate) struct ControlCenterMenuWidgetModel {
     battery_detail: Controller<PowerMenuWidgetModel>,
     vpn_detail: Controller<DnsMenuWidgetModel>,
     valent_detail: Controller<ValentMenuWidgetModel>,
-    twilight_detail: Controller<TwilightMenuWidgetModel>,
     keep_awake_detail: Controller<KeepAwakeMenuWidgetModel>,
     ufw_detail: Controller<UfwMenuWidgetModel>,
     podman_detail: Controller<PodmanMenuWidgetModel>,
@@ -236,10 +231,6 @@ impl Component for ControlCenterMenuWidgetModel {
             .launch(ValentMenuWidgetInit {})
             .detach();
 
-        let twilight_detail = TwilightMenuWidgetModel::builder()
-            .launch(TwilightMenuWidgetInit {})
-            .detach();
-
         let keep_awake_detail = KeepAwakeMenuWidgetModel::builder()
             .launch(KeepAwakeMenuWidgetInit {})
             .detach();
@@ -313,10 +304,6 @@ impl Component for ControlCenterMenuWidgetModel {
             Some(PAGE_VALENT),
         );
         stack.add_named(
-            &build_detail_page("Twilight", sender.input_sender(), twilight_detail.widget()),
-            Some(PAGE_TWILIGHT),
-        );
-        stack.add_named(
             &build_detail_page(
                 "Keep Awake",
                 sender.input_sender(),
@@ -348,7 +335,6 @@ impl Component for ControlCenterMenuWidgetModel {
             battery_detail,
             vpn_detail,
             valent_detail,
-            twilight_detail,
             keep_awake_detail,
             ufw_detail,
             podman_detail,
@@ -428,10 +414,6 @@ impl Component for ControlCenterMenuWidgetModel {
                         .sender()
                         .send(DnsMenuWidgetInput::ParentRevealChanged(false))
                         .ok();
-                    self.twilight_detail
-                        .sender()
-                        .send(TwilightMenuWidgetInput::ParentRevealChanged(false))
-                        .ok();
                     self.keep_awake_detail
                         .sender()
                         .send(KeepAwakeMenuWidgetInput::ParentRevealChanged(false))
@@ -493,13 +475,6 @@ impl Component for ControlCenterMenuWidgetModel {
                             .ok();
                         PAGE_VALENT
                     }
-                    DetailPage::Twilight => {
-                        self.twilight_detail
-                            .sender()
-                            .send(TwilightMenuWidgetInput::ParentRevealChanged(true))
-                            .ok();
-                        PAGE_TWILIGHT
-                    }
                     DetailPage::KeepAwake => {
                         self.keep_awake_detail
                             .sender()
@@ -557,12 +532,6 @@ impl Component for ControlCenterMenuWidgetModel {
                             self.vpn_detail
                                 .sender()
                                 .send(DnsMenuWidgetInput::ParentRevealChanged(false))
-                                .ok();
-                        }
-                        PAGE_TWILIGHT => {
-                            self.twilight_detail
-                                .sender()
-                                .send(TwilightMenuWidgetInput::ParentRevealChanged(false))
                                 .ok();
                         }
                         PAGE_KEEP_AWAKE => {

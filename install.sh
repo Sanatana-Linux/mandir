@@ -78,11 +78,9 @@ BUILD_DEPS=(
   libgtk-4-dev libgdk-pixbuf-2.0-dev libgraphene-1.0-dev
   libgtk-4-bin  # gtk4-launch: mshell launches desktop apps through it
   libfontconfig1-dev libfreetype-dev
-  # mtune window chrome (libadwaita-1)
-  libadwaita-1-dev
   # mshellctl links libmpv directly (build.rs -lmpv: wallpaper engine)
   libmpv-dev
-  # gstreamer (+ -bad for mtune's gstreamer-play)
+  # gstreamer
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
   libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-good
   # audio
@@ -230,10 +228,6 @@ build_all() {
     -p mshell -p mshellctl -p mshellshare \
     -p mpicker -p mwizard -p mkeys -p mvpn -p mandir-portal -p mgreet \
     -p mshell-privileged
-  # mtune on its own — its async-io zbus stack must not feature-unify with
-  # the shell group's tokio (matches flake.nix's isolated invocation).
-  log "building mtune (dist)"
-  cargo build --locked --profile dist -p mtune
 }
 
 # install_file <mode> <src> <dst> — install one file and record <dst>
@@ -276,7 +270,7 @@ install_files() {
   # ── binaries ──
   local bin
   for bin in mandir start-mandir mctl mlock mlayout mscreenshot mvisual mdots \
-             mlogind mgreet mpower mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mcal mtm mtune; do
+             mlogind mgreet mpower mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mcal mtm; do
     install_file 755 "${tgt}/${bin}" "/usr/bin/${bin}"
   done
   # mandir-portal lives under /usr/lib (D-Bus-activated, not a CLI)
@@ -331,21 +325,6 @@ install_files() {
     "/usr/share/icons/hicolor/scalable/apps/mandir.svg"
   install_file 644 "${REPO_ROOT}/docs/assets/mandir-icon.svg" "/usr/share/pixmaps/mandir.svg"
   install_tree "${REPO_ROOT}/assets/icons/MandirMaterial" "/usr/share/icons/MandirMaterial"
-
-  # ── mtune (music player) assets ──
-  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.desktop.in" \
-    "/usr/share/applications/org.mandir.Tune.desktop"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.metainfo.xml" \
-    "/usr/share/metainfo/org.mandir.Tune.metainfo.xml"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.service" \
-    "/usr/share/dbus-1/services/org.mandir.Tune.service"
-  install_file 644 "${REPO_ROOT}/mtune/data/org.mandir.Tune.gschema.xml" \
-    "/usr/share/glib-2.0/schemas/org.mandir.Tune.gschema.xml"
-  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg" \
-    "/usr/share/icons/hicolor/scalable/apps/org.mandir.Tune.svg"
-  install_file 644 "${REPO_ROOT}/mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg" \
-    "/usr/share/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg"
-  $SUDO glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 
   # ── example config + layouts ──
   install_file 644 "${REPO_ROOT}/mandir/src/config.example.conf" \
@@ -490,14 +469,10 @@ MLOGIND_ETC
     [ -f "$lic" ] || continue
     install_file 644 "$lic" "/usr/share/licenses/${DOCNAME}/$(basename "$lic")"
   done
-  # mlogind is a fork of lemurs (MIT OR Apache-2.0); mtune of a GPL-3.0 player.
+  # mlogind is a fork of lemurs (MIT OR Apache-2.0).
   for lic in "${REPO_ROOT}"/mlogind/LICENSE-MIT "${REPO_ROOT}"/mlogind/LICENSE-APACHE; do
     [ -f "$lic" ] || continue
     install_file 644 "$lic" "/usr/share/licenses/${DOCNAME}/mlogind-$(basename "$lic")"
-  done
-  for lic in "${REPO_ROOT}"/mtune/licenses/*; do
-    [ -f "$lic" ] || continue
-    install_file 644 "$lic" "/usr/share/licenses/${DOCNAME}/mtune-$(basename "$lic")"
   done
 }
 
@@ -524,7 +499,7 @@ do_uninstall() {
   if [[ ! -f "$MANIFEST" ]]; then
     warn "no manifest at ${MANIFEST} — removing known fixed paths only"
     local p
-    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mlayout,mscreenshot,mvisual,mdots,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mwizard,mkeys,mvpn,mcal,mtm,mtune} \
+    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mlayout,mscreenshot,mvisual,mdots,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mwizard,mkeys,mvpn,mcal,mtm} \
              /usr/bin/mandir-uwsm-session /usr/bin/mandir-session \
              /usr/lib/mandir/mandir-portal \
              /usr/lib/mshell/mshell-privileged \

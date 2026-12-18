@@ -88,7 +88,6 @@ pub trait Shell {
     fn media_status_json(&self) -> zbus::Result<String>;
     fn valent(&self) -> zbus::Result<()>;
     fn keep_awake(&self) -> zbus::Result<()>;
-    fn twilight(&self) -> zbus::Result<()>;
     fn mandir_layout_menu(&self) -> zbus::Result<()>;
     fn weather(&self) -> zbus::Result<()>;
     fn keybinds(&self) -> zbus::Result<()>;
@@ -122,7 +121,6 @@ pub trait Shell {
     fn network(&self) -> zbus::Result<()>;
     fn power(&self) -> zbus::Result<()>;
     fn media_player(&self) -> zbus::Result<()>;
-    fn mtune(&self) -> zbus::Result<()>;
     fn lyrics(&self) -> zbus::Result<()>;
     fn session(&self) -> zbus::Result<()>;
     fn mdash(&self) -> zbus::Result<()>;

@@ -6,7 +6,7 @@ use tracing::warn;
 
 use super::values::{
     clamp_keyword, parse_bezier, parse_bool, parse_color, parse_f32, parse_f64, parse_float_list,
-    parse_hms_to_seconds, parse_i32, parse_optional_color, parse_u32,
+    parse_i32, parse_optional_color, parse_u32,
 };
 use crate::types::*;
 
@@ -212,35 +212,6 @@ pub(super) fn parse_option(cfg: &mut Config, key: &str, val: &str) -> Result<()>
             };
         }
 
-        // ── Twilight (blue-light filter) ───────────────────────────
-        "twilight" => cfg.twilight = parse_bool(val),
-        "twilight_mode" => {
-            cfg.twilight_mode = match val.trim().to_ascii_lowercase().as_str() {
-                "geo" => crate::types::TwilightMode::Geo,
-                "manual" => crate::types::TwilightMode::Manual,
-                "static" => crate::types::TwilightMode::Static,
-                "schedule" => crate::types::TwilightMode::Schedule,
-                other => {
-                    tracing::warn!(
-                        "config: unknown twilight_mode={other:?}; keeping default (geo)"
-                    );
-                    crate::types::TwilightMode::Geo
-                }
-            }
-        }
-        "twilight_day_temp" => cfg.twilight_day_temp = parse_u32(val).clamp(1000, 25000),
-        "twilight_night_temp" => cfg.twilight_night_temp = parse_u32(val).clamp(1000, 25000),
-        "twilight_day_gamma" => cfg.twilight_day_gamma = parse_u32(val).clamp(10, 200),
-        "twilight_night_gamma" => cfg.twilight_night_gamma = parse_u32(val).clamp(10, 200),
-        "twilight_transition_s" => cfg.twilight_transition_s = parse_u32(val).clamp(30, 7200),
-        "twilight_update_interval" => cfg.twilight_update_interval = parse_u32(val).clamp(10, 300),
-        "twilight_latitude" => cfg.twilight_latitude = parse_f32(val).clamp(-90.0, 90.0),
-        "twilight_longitude" => cfg.twilight_longitude = parse_f32(val).clamp(-180.0, 180.0),
-        "twilight_sunrise" => cfg.twilight_sunrise_sec = parse_hms_to_seconds(val),
-        "twilight_sunset" => cfg.twilight_sunset_sec = parse_hms_to_seconds(val),
-        "twilight_static_temp" => cfg.twilight_static_temp = parse_u32(val).clamp(1000, 25000),
-        "twilight_static_gamma" => cfg.twilight_static_gamma = parse_u32(val).clamp(10, 200),
-        "twilight_schedule_dir" => cfg.twilight_schedule_dir = val.trim().to_string(),
         "hot_corner_top_left" => cfg.hot_corner_top_left = val.trim().to_string(),
         "hot_corner_top_right" => cfg.hot_corner_top_right = val.trim().to_string(),
         "hot_corner_bottom_left" => cfg.hot_corner_bottom_left = val.trim().to_string(),
@@ -278,7 +249,7 @@ pub(super) fn parse_option(cfg: &mut Config, key: &str, val: &str) -> Result<()>
         "gappiv" => cfg.gappiv = parse_u32(val),
         "gappoh" => cfg.gappoh = parse_u32(val),
         "gappov" => cfg.gappov = parse_u32(val),
-        "borderpx" => cfg.borderpx = parse_u32(val),
+        "borderpx" => cfg.borderpx = parse_f32(val).max(0.0),
 
         "tag_carousel" => cfg.tag_carousel = parse_bool(val),
         "tag_gather" => cfg.tag_gather = parse_bool(val),
@@ -796,21 +767,6 @@ pub const OPTION_KEYS: &[&str] = &[
     "touch_edge_size_top",
     "touch_timeoutms",
     "trackpad_natural_scrolling",
-    "twilight",
-    "twilight_day_gamma",
-    "twilight_day_temp",
-    "twilight_latitude",
-    "twilight_longitude",
-    "twilight_mode",
-    "twilight_night_gamma",
-    "twilight_night_temp",
-    "twilight_schedule_dir",
-    "twilight_static_gamma",
-    "twilight_static_temp",
-    "twilight_sunrise",
-    "twilight_sunset",
-    "twilight_transition_s",
-    "twilight_update_interval",
     "unfocused_opacity",
     "urgentcolor",
     "view_current_to_back",

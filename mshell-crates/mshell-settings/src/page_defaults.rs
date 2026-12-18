@@ -672,7 +672,7 @@ mod tests {
         ));
         assert!(!conf_value_is_default(
             "borderpx",
-            &(default_border + 7).to_string()
+            &(default_border + 7.0).to_string()
         ));
     }
 

@@ -43,7 +43,6 @@ mod session_end;
 mod state_file;
 mod suspend;
 mod theme;
-mod twilight_methods;
 pub(crate) mod vrr;
 mod window_rules;
 mod xwayland;
@@ -64,7 +63,6 @@ use self::protocols::DISABLE_MIDDLE_PASTE;
 pub use self::protocols::Protocols;
 pub use self::scroller_overview::{ScrollerOverview, overview_cells};
 pub(crate) use self::theme::ThemeBaseline;
-pub use self::twilight_methods::Twilight;
 pub(crate) use self::xwayland::{X11ConfigureReply, X11ManagedGeometry, x11_configure_reply};
 use crate::ipc::server::IpcServer;
 
@@ -760,9 +758,6 @@ pub struct MandirState {
     /// Pointer/input dwell and throttle timers (`state/input_timers.rs`).
     pub input_timers: InputTimers,
 
-    /// Twilight (blue-light filter) engine and its timer (`state/twilight_methods.rs`).
-    pub twilight: Twilight,
-
     /// Output mirroring session, if any (`crate::mirror`, `state/mirror.rs`).
     pub mirror: crate::mirror::MirrorState,
 
@@ -929,7 +924,6 @@ impl MandirState {
             overview_cycle_modifier_mask: mandir_config::Modifiers::empty(),
             scroller_overview: None,
             input_timers: InputTimers::new(),
-            twilight: Twilight::new(),
             mirror: crate::mirror::MirrorState::default(),
             keyboard_source: smithay::input::keyboard::KeyboardSource::MAIN,
             virtual_input: false,

@@ -12,7 +12,7 @@
 //! independently. The physics live in [`MandirState::tick_scroller_overview`].
 
 use super::{FocusTarget, MandirState};
-use crate::layout::{Rect, MAX_TAGS};
+use crate::layout::{MAX_TAGS, Rect};
 
 /// One tag cell in the overview strip: which tag it shows, where it
 /// renders (output-logical coords), and a `key` unique among the cells
@@ -624,7 +624,7 @@ impl MandirState {
 
 #[cfg(test)]
 mod tests {
-    use super::{overview_cells, Rect};
+    use super::{Rect, overview_cells};
 
     const OUT: Rect = Rect {
         x: 0,

@@ -265,7 +265,7 @@ pub(super) fn flush_presentation_feedback(
 
 /// Minimum spacing between two GAMMA_LUT commits on one output. Atomic
 /// updates no longer block the event loop, but can still contend with the
-/// next page flip. Twilight transitions (4 steps/s), a `mctl twilight test`
+/// next page flip. Transitions (4 steps/s), a gamma sweep
 /// sweep (20/s) and fading wlr-gamma-control clients are held to two colour
 /// steps a second; the newest ramp always lands.
 pub(super) const GAMMA_MIN_INTERVAL: std::time::Duration = std::time::Duration::from_millis(500);
@@ -349,8 +349,8 @@ fn gamma_wake_needed(wake_at: Option<std::time::Instant>, now: std::time::Instan
     wake_at.is_none_or(|t| t <= now)
 }
 
-/// Apply any gamma ramp updates queued by wlr_gamma_control clients
-/// (and the built-in twilight scheduler). Multi-GPU care: this runs
+/// Apply any gamma ramp updates queued by wlr_gamma_control clients.
+/// Multi-GPU care: this runs
 /// once per `BackendData` (= once per DRM device), and
 /// `state.output_pending.gamma` is shared across all devices. Draining
 /// unconditionally would consume entries destined for the *next*
@@ -413,9 +413,6 @@ pub(super) fn apply_pending_gamma(
                         tracing::debug!(output = %od.output_name, "gamma busy: retry queued");
                     }
                     Err(e) => {
-                        // Let twilight queue its ramp again on the next tick
-                        // instead of treating it as applied.
-                        state.twilight.applied.forget(&output);
                         warn!(
                             output = %od.output.name(),
                             error = ?e,
@@ -1199,7 +1196,7 @@ mod tests {
     #[test]
     fn ramps_are_held_to_two_commits_a_second() {
         let ms = Duration::from_millis;
-        // 50 ms after the last commit (a `mctl twilight test` sweep step):
+        // 50 ms after the last commit (a gamma sweep step):
         // wait out the rest of the interval.
         assert_eq!(
             gamma_step(true, true, false, true, Some(ms(50))),
@@ -1210,7 +1207,7 @@ mod tests {
             gamma_step(true, true, true, true, Some(ms(50))),
             GammaStep::Defer
         );
-        // Twilight's 250 ms transition steps: every other one is folded.
+        // 250 ms transition steps: every other one is folded.
         assert_eq!(
             gamma_step(true, true, false, true, Some(ms(250))),
             GammaStep::Wait(ms(250))

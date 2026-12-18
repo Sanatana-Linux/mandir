@@ -50,7 +50,6 @@ pub(super) enum IPCCommand {
     /// Game Mode / Pomodoro / … — answered by `local::dispatch` with no UI
     /// round-trip.
     Local(LocalCommand),
-    Twilight,
     MandirLayoutMenu,
     Weather,
     Keybinds,
@@ -76,7 +75,6 @@ pub(super) enum IPCCommand {
     Network,
     Power,
     MediaPlayer,
-    Mtune,
     Lyrics,
     Mdash,
     MdashTab(mshell_config::schema::dashboard::DashboardTab),

@@ -28,8 +28,6 @@ the dwl/mango tradition — **tags instead of workspaces**, driven by `mctl`.
   resize, scratchpad, overview, summon/focusapp, …). Always-current list:
   `mctl actions --verbose`.
 - **Animations** — spring / bezier window + layer motion, pre-baked into LUTs.
-- **Twilight** — built-in blue-light filter with geo/schedule phases
-  (`mctl twilight`).
 - **Built-in xdg-desktop-portal** — native ScreenCast backend (window + monitor
   share). See [Built-in portal](portal-design.md).
 - **HDR + colour management** — see [HDR + colour management](hdr-design.md).
@@ -91,36 +89,6 @@ The GTK4 + relm4 shell hosting the bars, menus, settings, and dashboard.
   commands (`sh -c`). Leaving puts back exactly what entering changed.
 - **WASM plugins** — capability-sandboxed plugin runtime (wasmtime). See
   [WASM plugins](mplugins-wasm-design.md).
-- **Music player (`mtune`)** — a folder-first player with its own bar pill +
-  menu (seek bar, transport, speed, playlists), MPRIS + tray, internet
-  radio (radio-browser.info, starred + custom stations) and podcasts
-  (iTunes / RSS, played state, resume), and a `mshellctl mtune` CLI. See [Companion tools → mtune](companion-tools.md#mtune).
-
-## Companion binaries
-
-Standalone tools that ship with mandir. Full guide:
-[Companion tools](companion-tools.md).
-
-| Tool | Role |
-| --- | --- |
-| `mctl` | Compositor IPC client — control + introspect mandir. |
-| `mshellctl` | Shell IPC client — toggle menus, query state, media control, mpv companion + video wallpaper, `mtune`. |
-| `mvpn` | Mullvad VPN control (CLI + GTK panel). |
-| `mcal` | Calendar — local + remote ICS (read-only), CLI + Settings → Calendar. |
-| `mtune` | Folder-first music player — GTK4 + GStreamer, MPRIS, tray, own bar pill + menu. |
-| `mkeys` | On-screen keyboard. |
-| `mpicker` | Screen colour picker. |
-| `mscreenshot` | Screenshot CLI (region / window / output). |
-| `mpower` | Automatic power-profile manager (CPU + AC/battery aware). |
-| `mlock` | Lock screen (PAM + ext-session-lock-v1). |
-| `mlogind` | Login / display manager (PAM); GTK4 multi-monitor greeter by default. |
-| `mgreet` | GTK4 graphical login greeter for `mlogind` — per-output, matugen-themed. |
-| `mlayout` | Saved tiling-layout snapshots. |
-| `mdots` | Declarative dotfiles manager with a pacman/AUR/Flatpak backend (Linux terminal tool; on NixOS its Nix config generation is the live path and the pacman backend is inert), SOPS/age secrets. |
-| `start-mandir` | Hang-aware session supervisor (systemd watchdog, restart backoff). |
-
-## Configuration & IPC
-
 - **[Configuration](configuration.md)** — the `config.conf` guide (layouts,
   dispatch actions, keybindings, gestures, rules) and the
   [full annotated reference](config-reference.md).

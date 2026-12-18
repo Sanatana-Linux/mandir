@@ -289,7 +289,7 @@ fn refresh_client(state: &mut MandirState, idx: usize, focused: Option<usize>) {
             );
         }
 
-        (g, c.border_width as f32, hide)
+        (g, c.border_width, hide)
     };
     let is_focused = focused == Some(idx);
     let (color, end) = if hide {
@@ -385,7 +385,7 @@ pub fn render_element_for_client(
     }
 
     let b = &client.border;
-    let w = b.width.ceil() as i32;
+    let w = b.width.round() as i32;
 
     let geom = Rectangle::new(
         (b.geom.x - w - output_loc.x, b.geom.y - w - output_loc.y).into(),

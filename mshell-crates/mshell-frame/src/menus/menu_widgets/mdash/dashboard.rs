@@ -434,26 +434,11 @@ async fn media_snapshot(picked: Option<String>) -> (MediaView, Option<Arc<Player
     (MediaView::Playing(view), Some(p))
 }
 
-/// Nothing plays: the last Tune track to resume and the saved stations.
+/// Nothing plays: no mtune-backed resume / radio offers remain.
 fn idle_offers() -> Idle {
-    let tune = &mshell_services::mtune::mtune_service().player;
-    let resume =
-        (tune.running.get() && tune.has_song.get() && !tune.title.get().is_empty()).then(|| {
-            let (title, artist) = (tune.title.get(), tune.artist.get());
-            if artist.is_empty() {
-                title
-            } else {
-                format!("{title} — {artist}")
-            }
-        });
     Idle {
-        resume,
-        stations: tune
-            .radio_stations
-            .get()
-            .into_iter()
-            .map(|(key, name, _, _)| (key, name))
-            .collect(),
+        resume: None,
+        stations: Vec::new(),
     }
 }
 
@@ -833,7 +818,7 @@ impl Component for DashboardModel {
 }
 
 impl DashboardModel {
-    fn media_event(&mut self, event: MediaEvent, sender: &ComponentSender<Self>) {
+    fn media_event(&mut self, event: MediaEvent, _sender: &ComponentSender<Self>) {
         if !self.live {
             return;
         }
@@ -871,28 +856,9 @@ impl DashboardModel {
                     }
                 }
             }
-            MediaEvent::Resume => {
-                mshell_services::tokio_rt_spawn(async move {
-                    mshell_services::mtune::mtune_service()
-                        .player
-                        .play_pause()
-                        .await;
-                });
-            }
-            MediaEvent::PlayStation(key) => {
-                mshell_services::tokio_rt_spawn(async move {
-                    if let Err(e) = mshell_services::mtune::mtune_service()
-                        .player
-                        .play_radio_station(&key)
-                        .await
-                    {
-                        tracing::warn!(error = %e, "mdash: couldn't start the station");
-                    }
-                });
-            }
-            MediaEvent::OpenMusic => {
-                let _ = sender.output(DashboardOutput::OpenMenu(MenuId::Mtune));
-            }
+            MediaEvent::Resume => {}
+            MediaEvent::PlayStation(_) => {}
+            MediaEvent::OpenMusic => {}
         }
     }
 }

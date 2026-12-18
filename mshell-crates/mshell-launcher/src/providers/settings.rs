@@ -89,7 +89,7 @@ impl SettingsSection {
         match self {
             Self::General => &["general", "options", "preferences"],
             Self::Bar => &["bar", "topbar", "panel", "pill", "pills"],
-            Self::Display => &["display", "monitor", "screen", "layout", "twilight"],
+            Self::Display => &["display", "monitor", "screen", "layout"],
             Self::Fonts => &["fonts", "font", "typography"],
             Self::AppThemes => &["apps", "app", "helium", "browser", "chromium", "theme"],
             Self::Idle => &["idle", "screensaver", "lock", "timeout", "afk"],

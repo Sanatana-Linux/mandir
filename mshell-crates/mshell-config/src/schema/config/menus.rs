@@ -51,8 +51,6 @@ pub struct Menus {
     pub keep_awake_menu: Menu,
     #[serde(default = "default_weather_menu")]
     pub weather_menu: Menu,
-    #[serde(default = "default_twilight_menu")]
-    pub twilight_menu: Menu,
     #[serde(default = "default_keybinds_menu")]
     pub keybinds_menu: Menu,
     #[serde(default = "default_alarmclock_menu")]
@@ -94,10 +92,6 @@ pub struct Menus {
     #[serde(default = "default_color_picker_menu")]
     pub color_picker_menu: Menu,
     pub media_player_menu: Menu,
-    /// Dedicated `mtune` (folder-first music player) menu. Default-on-missing
-    /// so profiles predating it still parse.
-    #[serde(default = "default_mtune_menu")]
-    pub mtune_menu: Menu,
     pub lyrics_menu: Menu,
     pub session_menu: Menu,
     /// Settings panel — embeds in the frame's menu stack instead
@@ -260,7 +254,6 @@ pub(super) fn legacy_mdash_menu() -> Menu {
             MenuWidget::QuickActions(QuickActionsConfig {
                 widgets: vec![
                     QuickActionWidget::AirplaneMode,
-                    QuickActionWidget::Nightlight,
                     QuickActionWidget::ColorPicker,
                     QuickActionWidget::Wallpaper,
                     QuickActionWidget::Screenshot,
@@ -276,7 +269,6 @@ pub(super) fn legacy_mdash_menu() -> Menu {
             MenuWidget::Spacer(SpacerConfig { size: 6 }),
             MenuWidget::QuickActions(QuickActionsConfig {
                 widgets: vec![
-                    QuickActionWidget::Twilight,
                     QuickActionWidget::Keybinds,
                     QuickActionWidget::Dns,
                     QuickActionWidget::Power,
@@ -367,15 +359,6 @@ pub(super) fn default_vpn_indicator_menu() -> Menu {
     }
 }
 
-pub(super) fn default_mtune_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::Mtune],
-        minimum_width: 500,
-        maximum_height: 760,
-    }
-}
-
 pub(super) fn default_valent_menu() -> Menu {
     Menu {
         position: Position::TopRight,
@@ -399,15 +382,6 @@ pub(super) fn default_weather_menu() -> Menu {
         position: Position::TopRight,
         widgets: vec![MenuWidget::Weather],
         minimum_width: 380,
-        maximum_height: 0,
-    }
-}
-
-pub(super) fn default_twilight_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::Twilight],
-        minimum_width: 360,
         maximum_height: 0,
     }
 }
@@ -693,7 +667,6 @@ impl Default for Menus {
             valent_menu: default_valent_menu(),
             keep_awake_menu: default_keep_awake_menu(),
             weather_menu: default_weather_menu(),
-            twilight_menu: default_twilight_menu(),
             keybinds_menu: default_keybinds_menu(),
             alarmclock_menu: default_alarmclock_menu(),
             dock_menu: default_dock_menu(),
@@ -718,7 +691,6 @@ impl Default for Menus {
                 minimum_width: 380,
                 maximum_height: 0,
             },
-            mtune_menu: default_mtune_menu(),
             lyrics_menu: Menu {
                 position: Position::TopRight,
                 widgets: vec![MenuWidget::Lyrics],

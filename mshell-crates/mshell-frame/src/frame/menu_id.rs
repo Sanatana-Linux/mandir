@@ -20,7 +20,6 @@ pub(super) const AUDIO_DASHBOARD_MENU: &str = "audio_dashboard";
 pub(super) const VALENT_MENU: &str = "valent";
 pub(super) const WEATHER_MENU: &str = "weather";
 pub(super) const KEEP_AWAKE_MENU: &str = "keep_awake";
-pub(super) const TWILIGHT_MENU: &str = "twilight";
 pub(super) const KEYBINDS_MENU: &str = "keybinds";
 pub(super) const ALARMCLOCK_MENU: &str = "alarmclock";
 pub(super) const DOCK_MENU: &str = "dock";
@@ -45,7 +44,6 @@ pub(super) const NVPN_INDICATOR_MENU: &str = "vpn_indicator";
 pub(super) const NNETWORK_MENU: &str = "network";
 pub(super) const NPOWER_MENU: &str = "power";
 pub(super) const MEDIA_PLAYER_MENU: &str = "media_player";
-pub(super) const MTUNE_MENU: &str = "mtune";
 pub(super) const LYRICS_MENU: &str = "lyrics";
 pub(super) const SESSION_MENU: &str = "session";
 pub(super) const SETTINGS_MENU: &str = "settings";
@@ -84,7 +82,6 @@ pub enum MenuId {
     Valent,
     Weather,
     KeepAwake,
-    Twilight,
     Keybinds,
     AlarmClock,
     Dock,
@@ -112,7 +109,6 @@ pub enum MenuId {
     Network,
     Power,
     MediaPlayer,
-    Mtune,
     Lyrics,
     Session,
     Mdash,
@@ -124,7 +120,7 @@ pub enum MenuId {
 impl MenuId {
     /// Every id, for tests that must cover each menu.
     #[cfg(test)]
-    pub(super) const ALL: [MenuId; 43] = [
+    pub(super) const ALL: [MenuId; 41] = [
         MenuId::Clock,
         MenuId::Clipboard,
         MenuId::Notification,
@@ -140,7 +136,6 @@ impl MenuId {
         MenuId::Valent,
         MenuId::Weather,
         MenuId::KeepAwake,
-        MenuId::Twilight,
         MenuId::Keybinds,
         MenuId::AlarmClock,
         MenuId::Dock,
@@ -161,7 +156,6 @@ impl MenuId {
         MenuId::Network,
         MenuId::Power,
         MenuId::MediaPlayer,
-        MenuId::Mtune,
         MenuId::Lyrics,
         MenuId::Session,
         MenuId::Mdash,
@@ -189,7 +183,6 @@ impl MenuId {
             MenuId::Valent => VALENT_MENU,
             MenuId::Weather => WEATHER_MENU,
             MenuId::KeepAwake => KEEP_AWAKE_MENU,
-            MenuId::Twilight => TWILIGHT_MENU,
             MenuId::Keybinds => KEYBINDS_MENU,
             MenuId::AlarmClock => ALARMCLOCK_MENU,
             MenuId::Dock => DOCK_MENU,
@@ -217,7 +210,6 @@ impl MenuId {
             MenuId::Network => NNETWORK_MENU,
             MenuId::Power => NPOWER_MENU,
             MenuId::MediaPlayer => MEDIA_PLAYER_MENU,
-            MenuId::Mtune => MTUNE_MENU,
             MenuId::Lyrics => LYRICS_MENU,
             MenuId::Session => SESSION_MENU,
             MenuId::Mdash => MDASH_MENU,
@@ -247,7 +239,6 @@ impl MenuId {
             MenuId::Valent => MenuType::Valent,
             MenuId::Weather => MenuType::Weather,
             MenuId::KeepAwake => MenuType::KeepAwake,
-            MenuId::Twilight => MenuType::Twilight,
             MenuId::Keybinds => MenuType::Keybinds,
             MenuId::AlarmClock => MenuType::AlarmClock,
             MenuId::Dock => MenuType::Dock,
@@ -275,7 +266,6 @@ impl MenuId {
             MenuId::Network => MenuType::Network,
             MenuId::Power => MenuType::Power,
             MenuId::MediaPlayer => MenuType::MediaPlayer,
-            MenuId::Mtune => MenuType::Mtune,
             MenuId::Lyrics => MenuType::Lyrics,
             MenuId::Session => MenuType::Session,
             MenuId::Mdash => MenuType::Mdash,

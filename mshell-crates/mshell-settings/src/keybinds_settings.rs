@@ -82,8 +82,6 @@ const ACTIONS: &[(&str, &str)] = &[
     ("screenshot-region", "no arguments"),
     ("screenshot-output", "no arguments"),
     ("theme", "Theme preset name"),
-    ("twilight_toggle", "no arguments"),
-    ("twilight_set", "key value (e.g. mode geo)"),
     ("session_save", "Session name"),
     ("session_load", "Session name"),
     ("setkeymode", "Key-mode name"),
@@ -648,7 +646,7 @@ fn categorise(action: &str, args: &str) -> &'static str {
         | "exchange_client"
         | "sticky_window" => "Windows",
         "screenshot" | "screenshot-window" | "screenshot-region" | "screenshot-output"
-        | "theme" | "twilight_toggle" | "twilight_set" => "Shell",
+        | "theme" => "Shell",
         "reload" | "quit" | "force_unlock" | "session_save" | "session_load" | "setkeymode"
         | "run_script" => "System",
         _ => "General",

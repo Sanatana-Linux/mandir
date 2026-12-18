@@ -31,8 +31,6 @@ impl TilesFixture {
         m.valent_connected = true;
         m.keep_awake = false;
         m.dnd = false;
-        m.twilight_enabled = true;
-        m.twilight_subtitle = "Schedule · 4000K".into();
         m.airplane_mode = false;
         m.airplane_available = true;
         m.ufw_subtitle = "Active".into();

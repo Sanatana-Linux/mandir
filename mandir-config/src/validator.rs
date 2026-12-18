@@ -1211,7 +1211,7 @@ mod tests {
     #[test]
     fn known_bind_actions_are_clean() {
         // Canonical names, aliases, and the once-uncatalogued verbs
-        // (`dpms`, `mru_next`, `twilight_toggle`) must all pass.
+        // (`dpms`, `mru_next`) must all pass.
         for line in [
             "bind = super,z,zoom\n",
             "bind = super+ctrl,Tab,focuslast\n",
@@ -1219,7 +1219,6 @@ mod tests {
             "bind = super,Return,spawn,kitty -e htop\n",
             "bind = super,F10,dpms,off\n",
             "bind = super,Tab,mru_next,workspace,appid\n",
-            "bind = super,n,twilight_toggle\n",
         ] {
             let r = validate_str(line);
             assert!(
@@ -1254,7 +1253,7 @@ mod tests {
 
     #[test]
     fn valid_enum_value_is_clean() {
-        let r = validate_str("overview_style = scroller\ntwilight_mode = manual\n");
+        let r = validate_str("overview_style = scroller\noverview_cycle_order = tag\n");
         assert!(!r.has_errors() && !r.has_warnings());
     }
 
@@ -1329,7 +1328,7 @@ mod tests {
 
     #[test]
     fn non_integer_value_warns() {
-        let r = validate_str("borderpx = abc\n");
+        let r = validate_str("gappih = abc\n");
         let w = r.warnings().find(|w| w.code == "W003").expect("W003");
         assert!(
             w.message.contains("integer"),
@@ -1340,7 +1339,7 @@ mod tests {
 
     #[test]
     fn negative_for_unsigned_key_warns() {
-        let r = validate_str("borderpx = -4\n");
+        let r = validate_str("gappih = -4\n");
         assert!(r.warnings().any(|w| w.code == "W003"));
     }
 

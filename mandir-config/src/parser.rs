@@ -605,7 +605,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(c.default_layout, "scroller");
-        assert_eq!(c.borderpx, 7);
+        assert_eq!(c.borderpx, 7.0);
         assert_eq!(c.exec.first().map(String::as_str), Some("kitty"));
         // Mismatched or inner quotes are left alone.
         let c = parse_config_str("exec=\"a' \nexec=sh -c \"x\"\n", None).unwrap();
@@ -758,8 +758,8 @@ mod tests {
 
     #[test]
     fn parse_config_str_parses_scalar_keys() {
-        let cfg = parse_config_str("borderpx = 7\n", None).unwrap();
-        assert_eq!(cfg.borderpx, 7);
+        let cfg = parse_config_str("borderpx = 7.0\n", None).unwrap();
+        assert_eq!(cfg.borderpx, 7.0);
     }
 
     #[test]
@@ -767,8 +767,8 @@ mod tests {
         // apply_first_party_defaults is currently a no-op, but the
         // `_with_defaults` entry point must still exist and behave
         // identically to plain parse_config_str until that changes.
-        let plain = parse_config_str("borderpx = 7\n", None).unwrap();
-        let defaulted = parse_config_str_with_defaults("borderpx = 7\n", None).unwrap();
+        let plain = parse_config_str("borderpx = 7.0\n", None).unwrap();
+        let defaulted = parse_config_str_with_defaults("borderpx = 7.0\n", None).unwrap();
         assert_eq!(plain.borderpx, defaulted.borderpx);
     }
 
@@ -776,13 +776,13 @@ mod tests {
     fn parse_config_str_resolves_relative_source_against_given_origin() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(dir.path().join("conf.d")).unwrap();
-        std::fs::write(dir.path().join("conf.d/frag.conf"), "borderpx = 9\n").unwrap();
+        std::fs::write(dir.path().join("conf.d/frag.conf"), "borderpx = 9.0\n").unwrap();
         // `origin` doesn't need to exist on disk itself — only its
         // parent directory is used to resolve the relative `source =`.
         let origin = dir.path().join("config.conf");
         let cfg = parse_config_str("source = conf.d/frag.conf\n", Some(&origin)).unwrap();
         assert_eq!(
-            cfg.borderpx, 9,
+            cfg.borderpx, 9.0,
             "relative source= must resolve against `origin`'s directory"
         );
     }
@@ -793,13 +793,14 @@ mod tests {
         // `origin` itself must not infinite-loop or double-parse.
         let dir = tempfile::tempdir().unwrap();
         let origin = dir.path().join("config.conf");
-        std::fs::write(&origin, "borderpx = 1\n").unwrap(); // real file, so the cycle path is exercised
-        let cfg = parse_config_str("borderpx = 5\nsource = config.conf\n", Some(&origin)).unwrap();
-        // `borderpx = 5` applies first; the trailing self-source is then
+        std::fs::write(&origin, "borderpx = 1.0\n").unwrap(); // real file, so the cycle path is exercised
+        let cfg =
+            parse_config_str("borderpx = 5.0\nsource = config.conf\n", Some(&origin)).unwrap();
+        // `borderpx = 5.0` applies first; the trailing self-source is then
         // skipped as an already-visited origin, so the on-disk fragment's
-        // `borderpx = 1` never overwrites it. Without the pre-seeded
+        // `borderpx = 1.0` never overwrites it. Without the pre-seeded
         // `visited` guard, the source line would successfully re-read the
         // fragment and this would fail with borderpx == 1.
-        assert_eq!(cfg.borderpx, 5);
+        assert_eq!(cfg.borderpx, 5.0);
     }
 }

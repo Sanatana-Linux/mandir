@@ -519,7 +519,7 @@ mod tests {
     fn nul_byte_in_bind_key_is_rejected_without_panicking() {
         let c = parse_config_str("bind = SUPER,a\0b,spawn,kitty\nborderpx = 3\n", None)
             .expect("parse returns");
-        assert_eq!(c.borderpx, 3, "later lines still parse");
+        assert_eq!(c.borderpx, 3.0, "later lines still parse");
         assert!(parse_key("a\0b", false).is_err());
         assert!(parse_key("\0", true).is_err());
     }

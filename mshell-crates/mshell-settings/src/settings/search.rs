@@ -125,10 +125,6 @@ pub(super) const PAGE_KEYWORDS: &[(&str, &str)] = &[
         "screensaver dim timeout inhibitor dpms blank suspend",
     ),
     (
-        "mtune",
-        "tune music player folder library scan mtune album track playback",
-    ),
-    (
         "toasts",
         "toast popup state change charging battery low caps lock num lock keyboard layout audio device vpn now playing notify",
     ),
@@ -235,8 +231,6 @@ pub(super) const SEARCH_ALIASES: &[(&str, &str)] = &[
     ("display", "display"),
     ("fonts", "theme/fonts"),
     ("idle", "idle"),
-    ("tune", "mtune"),
-    ("music player", "mtune"),
     ("toasts", "toasts"),
     ("toast", "toasts"),
     ("game mode", "game_mode"),
@@ -347,7 +341,7 @@ pub(super) const SEARCH_ALIASES: &[(&str, &str)] = &[
 
 #[cfg(test)]
 mod registry_tests {
-    use super::{keywords_for, PAGE_KEYWORDS, SEARCH_ALIASES};
+    use super::{PAGE_KEYWORDS, SEARCH_ALIASES, keywords_for};
     use std::collections::HashSet;
 
     #[test]

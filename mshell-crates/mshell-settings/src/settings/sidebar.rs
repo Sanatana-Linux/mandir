@@ -228,11 +228,6 @@ pub(super) const SIDEBAR: &[SidebarEntry] = &[
         label: "Translate",
     },
     Page {
-        route: "mtune",
-        icon: "org.mandir.Tune-symbolic",
-        label: "Tune",
-    },
-    Page {
         route: "calendar",
         icon: "x-office-calendar-symbolic",
         label: "Calendar",

@@ -10,7 +10,6 @@ Mandir ships several binaries that share its workspace:
 | **`mscreenshot`** | screen / region / window capture |
 | **`mvpn`** | native Mullvad VPN control (CLI + the DNS/VPN bar menu) |
 | **`mcal`** | calendar — local + remote ICS (read-only), CLI + Settings → Calendar |
-| **`mtune`** | folder-first music player — GTK4 + GStreamer, MPRIS, tray, own bar pill + menu |
 | **`mpower`** | automatic power-profile daemon + manual `cycle` / `set` |
 | **`mkeys`** | on-screen keyboard (layer-shell, virtual-keyboard protocol) |
 | **`mlogind`** | login / display manager (matugen-themed) — TUI or GTK4 greeter |
@@ -282,75 +281,6 @@ The embedded yt-dlp shim (anti-bot client fallback + cookie file + browser
 user-agent) is built in — no external `yt-dlp-mpv` script. Optional dep:
 `yt-dlp`, for `play`/`download`'s YouTube handling. `mpv` (libmpv) is
 required, build- and runtime-side, for the companion + wallpaper commands.
-
-## `mtune`
-
-A native **folder-first** music player — a de-branded fork of
-[Amberol](https://gitlab.gnome.org/World/amberol), vendored into the workspace
-and re-themed to the mandir look with a live matugen palette. Where `mshellctl
-media` *controls* other players, `mtune` *is* one.
-
-- **Folder library, not a database.** Point `[library] roots` in
-  `~/.config/mandir/mtune.toml` (or Settings → Tune) at one or more folders;
-  recursive off-thread scan, an on-disk tag index, and a debounced inotify
-  watcher keep the queue live as files come and go.
-- **Interop.** MPRIS + MPRIS `TrackList`, a `StatusNotifierItem` tray icon, and
-  a supplementary `org.mandir.Tune` D-Bus interface for the library / queue that
-  MPRIS can't express.
-- **Shell surface.** A dedicated **Tune bar pill** (queue position + elapsed /
-  total) and a menu with a draggable seek bar, transport, shuffle / repeat, a
-  speed control, and the folder / playlist actions — distinct from the generic
-  MPRIS media pill.
-- **Playback.** Speed control with **pitch held constant** (`scaletempo`),
-  playlists (m3u / m3u8 / pls, open + save — each saved playlist remembers
-  and resumes at its own last-played track), resume the last track +
-  position on launch, the volume you left it at (slider, tray scroll, MPRIS
-  or the Tune menu — kept in the `volume` GSetting, written once the level
-  settles), ReplayGain, compact **mini / strip** window skins
-  (cycled with `Ctrl+M`), and desktop notifications on track / setting
-  change. Repeat modes: off / all / one / **each** (repeat a track N times,
-  then advance — `[playback] repeat_count`, default 3).
-- **Radio & Podcasts** (main menu → *Radio & Podcasts…*, `Ctrl+Shift+R`).
-  *Radio* searches the [radio-browser.info](https://www.radio-browser.info)
-  directory by name, country and genre (most voted / trending / name);
-  *My Stations* keeps starred stations and your own stream URLs (Icecast,
-  Shoutcast, HLS); *Podcasts* finds shows through iTunes search or a pasted
-  RSS feed URL, subscribes, and lists episodes with played state and resume
-  points. Everything plays through the normal queue: a station plays with
-  its list queued, so next / previous (window, MPRIS, the Tune pill) step
-  through stations, and the stream's own *now playing* title (Icecast
-  `StreamTitle`) reaches MPRIS — the shell's media widgets show the station,
-  the programme and its logo. Episodes are added to the queue and resume
-  where you left them; one counts as played in its last 30 s (or past 95 %).
-  Stored in `~/.local/share/mtune/radio.json` and `podcasts.json` (a file
-  that does not parse is kept, never overwritten); logos and covers are
-  cached under `~/.cache/mtune/art/`.
-- **Start hidden.** `mtune --hidden`, `[behaviour] start_hidden = true`, or the
-  Settings toggle — runs in the tray with no window. Show / hide it with the
-  tray icon or `mshellctl mtune toggle-window`.
-
-```sh
-mtune                          # open the player
-mtune --hidden                 # start in the tray, no window
-mtune ~/Music/album            # queue a folder / file / playlist and play
-
-# CLI — talks straight to mtune's D-Bus (spawns it for actions)
-mshellctl mtune play-pause
-mshellctl mtune next | previous
-mshellctl mtune seek 90        # absolute seconds; +30 / -30 for relative
-mshellctl mtune rate 1.5       # 0.5–2.0, pitch preserved
-mshellctl mtune repeat one     # off | all | one | each | cycle
-mshellctl mtune repeat-count 5 # times to repeat under "each" (default 3)
-mshellctl mtune jump 12        # play queue entry 12
-mshellctl mtune playlist-save "focus"
-mshellctl mtune status --json  # now-playing + queue state
-mshellctl mtune toggle-window  # show / hide the window
-```
-
-Runtime deps: `gstreamer` + `gst-plugins-base` / `gst-plugins-good` (which
-also carries the HTTP source radio and podcasts stream through); optional
-`gst-libav` / `gst-plugins-bad` for AAC / M4A / ALAC / WMA, extra containers
-and HLS radio streams.
 
 ## `mlogind`
 

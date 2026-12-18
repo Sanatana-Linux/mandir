@@ -33,6 +33,9 @@ pub(crate) struct MandirDockItemModel {
     pub(crate) is_selected: bool,
     last_selected_address: Option<Address>,
     popover: Option<gtk::PopoverMenu>,
+    /// The owning bar, told when this item's context menu opens / closes so
+    /// it can suspend its auto-hide for the popup's lifetime.
+    bar_sender: Option<ComponentSender<crate::bars::bar::BarModel>>,
     pub(crate) pinned: bool,
     /// Show a group divider on the leading side (first running-only app after
     /// the pinned group).
@@ -69,6 +72,7 @@ pub(crate) struct MandirDockItemInit {
     pub(crate) orientation: Orientation,
     pub(crate) pinned: bool,
     pub(crate) separator_before: bool,
+    pub(crate) bar_sender: Option<ComponentSender<crate::bars::bar::BarModel>>,
 }
 
 #[derive(Debug)]
@@ -271,6 +275,7 @@ impl Component for MandirDockItemModel {
             is_selected: false,
             last_selected_address: None,
             popover: None,
+            bar_sender: params.bar_sender.clone(),
             separator_before: params.separator_before,
             pinned: params.pinned,
         };
@@ -546,6 +551,17 @@ impl Component for MandirDockItemModel {
                 });
                 popover.insert_action_group("main", Some(&action_group));
                 popover.set_parent(&widgets.root);
+
+                // Hold the bar open while the menu is up: the pointer moves
+                // from the dock icon into the popup, which would otherwise
+                // read as "left the bar" and auto-hide it (dismissing the
+                // menu mid-click). Released on every popdown path.
+                if let Some(bar) = self.bar_sender.clone() {
+                    let _ = bar.input(crate::bars::bar::BarInput::SetPopupHeld(true));
+                    popover.connect_closed(move |_| {
+                        let _ = bar.input(crate::bars::bar::BarInput::SetPopupHeld(false));
+                    });
+                }
 
                 popover.popup();
 

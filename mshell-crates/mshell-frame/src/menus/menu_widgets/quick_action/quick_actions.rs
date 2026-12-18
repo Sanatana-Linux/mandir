@@ -16,9 +16,6 @@ use crate::menus::menu_widgets::quick_action::actions::logout::{LogoutInit, Logo
 use crate::menus::menu_widgets::quick_action::actions::menu_launcher::{
     MenuLauncherInit, MenuLauncherModel, MenuLauncherOutput,
 };
-use crate::menus::menu_widgets::quick_action::actions::night_light::{
-    NightLightInit, NightLightModel,
-};
 use crate::menus::menu_widgets::quick_action::actions::reboot::{RebootInit, RebootModel};
 use crate::menus::menu_widgets::quick_action::actions::screenshot::{
     ScreenshotInit, ScreenshotModel, ScreenshotOutput,
@@ -134,11 +131,6 @@ impl QuickActionsModel {
             QuickActionWidget::Logout => {
                 Box::new(LogoutModel::builder().launch(LogoutInit {}).detach())
             }
-            QuickActionWidget::Nightlight => Box::new(
-                NightLightModel::builder()
-                    .launch(NightLightInit {})
-                    .detach(),
-            ),
             QuickActionWidget::Reboot => {
                 Box::new(RebootModel::builder().launch(RebootInit {}).detach())
             }
@@ -201,9 +193,6 @@ impl QuickActionsModel {
                 "preferences-system-symbolic",
                 "Control center",
             ),
-            QuickActionWidget::Twilight => {
-                Self::menu_btn(sender, MenuId::Twilight, "night-light-symbolic", "Twilight")
-            }
             QuickActionWidget::Keybinds => Self::menu_btn(
                 sender,
                 MenuId::Keybinds,

@@ -43,7 +43,6 @@ mod screencasting;
 mod scripting;
 mod session;
 mod state;
-mod twilight;
 mod utils;
 mod wallpaper;
 
@@ -1778,23 +1777,6 @@ fn main() -> Result<()> {
     // their manifest are skipped.
     scripting::init_plugins(&mut mandir);
 
-    // ── Twilight kick-off ─────────────────────────────────────────────────────
-    // First tick runs synchronously so the initial gamma ramp lands
-    // before the user sees the first frame. After that, a calloop
-    // timer re-arms itself on every tick at the interval returned
-    // by `tick_twilight` (60 s idle, ~250 ms in transition).
-    {
-        let initial_delay = mandir.tick_twilight();
-        let loop_handle = event_loop.handle();
-        let timer = calloop::timer::Timer::from_duration(initial_delay);
-        mandir.twilight.timer_token = loop_handle
-            .insert_source(timer, move |_, _, state: &mut MandirState| {
-                let next = state.tick_twilight();
-                calloop::timer::TimeoutAction::ToDuration(next)
-            })
-            .ok();
-    }
-
     // ── Crash recovery, login restore + session autosave ──────────────────────
     // An autosave file surviving to startup means the previous session
     // died without the clean-shutdown cleanup below — load it now and
@@ -1929,7 +1911,7 @@ mod boot_fallback_tests {
                 timestamp: std::time::SystemTime::now(),
                 path: std::path::PathBuf::from("/tmp/irrelevant.conf"),
             },
-            "borderpx = 9\n".to_string(),
+            "borderpx = 9.0\n".to_string(),
         ));
         let resolution = resolve_boot_config(
             Err(anyhow::anyhow!(
@@ -1938,7 +1920,7 @@ mod boot_fallback_tests {
             fallback,
             None,
         );
-        assert_eq!(resolution.config.borderpx, 9);
+        assert_eq!(resolution.config.borderpx, 9.0);
         assert_eq!(
             resolution.parse_error.as_deref(),
             Some("cannot open config file: permission denied")
@@ -1985,14 +1967,14 @@ mod boot_fallback_tests {
                 timestamp: std::time::SystemTime::now(),
                 path: std::path::PathBuf::from("/tmp/irrelevant.conf"),
             },
-            "borderpx = 9\n".to_string(),
+            "borderpx = 9.0\n".to_string(),
         ));
         let resolution = resolve_boot_config(Err(anyhow::anyhow!("boom")), fallback, None);
         assert_eq!(
             resolution.restored_generation.as_deref(),
             Some("20260901T000000Z")
         );
-        assert_eq!(resolution.config.borderpx, 9);
+        assert_eq!(resolution.config.borderpx, 9.0);
         assert_eq!(resolution.parse_error.as_deref(), Some("boom"));
     }
 }

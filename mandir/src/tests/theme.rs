@@ -28,7 +28,7 @@ fn fixture_with_field_tweaks() -> Fixture {
     let mut cfg = Config::default();
     // Push the user-config baseline somewhere distinctive so a
     // wrong-baseline regression is obvious.
-    cfg.borderpx = 5;
+    cfg.borderpx = 5.0;
     cfg.border_radius = 11;
     cfg.shadows = true;
     cfg.layer_shadows = false;
@@ -56,7 +56,7 @@ fn default_preset_lazy_captures_baseline_on_first_call() {
         "first preset call should capture baseline"
     );
     // `default` with a fresh baseline is a no-op against the config.
-    assert_eq!(fx.server.state.config.borderpx, 5);
+    assert_eq!(fx.server.state.config.borderpx, 5.0);
     assert_eq!(fx.server.state.config.border_radius, 11);
 }
 
@@ -65,13 +65,13 @@ fn default_preset_after_minimal_restores_baseline() {
     let mut fx = fixture_with_field_tweaks();
     fx.server.state.apply_theme_preset("minimal").unwrap();
     // Sanity: minimal flattened the borders.
-    assert_eq!(fx.server.state.config.borderpx, 1);
+    assert_eq!(fx.server.state.config.borderpx, 1.0);
     assert_eq!(fx.server.state.config.border_radius, 0);
     assert!(!fx.server.state.config.shadows);
 
     fx.server.state.apply_theme_preset("default").unwrap();
     // Back to the captured baseline.
-    assert_eq!(fx.server.state.config.borderpx, 5);
+    assert_eq!(fx.server.state.config.borderpx, 5.0);
     assert_eq!(fx.server.state.config.border_radius, 11);
     assert!(fx.server.state.config.shadows);
     assert!(!fx.server.state.config.layer_shadows);
@@ -88,7 +88,7 @@ fn default_preset_after_minimal_restores_baseline() {
 fn minimal_preset_flattens_borders_shadows_blur() {
     let mut fx = fixture_with_field_tweaks();
     fx.server.state.apply_theme_preset("minimal").unwrap();
-    assert_eq!(fx.server.state.config.borderpx, 1);
+    assert_eq!(fx.server.state.config.borderpx, 1.0);
     assert_eq!(fx.server.state.config.border_radius, 0);
     assert!(!fx.server.state.config.shadows);
     assert!(!fx.server.state.config.layer_shadows);
@@ -120,7 +120,7 @@ fn gaudy_preset_amps_shadows_and_borders() {
     assert_eq!(fx.server.state.config.shadows_size, 32);
     assert!((fx.server.state.config.shadows_blur - 18.0).abs() < 1e-6);
     assert_eq!(fx.server.state.config.border_radius, 14);
-    assert_eq!(fx.server.state.config.borderpx, 4);
+    assert_eq!(fx.server.state.config.borderpx, 4.0);
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn minimal_then_gaudy_then_default_restores_baseline() {
     fx.server.state.apply_theme_preset("default").unwrap();
     // The captured baseline survives across multiple preset
     // swaps — that's the whole point.
-    assert_eq!(fx.server.state.config.borderpx, 5);
+    assert_eq!(fx.server.state.config.borderpx, 5.0);
     assert_eq!(fx.server.state.config.border_radius, 11);
     assert_eq!(fx.server.state.config.shadows_size, 21);
     assert!((fx.server.state.config.shadows_blur - 13.5).abs() < 1e-6);
@@ -156,7 +156,7 @@ fn gaudy_then_minimal_then_default_restores_baseline() {
     fx.server.state.apply_theme_preset("gaudy").unwrap();
     fx.server.state.apply_theme_preset("minimal").unwrap();
     fx.server.state.apply_theme_preset("default").unwrap();
-    assert_eq!(fx.server.state.config.borderpx, 5);
+    assert_eq!(fx.server.state.config.borderpx, 5.0);
     assert_eq!(fx.server.state.config.border_radius, 11);
 }
 
@@ -228,7 +228,7 @@ fn baseline_survives_minimal_call_chain() {
     let mut fx = fixture_with_field_tweaks();
     fx.server.state.apply_theme_preset("minimal").unwrap();
     let baseline = fx.server.state.theme_baseline.clone().unwrap();
-    assert_eq!(baseline.borderpx, 5);
+    assert_eq!(baseline.borderpx, 5.0);
     assert_eq!(baseline.border_radius, 11);
     assert!(baseline.shadows);
 }
@@ -240,13 +240,13 @@ fn baseline_captured_from_post_tweak_config() {
     // then apply minimal again. The baseline should NOT update.
     let mut fx = fixture_with_field_tweaks();
     fx.server.state.apply_theme_preset("minimal").unwrap();
-    fx.server.state.config.borderpx = 99;
+    fx.server.state.config.borderpx = 99.0;
     fx.server.state.apply_theme_preset("minimal").unwrap();
     // Baseline preserved (= 5), not refreshed to 99.
     let baseline = fx.server.state.theme_baseline.clone().unwrap();
-    assert_eq!(baseline.borderpx, 5, "baseline must not refresh");
+    assert_eq!(baseline.borderpx, 5.0, "baseline must not refresh");
 
     fx.server.state.apply_theme_preset("default").unwrap();
     // `default` restores from baseline = original 5.
-    assert_eq!(fx.server.state.config.borderpx, 5);
+    assert_eq!(fx.server.state.config.borderpx, 5.0);
 }

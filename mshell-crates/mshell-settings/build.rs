@@ -49,7 +49,6 @@ const PAGES: &[(&str, &[&str])] = &[
     ("vpn", &["vpn_settings.rs"]),
     ("ai", &["ai_settings.rs"]),
     ("translate", &["translate_settings.rs"]),
-    ("mtune", &["mtune_settings.rs"]),
     ("calendar", &["calendar_settings.rs"]),
     ("lock", &["lock_settings.rs"]),
     ("login", &["login_settings.rs"]),

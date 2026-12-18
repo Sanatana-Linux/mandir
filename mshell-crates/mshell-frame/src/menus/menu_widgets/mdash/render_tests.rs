@@ -5,7 +5,7 @@
 //! natural height, Today's columns end level, tiles and tools are equal,
 //! and no card is stretched past its content.
 //!
-//! Run (opt-in, under a private display + D-Bus; see README in mtune):
+//! Run (opt-in, under a private display + D-Bus):
 //! `MDASH_RENDER_DIR=… MDASH_RENDER_CSS=…/mshell-style.css \
 //!  dbus-run-session -- xvfb-run -a cargo test -p mshell-frame --lib \
 //!  mdash::render_tests -- --ignored --test-threads=1 --nocapture`

@@ -20,7 +20,7 @@ use mshell_config::schema::config::{
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk::glib;
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
-use relm4::{gtk, Component, ComponentController, ComponentParts, ComponentSender, Controller};
+use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Controller, gtk};
 
 use crate::mandir_tags_settings::MandirTagsSettingsModel;
 

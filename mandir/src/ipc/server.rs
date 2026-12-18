@@ -298,7 +298,7 @@ const FREE_TEXT_TAIL_ACTIONS: &[&str] = &[
 /// same command from a `bind =` line and from `mctl dispatch` builds
 /// the same `Arg`:
 ///
-/// * **Numeric-first** (`view 4`, `settagset 256 1`, `twilight_preview
+/// * **Numeric-first** (`view 4`, `settagset 256 1`, `movewin
 ///   4000 80`): slots 1-3 parse as numbers (`i` / `i2` / `f`), slots
 ///   4-5 are strings (`v` / `v2`) — the dwl-ipc slot layout.
 /// * **Free-text tail** ([`FREE_TEXT_TAIL_ACTIONS`]): the whole
@@ -891,7 +891,7 @@ mod tests {
 
     #[test]
     fn numeric_first_parses_float_third_slot() {
-        let a = args_to_dispatch_arg("twilight_preview", &args(&["1", "2", "0.5"]));
+        let a = args_to_dispatch_arg("movewin", &args(&["1", "2", "0.5"]));
         assert_eq!(a.i, 1);
         assert_eq!(a.i2, 2);
         assert_eq!(a.f, 0.5);
@@ -904,7 +904,7 @@ mod tests {
         for bad in ["nan", "NaN", "inf", "-inf", "infinity"] {
             let a = args_to_dispatch_arg("setmfact", &args(&[bad]));
             assert_eq!(a.f, 0.0, "{bad}");
-            let a = args_to_dispatch_arg("twilight_preview", &args(&["1", "2", bad]));
+            let a = args_to_dispatch_arg("movewin", &args(&["1", "2", bad]));
             assert_eq!(a.f, 0.0, "{bad}");
         }
     }

@@ -9,7 +9,7 @@ use super::*;
 /// scroller-default column flow. Both bars auto-hide by default and
 /// reveal on screen-edge hover:
 ///   * the top bar is the slim media bar (`MediaPlayer` / `Lyrics` /
-///     `Mtune`);
+///     (window controls and system monitors now live here);
 ///   * the bottom bar is the main system bar: tags + active window on
 ///     the left, the open-windows dock centred, the CPU dashboard,
 ///     the applet drawer ("...") and the clock pill right-aligned.
@@ -43,7 +43,7 @@ impl Default for Bars {
             widgets: BarWidgets::default(),
             // Both bars auto-hide: they stay hidden until the pointer reaches
             // the screen edge, then slide in. The slim media bar (MediaPlayer /
-            // Lyrics / Tune) sits on top; the main system bar sits at the
+            // top bar) sits on top; the main system bar sits at the
             // bottom with the open-windows dock centred, the CPU dashboard and
             // applet drawer right-aligned, and the clock pill farthest right.
             top_bar: HorizontalBar {
@@ -53,23 +53,22 @@ impl Default for Bars {
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
                 left_widgets: vec![
                     BarWidget::Spacer(8),
-                    BarWidget::Separator,
+                    BarWidget::ActiveWindow,
                     BarWidget::Spacer(8),
-                    BarWidget::MediaPlayer,
-                    BarWidget::Spacer(8),
-                    BarWidget::Separator,
                 ],
                 center_widgets: vec![
                     BarWidget::Separator,
-                    BarWidget::Lyrics,
+                    BarWidget::CpuDashboard,
+                    BarWidget::Separator,
+                    BarWidget::HostMonitor,
+                    BarWidget::Separator,
+                    BarWidget::Storage,
                     BarWidget::Separator,
                 ],
                 right_widgets: vec![
                     BarWidget::Separator,
                     BarWidget::Spacer(8),
-                    BarWidget::Mtune,
-                    BarWidget::Spacer(8),
-                    BarWidget::Separator,
+                    BarWidget::WindowControls,
                     BarWidget::Spacer(8),
                 ],
                 hidden_widgets: Vec::new(),
@@ -101,25 +100,17 @@ impl Default for Bars {
                     BarWidget::Bluetooth,
                     BarWidget::Clipboard,
                     BarWidget::Network,
-                    BarWidget::Ufw,
                     BarWidget::Power,
                     BarWidget::ControlCenter,
                     BarWidget::Privacy,
                     BarWidget::Tray,
-                    BarWidget::Twilight,
                     BarWidget::Screenshot,
-                    BarWidget::AlarmClock,
                     BarWidget::KeepAwake,
                     BarWidget::Notes,
-                    BarWidget::Github,
-                    BarWidget::Ai,
-                    BarWidget::Translate,
                     BarWidget::Usb,
-                    BarWidget::Lyrics,
                     BarWidget::Countdown,
                     BarWidget::Lock,
                     BarWidget::RecordingIndicator,
-                    BarWidget::Scratchpads,
                 ],
             },
             islands: false,
@@ -134,9 +125,6 @@ pub struct BarWidgets {
     /// Lyrics bar pill behaviour (whether the current line shows in the bar).
     #[serde(default)]
     pub lyrics: LyricsBarWidget,
-    /// Tune bar pill behaviour (which elements show, cover/label size).
-    #[serde(default)]
-    pub mtune: TuneBarWidget,
     /// CPU Dashboard pill (system-monitor capsule): which metrics show,
     /// per-metric tinting and the hover table.
     #[serde(default)]
@@ -173,7 +161,6 @@ impl Default for BarWidgets {
     fn default() -> Self {
         Self {
             lyrics: LyricsBarWidget::default(),
-            mtune: TuneBarWidget::default(),
             cpu_dashboard: CpuDashboardBarWidget::default(),
             agents: AgentsConfig::default(),
             hidden_bar: HiddenBarConfig::default(),
@@ -1019,81 +1006,6 @@ impl Default for LyricsBarWidget {
             local_dir: String::new(),
             player_allowlist: Vec::new(),
             player_blocklist: Vec::new(),
-        }
-    }
-}
-
-/// Tune bar pill behaviour: which elements the pill shows and how large the
-/// cover art / title read. The menu (`MenuType::Mtune`) has its own generic
-/// position/width/height page — this only covers the pill itself.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
-#[serde(default)]
-pub struct TuneBarWidget {
-    /// Show the cover art thumbnail (falls back to a play/pause glyph when a
-    /// track has none). Always shown while mtune isn't running — the pill's
-    /// only affordance is then "click this glyph to launch".
-    #[serde(default = "default_true")]
-    pub show_cover: bool,
-    /// Show the "Title — Artist" label.
-    #[serde(default = "default_true")]
-    pub show_track_info: bool,
-    /// Show the 1-based queue position (e.g. "3").
-    #[serde(default = "default_true")]
-    pub show_queue_number: bool,
-    /// Show the elapsed / total time readout.
-    #[serde(default = "default_true")]
-    pub show_time: bool,
-    /// Show previous / play-pause / next buttons in the pill. Right-click
-    /// anywhere on the pill still toggles play/pause either way.
-    #[serde(default = "default_true")]
-    pub show_transport: bool,
-    /// Show the "×N" badge while repeat-each is active.
-    #[serde(default = "default_true")]
-    pub show_repeat_badge: bool,
-    /// Show a thin playback-position line under the pill.
-    #[serde(default = "default_true")]
-    pub show_progress_bar: bool,
-    /// Show the queue's remaining time (e.g. "-12:34"), summed across every
-    /// track left in the queue — not just the current track.
-    #[serde(default = "default_true")]
-    pub show_playlist_remaining: bool,
-    /// Cover art size in the bar, in pixels. Clamped 12..=28 when applied.
-    #[serde(default = "default_tune_cover_size_px")]
-    pub cover_size_px: i32,
-    /// Max width of the "Title — Artist" label, in characters — the label
-    /// ellipsizes past this so a long title can't stretch the bar. Clamped
-    /// 10..=80 when applied.
-    #[serde(default = "default_tune_label_max_width_chars")]
-    pub label_max_width_chars: i32,
-    /// Scroll over the pill to skip: up = next, down = previous — with a
-    /// queue of radio stations, flip through stations. One skip per
-    /// gesture. Off by default (a stray scroll would skip a track).
-    #[serde(default)]
-    pub scroll_skips: bool,
-}
-
-pub(super) fn default_tune_cover_size_px() -> i32 {
-    16
-}
-
-pub(super) fn default_tune_label_max_width_chars() -> i32 {
-    40
-}
-
-impl Default for TuneBarWidget {
-    fn default() -> Self {
-        Self {
-            show_cover: true,
-            show_track_info: true,
-            show_queue_number: true,
-            show_time: true,
-            show_transport: true,
-            show_repeat_badge: true,
-            show_progress_bar: true,
-            show_playlist_remaining: true,
-            cover_size_px: default_tune_cover_size_px(),
-            label_max_width_chars: default_tune_label_max_width_chars(),
-            scroll_skips: false,
         }
     }
 }

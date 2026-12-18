@@ -5,11 +5,11 @@
 //! Touchpad step on a desktop, no Wi-Fi without a card, no Power without a
 //! battery, no Display on a single monitor — see [`steps::build_steps`]).
 //! Steps: Welcome → Theme → Keyboard → [Touchpad] → [Display] → [Power] →
-//! Night light → [Wi-Fi] → Wallpaper → Bar → Review. The Review step lets
+//! → [Wi-Fi] → Wallpaper → Bar → Review. The Review step lets
 //! the user jump back to edit any step; Enter advances, Escape cancels.
 //!
 //! Apply writes the choices LIVE through `config_manager` (theme / font /
-//! clock / wallpaper / bar) plus the xkb + touchpad + twilight lines in
+//! clock / wallpaper / bar) plus the xkb + touchpad lines in
 //! the compositor's `config.conf`, runs `mpower`, then drops a
 //! `~/.config/mandir/.wizard-done` sentinel so first-launch auto-open stops
 //! nagging. Reachable from the Settings → Setup button, `mshellctl
@@ -119,8 +119,6 @@ pub(crate) struct WizardMenuWidgetModel {
     wallpaper_dir: String,
     /// Power: chosen mpower mode ("auto" | "balanced" | "power-saver").
     power_mode: &'static str,
-    /// Twilight (blue-light) enabled.
-    twilight_on: bool,
     /// Display: free-text status under the Auto-arrange button.
     display_status: String,
     /// `false` = main bar on top (default), `true` = on the bottom.
@@ -156,7 +154,6 @@ pub(crate) enum WizardMenuWidgetInput {
     WallpaperPicked(String),
     BarPositionChanged(bool),
     PowerModeChanged(&'static str),
-    TwilightToggled(bool),
     AutoArrangeDisplays,
     DisplayStatus(String),
     EditStep(steps::StepKind),
@@ -267,7 +264,7 @@ impl SimpleComponent for WizardMenuWidgetModel {
                             },
                             gtk::Label {
                                 add_css_class: "label-small",
-                                set_label: "Rich top bar, every menu wired up, Material-You theming, dock + twilight. Recommended.",
+                                set_label: "Rich top bar, every menu wired up, Material-You theming, dock. Recommended.",
                                 set_halign: gtk::Align::Start,
                                 set_xalign: 0.0,
                                 set_wrap: true,
@@ -638,31 +635,6 @@ impl SimpleComponent for WizardMenuWidgetModel {
                     },
                 },
 
-                // ── 9 Twilight (night light) ──────────────────
-                add_named[Some("9")] = &gtk::Box {
-                    set_orientation: gtk::Orientation::Vertical,
-                    set_spacing: 12,
-                    gtk::Label { add_css_class: "label-large-bold", set_label: "Night light", set_halign: gtk::Align::Start },
-                    gtk::Label {
-                        add_css_class: "label-small",
-                        set_label: "Warm the screen on a sunrise/sunset schedule. Tune temperature + location later in Settings → Display.",
-                        set_halign: gtk::Align::Start, set_xalign: 0.0, set_wrap: true,
-                    },
-                    gtk::Box {
-                        set_orientation: gtk::Orientation::Horizontal, set_spacing: 16,
-                        gtk::Label { add_css_class: "label-medium", set_label: "Enable night light", set_halign: gtk::Align::Start, set_hexpand: true },
-                        gtk::Switch {
-                            set_valign: gtk::Align::Center,
-                            #[watch]
-                            set_active: model.twilight_on,
-                            connect_state_set[sender] => move |_, v| {
-                                sender.input(WizardMenuWidgetInput::TwilightToggled(v));
-                                glib::Propagation::Proceed
-                            },
-                        },
-                    },
-                },
-
                 // ── 10 Review ─────────────────────────────────
                 add_named[Some("10")] = &gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
@@ -949,7 +921,6 @@ impl SimpleComponent for WizardMenuWidgetModel {
             WizardMenuWidgetInput::WifiStatus(s) => self.wifi_status = s,
             WizardMenuWidgetInput::BarPositionChanged(bottom) => self.bar_at_bottom = bottom,
             WizardMenuWidgetInput::PowerModeChanged(m) => self.power_mode = m,
-            WizardMenuWidgetInput::TwilightToggled(v) => self.twilight_on = v,
             WizardMenuWidgetInput::DisplayStatus(s) => self.display_status = s,
             WizardMenuWidgetInput::EditStep(kind) => self.goto(kind),
             WizardMenuWidgetInput::AutoArrangeDisplays => {
@@ -1071,16 +1042,6 @@ impl WizardMenuWidgetModel {
                 .status(),
         };
 
-        // Twilight (night light): write the on/off to the compositor config
-        // (schedule/geo/manual stay as the user already had them).
-        let tw = [(
-            "twilight",
-            Some(if self.twilight_on { "1" } else { "0" }.to_string()),
-        )];
-        if patch_mandir_conf(&tw).is_ok() {
-            reload_mandir_config();
-        }
-
         mshell_config::config_utils::mark_wizard_completed();
     }
 
@@ -1129,7 +1090,6 @@ impl WizardMenuWidgetModel {
         let wall = &self.wallpaper_dir;
         let bar = if self.bar_at_bottom { "Bottom" } else { "Top" };
         let power = self.power_mode;
-        let night = if self.twilight_on { "on" } else { "off" };
         let wifi = if !self.wifi_status.is_empty() {
             self.wifi_status.clone()
         } else {
@@ -1139,7 +1099,7 @@ impl WizardMenuWidgetModel {
             "Theme: {theme} · {mode} · {font} · {clock}-clock\n\
              Keyboard: {layout} / {variant} / {options}\n\
              Touchpad: tap {tap} · natural-scroll {nat} · dwt {dwt}\n\
-             Power: {power} · Night light: {night}\n\
+             Power: {power}\n\
              Wi-Fi: {wifi}\n\
              Wallpaper: {wall}\n\
              Bar: {bar}"
@@ -1274,7 +1234,6 @@ fn read_live() -> WizardMenuWidgetModel {
         wifi_password: String::new(),
         wifi_status: String::new(),
         power_mode: "auto",
-        twilight_on: read_mandir_conf_bool("twilight", false),
         display_status: String::new(),
         bar_at_bottom: {
             // The bottom bar is the main bar when it carries widgets (the

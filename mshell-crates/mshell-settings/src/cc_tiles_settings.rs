@@ -609,7 +609,6 @@ mod tests {
                 "dnd",
                 "airplane_mode",
                 "dark_mode",
-                "night_light",
                 "color_picker",
                 "disk",
                 "ufw",

@@ -296,7 +296,7 @@ pub(super) enum Command {
         long_about = "Send a `get <topic> [args…]` request over mandir's IPC socket and \
                       pretty-print the single JSON reply.\n\n\
                       TOPICS: state | clients | client <id> | monitors | monitor <name> | \
-                      tags <monitor> | focused | layouts | keyboard-layout | twilight | \
+                      tags <monitor> | focused | layouts | keyboard-layout | \
                       config-errors | layers\n\n\
                       EXAMPLES:\n  \
                         mctl get state\n  \
@@ -377,24 +377,6 @@ pub(super) enum Command {
         /// Flat newline list of every accepted spelling (canonical + aliases).
         #[arg(long, conflicts_with_all = ["verbose", "group"])]
         names: bool,
-    },
-
-    /// Twilight (built-in blue-light filter) control.
-    ///
-    /// Subcommands:
-    ///
-    ///   status              # current temp / gamma / phase / source
-    ///   preview <K> [pct]   # pin a temperature until `reset`
-    ///   test [seconds]      # animate day→night across `seconds` (default 5)
-    ///   set <field>=<value> # live tweak (day_temp, night_temp, day_gamma, …)
-    ///   reset               # clear preview/test, resume schedule
-    ///
-    /// `mctl twilight status --json` prints the raw state snapshot
-    /// `twilight` object for scripting consumption.
-    #[command(display_order = 37, alias = "tl")]
-    Twilight {
-        #[command(subcommand)]
-        action: TwilightCmd,
     },
 
     /// Mirror one output onto another (presentation mode)
@@ -766,127 +748,6 @@ pub(super) enum MirrorCmd {
     },
 }
 
-#[derive(Subcommand, Debug)]
-pub(super) enum TwilightCmd {
-    /// Print the current twilight state (temperature, gamma, phase,
-    /// source). Reads `state snapshot` — works even when the compositor
-    /// is paused on a heavy frame.
-    Status {
-        /// Emit the raw `state snapshot` `twilight` object as JSON.
-        #[arg(long)]
-        json: bool,
-    },
-    /// Pin a temperature (and optional gamma %) until `reset`. The
-    /// schedule is bypassed for the duration.
-    Preview {
-        /// Colour temperature in Kelvin (1000–25000).
-        kelvin: u32,
-        /// Brightness percentage (10–200). Defaults to 100.
-        #[arg(default_value_t = 100)]
-        gamma: u32,
-    },
-    /// Sweep day → night over `seconds`. Falls back to the
-    /// schedule when done.
-    Test {
-        /// Sweep duration in seconds (1–60). Defaults to 5.
-        #[arg(default_value_t = 5)]
-        seconds: u32,
-    },
-    /// Live-tweak one config field. Persists until reload — the
-    /// on-disk config isn't touched.
-    #[command(long_about = "Live-tweak one twilight config field. The change \
-                      persists until the next `mctl reload` — the on-disk \
-                      config file is NOT modified.\n\
-                      \n\
-                      SUPPORTED FIELDS:\n  \
-                        day_temp=<1000–25000>      Daytime colour temperature (K)\n  \
-                        night_temp=<1000–25000>    Night colour temperature (K)\n  \
-                        day_gamma=<10–200>         Daytime brightness (%)\n  \
-                        night_gamma=<10–200>       Night brightness (%)\n  \
-                        transition_s=<30–7200>     Day↔night fade duration (s)\n  \
-                        enabled=<0|1>              Master on/off (alias: `twilight`)\n  \
-                        mode=<geo|manual|static|schedule>  Source of truth for temp/gamma\n\
-                      \n\
-                      EXAMPLES:\n  \
-                        mctl twilight set mode=schedule       # switch to preset schedule\n  \
-                        mctl twilight set night_temp=2200     # warmer nights\n  \
-                        mctl twilight set enabled=0           # disable until reload")]
-    Set {
-        /// `field=value`. Supported fields: `day_temp`,
-        /// `night_temp`, `day_gamma`, `night_gamma`, `transition_s`,
-        /// `enabled` (alias `twilight`, 0/1), `mode`
-        /// (geo|manual|static|schedule). Run `mctl twilight set --help`
-        /// for full details + examples.
-        spec: Option<String>,
-    },
-    /// Clear any preview / test override, resume the schedule.
-    Reset,
-    /// Toggle the schedule on/off. Equivalent to
-    /// `mctl twilight set enabled=0` / `enabled=1` but stateful —
-    /// uses the current `state.config.twilight` flag.
-    Toggle,
-    /// Manage Schedule-mode presets (the TOML files under
-    /// `~/.config/mandir/twilight/presets/`) and the schedule
-    /// table that maps `HH:MM` to preset names. Writes the
-    /// on-disk files directly, then asks the compositor to
-    /// reload so the change is live.
-    Preset {
-        #[command(subcommand)]
-        action: TwilightPresetCmd,
-    },
-}
-
-#[derive(Subcommand, Debug)]
-pub(super) enum TwilightPresetCmd {
-    /// List all preset files plus the current time → preset schedule.
-    List,
-    /// Print one preset's Kelvin temperature and gamma percent.
-    Show {
-        /// Preset name (no `.toml`).
-        name: String,
-    },
-    /// Create or update a preset file. Existing files are rewritten.
-    Set {
-        /// Preset name (no `.toml`). Used as the filename.
-        name: String,
-        /// Colour temperature in Kelvin (1000–25000).
-        temp: u32,
-        /// Brightness percent (10–200). Defaults to 100.
-        #[arg(default_value_t = 100)]
-        gamma: u32,
-    },
-    /// Delete a preset file. Also strips any `schedule.conf` line
-    /// that referenced it so the schedule never points at a
-    /// missing preset.
-    Remove {
-        /// Preset name to delete.
-        name: String,
-    },
-    /// Edit the `HH:MM → preset` schedule.
-    Schedule {
-        #[command(subcommand)]
-        action: TwilightScheduleCmd,
-    },
-}
-
-#[derive(Subcommand, Debug)]
-pub(super) enum TwilightScheduleCmd {
-    /// Add or update a schedule line.
-    Set {
-        /// Time of day in `HH:MM` (24-hour).
-        time: String,
-        /// Preset name to apply at that time. The preset file
-        /// must already exist — run `mctl twilight preset set`
-        /// first if you're creating a brand-new entry.
-        name: String,
-    },
-    /// Remove the schedule line at a given `HH:MM`.
-    Remove {
-        /// Time of day in `HH:MM` (24-hour) to remove.
-        time: String,
-    },
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1022,20 +883,5 @@ mod tests {
         );
         assert!(Args::try_parse_from(["mctl", "mirror", "stop"]).is_ok());
         assert!(Args::try_parse_from(["mctl", "mirror", "status", "--json"]).is_ok());
-    }
-
-    #[test]
-    fn twilight_preview_args_parse() {
-        let args = Args::try_parse_from(["mctl", "twilight", "preview", "3500", "80"]).unwrap();
-        assert!(matches!(
-            args.command,
-            Command::Twilight {
-                action: TwilightCmd::Preview {
-                    kelvin: 3500,
-                    gamma: 80
-                }
-            }
-        ));
-        assert!(Args::try_parse_from(["mctl", "twilight", "preview", "warm"]).is_err());
     }
 }

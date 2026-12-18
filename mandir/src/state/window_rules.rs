@@ -398,7 +398,7 @@ impl MandirState {
                 client.no_animation = value;
             }
             if let Some(value) = rule.border_width {
-                client.border_width = value;
+                client.border_width = value as f32;
             }
             if let Some(value) = rule.open_silent {
                 client.open_silent = value;

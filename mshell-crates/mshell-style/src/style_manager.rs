@@ -65,7 +65,7 @@ fn write_cached_theme(css: &str) {
 /// Write `contents` to `path` owner-only (0600) through a sibling tmp file
 /// and a rename, so a reader never sees half a file. The palette follows the
 /// wallpaper, so other local users have no business reading it; `mlock`,
-/// `mtune`, `mgreet` and mlogind's theme sync read it as the same user.
+/// `mgreet` and mlogind's theme sync read it as the same user.
 fn write_private_atomic(path: &Path, contents: &str) -> std::io::Result<()> {
     use std::io::Write as _;
     use std::os::unix::fs::{OpenOptionsExt as _, PermissionsExt as _};

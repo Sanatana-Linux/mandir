@@ -4,7 +4,7 @@
 use crate::compositor_conf::{read_block, write_block};
 use crate::row::Row;
 use relm4::gtk::prelude::*;
-use relm4::{gtk, Component, ComponentParts, ComponentSender};
+use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
 #[derive(Debug)]
 pub(crate) enum TagRulesInput {

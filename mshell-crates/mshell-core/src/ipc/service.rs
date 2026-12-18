@@ -479,9 +479,6 @@ impl IPCService {
     async fn keep_awake(&self) -> fdo::Result<()> {
         self.send(IPCCommand::KeepAwake)
     }
-    async fn twilight(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Twilight)
-    }
     async fn mandir_layout_menu(&self) -> fdo::Result<()> {
         self.send(IPCCommand::MandirLayoutMenu)
     }
@@ -620,9 +617,6 @@ impl IPCService {
     }
     async fn media_player(&self) -> fdo::Result<()> {
         self.send(IPCCommand::MediaPlayer)
-    }
-    async fn mtune(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Mtune)
     }
     async fn lyrics(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Lyrics)

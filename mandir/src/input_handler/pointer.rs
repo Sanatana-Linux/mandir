@@ -437,6 +437,7 @@ pub(super) fn handle_pointer_button<B: InputBackend, E: PointerButtonEvent<B>>(
             .get_keyboard()
             .map(|k| smithay_mods_to_mandir(&k.modifier_state()))
             .unwrap_or_else(mandir_config::Modifiers::empty);
+        let mods = mods & !mandir_config::Modifiers::CAPS;
         let matched = state
             .config
             .mouse_bindings

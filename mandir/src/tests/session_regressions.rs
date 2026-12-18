@@ -93,7 +93,7 @@ fn confine_box_insets_by_border_plus_margin_and_never_inverts() {
     let mut fx = Fixture::new();
     windows(&mut fx, 1);
     let client = &mut fx.server.state.clients[0];
-    client.border_width = 2;
+    client.border_width = 2.0;
     client.geom = crate::layout::Rect::new(100, 200, 800, 600);
     let inset = 2.0 + crate::state::MandirClient::CONFINE_POINTER_MARGIN;
     assert_eq!(

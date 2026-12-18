@@ -241,11 +241,6 @@ test, so every action mandir accepts is listed.
 | `force_send_frame_callbacks`, `force-send-frame-callbacks` |  | Send every window and layer surface a frame callback now. For an app that seems frozen because it waits for a frame callback (niri's action of the same name): a quick way to tell a compositor stall from an app bug. `mctl dispatch force_send_frame_callbacks`. |
 | `loglevel`, `log_level` | `<LEVEL>` | Set the file-log level live (error / warn / info / debug / trace). Wrapper: `mctl log level <lvl>`. Defaults to `info`. |
 | `logenabled`, `log_enabled` | `<BOOL>` | Turn file logging on / off live. Accepts 1/true/on/yes/enable(d) or their negatives. Wrapper: `mctl log enable` / `mctl log disable`. |
-| `twilight_toggle` |  | Toggle the built-in blue-light filter (twilight) on / off. Resets to the configured schedule and resamples on the next frame. |
-| `twilight_preview` | `<KELVIN> [GAMMA%]` | Preview a fixed twilight colour temperature until reset. Arg 1 = Kelvin (default 4000), arg 2 = gamma % (default keep current). |
-| `twilight_test` | `[SECONDS]` | Sweep twilight day→night over a few seconds, then restore. Arg 1 = duration in seconds (default 5, CLI clamps 1–60). |
-| `twilight_reset` |  | Drop any twilight preview/test and return to the schedule. |
-| `twilight_set` | `<field=value>` | Live-tweak a twilight config field (e.g. `day_temp=5500`). Not persisted — lasts until the next `mctl reload`. |
 | `global_shortcuts_bind` | `<SPEC>` | Register an xdg-desktop-portal GlobalShortcuts binding. Sent by mandir-portal over the control socket — not meant for a `bind =` line. |
 | `global_shortcuts_unbind` | `<SPEC>` | Drop an xdg-desktop-portal GlobalShortcuts binding. Portal-internal, like `global_shortcuts_bind`. |
 | `screenshot`, `screenshot-screen`, `screenshot_screen` | `[window]` | Capture the focused output → editor → file. Spawns `mscreenshot screen` (or `window` when arg is `window`). Saves under $SCREENSHOT_SAVE_DIR or $XDG_PICTURES_DIR/Screenshots as screenshot_TIMESTAMP.png. If swappy/satty is installed, the saved file opens for quick edits before being committed. |

@@ -7,6 +7,13 @@ use relm4::gtk::prelude::{AppInfoExt, Cast, FileExt};
 use relm4::gtk::{gio, glib};
 use std::sync::atomic::AtomicBool;
 
+/// The generic "this app has no icon" glyph. Taken from the shell icon
+/// theme (MandirMaterial ships it as a symbolic icon) rather than the
+/// non-symbolic Adwaita fallback: a symbolic name is recoloured to the
+/// surrounding ink, while the hardwired monochrome fallback rendered
+/// black-on-dark (invisible) beside the pack's icons.
+const GENERIC_APP_ICON: &str = "application-x-executable-symbolic";
+
 pub fn set_icon(
     app_info: &Option<DesktopAppInfo>,
     app_id: &Option<String>,
@@ -23,14 +30,14 @@ pub fn set_icon(
     let app = match app_info {
         Some(app) => app,
         None => {
-            image.set_icon_name(Some("application-x-executable"));
+            image.set_icon_name(Some(GENERIC_APP_ICON));
             return;
         }
     };
     let icon = match app.icon() {
         Some(icon) => icon,
         None => {
-            image.set_icon_name(Some("application-x-executable"));
+            image.set_icon_name(Some(GENERIC_APP_ICON));
             return;
         }
     };
@@ -63,7 +70,7 @@ pub fn set_icon(
         .or(file_icon_path);
 
         let Some(path) = path else {
-            image.set_icon_name(Some("application-x-executable"));
+            image.set_icon_name(Some(GENERIC_APP_ICON));
             return;
         };
 
@@ -97,7 +104,7 @@ pub fn set_icon(
             }
         }
 
-        image.set_icon_name(Some("application-x-executable"));
+        image.set_icon_name(Some(GENERIC_APP_ICON));
     });
 }
 

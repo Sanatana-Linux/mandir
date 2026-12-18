@@ -63,9 +63,6 @@ pub enum MenuWidget {
     /// `mshellctl dock`.
     MandirDock,
     MediaPlayer,
-    /// Tune menu content — now-playing + transport + the folder-first
-    /// library controls (folder picker, scan status, rescan).
-    Mtune,
     /// Lyrics menu content — the scrolling synced-lyrics column.
     Lyrics,
     Dns,
@@ -132,9 +129,6 @@ pub enum MenuWidget {
     /// `keep_awake` bar pill's panel — duration grid (30m / 1h / …
     /// / ∞), live countdown, quick-extend, turn-off.
     KeepAwake,
-    /// `twilight` bar pill's panel — master toggle, current temp /
-    /// phase, mode selector, temperature slider, schedule presets.
-    Twilight,
     /// `keybinds` bar pill's panel — searchable cheatsheet of every
     /// shortcut parsed live from mandir's `config.conf`, grouped by
     /// action category.
@@ -215,7 +209,6 @@ impl MenuWidget {
             MenuWidget::MandirLayout => "Mandir Layout",
             MenuWidget::MandirDock => "mdock",
             MenuWidget::MediaPlayer => "Media Player",
-            MenuWidget::Mtune => "Tune",
             MenuWidget::Lyrics => "Lyrics",
             MenuWidget::Dns => "DNS / VPN",
             MenuWidget::Vpn => "VPN",
@@ -245,7 +238,6 @@ impl MenuWidget {
             MenuWidget::SystemStatus => "System Status",
             MenuWidget::Valent => "Valent Connect",
             MenuWidget::KeepAwake => "Keep Awake",
-            MenuWidget::Twilight => "Twilight",
             MenuWidget::Keybinds => "Keyboard Shortcuts",
             MenuWidget::SshSessions => "SSH Sessions",
             MenuWidget::Usb => "USB Drives",
@@ -298,7 +290,6 @@ impl MenuWidget {
             MenuWidget::Divider,
             MenuWidget::MandirLayout,
             MenuWidget::MediaPlayer,
-            MenuWidget::Mtune,
             MenuWidget::Lyrics,
             MenuWidget::Dns,
             MenuWidget::Vpn,
@@ -328,7 +319,6 @@ impl MenuWidget {
             MenuWidget::SystemStatus,
             MenuWidget::Valent,
             MenuWidget::KeepAwake,
-            MenuWidget::Twilight,
             MenuWidget::Keybinds,
             MenuWidget::SshSessions,
             MenuWidget::Usb,
@@ -363,7 +353,6 @@ pub enum QuickActionWidget {
     IdleInhibitor,
     Lock,
     Logout,
-    Nightlight,
     Reboot,
     Wallpaper,
     Screenshot,
@@ -378,7 +367,6 @@ pub enum QuickActionWidget {
     AudioDashboard,
     Vpn,
     ControlCenter,
-    Twilight,
     Keybinds,
     Dns,
     Power,
@@ -396,7 +384,6 @@ impl QuickActionWidget {
             QuickActionWidget::IdleInhibitor => "Idle Inhibitor",
             QuickActionWidget::Lock => "Lock",
             QuickActionWidget::Logout => "Logout",
-            QuickActionWidget::Nightlight => "Night Light",
             QuickActionWidget::Reboot => "Reboot",
             QuickActionWidget::Wallpaper => "Wallpaper",
             QuickActionWidget::Screenshot => "Screenshot",
@@ -408,7 +395,6 @@ impl QuickActionWidget {
             QuickActionWidget::AudioDashboard => "Audio Dashboard",
             QuickActionWidget::Vpn => "VPN",
             QuickActionWidget::ControlCenter => "Control Center",
-            QuickActionWidget::Twilight => "Twilight",
             QuickActionWidget::Keybinds => "Keybinds",
             QuickActionWidget::Dns => "DNS",
             QuickActionWidget::Power => "Power",
@@ -430,7 +416,6 @@ impl QuickActionWidget {
             QuickActionWidget::IdleInhibitor,
             QuickActionWidget::Lock,
             QuickActionWidget::Logout,
-            QuickActionWidget::Nightlight,
             QuickActionWidget::Reboot,
             QuickActionWidget::Wallpaper,
             QuickActionWidget::Screenshot,
@@ -442,7 +427,6 @@ impl QuickActionWidget {
             QuickActionWidget::AudioDashboard,
             QuickActionWidget::Vpn,
             QuickActionWidget::ControlCenter,
-            QuickActionWidget::Twilight,
             QuickActionWidget::Keybinds,
             QuickActionWidget::Dns,
             QuickActionWidget::Power,

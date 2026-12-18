@@ -15,7 +15,7 @@ use mshell_config::schema::config::{
 };
 use reactive_graph::prelude::GetUntracked;
 use relm4::gtk::prelude::*;
-use relm4::{gtk, ComponentParts, ComponentSender, SimpleComponent};
+use relm4::{ComponentParts, ComponentSender, SimpleComponent, gtk};
 
 /// The four tag states, in row order: (label, config-writer).
 const GLYPH_STATES: [(&str, fn(&mut MandirTagsConfig) -> &mut String); 4] = [

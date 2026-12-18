@@ -34,7 +34,6 @@ use crate::logging_settings::{LoggingInit, LoggingModel};
 use crate::login_settings::{LoginSettingsInit, LoginSettingsModel};
 use crate::media_player_settings::{MediaPlayerSettingsInit, MediaPlayerSettingsModel};
 use crate::menu_settings::menu_settings::{MenuSettingsInit, MenuSettingsModel};
-use crate::mtune_settings::{MtuneSettingsInit, MtuneSettingsModel};
 use crate::network_settings::{NetworkSettingsInit, NetworkSettingsModel};
 use crate::notification_settings::{NotificationSettingsInit, NotificationSettingsModel};
 use crate::osd_settings::{OsdSettingsInit, OsdSettingsModel};

@@ -20,9 +20,9 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use relm4::gtk::prelude::*;
-use relm4::{gtk, Component, ComponentParts, ComponentSender};
+use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
-use crate::keybinds_settings::{load_binds, persist, Bind};
+use crate::keybinds_settings::{Bind, load_binds, persist};
 
 const TAG_CHOICES: [&str; 10] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "All"];
 const ACTION_CHOICES: [&str; 2] = ["Move here", "Toggle"];
@@ -342,11 +342,7 @@ impl SummonSettingsModel {
 
 // ── Conversions between the friendly Tag dropdown and the raw mask ──────────
 fn tag_index_to_mask(i: u32) -> u32 {
-    if i >= 9 {
-        u32::MAX
-    } else {
-        1 << i
-    }
+    if i >= 9 { u32::MAX } else { 1 << i }
 }
 fn mask_to_tag_index(mask: u32) -> u32 {
     if mask == u32::MAX {
@@ -358,11 +354,7 @@ fn mask_to_tag_index(mask: u32) -> u32 {
     }
 }
 fn index_to_action(i: u32) -> &'static str {
-    if i == 1 {
-        "toggletag"
-    } else {
-        "tag"
-    }
+    if i == 1 { "toggletag" } else { "tag" }
 }
 fn action_to_index(a: &str) -> u32 {
     if a.eq_ignore_ascii_case("toggletag") {

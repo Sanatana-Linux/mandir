@@ -80,7 +80,6 @@ use crate::menus::menu_widgets::mdash::dashboard::{
 use crate::menus::menu_widgets::media_player::media_players::{
     MediaPlayersInit, MediaPlayersModel,
 };
-use crate::menus::menu_widgets::mtune::mtune::{MtuneMenuWidgetInit, MtuneMenuWidgetModel};
 use crate::menus::menu_widgets::network::network_menu_widget::{
     NetworkMenuWidgetInit, NetworkMenuWidgetModel,
 };
@@ -138,9 +137,6 @@ use crate::menus::menu_widgets::theme_picker::theme_picker_menu_widget::{
 use crate::menus::menu_widgets::translate::translate_menu_widget::{
     TranslateMenuWidgetInit, TranslateMenuWidgetModel,
 };
-use crate::menus::menu_widgets::twilight::twilight_menu_widget::{
-    TwilightMenuWidgetInit, TwilightMenuWidgetModel,
-};
 use crate::menus::menu_widgets::ufw::ufw_menu_widget::{UfwMenuWidgetInit, UfwMenuWidgetModel};
 use crate::menus::menu_widgets::usb::usb_menu_widget::{UsbMenuWidgetInit, UsbMenuWidgetModel};
 use crate::menus::menu_widgets::valent::valent_menu_widget::{
@@ -156,7 +152,7 @@ use crate::menus::menu_widgets::wallpaper::wallpaper_menu_widget::{
 use crate::menus::menu_widgets::weather::weather::{WeatherInit, WeatherModel};
 use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetController;
 use mshell_config::schema::menu_widgets::MenuWidget;
-use relm4::{gtk, Component, ComponentSender};
+use relm4::{Component, ComponentSender, gtk};
 
 pub fn build_widget(
     menu_widget: &MenuWidget,
@@ -266,11 +262,6 @@ pub fn build_widget(
                     KeepAwakeMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
                 }),
         ),
-        MenuWidget::Twilight => Box::new(
-            TwilightMenuWidgetModel::builder()
-                .launch(TwilightMenuWidgetInit {})
-                .detach(),
-        ),
         MenuWidget::Keybinds => Box::new(
             KeybindsMenuWidgetModel::builder()
                 .launch(KeybindsMenuWidgetInit {})
@@ -340,6 +331,7 @@ pub fn build_widget(
                 .launch(MandirDockInit {
                     orientation: relm4::gtk::Orientation::Horizontal,
                     bar_type: BarType::Bottom,
+                    bar_sender: None,
                 })
                 .forward(sender.output_sender(), |msg| match msg {
                     // Launcher button → open the app launcher (the frame swaps
@@ -350,11 +342,6 @@ pub fn build_widget(
         MenuWidget::MediaPlayer => Box::new(
             MediaPlayersModel::builder()
                 .launch(MediaPlayersInit {})
-                .detach(),
-        ),
-        MenuWidget::Mtune => Box::new(
-            MtuneMenuWidgetModel::builder()
-                .launch(MtuneMenuWidgetInit {})
                 .detach(),
         ),
         MenuWidget::Lyrics => Box::new(

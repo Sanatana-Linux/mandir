@@ -429,33 +429,6 @@ impl MandirState {
                 })),
                 "error": self.mirror.last_error,
             },
-            "twilight": {
-                "enabled": self.config.twilight,
-                "mode": match self.config.twilight_mode {
-                    mandir_config::TwilightMode::Geo => "geo",
-                    mandir_config::TwilightMode::Manual => "manual",
-                    mandir_config::TwilightMode::Static => "static",
-                    mandir_config::TwilightMode::Schedule => "schedule",
-                },
-                "current_temp_k": self.twilight.engine.last_target.map(|t| t.temp_k),
-                "current_gamma_pct": self.twilight.engine.last_target.map(|t| t.gamma_pct),
-                "phase": match self.twilight.engine.last_phase {
-                    Some(crate::twilight::schedule::Phase::Day) => "day",
-                    Some(crate::twilight::schedule::Phase::Night) => "night",
-                    Some(crate::twilight::schedule::Phase::TransitionToDay { .. }) => "transition_to_day",
-                    Some(crate::twilight::schedule::Phase::TransitionToNight { .. }) => "transition_to_night",
-                    None => "idle",
-                },
-                "source": match self.twilight.engine.source {
-                    crate::twilight::Source::Scheduled => "scheduled",
-                    crate::twilight::Source::Preview => "preview",
-                    crate::twilight::Source::Test { .. } => "test",
-                },
-                "day_temp_k": self.config.twilight_day_temp,
-                "night_temp_k": self.config.twilight_night_temp,
-                "day_gamma_pct": self.config.twilight_day_gamma,
-                "night_gamma_pct": self.config.twilight_night_gamma,
-            },
         })
     }
 }

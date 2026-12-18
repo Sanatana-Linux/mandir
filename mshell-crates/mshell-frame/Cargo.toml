@@ -9,7 +9,7 @@ license.workspace = true
 
 [dependencies]
 mandir-fs.workspace = true
-# Shared twilight schedule/preset parser (also used by mandir).
+# Shared config parser (also used by mandir).
 mandir-config = { path = "../../mandir-config" }
 gio-unix.workspace = true
 futures.workspace = true

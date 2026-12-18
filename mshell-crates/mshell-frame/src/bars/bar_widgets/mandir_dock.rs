@@ -65,6 +65,9 @@ pub(crate) enum MandirDockOutput {
 pub(crate) struct MandirDockInit {
     pub(crate) orientation: Orientation,
     pub(crate) bar_type: BarType,
+    /// The owning bar, so a dock icon's context menu can ask it to hold
+    /// off auto-hiding while the popup is open.
+    pub(crate) bar_sender: Option<ComponentSender<crate::bars::bar::BarModel>>,
 }
 
 #[derive(Debug)]
@@ -114,6 +117,7 @@ impl Component for MandirDockModel {
                         orientation: params.orientation,
                         pinned: item.pinned,
                         separator_before: item.separator_before,
+                        bar_sender: params.bar_sender.clone(),
                     })
                     .detach();
                 Box::new(controller) as Box<dyn GenericWidgetController>

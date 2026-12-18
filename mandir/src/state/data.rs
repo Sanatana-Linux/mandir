@@ -309,7 +309,7 @@ pub struct MandirClient {
     pub force_fake_maximize: bool,
     pub force_tiled_state: bool,
     pub is_master: bool,
-    pub border_width: u32,
+    pub border_width: f32,
     pub scroller_proportion: f32,
     pub scroller_proportion_single: f32,
     pub master_mfact_per: f64,

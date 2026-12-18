@@ -16,7 +16,6 @@ pub(crate) enum StepKind {
     Bar,
     Display,
     Power,
-    Twilight,
     Review,
 }
 
@@ -34,7 +33,6 @@ impl StepKind {
             StepKind::Bar => "6",
             StepKind::Display => "7",
             StepKind::Power => "8",
-            StepKind::Twilight => "9",
             StepKind::Review => "10",
         }
     }
@@ -51,14 +49,13 @@ impl StepKind {
             StepKind::Bar => "Bar",
             StepKind::Display => "Display",
             StepKind::Power => "Power",
-            StepKind::Twilight => "Night light",
             StepKind::Review => "Review",
         }
     }
 }
 
 /// Visit order: Welcome → Keyboard → [Touchpad] → [Display] →
-/// [Power] → Twilight → [Wi-Fi] → Wallpaper → Bar → Review. Hardware-
+/// [Power] → [Wi-Fi] → Wallpaper → Bar → Review. Hardware-
 /// gated steps are dropped when irrelevant.
 pub(crate) fn build_steps(hw: &HwInfo) -> Vec<StepKind> {
     // The Theme step is gone: the shell is hard-wired to the Sanatana Linux
@@ -74,7 +71,6 @@ pub(crate) fn build_steps(hw: &HwInfo) -> Vec<StepKind> {
     if hw.has_battery {
         v.push(StepKind::Power);
     }
-    v.push(StepKind::Twilight);
     if hw.has_wifi {
         v.push(StepKind::Wifi);
     }
@@ -127,7 +123,6 @@ mod tests {
         // The Theme step was removed: the shell is hard-wired to the
         // Sanatana Linux scheme, so a theme pick changed nothing.
         assert!(!s.contains(&StepKind::Theme), "theme step is dead");
-        assert!(s.contains(&StepKind::Twilight));
     }
 
     #[test]
@@ -135,7 +130,6 @@ mod tests {
         assert_eq!(StepKind::Welcome.child_name(), "0");
         assert_eq!(StepKind::Display.child_name(), "7");
         assert_eq!(StepKind::Power.child_name(), "8");
-        assert_eq!(StepKind::Twilight.child_name(), "9");
         assert_eq!(StepKind::Review.child_name(), "10");
     }
 }

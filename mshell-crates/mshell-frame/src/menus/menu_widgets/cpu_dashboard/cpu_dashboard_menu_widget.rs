@@ -341,28 +341,6 @@ impl Component for CpuDashboardMenuWidgetModel {
                             },
                         },
 
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_spacing: 2,
-                            gtk::Label {
-                                // Semantic temperature colour: amber at ≥75 °C,
-                                // red at ≥85 °C. Replaces any accent borrowing
-                                // (DESIGN.md §Severity ladder).
-                                #[watch]
-                                set_css_classes: &[
-                                    "cpu-dashboard-hero-value",
-                                    temp_label_class(model.temp_celsius),
-                                ],
-                                #[watch]
-                                set_label: &format!("{}°C", model.temp_celsius),
-                                set_halign: gtk::Align::Center,
-                            },
-                            gtk::Label {
-                                add_css_class: "cpu-dashboard-hero-caption",
-                                set_label: "PACKAGE TEMP",
-                                set_halign: gtk::Align::Center,
-                            },
-                        },
                     },
 
                     // User vs System split + history sparkline.
@@ -395,67 +373,6 @@ impl Component for CpuDashboardMenuWidgetModel {
                         set_row_spacing: 4,
                         set_column_spacing: 4,
                         set_column_homogeneous: true,
-                    },
-
-                    // Sensors — one tidy line: the average across all hwmon
-                    // temperature sensors (CPU/GPU/NVMe/…) + the average fan
-                    // RPM. Each half hides when it has no readings; the whole
-                    // line hides on a sensorless host.
-                    gtk::Box {
-                        add_css_class: "cpu-dashboard-sensor-line",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 18,
-                        set_margin_top: 2,
-                        #[watch]
-                        set_visible: !model.temps.is_empty() || !model.fans.is_empty(),
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Horizontal,
-                            set_spacing: 6,
-                            #[watch]
-                            set_visible: !model.temps.is_empty(),
-                            gtk::Image {
-                                add_css_class: "current-weather-detail-icon",
-                                set_icon_name: Some("temperature-symbolic"),
-                            },
-                            gtk::Label {
-                                add_css_class: "cpu-dashboard-section-label",
-                                set_label: "TEMP",
-                                set_valign: gtk::Align::Center,
-                            },
-                            gtk::Label {
-                                #[watch]
-                                set_css_classes: &[
-                                    "cpu-dashboard-stat-value",
-                                    temp_label_class(model.avg_temp()),
-                                ],
-                                #[watch]
-                                set_label: &format!("{}°C", model.avg_temp()),
-                                set_valign: gtk::Align::Center,
-                            },
-                        },
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Horizontal,
-                            set_spacing: 6,
-                            #[watch]
-                            set_visible: !model.fans.is_empty(),
-                            gtk::Image {
-                                add_css_class: "current-weather-detail-icon",
-                                set_icon_name: Some("weather-windy-symbolic"),
-                            },
-                            gtk::Label {
-                                add_css_class: "cpu-dashboard-section-label",
-                                set_label: "FAN",
-                                set_valign: gtk::Align::Center,
-                            },
-                            gtk::Label {
-                                add_css_class: "cpu-dashboard-stat-value",
-                                #[watch]
-                                set_label: &format!("{} RPM", model.avg_fan()),
-                                set_valign: gtk::Align::Center,
-                            },
-                        },
                     },
 
                     // Overview extras (iGPU, ThinkPad fan): child components

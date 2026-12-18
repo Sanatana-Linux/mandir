@@ -16,7 +16,7 @@ use mandir_config::Config;
 /// `mctl reload` so the baseline always tracks the latest parse.
 #[derive(Debug, Clone)]
 pub(crate) struct ThemeBaseline {
-    pub(crate) borderpx: u32,
+    pub(crate) borderpx: f32,
     pub(crate) border_radius: i32,
     pub(crate) shadows: bool,
     pub(crate) layer_shadows: bool,
@@ -96,7 +96,7 @@ impl MandirState {
                 self.config.blur = false;
                 self.config.blur_layer = false;
                 self.config.border_radius = 0;
-                self.config.borderpx = 1;
+                self.config.borderpx = 1.0;
             }
             "gaudy" => {
                 self.config.shadows = true;
@@ -104,7 +104,7 @@ impl MandirState {
                 self.config.shadows_size = 32;
                 self.config.shadows_blur = 18.0;
                 self.config.border_radius = 14;
-                self.config.borderpx = 4;
+                self.config.borderpx = 4.0;
             }
             other => {
                 return Err(format!(
@@ -130,7 +130,7 @@ mod theme_baseline_tests {
     #[test]
     fn round_trip_preserves_every_captured_field() {
         let mut c = Config {
-            borderpx: 3,
+            borderpx: 3.0,
             border_radius: 8,
             shadows: true,
             layer_shadows: true,
@@ -145,7 +145,7 @@ mod theme_baseline_tests {
         let baseline = ThemeBaseline::capture(&c);
 
         // Stomp every field with a different value.
-        c.borderpx = 1;
+        c.borderpx = 1.0;
         c.border_radius = 0;
         c.shadows = false;
         c.layer_shadows = false;
@@ -157,7 +157,7 @@ mod theme_baseline_tests {
 
         baseline.apply_to(&mut c);
 
-        assert_eq!(c.borderpx, 3);
+        assert_eq!(c.borderpx, 3.0);
         assert_eq!(c.border_radius, 8);
         assert!(c.shadows);
         assert!(c.layer_shadows);

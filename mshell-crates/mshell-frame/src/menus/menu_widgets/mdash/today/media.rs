@@ -1,6 +1,6 @@
 //! Today: the media card. Now playing (cover, title, artist, progress,
 //! transport, player switch) or — when nothing plays — a compact idle
-//! state that still offers something to start: resume the last Tune
+//! state that still offers something to start: resume the last track
 //! track, or one of the saved radio stations. The card never disappears,
 //! so the Today grid keeps its shape.
 //!
@@ -42,7 +42,7 @@ pub(crate) struct NowPlaying {
 /// The idle card's offers.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Idle {
-    /// The last Tune track ("title — artist"), resumable.
+    /// The last track ("title — artist"), resumable.
     pub(crate) resume: Option<String>,
     /// Saved radio stations: (key, name); two on the card's row, the rest
     /// in spill rows shown when the column has room.
@@ -63,10 +63,10 @@ pub(crate) enum MediaEvent {
     Next,
     /// Show the next (true) / previous player.
     SwitchPlayer(bool),
-    /// Resume the last Tune track.
+    /// Resume the last track.
     Resume,
     PlayStation(String),
-    /// Open the music menu.
+    /// Open the media menu.
     OpenMusic,
 }
 
@@ -414,7 +414,7 @@ impl MediaCard {
                 content.append(&gtk::Image::from_icon_name("audio-x-generic-symbolic"));
                 content.append(&gtk::Label::new(Some("Music")));
                 open.set_child(Some(&content));
-                mshell_common::a11y::name(&open, "Open Tune");
+                mshell_common::a11y::name(&open, "Open media player");
                 let on = self.on.clone();
                 open.connect_clicked(move |_| on(MediaEvent::OpenMusic));
                 self.stations.append(&open);

@@ -2,7 +2,7 @@
 //!
 //! Providers wrap their `on_activate` side-effect with [`toast`]
 //! when the user can't easily tell the action happened (clipboard
-//! copy, wallpaper cycle, twilight tweak). The notification fires
+//! copy, wallpaper cycle). The notification fires
 //! through whatever notification daemon the user runs — mshell's
 //! own notification-popups module if available, otherwise the
 //! system D-Bus default.

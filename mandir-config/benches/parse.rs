@@ -26,8 +26,6 @@ default_layout = tile
 taglayout = 1, tile
 taglayout = 2, scroller
 taglayout = 3, grid
-twilight = true
-twilight_mode = schedule
 
 bind = super,Return,spawn,kitty
 bind = super,d,spawn,mshellctl menu app-launcher

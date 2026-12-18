@@ -58,21 +58,6 @@ dots:
     cargo build --release -p mdots
     sudo install -m755 target/release/mdots {{bindir}}/mdots
 
-# Build + install mtune (folder-first music player) + its desktop/schema/icons.
-mtune:
-    cargo build --release -p mtune
-    sudo install -m755 target/release/mtune {{bindir}}/mtune
-    sudo install -Dm644 mtune/data/org.mandir.Tune.desktop.in /usr/share/applications/org.mandir.Tune.desktop
-    sudo install -Dm644 mtune/data/org.mandir.Tune.metainfo.xml /usr/share/metainfo/org.mandir.Tune.metainfo.xml
-    sudo install -Dm644 mtune/data/org.mandir.Tune.service /usr/share/dbus-1/services/org.mandir.Tune.service
-    sudo install -Dm644 mtune/data/org.mandir.Tune.gschema.xml /usr/share/glib-2.0/schemas/org.mandir.Tune.gschema.xml
-    sudo install -Dm644 mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg /usr/share/icons/hicolor/scalable/apps/org.mandir.Tune.svg
-    sudo install -Dm644 mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg /usr/share/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg
-    sudo glib-compile-schemas /usr/share/glib-2.0/schemas
-    sudo update-desktop-database /usr/share/applications || true
-    sudo gtk-update-icon-cache -qtf /usr/share/icons/hicolor || true
-    @echo "mtune installed"
-
 # Regenerate the checked-in mctl + mshellctl + mdots shell completions
 # (bash/zsh/fish) and man/mdots.1 from clap. Run after adding/renaming a
 # subcommand or argument, then commit contrib/completions/ and man/ (CI fails
@@ -97,8 +82,8 @@ helpers:
     for b in start-mandir mlock mlayout mvisual mlogind mpower mtm mshellshare mwizard mkeys mvpn mgreet; do sudo install -m755 target/release/$b {{bindir}}/$b; done
     sudo install -Dm755 target/release/mandir-portal /usr/lib/mandir/mandir-portal
 
-# Everything the flake ships: compositor, shell, CLI tools, mtune, helpers.
-all: mandir shell cli dots mtune helpers
+# Everything the flake ships: compositor, shell, CLI tools, helpers.
+all: mandir shell cli dots helpers
 
 # Re-read the compositor config (config.conf + sourced fragments). Does NOT
 # install or swap the mandir binary — use `just mandir` + re-login for that.
@@ -139,7 +124,6 @@ check:
     bash -n install.sh
     ./scripts/test-install-rust.sh
     ./scripts/test-retire-old-sync-variables.sh
-    ./scripts/mtune-debrand-gate.sh
     cargo build --locked -p mctl -p mshellctl -p mdots
     ./contrib/completions/generate.sh --check
     if cargo run --locked -q -p mctl -- check-config --help | grep -q -- --strict; then s=--strict; fi; cargo run --locked -q -p mctl -- check-config $s --config mandir/src/config.example.conf

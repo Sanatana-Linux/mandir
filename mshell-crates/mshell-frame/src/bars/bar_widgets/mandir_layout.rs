@@ -117,9 +117,9 @@ impl Component for MandirLayoutModel {
         let watch_monitor = params.monitor.clone();
         sender.command(move |out, shutdown| async move {
             let mut stream = mandir_service().monitor_layouts.watch();
-            let _ = out.send(MandirLayoutCommandOutput::LayoutChanged(
-                layout_for(&watch_monitor),
-            ));
+            let _ = out.send(MandirLayoutCommandOutput::LayoutChanged(layout_for(
+                &watch_monitor,
+            )));
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
             loop {

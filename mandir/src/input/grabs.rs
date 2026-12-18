@@ -91,6 +91,34 @@ impl PointerGrab<MandirState> for MoveSurfaceGrab {
             }
         }
 
+        // Cross-monitor drag: re-home the dragged window onto the monitor
+        // under the cursor as soon as it crosses the boundary, so the
+        // source monitor reflows and a release on the new monitor leaves
+        // the window tiled/floating there instead of snapping back.
+        if let Some(idx) = data.client_idx(&self.window) {
+            let cx = event.location.x.round() as i32;
+            let cy = event.location.y.round() as i32;
+            if let Some(target_mon) = monitor_at_point(data, cx, cy) {
+                let old_mon = data.clients[idx].monitor;
+                if target_mon != old_mon && target_mon < data.monitors.len() {
+                    data.clients[idx].monitor = target_mon;
+                    data.clients[idx].tags = data.monitors[target_mon].current_tagset();
+                    if let Some(old) = data.monitors.get_mut(old_mon) {
+                        if old.selected == Some(idx) {
+                            old.selected = None;
+                        }
+                        if old.prev_selected == Some(idx) {
+                            old.prev_selected = None;
+                        }
+                    }
+                    if let Some(new) = data.monitors.get_mut(target_mon) {
+                        new.selected = Some(idx);
+                    }
+                    data.arrange_monitor(old_mon);
+                }
+            }
+        }
+
         throttled_grab_arrange(data, &self.window, self.was_tiled);
 
         // Phase 2 drop-target highlight: recomputed after arranging so
@@ -292,7 +320,7 @@ fn snap_floating_window(data: &mut MandirState, window: &Window) {
     let outset = |r: crate::layout::Rect, bw: i32| {
         crate::layout::Rect::new(r.x - bw, r.y - bw, r.width + 2 * bw, r.height + 2 * bw)
     };
-    let bw = c.border_width as i32;
+    let bw = c.border_width.round() as i32;
     let me = outset(c.float_geom, bw);
     let others: Vec<crate::layout::Rect> = data
         .clients
@@ -301,7 +329,7 @@ fn snap_floating_window(data: &mut MandirState, window: &Window) {
         .filter(|&(i, o)| {
             i != idx && o.is_floating && !o.is_killing && o.is_visible_on(c.monitor, tagset)
         })
-        .map(|(_, o)| outset(o.geom, o.border_width as i32))
+        .map(|(_, o)| outset(o.geom, o.border_width.round() as i32))
         .collect();
     let (dx, dy) = floating_snap_offset(
         me,
@@ -390,6 +418,14 @@ mod snap_tests {
 }
 
 // ── Grab arrange throttling ───────────────────────────────────────────────────
+
+/// The monitor whose `monitor_area` contains the global logical point.
+fn monitor_at_point(data: &MandirState, x: i32, y: i32) -> Option<usize> {
+    data.monitors.iter().position(|m| {
+        let a = m.monitor_area;
+        x >= a.x && x < a.x + a.width && y >= a.y && y < a.y + a.height
+    })
+}
 
 /// The monitor `window` lives on (falls back to the focused one).
 fn grab_monitor(data: &MandirState, window: &Window) -> usize {
@@ -836,7 +872,10 @@ pub(crate) fn resolve_drag_tile_drop(
     }
     data.drag_swap_target = None;
 
-    let mon = data.focused_monitor();
+    let mon = data
+        .client_idx(dragged)
+        .map(|i| data.clients[i].monitor)
+        .unwrap_or_else(|| data.focused_monitor());
     if mon < data.monitors.len() {
         data.arrange_monitor(mon);
     }

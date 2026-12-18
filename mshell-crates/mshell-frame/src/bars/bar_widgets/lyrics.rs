@@ -544,37 +544,20 @@ fn subscribe_position(
     });
 }
 
-/// Non-empty embedded lyrics text when the display player is mtune and its
-/// current track's tags carry any — `None` for every other player.
-fn embedded_hint() -> Option<String> {
-    ui::display_player()
-        .filter(|p| p.id.bus_name() == mshell_services::mtune::BUS_NAME)
-        .map(|_| {
-            mshell_services::mtune::mtune_service()
-                .player
-                .lyrics_embedded
-                .get()
-        })
-        .filter(|s| !s.is_empty())
-}
-
 /// Resolve lyrics for `key` off the main thread, then deliver them tagged with
 /// the key so a stale (track-changed) result can be discarded. mtune's own
 /// embedded lyrics (when present) win over a lrclib lookup.
 fn kick_fetch(sender: &ComponentSender<LyricsModel>, key: TrackKey) {
     sender.command(move |out, _shutdown| async move {
         let for_fetch = key.clone();
-        let embedded = embedded_hint();
         let opts = ui::fetch_options();
-        let res = tokio::task::spawn_blocking(move || {
-            lyrics::fetch(&for_fetch, embedded.as_deref(), &opts)
-        })
-        .await
-        .unwrap_or(Resolution {
-            lyrics: Lyrics::None,
-            source: LyricsSource::Lrclib,
-            transient: true,
-        });
+        let res = tokio::task::spawn_blocking(move || lyrics::fetch(&for_fetch, None, &opts))
+            .await
+            .unwrap_or(Resolution {
+                lyrics: Lyrics::None,
+                source: LyricsSource::Lrclib,
+                transient: true,
+            });
         let _ = out.send(LyricsCommandOutput::Fetched(key, res));
     });
 }

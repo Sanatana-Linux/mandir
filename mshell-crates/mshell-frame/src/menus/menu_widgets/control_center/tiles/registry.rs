@@ -28,7 +28,6 @@ pub(crate) enum TileId {
     Dnd,
     AirplaneMode,
     DarkMode,
-    NightLight,
     ColorPicker,
     Disk,
     Ufw,
@@ -94,7 +93,7 @@ pub(crate) const TILES: &[TileSpec] = &[
         Expand(DetailPage::Wifi),
         None,
     ),
-    // Bluetooth / Twilight / Keep Awake / Firewall / Podman: left-click
+    // Bluetooth / Keep Awake / Firewall / Podman: left-click
     // opens the detail page, right-click quick-toggles.
     spec(
         TileId::Bluetooth,
@@ -175,16 +174,6 @@ pub(crate) const TILES: &[TileSpec] = &[
         "Off",
         Input(|| In::ClickDarkMode),
         None,
-    ),
-    // Twilight expands to the full detail page (mode selector,
-    // temperature slider, presets); clicking it never toggles.
-    spec(
-        TileId::NightLight,
-        "night-light-symbolic",
-        "Twilight",
-        "…",
-        Expand(DetailPage::Twilight),
-        Some(|| In::ToggleTwilight),
     ),
     spec(
         TileId::ColorPicker,
@@ -345,7 +334,6 @@ mod tests {
                 "dnd",
                 "airplane_mode",
                 "dark_mode",
-                "night_light",
                 "color_picker",
                 "disk",
                 "ufw",

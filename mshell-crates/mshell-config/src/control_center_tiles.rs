@@ -52,7 +52,6 @@ cc_tiles! {
     dnd => "Do Not Disturb",
     airplane_mode => "Airplane Mode",
     dark_mode => "Dark Mode",
-    night_light => "Twilight (Night Light)",
     color_picker => "Color Picker",
     disk => "Disk",
     ufw => "Firewall (UFW)",

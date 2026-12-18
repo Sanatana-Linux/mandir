@@ -50,21 +50,20 @@ bars:
     minimum_height: 28
     left_widgets:
     - !Spacer 8
-    - Separator
+    - ActiveWindow
     - !Spacer 8
-    - MediaPlayer
-    - !Spacer 8
-    - Separator
     center_widgets:
     - Separator
-    - Lyrics
+    - CpuDashboard
+    - Separator
+    - HostMonitor
+    - Separator
+    - Storage
     - Separator
     right_widgets:
     - Separator
     - !Spacer 8
-    - Mtune
-    - !Spacer 8
-    - Separator
+    - WindowControls
     - !Spacer 8
   bottom_bar:
     enabled: true
@@ -74,13 +73,9 @@ bars:
     - MandirLayoutSwitcher
     - Separator
     - MandirTags
-    - Separator
-    - ActiveWindow
     center_widgets:
     - MandirDock
     right_widgets:
-    - CpuDashboard
-    - Separator
     - HiddenBar
     - Separator
     - Mdash
@@ -91,26 +86,17 @@ bars:
     - Bluetooth
     - Clipboard
     - Network
-    - Ufw
     - Power
     - ControlCenter
     - Privacy
     - Tray
-    - Twilight
     - Screenshot
-    - AlarmClock
     - KeepAwake
     - Notes
-    - Github
-    - Ai
-    - Translate
     - Usb
-    - Lyrics
     - Countdown
     - Lock
     - RecordingIndicator
-    - Scratchpads
-
 # ── Wallpaper ───────────────────────────────────────────────────────────
 # Set your wallpaper folder from Settings → Wallpaper (or the setup wizard).
 wallpaper:

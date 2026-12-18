@@ -64,7 +64,7 @@ impl TileGroup {
                 T::Hotspot,
                 T::Valent,
             ],
-            TileGroup::Display => &[T::DarkMode, T::NightLight, T::Mirror, T::ColorPicker],
+            TileGroup::Display => &[T::DarkMode, T::Mirror, T::ColorPicker],
             TileGroup::Focus => &[T::Dnd, T::KeepAwake],
             TileGroup::Audio => &[T::AudioOut, T::Mic, T::MicDenoise],
             TileGroup::Services => &[T::Ufw, T::Podman],
@@ -175,7 +175,6 @@ pub(crate) fn dash_actions(id: TileId) -> (DashPrimary, Option<MenuId>) {
         TileId::Dnd => (Input(|| In::ClickDnd), Some(MenuId::Notification)),
         TileId::AirplaneMode => (Input(|| In::ClickAirplaneMode), Some(MenuId::Network)),
         TileId::DarkMode => (Input(|| In::ClickDarkMode), None),
-        TileId::NightLight => (Input(|| In::ToggleTwilight), Some(MenuId::Twilight)),
         TileId::ColorPicker => (Input(|| In::ClickColorPicker), Some(MenuId::ColorPicker)),
         TileId::Disk => (Open(MenuId::CpuDashboard), None),
         TileId::Ufw => (Input(|| In::ToggleUfw), Some(MenuId::Ufw)),
@@ -200,7 +199,6 @@ pub(crate) const QUICK_ACTION_TILES: &[(QuickActionWidget, TileId)] = &[
     (QuickActionWidget::DoNotDisturb, TileId::Dnd),
     (QuickActionWidget::ColorPicker, TileId::ColorPicker),
     (QuickActionWidget::IdleInhibitor, TileId::KeepAwake),
-    (QuickActionWidget::Nightlight, TileId::NightLight),
 ];
 
 /// The tile that provides quick action `qa`, if it is a toggle.
@@ -368,7 +366,7 @@ mod tests {
         assert_eq!(tile_rows(&p), [(1, 4), (2, 1)]);
     }
 
-    /// The laptop fixture's set (Connectivity 5, Display 3, Focus 2,
+    /// The laptop fixture's set (Connectivity 5, Display 2, Focus 2,
     /// Audio 2, Services 2, Hardware 2): four full rows, Valent finishing
     /// Connectivity's second row beside Display's caption.
     #[test]
@@ -380,7 +378,6 @@ mod tests {
             TileId::Vpn,
             TileId::Valent,
             TileId::DarkMode,
-            TileId::NightLight,
             TileId::ColorPicker,
             TileId::Dnd,
             TileId::KeepAwake,
@@ -397,14 +394,14 @@ mod tests {
             captions_of(&p),
             [
                 (TileGroup::Connectivity, 0, 0, 4),
-                (TileGroup::Display, 2, 1, 3),
-                (TileGroup::Focus, 4, 0, 2),
-                (TileGroup::Audio, 4, 2, 2),
-                (TileGroup::Services, 6, 0, 2),
-                (TileGroup::Hardware, 6, 2, 2),
+                (TileGroup::Display, 2, 1, 2),
+                (TileGroup::Focus, 2, 3, 1),
+                (TileGroup::Audio, 4, 1, 2),
+                (TileGroup::Services, 4, 3, 1),
+                (TileGroup::Hardware, 6, 1, 2),
             ]
         );
-        assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 4), (7, 4)]);
+        assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 4), (7, 3)]);
         assert_eq!(tiles_of(&p), shown, "tiles keep section order");
     }
 

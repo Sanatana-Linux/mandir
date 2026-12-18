@@ -254,7 +254,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **region-recorder** — ours: mshell-screenshot/src/record.rs + screen_record menu + mshellctl screenrecord — Region/window/monitor recording with wf-recorder or gpu-screen-recorder and mixed audio.
 - **resurrect** — ours: mdots — Declarative package/dotfiles restore covers it.
 - **run-path** — ours: mshell-launcher/src/providers/command.rs (+ file_search) — Command provider runs commands with PATH completion/history; file_search opens paths.
-- **screen-control** — ours: Settings → Monitors + twilight — Brightness, night light and monitor layout covered.
+- **screen-control** — ours: Settings → Monitors — brightness and monitor layout covered.
 - **screen-mirror** — ours: mandir-config/src/actions.rs mirror_output/toggle_mirror + CC Mirror tile — Native compositor output mirroring (mctl mirror) with a control-center tile; no wl-mirror needed.
 - **screen-time** — ours: mshell-frame/src/screen_time + ScreenTime pill/menu — Ported 2026-11: native focused-app time from mandir focus events, idle/lock aware, per-day JSON history with retention, Today / 7 days menu.
 - **scroll-indicator** (changed) — ours: mshell-frame/src/bars/bar_widgets/scroller_ribbon.rs (ScrollerRibbon) — Changed upstream but still Hyprland-only; mandir's ScrollerRibbon already shows scroller column position.

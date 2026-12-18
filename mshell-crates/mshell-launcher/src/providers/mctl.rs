@@ -17,7 +17,6 @@
 //!
 //! | Group | Actions |
 //! |---|---|
-//! | Twilight | toggle · reset · day (6500K) · evening (4500K) · night (3500K) · midnight (2700K) |
 //! | Wallpaper | next · previous · random |
 //! | Layout | switch to each of the 9 named layouts (tile / scroller / grid / monocle / deck / center_tile / right_tile / tgmix / dwindle) |
 //! | Screenshot | region · full · window |
@@ -48,55 +47,6 @@ struct McAction {
 /// be reached for" — though the launcher's frecency boost will
 /// reshuffle once usage builds up.
 const ACTIONS: &[McAction] = &[
-    // ── Twilight ──────────────────────────────────────────
-    McAction {
-        id: "mctl:twilight:toggle",
-        label: "Twilight: toggle",
-        description: "Turn the schedule on or off",
-        icon: "weather-clear-night-symbolic",
-        keywords: &["twilight", "toggle", "night", "blue", "filter"],
-        command: &["mctl", "twilight", "toggle"],
-    },
-    McAction {
-        id: "mctl:twilight:reset",
-        label: "Twilight: reset",
-        description: "Clear preview/test override, resume schedule",
-        icon: "view-refresh-symbolic",
-        keywords: &["twilight", "reset", "clear", "schedule"],
-        command: &["mctl", "twilight", "reset"],
-    },
-    McAction {
-        id: "mctl:twilight:day",
-        label: "Twilight: day (6500K)",
-        description: "Preview neutral daylight temperature",
-        icon: "weather-clear-symbolic",
-        keywords: &["twilight", "day", "daylight", "cool", "6500"],
-        command: &["mctl", "twilight", "preview", "6500"],
-    },
-    McAction {
-        id: "mctl:twilight:evening",
-        label: "Twilight: evening (4500K)",
-        description: "Preview soft-evening temperature",
-        icon: "weather-few-clouds-symbolic",
-        keywords: &["twilight", "evening", "warm", "4500", "sunset"],
-        command: &["mctl", "twilight", "preview", "4500"],
-    },
-    McAction {
-        id: "mctl:twilight:night",
-        label: "Twilight: night (3500K)",
-        description: "Preview warm night temperature",
-        icon: "weather-clear-night-symbolic",
-        keywords: &["twilight", "night", "warm", "3500"],
-        command: &["mctl", "twilight", "preview", "3500"],
-    },
-    McAction {
-        id: "mctl:twilight:midnight",
-        label: "Twilight: midnight (2700K)",
-        description: "Preview deep-night temperature",
-        icon: "weather-clear-night-symbolic",
-        keywords: &["twilight", "midnight", "deep", "warm", "2700"],
-        command: &["mctl", "twilight", "preview", "2700"],
-    },
     // ── Wallpaper ─────────────────────────────────────────
     McAction {
         id: "mctl:wallpaper:next",
@@ -254,7 +204,7 @@ impl Provider for MctlProvider {
         let q = query.trim();
         if q.is_empty() {
             // Skip empty-query browse — eight different
-            // twilight/wallpaper/layout entries would drown out
+            // wallpaper/layout entries would drown out
             // the app list.
             return Vec::new();
         }
@@ -376,14 +326,6 @@ mod tests {
     }
 
     #[test]
-    fn keyword_match_finds_twilight_night() {
-        let p = MctlProvider::new();
-        let items = p.search("night");
-        // Should find twilight night + twilight midnight + maybe more.
-        assert!(items.iter().any(|i| i.name == "Twilight: night (3500K)"));
-    }
-
-    #[test]
     fn wallpaper_keyword_finds_all_three() {
         let p = MctlProvider::new();
         let items = p.search("wallpaper");
@@ -443,13 +385,6 @@ mod tests {
                 Some(("setlayoutindex".to_string(), vec![idx.to_string()]))
             );
         }
-        assert_eq!(
-            socket_request(&owned(&["mctl", "twilight", "preview", "2700"])),
-            Some((
-                "twilight_preview".to_string(),
-                vec!["2700".to_string(), "100".to_string()]
-            ))
-        );
     }
 
     #[test]
@@ -461,12 +396,12 @@ mod tests {
     #[test]
     fn label_prefix_scores_top() {
         let p = MctlProvider::new();
-        let items = p.search("Twilight");
+        let items = p.search("Wallpaper");
         // Label prefix on the new nucleo-comparable scale.
-        let twilight = items
+        let wallpaper = items
             .iter()
-            .find(|i| i.id.starts_with("mctl:twilight:"))
+            .find(|i| i.id.starts_with("mctl:wallpaper:"))
             .unwrap();
-        assert!(twilight.score >= 150.0);
+        assert!(wallpaper.score >= 150.0);
     }
 }

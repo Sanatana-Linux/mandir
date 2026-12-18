@@ -128,7 +128,6 @@ pub(super) fn build_top_page(route: &str) -> Option<BuiltPage> {
         "power" => page!(PowerSettingsModel => PowerSettingsInit {}),
         "privacy" => page!(PrivacySettingsModel => PrivacySettingsInit {}),
         "idle" => page!(IdleSettingsModel => IdleSettingsInit {}),
-        "mtune" => page!(MtuneSettingsModel => MtuneSettingsInit {}),
         "toasts" => page!(ToastSettingsModel => ToastSettingsInit {}),
         "game_mode" => page!(GameModeSettingsModel => GameModeSettingsInit {}),
         "keyboard" => page!(KeyboardSettingsModel => KeyboardSettingsInit {}),

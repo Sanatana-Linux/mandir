@@ -22,7 +22,6 @@ pub const TOOLS: &[&str] = &[
     "mkeys",
     "mvpn",
     "mcal",
-    "mtune",
     "mpicker",
     "mdots",
     "mpower",

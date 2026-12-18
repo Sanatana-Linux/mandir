@@ -1007,20 +1007,6 @@ fn subscribe_position(
     });
 }
 
-/// Non-empty embedded lyrics text when the display player is mtune and its
-/// current track's tags carry any — `None` for every other player.
-fn embedded_hint() -> Option<String> {
-    ui::display_player()
-        .filter(|p| p.id.bus_name() == mshell_services::mtune::BUS_NAME)
-        .map(|_| {
-            mshell_services::mtune::mtune_service()
-                .player
-                .lyrics_embedded
-                .get()
-        })
-        .filter(|s| !s.is_empty())
-}
-
 /// A failed blocking task (panic / cancelled) reads as a transient miss.
 fn failed_fetch() -> Resolution {
     Resolution {
@@ -1033,13 +1019,10 @@ fn failed_fetch() -> Resolution {
 fn kick_fetch(sender: &ComponentSender<LyricsMenuWidgetModel>, key: TrackKey) {
     sender.command(move |out, _shutdown| async move {
         let for_fetch = key.clone();
-        let embedded = embedded_hint();
         let opts = ui::fetch_options();
-        let res = tokio::task::spawn_blocking(move || {
-            lyrics::fetch(&for_fetch, embedded.as_deref(), &opts)
-        })
-        .await
-        .unwrap_or_else(|_| failed_fetch());
+        let res = tokio::task::spawn_blocking(move || lyrics::fetch(&for_fetch, None, &opts))
+            .await
+            .unwrap_or_else(|_| failed_fetch());
         let _ = out.send(LyricsMenuWidgetCommandOutput::Fetched(key, res));
     });
 }

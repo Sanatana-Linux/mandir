@@ -1,7 +1,7 @@
 //! In-process `mctl`: compositor control over mandir's IPC socket.
 //!
 //! The shell used to fork `mctl` for these (`mctl reload`, `mctl tags …`,
-//! `mctl twilight status --json`), from a large-RSS, many-thread process, and
+//! state queries), from a large-RSS, many-thread process, and
 //! often without reaping the child. These helpers speak the same newline
 //! JSON protocol `mctl` itself uses (`mctl::ipc_client`) on the socket the
 //! shell already holds a `watch state` subscription on.
@@ -104,9 +104,9 @@ pub async fn dispatch_async(action: String, args: Vec<String>) -> io::Result<()>
 /// The socket request an `mctl <args…>` invocation (argv without the
 /// leading `mctl`) boils down to, for the subcommands that are a plain
 /// IPC dispatch in `mctl` itself (`mctl/src/bin/mctl.rs`): `dispatch`,
-/// `reload`, `layout`, `tags` and the live `twilight` verbs. Argument
+/// `reload`, `layout` and `tags`. Argument
 /// defaults and clamps mirror mctl's clap definitions. `None` for
-/// anything else (`twilight preset …` edits files client-side, unknown
+/// anything else (unknown
 /// verbs, malformed numbers) — the caller then runs the real `mctl`.
 pub fn mctl_dispatch_for<S: AsRef<str>>(args: &[S]) -> Option<(String, Vec<String>)> {
     let a: Vec<&str> = args.iter().map(AsRef::as_ref).collect();
@@ -121,16 +121,6 @@ pub fn mctl_dispatch_for<S: AsRef<str>>(args: &[S]) -> Option<(String, Vec<Strin
             let toggle = if num(toggle)? != 0 { "1" } else { "0" };
             ("settagset", vec![num(mask)?.to_string(), toggle.into()])
         }
-        ["twilight", "toggle"] => ("twilight_toggle", Vec::new()),
-        ["twilight", "reset"] => ("twilight_reset", Vec::new()),
-        ["twilight", "preview", k] => ("twilight_preview", vec![num(k)?.to_string(), "100".into()]),
-        ["twilight", "preview", k, g] => (
-            "twilight_preview",
-            vec![num(k)?.to_string(), num(g)?.to_string()],
-        ),
-        ["twilight", "test"] => ("twilight_test", vec!["5".into()]),
-        ["twilight", "test", s] => ("twilight_test", vec![num(s)?.clamp(1, 60).to_string()]),
-        ["twilight", "set", spec] => ("twilight_set", vec![(*spec).to_string()]),
         _ => return None,
     };
     Some((action.to_string(), rest))
@@ -174,17 +164,6 @@ pub fn reload_config_detached() {
     dispatch_detached("reload_config", &[]);
 }
 
-/// The `twilight` block of mandir's state (what `mctl twilight status --json`
-/// prints). Blocking and bounded; `Ok(Null)` from a mandir that doesn't
-/// advertise twilight.
-pub fn twilight_status() -> io::Result<serde_json::Value> {
-    let state = request_at(&socket_path(), "get state")?;
-    Ok(state
-        .get("twilight")
-        .cloned()
-        .unwrap_or(serde_json::Value::Null))
-}
-
 /// mandir's output-mirroring state (the `mirror` IPC topic).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MirrorStatus {
@@ -218,7 +197,7 @@ impl MirrorStatus {
     }
 }
 
-/// Read mandir's mirror state. Blocking and bounded, like [`twilight_status`].
+/// Read mandir's mirror state. Blocking and bounded.
 pub fn mirror_status() -> io::Result<MirrorStatus> {
     request_at(&socket_path(), "get mirror").map(|v| MirrorStatus::from_json(&v))
 }
@@ -293,39 +272,12 @@ mod tests {
         assert_eq!(mapped(&["layout", "3"]), d("setlayoutindex", &["3"]));
         assert_eq!(mapped(&["tags", "4"]), d("settagset", &["4", "0"]));
         assert_eq!(mapped(&["tags", "4", "7"]), d("settagset", &["4", "1"]));
-        assert_eq!(mapped(&["twilight", "toggle"]), d("twilight_toggle", &[]));
-        assert_eq!(mapped(&["twilight", "reset"]), d("twilight_reset", &[]));
-        assert_eq!(
-            mapped(&["twilight", "preview", "3500"]),
-            d("twilight_preview", &["3500", "100"])
-        );
-        assert_eq!(
-            mapped(&["twilight", "preview", "3500", "80"]),
-            d("twilight_preview", &["3500", "80"])
-        );
-        assert_eq!(mapped(&["twilight", "test"]), d("twilight_test", &["5"]));
-        assert_eq!(
-            mapped(&["twilight", "test", "600"]),
-            d("twilight_test", &["60"])
-        );
-        assert_eq!(
-            mapped(&["twilight", "set", "mode=schedule"]),
-            d("twilight_set", &["mode=schedule"])
-        );
     }
 
     #[test]
     fn client_side_or_malformed_mctl_argv_is_not_mapped() {
-        // `twilight preset …` edits files inside mctl, no IPC.
-        assert_eq!(
-            mapped(&["twilight", "preset", "set", "night", "3000", "90"]),
-            None
-        );
-        assert_eq!(mapped(&["twilight", "status", "--json"]), None);
         // mctl would reject these at argument parsing.
         assert_eq!(mapped(&["layout", "tile"]), None);
-        assert_eq!(mapped(&["twilight", "preview", "warm"]), None);
-        assert_eq!(mapped(&["twilight", "set"]), None);
         assert_eq!(mapped(&["dispatch"]), None);
         assert_eq!(mapped(&[]), None);
     }

@@ -1,6 +1,6 @@
 //! Display → Screen — physical-screen appearance that lives on mshell's side
 //! (the shell paints the corner mask), as opposed to the compositor-owned
-//! Twilight/gamma controls next to it. Today: the rounded-screen-corner mask
+//! The rounded-screen-corner mask
 //! and its radius. Both persist to `general.*` on the shared `config_manager`
 //! store and apply live (the shell rebuilds the corner overlays).
 

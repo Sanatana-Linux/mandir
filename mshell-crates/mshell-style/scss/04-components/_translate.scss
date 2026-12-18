@@ -5,7 +5,7 @@
 .translate-menu-widget {
   // Raise the Translate button off the bare --surface panel so it
   // reads as a real control, not flat text (menu-professionalization
-  // §1) — same technique as Twilight/DNS.
+  // §1) — same technique as DNS.
   .ok-button-surface {
     background-color: var(--surface-container-high);
     @include state-layer(var(--surface-container-high));

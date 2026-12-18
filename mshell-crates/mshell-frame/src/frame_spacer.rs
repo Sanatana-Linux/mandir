@@ -38,7 +38,7 @@ impl Component for FrameSpacerModel {
         gtk::Window {
             add_css_class: "frame-spacer-window",
             set_default_height: if model.orientation == Orientation::Horizontal {
-                1
+                0
             } else {
                 0
             },
@@ -68,7 +68,10 @@ impl Component for FrameSpacerModel {
         root.set_layer(Layer::Background);
         root.auto_exclusive_zone_enable();
         root.set_decorated(false);
-        root.set_visible(true);
+        // Hidden until a bar actually needs reserved space: an unmapped
+        // layer surface claims no exclusive zone, so a hidden bar leaves
+        // zero gap instead of the GTK window's 1px minimum.
+        root.set_visible(false);
         root.set_namespace(Some("mshell-spacer"));
 
         match params.bar_type {
@@ -105,7 +108,7 @@ impl Component for FrameSpacerModel {
         widgets: &mut Self::Widgets,
         message: Self::Input,
         sender: ComponentSender<Self>,
-        _root: &Self::Root,
+        root: &Self::Root,
     ) {
         match message {
             FrameSpacerInput::HeightUpdated(val) => {
@@ -114,6 +117,15 @@ impl Component for FrameSpacerModel {
             FrameSpacerInput::BorderHeightUpdated(height) => {
                 self.border_height = height;
             }
+        }
+        let total = self.height + self.border_height;
+        // A zero-height reserve must release the layer-shell exclusive zone
+        // entirely. Leaving the window mapped at 1px kept a hairline strip
+        // reserved under the hidden bar (windows tiled 1px off the edge).
+        if total > 0 {
+            root.set_visible(true);
+        } else {
+            root.set_visible(false);
         }
         self.update_view(widgets, sender);
     }

@@ -1,7 +1,7 @@
 //! Idle manager — staged idle actions via `ext-idle-notify-v1`.
 //!
 //! Runs a small Wayland client on a dedicated thread (mirroring
-//! `mshell-gamma`), binds `ext_idle_notifier_v1`, and arms one
+//! the Wayland client), binds `ext_idle_notifier_v1`, and arms one
 //! `ext_idle_notification_v1` per enabled stage (dim / lock /
 //! suspend) with that stage's timeout. As the session sits idle
 //! the notifications fire `idled`; the highest reached stage is

@@ -28,8 +28,8 @@ niri's "~5,280 snapshots *and* a fixture harness"):
 
 - **Unit / snapshot** locks *pure logic* — layout arithmetic, LUT generation,
   schedule math. The layout engine alone has **38 `insta` text snapshots**
-  (`mandir/src/layout/snapshots/`) plus the colour/twilight unit suites
-  (`render/icc_lut`, `render/hdr_metadata`, `twilight/*`). These don't touch
+  (`mandir/src/layout/snapshots/`) plus the colour unit suites
+  (`render/icc_lut`, `render/hdr_metadata`). These don't touch
   the wire.
 - **Runtime (integration fixture)** locks *protocol behaviour over a real
   connection* — `wl_registry.bind`, `wl_display.sync`, server dispatch order,
@@ -116,7 +116,7 @@ runtime-checked even where the per-protocol behaviour isn't.
 |---|---|---|---|---|---|
 | `zwlr_output_manager_v1` | ✅ | ✅ | 🟢 `output_management.rs` (2) | ❌ | apply + test scale/transform/position/mode/on-off (a mirror target reads as off); adaptive sync on VRR-capable heads; multi-output assignment is 🟡 manual |
 | `wp_color_management_v1` (HDR) | ✅ | ✅ | 🟢 `color_management.rs` (2) | ✅ `render/icc_lut` (6), `render/hdr_metadata` (5), `render/linear_composite` (8) | best dual-covered protocol; see [`hdr-design.md`](hdr-design.md) |
-| `zwlr_gamma_control_manager_v1` | ✅ | ✅ | 🟢 `gamma_control.rs` (3) + 🟡 | ✅ `twilight/*` (gamma LUT / schedule / interpolation, ~28) | day-night shift is 🟡 manual |
+| `zwlr_gamma_control_manager_v1` | ✅ | ✅ | 🟢 `gamma_control.rs` (3) | ✅ | day-night shift is 🟡 external tools (gammastep, wlsunset) |
 | `zwlr_screencopy_manager_v1` | ✅ | ✅ | 🟢 `screencopy.rs` (2) + 🟡 | ✅ `mpicker` / `mscreenshot` (grim) | hand-rolled (`protocols/screencopy.rs`) |
 | `ext_image_copy_capture_v1` (+ capture-source) | ✅ | ✅ | ❌ | ❌ | modern capture; output/toplevel source globals advertised, capture loop only manually exercised |
 | `linux_dmabuf_v1` | ✅ | ✅ | 🟢 `dmabuf.rs` (3) | ❌ | format/modifier advertisement asserted |
@@ -165,7 +165,7 @@ runtime-checked even where the per-protocol behaviour isn't.
   `selection`) plus the multi-monitor *internal* paths (`output_assignment`,
   `focus_mon`, `tag_mon`) — the latter drive a real focused toplevel through the
   fixture (see `add_keyboard`).
-- **Unit / snapshot:** concentrated in the **render/colour/twilight** stack and
+- **Unit / snapshot:** concentrated in the **render/colour** stack and
   the **layout engine** (38 layout snapshots) — pure-logic surfaces. The wire
   protocols mostly rely on the integration fixture instead, by design.
 - **🟡 manual-only / ❌ untested:** the long tail (input extensions, capture

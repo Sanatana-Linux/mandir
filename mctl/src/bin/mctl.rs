@@ -15,14 +15,12 @@ mod plugin;
 mod query;
 #[path = "mctl/rules.rs"]
 mod rules;
-#[path = "mctl/twilight.rs"]
-mod twilight;
 
 use anyhow::{Result, bail};
 use clap::{CommandFactory, Parser};
 use clap_complete::Shell;
 
-use cli::{Args, Command, ConfigCmd, LogCmd, TwilightCmd};
+use cli::{Args, Command, ConfigCmd, LogCmd};
 use config::{
     cmd_check_config, cmd_config_diff, cmd_config_errors, cmd_config_list, cmd_config_rollback,
 };
@@ -32,7 +30,6 @@ use query::{
     cmd_clients, cmd_focused, cmd_mirror, cmd_outputs, cmd_perf, print_status_rich, read_state_file,
 };
 use rules::cmd_rules;
-use twilight::{cmd_twilight_preset, cmd_twilight_status};
 
 // ── IPC state machine ─────────────────────────────────────────────────────────
 
@@ -108,18 +105,8 @@ fn main() -> Result<()> {
         } => {
             return cmd_config_diff(*n, config.as_deref());
         }
-        Command::Twilight {
-            action: TwilightCmd::Status { json },
-        } => {
-            return cmd_twilight_status(*json);
-        }
         Command::Mirror { action } => {
             return cmd_mirror(action);
-        }
-        Command::Twilight {
-            action: TwilightCmd::Preset { action },
-        } => {
-            return cmd_twilight_preset(action);
         }
         // Plugins live as files under ~/.config/mandir/plugins/; list/toggle is
         // pure filesystem, no compositor connection needed.
@@ -318,61 +305,6 @@ fn main() -> Result<()> {
                 }
             }
             send_dispatch("reload_config", if force { &["force"] } else { &[] })?;
-        }
-        Command::Twilight { action } => {
-            // Status is handled higher up (no IPC needed). The
-            // remaining four actions are dispatched to the
-            // compositor. Slot mapping per `Arg` doc:
-            //   preview → slot 1 = Kelvin, slot 2 = gamma %
-            //   test    → slot 1 = duration_s
-            //   set     → slot 4 = "field=value"
-            //   reset   → no args
-            match action {
-                TwilightCmd::Status { .. } => {
-                    unreachable!("Status is handled before this match arm")
-                }
-                TwilightCmd::Preset { .. } => {
-                    unreachable!("Preset is handled before this match arm")
-                }
-                TwilightCmd::Preview { kelvin, gamma } => {
-                    send_dispatch(
-                        "twilight_preview",
-                        &[&kelvin.to_string(), &gamma.to_string()],
-                    )?;
-                }
-                TwilightCmd::Test { seconds } => {
-                    let s = seconds.clamp(1, 60);
-                    send_dispatch("twilight_test", &[&s.to_string()])?;
-                }
-                TwilightCmd::Set { spec } => {
-                    let Some(spec) = spec else {
-                        eprintln!(
-                            "error: `mctl twilight set` needs a `field=value` argument\n\
-                             \n\
-                             SUPPORTED FIELDS:\n  \
-                               day_temp=<1000-25000>      Daytime colour temperature (K)\n  \
-                               night_temp=<1000-25000>    Night colour temperature (K)\n  \
-                               day_gamma=<10-200>         Daytime brightness (%)\n  \
-                               night_gamma=<10-200>       Night brightness (%)\n  \
-                               transition_s=<30-7200>     Day-night fade duration (s)\n  \
-                               enabled=<0|1>              Master on/off (alias: twilight)\n  \
-                               mode=<geo|manual|static|schedule>\n\
-                             \n\
-                             EXAMPLE: mctl twilight set mode=schedule\n\
-                             See `mctl twilight set --help` for full details."
-                        );
-                        std::process::exit(2);
-                    };
-                    // Single non-numeric arg → `arg.v` (the spec).
-                    send_dispatch("twilight_set", &[&spec])?;
-                }
-                TwilightCmd::Reset => {
-                    send_dispatch("twilight_reset", &[])?;
-                }
-                TwilightCmd::Toggle => {
-                    send_dispatch("twilight_toggle", &[])?;
-                }
-            }
         }
         Command::Config { action } => match action {
             ConfigCmd::List { .. } | ConfigCmd::Diff { .. } => {

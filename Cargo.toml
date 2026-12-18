@@ -19,7 +19,6 @@ members = [
     "mpower",
     "mscreenshot",
     "mtm",
-    "mtune",
     "mvpn",
     "mvpn-proto",
     "mvisual",
@@ -41,7 +40,6 @@ members = [
     "mshell-crates/mshell-config",
     "mshell-crates/mshell-core",
     "mshell-crates/mshell-frame",
-    "mshell-crates/mshell-gamma",
     "mshell-crates/mshell-idle",
     "mshell-crates/mshell-launcher",
     "mshell-crates/mshell-image",
@@ -316,7 +314,6 @@ mshell-common = { path = "mshell-crates/mshell-common" }
 mshell-config = { path = "mshell-crates/mshell-config" }
 mshell-core = { path = "mshell-crates/mshell-core" }
 mshell-frame = { path = "mshell-crates/mshell-frame" }
-mshell-gamma = { path = "mshell-crates/mshell-gamma" }
 mshell-idle = { path = "mshell-crates/mshell-idle" }
 mshell-launcher = { path = "mshell-crates/mshell-launcher" }
 mshell-image = { path = "mshell-crates/mshell-image" }

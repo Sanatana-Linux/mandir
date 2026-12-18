@@ -555,7 +555,7 @@ pub(super) fn push_client_elements(
                             // size, same as the border does -- a floating
                             // window's slot is pinned by its window rule
                             // and doesn't shrink when the client itself
-                            // does (mtune switching to a much smaller
+                            // does (an app switching to a much smaller
                             // mini/strip skin inside a fixed float_geom
                             // was rendering a shadow sized for the full
                             // skin around visibly-smaller content).

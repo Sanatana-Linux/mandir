@@ -194,7 +194,6 @@ pub(crate) enum ShellInput {
     ToggleAudioDashboardMenu(Option<String>),
     ToggleValentMenu(Option<String>),
     ToggleKeepAwakeMenu(Option<String>),
-    ToggleTwilightMenu(Option<String>),
     ToggleMandirLayoutMenu(Option<String>),
     ToggleWeatherMenu(Option<String>),
     ToggleKeybindsMenu(Option<String>),
@@ -229,7 +228,6 @@ pub(crate) enum ShellInput {
     ToggleNetworkMenu(Option<String>),
     TogglePowerMenu(Option<String>),
     ToggleMediaPlayerMenu(Option<String>),
-    ToggleMtuneMenu(Option<String>),
     ToggleLyricsMenu(Option<String>),
     ToggleSessionMenu(Option<String>),
     ToggleSettingsMenu(Option<String>),
@@ -900,11 +898,6 @@ impl Component for Shell {
                     frame.emit(FrameInput::ToggleMenu(MenuId::KeepAwake));
                 }
             }
-            ShellInput::ToggleTwilightMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Twilight));
-                }
-            }
             ShellInput::ToggleMandirLayoutMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::MandirLayout));
@@ -1032,11 +1025,6 @@ impl Component for Shell {
             ShellInput::ToggleMediaPlayerMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::MediaPlayer));
-                }
-            }
-            ShellInput::ToggleMtuneMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Mtune));
                 }
             }
             ShellInput::ToggleLyricsMenu(monitor_name) => {

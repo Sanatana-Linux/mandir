@@ -24,8 +24,8 @@
 use mshell_launcher::{LauncherItem, Provider};
 use mshell_mandir_client::read_state_json;
 use nucleo_matcher::{
-    pattern::{CaseMatching, Normalization, Pattern},
     Config, Matcher, Utf32Str,
+    pattern::{CaseMatching, Normalization, Pattern},
 };
 use std::cell::RefCell;
 use std::rc::Rc;

@@ -5,7 +5,6 @@ pub(crate) mod idle_inhibitor;
 pub(crate) mod lock;
 pub(crate) mod logout;
 pub(crate) mod menu_launcher;
-pub(crate) mod night_light;
 pub(crate) mod reboot;
 pub(crate) mod screenshot;
 pub(crate) mod settings;

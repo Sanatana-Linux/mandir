@@ -23,16 +23,13 @@ set -euo pipefail
 
 compositor="mandir start-mandir mctl mlock mlayout mscreenshot mvisual mlogind mpower mdots mcal mtm"
 shell="mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mgreet mandir-portal mshell-privileged"
-# Built on its own (its async-io zbus stack must not unify with the shell's tokio).
-mtune="mtune"
 
-names() { printf '%s\n' compositor shell mtune; }
+names() { printf '%s\n' compositor shell; }
 
 crates() {
     case "$1" in
     compositor) echo "$compositor" ;;
     shell) echo "$shell" ;;
-    mtune) echo "$mtune" ;;
     *)
         echo "build-groups: unknown group '$1' (one of: $(names | paste -sd' '))" >&2
         return 1

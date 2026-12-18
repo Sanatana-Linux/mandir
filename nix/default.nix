@@ -5,7 +5,7 @@
   pkg-config,
   wrapGAppsHook4, # GTK4 apps: GSettings schemas, pixbuf loaders, icon themes
   wayland-scanner,
-  glib, # glib-compile-resources for mtune's build.rs (+ the linked lib below)
+  glib,
   # ── libraries (linked) ─────────────────────────────────────────────────────
   wayland,
   libxkbcommon,
@@ -28,12 +28,11 @@
   libnotify,
   gtk4,
   gtk4-layer-shell,
-  libadwaita, # mtune window chrome
   gdk-pixbuf,
   graphene,
   fontconfig,
   freetype,
-  gst_all_1, # media widget (album art, sound previews) + mtune's engine
+  gst_all_1, # media widget (album art, sound previews)
   alsa-lib,
   libpulseaudio,
   pipewire,
@@ -112,15 +111,14 @@ in
         glib
         dbus
         libnotify
-        # mshell (gtk4 + relm4), mtune (gtk4 + libadwaita)
+        # mshell (gtk4 + relm4)
         gtk4
         gtk4-layer-shell
-        libadwaita
         gdk-pixbuf
         graphene
         fontconfig
         freetype
-        # media: gstreamer (mtune links gstreamer-play from -bad) + audio
+        # media: gstreamer + audio
         gst_all_1.gstreamer
         gst_all_1.gst-plugins-base
         gst_all_1.gst-plugins-good
@@ -133,15 +131,14 @@ in
       ]
       ++ lib.optionals enableXWayland [xwayland];
 
-    # Three cargo invocations, exactly install.sh's build groups — do NOT
+    # Two cargo invocations, exactly install.sh's build groups — do NOT
     # merge them into one (which is what buildRustPackage's default build
     # does on a virtual workspace). Cargo unifies features per invocation:
     # building the shell crates together with the compositor turns on
     # zbus's `tokio` feature for the zbus mandir links, and mandir — which
     # drives zbus on async-io and never starts a Tokio runtime — panics at
-    # startup ("there is no reactor running"). mtune gets its own
-    # invocation for the same reason (async-io zbus, its own GStreamer
-    # stack). scripts/build-groups.sh says which crate belongs where and why.
+    # startup ("there is no reactor running"). scripts/build-groups.sh says
+    # which crate belongs where and why.
     buildPhase = ''
       runHook preBuild
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
@@ -156,7 +153,6 @@ in
         -p mshell -p mshellctl -p mshellshare -p mpicker -p mwizard \
         -p mkeys -p mvpn -p mgreet \
         -p mandir-portal -p mshell-privileged
-      cargo build --frozen --release -j "$NIX_BUILD_CORES" -p mtune
       runHook postBuild
     '';
 
@@ -172,8 +168,7 @@ in
       for bin in \
           mandir start-mandir \
           mctl mlock mlayout mscreenshot mvisual mlogind mgreet mpower \
-          mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mdots mcal mtm \
-          mtune; do
+          mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mdots mcal mtm; do
         install -Dm755 "$rel/$bin" "$out/bin/$bin"
       done
       install -Dm755 "$rel/mandir-portal" "$out/lib/mandir/mandir-portal"
@@ -230,20 +225,6 @@ in
         "$out/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service"
       usr "$out/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service"
 
-      # mtune: desktop entry, metainfo, D-Bus activation, GSettings schema
-      # (compiled here; wrapGAppsHook4 puts it on XDG_DATA_DIRS), icons.
-      install -Dm644 mtune/data/org.mandir.Tune.desktop.in "$out/share/applications/org.mandir.Tune.desktop"
-      install -Dm644 mtune/data/org.mandir.Tune.metainfo.xml "$out/share/metainfo/org.mandir.Tune.metainfo.xml"
-      install -Dm644 mtune/data/org.mandir.Tune.service "$out/share/dbus-1/services/org.mandir.Tune.service"
-      usr "$out/share/dbus-1/services/org.mandir.Tune.service"
-      install -Dm644 mtune/data/org.mandir.Tune.gschema.xml \
-        "$out/share/gsettings-schemas/$name/glib-2.0/schemas/org.mandir.Tune.gschema.xml"
-      glib-compile-schemas "$out/share/gsettings-schemas/$name/glib-2.0/schemas"
-      install -Dm644 mtune/data/icons/hicolor/scalable/apps/org.mandir.Tune.svg \
-        "$out/share/icons/hicolor/scalable/apps/org.mandir.Tune.svg"
-      install -Dm644 mtune/data/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg \
-        "$out/share/icons/hicolor/symbolic/apps/org.mandir.Tune-symbolic.svg"
-
       # Icons, the MandirMaterial icon theme, wallpapers, shell data.
       install -Dm644 docs/assets/mandir-icon.svg "$out/share/icons/hicolor/scalable/apps/mandir.svg"
       mkdir -p "$out/share/icons/MandirMaterial" "$out/share/mshell/scss"
@@ -265,9 +246,6 @@ in
       install -Dm644 -t "$out/share/licenses/mandir" LICENSE licenses/*
       for lic in mlogind/LICENSE-MIT mlogind/LICENSE-APACHE; do
         install -Dm644 "$lic" "$out/share/licenses/mandir/mlogind-$(basename "$lic")"
-      done
-      for lic in mtune/licenses/*; do
-        install -Dm644 "$lic" "$out/share/licenses/mandir/mtune-$(basename "$lic")"
       done
       runHook postInstall
     '';

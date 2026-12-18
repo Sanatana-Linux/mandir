@@ -164,10 +164,10 @@ mod tests {
                 Q::Ip => in_tools(MenuId::Ip),
                 Q::AlarmClock => in_tools(MenuId::AlarmClock),
                 Q::Keybinds => in_tools(MenuId::Keybinds),
-                // Twilight: its Controls tile's chevron; Power: the battery
+                // Power: the battery
                 // chip and card; Control Center: its tiles ARE the
                 // Controls tab.
-                Q::Twilight | Q::Power | Q::ControlCenter => true,
+                Q::Power | Q::ControlCenter => true,
                 toggle => tile_for_quick_action(toggle).is_some(),
             };
             assert!(covered, "{qa:?} has no place on the dashboard");

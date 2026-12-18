@@ -24,7 +24,6 @@ pub(super) enum WidgetEntry {
     Session,
     Weather,
     MediaPlayer,
-    Tune,
     Lyrics,
     HiddenBar,
     Catwalk,
@@ -196,7 +195,6 @@ impl WidgetEntry {
             Self::Session => "Session",
             Self::Weather => "Weather",
             Self::MediaPlayer => "Media Player",
-            Self::Tune => "Tune",
             Self::Lyrics => "Lyrics",
             Self::HiddenBar => "Hidden Bar",
             Self::Catwalk => "Catwalk",
@@ -218,7 +216,6 @@ impl WidgetEntry {
             Self::Session => "session",
             Self::Weather => "weather",
             Self::MediaPlayer => "media_player",
-            Self::Tune => "tune",
             Self::Lyrics => "lyrics",
             Self::HiddenBar => "hidden_bar",
             Self::Catwalk => "catwalk",
@@ -281,7 +278,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             icon: "color-select-symbolic",
         },
         WidgetEntry::MediaPlayer,
-        WidgetEntry::Tune,
         WidgetEntry::Lyrics,
         WidgetEntry::HiddenBar,
         WidgetEntry::Catwalk,
@@ -390,12 +386,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             label: "Keep Awake",
             icon: "eye-symbolic",
             parts: keep_awake_parts,
-        },
-        WidgetEntry::Menu {
-            kind: MenuKind::Twilight,
-            stack_name: "twilight",
-            label: "Twilight",
-            icon: "weather-clear-night-symbolic",
         },
         WidgetEntry::Menu {
             kind: MenuKind::Keybinds,
@@ -798,60 +788,6 @@ pub(super) fn register_widget_entries(
                 widget_registry
                     .borrow_mut()
                     .insert("media_player".to_string(), factory);
-            }
-            WidgetEntry::Tune => {
-                let btn = make_sub_btn(
-                    "Tune",
-                    "org.mandir.Tune-symbolic",
-                    "tune",
-                    group_anchor.as_ref(),
-                );
-                if group_anchor.is_none() {
-                    group_anchor = Some(btn.clone());
-                }
-                widgets_sub_sidebar_box.append(&btn);
-                // Tune has two config domains: the bar-pill behaviour
-                // (which elements show, cover/label size) and the menu
-                // surface geometry (the generic per-menu page). Compose
-                // both into one page, same as Lyrics.
-                let factory: PageFactory = Rc::new(|| {
-                    let bar_ctrl = crate::tune_bar_settings::TuneBarSettingsModel::builder()
-                        .launch(crate::tune_bar_settings::TuneBarSettingsInit {})
-                        .detach();
-                    let menu_ctrl = WidgetMenuSettingsModel::builder()
-                        .launch(WidgetMenuSettingsInit {
-                            kind: MenuKind::Mtune,
-                        })
-                        .detach();
-                    let bs = bar_ctrl.widget().clone();
-                    let ms = menu_ctrl.widget().clone();
-                    for sw in [&bs, &ms] {
-                        sw.set_vscrollbar_policy(gtk::PolicyType::Never);
-                        sw.set_propagate_natural_height(true);
-                        sw.set_vexpand(false);
-                    }
-                    let inner = gtk::Box::new(gtk::Orientation::Vertical, 0);
-                    inner.append(&bs);
-                    inner.append(&ms);
-                    let outer = gtk::ScrolledWindow::builder()
-                        .hscrollbar_policy(gtk::PolicyType::Never)
-                        .vscrollbar_policy(gtk::PolicyType::Automatic)
-                        .hexpand(true)
-                        .vexpand(true)
-                        .child(&inner)
-                        .build();
-                    let widget: gtk::Widget = outer.into();
-                    (
-                        widget,
-                        vec![
-                            Box::new(bar_ctrl) as Box<dyn std::any::Any>,
-                            Box::new(menu_ctrl) as Box<dyn std::any::Any>,
-                        ],
-                    )
-                });
-                widget_registry
-                    .borrow_mut()
-                    .insert("tune".to_string(), factory);
             }
             WidgetEntry::Lyrics => {
                 let btn =

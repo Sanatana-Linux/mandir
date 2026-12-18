@@ -26,7 +26,7 @@ file — both removed.
 
 | Topic | Args | Payload |
 |---|---|---|
-| `state` | — | full snapshot (outputs, clients, layouts, focused_idx, keyboard_layout, keymode, session_locked, lock_keys, twilight, …) |
+| `state` | — | full snapshot (outputs, clients, layouts, focused_idx, keyboard_layout, keymode, session_locked, lock_keys, …) |
 | `clients` | — | `{"clients":[…]}` |
 | `client` | `<id>` | one client object, or `{"error":…}` |
 | `monitors` | — | `{"monitors":[…]}` |
@@ -35,7 +35,6 @@ file — both removed.
 | `focused` | — | `{"focused":{…}|null}` |
 | `layouts` | — | `{"layouts":[…]}` |
 | `keyboard-layout` | — | `{"keyboard_layout":"…"}` |
-| `twilight` | — | twilight state object |
 | `mirror` | — | `active` (`{source,target}` or null) and `error` (why the last mirror request was refused, or null — for display; it is last-writer-wins across clients, and the requester gets the refusal in its own `dispatch` reply) — output mirroring. Each `outputs[]` entry also carries `mirroring` (true on the target, which then reads disabled in wlr-output-management). |
 | `config-errors` | — | `{"config_errors":[…]}` |
 | `layers` | — | `{"layers":[{"monitor","layer","name"},…]}` — every layer-shell surface (`layer` = background/bottom/top/overlay, `name` = its namespace). `get` only. |

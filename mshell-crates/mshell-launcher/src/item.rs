@@ -57,7 +57,7 @@ pub struct LauncherItem {
     /// rather than enum-typed so providers can encode arbitrarily
     /// complex actions (compositor calls, multi-step spawns) without
     /// the runtime needing to grow. Providers that want visible
-    /// activation feedback (clipboard copy, twilight toggle…)
+    /// activation feedback (clipboard copy, wallpaper cycle…)
     /// invoke [`crate::notify::desktop`] from within this closure
     /// so the runtime stays oblivious to UI side-effects.
     pub on_activate: Rc<dyn Fn() + 'static>,

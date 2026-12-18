@@ -175,42 +175,6 @@ pub(super) fn parse_percent_fraction(s: &str) -> Option<f32> {
     Some((n / 100.0).clamp(0.0, 1.0))
 }
 
-/// Parse `HH:MM` or `HH:MM:SS` into seconds-since-midnight. Returns
-/// 0 on malformed input — caller treats 0 as "unset" so a typo
-/// silently falls back to the default schedule mode.
-pub(super) fn parse_hms_to_seconds(s: &str) -> u32 {
-    let h: u32;
-    let mut m = 0u32;
-    let mut sec = 0u32;
-    let parts: Vec<&str> = s.trim().split(':').collect();
-    if parts.is_empty() || parts.len() > 3 {
-        return 0;
-    }
-    if let Ok(v) = parts[0].parse::<u32>() {
-        h = v;
-    } else {
-        return 0;
-    }
-    if parts.len() >= 2 {
-        if let Ok(v) = parts[1].parse::<u32>() {
-            m = v;
-        } else {
-            return 0;
-        }
-    }
-    if parts.len() == 3 {
-        if let Ok(v) = parts[2].parse::<u32>() {
-            sec = v;
-        } else {
-            return 0;
-        }
-    }
-    if h >= 24 || m >= 60 || sec >= 60 {
-        return 0;
-    }
-    h * 3600 + m * 60 + sec
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

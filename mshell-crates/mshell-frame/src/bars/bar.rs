@@ -38,7 +38,6 @@ use crate::bars::bar_widgets::mdash::{MdashInit, MdashModel, MdashOutput};
 use crate::bars::bar_widgets::media_player::{
     MediaPlayerInit, MediaPlayerModel, MediaPlayerOutput,
 };
-use crate::bars::bar_widgets::mtune::{MtuneInit, MtuneModel, MtuneOutput};
 use crate::bars::bar_widgets::network::{NetworkInit, NetworkModel};
 use crate::bars::bar_widgets::notes::{NotesInit, NotesModel};
 use crate::bars::bar_widgets::notifications::{
@@ -62,12 +61,12 @@ use crate::bars::bar_widgets::ssh_sessions::{SshSessionsInit, SshSessionsModel};
 use crate::bars::bar_widgets::storage::{StorageInit, StorageModel, StorageOutput};
 use crate::bars::bar_widgets::system_tray::{SystemTrayInit, SystemTrayModel};
 use crate::bars::bar_widgets::translate::{TranslateInit, TranslateModel, TranslateOutput};
-use crate::bars::bar_widgets::twilight::{TwilightInit, TwilightModel};
 use crate::bars::bar_widgets::ufw::{UfwInit, UfwModel};
 use crate::bars::bar_widgets::usb::{UsbInit, UsbModel};
 use crate::bars::bar_widgets::vpn_indicator::{VpnIndicatorInit, VpnIndicatorModel};
 use crate::bars::bar_widgets::wallpaper::{WallpaperInit, WallpaperModel, WallpaperOutput};
 use crate::bars::bar_widgets::weather::{WeatherInit, WeatherModel, WeatherOutput};
+use crate::bars::bar_widgets::window_controls::{WindowControlsInit, WindowControlsModel};
 use crate::bars::custom_defs;
 use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetController;
 use mshell_common::dynamic_box::simple_widget_controller::SimpleWidgetController;
@@ -82,8 +81,8 @@ use mshell_config::schema::config::{
 use mshell_utils::clear_box::clear_box;
 use reactive_graph::traits::*;
 use relm4::{
-    gtk::{self, prelude::*, Orientation},
     Component, ComponentParts, ComponentSender,
+    gtk::{self, Orientation, prelude::*},
 };
 use std::fmt::Debug;
 
@@ -147,6 +146,9 @@ pub(crate) struct BarModel {
     /// distinct from auto-hide (`revealed == false`).
     enabled: bool,
     revealed: bool,
+    /// A popup child (dock context menu) is open: hold the bar revealed and
+    /// suspend auto-hide until it closes (`BarInput::SetPopupHeld`).
+    popup_held: bool,
     hovered: bool,
     /// Auto-hide debounce (ms the pointer must stay off before hiding).
     auto_hide_delay_ms: i32,
@@ -191,6 +193,11 @@ pub(crate) enum BarInput {
     /// `bars.islands` toggled in Settings — flip the marker class live so
     /// the strip ⇄ floating-pills switch applies without a shell restart.
     SetIslands(bool),
+    /// A child popup (a dock icon's context menu) opened / closed. While
+    /// one is open the bar must not auto-hide: the pointer legitimately
+    /// leaves the bar for the popup, and hiding under it would dismiss the
+    /// menu mid-interaction.
+    SetPopupHeld(bool),
     /// Forward a Hidden Bar IPC verb to this bar's drawers. The optional
     /// target name selects a single named drawer; `None` reaches all.
     HiddenBar(mshell_common::hidden_bar::HiddenBarVerb, Option<String>),
@@ -245,7 +252,6 @@ pub(crate) enum BarOutput {
     ValentClicked,
     WeatherClicked,
     KeepAwakeClicked,
-    TwilightClicked,
     KeybindsClicked,
     AlarmClockClicked,
     CountdownClicked,
@@ -277,7 +283,6 @@ pub(crate) enum BarOutput {
     TranslateClicked,
     /// ColorPicker pill right click: the colour menu (history + editor).
     ColorPickerClicked,
-    MtuneClicked,
     LyricsClicked,
     /// Mandir layout switcher bar pill clicked. Frame catches and
     /// toggles the in-stack MandirLayout menu (replaces the
@@ -340,7 +345,7 @@ impl Component for BarModel {
                 // `reveal_by_default = false`, which is auto-hide:
                 // hidden but revealed on hover).
                 #[watch]
-                set_reveal_child: model.enabled && !model.is_widgetless() && (model.revealed || model.hovered),
+                set_reveal_child: model.enabled && !model.is_widgetless() && (model.revealed || model.hovered || model.popup_held),
                 set_transition_type: transition_type,
                 // Match mandir's window move-animation (`animation_duration_move`)
                 // so the bar slide and the compositor's window-resize run on the
@@ -633,6 +638,7 @@ impl Component for BarModel {
             islands,
             enabled,
             revealed: reveal_by_default,
+            popup_held: false,
             hovered: false,
             auto_hide_delay_ms,
             hide_gen: 0,
@@ -738,6 +744,11 @@ impl Component for BarModel {
                 self.slide_duration_ms = ms;
             }
             BarInput::ScheduleHide => {
+                if self.popup_held {
+                    // A dock context menu is open: the pointer moved into
+                    // the popup, not away from the bar. Re-check on close.
+                    return;
+                }
                 if self.revealed {
                     // Always-visible bar: hover state is cosmetic, drop it now.
                     self.hovered = false;
@@ -761,8 +772,25 @@ impl Component for BarModel {
                 }
             }
             BarInput::HideIfStale(generation) => {
-                if generation == self.hide_gen {
+                if generation == self.hide_gen && !self.popup_held {
                     self.hovered = false;
+                }
+            }
+            BarInput::SetPopupHeld(held) => {
+                self.popup_held = held;
+                if !held && !self.hovered && !self.revealed {
+                    // The popup closed with the pointer off the bar: run the
+                    // auto-hide debounce the leave event would have started.
+                    self.hide_gen = self.hide_gen.wrapping_add(1);
+                    let generation = self.hide_gen;
+                    let delay = self.auto_hide_delay_ms.max(0) as u64;
+                    let s = sender.clone();
+                    gtk::glib::timeout_add_local_once(
+                        std::time::Duration::from_millis(delay),
+                        move || {
+                            let _ = s.input_sender().send(BarInput::HideIfStale(generation));
+                        },
+                    );
                 }
             }
             BarInput::RebuildHidden(hidden_widgets, hidden_bars) => {
@@ -1142,6 +1170,11 @@ impl BarModel {
                     .launch(ActiveWindowInit {})
                     .detach(),
             ),
+            BarWidget::WindowControls => Box::new(
+                WindowControlsModel::builder()
+                    .launch(WindowControlsInit {})
+                    .detach(),
+            ),
             BarWidget::Bluetooth => {
                 Box::new(BluetoothModel::builder().launch(BluetoothInit {}).forward(
                     sender.output_sender(),
@@ -1241,15 +1274,6 @@ impl BarModel {
                 AudioVisualizerModel::builder()
                     .launch(AudioVisualizerInit { orientation })
                     .detach(),
-            ),
-            BarWidget::Twilight => Box::new(
-                TwilightModel::builder()
-                    .launch(TwilightInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::twilight::TwilightOutput::Clicked => {
-                            BarOutput::TwilightClicked
-                        }
-                    }),
             ),
             BarWidget::Keybinds => Box::new(
                 KeybindsModel::builder()
@@ -1372,6 +1396,7 @@ impl BarModel {
                     .launch(MandirDockInit {
                         orientation,
                         bar_type,
+                        bar_sender: Some(sender.clone()),
                     })
                     .forward(sender.output_sender(), |msg| match msg {
                         MandirDockOutput::AppLauncherClicked => BarOutput::AppLauncherClicked,
@@ -1528,12 +1553,6 @@ impl BarModel {
                         MediaPlayerOutput::Clicked => BarOutput::MediaPlayerClicked,
                     }),
             ),
-            BarWidget::Mtune => Box::new(MtuneModel::builder().launch(MtuneInit {}).forward(
-                sender.output_sender(),
-                |msg| match msg {
-                    MtuneOutput::Clicked => BarOutput::MtuneClicked,
-                },
-            )),
             BarWidget::Lyrics => Box::new(LyricsModel::builder().launch(LyricsInit {}).forward(
                 sender.output_sender(),
                 |msg| match msg {

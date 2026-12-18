@@ -230,13 +230,13 @@ pub fn to_mandir_colors(theme: &MatugenTheme) -> String {
          globalcolor     = {global}\n\
          overlaycolor    = {overlay}\n\
          shadowscolor    = {shadow}\n",
-        focus = mandir(col!(c.primary), "ff"),
-        border = mandir(col!(c.outline), "ff"),
+        // Focused windows: white; unfocused: #555555 (fixed, independent of
+        // the wallpaper palette, per user preference).
+        focus = "0xffffffff".to_string(),
+        border = "0x555555ff".to_string(),
         urgent = mandir(col!(c.error), "ff"),
-        scratch = mandir(col!(c.tertiary), "ff"),
-        // Floats share the scratchpad hue (scratchpads are floats too);
-        // it sits well apart from the `primary` focus border.
-        floating = mandir(col!(c.tertiary), "ff"),
+        scratch = "0xffffffff".to_string(),
+        floating = "0xffffffff".to_string(),
         global = mandir(col!(c.secondary), "ff"),
         overlay = mandir(col!(c.primary_container), "ff"),
         // Window glow: a SUBTLE ambient lift, not a frame. Muted

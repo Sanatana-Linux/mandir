@@ -71,7 +71,7 @@ impl MandirState {
         // Build the full snapshot ONCE per flush, not once per subscriber.
         // Every `state` subscriber gets a byte-identical document, so its
         // serialized line is produced once and reused; projection topics
-        // (`tags`, `twilight`, `monitor`, …) derive from the same `snap`
+        // (`tags`, `monitor`, …) derive from the same `snap`
         // instead of each forcing another O(monitors×clients) rebuild.
         let snap = self.build_state_snapshot();
         let mut state_line: Option<std::rc::Rc<str>> = None;

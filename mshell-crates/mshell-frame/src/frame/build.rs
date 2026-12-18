@@ -76,7 +76,6 @@ impl Frame {
                 BarOutput::ValentClicked => FrameInput::ToggleMenu(MenuId::Valent),
                 BarOutput::WeatherClicked => FrameInput::ToggleMenu(MenuId::Weather),
                 BarOutput::KeepAwakeClicked => FrameInput::ToggleMenu(MenuId::KeepAwake),
-                BarOutput::TwilightClicked => FrameInput::ToggleMenu(MenuId::Twilight),
                 BarOutput::KeybindsClicked => FrameInput::ToggleMenu(MenuId::Keybinds),
                 BarOutput::AlarmClockClicked => FrameInput::ToggleMenu(MenuId::AlarmClock),
                 // The pill already set the pending-tab hint (crate::countdown);
@@ -134,7 +133,6 @@ impl Frame {
                 BarOutput::NetworkClicked => FrameInput::ToggleMenu(MenuId::Network),
                 BarOutput::PowerClicked => FrameInput::ToggleMenu(MenuId::Power),
                 BarOutput::MediaPlayerClicked => FrameInput::ToggleMenu(MenuId::MediaPlayer),
-                BarOutput::MtuneClicked => FrameInput::ToggleMenu(MenuId::Mtune),
                 BarOutput::LyricsClicked => FrameInput::ToggleMenu(MenuId::Lyrics),
                 BarOutput::MandirLayoutClicked => FrameInput::ToggleMenu(MenuId::MandirLayout),
                 BarOutput::TranslateClicked => FrameInput::ToggleMenu(MenuId::Translate),

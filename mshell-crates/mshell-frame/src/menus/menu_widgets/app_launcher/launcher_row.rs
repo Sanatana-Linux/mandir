@@ -21,7 +21,7 @@ use mshell_utils::app_icon::app_icon::set_icon;
 use reactive_graph::traits::GetUntracked;
 use relm4::gtk::prelude::*;
 use relm4::gtk::{gio, pango};
-use relm4::{gtk, Component, ComponentParts, ComponentSender, RelmWidgetExt, Sender};
+use relm4::{Component, ComponentParts, ComponentSender, RelmWidgetExt, Sender, gtk};
 use std::cell::RefCell;
 use std::rc::Rc;
 

@@ -388,7 +388,7 @@ mod tests {
         let c = by_label("Music");
         let got = choices(
             c,
-            vec![vec![app("mtune.desktop", "Tune")]],
+            vec![vec![app("vlc.desktop", "VLC")]],
             Some(app("custom.desktop", "Custom Player")),
         );
         assert_eq!(got.items.len(), 2);
