@@ -32,15 +32,6 @@ bars:
       size: 24
     privacy:
       hide_inactive: true
-  bottom_bar:
-    left_widgets:
-    - MandirLayoutSwitcher
-    - Separator
-    - MandirTags
-    right_widgets:
-    - HiddenBar
-    - Separator
-    - Mdash
 menus:
   clipboard_menu:
     minimum_width: 720

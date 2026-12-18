@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, JsonSchema)]
 pub enum BarWidget {
     ActiveWindow,
+    /// App-launcher button (the grid glyph) — opens the launcher menu.
+    AppLauncher,
     /// Focused-window control buttons (minimize / maximize / close).
     WindowControls,
     /// AI assistant pill — opens the native streaming chat menu
@@ -207,6 +209,7 @@ impl BarWidget {
     pub fn display_name(&self) -> &'static str {
         match self {
             BarWidget::ActiveWindow => "Active Window",
+            BarWidget::AppLauncher => "App Launcher",
             BarWidget::WindowControls => "Window Controls",
             BarWidget::AlarmClock => "Alarm Clock",
             BarWidget::Countdown => "Countdown",
@@ -287,6 +290,7 @@ impl BarWidget {
     pub fn all() -> &'static [BarWidget] {
         &[
             BarWidget::ActiveWindow,
+            BarWidget::AppLauncher,
             BarWidget::WindowControls,
             BarWidget::AlarmClock,
             BarWidget::Countdown,

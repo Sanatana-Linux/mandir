@@ -289,6 +289,13 @@ impl EdgeStrips {
         };
         self.left_draw.set_width_request(side);
         self.right_draw.set_width_request(side);
+        // GTK windows never shrink below their last size on their own, so a
+        // strip that once held the revealed bar kept its full height (an
+        // opaque band over the windows) after the bar hid. A 1x1 default size
+        // makes the layer surface follow the content's minimum height; the
+        // horizontal anchors still stretch it to the output width.
+        self.windows[0].set_default_size(1, 1);
+        self.windows[1].set_default_size(1, 1);
     }
 
     /// Apply the current band heights + frame toggle to every strip draw.

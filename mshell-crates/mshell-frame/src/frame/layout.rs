@@ -317,7 +317,13 @@ impl Frame {
     }
 
     /// `FrameInput::SpacerReserve`: a bar's reserved height changed.
-    pub(super) fn spacer_reserve(&self, widgets: &FrameWidgets, is_top: bool, height: i32) {
+    pub(super) fn spacer_reserve(
+        &self,
+        widgets: &FrameWidgets,
+        is_top: bool,
+        height: i32,
+        band: i32,
+    ) {
         let spacer = if is_top {
             &self.top_spacer
         } else {
@@ -342,13 +348,13 @@ impl Frame {
         if is_top {
             widgets
                 .frame_draw_widget
-                .update_style(|s| s.top_thickness = height as f64);
+                .update_style(|s| s.top_thickness = band as f64);
         } else {
             widgets
                 .frame_draw_widget
-                .update_style(|s| s.bottom_thickness = height as f64);
+                .update_style(|s| s.bottom_thickness = band as f64);
         }
-        self.strips.set_band(is_top, f64::from(height));
+        self.strips.set_band(is_top, f64::from(band));
     }
 }
 

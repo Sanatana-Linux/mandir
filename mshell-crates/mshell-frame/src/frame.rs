@@ -748,8 +748,12 @@ impl Component for Frame {
                     .sender()
                     .emit(BarInput::HiddenBar(verb, target));
             }
-            FrameInput::SpacerReserve { is_top, height } => {
-                self.spacer_reserve(widgets, is_top, height);
+            FrameInput::SpacerReserve {
+                is_top,
+                height,
+                band,
+            } => {
+                self.spacer_reserve(widgets, is_top, height, band);
             }
             FrameInput::ToggleAppLauncherMenuWithTab(tab) => {
                 // If the launcher is already visible AND already

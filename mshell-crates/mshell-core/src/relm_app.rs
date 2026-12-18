@@ -1150,19 +1150,29 @@ impl Component for Shell {
                     frame.emit(FrameInput::BarToggleBottom);
                 }
             }
-            ShellInput::BarToggleAll(monitor_name, exclude_hidden_by_default) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::BarToggleAll(exclude_hidden_by_default));
+            // The "all" bar verbs mean every monitor's bars, not just the
+            // focused output's: each monitor owns its own top + bottom bar,
+            // and a show/hide request that skipped the others left a second
+            // monitor's bars stuck visible (or stuck hidden).
+            ShellInput::BarToggleAll(_monitor_name, exclude_hidden_by_default) => {
+                for group in self.window_groups.values() {
+                    if let Some(frame) = &group.frame {
+                        frame.emit(FrameInput::BarToggleAll(exclude_hidden_by_default));
+                    }
                 }
             }
-            ShellInput::BarRevealAll(monitor_name, exclude_hidden_by_default) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::BarRevealAll(exclude_hidden_by_default));
+            ShellInput::BarRevealAll(_monitor_name, exclude_hidden_by_default) => {
+                for group in self.window_groups.values() {
+                    if let Some(frame) = &group.frame {
+                        frame.emit(FrameInput::BarRevealAll(exclude_hidden_by_default));
+                    }
                 }
             }
-            ShellInput::BarHideAll(monitor_name, exclude_hidden_by_default) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::BarHideAll(exclude_hidden_by_default));
+            ShellInput::BarHideAll(_monitor_name, exclude_hidden_by_default) => {
+                for group in self.window_groups.values() {
+                    if let Some(frame) = &group.frame {
+                        frame.emit(FrameInput::BarHideAll(exclude_hidden_by_default));
+                    }
                 }
             }
         }

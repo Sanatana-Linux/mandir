@@ -210,7 +210,7 @@ impl Component for MandirDockItemModel {
                 gtk::Button {
                     #[watch]
                     set_css_classes: if model.is_selected {
-                        &["ok-button-primary", "ok-bar-widget"]
+                        &["ok-button-surface", "ok-bar-widget", "dock-item-selected"]
                     } else {
                         &["ok-button-surface", "ok-bar-widget"]
                     },

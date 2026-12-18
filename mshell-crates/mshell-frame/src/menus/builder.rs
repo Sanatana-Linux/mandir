@@ -331,6 +331,7 @@ pub fn build_widget(
                 .launch(MandirDockInit {
                     orientation: relm4::gtk::Orientation::Horizontal,
                     bar_type: BarType::Bottom,
+                    show_launcher: true,
                     bar_sender: None,
                 })
                 .forward(sender.output_sender(), |msg| match msg {

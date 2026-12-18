@@ -49,10 +49,6 @@ bars:
     reveal_by_default: false
     minimum_height: 28
     left_widgets:
-    - !Spacer 8
-    - ActiveWindow
-    - !Spacer 8
-    center_widgets:
     - Separator
     - CpuDashboard
     - Separator
@@ -60,6 +56,10 @@ bars:
     - Separator
     - Storage
     - Separator
+    center_widgets:
+    - !Spacer 8
+    - ActiveWindow
+    - !Spacer 8
     right_widgets:
     - Separator
     - !Spacer 8
@@ -70,9 +70,11 @@ bars:
     reveal_by_default: false
     minimum_height: 36
     left_widgets:
-    - MandirLayoutSwitcher
+    - AppLauncher
     - Separator
     - MandirTags
+    - Separator
+    - MandirLayoutSwitcher
     center_widgets:
     - MandirDock
     right_widgets:

@@ -65,6 +65,10 @@ pub(crate) enum MandirDockOutput {
 pub(crate) struct MandirDockInit {
     pub(crate) orientation: Orientation,
     pub(crate) bar_type: BarType,
+    /// Show the app-launcher button inside the dock. Off when the dock is a
+    /// bar widget (the bar has its own launcher pill at the far left);
+    /// on for the standalone mdock surface.
+    pub(crate) show_launcher: bool,
     /// The owning bar, so a dock icon's context menu can ask it to hold
     /// off auto-hiding while the popup is open.
     pub(crate) bar_sender: Option<ComponentSender<crate::bars::bar::BarModel>>,
@@ -106,6 +110,7 @@ impl Component for MandirDockModel {
         Self::spawn_main_watcher(&sender);
         Self::spawn_active_window_watcher(&sender);
 
+        let show_launcher = params.show_launcher;
         let factory = DynamicBoxFactory::<DockItem, String> {
             id: Box::new(|item| item.class.clone()),
             create: Box::new(move |item| {
@@ -222,6 +227,10 @@ impl Component for MandirDockModel {
         };
 
         let widgets = view_output!();
+        model
+            .app_launcher_controller
+            .widget()
+            .set_visible(show_launcher);
 
         ComponentParts { model, widgets }
     }

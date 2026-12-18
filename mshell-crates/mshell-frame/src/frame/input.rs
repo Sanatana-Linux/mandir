@@ -42,6 +42,9 @@ pub enum FrameInput {
     SpacerReserve {
         is_top: bool,
         height: i32,
+        /// Height the frame paints for the bar (non-zero while shown, even
+        /// when an auto-hidden bar floats and reserves nothing).
+        band: i32,
     },
     /// Same as `ToggleMenu(MenuId::AppLauncher)` but also forwards a
     /// `SelectCategory(tab)` into the underlying

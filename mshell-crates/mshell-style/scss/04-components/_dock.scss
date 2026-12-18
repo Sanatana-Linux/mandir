@@ -10,6 +10,14 @@
   opacity: 0.4;
 }
 
+// The focused app's dock icon keeps the standard pill surface and adds the
+// same state wash the other bar buttons use on hover / press. It used to
+// swap to `ok-button-primary`, whose bar-pill override stripped the fill but
+// kept the dark `on-primary` ink — a black icon on the dark bar.
+.bar .mandir-dock-item button.ok-bar-widget.dock-item-selected {
+  background-color: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
 // Group divider between the pinned apps and the running-only ones.
 .mandir-dock-group-separator {
   background-color: var(--outline-variant);

@@ -76,6 +76,7 @@ impl Component for MdockSurface {
             .launch(MandirDockInit {
                 orientation,
                 bar_type: bar_type_for(cfg.position),
+                show_launcher: true,
                 bar_sender: None,
             })
             .forward(sender.input_sender(), |msg| match msg {

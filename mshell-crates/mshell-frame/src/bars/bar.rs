@@ -162,7 +162,7 @@ pub(crate) struct BarModel {
     full_height: i32,
     /// Last value emitted via `BarOutput::ReserveHeight`, to dedupe
     /// redundant emits (init `-1` so the first real value always sends).
-    last_reserved: i32,
+    last_reserved: (i32, i32),
     /// Bar show/hide slide duration (ms), live from `bars.slide_duration_ms`.
     /// Match it to mandir's `animation_duration_move` so the slide and the
     /// window resize stay glued. 0 = instant.
@@ -237,7 +237,10 @@ pub(crate) enum BarOutput {
     /// toggle, hover, content/min-height change), never per animation
     /// frame, so the compositor runs one smooth resize animation that
     /// matches the bar slide.
-    ReserveHeight(i32),
+    ReserveHeight {
+        reserve: i32,
+        band: i32,
+    },
     ClockClicked,
     CatwalkClicked,
     MdashClicked,
@@ -643,7 +646,7 @@ impl Component for BarModel {
             auto_hide_delay_ms,
             hide_gen: 0,
             full_height: 0,
-            last_reserved: -1,
+            last_reserved: (-1, -1),
             slide_duration_ms: config_manager()
                 .config()
                 .bars()
@@ -928,10 +931,19 @@ impl Component for BarModel {
         if natural > 0 {
             self.full_height = natural;
         }
-        let reserve = if visible { self.full_height } else { 0 };
-        if reserve != self.last_reserved {
-            self.last_reserved = reserve;
-            let _ = sender.output(BarOutput::ReserveHeight(reserve));
+        // `band` is what the frame paints; `reserve` is the work area the
+        // compositor keeps free. Auto-hidden bars float over windows: only an
+        // always-visible bar reserves space, so a hover reveal never pushes
+        // windows down (and never makes them jump back when it hides).
+        let band = if visible { self.full_height } else { 0 };
+        let reserve = if visible && self.revealed {
+            self.full_height
+        } else {
+            0
+        };
+        if (reserve, band) != self.last_reserved {
+            self.last_reserved = (reserve, band);
+            let _ = sender.output(BarOutput::ReserveHeight { reserve, band });
         }
     }
 }
@@ -1172,6 +1184,15 @@ impl BarModel {
                     .launch(ActiveWindowInit {})
                     .detach(),
             ),
+            BarWidget::AppLauncher => Box::new(
+                crate::bars::bar_widgets::app_launcher::AppLauncherModel::builder()
+                    .launch(crate::bars::bar_widgets::app_launcher::AppLauncherInit { orientation })
+                    .forward(sender.output_sender(), |msg| match msg {
+                        crate::bars::bar_widgets::app_launcher::AppLauncherOutput::Clicked => {
+                            BarOutput::AppLauncherClicked
+                        }
+                    }),
+            ),
             BarWidget::WindowControls => Box::new(
                 WindowControlsModel::builder()
                     .launch(WindowControlsInit {})
@@ -1398,6 +1419,7 @@ impl BarModel {
                     .launch(MandirDockInit {
                         orientation,
                         bar_type,
+                        show_launcher: false,
                         bar_sender: Some(sender.clone()),
                     })
                     .forward(sender.output_sender(), |msg| match msg {

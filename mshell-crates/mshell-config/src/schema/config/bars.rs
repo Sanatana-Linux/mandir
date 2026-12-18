@@ -52,11 +52,6 @@ impl Default for Bars {
                 reveal_by_default: false,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
                 left_widgets: vec![
-                    BarWidget::Spacer(8),
-                    BarWidget::ActiveWindow,
-                    BarWidget::Spacer(8),
-                ],
-                center_widgets: vec![
                     BarWidget::Separator,
                     BarWidget::CpuDashboard,
                     BarWidget::Separator,
@@ -64,6 +59,11 @@ impl Default for Bars {
                     BarWidget::Separator,
                     BarWidget::Storage,
                     BarWidget::Separator,
+                ],
+                center_widgets: vec![
+                    BarWidget::Spacer(8),
+                    BarWidget::ActiveWindow,
+                    BarWidget::Spacer(8),
                 ],
                 right_widgets: vec![
                     BarWidget::Separator,
@@ -79,20 +79,14 @@ impl Default for Bars {
                 reveal_by_default: false,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
                 left_widgets: vec![
-                    BarWidget::MandirLayoutSwitcher,
+                    BarWidget::AppLauncher,
                     BarWidget::Separator,
                     BarWidget::MandirTags,
                     BarWidget::Separator,
-                    BarWidget::ActiveWindow,
+                    BarWidget::MandirLayoutSwitcher,
                 ],
                 center_widgets: vec![BarWidget::MandirDock],
-                right_widgets: vec![
-                    BarWidget::CpuDashboard,
-                    BarWidget::Separator,
-                    BarWidget::HiddenBar,
-                    BarWidget::Separator,
-                    BarWidget::Mdash,
-                ],
+                right_widgets: vec![BarWidget::HiddenBar, BarWidget::Separator, BarWidget::Mdash],
                 hidden_widgets: vec![
                     BarWidget::Catwalk,
                     BarWidget::Notifications,
