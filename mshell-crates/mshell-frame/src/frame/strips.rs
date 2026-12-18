@@ -48,6 +48,9 @@ pub(super) struct EdgeStrips {
     /// overlay's placeholders so menus sit where they did.
     pub top_bar_box: BoxWithResize,
     pub bottom_bar_box: BoxWithResize,
+    /// Settings → Bar → Enable frame drawing. Hidden strips must not repaint
+    /// their frame band/rim while no bar band is present.
+    frame_enabled: Cell<bool>,
     state: StripState,
     geometry_handler: std::cell::RefCell<Option<glib::SignalHandlerId>>,
 }
@@ -69,7 +72,10 @@ fn strip_window(monitor: &gdk::Monitor, edge: StripEdge) -> gtk::Window {
     // every piece of it.
     window.set_namespace(Some("mshell-frame"));
     window.set_layer(Layer::Top);
-    window.set_exclusive_zone(-1);
+    // Strips never reserve work area: the FrameSpacer owns the exclusive
+    // zone and releases it when a bar hides. An auto exclusive zone here
+    // left a cut-off strip the height of the hidden bar's overhang.
+    window.set_exclusive_zone(0);
     window.set_keyboard_mode(KeyboardMode::None);
     window.set_decorated(false);
     let (top, bottom, left, right) = match edge {
@@ -198,17 +204,10 @@ impl EdgeStrips {
                 // No menu is open at start, and the overlay is unmapped.
                 mode: Cell::new(PieceMode::Idle),
             },
+            frame_enabled: Cell::new(true),
             geometry_handler: std::cell::RefCell::new(None),
         });
-        for draw in strips.draws() {
-            // Strips never show menus, and the bands come from the bars'
-            // reserve (`set_band`), not the widget's 50 px defaults.
-            draw.update_style(|s| {
-                *s = idle_style(s);
-                s.top_thickness = 0.0;
-                s.bottom_thickness = 0.0;
-            });
-        }
+        strips.sync_draw_states();
         strips.apply_sizes();
 
         // The strips' own heights decide where the bottom strip sits and
@@ -265,19 +264,69 @@ impl EdgeStrips {
         strips
     }
 
-    /// Push the size-dependent requests: filler = overhang, content at
-    /// least band + overhang, side strips as wide as the border.
+    /// Push the size-dependent requests: filler = overhang, content = band +
+    /// overhang — but only while a band is actually shown. A hidden bar's
+    /// strip collapses to the 1 px hover target instead of keeping the
+    /// overhang (or the band) painted/reserved after the bar auto-hides.
     fn apply_sizes(&self) {
         let overhang = self.state.overhang.get();
-        self.top_filler.set_height_request(overhang);
-        self.bottom_filler.set_height_request(overhang);
+        let top_band = self.state.top_band.get().ceil() as i32;
+        let bottom_band = self.state.bottom_band.get().ceil() as i32;
+        let top_on = top_band > 0;
+        let bottom_on = bottom_band > 0;
+        self.top_filler
+            .set_height_request(if top_on { overhang } else { 0 });
+        self.bottom_filler
+            .set_height_request(if bottom_on { overhang } else { 0 });
         self.top_content
-            .set_height_request(self.state.top_band.get().ceil() as i32 + overhang);
+            .set_height_request(if top_on { top_band + overhang } else { 0 });
         self.bottom_content
-            .set_height_request(self.state.bottom_band.get().ceil() as i32 + overhang);
-        let side = self.state.side_width.get();
+            .set_height_request(if bottom_on { bottom_band + overhang } else { 0 });
+        let side = if self.frame_enabled.get() && (top_on || bottom_on) {
+            self.state.side_width.get()
+        } else {
+            0
+        };
         self.left_draw.set_width_request(side);
         self.right_draw.set_width_request(side);
+    }
+
+    /// Apply the current band heights + frame toggle to every strip draw.
+    /// Only the matching strip paints a band; a hidden band gets no frame
+    /// paint at all, and the side strips disappear when both bars are hidden.
+    fn sync_draw_states(&self) {
+        let frame_enabled = self.frame_enabled.get();
+        let top_band = self.state.top_band.get();
+        let bottom_band = self.state.bottom_band.get();
+        let top_on = top_band > 0.0;
+        let bottom_on = bottom_band > 0.0;
+        let any_on = top_on || bottom_on;
+
+        self.top_draw.update_style(|s| {
+            *s = idle_style(s);
+            s.top_thickness = if top_on { top_band } else { 0.0 };
+            s.bottom_thickness = 0.0;
+            s.draw_frame = frame_enabled && top_on;
+        });
+        self.bottom_draw.update_style(|s| {
+            *s = idle_style(s);
+            s.top_thickness = 0.0;
+            s.bottom_thickness = if bottom_on { bottom_band } else { 0.0 };
+            s.draw_frame = frame_enabled && bottom_on;
+        });
+        for draw in [&self.left_draw, &self.right_draw] {
+            draw.update_style(|s| {
+                *s = idle_style(s);
+                s.top_thickness = 0.0;
+                s.bottom_thickness = 0.0;
+                s.draw_frame = frame_enabled && any_on;
+            });
+        }
+        // Keep the top/bottom strips mapped even while hidden (their 1 px
+        // hover target reveals the bar); side strips only matter with a band.
+        let side_visible = frame_enabled && any_on;
+        self.windows[2].set_visible(side_visible);
+        self.windows[3].set_visible(side_visible);
     }
 
     /// Recompute every piece's viewport from the current sizes and mode.
@@ -329,27 +378,17 @@ impl EdgeStrips {
         } else {
             self.state.bottom_band.set(height);
         }
-        for draw in self.draws() {
-            draw.update_style(|s| {
-                if is_top {
-                    s.top_thickness = height;
-                } else {
-                    s.bottom_thickness = height;
-                }
-            });
-        }
+        self.sync_draw_states();
         self.apply_sizes();
         self.relayout();
     }
 
     /// Mirror the overlay's frame style switches onto the strips.
     pub(super) fn set_draw_frame(&self, draw_frame: bool) {
-        for draw in self.draws() {
-            draw.update_style(|s| {
-                *s = idle_style(s);
-                s.draw_frame = draw_frame;
-            });
-        }
+        self.frame_enabled.set(draw_frame);
+        self.sync_draw_states();
+        self.apply_sizes();
+        self.relayout();
         for overlay in [&self.top_overlay, &self.bottom_overlay] {
             if draw_frame {
                 overlay.remove_css_class("frame-disabled");

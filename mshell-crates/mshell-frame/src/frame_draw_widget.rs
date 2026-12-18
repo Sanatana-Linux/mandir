@@ -38,10 +38,15 @@ impl Default for FrameStyle {
     fn default() -> Self {
         Self {
             draw_frame: true,
-            border_radius: 24.0,
+            // The shell frame is square and borderless by default (the same
+            // values the compiled CSS `:root` tokens carry). Keeping the
+            // previous 24 px / 2 px fallback here leaked a stale overhang and
+            // border onto the strips whenever the CSS numbers were re-
+            // resolved after startup.
+            border_radius: 0.0,
             background_rgba: (0.0, 0.0, 0.0, 1.0),
             border_rgba: (1.0, 1.0, 1.0, 1.0),
-            border_width: 2.0,
+            border_width: 0.0,
             left_thickness: 50.0,
             right_thickness: 50.0,
             top_thickness: 50.0,

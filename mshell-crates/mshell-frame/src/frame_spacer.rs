@@ -118,10 +118,13 @@ impl Component for FrameSpacerModel {
                 self.border_height = height;
             }
         }
-        let total = self.height + self.border_height;
-        // A zero-height reserve must release the layer-shell exclusive zone
-        // entirely. Leaving the window mapped at 1px kept a hairline strip
-        // reserved under the hidden bar (windows tiled 1px off the edge).
+        // A hidden bar must not keep its border reserve either: without a bar
+        // the spacer is unmapped and the exclusive zone collapses to zero.
+        let total = if self.height > 0 {
+            self.height + self.border_height
+        } else {
+            0
+        };
         if total > 0 {
             root.set_visible(true);
         } else {
