@@ -25,7 +25,7 @@ This document is the **source of truth** for what's shipped, what's queued, and 
 | Long-term goals (P5/P6) | adaptive layout ✓, drop shadow ✓, scripting Phase 3 ✓, HDR Phase 1 ✓, spatial canvas ✗ removed 2026-09-09 (dead code, never wired up) | ✅ 4/5 |
 | Built-in screencast portal (P7) | 5 Mutter D-Bus shims, PipeWire pipeline, frame pacing, damage, cursor (embedded + metadata), full-decoration casts, HiDPI, windows_changed signal | ✅ 9/9 phases |
 | Catch-and-surpass-niri sweep (W1–W4) | snapshot tests, clippy gate, CONTRIBUTING, screenshot region UI, EGL graceful fallback, AccessKit, xwayland-satellite, cargo features, tracy, HDR Phase 3 metadata, mctl run, plugin packaging, dwl-ipc state extension, layout-cycle notify, per-tag wallpaper, mctl migrate, mvisual design tool, HDR Phase 4 ICC LUT, **udev backend split** | ✅ 19/22 (5 deferred / upstream-blocked) |
-| Desktop shell (mshell) | GTK4+relm4 bar/menu stack: top+bottom bars, 50-plus widgets, dashboard, control center, AI assistant, launcher (15 providers), notifications, OSD, embedded Settings (incl. compositor-config pages + keybinds editor), twilight, **first-launch setup wizard**, WASM plugin tier, matugen→border sync | ✅ mature (v3.1.x) |
+| Desktop shell (mshell) | GTK4+relm4 bar/menu stack: top+bottom bars, 50-plus widgets, dashboard, control center, AI assistant, launcher (15 providers), notifications, OSD, embedded Settings (incl. compositor-config pages + keybinds editor), **first-launch setup wizard**, WASM plugin tier, matugen→border sync | ✅ mature (v3.1.x) |
 | Login manager (mlogind) | first-party **TUI greeter** forked from lemurs: own PAM login + session launch, matugen-themed (11-var mandir palette as package default), F1/F2/F3 power controls, opt-in fingerprint, /etc packaging, AUR-installed as the active DM — see §15.11 | ✅ shipped |
 | **Phase 1 (catch-and-surpass)** — closed at v0.1.6 | full ledger in §14 | ✅ |
 | **Phase 2 (quality & growth)** — engineering goals met (v0.8.0) | 5 streams: code quality, tests, bugs, features, external triggers (§15). Open items are upstream-blocked / hardware-gated / community growth — see §15.8 | 🟢 effectively closed |
@@ -394,7 +394,7 @@ niri and Hyprland. **Phase 2's mandate was depth.** Harden what shipped,
 close the test-coverage gap (22 → 200+ snapshots), fix UX papercuts,
 grow capability along axes Phase 1 left thin, and lower the bus
 factor. Those engineering bars are now **met** (§15.8): 207 snapshots,
-state.rs under 3k, structured logging done, twilight + overview +
+state.rs under 3k, structured logging done, overview +
 config-validation shipped. What stayed open is either gated on
 something mandir can't unblock (§15.5/§15.10) or a community lever
 (§15.8). The work since has been **desktop-layer** — shell, setup
@@ -535,58 +535,6 @@ who migrate to mandir will miss it.
 **Trigger to pick this up.** A user actually requests it, or the
 mango-mandir migration story makes it the top friction point.
 Until then this lives here so we don't re-discover the scope cold.
-
-### 15.4.2 Twilight schedule preset GUI editor (won't do)
-
-**Decision (2026-06-14): not building this.** Settings → Display →
-Twilight already exposes every twilight knob (mode, manual temp/gamma,
-schedule on/off) from the GUI, and preset *files* are editable via
-`$EDITOR`, `mctl twilight preset`, or the in-page "Open presets folder"
-button. A full in-GUI preset editor (per-row sliders + schedule
-time-picker grid) is redundant surface, not a missing capability — the
-user explicitly declined it. Kept below as a record of the scope that
-was considered, in case a future user asks to *draw* the curve rather
-than type numbers.
-
-The twilight Schedule-mode presets are TOML files under
-`~/.config/mandir/twilight/` (`schedule.conf` + `presets/*.toml`).
-Three editing paths exist:
-
-| Path | Where | Status |
-|---|---|---|
-| Hand-edit + `mctl reload` | `$EDITOR` | ✅ always worked |
-| `mctl twilight preset list / set / remove / schedule` | CLI, scriptable | ✅ shipped |
-| Settings → Display → Twilight → "Open presets folder" button | xdg-open shortcut | ✅ shipped |
-| **In-Settings preset editor** with sliders + add/remove + schedule time picker | mshell GTK4 UI | ⬜ won't do (redundant) |
-
-**What the GUI editor would have added.**
-
-- Read-write list of presets with inline temp (1000–25000 K) +
-  gamma (10–200 %) sliders per row, live preview button that fires
-  `mctl twilight preview <K> <%>` while focused.
-- Schedule grid: time picker (`GtkSpinButton` for HH:MM) bound to
-  a dropdown of preset names, add / remove row buttons.
-- Diff-on-save so a slider drag debounces just like the existing
-  twilight knobs do (`DEBOUNCE_MS`).
-- Write paths reuse the same TOML/schedule.conf format the
-  compositor and `mctl twilight preset` already speak, so the
-  three editing paths stay byte-compatible.
-
-**Scope estimate (~400–500 LOC, mshell only):**
-
-| Piece | Where | LOC |
-|---|---|---|
-| `PresetEditorComponent` (relm4 factory pattern, per-row sliders) | new `mshell-crates/mshell-settings/src/twilight_preset_editor.rs` | ~250 |
-| Schedule grid + time picker + preset dropdown | same module | ~120 |
-| Wire into existing `display_settings.rs` Twilight page | `display_settings.rs` | ~30 |
-| CSS rules for compact slider/spinner rows | `mshell-style` | ~30 |
-| File write helpers (probably lift from `mctl twilight preset`) | shared helper crate, or duplicate | ~50 |
-
-**Trigger.** Painful enough to hand-tune sliders that the user
-asks for a UI. (The first-launch wizard, #106, **shipped** — see
-§15.11 — and already sets a twilight on/off + mode default; a
-visual schedule builder inside it is the natural next step if a
-user asks to draw the curve rather than type numbers.)
 
 ### 15.5 Awaiting external trigger
 
@@ -911,7 +859,6 @@ Phase 2 left open:
 |---|---|---|
 | **mlogind async fingerprint UI** | A "swipe now" prompt driven by the same fprintd client `mshell-auth` already speaks, so the sensor state shows in the TUI instead of the PAM conversation swallowing it. | mid (~150 LOC + async PAM bridge) |
 | **mlogind edition-2024 + dep dedupe** | Migrate the fork to edition 2024 (workspace baseline) and dedupe deps it pulled in from lemurs that the workspace already carries (ratatui/crossterm versions, PAM crate). | low/mid, mechanical |
-| **Visual twilight schedule builder** | The §15.4.2 GUI editor, now that the wizard exists to host a "draw your curve" entry point. | ~400–500 LOC, mshell only |
 | **Automatic login (mlogind + Settings)** | GNOME-style passwordless auto-login. **Design (worked out 2026-05-26):** (1) add `autologin_user` (empty = off) to the `mlogind` `Config` macro in `config.rs` + an empty default in `extra/config.toml`; (2) branch in `main.rs` *before* the TUI — when set, take the passwordless path (skip PAM `authenticate()`, keep `acct_mgmt` + `setcred` + `open_session` — the standard DM autologin route) and launch via `PostLoginEnvironment::spawn`, falling back to the normal greeter on session exit so logout still prompts; (3) a `mlogind set-autologin [user]` CLI subcommand (mirrors the existing `sync-theme`) that edits `/etc/mlogind/config.toml`; (4) a new Settings → Login page (switch + user dropdown from `read_users`) that runs `pkexec mlogind set-autologin <user>`. **Security/test caveat:** passwordless = physical access ⇒ that user's session; the PAM session-open path can't be CI-tested (lockout risk) so it needs live login verification with the TTY/`--preview` fallback kept. | mid–high (login-manager auth change + Settings page; security-sensitive, manual test) |
 | **Settings → Users: fingerprint enrolment** | GNOME's "Fingerprint Login" enrol flow inside the Users page — guided multi-touch enrol via fprintd (the `mshell-auth` client already does *verify*; enrol is the new bit). Gated on `fprintd` being installed. Pairs with the **mlogind async fingerprint UI** row above (greeter-side verify). | mid (~150 LOC + fprintd enrol API) |
 | **≥2 community contributors** (carried from §15.8) | Primary growth lever; the plugin marketplace (F4) is the low-stakes drive-by entry point. | community |
@@ -1075,7 +1022,7 @@ Lake).** The keystone is *repaint scope*, and the rest chains off it:
   {Output,Outputs,None,All}`, and pointer motion goes through
   `request_cursor_repaint` (old/new hotspot outputs only). The
   remaining global `request_repaint()` callers are cold paths
-  (dispatch actions, hotplug, theme/twilight) where global is the
+  (dispatch actions, hotplug, theme) where global is the
   conservative-correct choice.
 - **Animation-tick damage set** — half shipped: the tick caller
   (`main.rs`) already computes animated-client indices + touched

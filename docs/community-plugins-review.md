@@ -39,15 +39,15 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **link-ip-monitor** [low] — bar widget + menu (or Network menu section)
   - No host-reachability monitor exists (only speed test); handy for home server/VPN endpoints but not essential.
   - missing: ping a user list of hosts/IPs/URLs on an interval with up/down status and latency colour; notify on down and on recovery; count badge when hosts are down
-- **podcasts** [low] — mtune feature (podcast subscriptions + episode queue)
-  - Nothing handles podcasts; would fit mtune natively rather than a separate headless mpv.
-  - missing: RSS/iTunes podcast search and subscribe; episode list with played state; queue episodes into mtune playback
+- **podcasts** [low] — music-player feature (podcast subscriptions + episode queue)
+  - Nothing handles podcasts; would fit a music player natively rather than a separate headless mpv.
+  - missing: RSS/iTunes podcast search and subscribe; episode list with played state; queue episodes into playback
 - **qrcode** [low] — same feature as qr-share: mshellctl qr <text> / launcher "qr" prefix
   - Text→QR generator; fold into the qr-share port rather than a separate widget.
   - missing: arbitrary text/URL → QR code display
-- **radio** [low] — mtune feature (internet radio: radio-browser.info search + favorites)
-  - No internet radio anywhere in mandir/mtune; mtune's GStreamer backend can play streams directly.
-  - missing: radio-browser.info station search; favorite stations; play HTTP streams in mtune (GStreamer backend)
+- **radio** [low] — music-player feature (internet radio: radio-browser.info search + favorites)
+  - No internet radio anywhere in mandir; the GStreamer media backend can play streams directly.
+  - missing: radio-browser.info station search; favorite stations; play HTTP streams (GStreamer backend)
 - **rss-notifier** [low] — mshell service + notifications (feeds in settings, optional menu)
   - Nothing in mandir reads RSS/Atom; useful for release feeds (e.g. upstream projects).
   - missing: poll RSS/Atom feeds; notify on new items with open-in-browser action; seen-item persistence
@@ -60,8 +60,8 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **timezone-hub** [low] — calendar/clock menu section + optional extra zones in clock pill ([tempo] alt timezones)
   - Device TZ change exists in date_time_settings.rs, but no world clocks; Tempo config still only reserves the slot.
   - missing: list of comparison IANA zones with live time, ahead/behind and working-hours hint; hour-offset strip per city; up to N zones shown in the clock pill/tooltip; pin a city to make it the device TZ (date_time_settings already wraps timedatectl)
-- **world-radio** [low] — mtune radio tab or launcher provider (radio-browser.info) playing via mpv/mshellctl play
-  - mtune/MPD can play streams but there is no station directory anywhere.
+- **world-radio** [low] — launcher provider (radio-browser.info) playing via mpv/mshellctl play
+  - MPD can play streams but there is no station directory anywhere.
   - missing: browse radio-browser.info by country/genre/votes with search; favourites + custom stream URLs persisted; now-playing via MPRIS so MediaPlayer widget shows station; scroll on pill for next/prev station
 - **youtube-search** [low] — launcher provider `yt` (fold into youtube-explorer port)
   - Subset of youtube-explorer; implement once.
@@ -125,7 +125,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
   - missing: word-level (enhanced LRC/karaoke) highlighting; ours parses only line-synced LRC; fallback lyric sources beyond lrclib (plugin chains NetEase/QQ/Kugou/Spotify/SPlayer with format priority); translation/romanization layer under each line; global timing offset setting; retry with backoff when every source fails (ours caches "none" only on a definitive miss)
 - **media-lyrics** [low] — Lyrics menu (ours: mshell-crates/mshell-frame/src/menus/menu_widgets/lyrics/lyrics_menu_widget.rs)
   - Same lrclib idea as ours, but its panel is a full player with seek, offset and extra sources; the desktop widget part has no mshell equivalent and is not needed.
-  - missing: seekable progress bar + prev/play/next inside the lyrics panel (ours only has Refresh); click a lyric line to seek there; offset_ms slider (±) to fix out-of-sync LRCs; local lyrics directory lookup (.lrc beside/under a folder) for non-mtune players; player allowlist/blocklist for which MPRIS player drives lyrics; NetEase fallback when lrclib misses
+  - missing: seekable progress bar + prev/play/next inside the lyrics panel (ours only has Refresh); click a lyric line to seek there; offset_ms slider (±) to fix out-of-sync LRCs; local lyrics directory lookup (.lrc beside/under a folder) for other players; player allowlist/blocklist for which MPRIS player drives lyrics; NetEase fallback when lrclib misses
 - **network-control** [low] — Network settings connection editor (ours: mshell-crates/mshell-settings/src/net/connection_editor.rs)
   - Static IP/DNS editing already exists; the safety rollback is the only notable extra.
   - missing: confirm window after an IP/DNS/gateway change with auto-rollback to the saved profile if not kept (like the Monitors revert countdown); quick DHCP⇄static switch from the network menu instead of only Settings
@@ -201,7 +201,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **emoji-picker** — ours: mshell-launcher providers emoji.rs + symbols.rs (launcher history frecency) — Launcher emoji (:) and symbols providers copy to clipboard with frecency ranking; a separate panel adds nothing material.
 - **file-search** — ours: mshell-launcher/src/providers/file_search/ — Native fs provider (fd/plocate index + nucleo, open/reveal) is a port of this plugin, with its search scopes (home / home + folders / whole system), extra folders and USB disks (indexed on command, one index per combination); the ncdu 'Space' tab is not ported.
 - **flatpak-bg** — ours: mshell-frame/src/flatpak_bg.rs + FlatpakBackground pill/menu — Ported 2026-11: `flatpak ps` vs mandir windows (app id, last id segment, sandbox pid), stop via `flatpak kill`, ignore list; hidden without flatpak.
-- **flexa** — ours: mtune — Audio/system tuning app covers it.
+- **flexa** — ours: audio settings cover it.
 - **gamer-mode** — ours: mshell-core/src/game_mode.rs (+ CpuDashboard) — Game mode exists (effects off, DND, idle inhibit); plugin's SIGSTOP of background hogs/containers and power-profile switch aren't needed by this owner.
 - **geoip-monitor** — ours: bars/bar_widgets/ip.rs + menus/menu_widgets/ip (ipinfo.io city/region/country) — Ip widget already shows external IP with geo location.
 - **git_companion** — ours: mshell-frame/src/github.rs + Github menu — GitHub inbox + my PRs cover the owner's GitHub use; GitLab/Gitea backends and per-repo issue counts aren't needed.
@@ -328,7 +328,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **cc-usage** — Command Code CLI usage; the owner does not use Command Code.
 - **ccf-deadlines** — Out of scope.
 - **charge-mode** — Cycles the ideapad-laptop charge_types (IdeaPad/Legion); ThinkPads use thresholds, which are native.
-- **cider** — Cider (Apple Music) client; the owner uses mpv/mtune with a native lyrics widget.
+- **cider** — Cider (Apple Music) client; the owner uses mpv with a native lyrics widget.
 - **claude-cockpit** — Superseded by claude-operator (which merges it); its gaps are listed there.
 - **claude-companion** — Hook-driven pulse/orb for niri/hyprland/sway that rewrites ~/.claude/settings.json; the Agents pill reads session state without hooks.
 - **clearclock** — Desktop decoration.
@@ -376,7 +376,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **llamanager** — mshell AI already talks to Ollama; model management is niche unless local models are used.
 - **localsend** — Valent covers phone file/text transfer; a second protocol would duplicate it.
 - **localsend-plus** — Valent (KDE Connect) already covers phone file/clipboard transfer; a second transfer protocol would duplicate it.
-- **lrc** — Wraps lrc_tty for a bar lyric line; the native Lyrics pill (lrclib + embedded tags, MPRIS + mtune) already does this.
+- **lrc** — Wraps lrc_tty for a bar lyric line; the native Lyrics pill (lrclib + embedded tags, MPRIS) already does this.
 - **lunar-calendar** — Chinese lunisolar calendar/CN holidays; irrelevant for a Turkish/English user.
 - **maildir** — Owner reads mail via himalaya/IMAP and Gmail, not a local Maildir.
 - **mawaqit** — Prayer-times/azan widget; nothing in the owner profile asks for it (an islamic-prayer-times idea is not in his stated interests).
@@ -419,7 +419,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **opnsense** — No OPNsense firewall in the owner setup.
 - **opnsense-traffic** — No OPNsense firewall in the owner setup.
 - **oppo-pods** — OPPO/OnePlus/realme earbud hardware the owner does not have.
-- **owntone-control** — OwnTone server not used; music is mpv/mtune.
+- **owntone-control** — OwnTone server not used; music is mpv/MPD.
 - **palette-creator** — Hand-building a theme colour by colour; owner uses matugen palettes (theme_picker) and mpicker covers on-screen picking.
 - **palettes** — Static library of community palettes for copying hex codes; theme_picker + mpicker + `mscreenshot palette` suffice.
 - **pixel-buds** — Google Pixel Buds hardware the owner does not have.
@@ -441,7 +441,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **shift** — Work-hours check-in/overtime tracker; not part of the owner's workflow.
 - **shloka** — Religious-verse desktop widget, not relevant.
 - **sing-box-status** — sing-box proxy indicator; owner uses Mullvad (vpn/vpn_indicator).
-- **sonolith** — Client for the Sonolith YouTube Music app; owner uses mtune/mpv.
+- **sonolith** — Client for the Sonolith YouTube Music app; owner uses mpv.
 - **sony_headphones** — Sony headphone hardware the owner does not have.
 - **soundcore-buds** — Anker Soundcore hardware the owner does not have.
 - **spotify** — Spotify/spotify_player not used.
@@ -479,7 +479,7 @@ Full re-review against the 5.0.0 tree; the 2026-11-04 review's high/medium PORT 
 - **wayvibes** — Typing-sound toy.
 - **wfmu** — Single US radio station player.
 - **wireview-pro-ii** — GPU power-cable hardware owner lacks.
-- **yt-music** — Full YouTube Music client with cookies; owner music is MPD/mtune.
+- **yt-music** — Full YouTube Music client with cookies; owner music is MPD/mpv.
 - **zakker** — Religious reminder notifications; not relevant.
 - **zed-provider** — Zed not installed.
 - **zellij-provider** — zellij not installed.

@@ -24,9 +24,9 @@ PKGBUILD, no pacman, no AUR. On NixOS, use the flake (see
 3. **Rust toolchain.** Ensures the toolchain `rust-toolchain.toml` pins is
    installed via rustup (bootstrapping rustup with no default toolchain
    when needed) and never changes the user's global rustup default.
-4. **Build.** Three feature-isolated cargo invocations (compositor group,
-   shell group with `--features mshell/wasm-plugins` under thin LTO,
-   mtune alone) with `--locked` and the `dist` profile — the same groups
+4. **Build.** Two feature-isolated cargo invocations (compositor group,
+   shell group with `--features mshell/wasm-plugins` under thin LTO)
+   with `--locked` and the `dist` profile — the same groups
    `scripts/build-groups.sh` defines and CI checks. Splitting matters:
    one invocation would unify the shell's tokio/zbus features into the
    compositor's shared deps.

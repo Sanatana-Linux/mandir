@@ -42,7 +42,7 @@ impl Rect {
     ///
     /// Exists because a floating window's slot is pinned by its
     /// window rule and doesn't shrink when the client itself does --
-    /// e.g. mtune switching from its full skin to a much smaller
+    /// e.g. an app switching from its full skin to a much smaller
     /// mini/strip skin inside a windowrule-fixed float_geom. Border
     /// already special-cased this inline; shadow used the raw slot
     /// unconditionally and never followed the client down.

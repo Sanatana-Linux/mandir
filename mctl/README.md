@@ -12,7 +12,6 @@ mctl actions --verbose       # every dispatchable action (generated from source)
 mctl actions --names         # bare action names (used by shell completions)
 mctl check-config            # validate config.conf offline — no compositor needed
 mctl rules --verbose         # explain which window rules match (offline)
-mctl twilight preset list    # blue-light-filter presets
 ```
 
 `mctl --help` lists the full surface. The dispatch verbs match mandir's keybind
@@ -26,7 +25,7 @@ you bind in `config.conf` is what you can run by hand.
   parser + rule engine the compositor uses, so they answer "why didn't this
   fire?" without a live session.
 - **Dispatch** — invoke any action the compositor accepts.
-- **Live ops** — reload, twilight, output management, and more.
+- **Live ops** — reload, output management, and more.
 - **Migration** — helpers for porting config from another compositor.
 
 See [Companion tools](https://sanatana-linux.github.io/mandir/companion-tools/) for

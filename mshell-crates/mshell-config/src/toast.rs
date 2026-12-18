@@ -87,7 +87,7 @@ static SIDE_SAVE_TOASTED: std::sync::Mutex<Vec<std::path::PathBuf>> =
     std::sync::Mutex::new(Vec::new());
 
 /// Report the outcome of a side-file save (`ai.json`, `translate.json`,
-/// `mtune.toml`, …): a failure is logged every time and toasted once per
+/// a settings file, …): a failure is logged every time and toasted once per
 /// file until a save to it succeeds again, so a slider drag over a broken
 /// file doesn't stack toasts.
 pub fn report_side_save(path: &std::path::Path, res: Result<(), mandir_fs::side_file::SaveError>) {

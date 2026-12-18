@@ -59,7 +59,7 @@ files, and overlapping feature mechanisms.**
   to ~2986 lines with ~160 `pub` fields; now **1201**. `MandirState`'s fields are
   grouped into `protocols: Protocols` (the 59 protocol globals,
   `state/protocols.rs`), `ipc: IpcServer`, `input_timers: InputTimers`,
-  `twilight: Twilight` and `output_pending: OutputPending`, each with its own
+  `output_pending: OutputPending`, each with its own
   constructor; repaint / frame-callback code moved to `state/repaint.rs`.
   `scripts/file-size-gate.sh` (in `just check` and CI) now fails if `state.rs`
   passes its limit in `scripts/file-size-limits.txt`; raising the limit needs a

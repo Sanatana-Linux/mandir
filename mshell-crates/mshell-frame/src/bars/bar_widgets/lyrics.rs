@@ -545,8 +545,8 @@ fn subscribe_position(
 }
 
 /// Resolve lyrics for `key` off the main thread, then deliver them tagged with
-/// the key so a stale (track-changed) result can be discarded. mtune's own
-/// embedded lyrics (when present) win over a lrclib lookup.
+/// the key so a stale (track-changed) result can be discarded. A caller
+/// embedded hint (when present) wins over a lrclib lookup.
 fn kick_fetch(sender: &ComponentSender<LyricsModel>, key: TrackKey) {
     sender.command(move |out, _shutdown| async move {
         let for_fetch = key.clone();

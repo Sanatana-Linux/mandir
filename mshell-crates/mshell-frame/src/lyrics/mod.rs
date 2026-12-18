@@ -3,7 +3,7 @@
 //! Resolves time-synced lyrics for the now-playing track and turns a
 //! playback position into the active line (and, for word-timed lyrics, how
 //! far into it the singer is). Lookup order: the playing file's embedded
-//! lyrics (mtune) → a local `.lrc` folder when set ([`local`]) → on-disk
+//! lyrics (embedded tags) → a local `.lrc` folder when set ([`local`]) → on-disk
 //! cache → lrclib.net (`/api/get` exact match, then
 //! `/api/search` fuzzy) → NetEase Cloud Music when the user enabled it
 //! (`bars.widgets.lyrics.netease_fallback`) and lrclib had nothing synced.
@@ -82,7 +82,7 @@ pub(crate) enum Lyrics {
 /// structurally identical.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum LyricsSource {
-    /// Read from the playing file's own tags (mtune only).
+    /// Read from the playing file's own tags.
     Embedded,
     /// Resolved via lrclib.net (disk-cached or fresh).
     Lrclib,
@@ -283,7 +283,7 @@ const USER_AGENT: &str = concat!(
 const TIMEOUT: Duration = Duration::from_secs(12);
 
 /// Resolve lyrics for `key`. `embedded` — the playing file's own embedded
-/// lyrics text, when the caller has one (mtune only) — wins unconditionally
+/// lyrics text, when the caller has one — wins unconditionally
 /// and short-circuits before touching the disk cache or the network at
 /// all; it is parsed as LRC first, so embedded synced lyrics stay synced.
 /// Otherwise: cache first, then the network chain. Blocking — run off the

@@ -800,7 +800,7 @@ fn mosaic_overflow_client_detects_genuine_overflow_and_picks_the_newest() {
 }
 
 // ── Rect::clamped_to_actual_size — border/shadow follow the client, not
-// just the slot (mtune skin-switch bug: a floating window's slot is
+// just the slot (app skin-switch bug: a floating window's slot is
 // pinned by its window rule and doesn't shrink when the client itself
 // does) ─────────────────────────────────────────────────────────────
 
@@ -813,7 +813,7 @@ const FLOAT_SLOT: Rect = Rect {
 
 #[test]
 fn a_smaller_actual_size_shrinks_both_axes() {
-    // mtune's mini/strip skin inside a windowrule-pinned float_geom slot.
+    // an app's mini/strip skin inside a windowrule-pinned float_geom slot.
     let r = FLOAT_SLOT.clamped_to_actual_size(360, 96);
     assert_eq!(r.width, 360);
     assert_eq!(r.height, 96);

@@ -1269,7 +1269,7 @@ existing part. Reuse keeps the system coherent (§0) and is faster.
 | **`mshell_process::terminal::command`** | `mshell-process/src/terminal.rs` | open the user's terminal running a command: `$TERMINAL`, else the first installed of kitty/alacritty/foot/wezterm/ghostty/konsole/gnome-terminal/xterm; the per-emulator lead-in (`-e`, `--`, `start --`) lives there; spawned in its own scope so it outlives a shell restart | — never a local candidate list or a hard-coded `-e` |
 | **`mshell_utils::netstat`** | `mshell-utils/src/netstat.rs` | interface byte counters: the one `/proc/net/dev` parser, `is_virtual` (no `/sys/class/net/<if>/device` = tunnel/bridge/veth/lo), `physical_totals` (machine traffic, each byte once), `busiest_rates`, per-interface sysfs `iface_counters` | — never sum tunnels with the link that carries them |
 | **`mshell_process::desktop::{notify, open}`** | `mshell-process/src/desktop.rs` | a fire-and-forget notification (`Notice::new(app, summary, body)` + icon / urgency / timeout / replace tag; D-Bus off the calling thread) and opening a URL / file / folder in the default app (`xdg-open` in its own scope) | a notification with actions you wait on (use `notify_rust` directly on a thread); never fork `notify-send` or a bare `xdg-open` |
-| **`mshell_mandir_client::ctl`** | `mshell-mandir-client/src/ctl.rs` | compositor control from the shell: `dispatch`, `reload_config_detached`, `twilight_status` | — never fork `mctl` / `mshellctl` from inside mshell |
+| **`mshell_mandir_client::ctl`** | `mshell-mandir-client/src/ctl.rs` | compositor control from the shell: `dispatch`, `reload_config_detached` | — never fork `mctl` / `mshellctl` from inside mshell |
 | **OSD window / level OSD** | `mshell-osd/src/osd_window.rs`, `level_osd.rs` | a new on-screen capsule: `osd_window` for the layer-shell window + auto-hide, `LevelOsdModel<S: LevelSource>` for an icon + bar + value readout (volume / mic / brightness) | a persistent surface (use a menu or toast) |
 | **Audio device row** | `menus/menu_widgets/audio_device_revealer_button.rs` | a sink/source row (make default, hide, rename) — implement `AudioDeviceKind` for the side | non-audio device lists |
 | **`CssVars`** | `mshell-common/src/css_vars.rs` | reading a theme colour (`--surface`, `--frame-bg`, …) in Rust for cairo or a colour-picker seed (§15 L10) | styling a widget (use SCSS tokens) |
@@ -1379,7 +1379,7 @@ exception is the Users page's selectable user *card*, which uses
 one-step elevated fill (`--surface-container-high`) + a hairline
 `--outline-variant` border, so every secondary action ("Open log folder",
 "Add … binding", "Refresh", "Browse", "Connect home network now", the
-twilight/layout Preview buttons, …) clearly reads as a button. Primary actions
+layout Preview buttons, …) clearly reads as a button. Primary actions
 stay filled (`.ok-button-primary`); the rule is scoped to `.settings-page` so
 menus / dashboards / bar widgets are untouched. Don't reintroduce a bare
 `--surface` action button on a settings page.
@@ -1418,7 +1418,7 @@ Three shapes, one grammar:
 
 - **Normal** — flat `--surface-container` card (`--radius-md`): leading icon,
   then a `title` + a **live `subtitle`** (the current state — "Wi-Fi · MyNet",
-  "Twilight · 4000 K", "Bluetooth · 2 devices"; keep it current via
+  "Bluetooth · 2 devices · 45%"; keep it current via
   `set_subtitle`, never leave it static).
 - **Expandable** — same, plus a trailing `>` chevron (`go-next-symbolic`) that
   opens the detail/sub-page inline.
