@@ -72,10 +72,12 @@ fn strip_window(monitor: &gdk::Monitor, edge: StripEdge) -> gtk::Window {
     // every piece of it.
     window.set_namespace(Some("mshell-frame"));
     window.set_layer(Layer::Top);
-    // Strips never reserve work area: the FrameSpacer owns the exclusive
-    // zone and releases it when a bar hides. An auto exclusive zone here
-    // left a cut-off strip the height of the hidden bar's overhang.
-    window.set_exclusive_zone(0);
+    // -1 is layer-shell DontCare: the strip sits flush on its screen edge and
+    // ignores the FrameSpacer's exclusive zone. (0 is Neutral, which Smithay
+    // moves inside every exclusive zone, pushing the bar down/up by its own
+    // height whenever the spacer reserves work area.) Strips reserve nothing
+    // themselves; the FrameSpacer owns the exclusive zone.
+    window.set_exclusive_zone(-1);
     window.set_keyboard_mode(KeyboardMode::None);
     window.set_decorated(false);
     let (top, bottom, left, right) = match edge {
