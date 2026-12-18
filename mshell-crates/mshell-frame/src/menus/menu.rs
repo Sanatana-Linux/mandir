@@ -200,6 +200,9 @@ pub(crate) enum MenuType {
 }
 
 pub(crate) struct MenuModel {
+    /// Connector name of the output this menu belongs to (per-monitor menus
+    /// such as the layout switcher read/switch this output).
+    monitor: String,
     widget_controllers: Vec<Box<dyn GenericWidgetController>>,
     // The `MenuWidget` kinds backing `widget_controllers`, so
     // `SetWidget` can skip the destructive clear+rebuild when the
@@ -309,6 +312,8 @@ pub(crate) enum MenuOutput {
 
 pub(crate) struct MenuInit {
     pub(crate) menu_type: MenuType,
+    /// Connector name of the output whose frame owns this menu.
+    pub(crate) monitor: String,
 }
 
 // ── Per-menu reactive config effects ─────────────────────────────────────
@@ -793,6 +798,7 @@ impl Component for MenuModel {
             _ => (410, 0),
         };
         let model = MenuModel {
+            monitor: params.monitor.clone(),
             widget_controllers: Vec::new(),
             revealed: false,
             reveal_broadcast_pending: false,
@@ -1375,12 +1381,18 @@ impl MenuModel {
         let kinds = std::mem::take(&mut self.widget_kinds);
         let controllers = &mut self.widget_controllers;
         // Register the list scrollers the widgets mark while they build.
+        let monitor = self.monitor.clone();
         self.menu_lists = MenuLists::collect(|| {
             for item in &kinds {
                 // The standalone weather menu stacks all sections; every other
                 // host (notably mdash) keeps the compact paged weather view.
-                let controller =
-                    build_widget(item, gtk::Orientation::Vertical, sender, weather_all_in_one);
+                let controller = build_widget(
+                    item,
+                    gtk::Orientation::Vertical,
+                    sender,
+                    weather_all_in_one,
+                    &monitor,
+                );
                 container.append(&controller.root_widget());
                 controllers.push(controller);
             }

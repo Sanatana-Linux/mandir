@@ -363,6 +363,16 @@ pub const ACTIONS: &[Action] = &[
                  stable across config changes.",
     },
     Action {
+        name: "setlayoutindexon",
+        aliases: &["setlayout_index_on"],
+        args: "<MONITOR> <INDEX>",
+        group: Group::Layout,
+        summary: "Switch the named output's current tag layout by 0-based index.",
+        detail: "Per-monitor `setlayoutindex`: used by each monitor's layout \
+                 menu so switching a layout on one output leaves the others \
+                 untouched.",
+    },
+    Action {
         name: "incnmaster",
         aliases: &[],
         args: "<DELTA>",

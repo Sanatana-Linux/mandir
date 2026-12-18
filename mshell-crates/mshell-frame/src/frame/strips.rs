@@ -5,7 +5,7 @@
 use super::pieces::{
     PieceInputs, PieceMode, edge_overhang, idle_style, piece_viewports, side_strip_width,
 };
-use crate::frame_draw_widget::{FrameDrawWidget, FrameStyle};
+use crate::frame_draw_widget::{FrameDrawWidget, FrameStyle, HoverEdge};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use mshell_common::box_with_resize::BoxWithResize;
 use relm4::gtk::{self, gdk, glib, prelude::*};
@@ -162,6 +162,10 @@ impl EdgeStrips {
         left_window.set_child(Some(&left_draw));
         let right_draw = FrameDrawWidget::new();
         right_window.set_child(Some(&right_draw));
+        // Hidden bars still need pointer input on the 1 px screen edge so
+        // edge hover can reveal them.
+        top_draw.set_hover_edge(Some(HoverEdge::Top));
+        bottom_draw.set_hover_edge(Some(HoverEdge::Bottom));
 
         // Until the theme CSS resolves, assume the widget defaults
         // (24 px radius, 2 px border); `metrics-changed` corrects it.

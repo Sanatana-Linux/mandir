@@ -187,7 +187,12 @@ impl Frame {
         if self.menus.contains_key(name) {
             return;
         }
-        let controller = Self::build_menu(sender, id.menu_type());
+        let monitor = self
+            .monitor
+            .connector()
+            .map(|c| c.to_string())
+            .unwrap_or_default();
+        let controller = Self::build_menu(sender, id.menu_type(), monitor);
         let widget: Widget = controller.widget().clone().upcast();
         Self::add_to_stack(widgets, &widget, name, &menu_position(name));
         self.menus.insert(name, controller);

@@ -1,14 +1,19 @@
 //! Layout dispatch actions: set/switch/adaptive layouts, master count
 //! and factor, column proportions and gaps.
 
-use super::{MAX_GAP, MAX_NMASTER, layout_toast};
+use super::{layout_toast, MAX_GAP, MAX_NMASTER};
 use crate::layout::LayoutId;
 use crate::state::MandirState;
 
 impl MandirState {
     pub fn set_layout(&mut self, name: &str) {
+        let mon_idx = self.focused_monitor();
+        self.set_layout_on(mon_idx, name);
+    }
+
+    /// Set the layout on a specific output (per-monitor layout switcher).
+    pub fn set_layout_on(&mut self, mon_idx: usize, name: &str) {
         if let Some(layout) = LayoutId::from_name(name) {
-            let mon_idx = self.focused_monitor();
             if mon_idx >= self.monitors.len() {
                 return;
             }

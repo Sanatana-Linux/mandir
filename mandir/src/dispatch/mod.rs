@@ -713,6 +713,19 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
                 state.mark_state_dirty();
             }
         }
+        // `setlayoutindexon <MONITOR> <INDEX>`: per-monitor layout pick from
+        // each monitor's bar menu without requiring keyboard focus there.
+        "setlayoutindexon" | "setlayout_index_on" => {
+            if let (Some(mon), Some(idx_s)) = (arg.v.as_deref(), arg.v2.as_deref())
+                && let Ok(idx) = idx_s.parse::<usize>()
+                && let Some(layout) = LayoutId::all_tileable().get(idx)
+                && let Some(mi) = state.monitors.iter().position(|m| m.name == mon)
+            {
+                state.set_layout_on(mi, layout.name());
+                state.notify_layout(layout.name());
+                state.mark_state_dirty();
+            }
+        }
         "togglefloating" => state.toggle_floating(),
         "togglefullscreen"
         | "togglefullscreen_exclusive"

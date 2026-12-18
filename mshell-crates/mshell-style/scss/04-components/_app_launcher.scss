@@ -290,7 +290,11 @@ scrolledwindow.app-launcher-list {
   // --primary flood).
   &.selected {
     background-color: unquote("color-mix(in srgb, var(--primary) 32%, transparent)");
-    color: var(--on-surface);
+    // The Solid Glass `.ok-button-surface.selected` pane wins the
+    // background (a light ink pane), so every piece of text on the
+    // selected row must use the dark ink foreground — otherwise light
+    // `--on-surface` text sits on a near-white pane and washes out.
+    color: var(--sg-ink-fg);
     // Tonal elevation: a soft primary-tinted shadow lifts the selected
     // row off the well so the keyboard cursor reads as "raised", not
     // just tinted (DESIGN.md §0 tonal elevation).
@@ -299,34 +303,34 @@ scrolledwindow.app-launcher-list {
     box-shadow: inset 3px 0 0 var(--primary);
 
     image {
-      color: var(--on-surface);
+      color: var(--sg-ink-fg);
     }
 
     .label-medium-bold,
     .label-small {
-      color: var(--on-surface);
+      color: var(--sg-ink-fg);
       opacity: 1;
     }
 
     // Quick-key digit on a selected row stays a dim hint rather than a
     // competing label.
     .app-launcher-quick-key {
-      color: var(--on-surface);
+      color: var(--sg-ink-fg);
       opacity: 0.7;
     }
 
     .app-launcher-pin-marker {
-      color: var(--on-surface);
+      color: var(--sg-ink-fg);
       opacity: 1;
     }
 
-    // Source chip on a selected row: recolour to the --on-surface tone
-    // with a translucent fill so it stays legible against the accent
-    // tint without shouting over the (now high-contrast) title.
+    // Source chip on a selected row: recolour to the ink foreground
+    // with a translucent fill so it stays legible against the light
+    // selected pane without shouting over the title.
     .app-launcher-source-badge {
-      color: var(--on-surface);
-      background-color: unquote("color-mix(in srgb, var(--on-surface) 12%, transparent)");
-      border-color: unquote("color-mix(in srgb, var(--on-surface) 24%, transparent)");
+      color: var(--sg-ink-fg);
+      background-color: unquote("color-mix(in srgb, var(--sg-ink-fg) 12%, transparent)");
+      border-color: unquote("color-mix(in srgb, var(--sg-ink-fg) 24%, transparent)");
       opacity: 0.9;
     }
   }

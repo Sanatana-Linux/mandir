@@ -541,7 +541,7 @@ impl Component for Frame {
 
         root.init_layer_shell();
         root.set_monitor(Some(&params.monitor));
-        root.set_namespace(Some("mshell-frame"));
+        root.set_namespace(Some("mshell-menu-overlay"));
         root.set_layer(Layer::Top);
         root.set_exclusive_zone(-1);
         root.set_anchor(Edge::Top, true);
@@ -575,15 +575,16 @@ impl Component for Frame {
         let top_bar: Controller<BarModel> =
             Self::build_bar(&sender, BarType::Top, monitor_name.clone());
         let bottom_bar: Controller<BarModel> =
-            Self::build_bar(&sender, BarType::Bottom, monitor_name);
+            Self::build_bar(&sender, BarType::Bottom, monitor_name.clone());
 
         // The 36 uniform [`MenuId`] menus are no longer built here: each is
         // deferred to first open via [`ensure_menu_built`], keyed into the
         // `menus` map. Only the two bespoke surfaces stay eager — screenshare
         // (answers a portal reply channel) and the plugin panel (owns re-anchor
         // position state consulted even with the WASM feature off).
-        let screenshare_menu = Self::build_menu(&sender, MenuType::HyprlandScreenshare);
-        let plugin_panel_menu = Self::build_menu(&sender, MenuType::PluginPanel);
+        let screenshare_menu =
+            Self::build_menu(&sender, MenuType::HyprlandScreenshare, monitor_name.clone());
+        let plugin_panel_menu = Self::build_menu(&sender, MenuType::PluginPanel, monitor_name);
 
         // Settings doesn't go through `build_menu` because its content
         // isn't a list of `MenuWidget`s — it's a custom sidebar + stack

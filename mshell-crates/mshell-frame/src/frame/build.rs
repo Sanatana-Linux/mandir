@@ -146,9 +146,10 @@ impl Frame {
     pub(super) fn build_menu(
         sender: &ComponentSender<Self>,
         menu_type: MenuType,
+        monitor: String,
     ) -> Controller<MenuModel> {
         MenuModel::builder()
-            .launch(MenuInit { menu_type })
+            .launch(MenuInit { menu_type, monitor })
             .forward(sender.input_sender(), |msg| match msg {
                 MenuOutput::CloseMenu => FrameInput::CloseMenus,
                 MenuOutput::ToggleSessionMenu => FrameInput::ToggleMenu(MenuId::Session),

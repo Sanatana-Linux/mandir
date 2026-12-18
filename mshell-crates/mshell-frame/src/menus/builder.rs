@@ -156,7 +156,7 @@ use crate::menus::menu_widgets::wallpaper::wallpaper_menu_widget::{
 use crate::menus::menu_widgets::weather::weather::{WeatherInit, WeatherModel};
 use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetController;
 use mshell_config::schema::menu_widgets::MenuWidget;
-use relm4::{Component, ComponentSender, gtk};
+use relm4::{gtk, Component, ComponentSender};
 
 pub fn build_widget(
     menu_widget: &MenuWidget,
@@ -166,6 +166,8 @@ pub fn build_widget(
     // weather menu (all sections stacked), false for the dashboard embed
     // (the original compact paged view).
     weather_all_in_one: bool,
+    // Connector name of the output whose frame owns this menu.
+    monitor: &str,
 ) -> Box<dyn GenericWidgetController> {
     match menu_widget {
         MenuWidget::Dashboard(config) => Box::new(
@@ -326,7 +328,9 @@ pub fn build_widget(
         ),
         MenuWidget::MandirLayout => Box::new(
             MandirLayoutMenuWidgetModel::builder()
-                .launch(MandirLayoutMenuWidgetInit {})
+                .launch(MandirLayoutMenuWidgetInit {
+                    monitor: monitor.to_string(),
+                })
                 .forward(sender.output_sender(), |msg| match msg {
                     MandirLayoutMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
                 }),
@@ -467,6 +471,7 @@ pub fn build_widget(
                 .launch(ContainerInit {
                     config: config.clone(),
                     menu_sender: sender.clone(),
+                    monitor: monitor.to_string(),
                 })
                 .detach(),
         ),

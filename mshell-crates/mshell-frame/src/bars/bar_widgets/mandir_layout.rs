@@ -48,11 +48,27 @@ pub(crate) enum MandirLayoutOutput {
 }
 
 pub(crate) struct MandirLayoutInit {
+    /// Connector name of the output whose bar owns this pill.
+    pub(crate) monitor: String,
     /// Kept on the init for bar-side API parity (every bar widget
     /// receives the bar's orientation). The pill itself is a
     /// single icon button so orientation doesn't affect layout
     /// here.
     pub(crate) orientation: Orientation,
+}
+
+/// This output's current layout, falling back to the focused output's
+/// layout for an empty monitor identity (standalone use).
+fn layout_for(monitor: &str) -> Option<ActiveLayout> {
+    let service = mandir_service();
+    let map = service.monitor_layouts.get();
+    if let Some(layout) = map.get(monitor) {
+        return Some(layout.clone());
+    }
+    if monitor.trim().is_empty() {
+        return service.active_layout.get();
+    }
+    None
 }
 
 #[relm4::component(pub(crate))]
@@ -91,19 +107,18 @@ impl Component for MandirLayoutModel {
 
         // Seed the icon from the service's current snapshot so the pill
         // never flashes the generic placeholder when the layout is known.
-        let initial = mandir_service().active_layout.get();
+        let initial = layout_for(&params.monitor);
         if let Some(layout) = &initial {
             widgets.button.set_icon_name(icon_for_layout(&layout.name));
         }
 
-        // Event-driven: mandir pushes a state frame on every change and the
-        // service mirrors the focused output's layout. The watch is
-        // change-only, so subscribe first, then re-prime once to close the
-        // startup race. Ends with the component (relm4 shutdown).
-        sender.command(|out, shutdown| async move {
-            let mut stream = mandir_service().active_layout.watch();
+        // Event-driven: follow this output's layout map, not the focused
+        // output's layout. Ends with the component (relm4 shutdown).
+        let watch_monitor = params.monitor.clone();
+        sender.command(move |out, shutdown| async move {
+            let mut stream = mandir_service().monitor_layouts.watch();
             let _ = out.send(MandirLayoutCommandOutput::LayoutChanged(
-                mandir_service().active_layout.get(),
+                layout_for(&watch_monitor),
             ));
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
@@ -111,8 +126,10 @@ impl Component for MandirLayoutModel {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
                     next = stream.next() => match next {
-                        Some(layout) => {
-                            let _ = out.send(MandirLayoutCommandOutput::LayoutChanged(layout));
+                        Some(_) => {
+                            let _ = out.send(MandirLayoutCommandOutput::LayoutChanged(
+                                layout_for(&watch_monitor),
+                            ));
                         }
                         None => break,
                     },

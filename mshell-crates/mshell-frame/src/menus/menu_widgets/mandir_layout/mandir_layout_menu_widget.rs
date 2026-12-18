@@ -30,6 +30,8 @@ use std::rc::Rc;
 use std::time::Duration;
 
 pub(crate) struct MandirLayoutMenuWidgetModel {
+    /// Connector name of the output whose frame owns this menu.
+    monitor: String,
     /// Bare button refs so a layout change can flip CSS classes by
     /// index without walking the GTK widget tree.
     buttons: Rc<RefCell<Vec<gtk::Button>>>,
@@ -83,7 +85,10 @@ pub(crate) enum MandirLayoutMenuWidgetCommandOutput {
     LayoutChanged(Option<usize>),
 }
 
-pub(crate) struct MandirLayoutMenuWidgetInit {}
+pub(crate) struct MandirLayoutMenuWidgetInit {
+    /// Connector name of the output whose frame owns this menu.
+    pub(crate) monitor: String,
+}
 
 #[relm4::component(pub(crate))]
 impl Component for MandirLayoutMenuWidgetModel {
@@ -141,10 +146,12 @@ impl Component for MandirLayoutMenuWidgetModel {
     }
 
     fn init(
-        _params: Self::Init,
+        params: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let monitor = params.monitor.clone();
+        let watch_monitor = monitor.clone();
         let buttons_cell: Rc<RefCell<Vec<gtk::Button>>> = Rc::new(RefCell::new(Vec::new()));
 
         // Build the row list from state.json so user-customised
@@ -195,16 +202,16 @@ impl Component for MandirLayoutMenuWidgetModel {
         }
         *buttons_cell.borrow_mut() = button_vec;
 
-        // Initial highlight from the service snapshot, then follow mandir's
+        // Initial highlight from this output's layout, then follow mandir's
         // pushed state: no timer, so a closed menu does no work (it only
         // reacts when the layout actually changes). The watch is
         // change-only, so subscribe first, then re-prime once.
-        let initial = active_layout_idx();
+        let initial = active_layout_idx(&monitor);
         apply_active_class(&buttons_cell.borrow(), &row_canonical, initial);
-        sender.command(|out, shutdown| async move {
-            let mut stream = mandir_service().active_layout.watch();
+        sender.command(move |out, shutdown| async move {
+            let mut stream = mandir_service().monitor_layouts.watch();
             let _ = out.send(MandirLayoutMenuWidgetCommandOutput::LayoutChanged(
-                active_layout_idx(),
+                active_layout_idx(&watch_monitor),
             ));
             let shutdown_fut = shutdown.wait();
             tokio::pin!(shutdown_fut);
@@ -212,9 +219,9 @@ impl Component for MandirLayoutMenuWidgetModel {
                 tokio::select! {
                     () = &mut shutdown_fut => break,
                     next = stream.next() => match next {
-                        Some(layout) => {
+                        Some(_) => {
                             let _ = out.send(MandirLayoutMenuWidgetCommandOutput::LayoutChanged(
-                                layout.map(|l| l.idx),
+                                active_layout_idx(&watch_monitor),
                             ));
                         }
                         None => break,
@@ -269,6 +276,7 @@ impl Component for MandirLayoutMenuWidgetModel {
         }
 
         let model = MandirLayoutMenuWidgetModel {
+            monitor,
             buttons: buttons_cell,
             row_canonical,
             last_active: initial,
@@ -288,7 +296,15 @@ impl Component for MandirLayoutMenuWidgetModel {
                 // push reconciles if mandir rejects the dispatch.
                 self.last_active = Some(idx);
                 apply_active_class(&self.buttons.borrow(), &self.row_canonical, Some(idx));
-                mshell_mandir_client::ctl::dispatch_detached("setlayoutindex", &[&idx.to_string()]);
+                let idx_s = idx.to_string();
+                if self.monitor.trim().is_empty() {
+                    mshell_mandir_client::ctl::dispatch_detached("setlayoutindex", &[&idx_s]);
+                } else {
+                    mshell_mandir_client::ctl::dispatch_detached(
+                        "setlayoutindexon",
+                        &[&self.monitor, &idx_s],
+                    );
+                }
                 let _ = sender.output(MandirLayoutMenuWidgetOutput::CloseMenu);
             }
             MandirLayoutMenuWidgetInput::FocusNext => {
@@ -342,10 +358,18 @@ impl Component for MandirLayoutMenuWidgetModel {
     }
 }
 
-/// The focused output's canonical layout index, from the service
-/// snapshot. `None` before the first state frame or mid-reload.
-fn active_layout_idx() -> Option<usize> {
-    mandir_service().active_layout.get().map(|l| l.idx)
+/// This output's canonical layout index, from the service snapshot.
+/// `None` before the first state frame or mid-reload.
+fn active_layout_idx(monitor: &str) -> Option<usize> {
+    let service = mandir_service();
+    let map = service.monitor_layouts.get();
+    if let Some(layout) = map.get(monitor) {
+        return Some(layout.idx);
+    }
+    if monitor.trim().is_empty() {
+        return service.active_layout.get().map(|l| l.idx);
+    }
+    None
 }
 
 /// Highlight the row whose *canonical* layout index matches `active`.

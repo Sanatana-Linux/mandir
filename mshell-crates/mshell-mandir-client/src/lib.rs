@@ -539,6 +539,9 @@ pub struct MandirService {
     /// layouts list (transient during a config reload). The layout
     /// pill and menu watch this instead of polling `get state`.
     pub active_layout: Reactive<Option<ActiveLayout>>,
+    /// Per-output tiling layout, keyed by output name. Each monitor's bar
+    /// shows and switches its own output's layout.
+    pub monitor_layouts: Reactive<std::collections::BTreeMap<String, ActiveLayout>>,
     /// Diagnostics from the most recent config parse/reload, mirrored
     /// from state.json's `config_errors` field. Empty when the config
     /// is clean. Includes `W004` (duplicate keybind) warnings, which
@@ -593,6 +596,7 @@ impl MandirService {
             tag_masks: Reactive::new(Default::default()),
             monitor_tags: Reactive::new(Default::default()),
             active_layout: Reactive::new(None),
+            monitor_layouts: Reactive::new(Default::default()),
             config_errors: Reactive::new(Vec::new()),
             fullscreen_outputs: Reactive::new(Vec::new()),
             event_tx,

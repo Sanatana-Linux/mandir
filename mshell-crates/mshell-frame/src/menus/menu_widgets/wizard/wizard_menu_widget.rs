@@ -1023,30 +1023,24 @@ impl WizardMenuWidgetModel {
         let theme = self.theme_scheme;
         let scale = self.font_scale;
         let clock = self.clock_24h;
-        let dir = self.wallpaper_dir.clone();
         let want_bottom = self.bar_at_bottom;
         config_manager().update_config(move |c| {
             c.theme.matugen.mode = mode;
             c.theme.theme = theme;
             c.theme.attributes.sizing.font_scale = scale;
             c.general.clock_format_24_h = clock;
-            c.wallpaper.wallpaper_dir = dir;
 
-            // Bar position: relocate the populated bar to the chosen edge,
-            // preserving the user's widget arrangement; reveal whichever
-            // bar ends up populated and hide the empty one.
-            let top_empty = c.bars.top_bar.left_widgets.is_empty()
-                && c.bars.top_bar.center_widgets.is_empty()
-                && c.bars.top_bar.right_widgets.is_empty();
-            let currently_bottom = top_empty;
+            // Bar position: keep both bars auto-hidden and move the main
+            // system bar only when the user changes its edge.
+            let bottom_empty = c.bars.bottom_bar.left_widgets.is_empty()
+                && c.bars.bottom_bar.center_widgets.is_empty()
+                && c.bars.bottom_bar.right_widgets.is_empty();
+            let currently_bottom = !bottom_empty;
             if want_bottom != currently_bottom {
                 std::mem::swap(&mut c.bars.top_bar, &mut c.bars.bottom_bar);
             }
-            let top_now_empty = c.bars.top_bar.left_widgets.is_empty()
-                && c.bars.top_bar.center_widgets.is_empty()
-                && c.bars.top_bar.right_widgets.is_empty();
-            c.bars.top_bar.reveal_by_default = !top_now_empty;
-            c.bars.bottom_bar.reveal_by_default = top_now_empty;
+            c.bars.top_bar.reveal_by_default = false;
+            c.bars.bottom_bar.reveal_by_default = false;
         });
 
         let bit = |on: bool| if on { "1" } else { "0" }.to_string();
@@ -1283,12 +1277,14 @@ fn read_live() -> WizardMenuWidgetModel {
         twilight_on: read_mandir_conf_bool("twilight", false),
         display_status: String::new(),
         bar_at_bottom: {
-            // Bottom is "primary" only if the top bar is empty. The field
-            // accessors consume `self`, so take a fresh handle per slot.
-            let top = || config_manager().config().bars().top_bar();
-            top().left_widgets().get_untracked().is_empty()
-                && top().center_widgets().get_untracked().is_empty()
-                && top().right_widgets().get_untracked().is_empty()
+            // The bottom bar is the main bar when it carries widgets (the
+            // default two-bar layout); an older single-bar config keeps the
+            // top bar as the main one. Field accessors consume `self`, so
+            // take a fresh handle per slot.
+            let bottom = || config_manager().config().bars().bottom_bar();
+            !(bottom().left_widgets().get_untracked().is_empty()
+                && bottom().center_widgets().get_untracked().is_empty()
+                && bottom().right_widgets().get_untracked().is_empty())
         },
         wallpaper_dir: {
             // First launch leaves this empty in the schema default; fall

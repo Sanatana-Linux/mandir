@@ -491,6 +491,9 @@ impl Component for Shell {
         if mshell_config::config_utils::list_available_profiles().is_empty()
             && !mshell_config::config_utils::wizard_completed()
         {
+            // Lock the first-run wizard out immediately, not only when the
+            // user finishes it: cancelling must never bring onboarding back.
+            mshell_config::config_utils::mark_wizard_completed();
             relm4::gtk::glib::timeout_add_local_once(std::time::Duration::from_secs(2), || {
                 mshell_settings::open_wizard();
             });

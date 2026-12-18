@@ -58,13 +58,44 @@ pub fn config_source_files(path: Option<&Path>) -> Result<Vec<PathBuf>> {
     parse_config_tracked(path).map(|(_, sources)| sources)
 }
 
+/// Parse the embedded stock settings/rules (the active equivalent of the
+/// commented-out `assets/default-config.conf`) into `cfg` before the user's
+/// file is read, so user settings override them.
+fn apply_stock_settings(cfg: &mut Config) {
+    let origin = PathBuf::from("<stock-defaults>");
+    let mut visited = HashSet::new();
+    visited.insert(origin.clone());
+    parse_lines(
+        cfg,
+        include_str!("stock-settings.conf"),
+        &origin,
+        &mut visited,
+        &mut Vars::new(),
+    );
+}
+
+/// Append the embedded stock keybindings (the active equivalent of the
+/// commented-out `assets/default-binds.conf`) after the user's file, so a
+/// user bind on the same chord wins (first match wins at keypress time)
+/// while every unbound stock awesomewm chord keeps working.
+fn apply_stock_binds(cfg: &mut Config) {
+    let origin = PathBuf::from("<stock-binds>");
+    let mut visited = HashSet::new();
+    visited.insert(origin.clone());
+    parse_lines(
+        cfg,
+        include_str!("stock-binds.conf"),
+        &origin,
+        &mut visited,
+        &mut Vars::new(),
+    );
+}
+
 /// Like [`parse_config`] but also applies mandir's built-in first-party
 /// defaults. The compositor uses this; plain [`parse_config`] stays free
 /// of them so tooling / tests see a faithful view of the user's file.
 pub fn parse_config_with_defaults(path: Option<&Path>) -> Result<Config> {
-    let mut cfg = parse_config(path)?;
-    apply_first_party_defaults(&mut cfg);
-    Ok(cfg)
+    parse_config_with_defaults_and_sources(path).map(|(cfg, _)| cfg)
 }
 
 /// [`parse_config_with_defaults`] plus the file list of
@@ -73,8 +104,16 @@ pub fn parse_config_with_defaults(path: Option<&Path>) -> Result<Config> {
 pub fn parse_config_with_defaults_and_sources(
     path: Option<&Path>,
 ) -> Result<(Config, Vec<PathBuf>)> {
-    let (mut cfg, sources) = parse_config_tracked(path)?;
+    let resolved = resolve_config_path(path)?;
+    let mut cfg = Config::default();
+    apply_stock_settings(&mut cfg);
+    let mut visited = HashSet::new();
+    parse_file(&mut cfg, &resolved, true, &mut visited, &mut Vars::new())?;
+    apply_stock_binds(&mut cfg);
+    inject_default_chvt_bindings(&mut cfg);
     apply_first_party_defaults(&mut cfg);
+    let mut sources: Vec<PathBuf> = visited.into_iter().collect();
+    sources.sort();
     Ok((cfg, sources))
 }
 
@@ -103,7 +142,14 @@ pub fn parse_config_str(content: &str, path: Option<&Path>) -> Result<Config> {
 /// [`parse_config_str`] plus mandir's first-party defaults — the
 /// string-content counterpart to [`parse_config_with_defaults`].
 pub fn parse_config_str_with_defaults(content: &str, path: Option<&Path>) -> Result<Config> {
-    let mut cfg = parse_config_str(content, path)?;
+    let origin = resolve_config_path(path)?;
+    let mut cfg = Config::default();
+    apply_stock_settings(&mut cfg);
+    let mut visited = HashSet::new();
+    visited.insert(std::fs::canonicalize(&origin).unwrap_or_else(|_| origin.clone()));
+    parse_lines(&mut cfg, content, &origin, &mut visited, &mut Vars::new());
+    apply_stock_binds(&mut cfg);
+    inject_default_chvt_bindings(&mut cfg);
     apply_first_party_defaults(&mut cfg);
     Ok(cfg)
 }

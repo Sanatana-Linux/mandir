@@ -102,6 +102,15 @@ pub struct Viewport {
     pub owned: Option<Vec<Rect>>,
 }
 
+/// Which screen edge a bar strip surface owns for its auto-hide hover strip.
+/// Unioned into the input region even when the bar is hidden (band height 0),
+/// so hovering the screen edge can still reveal the bar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HoverEdge {
+    Top,
+    Bottom,
+}
+
 // ---------------------------------------------------------------------------
 // CSS custom-property helpers
 // ---------------------------------------------------------------------------
@@ -1034,8 +1043,17 @@ pub(crate) fn surface_input_region(
     viewport: &Viewport,
     widget_width: i32,
     widget_height: i32,
+    hover_edge: Option<HoverEdge>,
 ) -> Region {
     let region = output_input_region(style, total_width, total_height);
+    if let Some(edge) = hover_edge {
+        let w = total_width.ceil().max(0.0) as i32;
+        let y = match edge {
+            HoverEdge::Top => 0,
+            HoverEdge::Bottom => (total_height.floor() as i32 - 1).max(0),
+        };
+        let _ = region.union_rectangle(&RectangleInt::new(0, y, w, 1));
+    }
     if let Some(owned) = &viewport.owned {
         let mask = Region::create();
         for rect in owned.iter().filter(|r| !r.is_empty()) {
@@ -1081,6 +1099,9 @@ mod imp {
         pub(super) overlay_scrim: Cell<bool>,
         /// Which part of the output-wide frame this widget draws.
         pub(super) viewport: RefCell<Viewport>,
+        /// Top/bottom bar strip: always keep its 1 px screen-edge hover band
+        /// in the input region, even while the bar is hidden (band height 0).
+        pub(super) hover_edge: Cell<Option<HoverEdge>>,
         /// Set when the widget's window got a new surface (first realize,
         /// or remapped after an unrealize): that surface takes input
         /// everywhere until it gets a region, so the next region goes out at
@@ -1118,6 +1139,7 @@ mod imp {
         pub viewport: Viewport,
         pub widget_width: i32,
         pub widget_height: i32,
+        pub hover_edge: Option<HoverEdge>,
     }
 
     #[object_subclass]
@@ -1221,6 +1243,7 @@ mod imp {
                 viewport,
                 widget_width: widget_width as i32,
                 widget_height: widget_height as i32,
+                hover_edge: self.hover_edge.get(),
             });
         }
     }
@@ -1313,6 +1336,7 @@ mod imp {
                 &args.viewport,
                 args.widget_width,
                 args.widget_height,
+                args.hover_edge,
             );
             // Wayland's set_input_region produces pointer-leave / -enter
             // events even when the region is unchanged, and that shows up as
@@ -1353,6 +1377,16 @@ impl FrameDrawWidget {
         }
         *self.imp().viewport.borrow_mut() = viewport;
         self.queue_draw();
+    }
+
+    /// Keep a bar strip's 1 px screen-edge hover band in its input region,
+    /// even when the bar is hidden and its painted frame band is zero-height.
+    pub(crate) fn set_hover_edge(&self, edge: Option<HoverEdge>) {
+        if self.imp().hover_edge.get() != edge {
+            self.imp().hover_edge.set(edge);
+            self.imp().last_region_hash.set(0);
+            self.queue_draw();
+        }
     }
 
     pub fn set_style(&self, style: FrameStyle) {
@@ -1594,6 +1628,27 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn hidden_bar_strip_keeps_screen_edge_hover_input() {
+        let mut style = owner_style();
+        style.top_thickness = 0.0;
+        style.bottom_thickness = 0.0;
+        style.border_width = 0.0;
+        let (w, h) = (400.0, 300.0);
+        let vp = Viewport {
+            origin: (0.0, h - 30.0),
+            output: Some((w, h)),
+            owned: Some(vec![Rect::new(0.0, h - 30.0, w, 30.0)]),
+        };
+        let without = surface_input_region(&style, w, h, &vp, 400, 30, None);
+        assert!(!without.contains_point(200, 29));
+        let with = surface_input_region(&style, w, h, &vp, 400, 30, Some(HoverEdge::Bottom));
+        assert!(
+            with.contains_point(200, 29),
+            "bottom 1px edge stays hoverable while the bar is hidden"
+        );
+    }
+
+    #[test]
     fn surface_input_regions_partition_the_output_region() {
         let (w, h) = (400.0, 300.0);
         let style = with_menus(owner_style());
@@ -1609,7 +1664,7 @@ pub(crate) mod tests {
                 output: Some((w, h)),
                 owned: Some(vec![r]),
             };
-            let local = surface_input_region(&style, w, h, &vp, r.w as i32, r.h as i32);
+            let local = surface_input_region(&style, w, h, &vp, r.w as i32, r.h as i32, None);
             local.translate(r.x as i32, r.y as i32);
             let _ = union.union(&local);
         }

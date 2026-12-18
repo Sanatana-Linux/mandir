@@ -82,8 +82,8 @@ use mshell_config::schema::config::{
 use mshell_utils::clear_box::clear_box;
 use reactive_graph::traits::*;
 use relm4::{
+    gtk::{self, prelude::*, Orientation},
     Component, ComponentParts, ComponentSender,
-    gtk::{self, Orientation, prelude::*},
 };
 use std::fmt::Debug;
 
@@ -1379,7 +1379,10 @@ impl BarModel {
             ),
             BarWidget::MandirLayoutSwitcher => Box::new(
                 MandirLayoutModel::builder()
-                    .launch(MandirLayoutInit { orientation })
+                    .launch(MandirLayoutInit {
+                        orientation,
+                        monitor: monitor.to_string(),
+                    })
                     .forward(sender.output_sender(), |msg| match msg {
                         MandirLayoutOutput::Clicked => BarOutput::MandirLayoutClicked,
                     }),

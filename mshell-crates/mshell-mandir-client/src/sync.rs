@@ -503,6 +503,27 @@ fn apply(service: &MandirService, state: &StateJson) {
             service.monitor_tags.set(map);
         }
     }
+
+    // Per-output tiling layout map: each monitor's bar reflects and switches
+    // its own output's layout instead of the focused output's.
+    {
+        let mut layouts: std::collections::BTreeMap<String, ActiveLayout> =
+            std::collections::BTreeMap::new();
+        for o in &state.outputs {
+            if let Some(name) = state.layouts.get(o.layout_idx) {
+                layouts.insert(
+                    o.name.clone(),
+                    ActiveLayout {
+                        idx: o.layout_idx,
+                        name: name.clone(),
+                    },
+                );
+            }
+        }
+        if service.monitor_layouts.get() != layouts {
+            service.monitor_layouts.set(layouts);
+        }
+    }
     // Workspace lifecycle events (Create / Destroy) so widget watchers
     // light up. Compare ID sets between prev/next; emit per added or
     // removed tag. mshell config locks `tag_count = 9`, so in steady
@@ -1237,6 +1258,7 @@ mod apply_tests {
             monitor_tags: Reactive::new(Default::default()),
             config_errors: Reactive::new(Vec::new()),
             active_layout: Reactive::new(None),
+            monitor_layouts: Reactive::new(Default::default()),
             fullscreen_outputs: Reactive::new(Vec::new()),
             event_tx,
         }

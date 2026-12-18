@@ -4,7 +4,7 @@ use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetControll
 use mshell_config::schema::menu_widgets::ContainerConfig;
 use mshell_config::schema::position::Orientation;
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
-use relm4::{ComponentParts, ComponentSender, SimpleComponent, gtk};
+use relm4::{gtk, ComponentParts, ComponentSender, SimpleComponent};
 
 pub(crate) struct ContainerModel {
     widget_controllers: Vec<Box<dyn GenericWidgetController>>,
@@ -24,6 +24,7 @@ pub(crate) enum ContainerOutput {}
 pub(crate) struct ContainerInit {
     pub config: ContainerConfig,
     pub menu_sender: ComponentSender<MenuModel>,
+    pub monitor: String,
 }
 
 #[relm4::component(pub)]
@@ -76,6 +77,7 @@ impl SimpleComponent for ContainerModel {
                 &params.menu_sender,
                 // Container previews keep the compact (paged) weather.
                 false,
+                &params.monitor,
             );
             widget_controllers.push(controller);
         }
