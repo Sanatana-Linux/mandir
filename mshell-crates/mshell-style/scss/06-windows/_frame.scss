@@ -1,7 +1,15 @@
-.frame-window {
+// `window.background` from the GTK theme has higher specificity than a bare
+// class selector, so the strips' hidden state must be cleared explicitly:
+// otherwise the transparent frame surfaces paint an opaque gray band over
+// the top/bottom of windows while the bars are auto-hidden.
+window.frame-window {
   background-color: transparent;
+  background-image: none;
+  box-shadow: none;
 }
 
-.frame-spacer-window {
+window.frame-spacer-window {
   background-color: #00000001;
+  background-image: none;
+  box-shadow: none;
 }

@@ -1192,7 +1192,44 @@ mod imp {
             widget.connect_realize(|w| {
                 w.imp().last_region_hash.set(0);
                 w.imp().fresh_surface.set(true);
+                let weak = w.downgrade();
+                glib::idle_add_local_once(move || {
+                    if let Some(widget) = weak.upgrade() {
+                        widget.imp().refresh_input_region_now();
+                    }
+                });
             });
+
+            // GTK's own surface map/initial commit can reset the input
+            // region; resend it once the widget is actually mapped.
+            widget.connect_map(|w| {
+                let weak = w.downgrade();
+                glib::idle_add_local_once(move || {
+                    if let Some(widget) = weak.upgrade() {
+                        widget.imp().refresh_input_region_now();
+                    }
+                });
+            });
+
+            // Allocation changes (e.g. a hidden bar strip growing to its
+            // full surface height after the bar is measured) must resend
+            // the input region with the new widget height. Relying on the
+            // debounced snapshot update alone can miss the final size — the
+            // old 1x1 region then rejects edge hover.
+            for prop in ["width", "height"] {
+                let weak = widget.downgrade();
+                widget.connect_notify_local(Some(prop), move |_, _| {
+                    let Some(widget) = weak.upgrade() else {
+                        return;
+                    };
+                    let weak = widget.downgrade();
+                    glib::idle_add_local_once(move || {
+                        if let Some(widget) = weak.upgrade() {
+                            widget.imp().refresh_input_region_now();
+                        }
+                    });
+                });
+            }
 
             widget.connect_notify(Some("css-classes"), |w, _| {
                 w.imp().invalidate_css_cache();
@@ -1246,6 +1283,14 @@ mod imp {
                 } else {
                     paint_frame(&cr, &style, total_width, total_height, &viewport);
                 }
+            } else if self.hover_edge.get().is_some() {
+                // Hidden bar strip: GTK skips attaching a wl_buffer to a
+                // fully unpainted layer surface, and a buffer-less surface is
+                // invisible to compositor hit-testing (no edge hover at
+                // login). A single 1/255-alpha pixel forces the buffer
+                // commit while remaining visually imperceptible.
+                let dot = gtk::graphene::Rect::new(0.0, 0.0, 1.0, 1.0);
+                snapshot.append_color(&gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 1.0 / 255.0), &dot);
             }
 
             self.schedule_input_region_update(RegionArgs {
@@ -1329,6 +1374,37 @@ mod imp {
                     imp.update_input_region(&args);
                 });
             self.pending_region_timeout.replace(Some(id));
+        }
+
+        /// Recompute and submit the input region from the widget's current
+        /// allocation and viewport right now (no debounce, no hash skip).
+        pub(super) fn refresh_input_region_now(&self) {
+            let widget = self.obj();
+            let w = widget.width();
+            let h = widget.height();
+            if w <= 0 || h <= 0 {
+                return;
+            }
+            let Some(native) = widget.native() else {
+                return;
+            };
+            let Some(surface) = native.surface() else {
+                return;
+            };
+            let style = self.get_resolved_style();
+            let viewport = self.viewport.borrow().clone();
+            let (total_width, total_height) = viewport.output.unwrap_or((w as f64, h as f64));
+            let region = surface_input_region(
+                &style,
+                total_width,
+                total_height,
+                &viewport,
+                w,
+                h,
+                self.hover_edge.get(),
+            );
+            self.last_region_hash.set(region_hash(&region));
+            surface.set_input_region(Some(&region));
         }
 
         fn update_input_region(&self, args: &RegionArgs) {

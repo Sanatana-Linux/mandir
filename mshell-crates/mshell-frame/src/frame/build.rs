@@ -56,10 +56,15 @@ impl Frame {
         BarModel::builder()
             .launch(BarInit { bar_type, monitor })
             .forward(sender.input_sender(), move |msg| match msg {
-                BarOutput::ReserveHeight { reserve, band } => FrameInput::SpacerReserve {
+                BarOutput::ReserveHeight {
+                    reserve,
+                    band,
+                    full,
+                } => FrameInput::SpacerReserve {
                     is_top: matches!(bar_type, BarType::Top),
                     height: reserve,
                     band,
+                    full,
                 },
                 BarOutput::ClockClicked => FrameInput::ToggleMenu(MenuId::Clock),
                 BarOutput::CatwalkClicked => FrameInput::ToggleMenu(MenuId::CpuDashboard),

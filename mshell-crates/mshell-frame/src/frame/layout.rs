@@ -323,6 +323,7 @@ impl Frame {
         is_top: bool,
         height: i32,
         band: i32,
+        full: i32,
     ) {
         let spacer = if is_top {
             &self.top_spacer
@@ -354,7 +355,8 @@ impl Frame {
                 .frame_draw_widget
                 .update_style(|s| s.bottom_thickness = band as f64);
         }
-        self.strips.set_band(is_top, f64::from(band));
+        self.strips
+            .set_band(is_top, f64::from(band), f64::from(full));
     }
 }
 

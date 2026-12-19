@@ -162,7 +162,7 @@ pub(crate) struct BarModel {
     full_height: i32,
     /// Last value emitted via `BarOutput::ReserveHeight`, to dedupe
     /// redundant emits (init `-1` so the first real value always sends).
-    last_reserved: (i32, i32),
+    last_reserved: (i32, i32, i32),
     /// Bar show/hide slide duration (ms), live from `bars.slide_duration_ms`.
     /// Match it to mandir's `animation_duration_move` so the slide and the
     /// window resize stay glued. 0 = instant.
@@ -240,6 +240,10 @@ pub(crate) enum BarOutput {
     ReserveHeight {
         reserve: i32,
         band: i32,
+        /// Measured natural height of the bar content, even while hidden.
+        /// The strip keeps its surface at `full + overhang` so hiding never
+        /// resizes the layer surface (avoids stale bottom-edge geometry).
+        full: i32,
     },
     ClockClicked,
     CatwalkClicked,
@@ -646,7 +650,7 @@ impl Component for BarModel {
             auto_hide_delay_ms,
             hide_gen: 0,
             full_height: 0,
-            last_reserved: (-1, -1),
+            last_reserved: (-1, -1, -1),
             slide_duration_ms: config_manager()
                 .config()
                 .bars()
@@ -927,6 +931,19 @@ impl Component for BarModel {
         let visible = self.enabled
             && !self.is_widgetless()
             && (self.revealed || self.hovered || self.popup_held);
+        // A hidden bar must paint nothing: its own background (frameless
+        // panel fill, island pills, theme defaults) would otherwise remain as
+        // an opaque band over windows while auto-hidden. Opacity 0 removes
+        // the whole subtree from the render without changing its measured
+        // size, so the reserve/full-height math below is unaffected.
+        widgets
+            .bar_center
+            .set_opacity(if visible { 1.0 } else { 0.0 });
+        if visible {
+            widgets.bar_center.remove_css_class("concealed");
+        } else {
+            widgets.bar_center.add_css_class("concealed");
+        }
         let natural = widgets.bar_center.measure(gtk::Orientation::Vertical, -1).1;
         if natural > 0 {
             self.full_height = natural;
@@ -941,9 +958,14 @@ impl Component for BarModel {
         } else {
             0
         };
-        if (reserve, band) != self.last_reserved {
-            self.last_reserved = (reserve, band);
-            let _ = sender.output(BarOutput::ReserveHeight { reserve, band });
+        let full = self.full_height;
+        if (reserve, band, full) != self.last_reserved {
+            self.last_reserved = (reserve, band, full);
+            let _ = sender.output(BarOutput::ReserveHeight {
+                reserve,
+                band,
+                full,
+            });
         }
     }
 }

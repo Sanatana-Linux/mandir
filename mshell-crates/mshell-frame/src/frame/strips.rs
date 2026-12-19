@@ -17,6 +17,10 @@ use std::rc::Rc;
 struct StripState {
     top_band: Cell<f64>,
     bottom_band: Cell<f64>,
+    /// Measured full bar heights (known even while hidden), so each strip
+    /// window keeps a constant surface height across hover show/hide.
+    top_full: Cell<f64>,
+    bottom_full: Cell<f64>,
     top_strip_height: Cell<f64>,
     bottom_strip_height: Cell<f64>,
     overhang: Cell<i32>,
@@ -117,6 +121,9 @@ fn bar_strip(
     bar_box.append(bar);
     let filler = gtk::Box::new(gtk::Orientation::Vertical, 0);
     filler.set_can_target(false);
+    // Absorb the unused strip height while the bar is hidden so the 1 px
+    // bar box stays pinned to the screen edge (top or bottom).
+    filler.set_vexpand(true);
     if edge == StripEdge::Top {
         content.append(&bar_box);
         content.append(&filler);
@@ -199,6 +206,8 @@ impl EdgeStrips {
             state: StripState {
                 top_band: Cell::new(0.0),
                 bottom_band: Cell::new(0.0),
+                top_full: Cell::new(0.0),
+                bottom_full: Cell::new(0.0),
                 top_strip_height: Cell::new(0.0),
                 bottom_strip_height: Cell::new(0.0),
                 overhang: Cell::new(edge_overhang(defaults.border_radius, defaults.border_width)),
@@ -259,7 +268,7 @@ impl EdgeStrips {
             strips.geometry_handler.replace(Some(id));
         }
 
-        for window in &strips.windows {
+        for window in &strips.windows[..2] {
             window.set_visible(true);
         }
         strips.relayout();
@@ -274,16 +283,35 @@ impl EdgeStrips {
         let overhang = self.state.overhang.get();
         let top_band = self.state.top_band.get().ceil() as i32;
         let bottom_band = self.state.bottom_band.get().ceil() as i32;
+        let top_full = self.state.top_full.get().ceil() as i32;
+        let bottom_full = self.state.bottom_full.get().ceil() as i32;
         let top_on = top_band > 0;
         let bottom_on = bottom_band > 0;
-        self.top_filler
-            .set_height_request(if top_on { overhang } else { 0 });
-        self.bottom_filler
-            .set_height_request(if bottom_on { overhang } else { 0 });
-        self.top_content
-            .set_height_request(if top_on { top_band + overhang } else { 0 });
-        self.bottom_content
-            .set_height_request(if bottom_on { bottom_band + overhang } else { 0 });
+        self.top_filler.set_height_request(overhang);
+        self.bottom_filler.set_height_request(overhang);
+        // The strip surface keeps the full bar height (plus the frame
+        // overhang) while hidden too: the hidden bar content collapses to
+        // its 1 px hover box pinned to the screen edge, and the filler
+        // absorbs the rest. Keeping the layer surface size constant means
+        // hover show/hide never resizes the surface (no layer-map geometry
+        // lag that shifts the bottom edge's pointer-local coordinates or
+        // leaves an opaque band over windows).
+        let top_height = if top_full > 0 {
+            top_full + overhang
+        } else if top_on {
+            top_band + overhang
+        } else {
+            1
+        };
+        let bottom_height = if bottom_full > 0 {
+            bottom_full + overhang
+        } else if bottom_on {
+            bottom_band + overhang
+        } else {
+            1
+        };
+        self.top_content.set_height_request(top_height);
+        self.bottom_content.set_height_request(bottom_height);
         let side = if self.frame_enabled.get() && (top_on || bottom_on) {
             self.state.side_width.get()
         } else {
@@ -361,6 +389,13 @@ impl EdgeStrips {
         self.bottom_draw.set_viewport(vps.bottom);
         self.left_draw.set_viewport(vps.left);
         self.right_draw.set_viewport(vps.right);
+        // A hidden strip paints no frame band, so its viewport often does
+        // not change when the window's height shrinks/grows. Repaint
+        // unconditionally on layout changes: GTK only commits a new
+        // wl_buffer (with the window's current, full strip size) when the
+        // widget is drawn. Without this the compositor keeps seeing the
+        // tiny initial buffer, and edge hit-testing misses the strip.
+        self.queue_draw();
     }
 
     pub(super) fn set_mode(&self, mode: PieceMode) {
@@ -381,11 +416,17 @@ impl EdgeStrips {
     }
 
     /// The bars' reserved height drives the painted band, as on the overlay.
-    pub(super) fn set_band(&self, is_top: bool, height: f64) {
+    pub(super) fn set_band(&self, is_top: bool, height: f64, full: f64) {
         if is_top {
             self.state.top_band.set(height);
+            if full > 0.0 {
+                self.state.top_full.set(full);
+            }
         } else {
             self.state.bottom_band.set(height);
+            if full > 0.0 {
+                self.state.bottom_full.set(full);
+            }
         }
         self.sync_draw_states();
         self.apply_sizes();

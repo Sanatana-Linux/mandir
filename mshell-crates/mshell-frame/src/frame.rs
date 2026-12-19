@@ -752,8 +752,9 @@ impl Component for Frame {
                 is_top,
                 height,
                 band,
+                full,
             } => {
-                self.spacer_reserve(widgets, is_top, height, band);
+                self.spacer_reserve(widgets, is_top, height, band, full);
             }
             FrameInput::ToggleAppLauncherMenuWithTab(tab) => {
                 // If the launcher is already visible AND already
