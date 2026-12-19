@@ -98,7 +98,14 @@ impl MandirState {
     /// supplied, whose title also matches. Used by
     /// `toggle_named_scratchpad` to locate an already-running instance
     /// before deciding whether to spawn a new one.
-    fn find_client_by_id_or_title(&self, name: Option<&str>, title: Option<&str>) -> Option<usize> {
+    /// `monitor`: when `Some`, only clients on that monitor match, so each
+    /// output keeps its own instance of a named scratchpad.
+    fn find_client_by_id_or_title(
+        &self,
+        name: Option<&str>,
+        title: Option<&str>,
+        monitor: Option<usize>,
+    ) -> Option<usize> {
         // Use the same regex matcher the windowrule machinery uses so
         // bind authors can write `clipse`, `^clipse$`, or `clip(se|board)`
         // and get consistent semantics. The earlier `.contains()`
@@ -114,6 +121,9 @@ impl MandirState {
         let name_pat = name.unwrap_or("");
         let title_pat = title.unwrap_or("");
         for (idx, c) in self.clients.iter().enumerate() {
+            if monitor.is_some_and(|m| c.monitor != m) {
+                continue;
+            }
             let app_match = if name_pat.is_empty() {
                 true
             } else {
@@ -354,7 +364,12 @@ impl MandirState {
         title: Option<&str>,
         spawn: Option<&str>,
     ) {
-        let target = self.find_client_by_id_or_title(name, title);
+        // Per-monitor scratchpads (default, `scratchpad_cross_monitor = 0`):
+        // look only on the focused monitor, so a monitor without its own
+        // instance spawns one instead of toggling another monitor's window.
+        // A new window maps on the focused monitor, so the next press finds it.
+        let scope = (!self.config.scratchpad_cross_monitor).then(|| self.focused_monitor());
+        let target = self.find_client_by_id_or_title(name, title, scope);
         let Some(idx) = target else {
             // No matching client — spawn the launcher command if the
             // user supplied one. The just-launched client will land
