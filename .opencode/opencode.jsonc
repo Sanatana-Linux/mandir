@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Project-scoped mandir configuration. Paths in `instructions` are resolved
+  // from the project root (/etc/nixos/external/mandir).
+  "instructions": [
+    "AGENTS.md",
+    ".opencode/rules/rust-workspace.md",
+    ".opencode/rules/nix-build.md",
+    ".opencode/rules/mshell-gtk-scss.md",
+    ".opencode/rules/testing-and-gates.md",
+    ".opencode/rules/docs-and-config.md"
+  ],
+
+  "skills": ["./.opencode/skills"],
+
+  "references": {
+    "mandir-docs": {
+      "path": "../docs",
+      "description": "mandir design and reference docs (mkdocs): configuration, IPC, layouts, HDR/scripting design, contributor guides."
+    }
+  }
+}
