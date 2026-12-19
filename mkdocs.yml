@@ -21,6 +21,7 @@ docs_dir: docs
 # superpowers/ plans and specs) which are not user documentation.
 exclude_docs: |
   README.md
+  AGENTS.md
   agents/
   superpowers/
 

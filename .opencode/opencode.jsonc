@@ -15,6 +15,10 @@
   "skills": ["./.opencode/skills"],
 
   "references": {
+    "context": {
+      "path": "./context",
+      "description": "Durable project context — architecture, conventions, theory, and inferred decisions for mandir."
+    },
     "mandir-docs": {
       "path": "../docs",
       "description": "mandir design and reference docs (mkdocs): configuration, IPC, layouts, HDR/scripting design, contributor guides."
