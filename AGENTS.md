@@ -8,7 +8,7 @@ Wayland tiling compositor (Rust + Smithay) and the `mshell` GTK4 desktop shell, 
 
 - **Language:** Rust, edition 2024, `rust-version = 1.93` (`rust-toolchain.toml` pins the toolchain)
 - **Compositor:** `mandir` — Smithay, udev + winit backends, custom GLES render elements (borders, shadows, blur, HDR scaffolding), hand-rolled Wayland protocols, Rhai scripting
-- **Shell:** `mshell` — GTK4 + Relm4 + `gtk4-layer-shell` 0.11, style in SCSS compiled by `grass` in `mshell-style/build.rs`
+- **Shell:** `mshell` — GTK4 + Relm4 + `gtk4-layer-shell` 0.8, style in SCSS compiled by `grass` in `mshell-style/build.rs`
 - **Workspace tools:** `mctl` (IPC + action catalogue), `mshellctl`, `mlogind`, `mgreet`, `mlock`, `mpower`, `mpicker`, `mwizard`, `mvpn`, `start-mandir`, plugins (`mplugin-sdk` / wasm32-wasip2)
 - **Build/packaging:** Cargo workspace + Nix flake (`flake.nix`, `nix/`), `justfile`, `Cargo.lock` locked builds
 - **Formatting/lint:** `cargo fmt --all`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `alejandra` for Nix, plus repo gates under `scripts/`

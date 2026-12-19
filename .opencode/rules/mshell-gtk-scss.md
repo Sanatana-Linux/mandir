@@ -6,7 +6,7 @@ Project-specific rules for the GTK4/Relm4 shell (`mshell`, `mshell-crates/*`) an
 
 ## GTK / Relm4 Shell
 
-- `mshell` is a GTK4 desktop shell built with Relm4 and `gtk4-layer-shell` 0.11; its helper crates live under `mshell-crates/` (`mshell-frame` owns bars, menus, widgets; `mshell-config` owns schema/defaults; `mshell-style` owns SCSS; `mshell-core` owns the app/IPC).
+- `mshell` is a GTK4 desktop shell built with Relm4 and `gtk4-layer-shell` 0.8; its helper crates live under `mshell-crates/` (`mshell-frame` owns bars, menus, widgets; `mshell-config` owns schema/defaults; `mshell-style` owns SCSS; `mshell-core` owns the app/IPC).
 - The shell is one process for bars/menus/notifications/OSD. A panic or a blocking call on the GTK main thread stalls or kills the bar. Keep slow I/O and polling off the UI thread; the design lint (`scripts/design-lint.sh`, `mshell-frame/DESIGN.md §15`) enforces patterns that must not appear in `mshell-crates/`.
 - `mshell-frame` functions should keep decisions in plain, unit-testable helpers and keep GTK wiring thin. Follow existing Relm4 component/message patterns in the file you are editing.
 - Layer-shell bars are separate top/bottom strip layer surfaces (`mshell-crates/mshell-frame/src/frame/strips.rs`) plus a `frame_spacer` surface that owns the work-area exclusive zone. Auto-hidden bars float over windows and reserve zero space; only bars pinned/always-visible (`revealed`) reserve height (`BarOutput::ReserveHeight { reserve, band, full }`).
