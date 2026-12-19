@@ -287,26 +287,31 @@ impl EdgeStrips {
         let bottom_full = self.state.bottom_full.get().ceil() as i32;
         let top_on = top_band > 0;
         let bottom_on = bottom_band > 0;
-        self.top_filler.set_height_request(overhang);
-        self.bottom_filler.set_height_request(overhang);
-        // The strip surface keeps the full bar height (plus the frame
-        // overhang) while hidden too: the hidden bar content collapses to
-        // its 1 px hover box pinned to the screen edge, and the filler
-        // absorbs the rest. Keeping the layer surface size constant means
-        // hover show/hide never resizes the surface (no layer-map geometry
-        // lag that shifts the bottom edge's pointer-local coordinates or
-        // leaves an opaque band over windows).
-        let top_height = if top_full > 0 {
-            top_full + overhang
-        } else if top_on {
-            top_band + overhang
+        // While a band is shown the strip is bar + overhang (the filler
+        // absorbs the overhang). Hidden, it collapses to the 1 px hover box
+        // pinned to the screen edge by the vexpanding filler: a full-height
+        // transparent strip surface would still get a layer blur under its
+        // whole rect (`blur_layer = 1`), painting a band over the wallpaper
+        // and windows.
+        self.top_filler
+            .set_height_request(if top_on { overhang } else { 0 });
+        self.bottom_filler
+            .set_height_request(if bottom_on { overhang } else { 0 });
+        let top_height = if top_on {
+            if top_full > 0 {
+                top_full + overhang
+            } else {
+                top_band + overhang
+            }
         } else {
             1
         };
-        let bottom_height = if bottom_full > 0 {
-            bottom_full + overhang
-        } else if bottom_on {
-            bottom_band + overhang
+        let bottom_height = if bottom_on {
+            if bottom_full > 0 {
+                bottom_full + overhang
+            } else {
+                bottom_band + overhang
+            }
         } else {
             1
         };
