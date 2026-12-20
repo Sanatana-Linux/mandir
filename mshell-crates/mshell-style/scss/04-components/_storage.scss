@@ -17,6 +17,15 @@
   color: var(--error);
 }
 
+// Embedded in the USB Drives menu (the old top-bar Storage menu merged
+// into it): a hairline separates the removable drives from the Filesystems /
+// cleanup half instead of a second panel header.
+.storage-menu-widget.storage-menu-embedded {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--list-separator);
+}
+
 .storage-row {
   padding: var(--space-2) var(--space-3);
 }

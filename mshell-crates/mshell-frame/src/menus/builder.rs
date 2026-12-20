@@ -289,7 +289,7 @@ pub fn build_widget(
         ),
         MenuWidget::Storage => Box::new(
             StorageMenuWidgetModel::builder()
-                .launch(StorageMenuWidgetInit {})
+                .launch(StorageMenuWidgetInit { embedded: false })
                 .detach(),
         ),
         MenuWidget::FlatpakBackground => Box::new(

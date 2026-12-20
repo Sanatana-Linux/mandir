@@ -62,8 +62,6 @@ bars:
     - Separator
     - HostMonitor
     - Separator
-    - Storage
-    - Separator
     center_widgets:
     - !Spacer 8
     - ActiveWindow

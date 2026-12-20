@@ -65,8 +65,6 @@ impl Default for Bars {
                     BarWidget::Separator,
                     BarWidget::HostMonitor,
                     BarWidget::Separator,
-                    BarWidget::Storage,
-                    BarWidget::Separator,
                 ],
                 center_widgets: vec![
                     BarWidget::Spacer(8),

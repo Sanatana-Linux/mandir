@@ -13,12 +13,15 @@
 //! toasts. udisks asks polkit, so the shell's polkit agent may prompt.
 
 use crate::menus::menu_widgets::panel_header::PanelHeader;
+use crate::menus::menu_widgets::storage::storage_menu_widget::{
+    StorageMenuWidgetInit, StorageMenuWidgetModel,
+};
 use crate::menus::reveal_poll::{RevealGate, watch_stream};
 use crate::removable_drives::{self, Crypt, Drive, DrivesState, Volume};
 use mshell_config::schema::menu_widgets::MenuWidget;
 use mshell_utils::units::bytes as format_size;
 use relm4::gtk::prelude::{BoxExt, ButtonExt, EditableExt, OrientableExt, WidgetExt};
-use relm4::{Component, ComponentParts, ComponentSender, gtk};
+use relm4::{Component, ComponentController, ComponentParts, ComponentSender, gtk};
 
 pub(crate) struct UsbMenuWidgetModel {
     state: DrivesState,
@@ -26,6 +29,9 @@ pub(crate) struct UsbMenuWidgetModel {
     unlocking: Option<String>,
     status_label: gtk::Label,
     content: gtk::Box,
+    /// Storage panel (filesystems + free up space) folded in below the
+    /// removable drives, so the drive dock menu is the one disks surface.
+    _storage: relm4::Controller<StorageMenuWidgetModel>,
 }
 
 #[derive(Debug)]
@@ -83,6 +89,11 @@ impl Component for UsbMenuWidgetModel {
                     set_spacing: 8,
                 },
             },
+
+            #[name = "storage_slot"]
+            gtk::Box {
+                set_orientation: gtk::Orientation::Vertical,
+            },
         }
     }
 
@@ -116,13 +127,18 @@ impl Component for UsbMenuWidgetModel {
             }
         });
 
+        let storage = StorageMenuWidgetModel::builder()
+            .launch(StorageMenuWidgetInit { embedded: true })
+            .detach();
         let model = UsbMenuWidgetModel {
             state: removable_drives::current(),
             unlocking: None,
             status_label: status_label_widget.clone(),
             content: content.clone(),
+            _storage: storage,
         };
         let widgets = view_output!();
+        widgets.storage_slot.append(model._storage.widget());
         crate::menus::list_fit::mark_menu_list(&widgets.fill_list, 480);
         model.rebuild(&sender);
 

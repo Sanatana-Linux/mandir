@@ -53,7 +53,11 @@ pub(crate) enum StorageMenuWidgetInput {
 #[derive(Debug)]
 pub(crate) enum StorageMenuWidgetOutput {}
 
-pub(crate) struct StorageMenuWidgetInit {}
+pub(crate) struct StorageMenuWidgetInit {
+    /// Embedded in the USB Drives menu instead of standing as its own menu:
+    /// hide the duplicate panel header and let the host menu name the section.
+    pub embedded: bool,
+}
 
 #[derive(Debug)]
 pub(crate) enum StorageMenuWidgetCommandOutput {
@@ -131,7 +135,7 @@ impl Component for StorageMenuWidgetModel {
     }
 
     fn init(
-        _params: Self::Init,
+        params: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
@@ -145,6 +149,12 @@ impl Component for StorageMenuWidgetModel {
             s_rescan.input(StorageMenuWidgetInput::Rescan);
         });
         let header_root = header.root().clone();
+        if params.embedded {
+            // Hosted under the USB Drives panel header, which already names
+            // the menu; drop the duplicate title and refresh action row.
+            header_root.set_visible(false);
+            root.add_css_class("storage-menu-embedded");
+        }
         let subtitle = header.subtitle().cloned().unwrap_or_default();
         let fs_list = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let items_list = gtk::Box::new(gtk::Orientation::Vertical, 0);

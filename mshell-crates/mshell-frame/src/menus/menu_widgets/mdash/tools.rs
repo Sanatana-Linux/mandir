@@ -59,12 +59,12 @@ pub(crate) const TOOLS: &[Tool] = &[
         target: ToolTarget::Settings,
     },
     tool("cpu-symbolic", "Monitor", MenuId::CpuDashboard),
+    tool("server-symbolic", "Host Monitor", MenuId::HostMonitor),
     tool(
         "audio-volume-high-symbolic",
         "Audio",
         MenuId::AudioDashboard,
     ),
-    tool("drive-harddisk-symbolic", "Storage", MenuId::Storage),
     tool("dialog-warning-symbolic", "Crashes", MenuId::Crashes),
     tool("camera-video-symbolic", "Privacy", MenuId::Privacy),
     tool("network-wireless-symbolic", "Network", MenuId::Network),
