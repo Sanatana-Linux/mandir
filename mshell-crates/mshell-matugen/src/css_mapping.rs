@@ -232,11 +232,11 @@ pub fn to_mandir_colors(theme: &MatugenTheme) -> String {
          shadowscolor    = {shadow}\n",
         // Focused windows: white; unfocused: #555555 (fixed, independent of
         // the wallpaper palette, per user preference).
-        focus = "0xffffffff".to_string(),
-        border = "0x555555ff".to_string(),
+        focus = "0xffffffff",
+        border = "0x555555ff",
         urgent = mandir(col!(c.error), "ff"),
-        scratch = "0xffffffff".to_string(),
-        floating = "0xffffffff".to_string(),
+        scratch = "0xffffffff",
+        floating = "0xffffffff",
         global = mandir(col!(c.secondary), "ff"),
         overlay = mandir(col!(c.primary_container), "ff"),
         // Window glow: a SUBTLE ambient lift, not a frame. Muted
