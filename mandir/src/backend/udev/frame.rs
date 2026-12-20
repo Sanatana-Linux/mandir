@@ -12,6 +12,7 @@
 //! `render_elements/`, and the offscreen captures (`serve_screencopies`,
 //! `take_pending_*`) in `capture.rs`.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -30,7 +31,7 @@ use smithay::{
 use tracing::{error, warn};
 
 use super::{
-    MandirRenderElement, OutputDevice,
+    BackendData, MandirRenderElement, OutputDevice,
     helpers::output_refresh_duration,
     mirror_element::SharedScene,
     render_elements::{build_mirror_frame, build_output_scene, mirror_source_of},
@@ -496,6 +497,27 @@ fn apply_pending_dpms(outputs: &mut HashMap<crtc::Handle, OutputDevice>, state: 
         state.output_pending.dpms = deferred;
         state.wake_repaint_backend();
     }
+}
+
+/// The startup render pass: paint every output once before the event loop
+/// starts, so the first frame is not blank while waiting for clients.
+pub(super) fn initial_render_pass(backend_data: &RefCell<BackendData>, state: &mut MandirState) {
+    let mut bd = backend_data.borrow_mut();
+    let BackendData {
+        renderer,
+        outputs,
+        drm,
+        mirror_frame_pending,
+        ..
+    } = &mut *bd;
+    render_all_outputs(
+        renderer,
+        outputs,
+        drm,
+        state,
+        mirror_frame_pending,
+        "initial",
+    );
 }
 
 pub(super) fn render_all_outputs(

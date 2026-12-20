@@ -1056,24 +1056,7 @@ pub fn run(
         .map_err(|e| anyhow::anyhow!("udev source: {e}"))?;
 
     // ── 11. Initial render pass ───────────────────────────────────────────────
-    {
-        let mut bd = backend_data.borrow_mut();
-        let BackendData {
-            renderer,
-            outputs,
-            drm,
-            mirror_frame_pending,
-            ..
-        } = &mut *bd;
-        render_all_outputs(
-            renderer,
-            outputs,
-            drm,
-            state,
-            mirror_frame_pending,
-            "initial",
-        );
-    }
+    frame::initial_render_pass(&backend_data, state);
 
     // Now that all outputs have been discovered and registered via
     // setup_connector, publish the topology to wlr-output-management
