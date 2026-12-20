@@ -508,7 +508,10 @@ impl MandirState {
             // pre-rule flicker we deferred to avoid.
             !c.is_initial_map_pending
                 && c.is_visible_on(mon_idx, tagset)
-                && (!is_overview || (!c.is_minimized && !c.is_killing && !c.is_in_scratchpad))
+                && (!is_overview
+                    || (!c.is_minimized
+                        && !c.is_killing
+                        && (!c.is_in_scratchpad || c.is_scratchpad_show)))
         };
 
         let tiled: Vec<usize> = if is_overview {

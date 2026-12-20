@@ -273,7 +273,9 @@ impl MandirState {
                 && !c.is_initial_map_pending
                 && !c.is_minimized
                 && !c.is_killing
-                && !c.is_in_scratchpad
+                // Shown scratchpads take part in the overview like any other
+                // window; a tucked-away one is unmapped and stays out.
+                && (!c.is_in_scratchpad || c.is_scratchpad_show)
                 && i < self.clients.len()
         };
 

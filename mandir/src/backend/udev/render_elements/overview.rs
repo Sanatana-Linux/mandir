@@ -427,7 +427,7 @@ pub(super) fn build_scroller_overview_elements(
                 && !c.is_initial_map_pending
                 && !c.is_minimized
                 && !c.is_killing
-                && !c.is_in_scratchpad
+                && (!c.is_in_scratchpad || c.is_scratchpad_show)
         }) {
             let Some(surface) = client.window.wl_surface() else {
                 continue;

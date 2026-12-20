@@ -587,7 +587,7 @@ impl MandirState {
                 && (c.tags & bit) != 0
                 && !c.is_minimized
                 && !c.is_killing
-                && !c.is_in_scratchpad
+                && (!c.is_in_scratchpad || c.is_scratchpad_show)
                 && contains(c.geom, out_x, out_y)
         });
 
