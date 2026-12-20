@@ -64,11 +64,19 @@ struct SharedState {
 impl SharedState {
     fn fire(&self, result: Result<RegionCommit>) {
         for window in self.windows.borrow().iter() {
+            window.set_visible(false);
             window.close();
         }
-        if let Some(f) = self.on_done.borrow_mut().take() {
-            f(result);
-        }
+        let Some(done) = self.on_done.borrow_mut().take() else {
+            return;
+        };
+        // The overlays unmap asynchronously on the compositor, while the
+        // screencopy backend opens its own connection to grab the frame.
+        // Defer the callback briefly so the selector's scrim is gone before
+        // the capture is requested — the overlay must never be in the shot.
+        glib::timeout_add_local_once(std::time::Duration::from_millis(90), move || {
+            done(result);
+        });
     }
 
     fn is_done(&self) -> bool {
@@ -343,8 +351,9 @@ fn draw_overlay(
     outline: &gdk::RGBA,
     this_output: &str,
 ) {
-    // Dark overlay.
-    cr.set_source_rgba(0.0, 0.0, 0.0, 0.45); // design-lint: allow-colour neutral scrim over arbitrary screen content
+    // Faint scrim: just enough shadow to quiet the desktop behind the drag
+    // (0.10, not 0.45 — the screen stays readable while choosing an area).
+    cr.set_source_rgba(0.0, 0.0, 0.0, 0.10); // design-lint: allow-colour neutral scrim over arbitrary screen content
     cr.rectangle(0.0, 0.0, width as f64, height as f64);
     cr.fill().ok();
 

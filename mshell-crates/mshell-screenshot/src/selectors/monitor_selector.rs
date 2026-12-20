@@ -24,11 +24,17 @@ struct SharedState {
 impl SharedState {
     fn fire(&self, result: Result<String>) {
         for info in self.overlays.borrow().iter() {
+            info.window.set_visible(false);
             info.window.close();
         }
-        if let Some(f) = self.on_done.borrow_mut().take() {
-            f(result);
-        }
+        let Some(done) = self.on_done.borrow_mut().take() else {
+            return;
+        };
+        // Let the compositor unmap the overlays before the screencopy grab
+        // runs on its own connection, so the scrim never lands in the shot.
+        glib::timeout_add_local_once(std::time::Duration::from_millis(90), move || {
+            done(result);
+        });
     }
 
     fn is_done(&self) -> bool {
@@ -228,8 +234,9 @@ fn draw_monitor_overlay(
         cr.rectangle(1.5, 1.5, width as f64 - 3.0, height as f64 - 3.0);
         cr.stroke().ok();
     } else {
-        // Non-hovered: dark overlay.
-        cr.set_source_rgba(0.0, 0.0, 0.0, 0.45); // design-lint: allow-colour neutral scrim over arbitrary screen content
+        // Non-hovered: faint scrim (mostly transparent, just enough noise
+        // reduction to pick the monitor).
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.10); // design-lint: allow-colour neutral scrim over arbitrary screen content
         cr.rectangle(0.0, 0.0, width as f64, height as f64);
         cr.fill().ok();
     }
