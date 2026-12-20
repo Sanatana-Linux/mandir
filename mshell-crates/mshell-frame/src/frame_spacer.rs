@@ -37,11 +37,7 @@ impl Component for FrameSpacerModel {
         #[root]
         gtk::Window {
             add_css_class: "frame-spacer-window",
-            set_default_height: if model.orientation == Orientation::Horizontal {
-                0
-            } else {
-                0
-            },
+            set_default_height: 0,
             set_default_width: if model.orientation == Orientation::Vertical {
                 1
             } else {

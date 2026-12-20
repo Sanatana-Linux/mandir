@@ -60,20 +60,6 @@ const CPU_WARN_PERCENT: u32 = 70;
 const CPU_DANGER_PERCENT: u32 = 90;
 const TEMP_WARN_CELSIUS: i32 = 80;
 const TEMP_DANGER_CELSIUS: i32 = 90;
-/// Semantic temperature label: amber warning tier (--warning).
-const TEMP_LABEL_WARN_CELSIUS: i32 = 75;
-/// Semantic temperature label: red critical tier (--error).
-const TEMP_LABEL_CRITICAL_CELSIUS: i32 = 85;
-
-fn temp_label_class(temp: i32) -> &'static str {
-    if temp >= TEMP_LABEL_CRITICAL_CELSIUS {
-        "metric-critical"
-    } else if temp >= TEMP_LABEL_WARN_CELSIUS {
-        "metric-warning"
-    } else {
-        ""
-    }
-}
 
 fn severity_class(cpu: u32, temp: i32) -> &'static str {
     let cpu_state = if cpu >= CPU_DANGER_PERCENT {
@@ -898,25 +884,6 @@ impl CpuDashboardMenuWidgetModel {
         } else {
             (self.swap_used_kb as f64) / (self.swap_total_kb as f64)
         }
-    }
-
-    /// Mean temperature across all hwmon sensors, rounded to °C. 0 when
-    /// no sensors (the line is hidden in that case anyway).
-    fn avg_temp(&self) -> i32 {
-        if self.temps.is_empty() {
-            return 0;
-        }
-        let sum: i32 = self.temps.iter().map(|(_, c)| *c).sum();
-        sum / self.temps.len() as i32
-    }
-
-    /// Mean fan speed across all hwmon fans, rounded to RPM.
-    fn avg_fan(&self) -> u32 {
-        if self.fans.is_empty() {
-            return 0;
-        }
-        let sum: u64 = self.fans.iter().map(|(_, rpm)| *rpm as u64).sum();
-        (sum / self.fans.len() as u64) as u32
     }
 }
 

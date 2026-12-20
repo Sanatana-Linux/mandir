@@ -8,7 +8,6 @@ use super::hw_info::HwInfo;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum StepKind {
     Welcome,
-    Theme,
     Keyboard,
     Touchpad,
     Wifi,
@@ -25,7 +24,6 @@ impl StepKind {
     pub(crate) fn child_name(self) -> &'static str {
         match self {
             StepKind::Welcome => "0",
-            StepKind::Theme => "1",
             StepKind::Keyboard => "2",
             StepKind::Touchpad => "3",
             StepKind::Wifi => "4",
@@ -41,7 +39,6 @@ impl StepKind {
     pub(crate) fn label(self) -> &'static str {
         match self {
             StepKind::Welcome => "Profile",
-            StepKind::Theme => "Theme",
             StepKind::Keyboard => "Keyboard",
             StepKind::Touchpad => "Touchpad",
             StepKind::Wifi => "Wi-Fi",
@@ -120,9 +117,13 @@ mod tests {
         assert!(!s.contains(&StepKind::Wifi), "no wifi card");
         assert!(!s.contains(&StepKind::Power), "no battery");
         assert!(!s.contains(&StepKind::Display), "single monitor");
-        // The Theme step was removed: the shell is hard-wired to the
-        // Sanatana Linux scheme, so a theme pick changed nothing.
-        assert!(!s.contains(&StepKind::Theme), "theme step is dead");
+        // The Theme step was removed from the flow altogether: the shell is
+        // hard-wired to the Sanatana Linux scheme, so a theme pick changed
+        // nothing.
+        assert!(
+            s.iter().all(|k| k.child_name() != "1"),
+            "theme step is dead"
+        );
     }
 
     #[test]

@@ -565,9 +565,9 @@ impl Component for MandirDockItemModel {
                 // read as "left the bar" and auto-hide it (dismissing the
                 // menu mid-click). Released on every popdown path.
                 if let Some(bar) = self.bar_sender.clone() {
-                    let _ = bar.input(crate::bars::bar::BarInput::SetPopupHeld(true));
+                    bar.input(crate::bars::bar::BarInput::SetPopupHeld(true));
                     popover.connect_closed(move |_| {
-                        let _ = bar.input(crate::bars::bar::BarInput::SetPopupHeld(false));
+                        bar.input(crate::bars::bar::BarInput::SetPopupHeld(false));
                     });
                 }
                 popover.popup();

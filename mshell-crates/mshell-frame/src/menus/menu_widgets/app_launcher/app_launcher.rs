@@ -177,9 +177,6 @@ pub(crate) enum AppLauncherInput {
     /// User pressed Enter on a specific row (via mouse click or
     /// Tab+Enter on the focused row). Carries the row id.
     ActivateRow(String),
-    /// Alt+N — activate the row with quick_key = N. Carries the
-    /// digit (1..=9) so the handler can find the matching row.
-    QuickActivate(u8),
     /// Tab — cycle to the next provider category (Apps → Actions →
     /// Search → Help → All → …). `delta` is +1 or -1.
     CycleCategory(i32),
@@ -1072,17 +1069,6 @@ impl Component for AppLauncherModel {
             }
             AppLauncherInput::ActivateRow(id) => {
                 self.activate_id(&id, /*alt=*/ false);
-            }
-            AppLauncherInput::QuickActivate(n) => {
-                // Activate the row whose quick_key matches N (1..9).
-                let target = self
-                    .results
-                    .iter()
-                    .find(|d| d.quick_key == n.to_string())
-                    .map(|d| d.item.id.clone());
-                if let Some(id) = target {
-                    self.activate_id(&id, /*alt=*/ false);
-                }
             }
             AppLauncherInput::CycleCategory(delta) => {
                 let new_label = self.runtime.borrow_mut().cycle_category(delta);
