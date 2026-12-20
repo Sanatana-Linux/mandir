@@ -2,8 +2,14 @@
   color: var(--outline);
 }
 
-.screenshot-overlay {
-  background: transparent;
+// `window.background` from the GTK theme outranks a bare class selector, so
+// the selector window painted an opaque theme fill under the 45% scrim and
+// read as a solid black overlay. Scope to the window node and clear the
+// fill, image and shadow so only the scrim drawn by `draw_overlay` shows.
+window.screenshot-overlay {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
 }
 
 // Pinned capture (mshell-screenshot/src/pin.rs): a floating piece of the
