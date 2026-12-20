@@ -227,11 +227,17 @@
     // to fit that content instead of clipping it.
     padding: 0 var(--space-3);
     border-radius: var(--bar-button-radius);
-    // Resting fill: a bar button reads as a button before the pointer arrives.
-    // It used to be transparent, so the padding and shape were invisible until
-    // hover and only the focused dock item looked like a button.
-    background-color: color-mix(in srgb, var(--on-surface) 7%, transparent);
-    transition: background-color var(--motion-fast) var(--ease-standard);
+    // Resting pane: one raised Solid Glass surface on the pill root itself —
+    // the SAME element and corner the hover/active wash uses. A lighter fill
+    // than the old 7% wash plus the control rim / edge ring / contact shadow
+    // is what makes it read as a button against the bar at a glance. The
+    // background fills the full border box inside that ring.
+    background-color: color-mix(in srgb, var(--on-surface) 12%, transparent);
+    box-shadow: inset 0 1px 0 var(--sg-control-rim),
+        0 0 0 1px var(--sg-edge),
+        0 1px 2px var(--sg-contact);
+    transition: background-color var(--motion-fast) var(--ease-standard),
+        box-shadow var(--motion-fast) var(--ease-standard);
 }
 
 // Containers whose children are the buttons (dock, workspace tags) carry no
@@ -281,29 +287,78 @@
     border-radius: var(--bar-button-radius);
 }
 
-// Dock items: each is its own button with the shared resting fill. The
-// `.bar-pill-std .ok-bar-widget` neutraliser below (0,3,0) used to clear the
-// fill and the hover wash on these, which is why only the selected item
-// (0,4,1) looked like a button. These selectors carry an element name, so
-// they win the tie.
+// Dock items: each is its own button with the shared resting pane (same fill
+// + rim + ring as a bar pill at rest). The `.bar-pill-std .ok-bar-widget`
+// neutraliser below (0,3,0) used to clear the fill and the hover wash on
+// these, which is why only the selected item (0,4,1) looked like a button.
+// These selectors carry an element name, so they win the tie.
 .bar .mandir-dock-item button.ok-bar-widget {
-    background-color: color-mix(in srgb, var(--on-surface) 7%, transparent);
+    background-color: color-mix(in srgb, var(--on-surface) 12%, transparent);
+    box-shadow: inset 0 1px 0 var(--sg-control-rim),
+        0 0 0 1px var(--sg-edge),
+        0 1px 2px var(--sg-contact);
 }
 
 .bar .mandir-dock-item button.ok-bar-widget:hover {
-    background-color: color-mix(in srgb, var(--primary) var(--bar-hover-strength), transparent);
+    background-color: color-mix(in srgb, var(--on-surface) 17%, transparent);
+    box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
 }
 
 .bar .mandir-dock-item button.ok-bar-widget:active {
-    background-color: color-mix(in srgb, var(--primary) 22%, transparent);
+    background-color: color-mix(in srgb, var(--on-surface) 22%, transparent);
+    box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
 }
 
-.bar .bar-pill-std:hover {
-    background-color: unquote("color-mix(in srgb, var(--primary) var(--bar-hover-strength), transparent)");
+// Hover / active stay on the same pill root, with the SAME corner radius and
+// a lighter fill: `:not(.islands)` outranks the generic hover rules in
+// _solid_glass.scss (imported after this file) so the pill's hover shadow can
+// no longer land on an inner button or round differently from the rest.
+.bar:not(.islands) .bar-pill-std:hover {
+    background-color: color-mix(in srgb, var(--on-surface) 17%, transparent);
+    box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+    border-radius: var(--bar-button-radius);
 }
 
-.bar .bar-pill-std:active {
-    background-color: unquote("color-mix(in srgb, var(--primary) 22%, transparent)");
+.bar:not(.islands) .bar-pill-std:active {
+    background-color: color-mix(in srgb, var(--on-surface) 22%, transparent);
+    box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+    border-radius: var(--bar-button-radius);
+}
+
+// Inner buttons / surfaces inside a pill paint nothing at all — the root is
+// the single surface — and keep the pill's corner so no stray inner rounding
+// peeks out.
+.bar:not(.islands) .bar-pill-std .ok-bar-widget,
+.bar:not(.islands) .bar-pill-std .ok-bar-widget:hover,
+.bar:not(.islands) .bar-pill-std .ok-bar-widget:active,
+.bar:not(.islands) .bar-pill-std .ok-bar-widget > button,
+.bar:not(.islands) .bar-pill-std .ok-bar-widget > button:hover,
+.bar:not(.islands) .bar-pill-std .ok-bar-widget > button:active,
+.bar:not(.islands) .bar-pill-std > button,
+.bar:not(.islands) .bar-pill-std > button:hover,
+.bar:not(.islands) .bar-pill-std > button:active {
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: var(--bar-button-radius);
+}
+
+// Hidden Bar (the "..." drawer). The folded widget is a container of buttons,
+// so it carries no pane of its own — neither at rest nor while hovered — and
+// the revealed applets sit on a darker strip than the rest of the bar, so the
+// unfolded drawer reads as one recessed tray.
+.bar .bar-pill-std.hidden-bar,
+.bar .bar-pill-std.hidden-bar:hover,
+.bar .bar-pill-std.hidden-bar:active {
+    background-color: transparent;
+    box-shadow: none;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.bar .hidden-bar-items {
+    background-color: var(--surface-container-lowest);
+    border-radius: var(--bar-button-radius);
+    padding: 0 var(--space-2);
 }
 
 // Islands: the pill root is an opaque themed surface; the hover composites the
