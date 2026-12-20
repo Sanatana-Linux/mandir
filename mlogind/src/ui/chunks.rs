@@ -137,15 +137,15 @@ impl Chunks {
         if show_clock {
             used += clock_h + gap;
         }
-        let show_status = used + gap + 1 <= avail; // gap + status, between card & chips
+        let show_status = used + gap < avail; // gap + status, between card & chips
         if show_status {
             used += gap + 1;
         }
-        let show_date = show_clock && used + gap + 1 <= avail;
+        let show_date = show_clock && used + gap < avail;
         if show_date {
             used += gap + 1;
         }
-        let show_greeting = show_clock && used + gap + 1 <= avail;
+        let show_greeting = show_clock && used + gap < avail;
         if show_greeting {
             used += gap + 1;
         }
@@ -166,7 +166,7 @@ impl Chunks {
         let top_pad = if fh >= 36 {
             free / 2
         } else {
-            (free * SPACE_ABOVE / (SPACE_ABOVE + SPACE_BELOW)) as u32
+            free * SPACE_ABOVE / (SPACE_ABOVE + SPACE_BELOW)
         } as u16;
         let mut y = body_top + top_pad;
 
