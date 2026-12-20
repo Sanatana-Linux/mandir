@@ -126,6 +126,11 @@ $tag-accent-roles: primary, secondary, tertiary, error;
   font-weight: 700;
 }
 
+// ── rest (unfilled tags): the same resting fill every other bar button has ─
+.mandir-tag:not(.tag-active):not(.tag-urgent) {
+  background-color: color-mix(in srgb, var(--on-surface) 7%, transparent);
+}
+
 // ── hover (unfilled pills): the canonical primary state-layer ─
 // Same 14 % primary wash every bar pill and menu row uses, so the
 // workspace tags hover with one shared identity (DESIGN.md §7).

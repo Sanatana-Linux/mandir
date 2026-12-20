@@ -18,6 +18,13 @@
   background-color: color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
+// Hover and press on the focused item stay above its resting wash instead of
+// dropping to the plain 14% hover.
+.bar .mandir-dock-item button.ok-bar-widget.dock-item-selected:hover,
+.bar .mandir-dock-item button.ok-bar-widget.dock-item-selected:active {
+  background-color: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
 // Group divider between the pinned apps and the running-only ones.
 .mandir-dock-group-separator {
   background-color: var(--outline-variant);

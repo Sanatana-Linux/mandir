@@ -8,6 +8,9 @@
   --button-min-height: 34px;              // Adwaita standard target
   --button-min-width: 80px;               // labelled action buttons match in a row
   --button-padding: var(--space-1) var(--space-3);
+  // Bar buttons (pills, tags, dock items). --radius-widget (11px) on a 28px
+  // pill is nearly a capsule, so bar buttons use this tighter corner instead.
+  --bar-button-radius: 8px;
   --button-bg: var(--sg-control); // resting fill on page surfaces
   --button-fg: var(--on-surface);
   // Icon-only circular actions (panel-header ⌫ / ⚙, media controls).

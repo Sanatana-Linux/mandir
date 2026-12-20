@@ -226,9 +226,25 @@
     // breathing room around its content (icon / label / cluster) and grows
     // to fit that content instead of clipping it.
     padding: 0 var(--space-3);
-    border-radius: var(--radius-widget);
-    background-color: transparent;
+    border-radius: var(--bar-button-radius);
+    // Resting fill: a bar button reads as a button before the pointer arrives.
+    // It used to be transparent, so the padding and shape were invisible until
+    // hover and only the focused dock item looked like a button.
+    background-color: color-mix(in srgb, var(--on-surface) 7%, transparent);
     transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+// Containers whose children are the buttons (dock, workspace tags) carry no
+// fill or padding of their own; each child button has its own.
+.bar .bar-pill-std.mandir-dock-bar-widget,
+.bar .bar-pill-std.mandir-dock-bar-widget:hover,
+.bar .bar-pill-std.mandir-dock-bar-widget:active,
+.bar .bar-pill-std.mandir-tags-bar-widget,
+.bar .bar-pill-std.mandir-tags-bar-widget:hover,
+.bar .bar-pill-std.mandir-tags-bar-widget:active {
+    background-color: transparent;
+    padding-left: 0;
+    padding-right: 0;
 }
 
 // The tag row's own buttons carry their padding (each tag is a button), so
@@ -262,7 +278,24 @@
 .bar .system-tray-bar-widget button.ok-bar-widget {
     min-height: 28px;
     padding: 0 var(--space-2);
-    border-radius: var(--radius-widget);
+    border-radius: var(--bar-button-radius);
+}
+
+// Dock items: each is its own button with the shared resting fill. The
+// `.bar-pill-std .ok-bar-widget` neutraliser below (0,3,0) used to clear the
+// fill and the hover wash on these, which is why only the selected item
+// (0,4,1) looked like a button. These selectors carry an element name, so
+// they win the tie.
+.bar .mandir-dock-item button.ok-bar-widget {
+    background-color: color-mix(in srgb, var(--on-surface) 7%, transparent);
+}
+
+.bar .mandir-dock-item button.ok-bar-widget:hover {
+    background-color: color-mix(in srgb, var(--primary) var(--bar-hover-strength), transparent);
+}
+
+.bar .mandir-dock-item button.ok-bar-widget:active {
+    background-color: color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .bar .bar-pill-std:hover {
