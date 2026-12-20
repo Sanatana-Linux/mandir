@@ -198,7 +198,7 @@ impl Component for NetworkModel {
                     gtk::Box {
                         add_css_class: "network-speed-group",
                         set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 6,
+                        set_spacing: 3,
                         set_halign: gtk::Align::Center,
                         set_valign: gtk::Align::Center,
 
@@ -518,11 +518,11 @@ fn apply_visual(
     // pill width stays rock-steady as the digits tick. Kept populated
     // even in Icon mode (hidden) so a mode-flip is instant.
     rx_speed.set_label(&format!(
-        "\u{2193}{:>5}",
+        "\u{2193}{:>4}",
         mshell_utils::units::rate_compact(speed.down_bps)
     ));
     tx_speed.set_label(&format!(
-        "\u{2191}{:>5}",
+        "\u{2191}{:>4}",
         mshell_utils::units::rate_compact(speed.up_bps)
     ));
 

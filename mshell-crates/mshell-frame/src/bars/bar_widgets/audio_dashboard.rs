@@ -252,7 +252,9 @@ impl Component for AudioDashboardModel {
             input_muted,
             output_icon,
             input_icon,
-            mode: DisplayMode::Both,
+            // Bar default is the output level only (icon + %). Right-click
+            // still cycles to the input slot and back to both.
+            mode: DisplayMode::OutputOnly,
             output_watcher_token,
             input_watcher_token,
             _output_devices_token: devices_token,
