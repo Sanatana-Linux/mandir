@@ -78,8 +78,21 @@ pub struct ToastSurfaceModel {
     title: String,
     body: String,
     has_body: bool,
+    /// A Caps/Num Lock toggle: rendered as a compact button-shaped pill in
+    /// the focused-button pane instead of a toast card.
+    lock_keys: bool,
     severity_class: &'static str,
     hide_token: WatcherToken,
+}
+
+/// Whether `event` is a Caps/Num Lock toggle notice (see
+/// `toast_producer::lock_key_toast`).
+fn is_lock_key_event(event: &ToastEvent) -> bool {
+    event.body.is_none()
+        && matches!(
+            event.title.as_str(),
+            "Caps Lock on" | "Caps Lock off" | "Num Lock on" | "Num Lock off"
+        )
 }
 
 #[derive(Debug)]
@@ -122,7 +135,7 @@ impl Component for ToastSurfaceModel {
             #[name = "card"]
             gtk::Box {
                 #[watch]
-                set_css_classes: &["toast-card", model.severity_class],
+                set_css_classes: &model.classes(),
                 set_orientation: gtk::Orientation::Horizontal,
                 set_spacing: 12,
 
@@ -168,6 +181,13 @@ impl Component for ToastSurfaceModel {
         root.set_namespace(Some("mshell-toast"));
         root.set_layer(Layer::Overlay);
         root.set_exclusive_zone(0);
+        // Toast surfaces are purely informational: never request the
+        // keyboard, never accept widget focus and never take a pointer
+        // press. A Caps/Num Lock toast popping up while typing must not
+        // pull the typing focus away from the active window.
+        root.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);
+        root.set_can_focus(false);
+        root.set_can_target(false);
         // Dock per the toast config (edge / corner + margin); the shell
         // re-applies it live on a config change.
         apply_placement(&root);
@@ -197,6 +217,7 @@ impl Component for ToastSurfaceModel {
             title: String::new(),
             body: String::new(),
             has_body: false,
+            lock_keys: false,
             severity_class: ToastSeverity::Calm.class(),
             hide_token: WatcherToken::new(),
         };
@@ -221,7 +242,9 @@ impl Component for ToastSurfaceModel {
     ) {
         match message {
             ToastSurfaceInput::Show(event) => {
+                let lock_keys = is_lock_key_event(&event);
                 self.icon = event.icon;
+                self.lock_keys = lock_keys;
                 self.title = event.title;
                 self.has_body = event.body.is_some();
                 self.body = event.body.unwrap_or_default();
@@ -263,6 +286,16 @@ impl Component for ToastSurfaceModel {
             ToastSurfaceCommandOutput::Hide => {
                 sender.input(ToastSurfaceInput::Hide);
             }
+        }
+    }
+}
+
+impl ToastSurfaceModel {
+    fn classes(&self) -> Vec<&'static str> {
+        if self.lock_keys {
+            vec!["toast-card", "lock-keys"]
+        } else {
+            vec!["toast-card", self.severity_class]
         }
     }
 }
