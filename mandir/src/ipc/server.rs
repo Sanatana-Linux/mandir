@@ -856,6 +856,27 @@ mod tests {
         // Nobody reads `b`; a big payload overruns the kernel send buffer.
         let (a, _b) = UnixStream::pair().unwrap();
         a.set_nonblocking(true).unwrap();
+        // Pin the send buffer small. A host with a large
+        // `net.core.wmem_default` (this desktop sets 30 MiB) would otherwise
+        // accept the whole payload and the test would never see back-pressure.
+        let sndbuf: libc::c_int = 4096;
+        // SAFETY: `a` is a live UnixStream and the option value is a valid
+        // `c_int` of the length passed.
+        let rc = unsafe {
+            libc::setsockopt(
+                std::os::fd::AsRawFd::as_raw_fd(&a),
+                libc::SOL_SOCKET,
+                libc::SO_SNDBUF,
+                std::ptr::addr_of!(sndbuf).cast(),
+                std::mem::size_of::<libc::c_int>() as libc::socklen_t,
+            )
+        };
+        assert_eq!(
+            rc,
+            0,
+            "setsockopt(SO_SNDBUF): {}",
+            std::io::Error::last_os_error()
+        );
         let mut buf = vec![b'x'; 16 * 1024 * 1024];
         let before = buf.len();
         let state = drain_to(&a, &mut buf);
