@@ -1,40 +1,27 @@
-//! Network Console bar pill — port of the noctalia `network`
-//! plugin's bar half.
+//! Network bar pill — port of the noctalia `network` plugin's bar half.
 //!
-//! Render-only widget. Reactive: link state / Wi-Fi / scanned
-//! APs come from `network_service()` (NetworkManager over D-Bus)
-//! — no `nmcli` polling. Click emits `NetworkOutput::Clicked`;
-//! frame toggles `MenuType::Network`. The Wi-Fi list + connect /
-//! disconnect / rescan / radio-toggle actions live in the menu
-//! widget.
+//! Render-only icon pill: a single connection glyph that says what kind of
+//! link is up — the Wi-Fi signal-strength ladder when associated to Wi-Fi,
+//! `network-wired-symbolic` when wired, and the disabled/offline glyphs when
+//! there is no link. Click emits `NetworkOutput::Clicked`; the frame toggles
+//! `MenuType::Network`, where the Wi-Fi list + connect / disconnect / rescan /
+//! radio-toggle actions (and the live throughput graphs) live.
 //!
-//! Live throughput (the `↓ … ↑ …` figure) is read from the shared
-//! `sys_info_service()` (`wayle-sysinfo`) reactive store — per-interface
-//! rx/tx rates, summed across non-loopback links. One service poll feeds
-//! the pill (and any other consumer), so there's no per-pill
-//! `/proc/net/dev` loop here any more.
+//! Reactive: link state / Wi-Fi / scanned APs come from `network_service()`
+//! (NetworkManager over D-Bus) — no `nmcli` polling and no per-pill
+//! `/proc/net/dev` loop.
 
-use futures::StreamExt;
 use mshell_common::WatcherToken;
-use mshell_services::{network_service, sys_info_service};
+use mshell_services::network_service;
 use mshell_utils::network::{spawn_network_watcher, spawn_wifi_watcher, spawn_wired_watcher};
-use relm4::gtk::prelude::{BoxExt, ButtonExt, GestureSingleExt, IsA, OrientableExt, WidgetExt};
+use relm4::gtk::prelude::{ButtonExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use wayle_network::core::access_point::SecurityType;
 use wayle_network::types::connectivity::ConnectionType;
 use wayle_network::types::states::NetworkStatus;
 
-/// Bar-pill display mode. Right-click toggles between the two:
-///   * `Speed` — live `↓ … ↑ …` throughput text (the default).
-///   * `Icon`  — the signal-strength / link-state glyph.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum DisplayMode {
-    Speed,
-    Icon,
-}
-
-/// One throughput sample — bytes/s down + up, computed from the
-/// delta between two `/proc/net/dev` reads.
+/// One throughput sample — bytes/s down + up, shared with the network menu's
+/// traffic graph. The pill itself only draws the connection icon.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct SpeedSample {
     pub(crate) down_bps: u64,
@@ -97,8 +84,6 @@ impl Default for NetworkState {
 #[derive(Debug)]
 pub(crate) struct NetworkModel {
     state: NetworkState,
-    speed: SpeedSample,
-    mode: DisplayMode,
     wifi_watcher_token: WatcherToken,
     wired_watcher_token: WatcherToken,
 }
@@ -107,8 +92,6 @@ pub(crate) struct NetworkModel {
 pub(crate) enum NetworkInput {
     /// Left-click — open the menu.
     Clicked,
-    /// Right-click — flip between Speed / Icon display.
-    ToggleMode,
 }
 
 #[derive(Debug)]
@@ -126,8 +109,6 @@ pub(crate) enum NetworkCommandOutput {
     WifiChanged,
     /// The wired device was (un)plugged — re-arm its sub-watcher.
     WiredChanged,
-    /// A `/proc/net/dev` throughput sample.
-    SpeedSampled(SpeedSample),
 }
 
 #[relm4::component(pub)]
@@ -154,64 +135,14 @@ impl Component for NetworkModel {
                     sender.input(NetworkInput::Clicked);
                 },
 
-                // Two display modes share the slot; `apply_visual`
-                // toggles `set_visible` so exactly one shows. Icon
-                // mode is the signal/wired glyph plus live ↓↑
-                // activity arrows that brighten with traffic; Speed
-                // mode is the `↓ … ↑ …` readout.
-                gtk::Box {
+                // One glyph: Wi-Fi signal-strength ladder while associated
+                // over wireless, the wired glyph on Ethernet, and the
+                // offline/disabled states otherwise. No throughput text.
+                #[name="image"]
+                gtk::Image {
                     set_halign: gtk::Align::Center,
                     set_valign: gtk::Align::Center,
-
-                    #[name="icon_group"]
-                    gtk::Box {
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 3,
-                        set_halign: gtk::Align::Center,
-                        set_valign: gtk::Align::Center,
-
-                        #[name="image"]
-                        gtk::Image {
-                            set_halign: gtk::Align::Center,
-                            set_valign: gtk::Align::Center,
-                        },
-                        #[name="rx_arrow"]
-                        gtk::Image {
-                            set_css_classes: &["network-arrow", "network-rx"],
-                            set_icon_name: Some("go-down-symbolic"),
-                            set_pixel_size: 11,
-                            set_valign: gtk::Align::Center,
-                        },
-                        #[name="tx_arrow"]
-                        gtk::Image {
-                            set_css_classes: &["network-arrow", "network-tx"],
-                            set_icon_name: Some("go-up-symbolic"),
-                            set_pixel_size: 11,
-                            set_valign: gtk::Align::Center,
-                        },
-                    },
-
-                    // Speed mode: per-direction coloured readout —
-                    // ↓ rides the primary accent, ↑ the secondary,
-                    // each dimming when its direction is idle.
-                    #[name="speed_group"]
-                    gtk::Box {
-                        add_css_class: "network-speed-group",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 3,
-                        set_halign: gtk::Align::Center,
-                        set_valign: gtk::Align::Center,
-
-                        #[name="rx_speed"]
-                        gtk::Label {
-                            set_css_classes: &["network-speed-label", "network-rx"],
-                        },
-                        #[name="tx_speed"]
-                        gtk::Label {
-                            set_css_classes: &["network-speed-label", "network-tx"],
-                        },
-                    },
-                }
+                },
             }
         }
     }
@@ -230,54 +161,8 @@ impl Component for NetworkModel {
             || NetworkCommandOutput::WiredChanged,
         );
 
-        // Live throughput — from the shared SysinfoService (per-interface
-        // rx/tx rates), summed across the physical links only
-        // (`netstat::is_virtual`: a VPN tunnel's bytes also cross the
-        // Wi-Fi/Ethernet link, so counting both doubled the reading). `watch()`
-        // yields the current value first, then on every change; one
-        // service poll feeds the pill, so there's no per-pill loop.
-        sender.command(|out, shutdown| async move {
-            let shutdown_fut = shutdown.wait();
-            tokio::pin!(shutdown_fut);
-            let mut stream = sys_info_service().network.watch();
-            loop {
-                tokio::select! {
-                    () = &mut shutdown_fut => break,
-                    next = stream.next() => match next {
-                        Some(ifaces) => {
-                            let mut down = 0u64;
-                            let mut up = 0u64;
-                            for iface in &ifaces {
-                                if mshell_utils::netstat::is_virtual(&iface.interface) {
-                                    continue;
-                                }
-                                down = down.saturating_add(iface.rx_bytes_per_sec);
-                                up = up.saturating_add(iface.tx_bytes_per_sec);
-                            }
-                            let _ = out.send(NetworkCommandOutput::SpeedSampled(SpeedSample {
-                                down_bps: down,
-                                up_bps: up,
-                            }));
-                        }
-                        None => break,
-                    },
-                }
-            }
-        });
-
-        // Right-click → ToggleMode.
-        let gesture = gtk::GestureClick::new();
-        gesture.set_button(gtk::gdk::BUTTON_SECONDARY);
-        let toggle_sender = sender.clone();
-        gesture.connect_pressed(move |_, _, _, _| {
-            toggle_sender.input(NetworkInput::ToggleMode);
-        });
-        root.add_controller(gesture);
-
         let mut model = NetworkModel {
             state: read_network_state(),
-            speed: SpeedSample::default(),
-            mode: DisplayMode::Speed,
             wifi_watcher_token: WatcherToken::new(),
             wired_watcher_token: WatcherToken::new(),
         };
@@ -292,19 +177,7 @@ impl Component for NetworkModel {
         });
 
         let widgets = view_output!();
-        apply_visual(
-            &widgets.image,
-            &widgets.icon_group,
-            &widgets.rx_arrow,
-            &widgets.tx_arrow,
-            &widgets.speed_group,
-            &widgets.rx_speed,
-            &widgets.tx_speed,
-            &root,
-            &model.state,
-            model.speed,
-            model.mode,
-        );
+        apply_visual(&widgets.image, &root, &model.state);
         ComponentParts { model, widgets }
     }
 
@@ -312,12 +185,6 @@ impl Component for NetworkModel {
         match message {
             NetworkInput::Clicked => {
                 let _ = sender.output(NetworkOutput::Clicked);
-            }
-            NetworkInput::ToggleMode => {
-                self.mode = match self.mode {
-                    DisplayMode::Speed => DisplayMode::Icon,
-                    DisplayMode::Icon => DisplayMode::Speed,
-                };
             }
         }
     }
@@ -343,23 +210,8 @@ impl Component for NetworkModel {
                 spawn_wired_watcher(&sender, token, || NetworkCommandOutput::NetworkChanged);
                 self.state = read_network_state();
             }
-            NetworkCommandOutput::SpeedSampled(sample) => {
-                self.speed = sample;
-            }
         }
-        apply_visual(
-            &widgets.image,
-            &widgets.icon_group,
-            &widgets.rx_arrow,
-            &widgets.tx_arrow,
-            &widgets.speed_group,
-            &widgets.rx_speed,
-            &widgets.tx_speed,
-            root,
-            &self.state,
-            self.speed,
-            self.mode,
-        );
+        apply_visual(&widgets.image, root, &self.state);
     }
 }
 
@@ -464,38 +316,7 @@ pub(crate) fn read_network_state() -> NetworkState {
     state
 }
 
-/// Below this bytes/s a direction reads as quiet — its arrow + speed
-/// label gain the `.idle` class (dimmed in SCSS).
-const IDLE_THRESHOLD: u64 = 3000;
-
-fn set_idle<W: IsA<gtk::Widget>>(w: &W, bps: u64) {
-    if bps >= IDLE_THRESHOLD {
-        w.remove_css_class("idle");
-    } else {
-        w.add_css_class("idle");
-    }
-}
-
-#[allow(clippy::too_many_arguments)]
-fn apply_visual(
-    image: &gtk::Image,
-    icon_group: &gtk::Box,
-    rx_arrow: &gtk::Image,
-    tx_arrow: &gtk::Image,
-    speed_group: &gtk::Box,
-    rx_speed: &gtk::Label,
-    tx_speed: &gtk::Label,
-    root: &gtk::Box,
-    s: &NetworkState,
-    speed: SpeedSample,
-    mode: DisplayMode,
-) {
-    // Arrows + speed labels dim when their direction is idle.
-    set_idle(rx_arrow, speed.down_bps);
-    set_idle(tx_arrow, speed.up_bps);
-    set_idle(rx_speed, speed.down_bps);
-    set_idle(tx_speed, speed.up_bps);
-
+fn apply_visual(image: &gtk::Image, root: &gtk::Box, s: &NetworkState) {
     let icon = if !s.available {
         "network-wired-disconnected-symbolic"
     } else {
@@ -512,30 +333,6 @@ fn apply_visual(
         }
     };
     image.set_icon_name(Some(icon));
-
-    // `↓ …` / `↑ …` live throughput, one coloured label each. Each
-    // figure is right-padded to a fixed 5-char field (`{:>5}`) so the
-    // pill width stays rock-steady as the digits tick. Kept populated
-    // even in Icon mode (hidden) so a mode-flip is instant.
-    rx_speed.set_label(&format!(
-        "\u{2193}{:>4}",
-        mshell_utils::units::rate_compact(speed.down_bps)
-    ));
-    tx_speed.set_label(&format!(
-        "\u{2191}{:>4}",
-        mshell_utils::units::rate_compact(speed.up_bps)
-    ));
-
-    match mode {
-        DisplayMode::Speed => {
-            speed_group.set_visible(true);
-            icon_group.set_visible(false);
-        }
-        DisplayMode::Icon => {
-            speed_group.set_visible(false);
-            icon_group.set_visible(true);
-        }
-    }
 
     let tooltip = if let Some(err) = &s.error {
         format!("Network: {err}")
