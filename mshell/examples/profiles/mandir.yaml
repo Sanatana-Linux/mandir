@@ -45,6 +45,14 @@ bars:
     minimum_height: 28
     left_widgets:
     - Separator
+    - Lock
+    - Separator
+    - Power
+    - Separator
+    - AudioDashboard
+    - Separator
+    - Network
+    - Separator
     - CpuDashboard
     - Separator
     - HostMonitor
@@ -79,20 +87,15 @@ bars:
     hidden_widgets:
     - Catwalk
     - Notifications
-    - AudioDashboard
     - Bluetooth
     - Clipboard
-    - Network
-    - Power
     - ControlCenter
     - Privacy
     - Tray
     - Screenshot
-    - KeepAwake
     - Notes
     - Usb
     - Countdown
-    - Lock
     - RecordingIndicator
 menus:
   clipboard_menu:
