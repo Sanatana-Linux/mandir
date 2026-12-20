@@ -724,6 +724,7 @@ impl Dispatch<ext_session_lock_surface_v1::ExtSessionLockSurfaceV1, u32> for Mlo
                 surface.configured = true;
                 surface.width = width;
                 surface.height = height;
+                surface.backdrop_cache = None;
                 surface.needs_redraw = true;
             }
             // Disjoint field borrows, not clones: `surfaces` is taken mutably

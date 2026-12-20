@@ -26,6 +26,9 @@ pub struct MlockSurface {
     pub height: u32,
     pub configured: bool,
     pub needs_redraw: bool,
+    /// Wallpaper, wash and vignette for the current size, rendered once and
+    /// copied into every frame. Cleared whenever the size changes.
+    pub backdrop_cache: Option<Vec<u8>>,
 }
 
 impl MlockSurface {
@@ -44,6 +47,7 @@ impl MlockSurface {
             height: 0,
             configured: false,
             needs_redraw: false,
+            backdrop_cache: None,
         }
     }
 
@@ -108,7 +112,17 @@ impl MlockSurface {
         // Draw via cairo. ImageSurface borrows the buffer; we flush
         // before unmap.
         crate::render::draw_lock_frame(
-            pixels, width, height, stride, seat_state, user, backdrop, avatar, accent, toggles,
+            pixels,
+            width,
+            height,
+            stride,
+            seat_state,
+            user,
+            backdrop,
+            &mut self.backdrop_cache,
+            avatar,
+            accent,
+            toggles,
             info,
         )?;
 

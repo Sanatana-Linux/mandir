@@ -40,6 +40,8 @@ pub struct Palette {
     pub muted: (f64, f64, f64),  // on-surface-variant — secondary text recedes
     pub accent: (f64, f64, f64), // primary — the single accent (input focus)
     pub danger: (f64, f64, f64), // error — failed auth
+    pub card: (f64, f64, f64),   // surface-container-high — the card pane and focused field
+    pub field: (f64, f64, f64),  // surface-container — the resting field
 }
 
 impl Palette {
@@ -50,6 +52,8 @@ impl Palette {
         muted: (0.78, 0.80, 0.86),
         accent: (0.96, 0.97, 0.98),
         danger: (0.95, 0.45, 0.43),
+        card: (0.12, 0.12, 0.17),
+        field: (0.09, 0.09, 0.14),
     };
 }
 
@@ -113,21 +117,25 @@ const AVATAR_RING_W: f64 = 2.0;
 const FONT_FALLBACK: &str = "Noto Sans, sans";
 // Smaller than the old free-floating 88: inside a card the clock no longer has
 // the whole screen to fill, and mgreet's card clock is this size.
-const FONT_CLOCK_PT: i32 = 60;
-const FONT_DATE_PT: i32 = 20;
-const FONT_GREETING_PT: i32 = 18;
-const FONT_STATUS_PT: i32 = 13;
-const FONT_CAPS_PT: i32 = 12;
-const FONT_INFO_PT: i32 = 13;
+const FONT_CLOCK_PX: i32 = 52;
+const FONT_DATE_PX: i32 = 14;
+const FONT_GREETING_PX: i32 = 22;
+const FONT_STATUS_PX: i32 = 13;
+const FONT_CAPS_PX: i32 = 12;
+const FONT_INFO_PX: i32 = 13;
 
 // The glass card that holds the whole auth column, mgreet's shape: greeting,
 // clock and date, a hairline rule, the avatar, the password field, an optional
 // Caps Lock chip, and the status line — one panel, not a stack of free-floating
 // elements over the wallpaper. Only the power chips sit outside it, below.
-const CARD_PAD_X: f64 = 48.0;
-const CARD_PAD_Y: f64 = 40.0;
+// Values are mgreet's `.mgreet-card`: padding 32/36, min-width 380, and the
+// pane radius (--radius-lg, 14).
+const CARD_PAD_X: f64 = 36.0;
+const CARD_PAD_Y: f64 = 32.0;
 const CARD_MIN_W: f64 = 380.0;
-const CARD_RADIUS: f64 = 26.0;
+const CARD_RADIUS: f64 = 14.0;
+// mgreet's `.mgreet-field` radius (--radius-md in the greeter, 11).
+const FIELD_RADIUS: f64 = 11.0;
 const RULE_H: f64 = 1.0;
 
 // Stack gaps — §0.8 spacing scale (4/8/12/16/24/32) so the column keeps a
@@ -207,6 +215,12 @@ fn palette_from_css(css: &str) -> Palette {
         muted: token("on-surface-variant").unwrap_or(fb.muted),
         accent: token("primary").unwrap_or(fb.accent),
         danger: token("error").unwrap_or(fb.danger),
+        card: token("surface-container-high")
+            .or_else(|| token("surface"))
+            .unwrap_or(fb.card),
+        field: token("surface-container")
+            .or_else(|| token("surface"))
+            .unwrap_or(fb.field),
     }
 }
 
@@ -256,6 +270,9 @@ fn toml_palette() -> Option<Palette> {
         muted,
         accent,
         danger,
+        // The legacy file has no container tiers; the surface is the closest.
+        card: bg,
+        field: bg,
     })
 }
 
@@ -300,11 +317,34 @@ pub fn draw_lock_frame(
     seat: &SeatState,
     user: &str,
     backdrop: Option<&crate::wallpaper::Backdrop>,
+    backdrop_cache: &mut Option<Vec<u8>>,
     avatar: Option<&image::RgbaImage>,
     accent: (f64, f64, f64),
     toggles: &crate::config::LockToggles,
     info: &crate::sidecar::LockInfo,
 ) -> Result<()> {
+    let pal = palette();
+
+    // The backdrop never changes while locked, but scaling a ~2K wallpaper to
+    // the output, then painting the wash and vignette, ran on every keystroke
+    // and clock tick. Render it once per surface size and copy it in.
+    if backdrop_cache
+        .as_ref()
+        .is_none_or(|c| c.len() != pixels.len())
+    {
+        *backdrop_cache = Some(render_backdrop(
+            width,
+            height,
+            stride,
+            pixels.len(),
+            backdrop,
+            pal,
+        )?);
+    }
+    if let Some(cached) = backdrop_cache.as_ref() {
+        pixels.copy_from_slice(cached);
+    }
+
     let surface = unsafe {
         ImageSurface::create_for_data_unsafe(
             pixels.as_mut_ptr(),
@@ -315,7 +355,6 @@ pub fn draw_lock_frame(
         )?
     };
     let cr = cairo::Context::new(&surface)?;
-    let pal = palette();
 
     // 1–3. The backdrop, and — over a photograph only — the wash and vignette
     //      that keep the auth column legible against it.
@@ -329,24 +368,7 @@ pub fn draw_lock_frame(
     //      The wash is the palette's darkest surface rather than black, so a
     //      warm theme no longer gets a cold grey screen (DESIGN.md §1, "never
     //      hardcode colours").
-    match backdrop {
-        Some(crate::wallpaper::Backdrop::Image(image)) => {
-            paint_wallpaper_cover(&cr, image, width, height)?;
-            cr.set_source_rgba(pal.dim.0, pal.dim.1, pal.dim.2, DIM_ALPHA);
-            cr.paint().ok();
-            draw_vignette(&cr, width, height, pal.dim);
-        }
-        Some(crate::wallpaper::Backdrop::Solid(colour)) => {
-            cr.set_source_rgb(colour.0, colour.1, colour.2);
-            cr.paint().ok();
-        }
-        // Wallpaper mode with nothing to show. The palette's own surface, which
-        // is already a considered backdrop colour.
-        None => {
-            cr.set_source_rgb(pal.bg.0, pal.bg.1, pal.bg.2);
-            cr.paint().ok();
-        }
-    }
+    //      Painted above from the per-surface cache; see `render_backdrop`.
 
     // 4. Build the (config-gated) text layouts up-front so we can measure the
     //    card BEFORE laying out — it stays balanced no matter which elements
@@ -356,19 +378,19 @@ pub fn draw_lock_frame(
 
     let greeting_layout = toggles.greeting.then(|| {
         let s = format!("{}, {}", greeting_for(now.hour()), display_name(user));
-        layout(&cr, &s, FONT_GREETING_PT, pango::Weight::Medium)
+        layout(&cr, &s, FONT_GREETING_PX, pango::Weight::Bold)
     });
     let clock_layout = layout(
         &cr,
         &now.format("%H:%M").to_string(),
-        FONT_CLOCK_PT,
+        FONT_CLOCK_PX,
         pango::Weight::Light,
     );
     let date_layout = toggles.date.then(|| {
         layout(
             &cr,
             &now.format("%A, %-d %B %Y").to_string(),
-            FONT_DATE_PT,
+            FONT_DATE_PX,
             pango::Weight::Normal,
         )
     });
@@ -383,11 +405,11 @@ pub fn draw_lock_frame(
 
     let caps_visible = seat.caps_lock;
     let caps_chip_h = if caps_visible {
-        FONT_CAPS_PT as f64 * 1.7 + 14.0
+        FONT_CAPS_PX as f64 * 1.7 + 14.0
     } else {
         0.0
     };
-    let status_h = FONT_STATUS_PT as f64 * 1.6;
+    let status_h = FONT_STATUS_PX as f64 * 1.6;
 
     // 5. The footer, inside the card below the status line: a meta line
     //    (layout · weather · notifications · battery), an optional now-playing
@@ -395,18 +417,18 @@ pub fn draw_lock_frame(
     //    corner. Built now so its size folds into the card's.
     let meta_line = footer_meta(seat, toggles, info);
     let meta_layout = (!meta_line.is_empty())
-        .then(|| layout(&cr, &meta_line, FONT_INFO_PT, pango::Weight::Normal));
+        .then(|| layout(&cr, &meta_line, FONT_INFO_PX, pango::Weight::Normal));
     let media_line = (toggles.media && info.has_media()).then(|| now_playing(info));
     let media_layout = media_line
         .as_ref()
-        .map(|s| layout(&cr, s, FONT_INFO_PT, pango::Weight::Medium));
+        .map(|s| layout(&cr, s, FONT_INFO_PX, pango::Weight::Medium));
     let power = PowerRow::build(&cr, seat);
 
     let meta_dim = meta_layout.as_ref().map(|l| l.pixel_size());
     let media_dim = media_layout.as_ref().map(|l| l.pixel_size());
     let meta_w = meta_dim.map_or(0, |d| d.0) as f64;
     let meta_h = meta_dim.map_or(0, |d| d.1) as f64;
-    let media_icon_w = FONT_INFO_PT as f64 * 1.1;
+    let media_icon_w = FONT_INFO_PX as f64 * 1.1;
     let media_gap = 7.0;
     let media_h = media_dim.map_or(0, |d| d.1) as f64;
     let media_w = media_dim.map_or(0.0, |d| media_icon_w + media_gap + d.0 as f64);
@@ -467,7 +489,8 @@ pub fn draw_lock_frame(
 
     // 7. Greeting.
     if let Some(gl) = &greeting_layout {
-        cr.set_source_rgb(pal.muted.0, pal.muted.1, pal.muted.2);
+        // mgreet's `.mgreet-greeting`: on-surface, not the muted tier.
+        cr.set_source_rgb(pal.text.0, pal.text.1, pal.text.2);
         cr.move_to(ccx - greeting_w / 2.0, y);
         pangocairo::functions::show_layout(&cr, gl);
         y += greeting_h + GAP_GREETING_CLOCK;
@@ -520,7 +543,14 @@ pub fn draw_lock_frame(
     } else {
         accent
     };
-    draw_input_pill(&cr, input_x, y, INPUT_W, INPUT_H, border);
+    draw_input_pill(
+        &cr,
+        input_x,
+        y,
+        INPUT_W,
+        INPUT_H,
+        seat.fail_message.is_some().then_some(border),
+    );
 
     // 13. Dots / placeholder, centred in the capsule. The visible-dot count
     //     is capped to what fits inside the pill's padding.
@@ -533,14 +563,16 @@ pub fn draw_lock_frame(
     if visible_dots > 0 {
         let total_dot_w = visible_dots as f64 * (DOT_RADIUS * 2.0 + DOT_SPACING) - DOT_SPACING;
         let mut dx = ccx - total_dot_w / 2.0 + DOT_RADIUS;
-        cr.set_source_rgb(accent.0, accent.1, accent.2);
+        // The field's own ink, as in mgreet's `.mgreet-field` (on-surface).
+        cr.set_source_rgb(pal.text.0, pal.text.1, pal.text.2);
         for _ in 0..visible_dots {
             cr.arc(dx, band_y, DOT_RADIUS, 0.0, std::f64::consts::TAU);
             cr.fill().ok();
             dx += DOT_RADIUS * 2.0 + DOT_SPACING;
         }
     } else {
-        cr.set_source_rgba(accent.0, accent.1, accent.2, 0.35);
+        // Placeholder tone: on-surface-variant at 70%, like mgreet's placeholder.
+        cr.set_source_rgba(pal.muted.0, pal.muted.1, pal.muted.2, 0.70);
         rounded_rect(
             &cr,
             ccx - PLACEHOLDER_PILL_W / 2.0,
@@ -557,7 +589,7 @@ pub fn draw_lock_frame(
     // 14. Caps Lock chip — drawn caps glyph + label.
     if caps_visible {
         y += GAP_FIELD_CAPS;
-        let chip = layout(&cr, "CAPS LOCK", FONT_CAPS_PT, pango::Weight::Medium);
+        let chip = layout(&cr, "CAPS LOCK", FONT_CAPS_PX, pango::Weight::Medium);
         let (cw, ch) = chip.pixel_size();
         let icon_w = ch as f64 * 1.05;
         let icon_gap = 8.0;
@@ -604,7 +636,7 @@ pub fn draw_lock_frame(
             "Type your password".to_string()
         }
     });
-    let layout_status = layout(&cr, &status_text, FONT_STATUS_PT, pango::Weight::Normal);
+    let layout_status = layout(&cr, &status_text, FONT_STATUS_PX, pango::Weight::Normal);
     let (sw, sh) = layout_status.pixel_size();
     if is_lock_hint {
         let icon_w = sh as f64 * 0.95;
@@ -688,6 +720,46 @@ pub fn draw_lock_frame(
 /// The card's meta line: `layout · weather · notifications · battery`, each
 /// piece gated by its `mlock.conf` toggle and by having something to show. What
 /// used to be four separate corner indicators, folded into one quiet row.
+/// The backdrop layer alone (wallpaper, wash, vignette, or a flat colour),
+/// in the same ARgb32 layout and stride as the shm buffer it is copied into.
+fn render_backdrop(
+    width: i32,
+    height: i32,
+    stride: i32,
+    len: usize,
+    backdrop: Option<&crate::wallpaper::Backdrop>,
+    pal: &Palette,
+) -> Result<Vec<u8>> {
+    let surface =
+        ImageSurface::create_for_data(vec![0u8; len], Format::ARgb32, width, height, stride)?;
+    {
+        let cr = cairo::Context::new(&surface)?;
+        match backdrop {
+            Some(crate::wallpaper::Backdrop::Image(image)) => {
+                paint_wallpaper_cover(&cr, image, width, height)?;
+                cr.set_source_rgba(pal.dim.0, pal.dim.1, pal.dim.2, DIM_ALPHA);
+                cr.paint().ok();
+                draw_vignette(&cr, width, height, pal.dim);
+            }
+            Some(crate::wallpaper::Backdrop::Solid(colour)) => {
+                cr.set_source_rgb(colour.0, colour.1, colour.2);
+                cr.paint().ok();
+            }
+            // Wallpaper mode with nothing to show. The palette's own surface,
+            // which is already a considered backdrop colour.
+            None => {
+                cr.set_source_rgb(pal.bg.0, pal.bg.1, pal.bg.2);
+                cr.paint().ok();
+            }
+        }
+    }
+    surface.flush();
+    let data = surface
+        .take_data()
+        .map_err(|e| anyhow::anyhow!("backdrop surface still borrowed: {e}"))?;
+    Ok(data.to_vec())
+}
+
 fn footer_meta(
     seat: &SeatState,
     toggles: &crate::config::LockToggles,
@@ -752,11 +824,12 @@ fn trunc(s: &str) -> String {
 /// terminal banner. Maple Mono NF — like most modern faces — ships Thin through
 /// ExtraBold, and pango falls back to the nearest available weight when it does
 /// not.
-fn layout(cr: &cairo::Context, text: &str, pt: i32, weight: pango::Weight) -> pango::Layout {
+fn layout(cr: &cairo::Context, text: &str, px: i32, weight: pango::Weight) -> pango::Layout {
     let layout = pangocairo::functions::create_layout(cr);
     let mut desc = pango::FontDescription::new();
     desc.set_family(font_family());
-    desc.set_size(pt * pango::SCALE);
+    // Absolute size, so the sizes below are the same CSS pixels mgreet uses.
+    desc.set_absolute_size(f64::from(px) * f64::from(pango::SCALE));
     desc.set_weight(weight);
     layout.set_font_description(Some(&desc));
     layout.set_text(text);
@@ -807,20 +880,28 @@ fn shake_offset(seat: &SeatState) -> f64 {
 /// falloff — worse than none. The two rings separate the card cleanly, which is
 /// the shadow's only real job over an already-blurred backdrop.
 fn draw_card_panel(cr: &cairo::Context, x: f64, y: f64, w: f64, h: f64, pal: &Palette) {
+    // mgreet's `.mgreet-card`: surface-container-high at 55%, a 16% top rim,
+    // a 4% inner hairline and a 6% outer ring, all in on-surface.
+    let (c, t) = (pal.card, pal.text);
     rounded_rect(cr, x, y, w, h, CARD_RADIUS);
-    cr.set_source_rgba(pal.dim.0, pal.dim.1, pal.dim.2, 0.66);
+    cr.set_source_rgba(c.0, c.1, c.2, 0.55);
     cr.fill().ok();
 
-    // Outer hairline, just outside the fill: a darker seam so the card reads as
-    // an edge even where its fill is close to the wallpaper behind it.
+    cr.save().ok();
+    rounded_rect(cr, x, y, w, h, CARD_RADIUS);
+    cr.clip();
+    cr.rectangle(x, y, w, 1.0);
+    cr.set_source_rgba(t.0, t.1, t.2, 0.16);
+    cr.fill().ok();
+    cr.restore().ok();
+
     cr.set_line_width(1.0);
-    rounded_rect(cr, x - 0.5, y - 0.5, w + 1.0, h + 1.0, CARD_RADIUS + 0.5);
-    cr.set_source_rgba(0.0, 0.0, 0.0, 0.28);
+    rounded_rect(cr, x + 0.5, y + 0.5, w - 1.0, h - 1.0, CARD_RADIUS - 0.5);
+    cr.set_source_rgba(t.0, t.1, t.2, 0.04);
     cr.stroke().ok();
 
-    // Inner hairline: a touch of on-surface, the light on a glass rim.
-    rounded_rect(cr, x + 0.5, y + 0.5, w - 1.0, h - 1.0, CARD_RADIUS - 0.5);
-    cr.set_source_rgba(pal.text.0, pal.text.1, pal.text.2, 0.12);
+    rounded_rect(cr, x - 0.5, y - 0.5, w + 1.0, h + 1.0, CARD_RADIUS + 0.5);
+    cr.set_source_rgba(t.0, t.1, t.2, 0.06);
     cr.stroke().ok();
 }
 
@@ -850,13 +931,13 @@ impl PowerRow {
     const RADIUS: f64 = 10.0;
 
     fn icon_w() -> f64 {
-        FONT_CAPS_PT as f64 * 1.15
+        FONT_CAPS_PX as f64 * 1.15
     }
 
     fn build(cr: &cairo::Context, seat: &SeatState) -> Self {
         if let Some((action, _)) = seat.power_confirm {
             let msg = format!("Press the F-key again to confirm: {}", action.label());
-            let l = layout(cr, &msg, FONT_STATUS_PT, pango::Weight::Medium);
+            let l = layout(cr, &msg, FONT_STATUS_PX, pango::Weight::Medium);
             let (lw, lh) = l.pixel_size();
             return Self {
                 height: lh as f64,
@@ -872,7 +953,7 @@ impl PowerRow {
         let measured: Vec<(PowerIcon, pango::Layout, f64, f64)> = chips
             .iter()
             .map(|(f, label)| {
-                let l = layout(cr, label, FONT_CAPS_PT, pango::Weight::Normal);
+                let l = layout(cr, label, FONT_CAPS_PX, pango::Weight::Normal);
                 let (lw, lh) = l.pixel_size();
                 (
                     *f,
@@ -933,27 +1014,38 @@ impl PowerRow {
     }
 }
 
-/// The slim password capsule — a frosted full-radius pill with a soft
-/// shadow and an accent (or danger) hairline border.
-fn draw_input_pill(cr: &cairo::Context, x: f64, y: f64, w: f64, h: f64, border: (f64, f64, f64)) {
-    let r = h / 2.0;
-    // Soft shadow — two faded, slightly larger pills.
-    for (offset, alpha) in [(1.5, 0.16), (5.0, 0.09)] {
-        let off: f64 = offset;
-        rounded_rect(cr, x - off, y + off, w + off * 2.0, h + off * 2.0, r + off);
-        cr.set_source_rgba(0.0, 0.0, 0.0, alpha);
-        cr.fill().ok();
-    }
+/// The password field, drawn as mgreet's focused `.mgreet-field`:
+/// surface-container-high at 55%, a 15% top rim and a 40% on-surface ring.
+/// The lock screen's field is always focused. A failed attempt swaps the ring
+/// to the danger tone.
+fn draw_input_pill(
+    cr: &cairo::Context,
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+    danger: Option<(f64, f64, f64)>,
+) {
+    let pal = palette();
+    let (f, t) = (pal.card, pal.text);
+    rounded_rect(cr, x, y, w, h, FIELD_RADIUS);
+    cr.set_source_rgba(f.0, f.1, f.2, 0.55);
+    cr.fill().ok();
 
-    // Frosted fill, tinted toward the theme's on-surface tone so the field
-    // inherits the matugen palette's warmth (DESIGN.md §0.1 / §14).
-    rounded_rect(cr, x, y, w, h, r);
-    let frost = palette().text;
-    cr.set_source_rgba(frost.0, frost.1, frost.2, 0.14);
-    cr.fill_preserve().ok();
-    // Accent border — always visible so the theme reads even before typing.
-    cr.set_line_width(1.5);
-    cr.set_source_rgba(border.0, border.1, border.2, 0.7);
+    cr.save().ok();
+    rounded_rect(cr, x, y, w, h, FIELD_RADIUS);
+    cr.clip();
+    cr.rectangle(x, y, w, 1.0);
+    cr.set_source_rgba(t.0, t.1, t.2, 0.15);
+    cr.fill().ok();
+    cr.restore().ok();
+
+    cr.set_line_width(1.0);
+    rounded_rect(cr, x - 0.5, y - 0.5, w + 1.0, h + 1.0, FIELD_RADIUS + 0.5);
+    match danger {
+        Some(d) => cr.set_source_rgba(d.0, d.1, d.2, 0.8),
+        None => cr.set_source_rgba(t.0, t.1, t.2, 0.40),
+    }
     cr.stroke().ok();
 }
 
@@ -1075,7 +1167,7 @@ fn paint_wallpaper_cover(
 
 #[cfg(test)]
 mod tests {
-    use super::{Palette, css_token, gtk_font_name, palette_from_css};
+    use super::{Palette, css_token, gtk_font_name, palette_from_css, render_backdrop};
 
     /// The shape mshell writes: a `:root` block of Material 3 tokens.
     const CSS: &str = "\
@@ -1153,6 +1245,17 @@ mod tests {
         // palette, which is the whole reason the wash stopped being black.
         let pal = palette_from_css(":root { --surface: #1b1e2b; }\n");
         assert_eq!(pal.dim, rgb(0x1b1e2b));
+    }
+
+    #[test]
+    fn a_solid_backdrop_fills_the_whole_buffer_in_bgra() {
+        let (w, h, stride) = (2, 2, 8);
+        let solid = crate::wallpaper::Backdrop::Solid((1.0, 0.0, 0.0));
+        let px = render_backdrop(w, h, stride, 16, Some(&solid), &Palette::FALLBACK).unwrap();
+        assert_eq!(px.len(), 16);
+        for chunk in px.chunks_exact(4) {
+            assert_eq!(chunk, [0, 0, 255, 255], "opaque red as B,G,R,A");
+        }
     }
 
     #[test]
