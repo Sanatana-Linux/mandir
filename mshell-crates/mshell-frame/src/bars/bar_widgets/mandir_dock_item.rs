@@ -27,6 +27,9 @@ const MAX_MENU_ITEM_LENGTH: usize = 25;
 pub(crate) struct MandirDockItemModel {
     pub(crate) class: String,
     app_info: Option<DesktopAppInfo>,
+    /// A terminal-emulator window (`isterm:1`): with no `.desktop` entry for
+    /// its synthetic class it still gets the terminal emulator's icon.
+    terminal: bool,
     pub(crate) client_count: i16,
     bar_type: BarType,
     orientation: Orientation,
@@ -68,6 +71,7 @@ pub(crate) enum MandirDockItemOutput {}
 pub(crate) struct MandirDockItemInit {
     pub(crate) class: String,
     pub(crate) client_count: i16,
+    pub(crate) terminal: bool,
     pub(crate) bar_type: BarType,
     pub(crate) orientation: Orientation,
     pub(crate) pinned: bool,
@@ -269,6 +273,7 @@ impl Component for MandirDockItemModel {
         let model = MandirDockItemModel {
             class,
             app_info,
+            terminal: params.terminal,
             client_count,
             bar_type: params.bar_type,
             orientation: params.orientation,
@@ -284,49 +289,38 @@ impl Component for MandirDockItemModel {
 
         // A per-app icon override wins outright — it's the escape hatch for
         // synthetic `--class` apps that have no matching .desktop.
-        if let Some(icon) = dock_icon_override(&model.class) {
-            apply_override_icon(
-                &widgets.image,
-                &icon,
-                &base_config.theme().icons().app_icon_theme().get_untracked(),
-            );
-        } else {
-            let model_clone = model.clone();
-            set_icon(
-                &model.app_info,
-                &Some(model_clone.class),
-                &widgets.image,
-                base_config.theme().icons().app_icon_theme().get_untracked(),
-                &config_manager().config().theme().theme().get_untracked(),
-                config_manager()
-                    .config()
-                    .theme()
-                    .icons()
-                    .apply_theme_filter()
-                    .get_untracked(),
-                config_manager()
-                    .config()
-                    .theme()
-                    .icons()
-                    .filter_strength()
-                    .get_untracked()
-                    .get(),
-                config_manager()
-                    .config()
-                    .theme()
-                    .icons()
-                    .monochrome_strength()
-                    .get_untracked()
-                    .get(),
-                config_manager()
-                    .config()
-                    .theme()
-                    .icons()
-                    .contrast_strength()
-                    .get_untracked()
-                    .get(),
-            );
-        }
+        model.apply_icon(
+            &widgets.image,
+            base_config.theme().icons().app_icon_theme().get_untracked(),
+            &config_manager().config().theme().theme().get_untracked(),
+            config_manager()
+                .config()
+                .theme()
+                .icons()
+                .apply_theme_filter()
+                .get_untracked(),
+            config_manager()
+                .config()
+                .theme()
+                .icons()
+                .filter_strength()
+                .get_untracked()
+                .get(),
+            config_manager()
+                .config()
+                .theme()
+                .icons()
+                .monochrome_strength()
+                .get_untracked()
+                .get(),
+            config_manager()
+                .config()
+                .theme()
+                .icons()
+                .contrast_strength()
+                .get_untracked()
+                .get(),
+        );
 
         model.apply_dock_config(&widgets.image, &widgets.root);
 
@@ -582,10 +576,7 @@ impl Component for MandirDockItemModel {
                 monochrome_strength,
                 contrast_strength,
             ) => {
-                let class = self.class.clone();
-                set_icon(
-                    &self.app_info,
-                    &Some(class),
+                self.apply_icon(
                     &widgets.image,
                     theme,
                     &color_theme,
@@ -629,6 +620,47 @@ impl Component for MandirDockItemModel {
 }
 
 impl MandirDockItemModel {
+    /// Pick this item's icon: per-app override, else the terminal emulator's
+    /// icon for a terminal whose synthetic class has no `.desktop` entry, else
+    /// the regular app-icon lookup.
+    #[allow(clippy::too_many_arguments)]
+    fn apply_icon(
+        &self,
+        image: &gtk::Image,
+        app_icon_theme: String,
+        color_theme: &Themes,
+        apply_filter: bool,
+        filter_strength: f64,
+        monochrome_strength: f64,
+        contrast_strength: f64,
+    ) {
+        if let Some(icon) = dock_icon_override(&self.class) {
+            apply_override_icon(image, &icon, &app_icon_theme);
+        } else if self.app_info.is_none() && self.terminal {
+            mshell_utils::app_icon::app_icon::set_terminal_icon(
+                image,
+                app_icon_theme,
+                color_theme,
+                apply_filter,
+                filter_strength,
+                monochrome_strength,
+                contrast_strength,
+            );
+        } else {
+            set_icon(
+                &self.app_info,
+                &Some(self.class.clone()),
+                image,
+                app_icon_theme,
+                color_theme,
+                apply_filter,
+                filter_strength,
+                monochrome_strength,
+                contrast_strength,
+            );
+        }
+    }
+
     /// Hover text: the app name plus one bullet per open window title, so
     /// several windows behind one icon (a common dock complaint) are
     /// distinguishable without opening the right-click menu. Falls back to

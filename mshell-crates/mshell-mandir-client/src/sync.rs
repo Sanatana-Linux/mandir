@@ -840,6 +840,9 @@ fn update_client_in_place(client: &Client, c: &RawClient, state: &StateJson) {
     if client.xwayland.get() != c.xwayland {
         client.xwayland.set(c.xwayland);
     }
+    if client.is_term.get() != c.is_term {
+        client.is_term.set(c.is_term);
+    }
     let fullscreen_mode = if c.fullscreen {
         FullscreenMode::Fullscreen
     } else {
@@ -933,6 +936,7 @@ fn build_client(
         initial_title: Reactive::new(c.title.clone()),
         pid: Reactive::new(c.pid),
         xwayland: Reactive::new(c.xwayland),
+        is_term: Reactive::new(c.is_term),
         pinned: Reactive::new(c.global),
         fullscreen: Reactive::new(fullscreen_mode),
         fullscreen_client: Reactive::new(fullscreen_mode),

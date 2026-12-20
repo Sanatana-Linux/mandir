@@ -33,6 +33,8 @@ use std::sync::Arc;
 pub struct DockItem {
     class: String,
     client_count: i16,
+    /// Any window of this class is a terminal (`isterm:1`).
+    terminal: bool,
     pinned: bool,
     /// Draw a group divider to the leading side of this item — set on the first
     /// running-only app that follows a pinned one, so pinned vs running read as
@@ -118,6 +120,7 @@ impl Component for MandirDockModel {
                     .launch(MandirDockItemInit {
                         class: item.class.clone(),
                         client_count: item.client_count,
+                        terminal: item.terminal,
                         bar_type: params.bar_type,
                         orientation: params.orientation,
                         pinned: item.pinned,
@@ -354,8 +357,14 @@ impl Component for MandirDockModel {
 
                 let mut counts: std::collections::HashMap<String, i16> =
                     std::collections::HashMap::new();
+                let mut terminals: std::collections::HashSet<String> =
+                    std::collections::HashSet::new();
                 for client in &sorted_clients {
-                    *counts.entry(client.class.get().to_string()).or_insert(0) += 1;
+                    let class = client.class.get().to_string();
+                    if client.is_term.get() {
+                        terminals.insert(class.clone());
+                    }
+                    *counts.entry(class).or_insert(0) += 1;
                 }
 
                 // Build pinned rows first (may have 0 running clients).
@@ -367,6 +376,7 @@ impl Component for MandirDockModel {
                         DockItem {
                             class: app.app_id.clone(),
                             client_count: *counts.get(&app.app_id).unwrap_or(&0),
+                            terminal: terminals.contains(&app.app_id),
                             pinned: true,
                             separator_before: false,
                         }
@@ -390,6 +400,7 @@ impl Component for MandirDockModel {
                 .filter(|class| seen.insert(class.clone()))
                 .map(|class| DockItem {
                     client_count: *counts.get(&class).unwrap_or(&0),
+                    terminal: terminals.contains(&class),
                     class,
                     pinned: false,
                     separator_before: false,

@@ -74,38 +74,138 @@ pub fn set_icon(
             return;
         };
 
-        if should_recolor {
-            let result = gio::spawn_blocking(move || {
-                let cancel = AtomicBool::new(false);
-                apply_theme_filter(
-                    &path,
-                    &color_theme,
-                    filter_strength,
-                    contrast_strength,
-                    monochrome_strength,
-                    &cancel,
-                )
-            })
-            .await;
-
-            if let Ok(Some(r)) = result
-                && let Some(texture) = rgba_to_texture(&r.buf, r.width, r.height)
-            {
-                image.set_paintable(Some(&texture));
-                return;
-            }
-        } else {
-            let result =
-                gio::spawn_blocking(move || gtk::gdk::Texture::from_filename(&path).ok()).await;
-
-            if let Ok(Some(texture)) = result {
-                image.set_paintable(Some(&texture));
-                return;
-            }
-        }
-
-        image.set_icon_name(Some(GENERIC_APP_ICON));
+        apply_resolved_icon(
+            image,
+            path,
+            should_recolor,
+            color_theme,
+            filter_strength,
+            monochrome_strength,
+            contrast_strength,
+        )
+        .await;
     });
+}
+
+/// Like [`set_icon`], for a terminal window whose window class has no
+/// `.desktop` entry (a synthetic `--class`, e.g. the scratchpad's
+/// `dropdown-terminal`): resolve the terminal emulator's own icon from the
+/// configured app icon theme instead of falling back to the generic
+/// executable glyph. The preferred terminal emulator's icon comes first, then
+/// the freedesktop generic terminal names.
+pub fn set_terminal_icon(
+    image: &gtk::Image,
+    theme: String,
+    color_theme: &Themes,
+    apply_filter: bool,
+    filter_strength: f64,
+    monochrome_strength: f64,
+    contrast_strength: f64,
+) {
+    let should_recolor = apply_filter && clut_name(color_theme).is_some();
+    let image = image.clone();
+    let color_theme = *color_theme;
+    glib::spawn_future_local(async move {
+        let candidates = terminal_icon_candidates();
+        let theme_clone = theme.clone();
+        let path = gio::spawn_blocking(move || {
+            let index = IconIndex::get_or_build(&theme_clone);
+            candidates
+                .iter()
+                .find_map(|name| index.lookup(name).cloned())
+        })
+        .await
+        .ok()
+        .flatten();
+
+        let Some(path) = path else {
+            image.set_icon_name(Some(GENERIC_APP_ICON));
+            return;
+        };
+
+        apply_resolved_icon(
+            image,
+            path,
+            should_recolor,
+            color_theme,
+            filter_strength,
+            monochrome_strength,
+            contrast_strength,
+        )
+        .await;
+    });
+}
+
+/// Icon names for a terminal window: the preferred terminal emulator's icon
+/// (e.g. `kitty`) first, then the generic freedesktop terminal glyphs.
+fn terminal_icon_candidates() -> Vec<String> {
+    let mut out = Vec::new();
+    for content_type in [
+        "x-scheme-handler/terminal",
+        "application/x-terminal-emulator",
+    ] {
+        if let Some(app) = gio::AppInfo::default_for_type(content_type, false)
+            && let Some(icon) = app.icon()
+        {
+            let app_id = app.id().map(|s| s.to_string());
+            out.extend(resolve_icon_candidates(&icon, &app_id));
+        }
+    }
+    for generic in [
+        "utilities-terminal",
+        "org.gnome.Terminal",
+        "terminal",
+        "kitty",
+    ] {
+        if !out.iter().any(|c| c == generic) {
+            out.push(generic.to_string());
+        }
+    }
+    out
+}
+
+/// Load a resolved icon file into `image`, applying the theme colour filter
+/// when enabled, and fall back to the generic glyph on any failure.
+async fn apply_resolved_icon(
+    image: gtk::Image,
+    path: std::path::PathBuf,
+    should_recolor: bool,
+    color_theme: Themes,
+    filter_strength: f64,
+    monochrome_strength: f64,
+    contrast_strength: f64,
+) {
+    if should_recolor {
+        let result = gio::spawn_blocking(move || {
+            let cancel = AtomicBool::new(false);
+            apply_theme_filter(
+                &path,
+                &color_theme,
+                filter_strength,
+                contrast_strength,
+                monochrome_strength,
+                &cancel,
+            )
+        })
+        .await;
+
+        if let Ok(Some(r)) = result
+            && let Some(texture) = rgba_to_texture(&r.buf, r.width, r.height)
+        {
+            image.set_paintable(Some(&texture));
+            return;
+        }
+    } else {
+        let result =
+            gio::spawn_blocking(move || gtk::gdk::Texture::from_filename(&path).ok()).await;
+
+        if let Ok(Some(texture)) = result {
+            image.set_paintable(Some(&texture));
+            return;
+        }
+    }
+
+    image.set_icon_name(Some(GENERIC_APP_ICON));
 }
 
 /// Resolve a bare icon name to a file path through `theme`'s icon index

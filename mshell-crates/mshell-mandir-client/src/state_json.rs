@@ -264,6 +264,10 @@ pub struct RawClient {
     /// An X11 window running through XWayland. `false` on older mandir.
     #[serde(default)]
     pub xwayland: bool,
+    /// A terminal-emulator window (`isterm:1` window rule). `false` on older
+    /// mandir that does not publish it.
+    #[serde(default)]
+    pub is_term: bool,
     /// Minimize order of a minimized (non-scratchpad) window, larger =
     /// later; 0 when not minimized or on a mandir that predates the field.
     #[serde(default)]

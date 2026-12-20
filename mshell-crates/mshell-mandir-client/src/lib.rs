@@ -370,6 +370,8 @@ pub struct Client {
     pub initial_title: Reactive<String>,
     pub pid: Reactive<ProcessId>,
     pub xwayland: Reactive<bool>,
+    /// A terminal-emulator window (`isterm:1` window rule).
+    pub is_term: Reactive<bool>,
     pub pinned: Reactive<bool>,
     pub fullscreen: Reactive<FullscreenMode>,
     pub fullscreen_client: Reactive<FullscreenMode>,

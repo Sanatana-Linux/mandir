@@ -322,6 +322,10 @@ impl MandirState {
                     // An X11 client (XWayland) — the shell's active-window
                     // XWayland badge.
                     "xwayland": c.window.x11_surface().is_some(),
+                    // A terminal-emulator window (`isterm:1` window rule) —
+                    // lets the shell give a synthetic `--class` terminal its
+                    // terminal icon instead of the generic executable glyph.
+                    "is_term": c.is_term,
                     "scanout": c.last_scanout,
                     // Tabbed-group membership (null for ungrouped windows).
                     // Lets the shell surface "tab 2/4" / a group pill later.
