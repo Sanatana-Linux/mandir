@@ -142,12 +142,23 @@ impl MandirState {
             self.clients[idx].is_in_scratchpad = true;
             self.clients[idx].is_scratchpad_show = true;
             self.clients[idx].is_floating = true;
-            // Don't unmap — leave the window where finalize_initial_map's
-            // own map_element / arrange_monitor placed it. The
-            // windowrule's float_geom (offsetx/offsety/width/height)
-            // already drove that placement, so the visible result
-            // matches the show_scratchpad_client positioning we'd
-            // otherwise apply on a subsequent toggle.
+            // A freshly launched (or relaunched-after-close) scratchpad gets
+            // the same default as a toggle: 70 % × 70 % of the work area, top
+            // centre (unless a window rule pins its size, or it opened
+            // maximized/fullscreen). The earlier float_geom was whatever the
+            // default float placement chose, not the scratchpad geometry.
+            let maximized = self.clients[idx].fullscreen_mode != crate::state::FullscreenMode::Off
+                || self.clients[idx].is_maximized_screen;
+            if !maximized
+                && target_mon < self.monitors.len()
+                && let Some(geom) = self.scratchpad_default_geom(idx, target_mon)
+            {
+                self.clients[idx].float_geom = geom;
+                self.clients[idx].geom = geom;
+                let window = self.clients[idx].window.clone();
+                self.space.map_element(window, (geom.x, geom.y), true);
+                self.arrange_monitor(target_mon);
+            }
             tracing::info!(
                 "named_scratchpad bootstrap: app_id={} visible from first map",
                 self.clients[idx].app_id,
