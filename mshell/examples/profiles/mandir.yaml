@@ -81,9 +81,9 @@ bars:
     right_widgets:
     - HiddenBar
     - Separator
+    - Catwalk
     - Mdash
     hidden_widgets:
-    - Catwalk
     - Notifications
     - Bluetooth
     - Clipboard

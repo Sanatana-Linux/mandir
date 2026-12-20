@@ -1,8 +1,9 @@
 //! Catwalk — a CPU-reactive animated cat bar pill.
 //!
 //! Below `bars.widgets.catwalk.minimum_threshold` CPU busy% the cat idles;
-//! above it the cat walks, the frame rate scaling up with load. Click opens
-//! the CPU dashboard.
+//! above it the cat walks, the frame rate scaling up with load. Purely
+//! decorative: pressing it does nothing (the system-stats pill already opens
+//! the CPU dashboard).
 //!
 //! Two sprite sets ship bundled (selected by `bars.widgets.catwalk.style`):
 //! the original **noctalia** cat (4 walk + 4 idle frames) and **RunCat** —
@@ -137,13 +138,10 @@ pub(crate) enum CatwalkInput {
     Mapped,
     /// mandir's set of exclusive-fullscreen outputs changed.
     FullscreenOutputs(Vec<String>),
-    Clicked,
 }
 
 #[derive(Debug)]
-pub(crate) enum CatwalkOutput {
-    Clicked,
-}
+pub(crate) enum CatwalkOutput {}
 
 pub(crate) struct CatwalkInit {}
 
@@ -183,10 +181,6 @@ impl Component for CatwalkModel {
                         add_css_class: "catwalk-cpu-label",
                         set_visible: false,
                     },
-                },
-
-                connect_clicked[sender] => move |_| {
-                    sender.input(CatwalkInput::Clicked);
                 },
             },
         }
@@ -271,10 +265,6 @@ impl Component for CatwalkModel {
         root: &Self::Root,
     ) {
         match message {
-            CatwalkInput::Clicked => {
-                let _ = sender.output(CatwalkOutput::Clicked);
-                return;
-            }
             CatwalkInput::Mapped => {
                 if !self.ticking {
                     self.ticking = true;

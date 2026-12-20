@@ -246,7 +246,6 @@ pub(crate) enum BarOutput {
         full: i32,
     },
     ClockClicked,
-    CatwalkClicked,
     MdashClicked,
     ClipboardClicked,
     NotificationsClicked,
@@ -1185,11 +1184,7 @@ impl BarModel {
             BarWidget::Catwalk => Box::new(
                 crate::bars::bar_widgets::catwalk::CatwalkModel::builder()
                     .launch(crate::bars::bar_widgets::catwalk::CatwalkInit {})
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::catwalk::CatwalkOutput::Clicked => {
-                            BarOutput::CatwalkClicked
-                        }
-                    }),
+                    .detach(),
             ),
             BarWidget::AudioDashboard => Box::new(
                 crate::bars::bar_widgets::audio_dashboard::AudioDashboardModel::builder()

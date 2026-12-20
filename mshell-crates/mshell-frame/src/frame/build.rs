@@ -67,7 +67,6 @@ impl Frame {
                     full,
                 },
                 BarOutput::ClockClicked => FrameInput::ToggleMenu(MenuId::Clock),
-                BarOutput::CatwalkClicked => FrameInput::ToggleMenu(MenuId::CpuDashboard),
                 BarOutput::MdashClicked => FrameInput::ToggleMenu(MenuId::Mdash),
                 BarOutput::ClipboardClicked => FrameInput::ToggleMenu(MenuId::Clipboard),
                 BarOutput::NotificationsClicked => FrameInput::ToggleMenu(MenuId::Notification),

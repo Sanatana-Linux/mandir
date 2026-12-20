@@ -92,9 +92,16 @@ impl Default for Bars {
                     BarWidget::MandirLayoutSwitcher,
                 ],
                 center_widgets: vec![BarWidget::MandirDock],
-                right_widgets: vec![BarWidget::HiddenBar, BarWidget::Separator, BarWidget::Mdash],
-                hidden_widgets: vec![
+                // The cat sits on the bottom bar between the "..." drawer
+                // trigger and the clock (Mdash), where it is always visible
+                // and purely decorative (clicks do nothing).
+                right_widgets: vec![
+                    BarWidget::HiddenBar,
+                    BarWidget::Separator,
                     BarWidget::Catwalk,
+                    BarWidget::Mdash,
+                ],
+                hidden_widgets: vec![
                     BarWidget::Notifications,
                     BarWidget::Bluetooth,
                     BarWidget::Clipboard,
