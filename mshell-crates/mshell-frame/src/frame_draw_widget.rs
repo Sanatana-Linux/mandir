@@ -843,7 +843,7 @@ pub(crate) fn paint_frame(
         trace_rounded_polygon(cr, &vertices, border_radius);
         cr.clip();
         trace_rounded_polygon(cr, &vertices, border_radius);
-        cr.set_source_rgba(1.0, 1.0, 1.0, 0.08);
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.08); // design-lint: allow-colour neutral hairline over arbitrary content
         cr.set_line_width(1.0);
         cr.set_line_join(LineJoin::Round);
         let _ = cr.stroke();
@@ -877,7 +877,7 @@ pub(crate) fn paint_menu_scrim(
         cr.clip();
     }
     cr.set_operator(Operator::Over);
-    cr.set_source_rgba(0.0, 0.0, 0.0, MENU_OVERLAY_OPACITY);
+    cr.set_source_rgba(0.0, 0.0, 0.0, MENU_OVERLAY_OPACITY); // design-lint: allow-colour neutral scrim over arbitrary screen content
     cr.rectangle(0.0, 0.0, total_width, total_height);
     let _ = cr.fill();
     let _ = cr.restore();
@@ -1290,7 +1290,7 @@ mod imp {
                 // login). A single 1/255-alpha pixel forces the buffer
                 // commit while remaining visually imperceptible.
                 let dot = gtk::graphene::Rect::new(0.0, 0.0, 1.0, 1.0);
-                snapshot.append_color(&gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 1.0 / 255.0), &dot);
+                snapshot.append_color(&gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 1.0 / 255.0), &dot); // design-lint: allow-colour 1/255 alpha dot that only forces a wl_buffer commit
             }
 
             self.schedule_input_region_update(RegionArgs {

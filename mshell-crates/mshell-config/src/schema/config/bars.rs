@@ -530,7 +530,7 @@ impl PatchField for MandirTagsDisplay {
 }
 
 /// A theme colour role for one MandirTags state. Maps to a matugen CSS var
-/// through a `tag-accent-*` class on the pill (`_mandir_tag.scss`).
+/// through a `tag-accent-*` class on the pill (`_mandir_tag_bar_widget.scss`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, Store, JsonSchema)]
 pub enum TagAccent {
     Primary,

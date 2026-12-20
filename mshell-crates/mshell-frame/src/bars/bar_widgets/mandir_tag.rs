@@ -425,7 +425,7 @@ pub(crate) enum MandirTagCommandOutput {
 
 /// Rebuild the minimap: one box per window (tiled first, floating on top),
 /// then the screen outline when windows run past it. Colours come from the
-/// `.mandir-tag-mini-*` classes in `_mandir_tag.scss`.
+/// `.mandir-tag-mini-*` classes in `_mandir_tag_bar_widget.scss`.
 fn render_minimap(fixed: &gtk::Fixed, map: &TagMinimap) {
     while let Some(child) = fixed.first_child() {
         fixed.remove(&child);
