@@ -39,16 +39,47 @@ fn hot_corner_blocked(state: &MandirState) -> bool {
         || state.seat.get_keyboard().is_some_and(|k| k.is_grabbed())
 }
 
+/// Left, top, right, bottom of a rect in logical px.
+type Edges = (i32, i32, i32, i32);
+
+/// Whether `corner` of the output spanning `out` is a corner of the whole
+/// desktop spanning `all`. A corner that sits on a seam between two outputs
+/// is not one: the pointer crosses it on its way to the neighbour, so a
+/// trigger there fired every time the cursor changed monitors.
+fn is_outer_corner(corner: crate::state::HotCorner, out: Edges, all: Edges) -> bool {
+    use crate::state::HotCorner;
+    let on_x = match corner {
+        HotCorner::TopLeft | HotCorner::BottomLeft => out.0 == all.0,
+        HotCorner::TopRight | HotCorner::BottomRight => out.2 == all.2,
+    };
+    let on_y = match corner {
+        HotCorner::TopLeft | HotCorner::TopRight => out.1 == all.1,
+        HotCorner::BottomLeft | HotCorner::BottomRight => out.3 == all.3,
+    };
+    on_x && on_y
+}
+
 /// The corner `(x, y)` sits in: a 1×1 logical-pixel rect at one of the
-/// four corners of any output (niri's `Rectangle::new(corner, (1, 1))`).
+/// four corners of the desktop's bounding box (niri's
+/// `Rectangle::new(corner, (1, 1))`), never at a seam between outputs.
 fn hot_corner_at(state: &MandirState, x: f64, y: f64) -> Option<crate::state::HotCorner> {
     use crate::state::HotCorner;
-    state.space.outputs().find_map(|output| {
-        let geo = state.space.output_geometry(output)?;
-        let x0 = geo.loc.x as f64;
-        let y0 = geo.loc.y as f64;
-        let x1 = (geo.loc.x + geo.size.w) as f64;
-        let y1 = (geo.loc.y + geo.size.h) as f64;
+    let edges: Vec<Edges> = state
+        .space
+        .outputs()
+        .filter_map(|output| state.space.output_geometry(output))
+        .map(|g| (g.loc.x, g.loc.y, g.loc.x + g.size.w, g.loc.y + g.size.h))
+        .collect();
+    let all = edges
+        .iter()
+        .fold((i32::MAX, i32::MAX, i32::MIN, i32::MIN), |a, e| {
+            (a.0.min(e.0), a.1.min(e.1), a.2.max(e.2), a.3.max(e.3))
+        });
+    edges.iter().find_map(|&out| {
+        let x0 = out.0 as f64;
+        let y0 = out.1 as f64;
+        let x1 = out.2 as f64;
+        let y1 = out.3 as f64;
         [
             HotCorner::TopLeft,
             HotCorner::TopRight,
@@ -56,6 +87,7 @@ fn hot_corner_at(state: &MandirState, x: f64, y: f64) -> Option<crate::state::Ho
             HotCorner::BottomRight,
         ]
         .into_iter()
+        .filter(|corner| is_outer_corner(*corner, out, all))
         .find(|corner| {
             let zone = corner.zone_size(&state.config);
             let horizontal = match corner {
@@ -132,3 +164,7 @@ fn fire_hot_corner_if_due(state: &mut MandirState) {
     let arg = mandir_config::Arg::default();
     crate::dispatch::dispatch_action(state, &action, &arg);
 }
+
+#[path = "hot_corner_tests.rs"]
+#[cfg(test)]
+mod hot_corner_tests;
