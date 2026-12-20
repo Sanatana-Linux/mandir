@@ -87,7 +87,7 @@ pub const ACTIONS: &[Action] = &[
     },
     Action {
         name: "viewon",
-        aliases: &["view_on"],
+        aliases: &["view_on", "view-on"],
         args: "<MONITOR> <MASK>",
         group: Group::Tag,
         summary: "Switch the named output's workspace by bitmask.",
