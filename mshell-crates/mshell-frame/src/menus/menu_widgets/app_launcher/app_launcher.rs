@@ -1190,6 +1190,16 @@ impl Component for AppLauncherModel {
                     self.recompute_results();
                     self.push_results_to_dynamic_box();
                     self.broadcast_selection();
+                    // The launcher content maps after the frame's keyboard
+                    // hand-over in some open paths (bar-button click, slow
+                    // first build), so the frame's autofocus pass could miss
+                    // the field. Focus it here when this menu is the one
+                    // actually on screen — never when the frame remapped for
+                    // a different menu.
+                    let entry: &gtk::Widget = widgets.search_entry.upcast_ref();
+                    if mshell_common::autofocus::on_screen(entry) {
+                        mshell_common::autofocus::focus(entry);
+                    }
                 } else if !revealed && self.is_revealed {
                     // Snapshot the current query for Ctrl+R the
                     // next time the launcher opens.

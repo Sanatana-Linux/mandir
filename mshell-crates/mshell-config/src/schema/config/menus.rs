@@ -589,7 +589,7 @@ impl Default for Menus {
                 maximum_height: 0,
             },
             app_launcher_menu: Menu {
-                position: Position::TopLeft,
+                position: Position::BottomLeft,
                 widgets: vec![MenuWidget::AppLauncher],
                 minimum_width: 800,
                 maximum_height: 1080,

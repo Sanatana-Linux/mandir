@@ -131,6 +131,29 @@ pub fn holds_focus(target: &gtk::Widget) -> bool {
 /// activation.
 pub fn focus(target: &gtk::Widget) {
     target.grab_focus();
+    // A menu whose content maps in the same turn (or a stack crossfade that
+    // lands right after) can drop the grab once more. Re-grab on the next
+    // idle tick while the field is still on screen and the user has not
+    // focused another text field in the meantime.
+    {
+        let weak = target.downgrade();
+        glib::idle_add_local_once(move || {
+            let Some(target) = weak.upgrade() else {
+                return;
+            };
+            if !on_screen(&target) || holds_focus(&target) {
+                return;
+            }
+            let window = target.root().and_downcast::<gtk::Window>();
+            let focus = window.as_ref().and_then(gtk::prelude::GtkWindowExt::focus);
+            let elsewhere = focus.is_some_and(|f| {
+                is_text_field(&f) && !f.is_ancestor(&target) && f != target && on_screen(&f)
+            });
+            if !elsewhere && window.as_ref().is_some_and(|w| w.is_active()) {
+                target.grab_focus();
+            }
+        });
+    }
     let Some(window) = target.root().and_downcast::<gtk::Window>() else {
         return;
     };
