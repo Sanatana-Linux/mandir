@@ -116,7 +116,9 @@ impl Default for Bars {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
+#[derive(
+    Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema,
+)]
 #[serde(default)]
 pub struct BarWidgets {
     /// Lyrics bar pill behaviour (whether the current line shows in the bar).
@@ -135,6 +137,8 @@ pub struct BarWidgets {
     /// Additional named Hidden Bar drawers, each with its own widget list and
     /// behaviour. Referenced from a bar slot via `!HiddenBarNamed <name>` and
     /// targetable from the CLI via `mshellctl hidden-bar <verb> <name>`.
+    /// Empty by default: the main bar's Hidden Bar renders the bar's
+    /// `hidden_widgets` applet list, revealed on hover.
     pub hidden_bars: Vec<HiddenBarConfig>,
     /// Catwalk — the CPU-reactive animated cat pill.
     pub catwalk: CatwalkConfig,
@@ -152,26 +156,6 @@ pub struct BarWidgets {
     pub ufw: UfwBarWidget,
     /// User-defined pills, referenced from a bar slot via `!Custom <name>`.
     pub custom_widgets: Vec<CustomWidgetConfig>,
-}
-
-impl Default for BarWidgets {
-    fn default() -> Self {
-        Self {
-            lyrics: LyricsBarWidget::default(),
-            cpu_dashboard: CpuDashboardBarWidget::default(),
-            agents: AgentsConfig::default(),
-            hidden_bar: HiddenBarConfig::default(),
-            // No named drawers by default: the main bar's Hidden Bar renders
-            // the bar's `hidden_widgets` applet list, revealed on hover.
-            hidden_bars: Vec::new(),
-            catwalk: CatwalkConfig::default(),
-            mandir_tags: MandirTagsConfig::default(),
-            privacy: PrivacyWidgetConfig::default(),
-            wallpaper: WallpaperBarWidget::default(),
-            ufw: UfwBarWidget::default(),
-            custom_widgets: Vec::new(),
-        }
-    }
 }
 
 /// Which themed accent the [`crate::schema::bar_widgets::BarWidget::Privacy`]
