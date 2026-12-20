@@ -13,6 +13,7 @@
 #
 # Usage:
 #   build-groups.sh names                 the group names, one per line
+#   build-groups.sh crates <group>        that group's crates, one per line
 #   build-groups.sh run <group> <cmd…>    run `<cmd…> -p <crate> …` for one group
 #   build-groups.sh each <cmd…>           the same for every group, in order;
 #                                         stops at the first failure
@@ -73,12 +74,16 @@ run_group() {
 }
 
 usage() {
-    echo "usage: build-groups.sh names | run <group> <cmd…> | each <cmd…> | --check [repo-root]" >&2
+    echo "usage: build-groups.sh names | crates <group> | run <group> <cmd…> | each <cmd…> | --check [repo-root]" >&2
     exit 2
 }
 
 case "${1:-}" in
 names) names ;;
+crates)
+    [ $# -ge 2 ] || usage
+    crates "$2"
+    ;;
 run)
     [ $# -ge 3 ] || usage
     shift

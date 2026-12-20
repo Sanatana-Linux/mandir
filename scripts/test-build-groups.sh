@@ -29,10 +29,14 @@ check "run without a command is a usage error" 2 "$(run run shell)"
 check "each without a command is a usage error" 2 "$(run each)"
 check "the names" "compositor shell" "$("$here/build-groups.sh" names | paste -sd' ')"
 # printf prints each argument on its own line: one word per argument proves
-# the crate list reaches the command already split.
-check "run passes -p <crate> as separate arguments" "x|-p|mshell" \
+# the crate list reaches the command already split. Expected is derived from
+# the group itself so adding a crate to it does not stale this test.
+want="x"
+for c in $("$here/build-groups.sh" crates shell); do want="$want|-p|$c"; done
+check "run passes -p <crate> as separate arguments" "$want" \
     "$("$here/build-groups.sh" run shell printf '%s\n' x 2>/dev/null | paste -sd'|')"
-check "each runs every group" 3 "$("$here/build-groups.sh" each true 2>&1 | grep -c '^build-groups: \[')"
+check "each runs every group" "$("$here/build-groups.sh" names | wc -l | tr -d ' ')" \
+    "$("$here/build-groups.sh" each true 2>&1 | grep -c '^build-groups: \[')"
 check "each stops at the first failing group" 1 "$("$here/build-groups.sh" each false 2>&1 | grep -c '^build-groups: \[')"
 
 exit "$fail"
