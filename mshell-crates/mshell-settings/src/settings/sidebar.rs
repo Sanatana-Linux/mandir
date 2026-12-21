@@ -202,11 +202,6 @@ pub(super) const SIDEBAR: &[SidebarEntry] = &[
         icon: "network-wireless-symbolic",
         label: "Network",
     },
-    Page {
-        route: "vpn",
-        icon: "network-vpn-symbolic",
-        label: "VPN",
-    },
     Section {
         name: "Applications",
         icon: "package-symbolic",

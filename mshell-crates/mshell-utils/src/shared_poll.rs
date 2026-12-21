@@ -8,7 +8,7 @@
 //! channel.
 //!
 //! A source that can report its own changes gets an [`EventFeed`]: a
-//! long-running child (`podman events`, `mvpn status --follow`) whose stdout
+//! long-running child (`podman events`) whose stdout
 //! lines trigger the probe, so the timer only backs it up. The child runs
 //! while a subscriber is active; when it can't start or exits, the poll
 //! falls back to its plain interval and the feed retries with a backoff.
@@ -192,8 +192,8 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> SharedPoll<T> {
                 () = hidden => false,
             };
             feed.alive.store(false, Ordering::SeqCst);
-            // Closing stdin is the child's cue to clean up and exit (`mvpn`
-            // stops its own `mullvad` child); kill it if it doesn't.
+            // Closing stdin is the child's cue to clean up and exit; kill it
+            // if it doesn't.
             drop(child.stdin.take());
             if tokio::time::timeout(FEED_EXIT_GRACE, child.wait())
                 .await

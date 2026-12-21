@@ -1,25 +1,21 @@
-//! DNS / VPN menu widget — content surface for `MenuType::Dns`.
+//! DNS menu widget — content surface for `MenuType::Dns`.
 //!
 //! Mirrors the noctalia `dns/Panel.qml` layout but built from the
 //! same primitives every other mshell menu widget uses. Three
 //! sections:
 //!
 //!   1. **Hero header** — `dns-status-badge` chip carrying the mode
-//!      (Protected / Auto / Preset / Blocked / Idle), title /
-//!      subtitle, then three info lines (VPN state, Blocky state,
-//!      current DNS list).
-//!   2. **Primary actions** — four equal-width buttons (Mullvad,
-//!      Blocky, Default, Toggle). The one matching the current
-//!      mode gets the `.selected` class so the matugen primary
-//!      accent paints it.
+//!      (Protected / Auto / Preset / Idle), title / subtitle, then
+//!      two info lines (Blocky state, current DNS list).
+//!   2. **Primary actions** — Blocky and Default. The one matching
+//!      the current mode gets the `.selected` class so the matugen
+//!      primary accent paints it.
 //!   3. **Preset rows** — Google / Cloudflare / OpenDNS / AdGuard
 //!      / Quad9 with icon + label + IPs and an Apply / Active
 //!      button. Active highlight is order-insensitive against the
 //!      preset's DNS list.
 //!
 //! Action handlers:
-//!   * `mullvad` — `mullvad connect / disconnect` (rootless per-
-//!     user daemon socket).
 //!   * `blocky` — `systemctl start / stop blocky.service`.
 //!   * `default` — `nmcli connection modify <primary> ipv4.dns ""
 //!     && ipv4.ignore-auto-dns no && up`, falling back to
@@ -27,7 +23,6 @@
 //!   * preset — `resolvectl dns <iface> <ips…>`, scoped to the
 //!     primary non-loopback / non-wireguard interface the probe
 //!     discovered.
-//!   * `toggle` — protected → off (default), idle → on (mullvad).
 //!
 //! Privileged steps go through `run_privileged`, which prefers
 //! `sudo -n` when the user has passwordless sudo — silent, no GUI
@@ -78,7 +73,6 @@ const PRESETS: &[(&str, &str, &str, &str)] = &[
 pub(crate) struct DnsMenuWidgetModel {
     state: DnsState,
     badge: gtk::Label,
-    vpn_line: gtk::Label,
     blocky_line: gtk::Label,
     dns_line: gtk::Label,
     /// Action buttons keyed by their id so `sync_view` can flip
@@ -90,17 +84,12 @@ pub(crate) struct DnsMenuWidgetModel {
     preset_apply_buttons: Vec<(String, gtk::Button)>,
     /// `true` once the poll loop has been spawned (on first reveal).
     poll_started: bool,
-    /// A privileged action is in flight. Serialises toggles (osc-mullvad uses a
-    /// flock for the same reason) so a second click — or hitting Mullvad +
-    /// Blocky together — can't stack overlapping VPN/DNS/sudo operations.
+    /// A privileged action is in flight. Serialises toggles so a second click
+    /// can't stack overlapping DNS/sudo operations.
     action_busy: bool,
     /// Shared with the poll loop; gates the probes so they only run
     /// while the panel is visible.
     visible: RevealGate,
-    /// Embedded inside the VPN menu's DNS section: hide the VPN-redundant
-    /// chrome (hero header + VPN status line) and the Mullvad / Toggle
-    /// actions, keeping just Blocky / Default / presets.
-    embedded: bool,
 }
 
 impl std::fmt::Debug for DnsMenuWidgetModel {
@@ -116,7 +105,7 @@ pub(crate) enum DnsMenuWidgetInput {
     RunAction(String),
     RefreshNow,
     /// Sent by the host menu on show/hide. The poll loop (which probes
-    /// `sudo -n`, mullvad, resolvectl) is started lazily on first
+    /// `resolvectl`, nmcli, blocky) is started lazily on first
     /// reveal, so a menu the user never opens runs no DNS probes.
     ParentRevealChanged(bool),
 }
@@ -124,10 +113,7 @@ pub(crate) enum DnsMenuWidgetInput {
 #[derive(Debug)]
 pub(crate) enum DnsMenuWidgetOutput {}
 
-pub(crate) struct DnsMenuWidgetInit {
-    /// See [`DnsMenuWidgetModel::embedded`].
-    pub(crate) embedded: bool,
-}
+pub(crate) struct DnsMenuWidgetInit {}
 
 #[derive(Debug)]
 pub(crate) enum DnsMenuWidgetCommandOutput {
@@ -160,15 +146,12 @@ impl Component for DnsMenuWidgetModel {
 
                 gtk::Box {
                     add_css_class: "panel-header",
-                    // Embedded in the VPN menu: the DNS expander label is the
-                    // header, so drop this title row (icon + "DNS / VPN" + badge).
-                    set_visible: !model.embedded,
                     set_orientation: gtk::Orientation::Horizontal,
                     set_spacing: 12,
 
                     gtk::Image {
                         add_css_class: "panel-header-icon",
-                        set_icon_name: Some("network-vpn-symbolic"),
+                        set_icon_name: Some("network-server-symbolic"),
                         set_valign: gtk::Align::Center,
                     },
 
@@ -178,12 +161,12 @@ impl Component for DnsMenuWidgetModel {
 
                         gtk::Label {
                             add_css_class: "panel-title",
-                            set_label: "DNS / VPN",
+                            set_label: "DNS",
                             set_xalign: 0.0,
                         },
                         gtk::Label {
                             add_css_class: "label-small",
-                            set_label: "Switch between Mullvad, Blocky, and presets",
+                            set_label: "Blocky ad-block DNS or a resolver preset",
                             set_xalign: 0.0,
                         },
                     },
@@ -196,17 +179,9 @@ impl Component for DnsMenuWidgetModel {
                 },
 
                 #[local_ref]
-                vpn_line_widget -> gtk::Label {
-                    add_css_class: "label-small",
-                    set_xalign: 0.0,
-                    // VPN status is the host VPN menu's job when embedded.
-                    set_visible: !model.embedded,
-                },
-                #[local_ref]
                 blocky_line_widget -> gtk::Label {
                     add_css_class: "label-small",
                     set_xalign: 0.0,
-                    set_visible: !model.embedded,
                 },
                 #[local_ref]
                 dns_line_widget -> gtk::Label {
@@ -214,30 +189,25 @@ impl Component for DnsMenuWidgetModel {
                     set_xalign: 0.0,
                     set_wrap: true,
                     set_wrap_mode: gtk::pango::WrapMode::WordChar,
-                    set_visible: !model.embedded,
                 },
             },
 
-            // ── Primary actions (empty + hidden when embedded — the host VPN
-            //    menu owns the Mullvad/Blocky/Default selector) ──────────────
+            // ── Primary actions ──────────────────────────────────
             #[local_ref]
             actions_box -> gtk::Box {
                 set_orientation: gtk::Orientation::Horizontal,
                 set_spacing: 6,
                 set_homogeneous: true,
-                set_visible: !model.embedded,
             },
 
             gtk::Separator {
                 set_orientation: gtk::Orientation::Horizontal,
-                set_visible: !model.embedded,
             },
 
             gtk::Label {
                 add_css_class: "label-medium-bold",
                 set_label: "DNS Presets",
                 set_xalign: 0.0,
-                set_visible: !model.embedded,
             },
 
             // ── 5 preset rows ───────────────────────────────────
@@ -248,14 +218,10 @@ impl Component for DnsMenuWidgetModel {
             },
 
             // ── Footer ──────────────────────────────────────────
-            // Hidden when embedded in the VPN menu — that menu has its own
-            // Refresh, and the DNS section already refreshes on expand + polls
-            // while open, so a second "Refresh" button would just be confusing.
             gtk::Box {
                 set_orientation: gtk::Orientation::Horizontal,
                 set_spacing: 6,
                 set_margin_top: 4,
-                set_visible: !model.embedded,
 
                 gtk::Button {
                     set_css_classes: &["ok-button-surface", "ok-button-cell"],
@@ -269,31 +235,21 @@ impl Component for DnsMenuWidgetModel {
     }
 
     fn init(
-        params: Self::Init,
+        _params: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let embedded = params.embedded;
         let badge_widget = gtk::Label::new(Some("Idle"));
-        let vpn_line_widget = gtk::Label::new(Some("VPN: off"));
         let blocky_line_widget = gtk::Label::new(Some("Blocky: inactive"));
         let dns_line_widget = gtk::Label::new(Some("DNS: —"));
 
-        // Build action buttons row. Embedded in the VPN menu it renders only
-        // the DNS presets — the Mullvad / Blocky / Default mode selector is
-        // owned by the host VPN menu, which forwards `RunAction` to us.
+        // Build action buttons row.
         let actions_box = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        let mut action_buttons: Vec<(String, gtk::Button)> = Vec::with_capacity(4);
-        let actions: &[(&str, &str, &str)] = if embedded {
-            &[]
-        } else {
-            &[
-                ("mullvad", "Mullvad", "vpn-symbolic"),
-                ("blocky", "Blocky", "server-symbolic"),
-                ("default", "Default", "network-wired-symbolic"),
-                ("toggle", "Toggle", "settings-symbolic"),
-            ]
-        };
+        let mut action_buttons: Vec<(String, gtk::Button)> = Vec::with_capacity(2);
+        let actions: &[(&str, &str, &str)] = &[
+            ("blocky", "Blocky", "server-symbolic"),
+            ("default", "Default", "network-wired-symbolic"),
+        ];
         for &(id, label, icon) in actions {
             let btn = make_action_button(label, icon);
             let s = sender.clone();
@@ -322,7 +278,6 @@ impl Component for DnsMenuWidgetModel {
         let model = DnsMenuWidgetModel {
             state: DnsState::default(),
             badge: badge_widget.clone(),
-            vpn_line: vpn_line_widget.clone(),
             blocky_line: blocky_line_widget.clone(),
             dns_line: dns_line_widget.clone(),
             action_buttons: action_buttons.clone(),
@@ -330,7 +285,6 @@ impl Component for DnsMenuWidgetModel {
             poll_started: false,
             action_busy: false,
             visible: RevealGate::new(false),
-            embedded,
         };
 
         // Attach the action buttons we built to the actions_box
@@ -349,8 +303,6 @@ impl Component for DnsMenuWidgetModel {
         match message {
             DnsMenuWidgetInput::RunAction(action) => {
                 // Serialise: ignore a new action while one is still running.
-                // This is what made "press Mullvad + Blocky together" pile up
-                // overlapping VPN/DNS/sudo work — now the second is dropped.
                 if self.action_busy {
                     return;
                 }
@@ -403,7 +355,7 @@ impl Component for DnsMenuWidgetModel {
 
 /// Spawn the poll loop. Started lazily on first reveal; it waits on the
 /// `visible` gate, so while the panel is hidden it arms no timer and runs
-/// no DNS / sudo / mullvad probe.
+/// no DNS / sudo probe.
 fn start_polling(sender: &ComponentSender<DnsMenuWidgetModel>, visible: RevealGate) {
     sender.command(move |out, shutdown| async move {
         let shutdown_fut = shutdown.wait();
@@ -477,25 +429,14 @@ fn sync_view(model: &DnsMenuWidgetModel) {
     let s = &model.state;
 
     let (badge_text, badge_class) = match s.mode_id() {
-        Mode::Mullvad | Mode::Blocky | Mode::Mixed => ("Protected", "dns-badge-secure"),
+        Mode::Blocky => ("Protected", "dns-badge-secure"),
         Mode::Default => ("Auto", "dns-badge-default"),
         Mode::Custom => ("Preset", "dns-badge-preset"),
-        Mode::Blocked => ("Blocked", "dns-badge-blocked"),
         Mode::Idle => ("Idle", "dns-badge-idle"),
     };
     model.badge.set_label(badge_text);
     model.badge.set_css_classes(&["dns-badge", badge_class]);
 
-    model.vpn_line.set_label(&format!(
-        "VPN: {}",
-        if s.blocked {
-            "blocked / revoked"
-        } else if s.vpn {
-            "connected"
-        } else {
-            "off"
-        }
-    ));
     model.blocky_line.set_label(&format!(
         "Blocky: {}",
         if s.blocky { "active" } else { "inactive" }
@@ -515,11 +456,7 @@ fn sync_view(model: &DnsMenuWidgetModel) {
     for (id, btn) in &model.action_buttons {
         let active = matches!(
             (id.as_str(), mode),
-            ("mullvad", Mode::Mullvad)
-                | ("mullvad", Mode::Mixed)
-                | ("blocky", Mode::Blocky)
-                | ("blocky", Mode::Mixed)
-                | ("default", Mode::Default)
+            ("blocky", Mode::Blocky) | ("default", Mode::Default)
         );
         if active {
             btn.add_css_class("selected");
@@ -550,10 +487,8 @@ fn sync_view(model: &DnsMenuWidgetModel) {
 fn run_action(action: String, state: DnsState, sender: ComponentSender<DnsMenuWidgetModel>) {
     sender.command(move |out, _shutdown| async move {
         let result = match action.as_str() {
-            "mullvad" => action_mullvad(!state.vpn).await,
-            "blocky" => action_blocky(!state.blocky).await,
+            "blocky" => blocky_set(!state.blocky).await,
             "default" => action_default(state.primary_conn.clone()).await,
-            "toggle" => action_toggle(state.clone()).await,
             _ if action.starts_with("provider:") => {
                 let preset_id = &action["provider:".len()..];
                 if let Some((_, _, ips, _)) = PRESETS.iter().find(|p| p.0 == preset_id) {
@@ -578,8 +513,7 @@ fn run_action(action: String, state: DnsState, sender: ComponentSender<DnsMenuWi
         }
         tokio::time::sleep(POST_ACTION_DELAY).await;
         let s = probe_dns_state().await;
-        // Desktop notification on every transition, like osc-mullvad's
-        // toggle_result_notify.
+        // Desktop notification on every transition.
         notify_transition(&action, &s, ok);
         // ActionDone (not Refreshed) so update_cmd_with_view clears the
         // in-flight guard even if nothing about the state changed.
@@ -588,11 +522,11 @@ fn run_action(action: String, state: DnsState, sender: ComponentSender<DnsMenuWi
 }
 
 /// Fire a desktop notification (`notify-send`) describing the resulting
-/// DNS/VPN posture after an action — mirrors osc-mullvad's result notify.
+/// DNS posture after an action.
 fn notify_transition(action: &str, s: &DnsState, ok: bool) {
     let (title, body, icon) = if !ok {
         (
-            "⚠️ DNS / VPN".to_string(),
+            "⚠️ DNS".to_string(),
             format!("Action failed: {action}"),
             "dialog-warning-symbolic",
         )
@@ -602,52 +536,31 @@ fn notify_transition(action: &str, s: &DnsState, ok: bool) {
             "Custom DNS applied".to_string(),
             "network-server-symbolic",
         )
-    } else if s.vpn {
-        (
-            "🔒 Mullvad VPN".to_string(),
-            "Connected · Blocky off".to_string(),
-            "network-vpn-symbolic",
-        )
     } else if s.blocky {
         (
             "🛡 Blocky DNS".to_string(),
-            "VPN off · local ad-block DNS active".to_string(),
+            "Local ad-block DNS active".to_string(),
             "network-server-symbolic",
         )
     } else {
         (
             "🔓 DNS".to_string(),
-            "VPN & Blocky off · default resolver".to_string(),
+            "Blocky off · default resolver".to_string(),
             "network-wired-symbolic",
         )
     };
     mshell_process::desktop::notify(
-        mshell_process::desktop::Notice::new("Mullvad VPN", title, body).icon(icon),
+        mshell_process::desktop::Notice::new("DNS", title, body).icon(icon),
     );
 }
 
-/// Raw `mullvad connect/disconnect` — no coupling (so the coupled wrappers
-/// below don't form a recursive async cycle).
-async fn mullvad_set(connect: bool) -> Result<(), String> {
-    let arg = if connect { "connect" } else { "disconnect" };
-    let s = tokio::process::Command::new("mullvad")
-        .arg(arg)
-        .status()
-        .await
-        .map_err(|e| format!("mullvad spawn: {e}"))?;
-    if !s.success() {
-        return Err(format!("mullvad {arg} exit {s}"));
-    }
-    Ok(())
-}
-
-/// Raw Blocky start/stop (+ resolv.conf → 127.0.0.1 on start) — no coupling.
+/// Raw Blocky start/stop (+ resolv.conf → 127.0.0.1 on start).
 async fn blocky_set(active: bool) -> Result<(), String> {
     let subcmd = if active { "start" } else { "stop" };
     run_privileged(&["systemctl", subcmd, "blocky.service"]).await?;
     if active {
-        // Blocky is the local resolver while it runs — point resolv.conf at it
-        // (osc-mullvad's blocky_set_resolver_local). Best-effort.
+        // Blocky is the local resolver while it runs — point resolv.conf at it.
+        // Best-effort.
         let _ = run_privileged_sh(
             "rm -f /etc/resolv.conf; \
              printf 'nameserver 127.0.0.1\\nnameserver ::1\\n' > /etc/resolv.conf",
@@ -655,24 +568,6 @@ async fn blocky_set(active: bool) -> Result<(), String> {
         .await;
     }
     Ok(())
-}
-
-/// Connect/disconnect the VPN. Connecting first stops Blocky — VPN and Blocky
-/// are mutually exclusive (Blocky is only the no-VPN DNS fallback), so the two
-/// can never both end up active (= both buttons selected).
-async fn action_mullvad(connect: bool) -> Result<(), String> {
-    if connect {
-        let _ = blocky_set(false).await;
-    }
-    mullvad_set(connect).await
-}
-
-/// Start/stop Blocky. Starting it first disconnects the VPN (mutual exclusion).
-async fn action_blocky(want_active: bool) -> Result<(), String> {
-    if want_active {
-        let _ = mullvad_set(false).await;
-    }
-    blocky_set(want_active).await
 }
 
 async fn action_default(primary_conn: Option<String>) -> Result<(), String> {
@@ -728,29 +623,6 @@ async fn action_apply_preset(conn: Option<String>, ips: &str) -> Result<(), Stri
     run_privileged(&["nmcli", "con", "up", &name]).await
 }
 
-/// VPN-centric coupled toggle, mirroring osc-mullvad's
-/// `toggle_basic_vpn_with_blocky`: Blocky is the DNS ad-block **fallback** used
-/// while the VPN is down, and is kept off (no resolver conflict) while the VPN
-/// is up.
-///
-///   * VPN ON  → OFF: disconnect, then start Blocky (+ point resolv.conf at it).
-///   * VPN OFF → ON : stop Blocky first, then connect.
-///
-/// (The heavier guards in the script — account/blocked-state checks, the
-/// post-connect internet health-check + rollback — are deliberately left to the
-/// `osc-mullvad` CLI for now; this is the safe coupled core.)
-async fn action_toggle(state: DnsState) -> Result<(), String> {
-    // The two actions are mutually exclusive (each turns the other off), so the
-    // toggle just flips the dominant path: VPN up → bring Blocky fallback up
-    // (which disconnects the VPN); VPN down → connect the VPN (which stops
-    // Blocky).
-    if state.vpn {
-        action_blocky(true).await
-    } else {
-        action_mullvad(true).await
-    }
-}
-
 /// Resolve a **non-interactive** privilege launcher, mirroring osc-mullvad's
 /// `sudo_run`. Returns the sudo prefix (`["sudo","-n"]` or `["sudo","-A"]`) and
 /// an optional `SUDO_ASKPASS` value, or `None` when neither passwordless sudo
@@ -789,7 +661,7 @@ async fn sudo_launcher() -> Option<(&'static [&'static str], Option<std::ffi::Os
 /// toggle degrades to a toast instead of a hang.
 fn no_priv_toast() {
     mshell_launcher::notify::toast(
-        "DNS / VPN",
+        "DNS",
         "Needs passwordless sudo — set up NOPASSWD for systemctl/nmcli/resolvectl (skipped, no prompt).",
     );
 }
@@ -817,8 +689,8 @@ async fn run_privileged(args: &[&str]) -> Result<(), String> {
 }
 
 /// Run a privileged shell snippet (`sudo … bash -c "<script>"`) — for the
-/// multi-step resolv.conf rewrite that osc-mullvad's `blocky_set_resolver_local`
-/// does. Same non-interactive policy as [`run_privileged`].
+/// multi-step resolv.conf rewrite. Same non-interactive policy as
+/// [`run_privileged`].
 async fn run_privileged_sh(script: &str) -> Result<(), String> {
     let Some((prefix, askpass)) = sudo_launcher().await else {
         no_priv_toast();

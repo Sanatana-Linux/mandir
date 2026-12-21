@@ -66,11 +66,6 @@ pub enum MenuWidget {
     /// Lyrics menu content — the scrolling synced-lyrics column.
     Lyrics,
     Dns,
-    /// VPN menu — the full Mullvad control surface the `mvpn` bar pill
-    /// opens: status hero, connect / random / fastest, lockdown /
-    /// auto-connect / quantum-resistant toggles, anti-censorship mode,
-    /// and the favourites list. Shells out to the `mvpn` binary.
-    Vpn,
     /// AI assistant menu — a streaming multi-provider chat panel. Config
     /// (provider / model / key) lives in Settings → AI.
     Ai,
@@ -210,8 +205,7 @@ impl MenuWidget {
             MenuWidget::MandirDock => "mdock",
             MenuWidget::MediaPlayer => "Media Player",
             MenuWidget::Lyrics => "Lyrics",
-            MenuWidget::Dns => "DNS / VPN",
-            MenuWidget::Vpn => "VPN",
+            MenuWidget::Dns => "DNS",
             MenuWidget::Ai => "AI Assistant",
             MenuWidget::NetworkToggle => "Network",
             MenuWidget::Ip => "Public IP",
@@ -292,7 +286,6 @@ impl MenuWidget {
             MenuWidget::MediaPlayer,
             MenuWidget::Lyrics,
             MenuWidget::Dns,
-            MenuWidget::Vpn,
             MenuWidget::Ai,
             MenuWidget::NetworkToggle,
             MenuWidget::Ip,
@@ -365,7 +358,6 @@ pub enum QuickActionWidget {
     Bluetooth,
     CpuDashboard,
     AudioDashboard,
-    Vpn,
     ControlCenter,
     Keybinds,
     Dns,
@@ -393,7 +385,6 @@ impl QuickActionWidget {
             QuickActionWidget::Bluetooth => "Bluetooth",
             QuickActionWidget::CpuDashboard => "CPU Dashboard",
             QuickActionWidget::AudioDashboard => "Audio Dashboard",
-            QuickActionWidget::Vpn => "VPN",
             QuickActionWidget::ControlCenter => "Control Center",
             QuickActionWidget::Keybinds => "Keybinds",
             QuickActionWidget::Dns => "DNS",
@@ -425,7 +416,6 @@ impl QuickActionWidget {
             QuickActionWidget::Bluetooth,
             QuickActionWidget::CpuDashboard,
             QuickActionWidget::AudioDashboard,
-            QuickActionWidget::Vpn,
             QuickActionWidget::ControlCenter,
             QuickActionWidget::Keybinds,
             QuickActionWidget::Dns,

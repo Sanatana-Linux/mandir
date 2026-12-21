@@ -8,7 +8,6 @@ Mandir ships several binaries that share its workspace:
 | **`mctl`** | IPC + dispatch (Swiss-army CLI) |
 | **`mlayout`** | named monitor profiles |
 | **`mscreenshot`** | screen / region / window capture |
-| **`mvpn`** | native Mullvad VPN control (CLI + the DNS/VPN bar menu) |
 | **`mcal`** | calendar — local + remote ICS (read-only), CLI + Settings → Calendar |
 | **`mpower`** | automatic power-profile daemon + manual `cycle` / `set` |
 | **`mkeys`** | on-screen keyboard (layer-shell, virtual-keyboard protocol) |
@@ -341,87 +340,6 @@ Each tick (default 5 s) it reads the active profile, AC/battery from `/sys`, and
 - **Config.** `~/.config/mandir/mpower.toml`, re-read every tick — edits (from the settings page or by hand) go live with no restart. A missing or partial file is filled from the defaults, so you only write the keys you want to change. The full key table is in [`mpower/README.md`](https://github.com/kenanpelit/mandir/blob/main/mpower/README.md).
 - **mandir-only.** The shipped `mpower.service` carries `ConditionEnvironment=XDG_CURRENT_DESKTOP=mandir`, so it only runs under a mandir session and never fights another compositor's auto-profile tool over `powerprofilesctl`. Other compositors can keep their own daemon with the inverse condition.
 - **Lean.** No D-Bus/UPower client — sysfs polling + a `powerprofilesctl` shell-out, with in-memory state (no state file).
-
-## `mvpn`
-
-Native **Mullvad VPN** control — a GTK-free engine wrapping the `mullvad` CLI
-plus a GTK4 layer-shell panel, replacing the old `osc-mullvad` script and the
-`mullvad` WASM plugin. The daemon + `~/.mullvad/{favorites.txt,slot.state}` are
-the source of truth, so the CLI and the shell both call straight into the same
-engine (no extra service).
-
-```bash
-mvpn                       # connection status (relay · country, city · protocol)
-mvpn status --json         # machine-readable; --pill for the bar feed, -v verbose
-mvpn status --json --follow  # a JSON line per change until stdin closes (mshell's VPN feed)
-mvpn connect / disconnect / toggle / reconnect
-mvpn de            ;  mvpn us nyc      # connect by country / country+city
-mvpn locations                         # relay locations as a JSON country → city tree
-mvpn random [cc]                       # a random relay (optionally in a country)
-mvpn my-country                        # the country you are in, or the nearest with relays
-mvpn fastest [cc]                      # ping EVERY relay in <cc>, connect to the
-                                       #   genuinely fastest (prints each ping)
-mvpn fastest-fav [cc]                  # same sweep, but also save the winner
-mvpn fav add | remove <relay> | list | connect | refresh [cc]
-mvpn obf [auto|off|udp2tcp|shadowsocks|quic|cycle|hunt443]   # anti-censorship
-mvpn lockdown on|off   ;  mvpn auto-connect on|off  ;  mvpn quantum
-mvpn multihop [on|off] ;  mvpn entry any | <cc> [city]      # multihop + its entry
-mvpn slot <recycle|status|whoami|list|revoke|disconnect>     # multi-machine slots
-mvpn timer <start N|stop|status>       # auto-switch relay every N minutes
-mvpn test          ;  mvpn split       # leak test · split-tunnel processes
-mvpn health [--json]                   # what is wrong with Mullvad + the fix
-mvpn service [start|enable|restart]    # the system service, via systemd's polkit prompt
-mvpn account login                     # number on stdin / $MULLVAD_ACCOUNT_NUMBER / pass
-mvpn account show|devices|revoke <dev>|redeem|logout   # redeem reads the voucher on stdin
-mvpn ensure                            # drive the blocky DNS guard from VPN state
-```
-
-- **Notifications.** connect / disconnect / toggle / random / fastest raise a
-  desktop toast with the resulting relay + location (silence with
-  `MVPN_NO_NOTIFY=1`).
-- **Bar pill + menu.** The **DNS / VPN** bar pill (`Vpn` widget) is accent-tinted
-  when the tunnel is up; left-click opens the shell's native layer-shell VPN
-  menu (connect / random / fastest / favourites + lockdown / auto-connect /
-  quantum / multihop with its entry country and city / anti-censorship, plus a collapsible **DNS** section for the Blocky
-  guard and DNS presets), right-click toggles the tunnel. Open it from a
-  terminal with `mshellctl menu vpn`. Full relay management also lives in
-  **Settings → VPN**.
-- **Standalone panel.** `mvpn menu` opens the same controls as its own
-  layer-shell panel (for setups without the shell's pill): the error header
-  with its fixes, Random / Fastest / My country, multihop with its entry
-  country and city, countries opening to their cities, and the Account
-  section. It runs the same `mvpn` commands as the shell menu, so both
-  behave and word things alike.
-- **Account.** The menu's **Account** section shows this device and the
-  paid-until date, lists the other devices with **Revoke** (click twice),
-  redeems a voucher, logs out (click twice) and opens the account page; when
-  logged out it takes the account number in a masked field (or uses the
-  saved one). The number is never shown and reaches `mullvad` on stdin.
-- **Says what is wrong.** The VPN menu opens with an error header when
-  something is: the service is stopped (**Start service** / **Start at
-  boot**), the firewall failed after a kernel update without a reboot
-  ("Reboot"), lockdown is blocking traffic (**Connect** / **Turn off
-  lockdown**), you are logged out (**Log in**), the account expired (**Open
-  account page**), or another tunnel error — one plain sentence each
-  (`mvpn health`). Service actions go through systemd's own polkit prompt.
-- **Trusted networks.** Settings → VPN → *Trusted networks* brings the
-  tunnel up when the machine joins a Wi-Fi network that is not on your
-  trusted list (wired counts as trusted unless you say otherwise), and can
-  take a tunnel it started down again once you are back on a trusted one — a
-  tunnel you started yourself is never touched, and one you turned off stays
-  off until you join another network. A network counts as joined after two
-  samples four seconds apart; the shell checks the network in memory and asks
-  `mvpn` only when it is about to act. Off by default; in the shell profile:
-
-  ```yaml
-  trusted_networks:
-    auto_connect: true          # connect on joining an untrusted network
-    disconnect_on_trusted: true # drop a tunnel this rule started on a trusted one
-    trust_wired: true           # Ethernet counts as trusted (default)
-    trusted_ssids: [Ken_5, Office]
-  ```
-- **osc-mullvad compatible.** Reads the existing `favorites.txt` / `slot.state`
-  unchanged and honours the `OSC_MULLVAD_*` env overrides.
 
 ## `mcal`
 

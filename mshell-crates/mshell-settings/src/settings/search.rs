@@ -18,13 +18,9 @@ pub(super) const PAGE_KEYWORDS: &[(&str, &str)] = &[
     ),
     (
         "network",
-        "wifi wi-fi wireless ethernet wired vpn proxy dns connection ip hotspot",
+        "wifi wi-fi wireless ethernet wired proxy dns connection ip hotspot",
     ),
     ("bluetooth", "bt pair pairing device headset"),
-    (
-        "vpn",
-        "mullvad relay favourite lockdown multihop trusted network wifi ssid untrusted auto connect",
-    ),
     (
         "display",
         "monitor screen resolution scale scaling brightness refresh rate hidpi",
@@ -126,7 +122,7 @@ pub(super) const PAGE_KEYWORDS: &[(&str, &str)] = &[
     ),
     (
         "toasts",
-        "toast popup state change charging battery low caps lock num lock keyboard layout audio device vpn now playing notify",
+        "toast popup state change charging battery low caps lock num lock keyboard layout audio device now playing notify",
     ),
     (
         "game_mode",

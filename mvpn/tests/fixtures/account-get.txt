@@ -1,3 +1,0 @@
-Mullvad account:    0000000000000000
-Expires at:         2027-02-06 09:59:30 +03:00
-Device name:        Fast Goat

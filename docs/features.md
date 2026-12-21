@@ -58,7 +58,7 @@ The GTK4 + relm4 shell hosting the bars, menus, settings, and dashboard.
 - **Notifications** — first-party center with history, inline reply, sounds,
   progress, and Do Not Disturb.
 - **Toasts** — corner cards announcing *state changes* (power, audio device,
-  network, Bluetooth, VPN, power profile, keyboard layout, DND, Game Mode, …),
+  network, Bluetooth, power profile, keyboard layout, DND, Game Mode, …),
   separate from app notifications. Per-event switches in Settings → Toasts;
   `mshellctl toast` is the `notify-send` equivalent.
 - **OSD** — volume / brightness value pulses.

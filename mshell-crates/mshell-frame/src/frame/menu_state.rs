@@ -387,7 +387,6 @@ impl Frame {
             NIP_MENU,
             NVPN_INDICATOR_MENU,
             NDNS_MENU,
-            NVPN_MENU,
             NAI_MENU,
             NUFW_MENU,
             NPODMAN_MENU,
@@ -425,7 +424,7 @@ impl Frame {
         // Idle every menu that was ever opened (built). The list is
         // the same one the eager fields drove before — clock/clipboard/
         // notification/screenshot/app-launcher/wallpaper plus the
-        // lazy-poll menus (ip/vpn-indicator/dns/vpn/ai/ufw/podman/
+        // lazy-poll menus (ip/vpn-indicator/dns/ai/ufw/podman/
         // network) that must stop their refresh I/O on close. An
         // unbuilt (never-opened) menu was never revealed, so skipping
         // it is a no-op.
@@ -439,7 +438,6 @@ impl Frame {
             NIP_MENU,
             NVPN_INDICATOR_MENU,
             NDNS_MENU,
-            NVPN_MENU,
             NAI_MENU,
             NUFW_MENU,
             NPODMAN_MENU,

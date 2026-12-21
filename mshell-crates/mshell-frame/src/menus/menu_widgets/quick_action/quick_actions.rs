@@ -184,9 +184,6 @@ impl QuickActionsModel {
                 "audio-volume-high-symbolic",
                 "Audio dashboard",
             ),
-            QuickActionWidget::Vpn => {
-                Self::menu_btn(sender, MenuId::Vpn, "network-vpn-symbolic", "VPN")
-            }
             QuickActionWidget::ControlCenter => Self::menu_btn(
                 sender,
                 MenuId::ControlCenter,

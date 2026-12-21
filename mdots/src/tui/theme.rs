@@ -2,7 +2,7 @@
 //!
 //! On first use the theme is loaded once (cached in a [`OnceLock`]) from
 //! `~/.cache/mandir/mshell-colors.toml` — the same Material You palette the
-//! shell and `mvpn`/`mlogind` read — so the TUI's accent matches the rest of
+//! shell and `mlogind` read — so the TUI's accent matches the rest of
 //! the desktop. If that file is missing or unreadable, a fixed fallback
 //! palette is used, so the TUI always has sensible colours.
 //!

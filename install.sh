@@ -222,7 +222,7 @@ build_all() {
   cargo build --locked --profile dist --features mshell/wasm-plugins \
     --config 'profile.dist.lto="thin"' --config 'profile.dist.codegen-units=16' \
     -p mshell -p mshellctl -p mshellshare \
-    -p mpicker -p mwizard -p mkeys -p mvpn -p mandir-portal -p mgreet \
+    -p mpicker -p mwizard -p mkeys -p mgreet -p mandir-portal \
     -p mshell-privileged
 }
 
@@ -266,7 +266,7 @@ install_files() {
   # ── binaries ──
   local bin
   for bin in mandir start-mandir mctl mlock mlayout mscreenshot mvisual mdots \
-             mlogind mgreet mpower mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mcal mtm; do
+             mlogind mgreet mpower mshell mshellctl mshellshare mpicker mwizard mkeys mcal mtm; do
     install_file 755 "${tgt}/${bin}" "/usr/bin/${bin}"
   done
   # mandir-portal lives under /usr/lib (D-Bus-activated, not a CLI)
@@ -375,7 +375,7 @@ install_files() {
 
   # ── mlogind display manager (opt-in; inert until `systemctl enable`) ──
   # The same file set the flake ships; before this block the
-  # cross-distro path installed only the binary, so `host = "gui"` had no
+  # cross-distro path installed only the binary, so the greeter had no
   # greeter user, no PAM stacks and no unit to enable. The /etc files are
   # real config an admin may have edited: an existing file is left alone
   # and deliberately NOT recorded in the manifest, so uninstall never
@@ -488,7 +488,7 @@ do_uninstall() {
   if [[ ! -f "$MANIFEST" ]]; then
     warn "no manifest at ${MANIFEST} — removing known fixed paths only"
     local p
-    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mlayout,mscreenshot,mvisual,mdots,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mwizard,mkeys,mvpn,mcal,mtm} \
+    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mlayout,mscreenshot,mvisual,mdots,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mwizard,mkeys,mcal,mtm} \
              /usr/bin/mandir-uwsm-session /usr/bin/mandir-session \
              /usr/lib/mandir/mandir-portal \
              /usr/lib/mshell/mshell-privileged \

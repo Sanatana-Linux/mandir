@@ -150,11 +150,8 @@ pub enum BarWidget {
     /// Lyrics pill — current synced line of the now-playing track. Opens the
     /// scrolling lyrics panel (`MenuType::Lyrics`).
     Lyrics,
-    /// Mullvad VPN pill — native status pill driving the `mvpn` binary. Opens
-    /// the combined VPN menu (VPN controls + a collapsible DNS section).
-    Vpn,
-    /// DNS pill — opens the standalone DNS menu (`mshellctl menu dns`); a
-    /// dedicated DNS / Blocky entry, separate from the combined `Vpn` pill.
+    /// DNS pill — opens the DNS menu (`mshellctl menu dns`) for Blocky and
+    /// resolver presets.
     Dns,
     Ip,
     Network,
@@ -253,7 +250,6 @@ impl BarWidget {
             BarWidget::Setup => "Setup",
             BarWidget::MediaPlayer => "Media Player",
             BarWidget::Lyrics => "Lyrics",
-            BarWidget::Vpn => "VPN",
             BarWidget::Dns => "DNS",
             BarWidget::Ai => "AI",
             BarWidget::Ip => "Public IP",
@@ -333,7 +329,6 @@ impl BarWidget {
             BarWidget::Setup,
             BarWidget::MediaPlayer,
             BarWidget::Lyrics,
-            BarWidget::Vpn,
             BarWidget::Dns,
             BarWidget::Ai,
             BarWidget::Translate,

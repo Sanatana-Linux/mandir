@@ -3,7 +3,7 @@
 //! A toast is a small **opaque** corner card (DESIGN.md §20 — toasts stay
 //! opaque regardless of the surface-opacity knob) that announces a system
 //! *state change* — AC power, lock keys, keyboard layout, default audio
-//! device, VPN, now-playing — and the battery warning ladder. It is distinct
+//! device, now-playing — and the battery warning ladder. It is distinct
 //! from the notification popups (app notifications) and the volume/brightness
 //! OSD (a value pulse).
 //!
@@ -13,7 +13,7 @@
 //! `mshell_config::toast`). Each output then
 //! owns one [`ToastSurfaceModel`] that mirrors the OSD pattern (one window per
 //! monitor, show on event, auto-hide after a few seconds). Centralising the
-//! producer keeps the subprocess pollers (VPN, lock-key sysfs reads) running
+//! producer keeps the subprocess pollers (lock-key sysfs reads) running
 //! once total instead of once per monitor.
 
 use gtk4::gdk;

@@ -55,11 +55,10 @@ Mandir's own `source`d fragments are grouped under `conf.d/` (matugen
 colors, mshell taglayouts, the mlayout active-layout symlink); plugin
 keybinds keep their own `binds.d/`; monitor-arrangement snapshots live in
 `layouts/`. `config.conf` itself stays at the config-dir root (that's what
-`mandir -c` reads). `mlock.conf` / `mlogind-variables.toml` / `mpower.toml` are
+`mandir -c` reads). `mlock.conf` / `mpower.toml` are
 **not** mandir config — they're separate tools' files that happen to share the
 dir, so they stay at the root, not in `conf.d/`.
 | `mlock.conf` | `mlock` | user | yes |
-| `mlogind-variables.toml` | `mlogind` | user | yes |
 | `mpower.toml` | `mpower` | **mshell** (Settings → Power → Automatic Power Profile) + user | yes — re-read every tick |
 | `mshell/profiles/*.yaml` | mshell | **mshell** | tolerated |
 | `mshell/plugins.toml` | mshell | **mshell** (plugin manager) | no |

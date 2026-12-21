@@ -272,7 +272,6 @@ pub(crate) enum BarOutput {
     ScreenTimeClicked,
     DiscordVoiceClicked,
     AudioDashboardClicked,
-    VpnClicked,
     AiClicked,
     DnsClicked,
     PodmanClicked,
@@ -1511,17 +1510,6 @@ impl BarModel {
                     .launch(crate::bars::bar_widgets::dns::DnsInit {})
                     .forward(sender.output_sender(), |msg| match msg {
                         crate::bars::bar_widgets::dns::DnsOutput::Clicked => BarOutput::DnsClicked,
-                    }),
-            ),
-            // Mullvad VPN pill — drives the `mvpn` binary for status/toggle,
-            // but its left-click opens the shell's own native layer-shell VPN
-            // menu (`MenuType::Vpn`) instead of a standalone popup, so it
-            // routes through `VpnClicked` → `ToggleVpnMenu`.
-            BarWidget::Vpn => Box::new(
-                crate::bars::bar_widgets::vpn::VpnModel::builder()
-                    .launch(crate::bars::bar_widgets::vpn::VpnInit {})
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::vpn::VpnOutput::Clicked => BarOutput::VpnClicked,
                     }),
             ),
             BarWidget::Ip => Box::new(IpModel::builder().launch(IpInit {}).forward(

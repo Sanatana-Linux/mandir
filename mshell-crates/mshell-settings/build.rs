@@ -46,7 +46,6 @@ const PAGES: &[(&str, &[&str])] = &[
         &["game_mode_settings.rs", "game_mode_extras.rs"],
     ),
     ("network", &["network_settings.rs"]),
-    ("vpn", &["vpn_settings.rs"]),
     ("ai", &["ai_settings.rs"]),
     ("translate", &["translate_settings.rs"]),
     ("calendar", &["calendar_settings.rs"]),

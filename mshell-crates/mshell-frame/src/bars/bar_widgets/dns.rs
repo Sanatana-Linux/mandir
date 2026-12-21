@@ -1,20 +1,13 @@
 //! DNS bar pill — opens the standalone DNS menu (`mshellctl menu dns`).
 //!
-//! Render-only widget. Polls DNS / VPN / Blocky state every 30 s (via the
+//! Render-only widget. Polls DNS / Blocky state every 30 s (via the
 //! shared probe in [`crate::menus::menu_widgets::dns::state`]) and draws an
 //! icon + tooltip from the result. Click emits `DnsOutput::Clicked`;
 //! `frame.rs` toggles the layer-shell `MenuType::Dns` menu in response.
 //!
-//! Distinct from the combined **VPN** pill (`bar_widgets/vpn.rs`), whose menu
-//! folds these DNS controls into a collapsible section — this pill is for
-//! users who want a dedicated DNS / Blocky entry on the bar.
-//!
-//! Icon mapping is "most-secure-wins":
-//!   * `firewall-error-symbolic`  — mullvad blocked / revoked
-//!   * `shield-check-symbolic`    — VPN + Blocky both up
-//!   * `vpn-symbolic`             — VPN up, Blocky down
-//!   * `server-symbolic`          — Blocky up, no VPN
-//!   * `globe-symbolic`           — custom preset DNS (no VPN)
+//! Icon mapping:
+//!   * `server-symbolic`          — Blocky up
+//!   * `globe-symbolic`           — custom preset DNS
 //!   * `network-wired-symbolic`   — DHCP default
 
 use crate::menus::menu_widgets::dns::state::{DnsState, Mode, probe_dns_state};
@@ -143,9 +136,6 @@ impl Component for DnsModel {
 
 fn apply_visual(image: &gtk::Image, root: &gtk::Box, s: &DnsState) {
     let icon = match s.mode_id() {
-        Mode::Blocked => "firewall-error-symbolic",
-        Mode::Mixed => "shield-check-symbolic",
-        Mode::Mullvad => "vpn-symbolic",
         Mode::Blocky => "server-symbolic",
         Mode::Custom => "globe-symbolic",
         Mode::Default => "network-wired-symbolic",
@@ -156,17 +146,7 @@ fn apply_visual(image: &gtk::Image, root: &gtk::Box, s: &DnsState) {
     let tooltip = if let Some(err) = &s.error {
         format!("DNS: {err}")
     } else {
-        let mut lines = Vec::with_capacity(4);
-        lines.push(format!(
-            "VPN: {}",
-            if s.blocked {
-                "blocked / revoked"
-            } else if s.vpn {
-                "connected"
-            } else {
-                "off"
-            }
-        ));
+        let mut lines = Vec::with_capacity(2);
         lines.push(format!(
             "Blocky: {}",
             if s.blocky { "active" } else { "inactive" }
@@ -184,15 +164,13 @@ fn apply_visual(image: &gtk::Image, root: &gtk::Box, s: &DnsState) {
     };
     root.set_tooltip_text(Some(&tooltip));
 
-    // CSS class for bar pill colour. Three-state same as ufw:
-    // secure (VPN/Blocky/Mixed) = primary, blocked = red, idle/
-    // default/custom = neutral.
+    // CSS class for bar pill colour: secure (Blocky) = primary,
+    // custom = accent tint, idle/default = neutral.
     root.remove_css_class("secure");
     root.remove_css_class("blocked");
     root.remove_css_class("custom");
     match s.mode_id() {
-        Mode::Blocked => root.add_css_class("blocked"),
-        Mode::Mullvad | Mode::Blocky | Mode::Mixed => root.add_css_class("secure"),
+        Mode::Blocky => root.add_css_class("secure"),
         Mode::Custom => root.add_css_class("custom"),
         _ => {}
     }

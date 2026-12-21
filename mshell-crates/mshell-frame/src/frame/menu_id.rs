@@ -34,7 +34,6 @@ pub(super) const SCREEN_TIME_MENU: &str = "screen_time";
 pub(super) const DISCORD_MENU: &str = "discord_voice";
 pub(super) const CRASHES_MENU: &str = "crashes";
 pub(super) const NDNS_MENU: &str = "dns";
-pub(super) const NVPN_MENU: &str = "vpn";
 pub(super) const NAI_MENU: &str = "ai";
 pub(super) const NPODMAN_MENU: &str = "podman";
 pub(super) const NNOTES_MENU: &str = "notes";
@@ -96,7 +95,6 @@ pub enum MenuId {
     DiscordVoice,
     Crashes,
     Dns,
-    Vpn,
     Ai,
     Podman,
     Github,
@@ -120,7 +118,7 @@ pub enum MenuId {
 impl MenuId {
     /// Every id, for tests that must cover each menu.
     #[cfg(test)]
-    pub(super) const ALL: [MenuId; 41] = [
+    pub(super) const ALL: [MenuId; 40] = [
         MenuId::Clock,
         MenuId::Clipboard,
         MenuId::Notification,
@@ -145,7 +143,6 @@ impl MenuId {
         MenuId::DiscordVoice,
         MenuId::Crashes,
         MenuId::Dns,
-        MenuId::Vpn,
         MenuId::Ai,
         MenuId::Podman,
         MenuId::Github,
@@ -197,7 +194,6 @@ impl MenuId {
             MenuId::DiscordVoice => DISCORD_MENU,
             MenuId::Crashes => CRASHES_MENU,
             MenuId::Dns => NDNS_MENU,
-            MenuId::Vpn => NVPN_MENU,
             MenuId::Ai => NAI_MENU,
             MenuId::Podman => NPODMAN_MENU,
             MenuId::Github => NGITHUB_MENU,
@@ -253,7 +249,6 @@ impl MenuId {
             MenuId::DiscordVoice => MenuType::DiscordVoice,
             MenuId::Crashes => MenuType::Crashes,
             MenuId::Dns => MenuType::Dns,
-            MenuId::Vpn => MenuType::Vpn,
             MenuId::Ai => MenuType::Ai,
             MenuId::Podman => MenuType::Podman,
             MenuId::Github => MenuType::Github,

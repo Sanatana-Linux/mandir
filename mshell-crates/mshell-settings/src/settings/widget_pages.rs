@@ -248,12 +248,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             icon: "view-grid-symbolic",
         },
         WidgetEntry::Menu {
-            kind: MenuKind::Vpn,
-            stack_name: "vpn",
-            label: "VPN",
-            icon: "network-vpn-symbolic",
-        },
-        WidgetEntry::Menu {
             kind: MenuKind::Dns,
             stack_name: "dns",
             label: "DNS",

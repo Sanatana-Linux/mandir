@@ -52,7 +52,6 @@ use crate::theme_settings::theme_settings::{ThemeSettingsInit, ThemeSettingsMode
 use crate::toast_settings::{ToastSettingsInit, ToastSettingsModel};
 use crate::translate_settings::{TranslateSettingsInit, TranslateSettingsModel};
 use crate::users_settings::{UsersSettingsInit, UsersSettingsModel};
-use crate::vpn_settings::{VpnSettingsInit, VpnSettingsModel};
 use crate::wallpaper_settings::{WallpaperSettingsInit, WallpaperSettingsModel};
 use crate::weather_settings::{WeatherSettingsInit, WeatherSettingsModel};
 use crate::widget_menu_settings::{MenuKind, WidgetMenuSettingsInit, WidgetMenuSettingsModel};

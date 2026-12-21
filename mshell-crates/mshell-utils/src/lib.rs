@@ -22,7 +22,6 @@ pub mod local_url;
 pub mod logout;
 pub mod mandir;
 pub mod media;
-pub mod mvpn;
 pub mod net_rollback;
 pub mod netstat;
 pub mod network;

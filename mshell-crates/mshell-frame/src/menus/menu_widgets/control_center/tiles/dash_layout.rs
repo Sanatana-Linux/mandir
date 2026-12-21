@@ -60,7 +60,6 @@ impl TileGroup {
                 T::Wifi,
                 T::Bluetooth,
                 T::AirplaneMode,
-                T::Vpn,
                 T::Hotspot,
                 T::Valent,
             ],
@@ -168,7 +167,6 @@ pub(crate) fn dash_actions(id: TileId) -> (DashPrimary, Option<MenuId>) {
         TileId::Wifi => (Open(MenuId::Network), None),
         TileId::Bluetooth => (Input(|| In::ToggleBluetooth), Some(MenuId::Bluetooth)),
         TileId::AudioOut | TileId::Mic => (Open(MenuId::AudioDashboard), None),
-        TileId::Vpn => (Open(MenuId::Dns), None),
         TileId::Valent => (Open(MenuId::Valent), None),
         TileId::Battery => (Open(MenuId::Power), None),
         TileId::KeepAwake => (Input(|| In::ClickKeepAwake), Some(MenuId::KeepAwake)),
@@ -317,7 +315,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert_eq!(rows, [1, 1, 1, 1, 2, 2], "6 tiles: a row of 4, then 2");
+        assert_eq!(rows, [1, 1, 1, 1, 2], "5 tiles: a row of 4, then 1");
         // The second row continues the section: no caption line above it.
         assert_eq!(captions_of(&p).len(), 1);
     }
@@ -366,16 +364,15 @@ mod tests {
         assert_eq!(tile_rows(&p), [(1, 4), (2, 1)]);
     }
 
-    /// The laptop fixture's set (Connectivity 5, Display 2, Focus 2,
-    /// Audio 2, Services 2, Hardware 2): four full rows, Valent finishing
-    /// Connectivity's second row beside Display's caption.
+    /// The laptop fixture's set (Connectivity 4 shown, Display 2, Focus 2,
+    /// Audio 2, Services 2, Hardware 2): three full rows of four and a
+    /// two-tile last row.
     #[test]
     fn sections_flow_into_full_rows() {
         let shown = [
             TileId::Wifi,
             TileId::Bluetooth,
             TileId::AirplaneMode,
-            TileId::Vpn,
             TileId::Valent,
             TileId::DarkMode,
             TileId::ColorPicker,
@@ -394,14 +391,14 @@ mod tests {
             captions_of(&p),
             [
                 (TileGroup::Connectivity, 0, 0, 4),
-                (TileGroup::Display, 2, 1, 2),
-                (TileGroup::Focus, 2, 3, 1),
-                (TileGroup::Audio, 4, 1, 2),
-                (TileGroup::Services, 4, 3, 1),
-                (TileGroup::Hardware, 6, 1, 2),
+                (TileGroup::Display, 2, 0, 2),
+                (TileGroup::Focus, 2, 2, 2),
+                (TileGroup::Audio, 4, 0, 2),
+                (TileGroup::Services, 4, 2, 2),
+                (TileGroup::Hardware, 6, 0, 2),
             ]
         );
-        assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 4), (7, 3)]);
+        assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 4), (7, 2)]);
         assert_eq!(tiles_of(&p), shown, "tiles keep section order");
     }
 

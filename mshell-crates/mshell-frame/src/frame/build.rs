@@ -99,7 +99,6 @@ impl Frame {
                 BarOutput::DownloadsClicked => FrameInput::ToggleMenu(MenuId::Downloads),
                 BarOutput::ScreenTimeClicked => FrameInput::ToggleMenu(MenuId::ScreenTime),
                 BarOutput::DiscordVoiceClicked => FrameInput::ToggleMenu(MenuId::DiscordVoice),
-                BarOutput::VpnClicked => FrameInput::ToggleMenu(MenuId::Vpn),
                 BarOutput::AiClicked => FrameInput::ToggleMenu(MenuId::Ai),
                 BarOutput::DnsClicked => FrameInput::ToggleMenu(MenuId::Dns),
                 BarOutput::PodmanClicked => FrameInput::ToggleMenu(MenuId::Podman),

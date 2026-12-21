@@ -116,8 +116,6 @@ menus:
     - !Spacer
       size: 16
     - Ip
-  vpn_menu:
-    minimum_width: 520
   ai_menu:
     minimum_width: 640
     maximum_height: 1080
@@ -215,7 +213,6 @@ control_center:
   - bluetooth
   - audio_out
   - mic
-  - vpn
   - valent
   - battery
   - airplane_mode

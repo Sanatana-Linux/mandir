@@ -110,9 +110,7 @@ pub enum MenuCommands {
     DiscordVoice,
     /// Toggle the Crashes menu (your core dumps + this boot's journal errors)
     Crashes,
-    /// Toggle the DNS / VPN menu (Mullvad controls + a collapsible DNS section)
-    Vpn,
-    /// Toggle the DNS / VPN menu (alias for `vpn`)
+    /// Toggle the DNS menu (Blocky + resolver presets)
     Dns,
     /// Toggle the AI assistant chat menu
     Ai,
@@ -281,9 +279,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         }
         MenuCommands::DiscordVoice => {
             shell().await?.discord_voice().await?;
-        }
-        MenuCommands::Vpn => {
-            shell().await?.vpn().await?;
         }
         MenuCommands::Dns => {
             shell().await?.dns().await?;

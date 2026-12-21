@@ -383,7 +383,7 @@ fn write_mandir_colors(theme: &MatugenTheme) {
 }
 
 /// Mirror the palette into `~/.cache/mandir/mshell-colors.toml`, the sidecar
-/// that out-of-process panels (today: the standalone `mvpn menu`) read so
+/// that out-of-process panels read so
 /// they track the wallpaper scheme without linking to mshell. Previously
 /// nothing wrote this file, so panels rendered whatever stale palette was
 /// last hand-placed there. Best-effort + idempotent, like the siblings.

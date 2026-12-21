@@ -106,7 +106,7 @@ bindn = super+shift,1,tag,1
 
 Each binary lives in its own top-level directory (compositor `mandir`,
 supervisor `start-mandir`, `mctl`, `mshell`/`mshellctl`, `mlock`, `mlogind` +
-`mgreet`, `mpower`, `mlayout`, `mscreenshot`, `mkeys`, `mvpn`, `mcal`,
+`mgreet`, `mpower`, `mlayout`, `mscreenshot`, `mkeys`, `mcal`,
 `mtm`, `mpicker`, `mdots`, `mvisual`, `mwizard`, `mandir-portal`) —
 see the [companion tools guide](docs/companion-tools.md).
 

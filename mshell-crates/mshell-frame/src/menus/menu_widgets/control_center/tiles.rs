@@ -5,7 +5,7 @@
 //! at the end in canonical order so nothing silently disappears after an
 //! upgrade.
 //!
-//! Wi-Fi, Bluetooth, Audio Out, Mic, Battery, VPN, Valent,
+//! Wi-Fi, Bluetooth, Audio Out, Mic, Battery, Valent,
 //! Keep Awake, Firewall (UFW), and Podman tiles are *expandable*:
 //! left-clicking them emits `ControlCenterTilesOutput::ExpandPage` so the
 //! parent `ControlCenterMenuWidgetModel` can switch the Stack to the
@@ -73,7 +73,7 @@ use std::time::Duration;
 use tile_probes::{
     BatterySnapshot, DiskUsage, read_airplane_state, read_audio_out_subtitle, read_battery,
     read_bt_state, read_disk_usage, read_mic_subtitle, read_podman_tile_state, read_ufw_tile_state,
-    read_vpn_state, read_wifi_state, stop_podman_machines, toggle_mirror_and_probe,
+    read_wifi_state, stop_podman_machines, toggle_mirror_and_probe,
 };
 use visuals::apply_visuals;
 use wayle_power_profiles::types::profile::PowerProfile;
@@ -106,9 +106,6 @@ pub(crate) struct ControlCenterTilesModel {
     audio_out_subtitle: String,
     // Mic subtitle
     mic_subtitle: String,
-    // VPN subtitle + connected state
-    vpn_subtitle: String,
-    vpn_connected: bool,
     // Valent subtitle + connected state
     valent_subtitle: String,
     valent_connected: bool,
@@ -162,7 +159,6 @@ pub(crate) enum DetailPage {
     AudioOut,
     Mic,
     Battery,
-    Vpn,
     Valent,
     KeepAwake,
     Ufw,
@@ -331,7 +327,6 @@ impl Component for ControlCenterTilesModel {
             .unwrap_or(PowerProfile::Unknown);
         let (wifi_subtitle, wifi_connected) = read_wifi_state();
         let (bt_subtitle, bt_connected) = read_bt_state();
-        let (vpn_subtitle, vpn_connected) = read_vpn_state();
         let (valent_subtitle, valent_connected) = (String::from("…"), false);
 
         // Airplane mode initial state (wifi disabled = airplane on)
@@ -365,8 +360,6 @@ impl Component for ControlCenterTilesModel {
             bt_connected,
             audio_out_subtitle: read_audio_out_subtitle(),
             mic_subtitle: read_mic_subtitle(),
-            vpn_subtitle,
-            vpn_connected,
             valent_subtitle,
             valent_connected,
             ufw_subtitle: String::from("…"),
@@ -435,7 +428,6 @@ impl Component for ControlCenterTilesModel {
                 (self.bt_subtitle, self.bt_connected) = read_bt_state();
                 self.audio_out_subtitle = read_audio_out_subtitle();
                 self.mic_subtitle = read_mic_subtitle();
-                (self.vpn_subtitle, self.vpn_connected) = read_vpn_state();
                 (self.airplane_mode, self.airplane_available) = read_airplane_state();
                 if !self.led.busy {
                     self.led = led::probe();
@@ -454,7 +446,6 @@ impl Component for ControlCenterTilesModel {
                 (self.bt_subtitle, self.bt_connected) = read_bt_state();
                 self.audio_out_subtitle = read_audio_out_subtitle();
                 self.mic_subtitle = read_mic_subtitle();
-                (self.vpn_subtitle, self.vpn_connected) = read_vpn_state();
                 (self.airplane_mode, self.airplane_available) = read_airplane_state();
                 self.power_profile = power_profile_service()
                     .map(|s| s.power_profiles.active_profile.get())

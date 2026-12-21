@@ -4,7 +4,7 @@
 //! The body is a `gtk::Stack` with a slide-left-right transition:
 //!   * `"main"` page — the existing sliders + tile grid.
 //!   * `"wifi"`, `"bluetooth"`, `"audio_out"`, `"mic"`, `"battery"`,
-//!     `"vpn"`, `"valent"` — detail sub-pages, each with a back-arrow
+//!     `"valent"` — detail sub-pages, each with a back-arrow
 //!     row + an embedded detail component.
 //!
 //! Clicking an expandable tile → stack slides to the detail page and
@@ -34,9 +34,6 @@ use crate::menus::menu_widgets::control_center::sliders::{
 use crate::menus::menu_widgets::control_center::tiles::{
     ControlCenterTilesInit, ControlCenterTilesInput, ControlCenterTilesModel,
     ControlCenterTilesOutput, DetailPage, TilesLayout,
-};
-use crate::menus::menu_widgets::dns::dns_menu_widget::{
-    DnsMenuWidgetInit, DnsMenuWidgetInput, DnsMenuWidgetModel,
 };
 use crate::menus::menu_widgets::keep_awake::keep_awake_menu_widget::{
     KeepAwakeMenuWidgetInit, KeepAwakeMenuWidgetInput, KeepAwakeMenuWidgetModel,
@@ -70,7 +67,6 @@ const PAGE_BLUETOOTH: &str = "bluetooth";
 const PAGE_AUDIO_OUT: &str = "audio_out";
 const PAGE_MIC: &str = "mic";
 const PAGE_BATTERY: &str = "battery";
-const PAGE_VPN: &str = "vpn";
 const PAGE_VALENT: &str = "valent";
 const PAGE_KEEP_AWAKE: &str = "keep_awake";
 const PAGE_UFW: &str = "ufw";
@@ -94,7 +90,6 @@ pub(crate) struct ControlCenterMenuWidgetModel {
     /// Held for widget lifetime; power detail has no separate lazy-load signal.
     #[allow(dead_code)]
     battery_detail: Controller<PowerMenuWidgetModel>,
-    vpn_detail: Controller<DnsMenuWidgetModel>,
     valent_detail: Controller<ValentMenuWidgetModel>,
     keep_awake_detail: Controller<KeepAwakeMenuWidgetModel>,
     ufw_detail: Controller<UfwMenuWidgetModel>,
@@ -222,11 +217,6 @@ impl Component for ControlCenterMenuWidgetModel {
             .launch(PowerMenuWidgetInit {})
             .detach();
 
-        // New detail pages: VPN (DNS menu) and Valent
-        let vpn_detail = DnsMenuWidgetModel::builder()
-            .launch(DnsMenuWidgetInit { embedded: false })
-            .detach();
-
         let valent_detail = ValentMenuWidgetModel::builder()
             .launch(ValentMenuWidgetInit {})
             .detach();
@@ -292,10 +282,6 @@ impl Component for ControlCenterMenuWidgetModel {
             Some(PAGE_BATTERY),
         );
         stack.add_named(
-            &build_detail_page("VPN / DNS", sender.input_sender(), vpn_detail.widget()),
-            Some(PAGE_VPN),
-        );
-        stack.add_named(
             &build_detail_page(
                 "Valent Connect",
                 sender.input_sender(),
@@ -333,7 +319,6 @@ impl Component for ControlCenterMenuWidgetModel {
             audio_out_detail,
             mic_detail,
             battery_detail,
-            vpn_detail,
             valent_detail,
             keep_awake_detail,
             ufw_detail,
@@ -410,10 +395,6 @@ impl Component for ControlCenterMenuWidgetModel {
                         .sender()
                         .send(AudioInRevealedContentInput::Hidden)
                         .ok();
-                    self.vpn_detail
-                        .sender()
-                        .send(DnsMenuWidgetInput::ParentRevealChanged(false))
-                        .ok();
                     self.keep_awake_detail
                         .sender()
                         .send(KeepAwakeMenuWidgetInput::ParentRevealChanged(false))
@@ -460,13 +441,6 @@ impl Component for ControlCenterMenuWidgetModel {
                         PAGE_MIC
                     }
                     DetailPage::Battery => PAGE_BATTERY,
-                    DetailPage::Vpn => {
-                        self.vpn_detail
-                            .sender()
-                            .send(DnsMenuWidgetInput::ParentRevealChanged(true))
-                            .ok();
-                        PAGE_VPN
-                    }
                     DetailPage::Valent => {
                         // Valent probes on init already; re-probe on every show.
                         self.valent_detail
@@ -526,12 +500,6 @@ impl Component for ControlCenterMenuWidgetModel {
                             self.mic_detail
                                 .sender()
                                 .send(AudioInRevealedContentInput::Hidden)
-                                .ok();
-                        }
-                        PAGE_VPN => {
-                            self.vpn_detail
-                                .sender()
-                                .send(DnsMenuWidgetInput::ParentRevealChanged(false))
                                 .ok();
                         }
                         PAGE_KEEP_AWAKE => {

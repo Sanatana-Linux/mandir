@@ -41,7 +41,6 @@ macro_rules! positioned_menus {
             DISCORD_MENU => discord_voice_menu,
             CRASHES_MENU => crashes_menu,
             NDNS_MENU => dns_menu,
-            NVPN_MENU => vpn_menu,
             NAI_MENU => ai_menu,
             NPODMAN_MENU => podman_menu,
             NGITHUB_MENU => github_menu,

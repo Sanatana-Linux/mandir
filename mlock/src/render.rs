@@ -249,7 +249,7 @@ fn css_token(css: &str, name: &str) -> Option<(f64, f64, f64)> {
     parse_hex6(&hex.chars().take(6).collect::<String>())
 }
 
-/// The legacy five-colour file external panels (e.g. `mvpn menu`) read.
+/// The legacy five-colour file external panels read.
 /// Hand-parsed to keep a TOML dependency out of the locker.
 fn toml_palette() -> Option<Palette> {
     let toml =

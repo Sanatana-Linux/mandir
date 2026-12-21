@@ -101,7 +101,7 @@ A GTK4 + relm4 desktop shell that subscribes to mandir's IPC socket (`watch stat
 its state live. Everything below is configured from a single YAML profile — no
 scripting glue.
 
-- **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a Mullvad **VPN** pill (with a built-in DNS / Blocky section), a native **AI** assistant (multi-provider streaming chat with live model discovery), clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, IP, notes, tray — arrange any of them in any slot.
+- **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a DNS / Blocky pill, a native **AI** assistant (multi-provider streaming chat with live model discovery), clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, IP, notes, tray — arrange any of them in any slot.
 - **App launcher with ~15 providers.** Apps (fuzzy + frecency), calculator, window switcher, SSH, clipboard, emoji, symbols, web search, audio devices, Bluetooth, power actions, scripts, settings deep-links — with Tab provider cycling, pin/unpin, exact-match toggle, and quick-activate keys.
 - **Dashboard + quick-settings.** A hero clock, calendar + weather, an at-a-glance "overview intelligence" card, connectivity, audio, system status, media — plus a quick-action grid (airplane, color picker, lock, logout, reboot, shutdown).
 - **Material You theming.** matugen extracts a palette from your wallpaper and recolours the whole shell. Wallpaper rotation, dark/light, and a live theme picker are built in.
@@ -210,7 +210,7 @@ scripts. The whole shell recolours itself from your wallpaper.
 
 ![Ambient sounds — focus soundscapes](assets/ambient_sound.webp){ loading=lazy }
 
-![DNS / VPN — one-tap switching between presets](assets/dnsvpn.webp){ loading=lazy }
+![DNS — one-tap switching between Blocky and resolver presets](assets/dnsvpn.webp){ loading=lazy }
 
 ![Lyrics — synced, scrolling lyrics for the current track](assets/lyrics.webp){ loading=lazy }
 

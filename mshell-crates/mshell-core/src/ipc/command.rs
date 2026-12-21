@@ -60,7 +60,6 @@ pub(super) enum IPCCommand {
     Usb,
     DiscordVoice,
     Crashes,
-    Vpn,
     Ai,
     Dns,
     Translate,

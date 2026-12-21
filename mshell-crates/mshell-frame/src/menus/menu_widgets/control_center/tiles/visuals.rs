@@ -43,11 +43,6 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
     // Mic
     w.tile(TileId::Mic).set_subtitle(&model.mic_subtitle);
 
-    // VPN — active when VPN is connected
-    let vpn = w.tile(TileId::Vpn);
-    vpn.set_subtitle(&model.vpn_subtitle);
-    vpn.set_active(model.vpn_connected);
-
     // Valent — active when a device is reachable + paired
     let valent = w.tile(TileId::Valent);
     valent.set_subtitle(&model.valent_subtitle);

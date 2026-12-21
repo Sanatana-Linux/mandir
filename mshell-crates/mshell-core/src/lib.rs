@@ -293,15 +293,6 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     // Replaces the external bt-autoconnect.service + bluetooth_toggle scripts.
     mshell_services::bluetooth::spawn_autoconnect_startup();
 
-    // Home-network login automation: if enabled, bring up the saved Wi-Fi
-    // connection then connect Mullvad (Blocky coupled as the no-VPN DNS
-    // fallback). Native replacement for the external home-net-vpn script.
-    mshell_services::login_net::spawn_login_net_startup();
-
-    // Trusted networks: connect Mullvad on joining an untrusted Wi-Fi
-    // (Settings → VPN; idles while off).
-    mshell_services::vpn_trust::spawn_trusted_networks_watch();
-
     // Audio-backend health watchdog: wayle-audio's PulseAudio backend can lose
     // its connection at login (Bluetooth/pipewire churn) and never reconnect,
     // silently killing volume keys + the volume OSD. Probe it and, on a

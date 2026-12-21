@@ -54,12 +54,6 @@ pub(crate) struct NetworkSettingsModel {
     /// Result line under the password row ("Saved in NetworkManager" / error).
     hotspot_password_status: String,
     hotspot_interface: String,
-    // ── Home-network login automation ──
-    login_enabled: bool,
-    login_wifi: String,
-    login_connect_vpn: bool,
-    login_couple_blocky: bool,
-    login_delay: u32,
     // ── Network change OSD ──
     network_osd_enabled: bool,
 }
@@ -113,13 +107,6 @@ pub(crate) enum NetworkSettingsInput {
     HotspotPasswordChanged(String),
     HotspotPasswordSave,
     HotspotInterfaceChanged(String),
-    // ── Home-network login automation ──
-    SetLoginEnabled(bool),
-    SetLoginWifi(String),
-    SetLoginVpn(bool),
-    SetLoginBlocky(bool),
-    SetLoginDelay(u32),
-    LoginRunNow,
     // ── Network change OSD ──
     SetNetworkOsd(bool),
 }
@@ -715,145 +702,6 @@ impl Component for NetworkSettingsModel {
                     },
                 },
 
-                // ════════ Home network at login ════════
-                gtk::Label {
-                    add_css_class: "label-large-bold",
-                    set_label: "Home network at login",
-                    set_halign: gtk::Align::Start,
-                    set_margin_top: 16,
-                },
-                gtk::Label {
-                    add_css_class: "label-small",
-                    set_label: "At login: bring up a saved Wi-Fi connection, then connect Mullvad (Blocky coupled as the no-VPN DNS fallback). Native replacement for home-net-vpn.",
-                    set_halign: gtk::Align::Start,
-                    set_xalign: 0.0,
-                    set_wrap: true,
-                    set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                },
-
-                gtk::Box {
-                    add_css_class: "boxed-list",
-                    set_orientation: gtk::Orientation::Vertical,
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/login_network/enabled",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-                        gtk::Label {
-                            add_css_class: "label-medium-bold",
-                            set_label: "Enable at login",
-                            set_halign: gtk::Align::Start,
-                            set_hexpand: true,
-                        },
-                        gtk::Switch {
-                            set_valign: gtk::Align::Center,
-                            set_active: model.login_enabled,
-                            connect_state_set[sender] => move |_, v| {
-                                sender.input(NetworkSettingsInput::SetLoginEnabled(v));
-                                glib::Propagation::Proceed
-                            },
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/login_network/wifi_connection",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-                        gtk::Label {
-                            add_css_class: "label-medium-bold",
-                            set_label: "Wi-Fi connection",
-                            set_halign: gtk::Align::Start,
-                            set_hexpand: true,
-                        },
-                        gtk::Entry {
-                            set_valign: gtk::Align::Center,
-                            set_width_request: 200,
-                            set_text: model.login_wifi.as_str(),
-                            set_placeholder_text: Some("NetworkManager name, e.g. Ken_5"),
-                            connect_changed[sender] => move |e| {
-                                sender.input(NetworkSettingsInput::SetLoginWifi(e.text().to_string()));
-                            },
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/login_network/connect_vpn",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-                        gtk::Label {
-                            add_css_class: "label-medium-bold",
-                            set_label: "Connect Mullvad",
-                            set_halign: gtk::Align::Start,
-                            set_hexpand: true,
-                        },
-                        gtk::Switch {
-                            set_valign: gtk::Align::Center,
-                            set_active: model.login_connect_vpn,
-                            connect_state_set[sender] => move |_, v| {
-                                sender.input(NetworkSettingsInput::SetLoginVpn(v));
-                                glib::Propagation::Proceed
-                            },
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/login_network/couple_blocky",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-                        gtk::Label {
-                            add_css_class: "label-medium-bold",
-                            set_label: "Couple Blocky (stop while VPN up)",
-                            set_halign: gtk::Align::Start,
-                            set_hexpand: true,
-                        },
-                        gtk::Switch {
-                            set_valign: gtk::Align::Center,
-                            set_active: model.login_couple_blocky,
-                            connect_state_set[sender] => move |_, v| {
-                                sender.input(NetworkSettingsInput::SetLoginBlocky(v));
-                                glib::Propagation::Proceed
-                            },
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/login_network/delay_secs",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-                        gtk::Label {
-                            add_css_class: "label-medium-bold",
-                            set_label: "Delay after login (seconds)",
-                            set_halign: gtk::Align::Start,
-                            set_hexpand: true,
-                        },
-                        gtk::SpinButton {
-                            set_valign: gtk::Align::Center,
-                            set_range: (0.0, 120.0),
-                            set_increments: (1.0, 5.0),
-                            set_digits: 0,
-                            set_value: model.login_delay as f64,
-                            connect_value_changed[sender] => move |s| {
-                                sender.input(NetworkSettingsInput::SetLoginDelay(s.value() as u32));
-                            },
-                        },
-                    },
-                },
-
-                gtk::Button {
-                    add_css_class: "ok-button-surface",
-                    set_label: "Connect home network now",
-                    set_halign: gtk::Align::Start,
-                    set_margin_top: 4,
-                    connect_clicked[sender] => move |_| {
-                        sender.input(NetworkSettingsInput::LoginRunNow);
-                    },
-                },
-
                 // ════════ Network change OSD ════════
                 gtk::Label {
                     add_css_class: "label-large-bold",
@@ -965,8 +813,6 @@ impl Component for NetworkSettingsModel {
 
         let network_cfg = config_manager().config().network().get_untracked();
 
-        let login = config_manager().config().login_network().get_untracked();
-
         let model = NetworkSettingsModel {
             wifi_available: wifi_opt.is_some(),
             wifi_enabled: wifi_opt.as_ref().map(|w| w.enabled.get()).unwrap_or(false),
@@ -995,11 +841,6 @@ impl Component for NetworkSettingsModel {
             hotspot_password: String::new(),
             hotspot_password_status: String::new(),
             hotspot_interface: network_cfg.hotspot_interface,
-            login_enabled: login.enabled,
-            login_wifi: login.wifi_connection,
-            login_connect_vpn: login.connect_vpn,
-            login_couple_blocky: login.couple_blocky,
-            login_delay: login.delay_secs,
             network_osd_enabled: config_manager()
                 .config()
                 .general()
@@ -1439,29 +1280,6 @@ impl Component for NetworkSettingsModel {
                     self.hotspot_interface = v.clone();
                     config_manager().update_config(|c| c.network.hotspot_interface = v);
                 }
-            }
-            NetworkSettingsInput::SetLoginEnabled(v) => {
-                self.login_enabled = v;
-                config_manager().update_config(|c| c.login_network.enabled = v);
-            }
-            NetworkSettingsInput::SetLoginWifi(v) => {
-                self.login_wifi = v.clone();
-                config_manager().update_config(|c| c.login_network.wifi_connection = v);
-            }
-            NetworkSettingsInput::SetLoginVpn(v) => {
-                self.login_connect_vpn = v;
-                config_manager().update_config(|c| c.login_network.connect_vpn = v);
-            }
-            NetworkSettingsInput::SetLoginBlocky(v) => {
-                self.login_couple_blocky = v;
-                config_manager().update_config(|c| c.login_network.couple_blocky = v);
-            }
-            NetworkSettingsInput::SetLoginDelay(v) => {
-                self.login_delay = v;
-                config_manager().update_config(|c| c.login_network.delay_secs = v);
-            }
-            NetworkSettingsInput::LoginRunNow => {
-                mshell_services::login_net::run_now();
             }
             NetworkSettingsInput::SetNetworkOsd(v) => {
                 self.network_osd_enabled = v;

@@ -14,7 +14,6 @@ pub struct Menus {
     pub screenshare_menu: ScreenshareMenu,
     pub ufw_menu: Menu,
     pub dns_menu: Menu,
-    pub vpn_menu: Menu,
     pub ai_menu: Menu,
     pub podman_menu: Menu,
     /// `github` bar pill's panel. Default-on-missing so profiles
@@ -262,7 +261,6 @@ pub(super) fn legacy_mdash_menu() -> Menu {
                     QuickActionWidget::Bluetooth,
                     QuickActionWidget::CpuDashboard,
                     QuickActionWidget::AudioDashboard,
-                    QuickActionWidget::Vpn,
                     QuickActionWidget::ControlCenter,
                 ],
             }),
@@ -613,12 +611,6 @@ impl Default for Menus {
                 position: Position::TopRight,
                 widgets: vec![MenuWidget::Dns],
                 minimum_width: 420,
-                maximum_height: 0,
-            },
-            vpn_menu: Menu {
-                position: Position::TopRight,
-                widgets: vec![MenuWidget::Vpn],
-                minimum_width: 430,
                 maximum_height: 0,
             },
             ai_menu: Menu {

@@ -273,9 +273,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::DiscordVoice => {
                     app_sender.emit(ShellInput::ToggleDiscordVoiceMenu(active_monitor().await));
                 }
-                IPCCommand::Vpn => {
-                    app_sender.emit(ShellInput::ToggleVpnMenu(active_monitor().await));
-                }
                 IPCCommand::Ai => {
                     app_sender.emit(ShellInput::ToggleAiMenu(active_monitor().await));
                 }

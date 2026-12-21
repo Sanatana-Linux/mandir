@@ -151,7 +151,7 @@ in
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
         --features mshell/wasm-plugins \
         -p mshell -p mshellctl -p mshellshare -p mpicker -p mwizard \
-        -p mkeys -p mvpn -p mgreet \
+        -p mkeys -p mgreet \
         -p mandir-portal -p mshell-privileged
       runHook postBuild
     '';
@@ -168,7 +168,7 @@ in
       for bin in \
           mandir start-mandir \
           mctl mlock mlayout mscreenshot mvisual mlogind mgreet mpower \
-          mshell mshellctl mshellshare mpicker mwizard mkeys mvpn mdots mcal mtm; do
+          mshell mshellctl mshellshare mpicker mwizard mkeys mdots mcal mtm; do
         install -Dm755 "$rel/$bin" "$out/bin/$bin"
       done
       install -Dm755 "$rel/mandir-portal" "$out/lib/mandir/mandir-portal"

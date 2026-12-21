@@ -25,7 +25,6 @@ use crate::subcommands::sleep_timer::SleepTimerCommands;
 use crate::subcommands::theme::ThemeCommands;
 use crate::subcommands::timer::TimerCommands;
 use crate::subcommands::ufw::UfwCommands;
-use crate::subcommands::vpn::VpnCommands;
 use crate::subcommands::wallpaper::WallpaperCommands;
 use mshell_cli_style;
 
@@ -89,7 +88,6 @@ CAPTURE
 
 COMPANION TOOLS
   calendar        Events & connected accounts           (mcal)
-  vpn             Mullvad VPN control                   (mvpn)
   power           Power profile — status / set / cycle   (mpower)
   layout          Saved tiling-layout snapshots          (mlayout)
   osk             On-screen keyboard — show/hide/toggle  (mkeys)
@@ -116,7 +114,6 @@ Options:
   mshellctl session logout            log out of the session
   mshellctl notification dnd on       enable Do Not Disturb
   mshellctl calendar today            today's calendar events
-  mshellctl vpn toggle                Mullvad VPN on / off
   mshellctl power set balanced        switch the power profile
 
 See also: man mshellctl · man mctl · man mandir"
@@ -342,12 +339,6 @@ pub enum Commands {
     Calendar {
         #[command(subcommand)]
         command: CalendarCommands,
-    },
-    /// Mullvad VPN control — connect / disconnect / pick a relay (proxied to
-    /// `mvpn`). Use `vpn menu` for the shell's DNS/VPN panel.
-    Vpn {
-        #[command(subcommand)]
-        command: VpnCommands,
     },
     /// Power-profile control — status / cycle / set / pause / resume (proxied
     /// to the `mpower` daemon). Use `menu power` for the panel.

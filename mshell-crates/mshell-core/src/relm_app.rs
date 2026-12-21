@@ -51,7 +51,7 @@ pub(crate) struct WindowGroup {
     pub _mic_osd: Option<Controller<MicOsdModel>>,
     pub _brightness_osd: Option<Controller<BrightnessOsdModel>>,
     /// Per-output state-change toast surface (power / lock keys / layout /
-    /// audio device / VPN / now-playing). Fed by the singleton
+    /// audio device / now-playing). Fed by the singleton
     /// `ToastProducerModel` over the toast bus.
     pub _toast: Option<Controller<ToastSurfaceModel>>,
     /// Network-state OSD — flashes on connect / disconnect.
@@ -203,7 +203,6 @@ pub(crate) enum ShellInput {
     ToggleUsbMenu(Option<String>),
     ToggleDiscordVoiceMenu(Option<String>),
     ToggleCrashesMenu(Option<String>),
-    ToggleVpnMenu(Option<String>),
     ToggleAiMenu(Option<String>),
     ToggleDnsMenu(Option<String>),
     ToggleTranslateMenu(Option<String>),
@@ -941,11 +940,6 @@ impl Component for Shell {
             ShellInput::ToggleDiscordVoiceMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::DiscordVoice));
-                }
-            }
-            ShellInput::ToggleVpnMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Vpn));
                 }
             }
             ShellInput::ToggleAiMenu(monitor_name) => {

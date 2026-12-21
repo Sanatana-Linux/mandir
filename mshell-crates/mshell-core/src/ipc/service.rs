@@ -556,9 +556,6 @@ impl IPCService {
     async fn discord_voice(&self) -> fdo::Result<()> {
         self.send(IPCCommand::DiscordVoice)
     }
-    async fn vpn(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Vpn)
-    }
     async fn ai(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Ai)
     }

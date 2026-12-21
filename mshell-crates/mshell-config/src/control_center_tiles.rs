@@ -45,7 +45,6 @@ cc_tiles! {
     bluetooth => "Bluetooth",
     audio_out => "Audio Out",
     mic => "Microphone",
-    vpn => "VPN",
     valent => "Valent",
     battery => "Battery",
     keep_awake => "Keep Awake",

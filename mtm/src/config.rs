@@ -1,6 +1,6 @@
 //! mtm config — `~/.config/mandir/mtm.toml`.
 //!
-//! `mtm` is a standalone tool (like `mpower`/`mvpn`), not part of either
+//! `mtm` is a standalone tool (like `mpower`), not part of either
 //! `mandir-config` or `mshell-config` (docs/config-conventions.md §1) — its
 //! own small TOML file, hand-edited, read once at startup.
 //!

@@ -23,7 +23,6 @@ pub(crate) struct ToastSettingsModel {
     kb_layout: bool,
     keymode: bool,
     audio_device: bool,
-    vpn: bool,
     now_playing: bool,
     network: bool,
     bluetooth: bool,
@@ -48,7 +47,6 @@ pub(crate) enum ToastSettingsInput {
     KbLayoutChanged(bool),
     KeymodeChanged(bool),
     AudioDeviceChanged(bool),
-    VpnChanged(bool),
     NowPlayingChanged(bool),
     NetworkChanged(bool),
     BluetoothChanged(bool),
@@ -69,7 +67,6 @@ pub(crate) enum ToastSettingsInput {
     KbLayoutEffect(bool),
     KeymodeEffect(bool),
     AudioDeviceEffect(bool),
-    VpnEffect(bool),
     NowPlayingEffect(bool),
     NetworkEffect(bool),
     BluetoothEffect(bool),
@@ -502,43 +499,6 @@ impl Component for ToastSettingsModel {
 
                     gtk::Box {
                         add_css_class: "action-row",
-                        set_widget_name: "setting:/toasts/vpn",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_valign: gtk::Align::Center,
-                            set_hexpand: true,
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "VPN",
-                                set_hexpand: true,
-                            },
-                            gtk::Label {
-                                add_css_class: "label-small",
-                                set_halign: gtk::Align::Start,
-                                set_label: "When the VPN tunnel connects or disconnects.",
-                                set_hexpand: true,
-                                set_xalign: 0.0,
-                                set_wrap: true,
-                                set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                            },
-                        },
-                        gtk::Switch {
-                            set_valign: gtk::Align::Center,
-                            #[watch]
-                            #[block_signal(vpn_handler)]
-                            set_active: model.vpn,
-                            connect_state_set[sender] => move |_, v| {
-                                sender.input(ToastSettingsInput::VpnChanged(v));
-                                glib::Propagation::Proceed
-                            } @vpn_handler,
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
                         set_widget_name: "setting:/toasts/now_playing",
                         set_orientation: gtk::Orientation::Horizontal,
                         set_spacing: 20,
@@ -946,7 +906,6 @@ impl Component for ToastSettingsModel {
         push_effect!(kb_layout, KbLayoutEffect);
         push_effect!(keymode, KeymodeEffect);
         push_effect!(audio_device, AudioDeviceEffect);
-        push_effect!(vpn, VpnEffect);
         push_effect!(now_playing, NowPlayingEffect);
         push_effect!(network, NetworkEffect);
         push_effect!(bluetooth, BluetoothEffect);
@@ -984,7 +943,6 @@ impl Component for ToastSettingsModel {
                 .toasts()
                 .audio_device()
                 .get_untracked(),
-            vpn: config_manager().config().toasts().vpn().get_untracked(),
             now_playing: config_manager()
                 .config()
                 .toasts()
@@ -1068,9 +1026,6 @@ impl Component for ToastSettingsModel {
             ToastSettingsInput::AudioDeviceChanged(v) => {
                 config_manager().update_config(|c| c.toasts.audio_device = v);
             }
-            ToastSettingsInput::VpnChanged(v) => {
-                config_manager().update_config(|c| c.toasts.vpn = v);
-            }
             ToastSettingsInput::NowPlayingChanged(v) => {
                 config_manager().update_config(|c| c.toasts.now_playing = v);
             }
@@ -1119,7 +1074,6 @@ impl Component for ToastSettingsModel {
             ToastSettingsInput::KbLayoutEffect(v) => self.kb_layout = v,
             ToastSettingsInput::KeymodeEffect(v) => self.keymode = v,
             ToastSettingsInput::AudioDeviceEffect(v) => self.audio_device = v,
-            ToastSettingsInput::VpnEffect(v) => self.vpn = v,
             ToastSettingsInput::NowPlayingEffect(v) => self.now_playing = v,
             ToastSettingsInput::NetworkEffect(v) => self.network = v,
             ToastSettingsInput::BluetoothEffect(v) => self.bluetooth = v,

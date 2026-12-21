@@ -136,9 +136,6 @@ _mshellctl() {
             mshellctl,ufw)
                 cmd="mshellctl__subcmd__ufw"
                 ;;
-            mshellctl,vpn)
-                cmd="mshellctl__subcmd__vpn"
-                ;;
             mshellctl,wallpaper)
                 cmd="mshellctl__subcmd__wallpaper"
                 ;;
@@ -568,9 +565,6 @@ _mshellctl() {
             mshellctl__subcmd__help,ufw)
                 cmd="mshellctl__subcmd__help__subcmd__ufw"
                 ;;
-            mshellctl__subcmd__help,vpn)
-                cmd="mshellctl__subcmd__help__subcmd__vpn"
-                ;;
             mshellctl__subcmd__help,wallpaper)
                 cmd="mshellctl__subcmd__help__subcmd__wallpaper"
                 ;;
@@ -889,9 +883,6 @@ _mshellctl() {
             mshellctl__subcmd__help__subcmd__menu,valent)
                 cmd="mshellctl__subcmd__help__subcmd__menu__subcmd__valent"
                 ;;
-            mshellctl__subcmd__help__subcmd__menu,vpn)
-                cmd="mshellctl__subcmd__help__subcmd__menu__subcmd__vpn"
-                ;;
             mshellctl__subcmd__help__subcmd__menu,vpn-indicator)
                 cmd="mshellctl__subcmd__help__subcmd__menu__subcmd__vpn__subcmd__indicator"
                 ;;
@@ -1170,30 +1161,6 @@ _mshellctl() {
                 ;;
             mshellctl__subcmd__help__subcmd__ufw,status)
                 cmd="mshellctl__subcmd__help__subcmd__ufw__subcmd__status"
-                ;;
-            mshellctl__subcmd__help__subcmd__vpn,connect)
-                cmd="mshellctl__subcmd__help__subcmd__vpn__subcmd__connect"
-                ;;
-            mshellctl__subcmd__help__subcmd__vpn,disconnect)
-                cmd="mshellctl__subcmd__help__subcmd__vpn__subcmd__disconnect"
-                ;;
-            mshellctl__subcmd__help__subcmd__vpn,fastest)
-                cmd="mshellctl__subcmd__help__subcmd__vpn__subcmd__fastest"
-                ;;
-            mshellctl__subcmd__help__subcmd__vpn,menu)
-                cmd="mshellctl__subcmd__help__subcmd__vpn__subcmd__menu"
-                ;;
-            mshellctl__subcmd__help__subcmd__vpn,random)
-                cmd="mshellctl__subcmd__help__subcmd__vpn__subcmd__random"
-                ;;
-            mshellctl__subcmd__help__subcmd__vpn,reconnect)
-                cmd="mshellctl__subcmd__help__subcmd__vpn__subcmd__reconnect"
-                ;;
-            mshellctl__subcmd__help__subcmd__vpn,status)
-                cmd="mshellctl__subcmd__help__subcmd__vpn__subcmd__status"
-                ;;
-            mshellctl__subcmd__help__subcmd__vpn,toggle)
-                cmd="mshellctl__subcmd__help__subcmd__vpn__subcmd__toggle"
                 ;;
             mshellctl__subcmd__help__subcmd__wallpaper,next)
                 cmd="mshellctl__subcmd__help__subcmd__wallpaper__subcmd__next"
@@ -1477,9 +1444,6 @@ _mshellctl() {
             mshellctl__subcmd__menu,valent)
                 cmd="mshellctl__subcmd__menu__subcmd__valent"
                 ;;
-            mshellctl__subcmd__menu,vpn)
-                cmd="mshellctl__subcmd__menu__subcmd__vpn"
-                ;;
             mshellctl__subcmd__menu,vpn-indicator)
                 cmd="mshellctl__subcmd__menu__subcmd__vpn__subcmd__indicator"
                 ;;
@@ -1623,9 +1587,6 @@ _mshellctl() {
                 ;;
             mshellctl__subcmd__menu__subcmd__help,valent)
                 cmd="mshellctl__subcmd__menu__subcmd__help__subcmd__valent"
-                ;;
-            mshellctl__subcmd__menu__subcmd__help,vpn)
-                cmd="mshellctl__subcmd__menu__subcmd__help__subcmd__vpn"
                 ;;
             mshellctl__subcmd__menu__subcmd__help,vpn-indicator)
                 cmd="mshellctl__subcmd__menu__subcmd__help__subcmd__vpn__subcmd__indicator"
@@ -2323,60 +2284,6 @@ _mshellctl() {
             mshellctl__subcmd__ufw__subcmd__help,status)
                 cmd="mshellctl__subcmd__ufw__subcmd__help__subcmd__status"
                 ;;
-            mshellctl__subcmd__vpn,connect)
-                cmd="mshellctl__subcmd__vpn__subcmd__connect"
-                ;;
-            mshellctl__subcmd__vpn,disconnect)
-                cmd="mshellctl__subcmd__vpn__subcmd__disconnect"
-                ;;
-            mshellctl__subcmd__vpn,fastest)
-                cmd="mshellctl__subcmd__vpn__subcmd__fastest"
-                ;;
-            mshellctl__subcmd__vpn,help)
-                cmd="mshellctl__subcmd__vpn__subcmd__help"
-                ;;
-            mshellctl__subcmd__vpn,menu)
-                cmd="mshellctl__subcmd__vpn__subcmd__menu"
-                ;;
-            mshellctl__subcmd__vpn,random)
-                cmd="mshellctl__subcmd__vpn__subcmd__random"
-                ;;
-            mshellctl__subcmd__vpn,reconnect)
-                cmd="mshellctl__subcmd__vpn__subcmd__reconnect"
-                ;;
-            mshellctl__subcmd__vpn,status)
-                cmd="mshellctl__subcmd__vpn__subcmd__status"
-                ;;
-            mshellctl__subcmd__vpn,toggle)
-                cmd="mshellctl__subcmd__vpn__subcmd__toggle"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,connect)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__connect"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,disconnect)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__disconnect"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,fastest)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__fastest"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,help)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__help"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,menu)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__menu"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,random)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__random"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,reconnect)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__reconnect"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,status)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__status"
-                ;;
-            mshellctl__subcmd__vpn__subcmd__help,toggle)
-                cmd="mshellctl__subcmd__vpn__subcmd__help__subcmd__toggle"
-                ;;
             mshellctl__subcmd__wallpaper,help)
                 cmd="mshellctl__subcmd__wallpaper__subcmd__help"
                 ;;
@@ -2408,7 +2315,7 @@ _mshellctl() {
 
     case "${cmd}" in
         mshellctl)
-            opts="-h -V --help --version quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme plugin screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar vpn power ufw layout osk color play doctor completions help"
+            opts="-h -V --help --version quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme plugin screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -3952,7 +3859,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__help)
-            opts="quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme plugin screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar vpn power ufw layout osk color play doctor completions help"
+            opts="quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme plugin screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -5086,7 +4993,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__help__subcmd__menu)
-            opts="app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes vpn dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all"
+            opts="app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -5828,20 +5735,6 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__help__subcmd__menu__subcmd__valent)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__menu__subcmd__vpn)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -7297,132 +7190,6 @@ _mshellctl() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mshellctl__subcmd__help__subcmd__vpn)
-            opts="status connect disconnect toggle reconnect random fastest menu"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__vpn__subcmd__connect)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__vpn__subcmd__disconnect)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__vpn__subcmd__fastest)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__vpn__subcmd__menu)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__vpn__subcmd__random)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__vpn__subcmd__reconnect)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__vpn__subcmd__status)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__vpn__subcmd__toggle)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
         mshellctl__subcmd__help__subcmd__wallpaper)
             opts="next prev random"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
@@ -8222,7 +7989,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__menu)
-            opts="-h --help app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes vpn dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all help"
+            opts="-h --help app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -8492,7 +8259,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__menu__subcmd__help)
-            opts="app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes vpn dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all help"
+            opts="app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -9261,20 +9028,6 @@ _mshellctl() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mshellctl__subcmd__menu__subcmd__help__subcmd__vpn)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
         mshellctl__subcmd__menu__subcmd__help__subcmd__vpn__subcmd__indicator)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
@@ -9976,20 +9729,6 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__menu__subcmd__valent)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__menu__subcmd__vpn)
             opts="-h --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -13255,272 +12994,6 @@ _mshellctl() {
             ;;
         mshellctl__subcmd__ufw__subcmd__status)
             opts="-h --root --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn)
-            opts="-h --help status connect disconnect toggle reconnect random fastest menu help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__connect)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__disconnect)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__fastest)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help)
-            opts="status connect disconnect toggle reconnect random fastest menu help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__connect)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__disconnect)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__fastest)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__help)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__menu)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__random)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__reconnect)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__status)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__help__subcmd__toggle)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__menu)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__random)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__reconnect)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__status)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__vpn__subcmd__toggle)
-            opts="-h --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0

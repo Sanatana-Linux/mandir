@@ -31,7 +31,7 @@ const fn tool(icon: &'static str, label: &'static str, menu: MenuId) -> Tool {
     }
 }
 
-/// Columns of the grid (five full rows of six).
+/// Columns of the grid (five rows; the last row may be short).
 pub(crate) const COLUMNS: usize = 6;
 
 /// Every tool, in reading order: capture & write, assist, system,
@@ -69,7 +69,6 @@ pub(crate) const TOOLS: &[Tool] = &[
     tool("camera-video-symbolic", "Privacy", MenuId::Privacy),
     tool("network-wireless-symbolic", "Network", MenuId::Network),
     tool("bluetooth-active-symbolic", "Bluetooth", MenuId::Bluetooth),
-    tool("vpn-symbolic", "VPN", MenuId::Vpn),
     tool("globe-symbolic", "DNS", MenuId::Dns),
     tool("network-server-symbolic", "Public IP", MenuId::Ip),
     tool("phone-symbolic", "Phone", MenuId::Valent),
@@ -134,8 +133,7 @@ mod tests {
     use std::collections::HashSet;
 
     #[test]
-    fn the_grid_is_full_and_has_no_duplicates() {
-        assert_eq!(TOOLS.len() % COLUMNS, 0, "the last row is short");
+    fn the_grid_has_no_duplicates() {
         let mut seen = HashSet::new();
         for t in TOOLS {
             assert!(seen.insert(format!("{:?}", t.target)), "{} twice", t.label);
@@ -159,7 +157,6 @@ mod tests {
                 Q::Bluetooth => in_tools(MenuId::Bluetooth),
                 Q::CpuDashboard => in_tools(MenuId::CpuDashboard),
                 Q::AudioDashboard => in_tools(MenuId::AudioDashboard),
-                Q::Vpn => in_tools(MenuId::Vpn),
                 Q::Dns => in_tools(MenuId::Dns),
                 Q::Ip => in_tools(MenuId::Ip),
                 Q::AlarmClock => in_tools(MenuId::AlarmClock),

@@ -93,7 +93,6 @@ async fn main() -> anyhow::Result<()> {
         Commands::Calendar { command } => {
             mshellctl::subcommands::calendar::execute(command).await?
         }
-        Commands::Vpn { command } => mshellctl::subcommands::vpn::execute(command).await?,
         Commands::Power { command } => mshellctl::subcommands::power::execute(command).await?,
         Commands::Ufw { command } => mshellctl::subcommands::ufw::execute(command).await?,
         Commands::Layout { command } => mshellctl::subcommands::layout::execute(command).await?,

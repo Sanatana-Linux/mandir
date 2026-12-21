@@ -3,15 +3,15 @@
 //! One instance is spawned for the whole shell (mirroring
 //! [`crate::sound_alerts::SoundAlertsModel`]). It subscribes to every system
 //! event source *once* — battery / AC power, default audio devices, keyboard
-//! layout, lock keys, VPN, now-playing — tracks the previous value of each so
+//! layout, lock keys, now-playing — tracks the previous value of each so
 //! it only fires on a *change* (the reactive watchers emit the current value
 //! on subscribe, which would otherwise toast a flurry at login), gates each
 //! event on its config switch, and calls [`crate::toast::push_toast`]. The
 //! per-output [`crate::toast::ToastSurfaceModel`] surfaces render whatever it
 //! broadcasts.
 //!
-//! Centralising here is deliberate: the subprocess pollers (VPN `mvpn`,
-//! lock-key sysfs reads) run once total, not once per monitor.
+//! Centralising here is deliberate: the lock-key sysfs reads run once total,
+//! not once per monitor.
 
 use crate::toast::{ToastEvent, ToastSeverity, push_toast};
 use futures::StreamExt;
@@ -35,7 +35,6 @@ use mshell_utils::bluetooth::{
 };
 use mshell_utils::idle::{idle_inhibited, spawn_idle_inhibitor_watcher};
 use mshell_utils::media::spawn_media_players_watcher;
-use mshell_utils::mvpn::VPN_POLL;
 use mshell_utils::network::{
     active_network_label, spawn_network_watcher, spawn_wifi_watcher, spawn_wired_watcher,
 };
@@ -65,7 +64,6 @@ pub struct ToastProducerModel {
     prev_in_dev: Option<String>,
     prev_caps: Option<bool>,
     prev_num: Option<bool>,
-    prev_vpn: Option<bool>,
     prev_track: Option<String>,
     /// Active primary network link label (`None` inner = disconnected). Outer
     /// `None` = not yet baselined.
@@ -118,7 +116,6 @@ pub enum ToastProducerCmd {
     Touchpad(Option<mshell_mandir_client::state_json::RawTouchpad>),
     OutputDevice,
     InputDevice,
-    Vpn(bool),
     MediaListChanged,
     Track,
     /// Primary network link changed.
@@ -315,40 +312,6 @@ impl Component for ToastProducerModel {
             }
         });
 
-        // VPN — the shared `mvpn` poll (one loop with the VPN pills),
-        // counted as a subscriber only while VPN toasts are enabled, so the
-        // subprocess never runs for the toast when the toggle is off.
-        let vpn_poll = std::rc::Rc::new(VPN_POLL.subscribe());
-        {
-            let poll = vpn_poll.clone();
-            Effect::new(move |_| {
-                let cfg = config_manager().config().toasts().get();
-                poll.set_active(cfg.enabled && cfg.vpn);
-            });
-        }
-        let mut vpn_rx = vpn_poll.receiver();
-        sender.command(|out, shutdown| async move {
-            let shutdown_fut = shutdown.wait();
-            tokio::pin!(shutdown_fut);
-            loop {
-                tokio::select! {
-                    () = &mut shutdown_fut => break,
-                    changed = vpn_rx.changed() => if changed.is_err() { break },
-                }
-                let connected = vpn_rx
-                    .borrow_and_update()
-                    .as_ref()
-                    .map(|p| p.status.connected);
-                let cfg = toasts_cfg();
-                if let Some(connected) = connected
-                    && cfg.enabled
-                    && cfg.vpn
-                {
-                    let _ = out.send(ToastProducerCmd::Vpn(connected));
-                }
-            }
-        });
-
         // Lock keys — pushed by mandir in `watch state`. Only a mandir that
         // doesn't report them (`None`) arms the sysfs fallback poll below.
         sender.command(|out, shutdown| async move {
@@ -405,7 +368,6 @@ impl Component for ToastProducerModel {
             prev_in_dev: None,
             prev_caps: None,
             prev_num: None,
-            prev_vpn: None,
             prev_track: None,
             prev_net: None,
             prev_bt: None,
@@ -463,7 +425,6 @@ impl Component for ToastProducerModel {
             ToastProducerCmd::Touchpad(s) => self.on_touchpad(s),
             ToastProducerCmd::OutputDevice => self.on_audio_device(true),
             ToastProducerCmd::InputDevice => self.on_audio_device(false),
-            ToastProducerCmd::Vpn(connected) => self.on_vpn(connected),
             ToastProducerCmd::MediaListChanged => self.on_media_list_changed(&sender),
             ToastProducerCmd::Track => self.on_track(),
             ToastProducerCmd::Network => self.on_network(),
@@ -760,38 +721,6 @@ impl ToastProducerModel {
             .to_string(),
             body: Some(name),
             severity: ToastSeverity::Calm,
-        });
-    }
-
-    fn on_vpn(&mut self, connected: bool) {
-        match self.prev_vpn {
-            None => {
-                self.prev_vpn = Some(connected);
-                return;
-            }
-            Some(p) if p == connected => return,
-            Some(_) => {}
-        }
-        self.prev_vpn = Some(connected);
-
-        let cfg = toasts_cfg();
-        if !cfg.enabled || !cfg.vpn {
-            return;
-        }
-        push_toast(ToastEvent {
-            icon: "network-vpn-symbolic".to_string(),
-            title: if connected {
-                "VPN connected"
-            } else {
-                "VPN disconnected"
-            }
-            .to_string(),
-            body: None,
-            severity: if connected {
-                ToastSeverity::Positive
-            } else {
-                ToastSeverity::Calm
-            },
         });
     }
 

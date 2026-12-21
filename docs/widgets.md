@@ -2,7 +2,7 @@
 
 The mshell bar is a row of **widgets** ("pills"). Some are *indicators*
 (render-only — a clock, a CPU chip, a Wi-Fi glyph); others are *openers* that
-toggle a layer-shell menu (the dashboard, the network panel, the VPN controls);
+toggle a layer-shell menu (the dashboard, the network panel, the DNS controls);
 a few are *actions* (lock, screenshot, dark-mode toggle).
 
 Every bar has three slots — **start / center / end** — and each holds an ordered
@@ -15,7 +15,7 @@ list of widgets. You almost never edit these by hand:
 
 Under the hood each slot is a list in the shell profile
 (`bars.widgets.{top,bottom}.{start,center,end}`). In that list a widget is its
-**token** — the unit name (`Clock`, `Network`, `Vpn`, …). Three widgets take a
+**token** — the unit name (`Clock`, `Network`, `Dns`, …). Three widgets take a
 parameter and use YAML tag syntax:
 
 ```yaml
@@ -65,9 +65,8 @@ parameter and use YAML tag syntax:
 | Token | Widget | What it does |
 | --- | --- | --- |
 | `Network` | Network Console | Wi-Fi / wired link state + live throughput, from NetworkManager (no `nmcli` polling). Click opens the network menu (Wi-Fi list, connect/disconnect, rescan, radio toggle, an on-demand speed test — Ookla `speedtest` or `speedtest-cli` — with live gauge, ping/jitter/loss and server/ISP, Wi-Fi hotspot with its connected clients — `network.hotspot_*`, needs `nmcli` + `iw`; a QR button on the hero and on the hotspot row shows a code a phone joins from — see [QR codes](#qr-codes)); right-click flips between speed and icon display. |
-| `Vpn` | VPN (Mullvad) | Native Mullvad pill driving the `mvpn` binary. Shield tints when the tunnel is up (relay + location in the tooltip). Click opens the VPN menu — an error header when Mullvad needs a fix (service stopped, kernel updated without a reboot, lockdown blocking, logged out, expired; each with its button), live tunnel rx/tx graph (wg0-mullvad), connect / random / fastest / my country, a searchable **Locations** list (each country opens to its cities), lockdown, auto-connect, quantum, multihop with an entry country / city, an Account section (devices with Revoke, voucher redeem, log in / out), plus a collapsible DNS section. |
-| `VpnIndicator` | VPN Indicator | Lights up while a *generic* VPN tunnel is up — OpenVPN (`tun*`) or WireGuard (`wg*`: wg-quick, NetworkManager). Reads `/sys/class/net` (polled); the whole pill hides while disconnected, and the active interface name shows in the tooltip. Mullvad (`wg0-mullvad`) is excluded — the dedicated `Vpn` pill covers it. No menu. |
-| `Dns` | DNS | Standalone DNS / Blocky panel (separate from the combined VPN pill). Polls DNS/VPN/Blocky state; click opens the DNS menu. |
+| `VpnIndicator` | VPN Indicator | Lights up while a *generic* VPN tunnel is up — OpenVPN (`tun*`) or WireGuard (`wg*`: wg-quick, NetworkManager). Reads `/sys/class/net` (polled); the whole pill hides while disconnected, and the active interface name shows in the tooltip. Mullvad (`wg0-mullvad`) is excluded. No menu. |
+| `Dns` | DNS | DNS / Blocky panel. Polls DNS/Blocky state; click opens the DNS menu (Blocky toggle, Default, and resolver presets). |
 | `HostMonitor` | Host Monitor | Pings your own list of hosts (a router, a home server, a VPN endpoint) on an interval: the server glyph is green while all answer and red with a count of the down hosts when any does not; a notification when a host goes down and when it is back. Click opens the Host Monitor menu ([details](#host-monitor)); right-click checks now. Needs `ping` (iputils). |
 | `Ip` | Public IP | Public IP from ipinfo.io (polled). Click opens a detail panel (city, ASN, …). |
 | `Bluetooth` | Bluetooth | Adapter state icon; tints when a paired device is connected (a "hooked up to my headphones" cue). Opens the Bluetooth panel. |
@@ -241,7 +240,7 @@ centre. The default is the tabbed dashboard (`MenuWidget::Dashboard`):
   pending updates with *Review & update*; Claude / Codex / Antigravity usage limits. Each
   card opens its detailed menu. These poll only while the tab is on screen.
 - **Tools** — a grid of every menu worth launching (Screenshot, Color Picker,
-  Clipboard, Notes, Translate, Keybinds, Monitor, Network, VPN, Podman, SSH,
+  Clipboard, Notes, Translate, Keybinds, Monitor, Network, Podman, SSH,
   USB, Theme, …). Opening one closes mdash.
 
 The panel is 960 px wide (`minimum_width`) so its text reads at body size

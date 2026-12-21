@@ -40,10 +40,8 @@ where
 pub mod audio_groups;
 pub mod audio_watchdog;
 pub mod bluetooth;
-pub mod login_net;
 pub mod mpd;
 pub mod systemd;
-pub mod vpn_trust;
 
 use mshell_mandir_client::MandirService;
 use wayle_audio::AudioService;

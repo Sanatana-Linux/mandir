@@ -5162,13 +5162,11 @@ dependencies = [
  "mshell-config",
  "mshell-mandir-client",
  "mshell-process",
- "mvpn-proto",
  "notify-rust",
  "reactive_graph",
  "serde",
  "tokio",
  "tracing",
- "ureq",
  "wayle-audio",
  "wayle-battery",
  "wayle-bluetooth",
@@ -5309,7 +5307,6 @@ dependencies = [
  "mshell-process",
  "mshell-services",
  "mshell-session",
- "mvpn-proto",
  "notify-rust",
  "reactive_graph",
  "regex",
@@ -5402,29 +5399,6 @@ version = "5.7.0"
 dependencies = [
  "gtk4",
  "mandir-layouts",
-]
-
-[[package]]
-name = "mvpn"
-version = "5.7.0"
-dependencies = [
- "async-channel",
- "clap",
- "glib",
- "gtk4",
- "gtk4-layer-shell",
- "mvpn-proto",
- "serde",
- "serde_json",
- "toml",
-]
-
-[[package]]
-name = "mvpn-proto"
-version = "5.7.0"
-dependencies = [
- "serde",
- "serde_json",
 ]
 
 [[package]]

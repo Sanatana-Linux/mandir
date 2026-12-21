@@ -20,7 +20,6 @@ pub const TOOLS: &[&str] = &[
     "mlayout",
     "mscreenshot",
     "mkeys",
-    "mvpn",
     "mcal",
     "mpicker",
     "mdots",

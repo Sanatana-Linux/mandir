@@ -109,7 +109,6 @@ pub(super) fn build_top_page(route: &str) -> Option<BuiltPage> {
         "backup" => page!(BackupSettingsModel => BackupSettingsInit {}),
         "logging" => page!(LoggingModel => LoggingInit {}),
         "overview" => page!(OverviewSettingsModel => OverviewSettingsInit {}),
-        "vpn" => page!(VpnSettingsModel => VpnSettingsInit {}),
         "ai" => page!(AiSettingsModel => AiSettingsInit {}),
         "translate" => page!(TranslateSettingsModel => TranslateSettingsInit {}),
         "date_time" => page!(DateTimeSettingsModel => DateTimeSettingsInit {}),

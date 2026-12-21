@@ -104,7 +104,6 @@ pub trait Shell {
     fn screen_time(&self) -> zbus::Result<()>;
     fn discord_voice(&self) -> zbus::Result<()>;
     fn crashes(&self) -> zbus::Result<()>;
-    fn vpn(&self) -> zbus::Result<()>;
     fn ai(&self) -> zbus::Result<()>;
     fn dns(&self) -> zbus::Result<()>;
     fn translate_menu(&self) -> zbus::Result<()>;

@@ -1,31 +1,26 @@
-//! Shared DNS / VPN / Blocky state probe.
+//! Shared DNS / Blocky state probe.
 //!
 //! Previously the bar-half of the noctalia `dns` plugin lived here as a pill;
-//! that pill is gone (its menu is now folded into the VPN menu's DNS section),
-//! but the unprivileged state probe + `Mode` classification it carried are
-//! still used by the DNS menu widget, so they stay as a standalone module.
+//! that pill is gone, but the unprivileged state probe + `Mode` classification
+//! it carried are still used by the DNS menu widget and the DNS bar pill, so
+//! they stay as a standalone module.
 //!
-//! Probes are unprivileged: `mullvad status`, `systemctl is-active
-//! blocky.service`, `nmcli -g IP4.DNS`, `resolvectl dns`.
+//! Probes are unprivileged: `systemctl is-active blocky.service`,
+//! `nmcli -g IP4.DNS`, `resolvectl dns`.
 
-/// "Mode" classification used by the DNS menu widget's status / action
-/// highlight (and formerly the bar pill icon).
+/// "Mode" classification used by the DNS bar pill icon and the menu's
+/// status / action highlight.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
-    Mullvad,
     Blocky,
     Default,
-    Mixed,
     Custom,
-    Blocked,
     Idle,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct DnsState {
-    pub(crate) vpn: bool,
     pub(crate) blocky: bool,
-    pub(crate) blocked: bool,
     /// Pretty-printed list of nameservers (space-separated).
     pub(crate) display_dns: String,
     pub(crate) auto_dns: bool,
@@ -40,13 +35,7 @@ pub(crate) struct DnsState {
 
 impl DnsState {
     pub(crate) fn mode_id(&self) -> Mode {
-        if self.blocked {
-            Mode::Blocked
-        } else if self.vpn && self.blocky {
-            Mode::Mixed
-        } else if self.vpn {
-            Mode::Mullvad
-        } else if self.blocky {
+        if self.blocky {
             Mode::Blocky
         } else if self.auto_dns {
             Mode::Default
@@ -59,10 +48,9 @@ impl DnsState {
 
     /// True when every IP in `preset_ips` is present in `display_dns`.
     /// Subset-match (not strict equality) because auxiliary resolvers can be
-    /// auto-prepended (Mullvad's tunnel resolver `10.64.0.1`,
-    /// systemd-resolved fallbacks) without invalidating which *preset* the
-    /// user actively chose. The preset IP lists are mutually disjoint, so at
-    /// most one preset ever reads as Active.
+    /// auto-prepended without invalidating which *preset* the user actively
+    /// chose. The preset IP lists are mutually disjoint, so at most one preset
+    /// ever reads as Active.
     pub(crate) fn matches_preset(&self, preset_ips: &str) -> bool {
         let current: std::collections::HashSet<&str> =
             self.display_dns.split_whitespace().collect();
@@ -75,16 +63,6 @@ impl DnsState {
 /// tools leave their bits at default (false / empty).
 pub(crate) async fn probe_dns_state() -> DnsState {
     let mut state = DnsState::default();
-
-    if let Some(status) = run_capture("mullvad", &["status"]).await {
-        if status.contains("Connected") {
-            state.vpn = true;
-        }
-        let lower = status.to_lowercase();
-        if lower.contains("blocked:") || lower.contains("device has been revoked") {
-            state.blocked = true;
-        }
-    }
 
     if run_capture("systemctl", &["is-active", "--quiet", "blocky.service"])
         .await
@@ -124,8 +102,8 @@ pub(crate) async fn probe_dns_state() -> DnsState {
     if let Some(resolvectl) = run_capture("resolvectl", &["dns"]).await {
         // `resolvectl dns` lists a `Global:` resolver plus per-link
         // `Link N (iface):` lines. Accumulate IPs from all of them so the
-        // user's actually-chosen preset (on a per-link line under VPN) is
-        // reflected in `display_dns` and `matches_preset` lights up.
+        // user's actually-chosen preset on a per-link line is reflected in
+        // `display_dns` and `matches_preset` lights up.
         let mut all_ips: Vec<&str> = Vec::new();
         for line in resolvectl.lines() {
             let trimmed = line.trim();
@@ -163,7 +141,7 @@ pub(crate) async fn probe_dns_state() -> DnsState {
         state.display_dns = parsed.join(" ");
     }
 
-    if state.display_dns.is_empty() && !state.vpn && !state.blocky && !state.blocked {
+    if state.display_dns.is_empty() && !state.blocky {
         state.error = Some("no DNS probes available".to_string());
     }
     state
@@ -242,7 +220,7 @@ mod tests {
     }
 
     #[test]
-    fn matches_preset_subset_under_vpn() {
+    fn matches_preset_subset_with_extra_resolvers() {
         let s = DnsState {
             display_dns: "10.64.0.1 8.8.8.8 8.8.4.4".to_string(),
             ..DnsState::default()

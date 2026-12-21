@@ -142,7 +142,6 @@ use crate::menus::menu_widgets::usb::usb_menu_widget::{UsbMenuWidgetInit, UsbMen
 use crate::menus::menu_widgets::valent::valent_menu_widget::{
     ValentMenuWidgetInit, ValentMenuWidgetModel, ValentMenuWidgetOutput,
 };
-use crate::menus::menu_widgets::vpn::vpn_menu_widget::{VpnMenuWidgetInit, VpnMenuWidgetModel};
 use crate::menus::menu_widgets::vpn_indicator::vpn_indicator_menu_widget::{
     VpnIndicatorMenuWidgetInit, VpnIndicatorMenuWidgetModel,
 };
@@ -352,12 +351,7 @@ pub fn build_widget(
         ),
         MenuWidget::Dns => Box::new(
             DnsMenuWidgetModel::builder()
-                .launch(DnsMenuWidgetInit { embedded: false })
-                .detach(),
-        ),
-        MenuWidget::Vpn => Box::new(
-            VpnMenuWidgetModel::builder()
-                .launch(VpnMenuWidgetInit {})
+                .launch(DnsMenuWidgetInit {})
                 .detach(),
         ),
         MenuWidget::Ai => Box::new(

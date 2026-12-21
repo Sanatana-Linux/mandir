@@ -176,69 +176,6 @@ pub struct SshForward {
     pub https: bool,
 }
 
-/// Home-network login automation (Settings → Network · Network Console menu).
-///
-/// Native replacement for the external `home-net-vpn` login script: at login,
-/// bring up a saved Wi-Fi connection then connect Mullvad (with Blocky as the
-/// no-VPN DNS fallback). The same engine backs the menu's "Connect home network
-/// now" button. Off by default.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
-#[serde(default)]
-pub struct LoginNetworkConfig {
-    /// Master switch for the at-login reconcile.
-    pub enabled: bool,
-    /// NetworkManager connection NAME to bring up (e.g. "Ken_5"). Empty = skip
-    /// the Wi-Fi step (only do the VPN part).
-    pub wifi_connection: String,
-    /// After Wi-Fi is up, connect Mullvad.
-    pub connect_vpn: bool,
-    /// Couple Blocky as the DNS fallback — stop it while the VPN is up
-    /// (needs passwordless sudo for `systemctl`; skipped with a toast otherwise).
-    pub couple_blocky: bool,
-    /// Seconds to wait after shell start before reconciling (let NM settle).
-    pub delay_secs: u32,
-}
-
-impl Default for LoginNetworkConfig {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            wifi_connection: String::new(),
-            connect_vpn: true,
-            couple_blocky: true,
-            delay_secs: 4,
-        }
-    }
-}
-
-/// Trusted networks (Settings → VPN): bring Mullvad up when joining a
-/// Wi-Fi network that is not on the trusted list, and optionally take a
-/// tunnel it started down again on a trusted one. Off by default.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
-#[serde(default)]
-pub struct TrustedNetworksConfig {
-    /// Connect the VPN (`mvpn connect`) on joining an untrusted network.
-    pub auto_connect: bool,
-    /// Disconnect a tunnel this rule connected once back on a trusted
-    /// network (a tunnel you started yourself is never touched).
-    pub disconnect_on_trusted: bool,
-    /// Treat any wired connection as trusted.
-    pub trust_wired: bool,
-    /// Trusted Wi-Fi network names (SSIDs, exact and case-sensitive).
-    pub trusted_ssids: Vec<String>,
-}
-
-impl Default for TrustedNetworksConfig {
-    fn default() -> Self {
-        Self {
-            auto_connect: false,
-            disconnect_on_trusted: false,
-            trust_wired: true,
-            trusted_ssids: Vec::new(),
-        }
-    }
-}
-
 /// Shell file-logging (Settings → Logging). Mirrors mandir's compositor knobs:
 /// the shell writes per-session files to ~/.local/state/mandir/logs (mshell-*.log,
 /// last `keep_sessions` kept), driven by the shared `mandir-logging` engine.
@@ -436,7 +373,6 @@ pub struct ControlCenterConfig {
     pub color_picker: bool,
     pub disk: bool,
     pub airplane_mode: bool,
-    pub vpn: bool,
     pub valent: bool,
     pub ufw: bool,
     pub podman: bool,
@@ -531,7 +467,6 @@ pub(super) fn default_cc_tile_order() -> Vec<String> {
         "bluetooth".to_string(),
         "audio_out".to_string(),
         "mic".to_string(),
-        "vpn".to_string(),
         "valent".to_string(),
         "battery".to_string(),
         "keep_awake".to_string(),
@@ -560,7 +495,6 @@ impl Default for ControlCenterConfig {
             color_picker: true,
             disk: true,
             airplane_mode: true,
-            vpn: true,
             valent: true,
             ufw: true,
             podman: true,

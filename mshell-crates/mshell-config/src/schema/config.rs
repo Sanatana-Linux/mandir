@@ -81,8 +81,6 @@ pub struct Config {
     pub alarm: AlarmConfig,
     pub calendars: Calendars,
     pub network: NetworkConfig,
-    pub login_network: LoginNetworkConfig,
-    pub trusted_networks: TrustedNetworksConfig,
     pub bluetooth: BluetoothConfig,
     pub power: PowerConfig,
     pub privacy: PrivacyConfig,
@@ -118,7 +116,7 @@ pub struct Config {
 /// dismisses (DESIGN.md §20: a toast stays opaque regardless of the surface-
 /// opacity knob). Distinct from the notification popups and the
 /// volume/brightness OSD: these announce *system state changes* (AC power,
-/// lock keys, keyboard layout, default audio device, VPN, now-playing) plus
+/// lock keys, keyboard layout, default audio device, now-playing) plus
 /// a battery warning ladder. A single central producer
 /// (`mshell-osd::toast_producer`) subscribes once and broadcasts to the
 /// per-output toast surfaces. Each event carries its own on/off switch;
@@ -145,9 +143,6 @@ pub struct Toasts {
     /// Toast when the default audio output / input device changes.
     #[serde(default = "default_true")]
     pub audio_device: bool,
-    /// Toast when the VPN tunnel connects / disconnects.
-    #[serde(default = "default_true")]
-    pub vpn: bool,
     /// Toast on every now-playing track change. Off by default — it's noisy.
     #[serde(default)]
     pub now_playing: bool,
@@ -207,7 +202,6 @@ impl Default for Toasts {
             kb_layout: true,
             keymode: false,
             audio_device: true,
-            vpn: true,
             now_playing: false,
             network: true,
             bluetooth: true,
