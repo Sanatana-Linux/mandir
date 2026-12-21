@@ -62,3 +62,8 @@ Commands below run inside the dev shell when needed: `nix develop --command <cmd
 - When deployed as an `/etc/nixos` submodule: commit+push mandir first, bump the submodule and `flake.lock` in `/etc/nixos` (`nix flake lock --update-input mandir`), commit there, then run `nixos-rebuild switch --flake /etc/nixos#bagalamukhi --impure --sudo` and let it finish. A switch restarts mshell and may restart the login session; warn the user to save work.
 
 <!-- MANUAL: Add project-specific notes below this line -->
+
+- **Always push after committing.** CI cache builds and the `/etc/nixos` flake
+  pin resolve revisions on the remote; a local-only commit forces the next
+  rebuild to build from source. A local `post-commit` hook pushes the current
+  branch automatically (skipped during rebase/merge/cherry-pick states).
