@@ -47,40 +47,21 @@ use converse::{Abort, GreeterConv};
 pub const EXIT_SESSION_ENDED: i32 = 0;
 /// The greeter quit without a login. The daemon shuts down.
 pub const EXIT_NO_LOGIN: i32 = 10;
-/// The greeter host could not run at all. The daemon falls down the ladder.
+/// The greeter host could not run at all.
 pub const EXIT_HOST_UNAVAILABLE: i32 = 11;
 /// Authentication succeeded but the session did not start. The daemon re-greets.
 pub const EXIT_SESSION_FAILED: i32 = 12;
 
-/// What the login form is being drawn by.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Host {
-    /// `mandir` + `mgreet`: a GTK login card on every connected output.
-    Gui,
-    /// `cage` + `foot` + `mlogind --greet`: the TUI form, one output.
-    Cage,
-    /// The TUI form drawn by the daemon itself on the bare VT. Here the greeter
-    /// is our *parent*, so there is no child to spawn or reap.
-    Tty,
-}
-
-impl Host {
-    /// Can this host run at all? Checked in the daemon, before the fork, so a
-    /// missing binary falls down the ladder instead of costing a fork per loop.
-    pub fn preflight(self) -> Result<(), Box<dyn Error>> {
-        let needed: &[&str] = match self {
-            // The greeter launcher tears mandir down with `mctl dispatch quit`
-            // once mgreet exits; require mctl up front rather than launching a
-            // greeter we could never shut down.
-            Self::Gui => &["mandir", "mgreet", "mctl"],
-            Self::Cage => &["cage", "foot"],
-            Self::Tty => &[],
-        };
-        for bin in needed {
-            crate::which(bin).ok_or_else(|| format!("`{bin}` not found in PATH"))?;
-        }
-        Ok(())
+/// Can the greeter host run at all? Checked in the daemon before the fork, so
+/// a missing binary fails once instead of costing a fork per loop. The greeter
+/// launcher tears mandir down with `mctl dispatch quit` once mgreet exits, so
+/// mctl is required up front rather than launching a greeter we could never
+/// shut down.
+pub fn preflight() -> Result<(), Box<dyn Error>> {
+    for bin in ["mandir", "mgreet", "mctl"] {
+        crate::which(bin).ok_or_else(|| format!("`{bin}` not found in PATH"))?;
     }
+    Ok(())
 }
 
 /// A `SOCK_SEQPACKET` pair: `(runner end, greeter end)`.
@@ -126,11 +107,9 @@ pub(crate) fn inherit_across_exec(fd: RawFd) -> io::Result<()> {
 
 /// The body of the forked child. Never returns.
 ///
-/// `gfd` is the greeter's end of the socket. For [`Host::Gui`] and
-/// [`Host::Cage`] it is handed to the greeter process and then dropped here, so
-/// the greeter exiting produces a clean EOF. For [`Host::Tty`] the parent kept
-/// it and ours is dropped immediately.
-pub fn run(config: &Config, host: Host, rfd: OwnedFd, gfd: OwnedFd) -> ! {
+/// `gfd` is the greeter's end of the socket. It is handed to the greeter
+/// process and then dropped here, so the greeter exiting produces a clean EOF.
+pub fn run(config: &Config, rfd: OwnedFd, gfd: OwnedFd) -> ! {
     // The daemon blocks its fate signals for its signalfd loop, and the mask
     // is inherited across fork AND exec — without this reset the user's own
     // session would run with SIGTERM blocked, a desktop no `systemctl` could
@@ -143,10 +122,10 @@ pub fn run(config: &Config, host: Host, rfd: OwnedFd, gfd: OwnedFd) -> ! {
     let runner_fd = rfd.as_raw_fd();
     let mut conn = Conn::new(unsafe { FdTransport::new(runner_fd) });
 
-    let code = match spawn_greeter(config, host, gfd, runner_fd) {
-        Ok(greeter) => serve(config, host, &mut conn, greeter),
+    let code = match spawn_greeter(config, gfd, runner_fd) {
+        Ok(greeter) => serve(config, &mut conn, greeter),
         Err(err) => {
-            error!("runner: cannot start the {host:?} greeter host: {err}");
+            error!("runner: cannot start the greeter host: {err}");
             EXIT_HOST_UNAVAILABLE
         }
     };
@@ -228,16 +207,9 @@ struct Greeter {
 
 fn spawn_greeter(
     config: &Config,
-    host: Host,
     gfd: OwnedFd,
     runner_fd: RawFd,
-) -> Result<Option<Greeter>, Box<dyn Error>> {
-    if host == Host::Tty {
-        // The greeter is our parent; it kept its own copy of the socket.
-        drop(gfd);
-        return Ok(None);
-    }
-
+) -> Result<Greeter, Box<dyn Error>> {
     use std::os::unix::fs::PermissionsExt;
 
     // A world-readable state dir: the greeter is unprivileged now and mandir has
@@ -254,94 +226,74 @@ fn spawn_greeter(
     let gfd_raw = gfd.as_raw_fd();
     let sock_fd = gfd_raw.to_string();
 
-    // `Host::Tty` returned above, so this is Gui-or-Cage. An `if` rather than a
-    // `match` with an `unreachable!` arm: the login gate takes no panics.
-    let (mut cmd, log) = if host == Host::Gui {
-        {
-            let mandir = crate::which("mandir").ok_or("`mandir` not found in PATH")?;
-            let mgreet = crate::which("mgreet").ok_or("`mgreet` not found in PATH")?;
-            let mctl = crate::which("mctl").ok_or("`mctl` not found in PATH")?;
-            // The on-screen keyboard is a decoration, never a gate: a missing
-            // mkeys drops the OSK, not the host (preflight stays untouched).
-            let mkeys = config.display.osk.then(|| crate::which("mkeys")).flatten();
+    let (mut cmd, log) = {
+        let mandir = crate::which("mandir").ok_or("`mandir` not found in PATH")?;
+        let mgreet = crate::which("mgreet").ok_or("`mgreet` not found in PATH")?;
+        let mctl = crate::which("mctl").ok_or("`mctl` not found in PATH")?;
+        // The on-screen keyboard is a decoration, never a gate: a missing
+        // mkeys drops the OSK, not the host (preflight stays untouched).
+        let mkeys = config.display.osk.then(|| crate::which("mkeys")).flatten();
 
-            let greeter_conf = runtime_dir.join("greeter.conf");
-            let background = crate::write_greeter_conf(&greeter_conf, config)?;
+        let greeter_conf = runtime_dir.join("greeter.conf");
+        let background = crate::write_greeter_conf(&greeter_conf, config)?;
 
-            // This binary, as the launcher that gives the socket to mgreet
-            // alone (see `crate::greeter_startup`). By PATH like the others,
-            // not /proc/self/exe: after a package upgrade that names the
-            // deleted old binary, and mandir would come up with no greeter.
-            let launcher = crate::which("mlogind")
-                .or_else(|| std::env::current_exe().ok())
-                .ok_or("`mlogind` not found in PATH")?;
-            let startup = greeter_startup(&launcher, &mgreet, &mctl, mkeys.as_deref());
+        // This binary, as the launcher that gives the socket to mgreet
+        // alone (see `crate::greeter_startup`). By PATH like the others,
+        // not /proc/self/exe: after a package upgrade that names the
+        // deleted old binary, and mandir would come up with no greeter.
+        let launcher = crate::which("mlogind")
+            .or_else(|| std::env::current_exe().ok())
+            .ok_or("`mlogind` not found in PATH")?;
+        let startup = greeter_startup(&launcher, &mgreet, &mctl, mkeys.as_deref());
 
-            let mut cmd = Command::new(&mandir);
-            // The greeter host runs under a greeter-session PAM stack and
-            // minimal service environment; keep the standard NixOS system
-            // paths on PATH so helper spawns (`systemctl --user`,
-            // `dbus-update-activation-environment`, `grim`, …) resolve.
-            if let Some(path) = greeter_path() {
-                cmd.env("PATH", path);
-            }
-            cmd.arg("--config")
-                .arg(&greeter_conf)
-                // Pure-Wayland greeter — never bring up an X server as root.
-                .arg("--no-xwayland")
-                .arg("--startup-command")
-                .arg(&startup)
-                // The configured session directories, so mgreet lists exactly
-                // the sessions this runner will resolve by name (NixOS keeps
-                // them in the system profile, not /usr/share).
-                .env(
-                    "MLOGIND_WAYLAND_SESSIONS",
-                    &config.wayland.wayland_sessions_path,
-                )
-                .env("MLOGIND_XSESSIONS", &config.x11.xsessions_path)
-                // Power controls (F-key footer) mirrored from the TUI greeter.
-                .env("MLOGIND_POWER", power_env(config))
-                // Read-only: mgreet pre-fills the last user + session. The
-                // *write* is the runner's job now.
-                .env("MLOGIND_CACHE_PATH", &config.cache_path)
-                // Seconds before the greeter blanks itself; 0 disables.
-                .env(
-                    "MLOGIND_BLANK_SECS",
-                    config.display.blank_timeout.to_string(),
-                );
-            // The `background_dir` pick, so the login card paints the same
-            // image the compositor wallpaper shows behind it.
-            if let Some(background) = background {
-                cmd.env("MLOGIND_BACKGROUND", background);
-            }
-            // Admin CSS layered over the palette. Checked here, as root: the
-            // greeter should not learn a path it can never read.
-            let css = &config.display.greeter_css;
-            if !css.is_empty() {
-                if Path::new(css).is_file() {
-                    cmd.env("MLOGIND_CSS", css);
-                } else {
-                    warn!("runner: greeter_css '{css}' is not a readable file; skipping it");
-                }
-            }
-            (cmd, runtime_dir.join("mandir-greeter.log"))
+        let mut cmd = Command::new(&mandir);
+        // The greeter host runs under a greeter-session PAM stack and
+        // minimal service environment; keep the standard NixOS system
+        // paths on PATH so helper spawns (`systemctl --user`,
+        // `dbus-update-activation-environment`, `grim`, …) resolve.
+        if let Some(path) = greeter_path() {
+            cmd.env("PATH", path);
         }
-    } else {
-        {
-            let cage = crate::which("cage").ok_or("`cage` not found in PATH")?;
-            let foot = crate::which("foot").ok_or("`foot` not found in PATH")?;
-            let self_exe = std::env::current_exe()?;
-
-            let mut cmd = Command::new(&cage);
-            cmd.arg("-m") // output mode: "last" confines the greeter to one monitor
-                .arg(&config.display.output_mode)
-                .arg("-s") // allow VT switching → escape hatch stays open
-                .arg("--")
-                .arg(&foot)
-                .arg(&self_exe)
-                .arg("--greet");
-            (cmd, runtime_dir.join("cage.log"))
+        cmd.arg("--config")
+            .arg(&greeter_conf)
+            // Pure-Wayland greeter — never bring up an X server as root.
+            .arg("--no-xwayland")
+            .arg("--startup-command")
+            .arg(&startup)
+            // The configured session directories, so mgreet lists exactly
+            // the sessions this runner will resolve by name (NixOS keeps
+            // them in the system profile, not /usr/share).
+            .env(
+                "MLOGIND_WAYLAND_SESSIONS",
+                &config.wayland.wayland_sessions_path,
+            )
+            .env("MLOGIND_XSESSIONS", &config.x11.xsessions_path)
+            // Power controls (F-key footer).
+            .env("MLOGIND_POWER", power_env(config))
+            // Read-only: mgreet pre-fills the last user + session. The
+            // *write* is the runner's job now.
+            .env("MLOGIND_CACHE_PATH", &config.cache_path)
+            // Seconds before the greeter blanks itself; 0 disables.
+            .env(
+                "MLOGIND_BLANK_SECS",
+                config.display.blank_timeout.to_string(),
+            );
+        // The `background_dir` pick, so the login card paints the same
+        // image the compositor wallpaper shows behind it.
+        if let Some(background) = background {
+            cmd.env("MLOGIND_BACKGROUND", background);
         }
+        // Admin CSS layered over the palette. Checked here, as root: the
+        // greeter should not learn a path it can never read.
+        let css = &config.display.greeter_css;
+        if !css.is_empty() {
+            if Path::new(css).is_file() {
+                cmd.env("MLOGIND_CSS", css);
+            } else {
+                warn!("runner: greeter_css '{css}' is not a readable file; skipping it");
+            }
+        }
+        (cmd, runtime_dir.join("mandir-greeter.log"))
     };
 
     // XDG_RUNTIME_DIR is deliberately NOT set: pam_systemd gives the greeter
@@ -368,7 +320,7 @@ fn spawn_greeter(
         cmd.stdout(out).stderr(err);
     }
 
-    info!("runner: launching the {host:?} greeter host");
+    info!("runner: launching the greeter host");
 
     // SAFETY: mlogind is single-threaded.
     let pid = unsafe { libc::fork() };
@@ -387,7 +339,7 @@ fn spawn_greeter(
     // Our copy of the greeter's end must go too, for the same reason.
     drop(gfd);
 
-    Ok(Some(Greeter { pid, log }))
+    Ok(Greeter { pid, log })
 }
 
 /// The shell line the greeter compositor runs as its startup command: an
@@ -455,9 +407,8 @@ fn power_entries(config: &Config) -> Vec<&PowerControl> {
     config
         .power_controls
         .base_entries
-        .0
         .iter()
-        .chain(config.power_controls.entries.0.iter())
+        .chain(config.power_controls.entries.iter())
         .collect()
 }
 
@@ -472,8 +423,8 @@ fn power_entries(config: &Config) -> Vec<&PowerControl> {
 /// privilege it just gave up.
 ///
 /// The reply matters. Most power actions never return — the machine is going
-/// down — but `suspend` does, and a greeter that blocks for an answer (the TUI)
-/// must not hang when one does.
+/// down — but `suspend` does, and mgreet blocks for an answer, so it must not
+/// hang when one does.
 fn run_power(config: &Config, index: u32, conn: &mut Conn<FdTransport>) {
     let entries = power_entries(config);
     let Some(entry) = usize::try_from(index).ok().and_then(|i| entries.get(i)) else {
@@ -551,12 +502,7 @@ fn power_env(config: &Config) -> String {
 }
 
 /// Run conversations until one succeeds, the greeter leaves, or the host dies.
-fn serve(
-    config: &Config,
-    host: Host,
-    conn: &mut Conn<FdTransport>,
-    mut greeter: Option<Greeter>,
-) -> i32 {
+fn serve(config: &Config, conn: &mut Conn<FdTransport>, mut greeter: Greeter) -> i32 {
     // A `Begin` the greeter sent out of turn, carried across the retry.
     let mut pending: Option<(String, String)> = None;
 
@@ -572,10 +518,10 @@ fn serve(
                 }
                 // A Cancel with no conversation in flight, or a stray Response.
                 Ok(Some(_)) => continue,
-                Ok(None) => return no_login(greeter.as_mut()),
+                Ok(None) => return no_login(&mut greeter),
                 Err(err) => {
                     error!("runner: protocol error waiting for a login: {err}");
-                    return no_login(greeter.as_mut());
+                    return no_login(&mut greeter);
                 }
             },
         };
@@ -609,7 +555,7 @@ fn serve(
             match auth.get_handler().abort() {
                 Some(Abort::Eof | Abort::Broken) => {
                     drop(auth); // pam_end
-                    return no_login(greeter.as_mut());
+                    return no_login(&mut greeter);
                 }
                 Some(Abort::Cancelled) => {
                     // The greeter withdrew. Nothing to report back to it.
@@ -641,19 +587,14 @@ fn serve(
         };
 
         // The greeter must be off the screen before we take DRM.
-        match greeter.as_mut() {
-            Some(g) => match reap(g) {
-                // The greeter compositor can die tearing down its outputs long
-                // after the login was captured. Honour the login regardless: the
-                // kernel drops DRM master on exit either way.
-                Reaped::Abnormal(code) => warn!(
-                    "runner: {host:?} greeter host exited abnormally ({code}) after the login was captured; continuing"
-                ),
-                Reaped::Clean => {}
-            },
-            // No child to reap: the TTY greeter is our parent. It closes the
-            // socket once it has left the alternate screen.
-            None => auth.get_handler().wait_for_eof(),
+        let code = reap(&mut greeter);
+        // The greeter compositor can die tearing down its outputs long after
+        // the login was captured. Honour the login regardless: the kernel drops
+        // DRM master on exit either way.
+        if code != 0 {
+            warn!(
+                "runner: greeter host exited abnormally ({code}) after the login was captured; continuing"
+            );
         }
 
         // Remember the login. The greeter used to write this file; it has no
@@ -673,28 +614,17 @@ fn resolve_session(config: &Config, name: &str) -> Option<PostLoginEnvironment> 
         .map(|(_, env)| env)
 }
 
-enum Reaped {
-    Clean,
-    Abnormal(i32),
-}
-
-fn reap(greeter: &mut Greeter) -> Reaped {
-    match crate::wait_for(greeter.pid) {
-        0 => Reaped::Clean,
-        code => {
-            tail_log(&greeter.log);
-            Reaped::Abnormal(code)
-        }
+fn reap(greeter: &mut Greeter) -> i32 {
+    let code = crate::wait_for(greeter.pid);
+    if code != 0 {
+        tail_log(&greeter.log);
     }
+    code
 }
 
 /// The greeter produced no login. Distinguish "the user quit" from "the host is
-/// broken" the way the old orchestrator did: by the host's exit status.
-fn no_login(greeter: Option<&mut Greeter>) -> i32 {
-    let Some(greeter) = greeter else {
-        info!("runner: greeter produced no login");
-        return EXIT_NO_LOGIN;
-    };
+/// broken" by the host's exit status.
+fn no_login(greeter: &mut Greeter) -> i32 {
     match crate::wait_for(greeter.pid) {
         0 => {
             info!("runner: greeter produced no login");
@@ -726,8 +656,8 @@ fn tail_log(path: &Path) {
 /// our `loginuid`, and makes us the logind session leader. Keeping the runner
 /// alive for the whole session is what lets logind tear the session down the
 /// moment we exit.
-/// Refresh what the greeters render from the user's desktop: mgreet's blurred
-/// backdrop and matugen CSS, and the TUI's palette.
+/// Refresh what the greeter renders from the user's desktop: mgreet's blurred
+/// backdrop, matugen CSS and avatar.
 ///
 /// Best-effort by construction. A decoration that could not be prepared is never
 /// a reason to change how a login ends, so nothing here reaches the exit code.

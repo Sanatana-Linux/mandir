@@ -123,7 +123,6 @@ check:
     ./scripts/file-size-gate.sh
     bash -n install.sh
     ./scripts/test-install-rust.sh
-    ./scripts/test-retire-old-sync-variables.sh
     cargo build --locked -p mctl -p mshellctl -p mdots
     ./contrib/completions/generate.sh --check
     if cargo run --locked -q -p mctl -- check-config --help | grep -q -- --strict; then s=--strict; fi; cargo run --locked -q -p mctl -- check-config $s --config mandir/src/config.example.conf

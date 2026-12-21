@@ -1,6 +1,6 @@
 [package]
 name = "mlogind"
-description = "mandir's TUI login / display manager (fork of lemurs)"
+description = "mandir's display manager: hosts the mgreet greeter and launches sessions"
 # Forked from lemurs (https://github.com/coastalwhite/lemurs) by
 # Gijs Burghoorn, MIT OR Apache-2.0. See LICENSE-MIT / LICENSE-APACHE.
 authors = [
@@ -17,20 +17,6 @@ readme = "README.md"
 mandir-fs.workspace = true
 # The greeter ⇄ runner protocol, shared with mgreet.
 mlogind-proto = { path = "../mlogind-proto" }
-# UI and TUI interface
-# The 0.28 default feature set (crossterm backend, underline colour) plus
-# the layout cache 0.28 always had. Not the 0.30 defaults: those add the
-# ratatui-macros crate and the calendar widget, which nothing here uses.
-ratatui = { version = "0.30", default-features = false, features = [
-    "crossterm_0_29",
-    "layout-cache",
-    "underline-color",
-] }
-crossterm = "0.29"
-unicode-width = "0.2"
-# Live clock on the greeter (matches mlock's centred clock).
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
-
 mio = { version = "1", features = ["os-poll", "os-ext"] }
 
 deentry = "0.0.1"

@@ -7,18 +7,14 @@ pub fn usage() {
     print!(
         r###"mlogind {}
 {}
-A TUI Display/Login Manager
+A display manager: hosts the mgreet login greeter under a mandir compositor and launches the chosen session.
 
 USAGE: mlogind [OPTIONS] [SUBCOMMAND]
 
 OPTIONS:
     -c, --config <FILE>       A file to replace the default configuration
-    -v, --variables <FILE>    A file to replace the set variables
     -h, --help                Print help information
         --no-log
-        --preview
-        --greet               Run as the greeter inside a cage/foot host
-                              (internal; spawned by the orchestrator)
         --show-config         Print the parsed configuration to be used
         --tty <N>             Override the configured TTY number
         --xsessions <DIR>     Override the path to /usr/share/xsessions
@@ -29,10 +25,9 @@ OPTIONS:
 SUBCOMMANDS:
     cache
     envs
-    sync-theme   Copy the active mandir matugen palette
-                 (~/.config/mandir/mlogind-variables.toml), validated, into
-                 /var/lib/mgreet/variables.toml so the greeter matches the
-                 wallpaper. Run privileged (e.g. `sudo mlogind sync-theme`).
+    sync-theme   Refresh what mgreet renders from the user's desktop — the
+                 validated matugen theme.css, blurred backdrop and avatar —
+                 into /var/lib/mgreet. Run privileged.
     help         Print this message or the help of the given subcommand(s)
 "###,
         env!("CARGO_PKG_VERSION"),
@@ -41,16 +36,9 @@ SUBCOMMANDS:
 }
 
 pub struct Cli {
-    pub preview: bool,
-    /// Run as the greeter hosted inside cage+foot (spawned by the orchestrator).
-    /// Real PAM auth, but the validated credentials are handed back to the
-    /// orchestrator (which launches the session on the bare VT) instead of
-    /// forking the session here.
-    pub greet: bool,
     pub no_log: bool,
     pub tty: Option<u8>,
     pub config: Option<PathBuf>,
-    pub variables: Option<PathBuf>,
     pub command: Option<Commands>,
     pub xsessions: Option<PathBuf>,
     pub wlsessions: Option<PathBuf>,
@@ -94,12 +82,9 @@ impl Error for CliError {}
 impl Cli {
     pub fn parse() -> Result<Self, CliError> {
         let mut cli = Cli {
-            preview: false,
-            greet: false,
             no_log: false,
             tty: None,
             config: None,
-            variables: None,
             command: None,
             xsessions: None,
             wlsessions: None,
@@ -116,8 +101,6 @@ impl Cli {
                 (_, "--version") | (_, "-V") => cli.command = Some(Commands::Version),
                 (_, "--show-config") => cli.command = Some(Commands::ShowConfig),
 
-                (_, "--preview") => cli.preview = true,
-                (_, "--greet") => cli.greet = true,
                 (_, "--no-log") => cli.no_log = true,
                 (_, "--tty") => {
                     let (_, arg) = args.next().ok_or(CliError::MissingArgument("tty"))?;
@@ -131,23 +114,15 @@ impl Cli {
                 }
                 (_, "--config") | (_, "-c") => {
                     let (_, arg) = args.next().ok_or(CliError::MissingArgument("config"))?;
-                    let arg = PathBuf::from(arg);
-                    cli.config = Some(arg);
+                    cli.config = Some(PathBuf::from(arg));
                 }
                 (_, "--xsessions") => {
                     let (_, arg) = args.next().ok_or(CliError::MissingArgument("xsessions"))?;
-                    let arg = PathBuf::from(arg);
-                    cli.xsessions = Some(arg);
+                    cli.xsessions = Some(PathBuf::from(arg));
                 }
                 (_, "--wlsessions") => {
                     let (_, arg) = args.next().ok_or(CliError::MissingArgument("wlsessions"))?;
-                    let arg = PathBuf::from(arg);
-                    cli.wlsessions = Some(arg);
-                }
-                (_, "--variables") | (_, "-v") => {
-                    let (_, arg) = args.next().ok_or(CliError::MissingArgument("variables"))?;
-                    let arg = PathBuf::from(arg);
-                    cli.variables = Some(arg);
+                    cli.wlsessions = Some(PathBuf::from(arg));
                 }
                 (_, "--initial-path") => {
                     let (_, arg) = args

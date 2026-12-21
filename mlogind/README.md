@@ -1,109 +1,53 @@
 # mlogind
 
 <p align="center">
-  <img src="assets/cover.webp" alt="mlogind greeter — mandir-themed bare-TTY login" width="760">
+  <img src="assets/cover.webp" alt="mgreet login card" width="760">
 </p>
 
-mandir's standalone **TUI login / display manager** — a bare-TTY greeter
-that authenticates with PAM and launches your X11 / Wayland session
-(including mandir). It runs on the console itself; no compositor needs to
-be running to log in.
+mandir's **display manager**: it hosts the native GTK4 greeter
+[mgreet](../mgreet) under a throwaway mandir compositor (one login card on
+every monitor), authenticates through PAM, and launches the chosen X11 /
+Wayland session. It runs on a dedicated VT and owns the login path.
 
-> **Fork.** mlogind is a fork of
+> **Fork.** mlogind was forked from
 > [lemurs](https://github.com/coastalwhite/lemurs) by Gijs Burghoorn
-> (MIT OR Apache-2.0 — see `LICENSE-MIT` / `LICENSE-APACHE`), brought
-> under the mandir workspace and being adapted + improved for it. Upstream
-> credit and the dual license are preserved.
-
-## Status
-
-Work in progress. The import builds as the `mlogind` crate and the
-internal `lemurs` → `mlogind` rename is done (config dir, PAM service,
-cache/log paths, CLI). Mandir-integration improvements — matugen theming,
-shared auth with `mlock`, better session detection, fingerprint / u2f —
-are tracked as follow-ups.
+> (MIT OR Apache-2.0 — see `LICENSE-MIT` / `LICENSE-APACHE`). The lemurs
+> TUI greeter has been removed; what remains is the display-manager core.
 
 ## How it works
 
 1. A systemd service (`extra/mlogind.service`) runs `mlogind` as root on a
    dedicated VT.
-2. mlogind draws a `ratatui` TUI: user + session switcher + password.
-3. It authenticates the chosen user through PAM (service `mlogind`,
-   configured at `/etc/pam.d/mlogind`).
-4. On success it sets up the environment + utmpx record and execs the
-   selected session (`/usr/share/{wayland-sessions,xsessions}` entries,
-   or the script dirs below), returning to the greeter when it exits.
+2. The orchestrator forks a **session runner** per greeter cycle. The runner
+   opens a logind session for the unprivileged `mlogind-greeter` user and
+   starts the greeter host: `mandir` with a throwaway config whose
+   `--startup-command` is `mlogind __greeter-startup mgreet mctl [mkeys]`.
+3. `mgreet` draws the login card and speaks the `mlogind-proto` socket it
+   inherits (`$MLOGIND_SOCK_FD`); it runs no PAM itself. Every PAM question
+   is forwarded to the card by the runner.
+4. On success the runner re-runs PAM's session phase in its own process,
+   sets up the environment + utmpx record, and launches the selected
+   session (`wayland-sessions` / `xsessions` entries, or the script dirs
+   below). When the session exits the greeter starts again.
+5. The greeter compositor is torn down before the session compositor opens
+   DRM; the runner stays alive for the whole session so logind can manage it.
 
-## Display host — native per-monitor resolution
-
-A bare-TTY greeter shares one framebuffer (fbcon), so on a multi-monitor
-setup every screen is forced to a single common mode — the external
-monitor ends up at the laptop's resolution. Fixing that dynamically (each
-monitor at its own EDID-preferred mode, whatever the port) is a KMS
-capability a text greeter doesn't have.
-
-`[display] host` in `config.toml` selects how the greeter reaches the
-screen:
-
-- **`host = "cage"` (default)** — the greeter runs inside
-  [`cage`](https://github.com/cage-kiosk/cage) (a tiny wlroots kiosk
-  compositor) hosting [`foot`](https://codeberg.org/dnkl/foot) (a Wayland
-  terminal). cage drives KMS directly, so **every connected monitor
-  lights up at its own native mode** — dynamic, auto-detected, no
-  hardcoded resolution or port. `Ctrl+Alt+F<n>` VT switching keeps
-  working. Architecturally this is a greetd-style split: a root
-  *orchestrator* spawns `cage -s -- foot <mlogind> --greet`; the *greeter*
-  does the real PAM auth and hands the validated `(user, session,
-  password)` back over a private root-only tmpfs file
-  (`/run/mlogind/result`, `0600`, shredded on read); the orchestrator
-  re-runs PAM and launches the session on the bare VT, then re-greets on
-  logout.
-- **`host = "tty"`** — the classic in-process greeter rendered straight to
-  the Linux VT (single shared framebuffer). This is also the automatic
-  fallback whenever `cage`/`foot` is missing or cage fails to initialise,
-  so a broken host is never a lockout.
-
-Requires `cage` and `foot` (declared package deps). **Seat:** the root
-orchestrator has no logind session and libseat's `builtin` backend is
-compiled out on most distros, so cage needs **seatd** — the orchestrator
-starts it automatically (`/run/seatd.sock`) if it isn't already running,
-and runs cage with `LIBSEAT_BACKEND=seatd`. cage's own stdout/stderr is
-captured to `/run/mlogind/cage.log` (and its tail logged) so a failed host
-is diagnosable.
-
-To sanity-check the host without touching your real login manager, run it
-from a spare VT (start seatd first, since the manual command has no
-orchestrator to do it):
-
-```bash
-sudo systemctl start seatd     # or: sudo seatd &
-sudo XDG_RUNTIME_DIR=/run/mlogind LIBSEAT_BACKEND=seatd cage -s -- foot mlogind --greet
-```
+`mlogind` also supports one optional **autologin** per boot
+(`[autologin] user`/`session` in `config.toml`), which runs a session
+without any greeter and falls back to the greeter when it ends.
 
 ## Paths
 
 | Purpose | Default |
 |---|---|
 | Main config | `/etc/mlogind/config.toml` |
-| Variables | `/etc/mlogind/variables.toml` |
-| Synced palette (machine-written) | `/var/lib/mgreet/variables.toml` |
-| Wayland session scripts | `/etc/mlogind/wayland` |
-| WM / X session scripts | `/etc/mlogind/wms` |
+| Session scripts (Wayland) | `/etc/mlogind/wayland` |
+| Session scripts (X11) | `/etc/mlogind/wms` |
 | X setup script | `/etc/mlogind/xsetup.sh` |
 | Last user / session cache | `/var/cache/mlogind` |
+| Greeter assets (theme, backdrop, avatar) | `/var/lib/mgreet/` |
 | Logs | `/var/log/mlogind*.log` |
 | PAM service | `/etc/pam.d/mlogind` (template: `extra/mlogind.pam`) |
-
-## Usage
-
-```bash
-# Preview in an existing session (no root, no real login):
-mlogind --preview
-
-# Real use as your login manager: see "Enabling mlogind" below.
-```
-
-See `extra/config.toml` for the full set of customization options.
 
 ## Enabling mlogind
 
@@ -115,35 +59,51 @@ unit, config, and PAM stack are already in place
 `extra/mlogind.pam`, and `extra/config.toml` to those paths first.
 
 ```bash
-# 1. Try it in your current session first (no root, no real login):
-mlogind --preview                       # Esc to quit
-
-# 2. Disable your current DM (skip if you have none):
+# 1. Disable your current DM (skip if you have none):
 sudo systemctl disable --now gdm        # …or sddm / lightdm
 
-# 3. Enable mlogind — its unit Alias=display-manager.service makes it the DM:
+# 2. Enable mlogind — its unit Alias=display-manager.service makes it the DM:
 sudo systemctl enable mlogind           # tty2 by default
 
-# 4. Reboot:
+# 3. Reboot:
 sudo reboot
 ```
 
-If step 3 reports that `display-manager.service` already exists, a stale DM
+If step 2 reports that `display-manager.service` already exists, a stale DM
 symlink is lingering: `sudo systemctl enable --force mlogind` overrides it
-(or run step 2 first).
+(or run step 1 first).
 
 **Keep your old DM installed** until a clean reboot confirms mlogind works.
 If login breaks, switch to another VT (`Ctrl+Alt+F3`), log in, and run
 `sudo systemctl disable mlogind` to fall back.
 
-A few knobs:
+Requires `mandir`, `mgreet` and `mctl` on PATH (plus `mkeys` when
+`[display] osk = true`). A missing binary is a logged error at start; there is
+no text-mode fallback greeter.
 
-* **Different VT** — the unit ships tty2; for another, drop a `[Service]`
-  `TTYPath=`/`StandardInput=tty` override under
-  `/etc/systemd/system/mlogind.service.d/`.
-* **Theme** — match the greeter to your wallpaper with `sudo mlogind
-  sync-theme` (see [Theme sync](#theme-sync)).
-* **Fingerprint** — see [Fingerprint](#fingerprint).
+## Theme sync
+
+mgreet renders a blurred copy of the user's wallpaper, the matugen colour
+tokens (`~/.cache/mshell/last_theme.css`) and the user's `~/.face`. Root
+carries them into `/var/lib/mgreet/` after every login (and at logout), via an
+unprivileged reader process, so the unprivileged greeter never reads the
+user's home directly. To refresh them by hand:
+
+```bash
+sudo mlogind sync-theme
+```
+
+`[display] background_dir` can supply a directory of images for one random
+backdrop per greeter start; `[display] greeter_css` layers an admin CSS file
+over the palette. See `extra/config.toml` for every option.
+
+## Fingerprint
+
+Fingerprint login is handled at the PAM level, not in mlogind: the PAM
+conversation forwards every prompt to mgreet, so `pam_fprintd` reads the
+finger from the sensor directly. Enroll (`fprintd-enroll`), then uncomment the
+`pam_fprintd.so` line in `extra/mlogind.pam` (installed to
+`/etc/pam.d/mlogind`).
 
 ## Launching mandir
 
@@ -156,42 +116,3 @@ entry runs `start-mandir` instead of the bare `mandir` binary:
 ```bash
 sudo install -m644 extra/sessions/mandir.desktop /usr/share/wayland-sessions/mandir.desktop
 ```
-
-## Theme sync
-
-mlogind reads its colours from `$`-variables in
-`/etc/mlogind/variables.toml`. To match the active wallpaper, mandir's
-matugen writes the live palette to
-`~/.config/mandir/mlogind-variables.toml` on every theme change; mlogind
-publishes it after every login, or push it by hand with:
-
-```bash
-sudo mlogind sync-theme   # validated palette → /var/lib/mgreet/variables.toml
-```
-
-The synced file overlays `/etc/mlogind/variables.toml` and only carries the
-known colour keys (`#rrggbb`) and short plain field titles; anything else in
-the user's file is dropped. If substituting the variables into `config.toml`
-still fails, mlogind retries with the admin's variables alone, then the
-built-in ones — it never drops `config.toml` itself over a palette.
-
-Before 4.5.1 the sync copied the user's file straight over
-`/etc/mlogind/variables.toml`. Such a copy (it starts with the
-`# Generated by mandir's matugen` header that names `/etc/mlogind`) is not
-treated as the admin's file: mlogind uses its built-in palette there and
-only the copy's valid colours and short titles, as a stand-in for the synced
-palette. The package upgrade and `install.sh` put the default back over it
-(the old file is kept as `variables.toml.old-sync`); any other file there is
-left alone.
-
-## Fingerprint
-
-Fingerprint login is handled at the PAM level, not in mlogind: its
-conversation ignores `PAM_TEXT_INFO` prompts, so `pam_fprintd` reads the
-finger from the sensor directly. Enroll (`fprintd-enroll`), then uncomment
-the `pam_fprintd.so` line in `extra/mlogind.pam` (installed to
-`/etc/pam.d/mlogind`) — it tries the finger and falls back to the password.
-
-A live async "swipe now" prompt (reusing mandir's `mshell-auth` fprintd
-client) is a planned follow-up; today the synchronous auth simply blocks
-until the finger or the password is given.

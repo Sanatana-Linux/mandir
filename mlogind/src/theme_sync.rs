@@ -74,16 +74,6 @@ pub const STATE_DIR: &str = "/var/lib/mgreet";
 const BACKGROUND_NAME: &str = "background.raw";
 const THEME_CSS_NAME: &str = "theme.css";
 const AVATAR_NAME: &str = "avatar";
-const VARIABLES_NAME: &str = "variables.toml";
-
-/// The TUI greeter's synced palette, `/var/lib/mgreet/variables.toml`: the
-/// last user's `mlogind-variables.toml`, sanitised by
-/// [`crate::config::Variables::sanitize_synced`]. Machine-written state, so not
-/// under `/etc` — the admin's `/etc/mlogind/variables.toml` stays theirs, and
-/// mlogind overlays this file on it.
-pub fn variables_path() -> PathBuf {
-    Path::new(STATE_DIR).join(VARIABLES_NAME)
-}
 
 /// The baked backdrop's published path, `/var/lib/mgreet/background.raw`. The
 /// GUI greeter's throwaway mandir config is pointed here (see
@@ -99,7 +89,6 @@ pub fn background_path() -> PathBuf {
 /// first name in each list that both exists and looks like what it claims to be.
 const WALLPAPER_REL: &[&str] = &[".cache/mshell/wallpaper.raw"];
 const THEME_CSS_REL: &[&str] = &[".cache/mshell/last_theme.css"];
-const VARIABLES_REL: &[&str] = &[".config/mandir/mlogind-variables.toml"];
 /// `~/.face` is the freedesktop convention; `~/.face.icon` is KDE's older spelling.
 const AVATAR_REL: &[&str] = &[".face", ".face.icon"];
 
@@ -307,10 +296,6 @@ enum Kind {
     /// allowlisted declarations ([`mlogind_proto::theme_css::sanitize`]) —
     /// never the user's bytes, which the next user's greeter would render.
     ThemeCss,
-    /// The TUI palette. Copied by the child, then parsed and reduced to the
-    /// whitelisted keys by the parent, which publishes its own re-serialised
-    /// copy — never the user's bytes.
-    Variables,
 }
 
 impl Kind {
@@ -320,7 +305,7 @@ impl Kind {
         match self {
             Kind::Background => MAX_INPUT_BYTES,
             Kind::Avatar => MAX_AVATAR_BYTES,
-            Kind::ThemeCss | Kind::Variables => MAX_TEXT_BYTES,
+            Kind::ThemeCss => MAX_TEXT_BYTES,
         }
     }
 
@@ -333,8 +318,6 @@ impl Kind {
             Kind::Avatar => is_image(bytes),
             Kind::ThemeCss => std::str::from_utf8(bytes)
                 .is_ok_and(|text| mlogind_proto::theme_css::sanitize(text).is_some()),
-            Kind::Variables => std::str::from_utf8(bytes)
-                .is_ok_and(|text| crate::config::Variables::sanitize_synced(text).is_some()),
         }
     }
 }
@@ -385,7 +368,6 @@ impl Output {
                 Kind::Background => baked_is_sane(&self.tmp, len),
                 Kind::Avatar => starts_with_image_signature(&self.tmp),
                 Kind::ThemeCss => rewrite_sanitized_theme_css(&self.tmp),
-                Kind::Variables => rewrite_sanitized_variables(&self.tmp),
             };
         if !sane {
             let _ = fs::remove_file(&self.tmp);
@@ -423,19 +405,6 @@ fn baked_is_sane(path: &Path, len: u64) -> bool {
         return false;
     };
     validate(len, width, height).is_some()
-}
-
-/// Replace the child's copy of the palette with the parent's own sanitised
-/// serialisation of it. `false` (discard) when nothing valid survives.
-fn rewrite_sanitized_variables(path: &Path) -> bool {
-    let Ok(text) = fs::read_to_string(path) else {
-        return false;
-    };
-    let Some(variables) = crate::config::Variables::sanitize_synced(&text) else {
-        return false;
-    };
-    // `path` is our own `.tmp` in the root-owned STATE_DIR.
-    fs::write(path, variables.to_toml_string()).is_ok()
 }
 
 /// Replace the child's copy of the theme CSS with the parent's own sanitised
@@ -476,11 +445,10 @@ fn read_capped(path: &Path, cap: u64) -> Option<Vec<u8>> {
 }
 
 /// What the reader fills, in the order of its fd arguments.
-const READS: [(&[&str], Kind); 4] = [
+const READS: [(&[&str], Kind); 3] = [
     (WALLPAPER_REL, Kind::Background),
     (THEME_CSS_REL, Kind::ThemeCss),
     (AVATAR_REL, Kind::Avatar),
-    (VARIABLES_REL, Kind::Variables),
 ];
 
 /// Read every source under `home` into its output. A missing or malformed
@@ -503,7 +471,7 @@ fn read_sources(home: &Path, outputs: &mut [(&[&str], Kind, File)]) {
                 Some(baked) => baked,
                 None => continue,
             },
-            Kind::Avatar | Kind::ThemeCss | Kind::Variables => raw,
+            Kind::Avatar | Kind::ThemeCss => raw,
         };
         let _ = file.write_all(&bytes);
     }
@@ -635,7 +603,6 @@ pub fn sync(user: &UserInfo) -> io::Result<Vec<PathBuf>> {
         Output::open(state.join(BACKGROUND_NAME), Kind::Background)?,
         Output::open(state.join(THEME_CSS_NAME), Kind::ThemeCss)?,
         Output::open(state.join(AVATAR_NAME), Kind::Avatar)?,
-        Output::open(variables_path(), Kind::Variables)?,
     ];
 
     match run_reader(user, &outputs) {
@@ -792,27 +759,6 @@ mod tests {
     }
 
     #[test]
-    fn the_published_palette_is_the_parents_sanitised_copy() {
-        let dir = std::env::temp_dir().join(format!("mlogind-vars-{}", std::process::id()));
-        fs::create_dir_all(&dir).unwrap();
-        let tmp = dir.join("variables.toml.tmp");
-        fs::write(
-            &tmp,
-            "bg = \"#101010\"\nbg2 = \"#202020\"\npassword_title = \"Type root password here\"\n",
-        )
-        .unwrap();
-        assert!(rewrite_sanitized_variables(&tmp));
-        let published = fs::read_to_string(&tmp).unwrap();
-        assert!(published.contains("#101010"), "{published}");
-        assert!(!published.contains("bg2"), "{published}");
-        assert!(!published.contains("root"), "{published}");
-
-        fs::write(&tmp, "bg = 1\n").unwrap();
-        assert!(!rewrite_sanitized_variables(&tmp), "nothing valid: discard");
-        fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
     fn the_published_theme_css_is_the_parents_sanitised_copy() {
         let dir = std::env::temp_dir().join(format!("mlogind-css-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -846,22 +792,22 @@ mod tests {
     #[test]
     fn reader_args_carry_the_home_and_one_fd_per_output() {
         use std::ffi::OsString;
-        let args: Vec<OsString> = ["/home/u", "7", "8", "9", "10"]
+        let args: Vec<OsString> = ["/home/u", "7", "8", "9"]
             .iter()
             .map(OsString::from)
             .collect();
         assert_eq!(
             parse_reader_args(&args),
-            Some((PathBuf::from("/home/u"), vec![7, 8, 9, 10]))
+            Some((PathBuf::from("/home/u"), vec![7, 8, 9]))
         );
         // Wrong count, non-numbers and the std streams are refused.
-        assert_eq!(parse_reader_args(&args[..4]), None);
-        let bad: Vec<OsString> = ["/home/u", "7", "x", "9", "10"]
+        assert_eq!(parse_reader_args(&args[..3]), None);
+        let bad: Vec<OsString> = ["/home/u", "7", "x", "9"]
             .iter()
             .map(OsString::from)
             .collect();
         assert_eq!(parse_reader_args(&bad), None);
-        let stdio: Vec<OsString> = ["/home/u", "1", "8", "9", "10"]
+        let stdio: Vec<OsString> = ["/home/u", "1", "8", "9"]
             .iter()
             .map(OsString::from)
             .collect();
@@ -873,7 +819,6 @@ mod tests {
         let base = std::env::temp_dir().join(format!("mlogind-reader-{}", std::process::id()));
         let home = base.join("home");
         fs::create_dir_all(home.join(".cache/mshell")).unwrap();
-        fs::create_dir_all(home.join(".config/mandir")).unwrap();
         fs::write(home.join(".cache/mshell/wallpaper.raw"), raw(4, 2, 9)).unwrap();
         fs::write(
             home.join(".cache/mshell/last_theme.css"),
@@ -883,11 +828,6 @@ mod tests {
         // `.face` is not an image, `.face.icon` is: the second one wins.
         fs::write(home.join(".face"), "-----BEGIN OPENSSH PRIVATE KEY-----").unwrap();
         fs::write(home.join(".face.icon"), [0xff, 0xd8, 0xff, 0xe0]).unwrap();
-        fs::write(
-            home.join(".config/mandir/mlogind-variables.toml"),
-            "bg = \"#123456\"\n",
-        )
-        .unwrap();
 
         let out = |name: &str| {
             OpenOptions::new()
@@ -900,7 +840,7 @@ mod tests {
         };
         let mut outputs: Vec<(&[&str], Kind, File)> = READS
             .iter()
-            .zip(["bg", "css", "avatar", "vars"])
+            .zip(["bg", "css", "avatar"])
             .map(|((sources, kind), name)| (*sources, *kind, out(name)))
             .collect();
         read_sources(&home, &mut outputs);
@@ -909,16 +849,7 @@ mod tests {
         assert_eq!(parse_header(&read("bg")), Some((4, 2)));
         assert_eq!(read("css"), b":root { --primary: #abcdef; }");
         assert_eq!(read("avatar"), [0xff, 0xd8, 0xff, 0xe0]);
-        assert_eq!(read("vars"), b"bg = \"#123456\"\n");
         fs::remove_dir_all(base).unwrap();
-    }
-
-    #[test]
-    fn the_palette_is_published_under_the_greeter_state_dir_not_etc() {
-        assert_eq!(
-            variables_path(),
-            Path::new("/var/lib/mgreet/variables.toml")
-        );
     }
 
     #[test]

@@ -36,7 +36,7 @@ in {
     };
 
     greeter = {
-      enable = lib.mkEnableOption "mlogind as the display manager (the GTK4/TTY greeter on a bare VT; replaces greetd/lightdm/sddm — do not enable two display managers)";
+      enable = lib.mkEnableOption "mlogind as the display manager (the mgreet GTK4 greeter under a bare-VT mandir; replaces greetd/lightdm/sddm — do not enable two display managers)";
       autologinUser = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null;
@@ -98,9 +98,7 @@ in {
 
     # mlogind greeter (opt-in): the package ships the unit + /etc assets;
     # the module links them in, points the session/PATH config at the
-    # NixOS system profile, and creates the greeter user. The GUI greeter
-    # falls back to the in-process TTY greeter if mandir/mgreet cannot
-    # start, so a broken graphical stack cannot lock the machine out.
+    # NixOS system profile, and creates the greeter user.
     systemd.services.mlogind = lib.mkIf cfg.greeter.enable {
       wantedBy = ["graphical.target"];
       # mlogind owns /dev/tty2 (its unit's TTYPath); a console getty there
@@ -109,10 +107,8 @@ in {
       after = ["getty@tty2.service"];
       # Declaring systemd.services.mlogind makes NixOS emit an
       # overrides.conf that pins PATH to coreutils/findutils/systemd. The
-      # greeter ladder resolves `mandir`, `mgreet` and `mctl` through
-      # PATH (`crate::which`), so without this they vanish and mlogind
-      # silently falls back to the TTY greeter. The optional cage host's
-      # `cage`/`foot` live in the system profile, if installed.
+      # greeter host resolves `mandir`, `mgreet` and `mctl` through
+      # PATH (`crate::which`), so without this they vanish.
       path = [cfg.package config.system.path];
     };
 
@@ -157,7 +153,6 @@ in {
             ] nixosPaths
           else nixosPaths
       );
-      "mlogind/variables.toml".source = "${cfg.package}/share/mlogind/variables.toml";
       "mlogind/xsetup.sh" = {
         source = "${cfg.package}/share/mlogind/xsetup.sh";
         mode = "0755";

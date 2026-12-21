@@ -15,7 +15,7 @@
 //! pressed on the active VT into the tty's input buffer. Anything typed
 //! before the compositor's first frame — half a password and an Enter, say —
 //! accumulates there invisibly and replays into the next thing that reads the
-//! VT: the TTY-greeter fallback, a getty, a root shell on that console.
+//! VT: a getty, a root shell on that console.
 //! `K_OFF` turns the duplicate stream off. The previous mode is snapshotted
 //! with `KDGKBMODE` first and restored on drop; **a mode we cannot snapshot
 //! is a mode we must not set** — a VT with an unrestorable dead keyboard is a
@@ -23,12 +23,10 @@
 //! snapshot skips suppression and keeps only the blank.
 //!
 //! Guard semantics, unchanged from the blank-only days: the fd stays open for
-//! the guard's lifetime (the kernel may revert modes on last close), `Drop`
-//! restores the keyboard first and `KD_TEXT` second, and the caller MUST drop
-//! the guard before the TTY greeter draws — its prompt on a blanked, key-less
-//! console would be invisible and un-loginnable. Best-effort throughout: a
-//! failed hold is a cosmetic flash or a harmless duplicate input stream,
-//! never a blocked login.
+//! the guard's lifetime (the kernel may revert modes on last close), and
+//! `Drop` restores the keyboard first and `KD_TEXT` second. Best-effort
+//! throughout: a failed hold is a cosmetic flash or a harmless duplicate input
+//! stream, never a blocked login.
 
 use std::fs::{File, OpenOptions};
 use std::os::fd::AsRawFd;
@@ -111,8 +109,7 @@ impl Drop for VtGuard {
 /// Take the graphical hold on `tty`: stop the kernel text console drawing and
 /// reading keys before the compositor's first frame. `None` if the VT cannot
 /// be opened — then we simply tolerate the flash (and the duplicate key
-/// stream) rather than risk the login path. Drop the returned guard before
-/// rendering the TTY greeter.
+/// stream) rather than risk the login path.
 pub fn graphics(tty: u8) -> Option<VtGuard> {
     let path = format!("/dev/tty{tty}");
     let file = match OpenOptions::new().read(true).write(true).open(&path) {

@@ -18,7 +18,6 @@
 /// The mlogind keys Settings → Login manages, with their defaults.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct LoginConf {
-    pub host: String,
     pub background_dir: String,
     pub greeter_css: String,
     pub osk: bool,
@@ -31,7 +30,6 @@ impl Default for LoginConf {
     fn default() -> Self {
         // Mirrors mlogind's baked extra/config.toml defaults.
         Self {
-            host: "gui".to_string(),
             background_dir: String::new(),
             greeter_css: String::new(),
             osk: false,
@@ -95,11 +93,6 @@ pub(crate) fn parse(text: &str) -> LoginConf {
             continue;
         };
         match (section.as_str(), key) {
-            ("display", "host") => {
-                if let Some(v) = parse_string(raw) {
-                    conf.host = v;
-                }
-            }
             ("display", "background_dir") => {
                 if let Some(v) = parse_string(raw) {
                     conf.background_dir = v;
@@ -267,7 +260,6 @@ tty = 2
 
 # How the greeter is hosted.
 [display]
-host = \"gui\"      # gui | cage | tty
 blank_timeout = 300
 dynamic_vt = false
 
@@ -279,7 +271,6 @@ session = \"\"
     #[test]
     fn the_managed_keys_parse_and_the_rest_defaults() {
         let conf = parse(SAMPLE);
-        assert_eq!(conf.host, "gui");
         assert_eq!(conf.blank_timeout, 300);
         // Not in the sample → defaults.
         assert_eq!(conf.background_dir, "");

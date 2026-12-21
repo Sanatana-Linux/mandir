@@ -1,6 +1,6 @@
 # mlogind-proto — the greeter ⇄ session-runner wire protocol.
 #
-# Shared by `mlogind` (the privileged runner + the TUI greeter) and `mgreet`
+# Shared by `mlogind` (the privileged runner) and `mgreet`
 # (the GTK greeter), the way atrium shares `lib/ipc.c` between `main-txt.c`
 # and `main-gtk.c`.
 #

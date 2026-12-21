@@ -83,26 +83,6 @@ impl<'a, T: Transport> GreeterConv<'a, T> {
         }
     }
 
-    /// Block until the greeter closes its end.
-    ///
-    /// The TTY host has no greeter *process* to reap — the greeter is the
-    /// parent, drawing over the very VT the session compositor is about to
-    /// claim. EOF on this socket is the parent saying it has left the alternate
-    /// screen. Waiting for it is what stops the compositor from opening DRM
-    /// underneath a live ratatui frame.
-    pub fn wait_for_eof(&mut self) {
-        loop {
-            match self.conn.recv_request() {
-                Ok(None) => return,
-                Ok(Some(_)) => {} // a late Cancel or Power. Ignore it; we are past that.
-                Err(err) => {
-                    warn!("runner: error while waiting for the greeter to exit: {err}");
-                    return;
-                }
-            }
-        }
-    }
-
     /// Ask the greeter one question and block for the answer.
     fn ask(&mut self, echo: bool, msg: &CStr) -> Result<CString, ()> {
         if self.abort.is_some() {
@@ -131,7 +111,7 @@ impl<'a, T: Transport> GreeterConv<'a, T> {
                         warn!("runner: greeter sent a response containing a NUL byte");
                     });
                 }
-                // Both greeters refuse the power keys mid-conversation, so this
+                // The greeter refuses power keys mid-conversation, so this
                 // is a bug on the other side. Say so and keep waiting.
                 Ok(Some(Request::Power { index })) => {
                     warn!("runner: greeter sent Power({index}) while PAM held a prompt; ignoring");

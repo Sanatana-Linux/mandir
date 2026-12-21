@@ -31,7 +31,7 @@ fn the_reader_entry_point_fills_the_inherited_fds() {
             .open(base.join(name))
             .unwrap()
     };
-    let files = [open("bg"), open("css"), open("avatar"), open("vars")];
+    let files = [open("bg"), open("css"), open("avatar")];
     let fds: Vec<i32> = files.iter().map(|f| f.as_raw_fd()).collect();
 
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_mlogind"));
@@ -60,7 +60,6 @@ fn the_reader_entry_point_fills_the_inherited_fds() {
     );
     // Sources the home does not have leave their output empty.
     assert!(fs::read(base.join("bg")).unwrap().is_empty());
-    assert!(fs::read(base.join("vars")).unwrap().is_empty());
     drop(files);
     fs::remove_dir_all(base).unwrap();
 }

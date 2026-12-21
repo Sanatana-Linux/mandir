@@ -12,7 +12,7 @@ Mandir ships several binaries that share its workspace:
 | **`mcal`** | calendar — local + remote ICS (read-only), CLI + Settings → Calendar |
 | **`mpower`** | automatic power-profile daemon + manual `cycle` / `set` |
 | **`mkeys`** | on-screen keyboard (layer-shell, virtual-keyboard protocol) |
-| **`mlogind`** | login / display manager (matugen-themed) — TUI or GTK4 greeter |
+| **`mlogind`** | login / display manager (matugen-themed) — hosts the GTK4 greeter |
 | **`mgreet`** | GTK4 multi-monitor login greeter for `mlogind` (the default host) |
 | **`mdots`** | declarative dotfiles manager (pacman/AUR/Flatpak backend for Arch systems, Nix/home-manager integration, Lua modules, SOPS/age secrets) |
 | **`mpicker`** | native screen colour picker (frozen overlay + zoom lens) |
@@ -284,26 +284,24 @@ required, build- and runtime-side, for the companion + wallpaper commands.
 
 ## `mlogind`
 
-A first-party **login / display manager**, forked from [lemurs](https://github.com/coastalwhite/lemurs) (MIT/Apache-2.0). It runs as a systemd service on a bare VT — no compositor needed to log in — presents a greeter (user + session switcher + password), authenticates through PAM, sets up the environment + utmpx, and launches the chosen X11 / Wayland session (mandir included). The greeter renders either as a GTK4 multi-monitor surface (`mgreet`, the default) or a built-in `ratatui` TUI — see [`mgreet`](#mgreet) below. mandir appears as a session out of the box (`/usr/share/wayland-sessions/mandir.desktop`).
+A first-party **login / display manager**, forked from [lemurs](https://github.com/coastalwhite/lemurs) (MIT/Apache-2.0). It runs as a systemd service on a bare VT — no compositor needed at boot — hosts the GTK4 [`mgreet`](#mgreet) greeter (a login card on every monitor at its own native mode), authenticates through PAM, sets up the environment + utmpx, and launches the chosen X11 / Wayland session (mandir included). mandir appears as a session out of the box (`/usr/share/wayland-sessions/mandir.desktop`).
 
 ```bash
-mlogind --preview        # draw the greeter in the current session (no login, no root)
-sudo mlogind sync-theme   # publish the active wallpaper palette to /var/lib/mgreet/variables.toml
+sudo mlogind sync-theme   # publish the active wallpaper theme, backdrop and avatar to /var/lib/mgreet/
 ```
 
-- **Greeter host.** `[display] host` in `/etc/mlogind/config.toml` picks how the greeter reaches the screen: `gui` (the shipped default — the GTK4 [`mgreet`](#mgreet) greeter under a throwaway root `mandir`, a login card on every monitor at its own native mode), `cage` (a `cage` wlroots kiosk hosting a terminal greeter), or `tty` (the in-process `ratatui` greeter straight to the VT). `gui` auto-falls back to `cage`, then `tty`, if `mandir` / `mgreet` / `mctl` can't start — so it never locks you out.
-- **Theming.** Colours are `$`-variables resolved from `/etc/mlogind/variables.toml`, mapped from the mandir **matugen** palette — the active session stands out in the accent colour. `mlogind sync-theme` (also run after every login) validates the live wallpaper palette (mandir writes it to `~/.config/mandir/mlogind-variables.toml` on every theme change) and publishes it as `/var/lib/mgreet/variables.toml`, which overlays the admin's file, so the login screen tracks the desktop.
+- **Greeter host.** `mgreet` runs under a throwaway `mandir` compositor; `mlogind` launches it with `mandir`, `mgreet` and `mctl` resolved from `PATH`. A missing binary is a logged error and non-zero exit — there is no TTY fallback greeter.
+- **Theming.** `mlogind sync-theme` (also run after every login) validates the live matugen CSS, a blurred copy of the user's wallpaper and `~/.face`, and publishes them to `/var/lib/mgreet/`, where `mgreet` renders them.
 - **Power controls.** `F1` Shutdown · `F2` Reboot · `F3` Suspend.
 - **Fingerprint (opt-in).** Handled at the PAM level — uncomment `pam_fprintd.so` in `/etc/pam.d/mlogind` after `fprintd-enroll`.
 - **Packaging.** Config + PAM + the systemd unit install to `/etc/mlogind/`, `/etc/pam.d/mlogind`, and `/usr/lib/systemd/system/mlogind.service`, but the package never enables it — switching login managers is a deliberate `systemctl disable --now <old-dm> && systemctl enable mlogind`. Defaults to `tty2`; for another VT add a drop-in under `/etc/systemd/system/mlogind.service.d/`.
 
 ## `mgreet`
 
-The GTK4 **graphical login greeter** for [`mlogind`](#mlogind), and its default
-greeter host. Where the TUI greeter is a `ratatui` VT surface, `mgreet` renders
-one `gtk4-layer-shell` card per output under a throwaway root `mandir` instance —
-so a login prompt lands on *every* connected monitor at its own native mode
-(something the older `cage` host could not do). It wears the same **matugen**
+The GTK4 **login greeter** for [`mlogind`](#mlogind), and its only greeter
+host. `mgreet` renders one `gtk4-layer-shell` card per output under a throwaway
+`mandir` instance — so a login prompt lands on *every* connected monitor at its
+own native mode. It wears the same **matugen**
 palette as the desktop, shows the wallpaper as a blurred backdrop and the
 `~/.face` avatar, and blanks itself after `[display] blank_timeout` seconds of
 inactivity (any key wakes it without landing in the field).
@@ -315,9 +313,8 @@ mgreet --preview     # draw the greeter in the current session — no PAM, power
 `mgreet` never authenticates or opens the session itself: it collects the
 username + password and hands them to the privileged `mlogind` orchestrator over
 a one-shot socket, which runs PAM and launches the session — that split keeps the
-GTK4 front-end unprivileged. You don't invoke it directly; `mlogind` starts it
-when `[display] host = "gui"` (the default). Use `--preview` to see it
-non-destructively.
+GTK4 front-end unprivileged. You don't invoke it directly; `mlogind` starts it.
+Use `--preview` to see it non-destructively.
 
 ## `mpower`
 

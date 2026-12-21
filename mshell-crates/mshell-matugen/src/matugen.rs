@@ -1,4 +1,4 @@
-use crate::css_mapping::{to_css, to_mandir_colors, to_mlogind_variables, to_mshell_colors};
+use crate::css_mapping::{to_css, to_mandir_colors, to_mshell_colors};
 use crate::json_struct::{MatugenTheme, MatugenThemeCustomOnly};
 use mshell_config::schema::config::Matugen;
 use relm4::gtk::glib;
@@ -243,7 +243,6 @@ fn apply_matugen_from_theme(theme: &MatugenTheme) -> MatugenResult {
     // and the shell silently stayed on the stale baseline palette. Emit the
     // CSS and sidecars directly.
     write_mandir_colors(theme);
-    write_mlogind_variables(theme);
     write_mshell_colors(theme);
     MatugenResult {
         css: Ok(to_css(theme)),
@@ -329,7 +328,6 @@ fn read_json_from_child(mut child: std::process::Child) -> MatugenResult {
     let css = match serde_json::from_str::<MatugenTheme>(&json_buf) {
         Ok(theme) => {
             write_mandir_colors(&theme);
-            write_mlogind_variables(&theme);
             write_mshell_colors(&theme);
             Ok(to_css(&theme))
         }
@@ -382,30 +380,6 @@ fn write_mandir_colors(theme: &MatugenTheme) {
 
     mshell_mandir_client::ctl::reload_config_detached();
     info!("matugen: wrote mandir colors.conf + triggered reload");
-}
-
-/// Mirror the palette into `~/.config/mandir/mlogind-variables.toml` so the
-/// TUI login manager can match the wallpaper. mlogind runs pre-login as
-/// root and can't read this user file directly, so `mlogind sync-theme`
-/// (run privileged, and after every login) validates it and publishes it as
-/// `/var/lib/mgreet/variables.toml`.
-/// Best-effort + idempotent, exactly like [`write_mandir_colors`].
-fn write_mlogind_variables(theme: &MatugenTheme) {
-    let Some(home) = std::env::var_os("HOME") else {
-        return;
-    };
-    let mandir_dir = PathBuf::from(home).join(".config/mandir");
-    if !mandir_dir.join("config.conf").exists() {
-        return;
-    }
-    let body = to_mlogind_variables(theme);
-    let path = mandir_dir.join("mlogind-variables.toml");
-    if std::fs::read_to_string(&path).ok().as_deref() == Some(body.as_str()) {
-        return;
-    }
-    if let Err(e) = std::fs::write(&path, &body) {
-        debug!(error = %e, "matugen: failed to write mlogind-variables.toml");
-    }
 }
 
 /// Mirror the palette into `~/.cache/mandir/mshell-colors.toml`, the sidecar

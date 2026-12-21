@@ -17,9 +17,7 @@
 //! Mask hygiene is load-bearing: the blocked mask is inherited across fork
 //! AND exec, so every forked runner resets it first thing
 //! ([`reset_signal_mask`]) — otherwise the user's own session would run with
-//! SIGTERM blocked. The TTY greeter path never sees any of this: `main` drops
-//! the `Events` (restoring the old mask) before drawing it, so the classic
-//! path keeps its classic signal behaviour.
+//! SIGTERM blocked.
 
 use std::io;
 use std::os::fd::AsFd;
@@ -61,8 +59,7 @@ pub struct Events {
     sfd: SignalFd,
     timer: TimerFd,
     /// The process mask from before [`Events::new`] blocked ours, restored on
-    /// drop so the TTY greeter (and anything after us) keeps default signal
-    /// delivery.
+    /// drop so anything after us keeps default signal delivery.
     old_mask: SigSet,
 }
 
@@ -257,9 +254,7 @@ impl Events {
 
 impl Drop for Events {
     fn drop(&mut self) {
-        // Hand back the mask we found. `main` relies on this running before
-        // the TTY greeter draws, so a plain SIGTERM keeps killing the TUI
-        // daemon the way it always has.
+        // Hand back the mask we found.
         let _ = sigprocmask(SigmaskHow::SIG_SETMASK, Some(&self.old_mask), None);
     }
 }

@@ -14,7 +14,7 @@
 //!
 //! ```text
 //! greeter session (root)      ← THIS file. pam_open_session ⇒ logind session leader.
-//!   └─ mandir / cage           ← setgroups + setgid + setuid, then exec.
+//!   └─ mandir                  ← setgroups + setgid + setuid, then exec.
 //! ```
 //!
 //! `mandir` inherits this process's cgroup, so `sd_pid_get_session()` resolves for
@@ -33,7 +33,7 @@ use crate::config::Config;
 use super::session_active;
 
 /// Exit code when the greeter's PAM session could not be opened. The runner turns
-/// this into `EXIT_HOST_UNAVAILABLE` and the daemon falls down the host ladder.
+/// this into `EXIT_HOST_UNAVAILABLE`.
 pub const EXIT_NO_SESSION: i32 = 1;
 
 /// A [`pam::Converse`] for a stack that asks nothing but the login name.
@@ -95,7 +95,7 @@ impl SilentConv {
 
 /// The body of the forked greeter-session process. Never returns.
 ///
-/// `cmd` is the greeter host, already built (mandir, or cage). We open the logind
+/// `cmd` is the greeter host, already built (mandir). We open the logind
 /// session here so that *this* pid is its leader — logind tears the session down
 /// the moment we exit — then drop privilege in the child and exec.
 pub fn run(config: &Config, mut cmd: Command) -> ! {
@@ -103,7 +103,7 @@ pub fn run(config: &Config, mut cmd: Command) -> ! {
         GreeterIdentity::User(user) => Some(user),
         GreeterIdentity::Root => None,
         // Logged by lookup_greeter. The non-zero exit makes the runner report
-        // the host unavailable, and the daemon falls back to the TTY greeter.
+        // the host unavailable.
         GreeterIdentity::Unresolved => std::process::exit(EXIT_NO_SESSION),
     };
     // Whose session logind is asked to create. With `greeter_user = ""` we still

@@ -450,11 +450,8 @@ pub fn get_envs(config: &Config) -> Vec<(String, PostLoginEnvironment)> {
         }
     }
 
-    if envs.is_empty() || config.environment_switcher.include_tty_shell {
-        if envs.is_empty() {
-            info!("Added TTY SHELL because no other environments were found");
-        }
-
+    if envs.is_empty() {
+        info!("Added TTY SHELL because no other environments were found");
         envs.push(("TTYSHELL".to_string(), PostLoginEnvironment::Shell));
     }
 

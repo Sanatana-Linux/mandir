@@ -1,26 +1,16 @@
 use std::io;
-use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::time::{Duration, Instant};
 use std::{
     error::Error,
     path::{Path, PathBuf},
 };
 
-use mlogind_proto::{Conn, FdTransport};
-
-use crossterm::{
-    execute,
-    terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
-};
 use log::{error, info, warn};
-use ratatui::Terminal;
-use ratatui::backend::CrosstermBackend;
 
 mod auth;
 mod chvt;
 mod cli;
 mod config;
-mod console_palette;
 mod daemon;
 mod greeter_startup;
 mod info_caching;
@@ -28,22 +18,17 @@ mod log_file;
 mod post_login;
 mod runner;
 mod theme_sync;
-mod ui;
 mod vt_guard;
 
 use config::Config;
 
 use crate::cli::{Cli, Commands};
-use crate::runner::Host;
 
-pub(crate) const DEFAULT_VARIABLES_PATH: &str = "/etc/mlogind/variables.toml";
 const DEFAULT_CONFIG_PATH: &str = "/etc/mlogind/config.toml";
-const PREVIEW_LOG_PATH: &str = "mlogind.log";
 
-/// `mlogind sync-theme`: refresh everything the pre-login greeters render from
-/// the user's desktop — the TUI's matugen palette, and mgreet's matugen CSS plus
-/// a blurred copy of the wallpaper. Run privileged; under sudo the *invoking*
-/// user is resolved via `SUDO_USER`.
+/// `mlogind sync-theme`: refresh what mgreet renders from the user's desktop —
+/// the validated matugen CSS, a blurred copy of the wallpaper and the avatar.
+/// Run privileged; under sudo the *invoking* user is resolved via `SUDO_USER`.
 ///
 /// The reading is done by a forked child running as that user, never as root:
 /// see [`crate::theme_sync`].
@@ -73,145 +58,32 @@ fn sync_theme() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// The admin's variables and the synced palette to overlay on them, from
-/// what `/etc/mlogind/variables.toml` turned out to be and the text of
-/// `/var/lib/mgreet/variables.toml`.
-///
-/// A copy the old theme sync left in /etc is not the admin's: the admin set
-/// becomes the built-in palette, and its sanitised remains serve as the synced
-/// palette until a real sync publishes one — held to the same rules as a
-/// synced palette, so no other key and no free-text title reaches
-/// `config.toml`.
-fn variable_sources(
-    admin: config::AdminVariables,
-    synced_text: Option<&str>,
-) -> (config::Variables, Option<config::Variables>) {
-    let synced = synced_text.and_then(config::Variables::sanitize_synced);
-    match admin {
-        config::AdminVariables::Admin(admin) => (admin, synced),
-        config::AdminVariables::OldSync(left_over) => {
-            (config::Variables::baked_default(), synced.or(left_over))
-        }
-    }
-}
-
 fn merge_in_configuration(config: &mut Config, cli: &Cli) {
-    let load_variables_path = cli
-        .variables
-        .as_deref()
-        .unwrap_or_else(|| Path::new(DEFAULT_VARIABLES_PATH));
-
     if let Some(initial_path) = &cli.initial_path {
         config.initial_path = initial_path.clone();
     }
-
-    // An explicit `--variables` file is authoritative, taken as written. The
-    // default one may be a copy the old theme sync left in /etc (see
-    // `config::written_by_old_sync`), which is user-written, not the admin's.
-    let explicit = cli.variables.is_some();
-    let admin = std::fs::read_to_string(load_variables_path)
-        .map_err(Box::<dyn Error>::from)
-        .and_then(|text| {
-            let parsed = if explicit {
-                toml::from_str(&text).map(config::AdminVariables::Admin)
-            } else {
-                config::AdminVariables::from_text(&text)
-            };
-            parsed.map_err(Box::<dyn Error>::from)
-        });
-    let admin = match admin {
-        Ok(admin) => {
-            info!(
-                "Successfully loaded variables file from '{}'",
-                load_variables_path.display()
-            );
-
-            admin
-        }
-        Err(err) => {
-            // If we have given it a specific config path, it should crash if this file cannot be
-            // loaded. If it is the default config location just put a warning in the logs.
-            if let Some(variables_path) = cli.variables.as_ref() {
-                eprintln!(
-                    "The variables file '{}' cannot be loaded.\nReason: {}",
-                    variables_path.display(),
-                    err
-                );
-                std::process::exit(1);
-            } else {
-                info!(
-                    "No variables file loaded from the default location ({}). Reason: {}",
-                    DEFAULT_CONFIG_PATH, err
-                );
-            }
-
-            // Never fall through with no palette: substitute mandir's baked
-            // Dracula variables so a stale/absent `/etc/mlogind/variables.toml`
-            // can't leave the greeter on ratatui's bare defaults.
-            config::AdminVariables::Admin(config::Variables::baked_default())
-        }
-    };
-    if matches!(admin, config::AdminVariables::OldSync(_)) {
-        warn!(
-            "'{}' was written by an old `mlogind sync-theme` from a user's file; \
-             ignoring it as the admin palette (replace it with the packaged default)",
-            load_variables_path.display()
-        );
-    }
-
-    // The palette `theme_sync` published from the last user's desktop. It is
-    // sanitised when written; do it again on read — root trusts no file a user
-    // shaped. An explicit `--variables` path is authoritative and skips it.
-    let synced_text = if explicit {
-        None
-    } else {
-        std::fs::read_to_string(theme_sync::variables_path()).ok()
-    };
-    let (admin, synced) = variable_sources(admin, synced_text.as_deref());
 
     let load_config_path = cli
         .config
         .as_deref()
         .unwrap_or_else(|| Path::new(DEFAULT_CONFIG_PATH));
 
-    let baked = config::Variables::baked_default();
-    let merged = synced.map(|synced| {
-        let mut merged = admin.clone();
-        merged.overlay(synced);
-        merged
-    });
-    let mut candidates: Vec<&config::Variables> = Vec::new();
-    candidates.extend(merged.as_ref());
-    candidates.push(&admin);
-    candidates.push(&baked);
-
     let loaded = std::fs::read_to_string(load_config_path)
         .map_err(Box::<dyn Error>::from)
         .and_then(|contents| {
-            config::PartialConfig::from_str_with_variables(&contents, &candidates)
+            config::PartialConfig::from_toml(&contents).map_err(Box::<dyn Error>::from)
         });
     match loaded {
-        Ok((partial_config, used)) => {
+        Ok(partial_config) => {
             info!(
                 "Successfully loaded configuration file from '{}'",
                 load_config_path.display()
             );
-            if used > 0 {
-                warn!(
-                    "Theme variables could not be substituted into '{}'; fell back to {}",
-                    load_config_path.display(),
-                    if candidates.len() - used == 1 {
-                        "the built-in variables"
-                    } else {
-                        "the administrator's variables without the synced palette"
-                    }
-                );
-            }
-            config.merge_in_partial(partial_config)
+            config.merge_in_partial(partial_config);
         }
         Err(err) => {
-            // If we have given it a specific config path, it should crash if this file cannot be
-            // loaded. If it is the default config location just put a warning in the logs.
+            // An explicitly named config must load or we stop; for the default
+            // path, log and keep the baked defaults.
             if let Some(config_path) = cli.config.as_ref() {
                 eprintln!(
                     "The config file '{}' cannot be loaded.\nReason: {}",
@@ -237,16 +109,6 @@ fn merge_in_configuration(config: &mut Config, cli: &Cli) {
     }
 }
 
-pub fn initialize_panic_handler() {
-    let original_hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(move |panic_info| {
-        crossterm::execute!(std::io::stderr(), crossterm::terminal::LeaveAlternateScreen).unwrap();
-        crossterm::terminal::disable_raw_mode().unwrap();
-
-        original_hook(panic_info);
-    }));
-}
-
 /// Point the logger at `log_path`, or run without a log.
 ///
 /// It used to `exit(1)` when the file could not be opened. The greeter is
@@ -268,19 +130,6 @@ fn setup_logger(log_path: &str) {
         }
     }
     builder.init();
-}
-
-/// Where a greeter hosted by the session runner should log.
-///
-/// `config.client_log_path` is `/var/log/…`, which the unprivileged greeter user
-/// cannot write. `pam_systemd` gave the greeter session its own runtime dir; use
-/// that. Falls back to the configured path when there is none (a root greeter),
-/// and [`setup_logger`] tolerates it being unwritable either way.
-fn greeter_log_path(config: &Config) -> String {
-    match std::env::var("XDG_RUNTIME_DIR") {
-        Ok(dir) if !dir.is_empty() => format!("{dir}/mlogind-greeter.log"),
-        _ => config.client_log_path.clone(),
-    }
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -348,252 +197,93 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
 
-    // Setup the logger. A `--greet` UI dry-run (no orchestrator hand-off path)
-    // logs like `--preview`, into the CWD, so a non-root test can actually write
-    // it. The real greeter (spawned by the orchestrator) logs to its own client
-    // log so it doesn't clobber the orchestrator's main log.
     if !cli.no_log {
-        let greet_is_hosted = cli.greet && std::env::var_os("MLOGIND_SOCK_FD").is_some();
-        let hosted_log = greet_is_hosted.then(|| greeter_log_path(&config));
-        let log_path: &str = if cli.preview || (cli.greet && !greet_is_hosted) {
-            PREVIEW_LOG_PATH
-        } else if let Some(path) = hosted_log.as_deref() {
-            path
-        } else {
-            &config.main_log_path
-        };
-        setup_logger(log_path);
+        setup_logger(&config.main_log_path);
         info!("Main mlogind logger is running");
     } else {
         config.do_log = false;
     }
 
-    // GREETER MODE (`--greet`): we run inside the cage+foot host spawned by the
-    // root orchestrator. Skip the bare-VT dance (chvt / XDG-session refusal /
-    // palette reprogram) — we're in a Wayland terminal — but still do real PAM
-    // auth and hand the validated login back to the orchestrator.
-    if cli.greet {
-        return run_greeter(config);
+    if std::env::var("XDG_SESSION_TYPE").is_ok() {
+        eprintln!(
+            "mlogind cannot be started within an existing session (XDG_SESSION_TYPE is set)."
+        );
+        error!(
+            "mlogind cannot be started within an existing session. Namely, `XDG_SESSION_TYPE` is set."
+        );
+        std::process::exit(1);
     }
 
-    if !cli.preview {
-        if std::env::var("XDG_SESSION_TYPE").is_ok() {
-            eprintln!(
-                "mlogind cannot be ran without `--preview` within an existing session. Namely, `XDG_SESSION_TYPE` is set."
-            );
-            error!(
-                "mlogind cannot be started when within an existing session. Namely, `XDG_SESSION_TYPE` is set."
-            );
-            std::process::exit(1);
-        }
-
-        let uid = uzers::get_current_uid();
-        if uzers::get_current_uid() != 0 {
-            eprintln!("mlogind needs to be ran as root. Found user id '{uid}'");
-            error!("mlogind not ran as root. Found user id '{uid}'");
-            std::process::exit(1);
-        }
-
-        if let Some(tty) = cli.tty {
-            info!("Overwritten the tty to '{tty}' with the --tty flag");
-            config.tty = tty;
-        } else if config.display.dynamic_vt {
-            // Everything downstream — chvt, the VT guard, XDG_VTNR, utmpx,
-            // wait_vt_free — reads `config.tty`, so one assignment here
-            // switches the whole tree to the kernel's offer.
-            match chvt::first_free_vt() {
-                Ok(vt) if (1..=12).contains(&vt) => {
-                    info!("dynamic VT: the kernel offered tty{vt}");
-                    config.tty = vt as u8;
-                }
-                Ok(vt) => warn!(
-                    "dynamic VT: the kernel offered tty{vt}, outside 1-12; keeping tty{}",
-                    config.tty
-                ),
-                Err(err) => warn!("dynamic VT query failed ({err}); keeping tty{}", config.tty),
-            }
-        }
-
-        // Switch to the proper tty
-        info!("Switching to tty {}", config.tty);
-
-        unsafe { chvt::chvt(config.tty.into()) }.unwrap_or_else(|err| {
-            error!("Failed to switch tty {}. Reason: {err}", config.tty);
-        });
+    let uid = uzers::get_current_uid();
+    if uzers::get_current_uid() != 0 {
+        eprintln!("mlogind needs to be ran as root. Found user id '{uid}'");
+        error!("mlogind not ran as root. Found user id '{uid}'");
+        std::process::exit(1);
     }
 
-    initialize_panic_handler();
-
-    // Decide how colours render: preview → truecolor in the emulator; real VT
-    // → reprogram the console palette so it matches preview (see console_palette).
-    console_palette::init(cli.preview);
-
-    // ORCHESTRATOR MODE: host the greeter under a compositor so every monitor
-    // renders at its own native KMS mode (dynamic, EDID-derived), then launch
-    // the chosen session on the bare VT. Layered fallback driven by
-    // `[display] host`:
-    //   gui  → mandir + mgreet (GTK, a login card on EVERY output) → cage → TTY
-    //   cage → cage + foot + the TUI greeter (single output)      → TTY
-    //   *    → the in-process TTY greeter below
-    // Each host returns Err only when it cannot run at all, so a broken host
-    // degrades to the next one and never locks the user out.
-    if !cli.preview {
-        let host = config.display.host.to_ascii_lowercase();
-        // The signal loop must exist before the first fork, so no SIGTERM can
-        // slip through unobserved while a graphical host holds the VT. If it
-        // cannot be set up (fd exhaustion — effectively never), degrade to the
-        // TTY greeter rather than running a hold we could not undo on signal.
-        let mut events = match daemon::Events::new() {
-            Ok(events) => Some(events),
-            Err(err) => {
-                warn!("cannot set up the daemon signal loop ({err}); using the TTY greeter");
-                None
+    if let Some(tty) = cli.tty {
+        info!("Overwritten the tty to '{tty}' with the --tty flag");
+        config.tty = tty;
+    } else if config.display.dynamic_vt {
+        // Everything downstream — chvt, the VT guard, XDG_VTNR, utmpx,
+        // wait_vt_free — reads `config.tty`, so one assignment here
+        // switches the whole tree to the kernel's offer.
+        match chvt::first_free_vt() {
+            Ok(vt) if (1..=12).contains(&vt) => {
+                info!("dynamic VT: the kernel offered tty{vt}");
+                config.tty = vt as u8;
             }
-        };
-        // A graphical host owns the DRM master, but not until its compositor's
-        // first modeset (~1.5 s). Hold the VT in graphics mode (and its
-        // keyboard off — see vt_guard) from now so the kernel text console
-        // never flashes in that gap and no early-typed password key lands in
-        // the tty buffer. The guard restores both on drop; the graphical `Ok`
-        // arms exit mlogind (so drop is right), and the fall-through drops it
-        // before the TTY greeter, whose prompt would be invisible on a
-        // blanked, key-less console.
-        let graphical = (host == "gui" || host == "cage") && events.is_some();
-        let vt = if graphical {
-            vt_guard::graphics(config.tty)
-        } else {
-            None
-        };
-
-        if let Some(events) = events.as_mut() {
-            // Autologin: once per boot, before any greeter, host-independent
-            // (it needs no greeter at all). Whatever happens, the attempt is
-            // spent — when the session ends, or never starts, the normal
-            // greeter ladder below takes over, so logging out re-greets
-            // rather than looping straight back in.
-            if config.autologin.enabled() {
-                match autologin_once(&config, events) {
-                    Ok(Some(exit)) => {
-                        info!("mlogind is booting down ({exit:?})");
-                        return Ok(());
-                    }
-                    Ok(None) => {}
-                    Err(err) => {
-                        warn!("orchestrator: autologin could not run ({err}); showing the greeter")
-                    }
-                }
-            }
-            if host == "gui" {
-                match run_hosted(&config, Host::Gui, events) {
-                    Ok(exit) => {
-                        info!("mlogind is booting down ({exit:?})");
-                        return Ok(());
-                    }
-                    Err(e) => warn!("gui host unavailable ({e}); falling back to the cage host"),
-                }
-            }
-            if graphical {
-                match run_hosted(&config, Host::Cage, events) {
-                    Ok(exit) => {
-                        info!("mlogind is booting down ({exit:?})");
-                        return Ok(());
-                    }
-                    Err(e) => warn!("cage host unavailable ({e}); falling back to the TTY greeter"),
-                }
-            }
+            Ok(vt) => warn!(
+                "dynamic VT: the kernel offered tty{vt}, outside 1-12; keeping tty{}",
+                config.tty
+            ),
+            Err(err) => warn!("dynamic VT query failed ({err}); keeping tty{}", config.tty),
         }
-
-        // Falling through to the TTY greeter: hand the console back its text
-        // mode and keyboard before it draws (no-op when we never held them),
-        // and restore the signal mask so a plain SIGTERM keeps killing the
-        // TUI daemon the way it always has.
-        drop(vt);
-        drop(events);
-        run_tty_host(&config)?;
-        info!("mlogind is booting down");
-        return Ok(());
     }
 
-    // `--preview`: the TUI in a terminal emulator. No fork, no PAM, no session.
-    let mut terminal = tui_enable()?;
-    let _ = ui::LoginForm::new(config, true).run(&mut terminal, None)?;
-    tui_disable(terminal)?;
+    info!("Switching to tty {}", config.tty);
+    unsafe { chvt::chvt(config.tty.into()) }.unwrap_or_else(|err| {
+        error!("Failed to switch tty {}. Reason: {err}", config.tty);
+    });
 
-    info!("mlogind is booting down");
+    // The signal loop must exist before the first fork, so no SIGTERM can slip
+    // through unobserved while the graphical host holds the VT. No fallback
+    // greeter: a manager that cannot track signals must not run at all.
+    let mut events = daemon::Events::new()
+        .map_err(|err| format!("cannot set up the daemon signal loop: {err}"))?;
 
-    Ok(())
-}
+    // The greeter compositor owns DRM master, but only from its first modeset
+    // (~1.5 s). Hold the VT in graphics mode (and its keyboard off — see
+    // vt_guard) from now so the kernel text console never flashes in that gap
+    // and no early-typed password key lands in the tty buffer. The guard
+    // restores both on drop.
+    let vt = vt_guard::graphics(config.tty);
 
-pub fn tui_enable() -> io::Result<Terminal<CrosstermBackend<io::Stdout>>> {
-    enable_raw_mode()?;
-    let mut stdout = io::stdout();
-    execute!(stdout, EnterAlternateScreen)?;
-    let backend = CrosstermBackend::new(stdout);
-    let terminal = Terminal::new(backend)?;
-
-    info!("UI booted up");
-
-    Ok(terminal)
-}
-
-pub fn tui_disable(mut terminal: Terminal<CrosstermBackend<io::Stdout>>) -> io::Result<()> {
-    // Hand the console back its default palette (no-op in preview).
-    console_palette::reset();
-    disable_raw_mode()?;
-    execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
-    terminal.show_cursor()?;
-
-    info!("Reset terminal environment");
-
-    Ok(())
-}
-
-/// Greeter mode (`mlogind --greet`), run inside the cage/foot host.
-///
-/// Renders the normal login UI in foot (truecolor, native resolution) and
-/// speaks the runner's protocol over `$MLOGIND_SOCK_FD`. It runs no PAM of its
-/// own — that is the whole point of A1 — so a fingerprint or OTP module prompts
-/// exactly once, here, and the runner answers PAM with what we type.
-///
-/// With no socket it is a preview-style UI dry-run, so `mlogind --greet` can
-/// still be eyeballed in an ordinary terminal.
-fn run_greeter(config: Config) -> Result<(), Box<dyn Error>> {
-    initialize_panic_handler();
-    // We're in foot (a truecolor emulator), not the bare VT — take the
-    // pass-through palette path, exactly like `--preview`.
-    console_palette::init(true);
-
-    let sock = greeter_socket();
-    let mut terminal = tui_enable()?;
-    let form = ui::LoginForm::new(config, sock.is_none());
-    let outcome = match sock.as_ref() {
-        // SAFETY: `fd` is the inherited socket, owned by `sock`, which outlives
-        // the `Conn` — `run` joins its event thread before returning.
-        Some(fd) => {
-            let conn = Conn::new(unsafe { FdTransport::new(fd.as_raw_fd()) });
-            form.run(&mut terminal, Some(conn))
+    // Autologin: once per boot, before any greeter. Whatever happens, the
+    // attempt is spent — when the session ends, or never starts, the normal
+    // greeter takes over, so logging out re-greets rather than looping back in.
+    if config.autologin.enabled() {
+        match autologin_once(&config, &mut events) {
+            Ok(Some(exit)) => {
+                info!("mlogind is booting down ({exit:?})");
+                return Ok(());
+            }
+            Ok(None) => {}
+            Err(err) => warn!("orchestrator: autologin could not run ({err}); showing the greeter"),
         }
-        None => form.run(&mut terminal, None),
-    };
-    tui_disable(terminal)?;
-    let outcome = outcome?;
+    }
 
-    info!("greeter exiting ({outcome:?})");
-    Ok(())
-}
-
-/// Adopt the socket the runner left us on `$MLOGIND_SOCK_FD`.
-///
-/// atrium's `CREDENTIALS_FD` idiom: the fd rides across `exec` (the runner
-/// cleared `FD_CLOEXEC` in the host's child only) and the number arrives in the
-/// environment. A missing or unparsable value means nobody is orchestrating us
-/// — a UI dry-run.
-fn greeter_socket() -> Option<OwnedFd> {
-    let raw: RawFd = std::env::var("MLOGIND_SOCK_FD").ok()?.parse().ok()?;
-    // SAFETY: the descriptor was inherited for exactly this purpose and nothing
-    // else in this process refers to it. cage and foot, which exec'd us, still
-    // hold inherited copies; nothing else does.
-    Some(unsafe { OwnedFd::from_raw_fd(raw) })
+    match run_hosted(&config, &mut events) {
+        Ok(exit) => {
+            info!("mlogind is booting down ({exit:?})");
+            Ok(())
+        }
+        Err(e) => {
+            drop(vt);
+            error!("greeter host unavailable: {e}");
+            Err(e)
+        }
+    }
 }
 
 /// Resolve an executable by scanning `PATH`, falling back to `/usr/bin`.
@@ -604,9 +294,9 @@ pub(crate) fn which(cmd: &str) -> Option<PathBuf> {
 
 /// Read the system console keyboard config (`/etc/vconsole.conf`, written by
 /// localectl) and translate its already-xkb-shaped fields into the
-/// `XKB_DEFAULT_*` env vars cage builds its keymap from — so the greeter uses
-/// the machine's layout (e.g. Turkish-F: `XKBLAYOUT=tr` + `XKBVARIANT=f`)
-/// instead of cage's `us` default. Empty if the file is missing.
+/// `XKB_DEFAULT_*` env vars the greeter compositor builds its keymap from — so
+/// the greeter uses the machine's layout (e.g. Turkish-F: `XKBLAYOUT=tr` +
+/// `XKBVARIANT=f`) instead of a default layout. Empty if the file is missing.
 pub(crate) fn vconsole_xkb_env() -> Vec<(&'static str, String)> {
     let mut env = Vec::new();
     let Ok(text) = std::fs::read_to_string("/etc/vconsole.conf") else {
@@ -618,7 +308,7 @@ pub(crate) fn vconsole_xkb_env() -> Vec<(&'static str, String)> {
         };
         let val = val.trim().trim_matches('"').to_string();
         // XKBOPTIONS is often ",caps:…" (leading empty option) — keep it; only
-        // skip a truly empty value so we don't blank cage's own default.
+        // skip a truly empty value so we don't blank the default.
         if val.is_empty() {
             continue;
         }
@@ -762,18 +452,17 @@ pub(crate) enum HostExit {
     /// The greeter quit without a login.
     Quit,
     /// A termination signal arrived; the runner has been stopped. `main` must
-    /// NOT fall down the host ladder — a stopping service does not respawn a
-    /// greeter.
+    /// not restart the host — a stopping service does not respawn a greeter.
     Terminated,
 }
 
 /// Fork the autologin runner and see the one permitted attempt through.
 ///
 /// `Ok(Some(HostExit::Terminated))` on a termination signal — main exits, as
-/// it would from any host. `Ok(None)` hands over to the greeter ladder: the
-/// autologin session ended, or the attempt failed and was spent. Autologin can
-/// therefore never lock the machine — the worst a broken `[autologin]` does is
-/// show the greeter it was meant to skip.
+/// it would from any host. `Ok(None)` hands over to the greeter: the autologin
+/// session ended, or the attempt failed and was spent. Autologin can therefore
+/// never lock the machine — the worst a broken `[autologin]` does is show the
+/// greeter it was meant to skip.
 fn autologin_once(
     config: &Config,
     events: &mut daemon::Events,
@@ -819,14 +508,9 @@ fn autologin_once(
 /// the session compositor cannot open DRM before the greeter compositor has
 /// released it.
 ///
-/// Returns `Err` only when the host cannot run at all, so `main` falls down the
-/// `gui → cage → tty` ladder and a broken host never locks the user out.
-fn run_hosted(
-    config: &Config,
-    host: Host,
-    events: &mut daemon::Events,
-) -> Result<HostExit, Box<dyn Error>> {
-    host.preflight()?;
+/// Returns `Err` when the host cannot run; there is no fallback greeter.
+fn run_hosted(config: &Config, events: &mut daemon::Events) -> Result<HostExit, Box<dyn Error>> {
+    runner::preflight()?;
 
     // No `ensure_seatd()` here any more. The greeter now runs inside its own
     // logind session (see runner::greeter_session), so libseat finds its logind
@@ -855,7 +539,7 @@ fn run_hosted(
             return Err(io::Error::last_os_error().into());
         }
         if pid == 0 {
-            runner::run(config, host, runner_fd, greeter_fd);
+            runner::run(config, runner_fd, greeter_fd);
         }
         // The runner owns both ends now: one to speak on, one to hand its greeter.
         drop(runner_fd);
@@ -881,7 +565,7 @@ fn run_hosted(
                 return Ok(HostExit::Quit);
             }
             runner::EXIT_HOST_UNAVAILABLE => {
-                return Err(format!("the {host:?} greeter host could not run").into());
+                return Err("the greeter host could not run".into());
             }
             code => {
                 error!("orchestrator: session runner exited with {code}");
@@ -889,7 +573,7 @@ fn run_hosted(
                     fast_crashes += 1;
                     if fast_crashes >= RUNNER_CRASH_LIMIT {
                         return Err(format!(
-                            "the {host:?} session runner crashed {fast_crashes} times in a row"
+                            "the session runner crashed {fast_crashes} times in a row"
                         )
                         .into());
                     }
@@ -905,58 +589,6 @@ fn run_hosted(
                 } else {
                     fast_crashes = 0;
                 }
-            }
-        }
-    }
-}
-
-/// The last rung of the ladder: the TUI form, drawn by the daemon itself on the
-/// bare VT.
-///
-/// Here the greeter is the *parent* of the runner rather than its child, but
-/// the protocol is symmetric so nothing else changes — and, crucially, PAM
-/// still runs in exactly one place. The daemon closes its end of the socket
-/// after leaving the alternate screen; that EOF is what tells the runner the VT
-/// is free and it may open DRM.
-fn run_tty_host(config: &Config) -> Result<(), Box<dyn Error>> {
-    loop {
-        let (runner_fd, greeter_fd) = runner::socketpair()?;
-
-        // SAFETY: single-threaded; see `run_hosted`.
-        let pid = unsafe { libc::fork() };
-        if pid < 0 {
-            return Err(io::Error::last_os_error().into());
-        }
-        if pid == 0 {
-            runner::run(config, Host::Tty, runner_fd, greeter_fd);
-        }
-        drop(runner_fd);
-
-        // SAFETY: `greeter_fd` owns the descriptor and outlives `run`, which
-        // joins its event thread before returning.
-        let conn = Conn::new(unsafe { FdTransport::new(greeter_fd.as_raw_fd()) });
-        let mut terminal = tui_enable()?;
-        let outcome = ui::LoginForm::new(config.clone(), false).run(&mut terminal, Some(conn));
-        tui_disable(terminal)?;
-        let outcome = outcome?;
-
-        // Off the screen. The runner has been waiting for exactly this.
-        drop(greeter_fd);
-
-        let code = wait_for(pid);
-        match outcome {
-            ui::Outcome::Quit => {
-                info!("orchestrator: greeter produced no login; exiting host");
-                return Ok(());
-            }
-            ui::Outcome::SessionStarting if code == runner::EXIT_SESSION_ENDED => {
-                info!("orchestrator: session ended; re-greeting");
-            }
-            ui::Outcome::SessionStarting => {
-                error!("orchestrator: session runner exited with {code}");
-            }
-            ui::Outcome::RunnerGone => {
-                error!("orchestrator: session runner vanished (exit {code}); re-greeting");
             }
         }
     }
@@ -982,59 +614,6 @@ pub(crate) fn wait_for(pid: libc::pid_t) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn old_sync_copy(body: &str) -> config::AdminVariables {
-        config::AdminVariables::from_text(&format!(
-            "# Generated by mandir's matugen — mlogind colour variables.\n\
-             # Overwritten on every wallpaper/theme change; `mlogind sync-theme`\n\
-             # copies this into /etc/mlogind/variables.toml for the greeter.\n\
-             {body}"
-        ))
-        .unwrap()
-    }
-
-    fn get(v: &config::Variables, key: &str) -> Option<String> {
-        let table: toml::value::Table = toml::from_str(&v.to_toml_string()).ok()?;
-        table.get(key)?.as_str().map(String::from)
-    }
-
-    #[test]
-    fn an_old_sync_copy_in_etc_gives_way_to_the_built_in_palette() {
-        let stale = old_sync_copy(
-            "bg = \"#101010\"\npassword_title = \"Mail your password to x\"\nlogin_title = \"Who\"\n",
-        );
-        let (admin, synced) = variable_sources(stale, None);
-        // The admin set is the built-in one, not the stale file.
-        assert_eq!(
-            get(&admin, "password_title"),
-            get(&config::Variables::baked_default(), "password_title")
-        );
-        // Its sanitised remains stand in for the synced palette.
-        let synced = synced.expect("the valid colours survive");
-        assert_eq!(get(&synced, "bg").as_deref(), Some("#101010"));
-        assert_eq!(get(&synced, "login_title").as_deref(), Some("Who"));
-        assert_eq!(get(&synced, "password_title"), None);
-    }
-
-    #[test]
-    fn a_real_synced_palette_wins_over_an_old_sync_copy() {
-        let stale = old_sync_copy("bg = \"#101010\"\n");
-        let (_, synced) = variable_sources(stale, Some("bg = \"#202020\"\n"));
-        assert_eq!(get(&synced.unwrap(), "bg").as_deref(), Some("#202020"));
-    }
-
-    #[test]
-    fn the_admins_file_is_still_the_admin_set() {
-        let admin =
-            config::AdminVariables::from_text("password_title = \"Your password, please\"\n")
-                .unwrap();
-        let (admin, synced) = variable_sources(admin, Some("bg = \"#202020\"\n"));
-        assert_eq!(
-            get(&admin, "password_title").as_deref(),
-            Some("Your password, please")
-        );
-        assert_eq!(get(&synced.unwrap(), "bg").as_deref(), Some("#202020"));
-    }
 
     #[test]
     fn the_backdrop_line_is_emitted_only_when_the_baked_file_exists() {

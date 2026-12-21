@@ -91,10 +91,9 @@ pub enum GreeterIdentity {
 /// Root only when the administrator wrote `greeter_user = ""`. A named user
 /// absent from the passwd database (a package upgrade where
 /// `systemd-sysusers` never ran) is [`GreeterIdentity::Unresolved`]: the
-/// greeter session refuses to start and the daemon falls down the host ladder
-/// to the TTY greeter. That still lets people log in, without silently putting
-/// mandir, mgreet and the whole GTK stack — the most exposed code on the machine
-/// — under uid 0 because of a missing user.
+/// greeter session refuses to start rather than silently putting mandir,
+/// mgreet and the whole GTK stack — the most exposed code on the machine —
+/// under uid 0 because of a missing user.
 pub fn lookup_greeter(greeter_user: &str) -> GreeterIdentity {
     if greeter_user.is_empty() {
         info!("greeter_user is empty; the greeter will run as root");
@@ -105,8 +104,8 @@ pub fn lookup_greeter(greeter_user: &str) -> GreeterIdentity {
         Err(err) => {
             log::error!(
                 "greeter user '{greeter_user}' cannot be resolved ({err}); refusing to run \
-                 the graphical greeter as root, falling back to the TTY greeter. Run \
-                 `systemd-sysusers` to fix this, or set greeter_user = \"\" to run it as root."
+                 the greeter as root. Run `systemd-sysusers` to fix this, or set \
+                 greeter_user = \"\" to run it as root."
             );
             GreeterIdentity::Unresolved
         }
@@ -134,8 +133,8 @@ mod tests {
 
     #[test]
     fn a_missing_greeter_user_is_unresolved_not_root() {
-        // Only an explicit `greeter_user = ""` may run the GUI greeter as
-        // root; a missing user sends the daemon to the TTY greeter instead.
+        // Only an explicit `greeter_user = ""` may run the greeter as root;
+        // a missing user is unresolved and the greeter refuses to start.
         assert!(matches!(
             lookup_greeter("\u{1}definitely-not-a-user"),
             GreeterIdentity::Unresolved

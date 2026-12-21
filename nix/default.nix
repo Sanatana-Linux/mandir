@@ -203,7 +203,6 @@ in
       install -Dm644 mlogind/extra/mlogind.service "$out/lib/systemd/system/mlogind.service"
       usr "$out/lib/systemd/system/mlogind.service"
       install -Dm644 mlogind/extra/config.toml "$out/share/mlogind/config.toml"
-      install -Dm644 mlogind/extra/variables.toml "$out/share/mlogind/variables.toml"
       install -Dm755 mlogind/extra/xsetup.sh "$out/share/mlogind/xsetup.sh"
       install -Dm644 mlogind/extra/mlogind.pam "$out/share/mlogind/pam.d/mlogind"
       install -Dm644 mlogind/extra/mlogind-greeter.pam "$out/share/mlogind/pam.d/mlogind-greeter"

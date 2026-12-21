@@ -88,10 +88,6 @@ BUILD_DEPS=(
   # runtime tools
   grim slurp wl-clipboard libnotify-bin pipewire
   xdg-desktop-portal xdg-desktop-portal-gtk
-  # mlogind greeter host — cage+foot render the login greeter at each
-  # monitor's native KMS resolution (`[display] host = "cage"`, the
-  # default). mlogind falls back to the classic TTY greeter without them.
-  cage foot
   # session manager — the installed wayland-session entry launches mandir
   # via uwsm, which activates graphical-session.target (that target is
   # what starts mshell + the rest of the user session). Available on the
@@ -384,12 +380,6 @@ install_files() {
   # real config an admin may have edited: an existing file is left alone
   # and deliberately NOT recorded in the manifest, so uninstall never
   # deletes an admin's edits (package managers get the same via backup=()).
-  # One exception: a variables.toml the old `mlogind sync-theme` copied out
-  # of a user's home is not an admin's edit. The helper puts the packaged
-  # default back over that file only (it keeps it as .old-sync).
-  $SUDO sh "${REPO_ROOT}/mlogind/extra/retire-old-sync-variables.sh" \
-    /etc/mlogind/variables.toml "${REPO_ROOT}/mlogind/extra/variables.toml" ||
-    warn "could not check /etc/mlogind/variables.toml for an old theme-sync copy"
   local mlogind_src mlogind_dst mlogind_mode
   while IFS='|' read -r mlogind_mode mlogind_src mlogind_dst; do
     if [[ -e "$mlogind_dst" ]]; then
@@ -399,7 +389,6 @@ install_files() {
     fi
   done <<'MLOGIND_ETC'
 644|mlogind/extra/config.toml|/etc/mlogind/config.toml
-644|mlogind/extra/variables.toml|/etc/mlogind/variables.toml
 644|mlogind/extra/mlogind.pam|/etc/pam.d/mlogind
 644|mlogind/extra/mlogind-greeter.pam|/etc/pam.d/mlogind-greeter
 644|mlogind/extra/mlogind-autologin.pam|/etc/pam.d/mlogind-autologin
@@ -418,8 +407,8 @@ MLOGIND_ETC
     "/usr/share/doc/${DOCNAME}/mlogind/mandir-supervised.desktop"
   install_file 644 "${REPO_ROOT}/mlogind/README.md" "/usr/share/doc/${DOCNAME}/mlogind/README.md"
   # a packaged install creates the greeter user through a sysusers hook;
-  # dpkg has no such hook, so run it here. mlogind survives the user being
-  # missing (it logs and falls back to the TTY greeter), hence warn-and-continue.
+  # dpkg has no such hook, so run it here. mlogind refuses to start the
+  # greeter host without it, hence warn-and-continue and report clearly.
   $SUDO systemd-sysusers /usr/lib/sysusers.d/mlogind.conf 2>/dev/null || \
     warn "systemd-sysusers failed — the greeter runs as root until 'mlogind-greeter' exists"
 

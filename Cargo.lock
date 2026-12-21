@@ -4553,8 +4553,6 @@ dependencies = [
 name = "mlogind"
 version = "5.7.0"
 dependencies = [
- "chrono",
- "crossterm",
  "deentry",
  "env_logger",
  "libc",
@@ -4566,10 +4564,8 @@ dependencies = [
  "once_cell",
  "pam",
  "rand 0.9.4",
- "ratatui",
  "serde",
  "toml",
- "unicode-width",
  "uzers",
  "zeroize",
 ]

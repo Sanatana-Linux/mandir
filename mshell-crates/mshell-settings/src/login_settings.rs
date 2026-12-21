@@ -1,8 +1,7 @@
 //! Settings → Login Screen: a GUI over mlogind's `/etc/mlogind/config.toml`.
 //!
 //! The greeter knobs phase D added (background directory, admin CSS, OSK,
-//! autologin, blank timeout) plus the host ladder — previously "edit a
-//! root-owned TOML by hand". The page reads the file directly (it is 0644)
+//! autologin, blank timeout) — previously "edit a root-owned TOML by hand". The page reads the file directly (it is 0644)
 //! and writes through `sudo -n install` because it is root's: a login
 //! manager's config must never be writable by an unprivileged user, or any
 //! user could autologin themselves as anyone.
@@ -22,8 +21,6 @@ use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
 use crate::mlogind_conf::{self, Edit, LoginConf, Value};
 
-const HOSTS: [&str; 3] = ["gui", "cage", "tty"];
-
 #[derive(Debug)]
 pub(crate) struct LoginSettingsModel {
     conf: LoginConf,
@@ -32,10 +29,8 @@ pub(crate) struct LoginSettingsModel {
     sessions: Vec<String>,
     users_list: gtk::StringList,
     sessions_list: gtk::StringList,
-    hosts_list: gtk::StringList,
     user_index: u32,
     session_index: u32,
-    host_index: u32,
     autologin_enabled: bool,
     /// `/etc/pam.d/mlogind-autologin` exists — without it autologin fails
     /// (safely, to the greeter) at boot, so warn up front.
@@ -51,7 +46,6 @@ pub(crate) enum LoginSettingsInput {
     GreeterCssChanged(String),
     OskChanged(bool),
     BlankTimeoutChanged(u32),
-    HostSelected(u32),
     AutologinEnabledChanged(bool),
     AutologinUserSelected(u32),
     AutologinSessionSelected(u32),
@@ -269,40 +263,6 @@ impl Component for LoginSettingsModel {
                             },
                         },
                     },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_valign: gtk::Align::Center,
-                            set_hexpand: true,
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Greeter host",
-                            },
-                            gtk::Label {
-                                add_css_class: "label-small",
-                                set_halign: gtk::Align::Start,
-                                set_label: "gui — a login card on every monitor (recommended). cage — a kiosk terminal. tty — the plain console form. A broken host falls back to the next one on its own.",
-                                set_xalign: 0.0,
-                                set_wrap: true,
-                                set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                            },
-                        },
-
-                        gtk::DropDown {
-                            set_valign: gtk::Align::Center,
-                            set_model: Some(&model.hosts_list),
-                            set_selected: model.host_index,
-                            connect_selected_notify[sender] => move |dd| {
-                                sender.input(LoginSettingsInput::HostSelected(dd.selected()));
-                            },
-                        },
-                    },
                 },
 
                 // ── Autologin ──────────────────────────────────
@@ -472,7 +432,6 @@ impl Component for LoginSettingsModel {
         };
         let user_index = index_of(&users, user_current);
         let session_index = index_of(&sessions, &conf.autologin_session);
-        let host_index = HOSTS.iter().position(|h| *h == conf.host).unwrap_or(0) as u32;
 
         let autologin_enabled =
             !conf.autologin_user.is_empty() && !conf.autologin_session.is_empty();
@@ -480,12 +439,10 @@ impl Component for LoginSettingsModel {
         let model = LoginSettingsModel {
             users_list: string_list(&users),
             sessions_list: string_list(&sessions),
-            hosts_list: string_list(&HOSTS.map(str::to_string)),
             users,
             sessions,
             user_index,
             session_index,
-            host_index,
             autologin_enabled,
             pam_ok: std::path::Path::new("/etc/pam.d/mlogind-autologin").is_file(),
             conf,
@@ -515,10 +472,6 @@ impl Component for LoginSettingsModel {
             }
             LoginSettingsInput::BlankTimeoutChanged(v) => {
                 self.conf.blank_timeout = v;
-                self.touch();
-            }
-            LoginSettingsInput::HostSelected(i) => {
-                self.host_index = i.min(HOSTS.len() as u32 - 1);
                 self.touch();
             }
             LoginSettingsInput::AutologinEnabledChanged(v) => {
@@ -593,17 +546,7 @@ impl LoginSettingsModel {
             .get(self.session_index as usize)
             .cloned()
             .unwrap_or_default();
-        let host = HOSTS
-            .get(self.host_index as usize)
-            .copied()
-            .unwrap_or("gui");
-
         vec![
-            Edit {
-                section: "display",
-                key: "host",
-                value: Value::Str(host.to_string()),
-            },
             Edit {
                 section: "display",
                 key: "background_dir",
