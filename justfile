@@ -32,12 +32,11 @@ mandir:
     sudo install -m755 target/release/mandir {{bindir}}/mandir
     @echo "installed mandir → re-login or reboot to run the new compositor (mctl reload won't swap the binary)"
 
-# Built with the WASM plugin panels on, like the flake build.
 # Build + install the shell and restart it live (no logout needed). The
 # root helper its polkit prompts run (mshell-privileged + its policy) goes
 # with it, so a new pkexec verb never meets an older installed helper.
 shell:
-    cargo build --release -p mshell -p mshell-privileged --features mshell/wasm-plugins
+    cargo build --release -p mshell -p mshell-privileged
     sudo install -m755 target/release/mshell {{bindir}}/mshell
     sudo install -Dm755 target/release/mshell-privileged /usr/lib/mshell/mshell-privileged
     sudo install -Dm644 mshell-crates/mshell-privileged/data/org.mandir.mshell.privileged.policy /usr/share/polkit-1/actions/org.mandir.mshell.privileged.policy
@@ -90,30 +89,22 @@ all: mandir shell cli dots helpers
 reload:
     mctl reload
 
-# The pre-push CI gate set: the steps of ci.yml's `check` and `wasm` jobs,
-# with the same `--locked`. Run this before pushing — a clean `cargo check`
-# is NOT enough: CI fails on clippy --all-targets -D warnings, fmt, the panic
-# ratchet, the file-size gate, the design lint, the installer rust-bootstrap check and
-# completion-drift checks, the example-config check and the WASM plugin
-# host tests against the real guest fixtures (needs `rustup target add
-# wasm32-wasip2`). The package's build groups are each checked on their own
-# (`cargo check`, cheaper than CI's `cargo build`): a crate that only builds
-# because the workspace-wide feature union enables something for it fails
-# there, as it would in CI and the flake. Not run here: the separate machete /
-# MSRV / cargo-deny / debian jobs.
+# The pre-push CI gate set: the steps of ci.yml's `check` job, with the
+# same `--locked`. Run this before pushing — a clean `cargo check` is NOT
+# enough: CI fails on clippy --all-targets -D warnings, fmt, the panic
+# ratchet, the file-size gate, the design lint, the installer rust-bootstrap
+# check and completion-drift checks, the example-config check. The package's
+# build groups are each checked on their own (`cargo check`, cheaper than
+# CI's `cargo build`): a crate that only builds because the workspace-wide
+# feature union enables something for it fails there, as it would in CI and
+# the flake. Not run here: the separate machete / MSRV / cargo-deny /
+# debian jobs.
 check:
     cargo fmt --all -- --check
     ./scripts/build-groups.sh --check
     ./scripts/test-build-groups.sh
     ./scripts/build-groups.sh each cargo check --locked
     cargo clippy --workspace --all-targets --locked -- -D warnings
-    cargo clippy --locked --all-targets -p mshell -p mshell-frame -p mshell-plugin-ui -p mshell-plugin-host --features mshell/wasm-plugins,mshell-plugin-ui/wasm -- -D warnings
-    ./scripts/build-wasm-fixtures.sh
-    cmp mplugin-sdk/wit/world.wit mshell-crates/mshell-plugin-host/wit/world.wit
-    cargo clippy --locked --target wasm32-wasip2 --manifest-path mplugin-sdk/Cargo.toml -- -D warnings
-    cargo fmt --manifest-path mplugin-sdk/Cargo.toml -- --check
-    MANDIR_REQUIRE_WASM_FIXTURES=1 cargo test --locked -p mshell-plugin-host --features wasm
-    MANDIR_REQUIRE_WASM_FIXTURES=1 cargo test --locked -p mshell-frame -p mshell-plugin-ui --features mshell-frame/wasm-plugins,mshell-plugin-ui/wasm
     ./scripts/design-lint.sh
     python3 scripts/test-gate-regressions.py
     python3 scripts/docs-drift.py

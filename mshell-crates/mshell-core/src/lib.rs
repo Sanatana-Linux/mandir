@@ -50,36 +50,6 @@ impl any_spawner::CustomExecutor for GlibExecutor {
 // crates without a dependency on mshell-core can still spawn onto it.
 use mshell_services::tokio_rt;
 
-/// Render the resolved plugin keybinds into the mandir binds fragment + ask
-/// mandir to reload if it actually changed. Logs a one-shot hint the first
-/// time the user has bindings but hasn't `source=`d our file.
-fn sync_plugin_keybinds() {
-    use mshell_plugins::{PluginStore, keybinds};
-    let store = PluginStore::new();
-    if let Err(e) = keybinds::sync_with_mandir(&store) {
-        tracing::warn!("plugin keybinds: sync failed: {e}");
-        return;
-    }
-    // Log a one-shot hint if the user has bindings but hasn't sourced us.
-    let resolved = keybinds::resolve_all(&store);
-    let active = resolved.iter().filter(|r| r.is_active()).count();
-    if active == 0 {
-        return;
-    }
-    let config_conf = dirs::config_dir()
-        .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join("mandir")
-        .join("config.conf");
-    if !keybinds::user_sources_us(&config_conf) {
-        tracing::info!(
-            "plugin keybinds: {active} active binding(s) waiting at {}. \
-             Add `source=binds.d/mshell-plugins.conf` to ~/.config/mandir/config.conf \
-             and run `mctl reload` to activate.",
-            keybinds::binds_path().display()
-        );
-    }
-}
-
 pub fn run() -> Result<(), Box<dyn Error>> {
     let start = std::time::Instant::now();
     info!("Welcome to MShell!");
@@ -331,12 +301,6 @@ pub fn run() -> Result<(), Box<dyn Error>> {
             });
         }
     }
-
-    // Plugin keybinds: generate the binds file each launch + after any change
-    // to the resolved set. Idempotent — `write_binds_file` returns false when
-    // the contents already match. We call `mctl reload` only if the file
-    // actually changed *and* the user has opted in by sourcing it.
-    sync_plugin_keybinds();
 
     // Surface keybind conflicts (a user bind shadowing a plugin shortcut, or
     // two binds on one combo) as a startup toast — detection + notify both

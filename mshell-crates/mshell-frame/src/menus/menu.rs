@@ -181,10 +181,8 @@ pub(crate) enum MenuType {
     /// Audio Route picker — the Audio Route bar pill's right-click
     /// surface. Lists every routable output so the user can jump
     /// straight to one (left-click on the pill cycles instead).
-    /// First-class surface for a plugin-provided WASM panel (mplugins WASM
-    /// tier). Content is injected from the frame via
-    /// [`MenuInput::SetExternalContent`] (this crate stays GTK-only — the
-    /// wasm runtime lives in the frame behind `wasm-plugins`).
+    /// First-class surface for a declarative plugin menu. Content is injected
+    /// from the frame via [`MenuInput::SetExternalContent`].
     PluginPanel,
 }
 
@@ -260,10 +258,7 @@ pub(crate) enum MenuInput {
     SetMinimumWidth(i32),
     SetMaximumHeight(i32),
     /// Replace the menu's content with a single externally-built widget — used
-    /// by the `PluginPanel` menu, whose content is a WASM plugin panel the
-    /// frame builds and hands over (keeping its own reference alive). Only the
-    /// frame's `wasm-plugins` path constructs this.
-    #[cfg_attr(not(feature = "wasm-plugins"), allow(dead_code))]
+    /// by the `PluginPanel` menu, whose declarative rows the frame builds.
     SetExternalContent(gtk::Widget),
     AddHyprlandScreenshareWidget,
     ForwardHyprlandScreenshareReply(tokio::sync::oneshot::Sender<String>, String),

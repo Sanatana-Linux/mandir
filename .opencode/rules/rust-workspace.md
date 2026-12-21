@@ -6,7 +6,7 @@ Project-specific rules for the Cargo workspace at the repo root.
 
 ## Workspace Shape
 
-- Root `Cargo.toml` is a virtual workspace with many members: the compositor (`mandir`), config (`mandir-config`), layouts (`mandir-layouts`), CLI/IPC (`mctl`, `mshellctl`, `mpicker`, …), shell (`mshell`, `mshell-crates/*`), and wasm plugin crates (`mplugin-sdk`, `mshell-crates/mshell-plugin-*`).
+- Root `Cargo.toml` is a virtual workspace with many members: the compositor (`mandir`), config (`mandir-config`), layouts (`mandir-layouts`), CLI/IPC (`mctl`, `mshellctl`, `mpicker`, …), and shell (`mshell`, `mshell-crates/*`).
 - `rust-toolchain.toml` pins the toolchain; `Cargo.toml` declares `edition = "2024"`, `rust-version = "1.93"`. Do not downgrade either.
 - `Cargo.lock` is committed. CI builds use `--locked`; pass `--locked` when running `cargo check`, `cargo clippy`, and `cargo test` so local and CI resolution match.
 - Build groups matter: each group in `scripts/build-groups.sh` must compile without relying on feature unification from the whole workspace. When touching features, run `./scripts/build-groups.sh each cargo check --locked`.

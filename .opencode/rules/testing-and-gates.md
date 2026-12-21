@@ -22,12 +22,11 @@ Several artifacts are generated and drift-gated; update them when the source cha
 | Completions / mdots man page | `./contrib/completions/generate.sh --check` (generate when changing CLI flags/help) |
 | Shell profile/default fixtures | `MSHELL_BLESS_GOLDEN=1 cargo test -p mshell-config real_profile_round_trips_byte_stable`; then full `cargo test -p mshell-config` |
 | Stock settings/binds defaults | Edit `mandir-config/src/stock-*.conf`, regenerate commented `mandir/assets/default-*.conf`, update example profiles, re-bless fixtures, run `mandir-config` + `mshell-config` tests |
-| Wasm WIT | Keep `mplugin-sdk/wit/world.wit` and `mshell-crates/mshell-plugin-host/wit/world.wit` identical; `./scripts/build-wasm-fixtures.sh` |
 | Docs | `mkdocs build --strict` (CI runs it; `exclude_docs` must list non-site notes); `scripts/docs-drift.py` |
 
 ## CI Gates to Keep Green
 
-- `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets --locked -- -D warnings`; shell clippy with wasm features; wasm32-wasip2 clippy for `mplugin-sdk`.
+- `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets --locked -- -D warnings`.
 - Build groups: `./scripts/build-groups.sh --check`, `./scripts/test-build-groups.sh`, `./scripts/build-groups.sh each cargo check --locked`.
 - `scripts/design-lint.sh` (mshell-crates forbidden patterns; rules documented in `mshell-crates/mshell-frame/DESIGN.md §15` — tighten the grep or carve an exception there, don't loosen a rule to go green).
 - `scripts/panic-ratchet.sh`, `scripts/panic-baseline-guard.sh`, `scripts/file-size-gate.sh`, `scripts/test-*.sh`, `scripts/test-gate-regressions.py`.

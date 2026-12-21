@@ -11,10 +11,9 @@
 | `mandir-layouts` | Pure tiling layout algorithms (tile, scroller, grid, monocle, …) with snapshot tests | none (pure) |
 | `mctl` | Compositor IPC client + dispatch/action catalogue + `check-config`; generated action docs/completions | `mandir-config`, `mshell-ipc` |
 | `mshell` | GTK4 + Relm4 desktop shell binary: bars, menus, settings, dashboards, notifications, OSD, plugins | `mshell-crates/*` |
-| `mshell-crates/*` | ~35 helper crates: `mshell-frame` (bar strips/menus/widgets), `mshell-core` (app/IPC), `mshell-config` (schema + defaults), `mshell-style` (SCSS + matugen), `mshell-services`, `mshell-mandir-client`, `mshell-plugin-*`, etc. | GTK4 0.11, Relm4 0.11, gtk4-layer-shell 0.8, zbus 5, wasmtime 36 |
-| `mplugin-sdk` | Standalone (excluded) wasm32-wasip2 plugin SDK and WIT world shared with `mshell-plugin-host` | wit-bindgen |
-| `mlogind`, `mgreet`, `mlock`, `mpower`, `mpicker`, `mwizard`, `mvpn`, `start-mandir`, `mandir-portal`, `mscreenshot`, `mandir-fs`, `mandir-logging`, `mcal`, `mdots`, `mlayout`, `mvisual`, `mtm` | Session/login, greeter, lock screen, power, pickers, wizard, VPN, session launcher, portal, screenshot, filesystem helpers, logging, calendar, dots, monitor layouts, visual tooling, time tracking | shared crates + system libs (PAM/polkit/drm) |
-| `scripts/` | CI gates and smoke tests (build groups, design lint, panic ratchet, file-size, docs drift, wasm fixtures, install checks) | bash, python3 |
+| `mshell-crates/*` | ~35 helper crates: `mshell-frame` (bar strips/menus/widgets), `mshell-core` (app/IPC), `mshell-config` (schema + defaults), `mshell-style` (SCSS + matugen), `mshell-services`, `mshell-mandir-client`, `mshell-plugins` (declarative manager), etc. | GTK4 0.11, Relm4 0.11, gtk4-layer-shell 0.8, zbus 5 |
+| `mlogind`, `mgreet`, `mlock`, `mpower`, `mpicker`, `mwizard`, `start-mandir`, `mandir-portal`, `mscreenshot`, `mandir-fs`, `mandir-logging`, `mcal`, `mdots`, `mlayout`, `mvisual`, `mtm` | Session/login, greeter, lock screen, power, pickers, wizard, session launcher, portal, screenshot, filesystem helpers, logging, calendar, dots, monitor layouts, visual tooling, time tracking | shared crates + system libs (PAM/polkit/drm) |
+| `scripts/` | CI gates and smoke tests (build groups, design lint, panic ratchet, file-size, docs drift, install checks) | bash, python3 |
 | `nix/` | Flake package + NixOS/Home-Manager modules | nixpkgs, flake-parts |
 | `docs/` | mkdocs Material documentation site and design notes | mkdocs, python-markdown |
 | `contrib/` | Shell completions, example init.rhai, plugins, session helpers | mandir/mctl CLI definitions |
@@ -27,7 +26,6 @@
 - **Layered defaults**: `mandir-config/src/stock-settings.conf` / `stock-binds.conf` are compiled defaults; `mandir/assets/default-*.conf` are fully commented mirrors merged under user config.
 - **Pure decision helpers**: parser/state-machine decisions live in plain structs/functions tested without GTK/sockets; GTK wiring stays thin.
 - **Build groups**: workspace members are split into `compositor` and `shell` groups in `scripts/build-groups.sh` so feature unification cannot change zbus behavior across the two stacks.
-- **WASM component plugins**: wasmtime 36 + wasmtime-wasi + WIT world; host and guest fixtures under `mshell-plugin-host/tests/fixtures/`.
 - **Generated docs/completions**: action catalogue drives `mctl` docs, man pages and completions; drift-checked in CI.
 
 ## Layering

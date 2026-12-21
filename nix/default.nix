@@ -149,7 +149,6 @@ in
       # names the same one: point both at the store, not /usr/lib/mshell.
       export MSHELL_PRIVILEGED_HELPER="$out/lib/mshell/mshell-privileged"
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
-        --features mshell/wasm-plugins \
         -p mshell -p mshellctl -p mshellshare -p mpicker -p mwizard \
         -p mkeys -p mgreet \
         -p mandir-portal -p mshell-privileged

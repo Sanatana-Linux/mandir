@@ -93,7 +93,6 @@ nav:
       - Cross-distro installer: install-script.md
       - Wayland protocol comparison: protocol-comparison.md
       - Wayland protocol matrix: protocol-matrix.md
-      - WASM plugins: mplugins-wasm-design.md
       - Community plugins review: community-plugins-review.md
       - Code-quality roadmap: code-quality-roadmap.md
       - Fork checklist: mandir-fork-checklist.md

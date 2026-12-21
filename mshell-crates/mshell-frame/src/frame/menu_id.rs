@@ -62,7 +62,7 @@ pub(super) const NHOST_MONITOR_MENU: &str = "host_monitor";
 /// `Toggle*Menu` variants (and their identical match arms) that used to
 /// enumerate them one by one. Menus whose open path is *not* uniform —
 /// Settings (built on demand), Screenshare (forwards a reply channel), the
-/// WASM / declarative plugin panels, and AppLauncher-with-tab — keep their
+/// declarative plugin menus, and AppLauncher-with-tab — keep their
 /// own bespoke `FrameInput` variants below.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuId {

@@ -699,16 +699,13 @@ pub struct CustomWidgetConfig {
     /// Optional dropdown menu (popover of command rows). When non-empty, a
     /// left click opens this menu instead of running `on_click`.
     pub menu: Vec<CustomMenuRow>,
-    /// Absolute path to a plugin's compiled WASM panel. When non-empty, a left
-    /// click opens that sandboxed in-shell panel (requires a `wasm-plugins`
-    /// build). Set only on plugin-derived widgets; empty for user widgets.
+    /// Legacy WASM-panel entries from plugin-derived widgets. WASM panels are
+    /// no longer supported; a non-empty value just makes the pill fall back to
+    /// `on_click` (or a hint) on left click.
     pub panel_entry: String,
-    /// JSON object of the plugin's resolved settings, passed to the WASM
-    /// panel's `get-setting` capability. Only meaningful with `panel_entry`.
+    /// Legacy plugin panel settings (parsed for profile compatibility).
     pub panel_settings: String,
-    /// Comma-separated sensitive host capabilities this plugin's WASM panel is
-    /// granted (`process`, `network`, `clipboard`). Empty = none (deny by
-    /// default). Set from the manifest; only meaningful with `panel_entry`.
+    /// Legacy plugin panel capabilities (parsed for profile compatibility).
     pub panel_capabilities: String,
     /// The plugin's panel/menu surface min width + max height (a per-plugin
     /// preference edited in the plugin's own settings, applied to the shared

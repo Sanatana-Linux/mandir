@@ -212,15 +212,8 @@ build_all() {
   cargo build --locked --profile dist -p mandir -p start-mandir \
     -p mctl -p mlock -p mlayout -p mscreenshot -p mvisual -p mdots \
     -p mlogind -p mpower -p mcal -p mtm
-  # The shell group gets `--features mshell/wasm-plugins`
-  # (the sandboxed WASM plugin panels, e.g. the assistant chat). wasmtime's
-  # fiber asm does not link under fat LTO (Cargo.toml [profile.dist]), so
-  # this one invocation sets dist back to release's thin LTO + default 16
-  # codegen units — the settings flake.nix links this group with. The
-  # binaries still land in target/dist with the other groups.
-  log "building shell group (dist with thin LTO, WASM plugins on)"
-  cargo build --locked --profile dist --features mshell/wasm-plugins \
-    --config 'profile.dist.lto="thin"' --config 'profile.dist.codegen-units=16' \
+  log "building shell group"
+  cargo build --locked --profile dist \
     -p mshell -p mshellctl -p mshellshare \
     -p mpicker -p mwizard -p mkeys -p mgreet -p mandir-portal \
     -p mshell-privileged

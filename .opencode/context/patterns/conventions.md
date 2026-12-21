@@ -55,7 +55,7 @@
 
 ## API Patterns
 
-- No REST/GraphQL. IPC is Wayland protocols (compositor <-> clients), Unix-socket/CLI (`mctl`, `mshellctl` D-Bus via zbus 5), XDG desktop portal (`mandir-portal`), and WIT components for wasm plugins.
+- No REST/GraphQL. IPC is Wayland protocols (compositor <-> clients), Unix-socket/CLI (`mctl`, `mshellctl` D-Bus via zbus 5), XDG desktop portal (`mandir-portal`).
 - `mctl dispatch <action>` action catalogue and `mshellctl` subcommands are the user-facing control API; generated completions/man pages must be regenerated after flag changes.
 - Config files are line-oriented `key = value` with sections/comments; parser/validator key lists live in `mandir-config/src/parser/rules.rs` and `validator.rs`.
 

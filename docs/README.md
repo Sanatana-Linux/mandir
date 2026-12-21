@@ -11,7 +11,7 @@ index GitHub shows when you browse `/docs/`.
 | Kind | Files |
 | --- | --- |
 | User guide | `index.md`, `install.md`, `features.md`, `widgets.md`, `configuration.md`, `config-reference.md`, `mdock.md`, `companion-tools.md`, `mdots.md`, `scripting.md`, `ipc.md`, `manual-checklist.md` |
-| Design notes | `hdr-design.md`, `portal-design.md`, `scripting-design.md`, `install-script.md`, `protocol-comparison.md`, `protocol-matrix.md`, `mplugins-wasm-design.md`, `community-plugins-review.md`, `code-quality-roadmap.md`, `config-conventions.md` (binding for config work) |
+| Design notes | `hdr-design.md`, `portal-design.md`, `scripting-design.md`, `install-script.md`, `protocol-comparison.md`, `protocol-matrix.md`, `community-plugins-review.md`, `code-quality-roadmap.md`, `config-conventions.md` (binding for config work) |
 | Copies of root files | `roadmap.md`, `changelog.md`, `contributing.md` — `docs.yml` re-copies `road_map.md`, `CHANGELOG.md` and `CONTRIBUTING.md` before every build; edit the root files |
 | Release notes | `release-notes/v1.0.0.md`, `v1.0.1.md`. Later releases are described in `CHANGELOG.md` and the GitHub releases only |
 | Not on the site | `agents/` (issue-tracker and triage notes for coding agents), `superpowers/` (working plans and specs) |

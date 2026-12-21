@@ -9,7 +9,7 @@ Wayland tiling compositor (Rust + Smithay) and the `mshell` GTK4 desktop shell, 
 - **Language:** Rust, edition 2024, `rust-version = 1.93` (`rust-toolchain.toml` pins the toolchain)
 - **Compositor:** `mandir` — Smithay, udev + winit backends, custom GLES render elements (borders, shadows, blur, HDR scaffolding), hand-rolled Wayland protocols, Rhai scripting
 - **Shell:** `mshell` — GTK4 + Relm4 + `gtk4-layer-shell` 0.8, style in SCSS compiled by `grass` in `mshell-style/build.rs`
-- **Workspace tools:** `mctl` (IPC + action catalogue), `mshellctl`, `mlogind`, `mgreet`, `mlock`, `mpower`, `mpicker`, `mwizard`, `start-mandir`, plugins (`mplugin-sdk` / wasm32-wasip2)
+- **Workspace tools:** `mctl` (IPC + action catalogue), `mshellctl`, `mlogind`, `mgreet`, `mlock`, `mpower`, `mpicker`, `mwizard`, `start-mandir`
 - **Build/packaging:** Cargo workspace + Nix flake (`flake.nix`, `nix/`), `justfile`, `Cargo.lock` locked builds
 - **Formatting/lint:** `cargo fmt --all`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `alejandra` for Nix, plus repo gates under `scripts/`
 - **Docs:** mkdocs (`mkdocs.yml`, `docs/`), strict build in CI
@@ -24,7 +24,6 @@ Wayland tiling compositor (Rust + Smithay) and the `mshell` GTK4 desktop shell, 
 | `mctl/` | Compositor IPC client + dispatch/action catalogue |
 | `mshell/` | GTK4 desktop shell (bar, menus, settings, dashboards) |
 | `mshell-crates/` | ~40 shell helper crates (`mshell-frame`, `mshell-config`, `mshell-style`, …) |
-| `mplugin-sdk/` | Wasm plugin SDK + WIT world (`wasm32-wasip2`) |
 | `scripts/` | Build-group, design-lint, panic-ratchet, file-size, docs-drift, smoke gates |
 | `docs/` | mkdocs site and design notes |
 | `nix/` | Flake package/module definitions |
@@ -44,7 +43,7 @@ Commands below run inside the dev shell when needed: `nix develop --command <cmd
 | Feature-group check | `./scripts/build-groups.sh each cargo check --locked` |
 | Config validation | `cargo run --locked -q -p mctl -- check-config --strict --config mandir/src/config.example.conf` |
 | Nested compositor | `cargo run --bin mandir -- --winit` |
-| Full CI mirror | `just check` (slow; build groups, wasm, lint gates, tests) |
+| Full CI mirror | `just check` (slow; build groups, lint gates, tests) |
 | Nix format/check | `nix fmt` (alejandra), `nix flake check` |
 
 ## Conventions and Gotchas

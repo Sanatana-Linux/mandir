@@ -67,19 +67,6 @@ pub(crate) enum CustomWidgetInput {}
 
 #[derive(Debug)]
 pub(crate) enum CustomWidgetOutput {
-    /// A panel pill (plugin with a WASM panel) was clicked — ask the frame to
-    /// open the first-class plugin-panel menu hosting it. Carries the compiled
-    /// component path + resolved settings (JSON). Only emitted on a
-    /// `wasm-plugins` build.
-    #[cfg_attr(not(feature = "wasm-plugins"), allow(dead_code))]
-    OpenPanel {
-        name: String,
-        entry: String,
-        settings: String,
-        capabilities: String,
-        min_width: i32,
-        max_height: i32,
-    },
     /// A pill with a declarative `[[widget.menu]]` was clicked — ask the frame
     /// to open its command rows in the first-class plugin menu (layer-shell),
     /// instead of a pill-anchored popover.
@@ -208,8 +195,8 @@ impl Component for CustomWidgetModel {
             widgets.icon_box.append(&img);
         }
 
-        // Left click priority: a WASM panel (in-shell sandboxed UI) > a
-        // declarative dropdown menu > the `on_click` command.
+        // Left click priority: a declarative dropdown menu > the panel
+        // fallback > the `on_click` command.
         if !config.panel_entry.trim().is_empty() {
             wire_panel(&widgets.root, &config, &sender);
         } else if !config.menu.is_empty() {
@@ -550,38 +537,8 @@ impl JsonOutput {
     }
 }
 
-/// On click, ask the frame to open the first-class plugin-panel menu hosting
-/// this plugin's WASM panel. The frame owns the wasm runtime + the panel, so
-/// the panel gets the same position/size config as any built-in menu.
-#[cfg(feature = "wasm-plugins")]
-fn wire_panel(
-    button: &gtk::Button,
-    config: &CustomWidgetConfig,
-    sender: &ComponentSender<CustomWidgetModel>,
-) {
-    let name = config.name.clone();
-    let entry = config.panel_entry.clone();
-    let settings = config.panel_settings.clone();
-    let capabilities = config.panel_capabilities.clone();
-    let min_width = config.panel_min_width;
-    let max_height = config.panel_max_height;
-    let sender = sender.clone();
-    button.connect_clicked(move |_| {
-        let _ = sender.output(CustomWidgetOutput::OpenPanel {
-            name: name.clone(),
-            entry: entry.clone(),
-            settings: settings.clone(),
-            capabilities: capabilities.clone(),
-            min_width,
-            max_height,
-        });
-    });
-}
-
-/// Without the `wasm-plugins` build there's no WASM runtime, so a panel pill
-/// falls back to its `on_click` (e.g. a terminal chat) — or hints at the
-/// rebuild if the plugin offers no fallback command.
-#[cfg(not(feature = "wasm-plugins"))]
+/// A panel pill falls back to its `on_click` (e.g. a terminal chat) — or
+/// hints that the plugin's panel is not supported if it offers no fallback.
 fn wire_panel(
     button: &gtk::Button,
     config: &CustomWidgetConfig,
@@ -590,7 +547,7 @@ fn wire_panel(
     let cmd = config.on_click.clone();
     if cmd.trim().is_empty() {
         button.set_tooltip_text(Some(
-            "This plugin's panel needs an mshell built with --features wasm-plugins",
+            "This plugin ships a panel, but WASM panels are not supported",
         ));
     } else {
         let env = config.secret_env.clone();

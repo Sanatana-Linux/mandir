@@ -98,7 +98,7 @@ SYSTEM & DIAGNOSTICS
   bluetooth       Auto-connect engine — toggle/connect/disconnect
   ufw             UFW firewall — status / enable / disable / allow / delete
   log             Shell file-logging controls
-  plugin          Manage installed WASM plugins
+  plugin          Manage installed plugins
   doctor          Health check — bus, version, services
   completions     Generate a bash/zsh/fish completion script
   quit            Quit the shell (the compositor keeps running)
@@ -237,7 +237,7 @@ pub enum Commands {
         #[command(subcommand)]
         command: ThemeCommands,
     },
-    /// Manage installed WASM plugins (reload from disk, …).
+    /// Manage installed plugins.
     Plugin {
         #[command(subcommand)]
         command: PluginCommands,

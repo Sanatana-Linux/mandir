@@ -37,7 +37,6 @@ mod command;
 mod daily_wallpaper;
 mod local;
 mod media;
-mod plugin_watch;
 mod screenshare;
 mod service;
 mod theme_bundle;
@@ -46,7 +45,6 @@ use audio::*;
 use command::*;
 use daily_wallpaper::*;
 use media::*;
-use plugin_watch::*;
 use service::*;
 
 pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
@@ -56,7 +54,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
     spawn_alarm_scheduler();
     mshell_frame::pomodoro::spawn_settings_watch();
     mshell_frame::eyecare::spawn_service();
-    spawn_plugin_watcher_task(shell_tx.clone());
     tokio::spawn(async move {
         if let Err(e) = start_shell_service(shell_tx).await {
             // Without the bus name every `mshellctl` call (keybinds, scripts)
@@ -330,16 +327,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::SessionRebootInto(n) => app_sender.emit(ShellInput::RebootInto(n)),
                 IPCCommand::PluginMenu(key) => {
                     app_sender.emit(ShellInput::TogglePluginMenu(active_monitor().await, key));
-                }
-                IPCCommand::PluginReload(key) => {
-                    app_sender.emit(ShellInput::ReloadPlugin(key));
-                }
-                IPCCommand::PluginKeybind(key, id) => {
-                    app_sender.emit(ShellInput::FirePluginKeybind(
-                        active_monitor().await,
-                        key,
-                        id,
-                    ));
                 }
                 IPCCommand::CloseAllMenus => app_sender.emit(ShellInput::CloseAllMenus),
                 IPCCommand::VolumeUp => {

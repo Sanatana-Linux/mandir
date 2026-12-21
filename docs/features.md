@@ -87,8 +87,6 @@ The GTK4 + relm4 shell hosting the bars, menus, settings, and dashboard.
   no volume / brightness OSD, no shell wallpaper windows, pause media and
   clear notification pop-ups on enter, and `on_enter` / `on_exit` hook
   commands (`sh -c`). Leaving puts back exactly what entering changed.
-- **WASM plugins** — capability-sandboxed plugin runtime (wasmtime). See
-  [WASM plugins](mplugins-wasm-design.md).
 - **[Configuration](configuration.md)** — the `config.conf` guide (layouts,
   dispatch actions, keybindings, gestures, rules) and the
   [full annotated reference](config-reference.md).

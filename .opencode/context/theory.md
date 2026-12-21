@@ -22,7 +22,6 @@
 | auto-polarity | Matugen derives Light/Dark from wallpaper average luminance and propagates to GTK apps |
 | mdock | Standalone dock surface variant reusing `MandirDock` (`mdock_surface.rs`) |
 | mlogind / mgreet | Replacement login daemon/greeter pair (session management via uwsm/wayland session) |
-| mplugin | Wasm32-wasip2 component plugin loaded by `mshell-plugin-host` through WIT world |
 
 ## External Services / Integrations
 
@@ -47,7 +46,7 @@
 | `~/.cache/mandir/` (`mshell-colors.toml`, wallpaper cache), `~/.cache/mshell/` | Matugen palette, active profile, cache JSON |
 | `XDG_RUNTIME_DIR` (`wayland-*`, mandir IPC socket) | Session/display sockets |
 | `nix develop` env | GTK 4.20+ / Rust toolchain / clippy / rust-analyzer dev shell |
-| CI env | `MANDIR_REQUIRE_WASM_FIXTURES=1`, `MANDIR_BLESS_DOCS=1`, `MSHELL_BLESS_GOLDEN=1` (test blessing) |
+| CI env | `MANDIR_BLESS_DOCS=1`, `MSHELL_BLESS_GOLDEN=1` (test blessing) |
 | `SMOKE_NO_NESTED`, `PANIC_RATCHET_BASE` | Smoke/gate script controls |
 
 ## Critical Paths
@@ -57,7 +56,6 @@
 3. **Window management**: client maps -> `finalize_initial_map` assigns monitor/tags/layout -> `arrange_monitor` computes tiling geometry -> redraw borders/frames; smartgaps/gaps config drives geometry.
 4. **Config**: parse `config.conf` + fragments -> validate/diagnose unknown keys -> apply via config store effects -> regenerate stock/mirror docs when defaults change; `mctl check-config` validates offline.
 5. **IPC/control**: `mctl dispatch` -> compositor action handler; `mshellctl` -> zbus `mshell-core` command handler; bar/menu actions use relm4 messages.
-6. **Plugins/wasm**: WIT contract -> host loads component from `mshell-plugin-host` -> CLI/menu widgets exposed by plugin.
 
 ## Entry Points
 

@@ -58,17 +58,6 @@ pub enum FrameInput {
     /// `mshellctl menu mdash <tab>`: open mdash on `tab` (switch when it
     /// is open on another tab, close when it already shows that tab).
     ToggleMdashMenuWithTab(mshell_config::schema::dashboard::DashboardTab),
-    /// Open the first-class plugin-panel menu hosting a plugin's WASM panel,
-    /// carrying its compiled component path + resolved settings (JSON) + the
-    /// granted host capabilities (comma-separated tokens; deny-by-default).
-    ToggleWasmPluginPanel {
-        name: String,
-        entry: String,
-        settings: String,
-        capabilities: String,
-        min_width: i32,
-        max_height: i32,
-    },
     /// Open a declarative plugin menu (its `[[widget.menu]]` command rows) in
     /// the first-class plugin menu — layer-shell, not a pill popover.
     TogglePluginMenu {
@@ -77,21 +66,10 @@ pub enum FrameInput {
         min_width: i32,
         max_height: i32,
     },
-    /// Toggle a plugin's panel/menu addressed by key (from `mshellctl menu
-    /// plugin <key>`). Generic — resolves the key to the plugin's derived
-    /// widget, then dispatches to the panel or menu path. No per-plugin code.
+    /// Toggle a plugin's declarative menu addressed by key (from `mshellctl
+    /// menu plugin <key>`). Generic — resolves the key to the plugin's derived
+    /// widget, then opens its menu. No per-plugin code.
     TogglePluginByKey(String),
-    /// Force-reload an installed plugin's WASM panel — evict the cached
-    /// instance so the next open re-instantiates from disk. Lets a plugin
-    /// author wire `cargo watch` to `mshellctl plugin reload <key>` for a
-    /// fast iteration loop without restarting mshell.
-    ReloadPlugin(String),
-    /// A global keybind for `(plugin-key, bind-id)` fired: open (or
-    /// reveal) the plugin's panel and deliver a `Keybind` event to the
-    /// guest with the bind id. Mandir binds in the generated
-    /// `binds.d/mshell-plugins.conf` spawn `mshellctl plugin keybind …`
-    /// which lands here.
-    FirePluginKeybind(String, String),
     ToggleSettingsMenu,
     /// Open Settings and jump to a specific sidebar section.
     /// Used by the launcher's Settings provider via the shell

@@ -11,7 +11,7 @@ mode: subagent
 
   <Project_Context>
     ### Stack
-    - Language: Rust 2024; workspace 62 members plus standalone `mplugin-sdk` (edition 2021, wasm32-wasip2) and `fuzz`
+    - Language: Rust 2024; workspace members plus `fuzz`
     - Build: cargo virtual workspace + Nix flake (`nix develop --command cargo ...`) + justfile
     - Test: cargo test, insta snapshots, proptest soak, cargo-fuzz
     - Lint/format: cargo fmt, cargo clippy --workspace --all-targets --locked -- -D warnings, alejandra

@@ -988,14 +988,8 @@ _mshellctl() {
             mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper,stop)
                 cmd="mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper__subcmd__stop"
                 ;;
-            mshellctl__subcmd__help__subcmd__plugin,keybind)
-                cmd="mshellctl__subcmd__help__subcmd__plugin__subcmd__keybind"
-                ;;
             mshellctl__subcmd__help__subcmd__plugin,list)
                 cmd="mshellctl__subcmd__help__subcmd__plugin__subcmd__list"
-                ;;
-            mshellctl__subcmd__help__subcmd__plugin,reload)
-                cmd="mshellctl__subcmd__help__subcmd__plugin__subcmd__reload"
                 ;;
             mshellctl__subcmd__help__subcmd__power,auto)
                 cmd="mshellctl__subcmd__help__subcmd__power__subcmd__auto"
@@ -1861,26 +1855,14 @@ _mshellctl() {
             mshellctl__subcmd__plugin,help)
                 cmd="mshellctl__subcmd__plugin__subcmd__help"
                 ;;
-            mshellctl__subcmd__plugin,keybind)
-                cmd="mshellctl__subcmd__plugin__subcmd__keybind"
-                ;;
             mshellctl__subcmd__plugin,list)
                 cmd="mshellctl__subcmd__plugin__subcmd__list"
-                ;;
-            mshellctl__subcmd__plugin,reload)
-                cmd="mshellctl__subcmd__plugin__subcmd__reload"
                 ;;
             mshellctl__subcmd__plugin__subcmd__help,help)
                 cmd="mshellctl__subcmd__plugin__subcmd__help__subcmd__help"
                 ;;
-            mshellctl__subcmd__plugin__subcmd__help,keybind)
-                cmd="mshellctl__subcmd__plugin__subcmd__help__subcmd__keybind"
-                ;;
             mshellctl__subcmd__plugin__subcmd__help,list)
                 cmd="mshellctl__subcmd__plugin__subcmd__help__subcmd__list"
-                ;;
-            mshellctl__subcmd__plugin__subcmd__help,reload)
-                cmd="mshellctl__subcmd__plugin__subcmd__help__subcmd__reload"
                 ;;
             mshellctl__subcmd__power,auto)
                 cmd="mshellctl__subcmd__power__subcmd__auto"
@@ -6155,7 +6137,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__help__subcmd__plugin)
-            opts="list reload keybind"
+            opts="list"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -6168,35 +6150,7 @@ _mshellctl() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mshellctl__subcmd__help__subcmd__plugin__subcmd__keybind)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
         mshellctl__subcmd__help__subcmd__plugin__subcmd__list)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__plugin__subcmd__reload)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -10655,7 +10609,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__plugin)
-            opts="-h --help list reload keybind help"
+            opts="-h --help list help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -10669,7 +10623,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__plugin__subcmd__help)
-            opts="list reload keybind help"
+            opts="list help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -10683,20 +10637,6 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__plugin__subcmd__help__subcmd__help)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__plugin__subcmd__help__subcmd__keybind)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -10724,50 +10664,8 @@ _mshellctl() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mshellctl__subcmd__plugin__subcmd__help__subcmd__reload)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__plugin__subcmd__keybind)
-            opts="-h --help <KEY> <ID>"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
         mshellctl__subcmd__plugin__subcmd__list)
             opts="-h --names --enabled --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__plugin__subcmd__reload)
-            opts="-h --help <KEY>"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0

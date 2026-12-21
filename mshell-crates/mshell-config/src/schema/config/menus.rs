@@ -120,10 +120,10 @@ pub struct Menus {
     /// content is a single `MandirLayout` widget rendering a
     /// vertical list of compositor layouts.
     pub mandir_layout_menu: Menu,
-    /// First-class surface for plugin-provided WASM panels (mplugins WASM
-    /// tier). One menu hosts whichever plugin panel is opened (by key), so an
-    /// installed plugin's panel is as position/size-configurable as any
-    /// built-in menu. Default-on-missing so older YAML parses.
+    /// First-class surface for declarative plugin menus. One menu hosts
+    /// whichever plugin menu is opened (by key), so an installed plugin's menu
+    /// is as position/size-configurable as any built-in menu. Default-on-missing
+    /// so older YAML parses.
     #[serde(default = "default_plugin_panel_menu")]
     pub plugin_panel_menu: Menu,
     pub left_menu_expansion_type: VerticalMenuExpansion,
@@ -133,7 +133,7 @@ pub struct Menus {
 pub(super) fn default_plugin_panel_menu() -> Menu {
     Menu {
         position: Position::TopRight,
-        // Content is the injected WASM panel, not config widgets.
+        // Content is injected by the frame, not config widgets.
         widgets: vec![],
         minimum_width: 420,
         maximum_height: 560,

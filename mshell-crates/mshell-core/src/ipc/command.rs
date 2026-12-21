@@ -79,12 +79,6 @@ pub(super) enum IPCCommand {
     MdashTab(mshell_config::schema::dashboard::DashboardTab),
     /// Toggle an installed plugin's panel/menu by key (generic — any plugin).
     PluginMenu(String),
-    /// Force-reload an installed plugin's WASM panel — evict the cached
-    /// instance so the next open instantiates from disk.
-    PluginReload(String),
-    /// Fire a registered plugin keybind: `(plugin-key, bind-id)`. Opens
-    /// the plugin's panel and delivers a `Keybind` event with the id.
-    PluginKeybind(String, String),
     CloseAllMenus,
     VolumeUp,
     VolumeDown,

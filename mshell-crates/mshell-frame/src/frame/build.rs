@@ -106,21 +106,6 @@ impl Frame {
                 BarOutput::HostMonitorClicked => FrameInput::ToggleMenu(MenuId::HostMonitor),
                 BarOutput::AgentsClicked => FrameInput::ToggleMenu(MenuId::Agents),
                 BarOutput::NotesClicked => FrameInput::ToggleMenu(MenuId::Notes),
-                BarOutput::PluginPanelClicked {
-                    name,
-                    entry,
-                    settings,
-                    capabilities,
-                    min_width,
-                    max_height,
-                } => FrameInput::ToggleWasmPluginPanel {
-                    name,
-                    entry,
-                    settings,
-                    capabilities,
-                    min_width,
-                    max_height,
-                },
                 BarOutput::PluginMenuClicked {
                     name,
                     rows,

@@ -16,8 +16,6 @@ Project-specific rules for the Nix flake, dev shell, and build tooling.
 - Always pass `--locked` to cargo subcommands that resolve dependencies (`build`, `check`, `clippy`, `test`, `run`) so `Cargo.lock` is authoritative. Do not hand-edit `Cargo.lock`; change `Cargo.toml` and let cargo regenerate it, or use `cargo update -p <crate>` deliberately.
 - Build one binary while iterating: `cargo build --locked -p mandir` or `-p mshell`. Full workspace builds are large; reserve `--workspace` for final checks.
 - CI builds in build groups (`scripts/build-groups.sh`), not one `--workspace` invocation. When you add/remove a member or change a feature, run `./scripts/build-groups.sh --check`, `./scripts/test-build-groups.sh`, and `./scripts/build-groups.sh each cargo check --locked`.
-- Wasm plugins target `wasm32-wasip2` through `mplugin-sdk/Cargo.toml`. The WIT files `mplugin-sdk/wit/world.wit` and `mshell-crates/mshell-plugin-host/wit/world.wit` must stay byte-identical (`cmp`). Fixtures are built with `./scripts/build-wasm-fixtures.sh`; wasm-gated tests use `MANDIR_REQUIRE_WASM_FIXTURES=1`.
-- The `mshell` feature set includes `wasm-plugins`; clippy is run for `-p mshell -p mshell-frame -p mshell-plugin-ui -p mshell-plugin-host --features mshell/wasm-plugins,mshell-plugin-ui/wasm`.
 
 ## Gates That Mirror CI
 
@@ -25,7 +23,6 @@ Project-specific rules for the Nix flake, dev shell, and build tooling.
 
 - `cargo fmt --all -- --check`
 - build-group checks and `cargo clippy ... -- -D warnings`
-- wasm fixture build, WIT comparison, `wasm32-wasip2` clippy
 - `scripts/design-lint.sh`, `scripts/test-gate-regressions.py`, `scripts/docs-drift.py`
 - `scripts/test-panic-baseline-guard.sh`, `scripts/panic-ratchet.sh`
 - `scripts/test-file-size-gate.sh`, `scripts/file-size-gate.sh`

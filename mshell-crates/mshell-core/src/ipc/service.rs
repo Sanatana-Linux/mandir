@@ -630,15 +630,6 @@ impl IPCService {
         let tab = parse_mdash_tab(&tab).map_err(fdo::Error::InvalidArgs)?;
         self.send(IPCCommand::MdashTab(tab))
     }
-    async fn plugin_reload(&self, key: String) -> fdo::Result<()> {
-        self.send(IPCCommand::PluginReload(key))
-    }
-
-    async fn plugin_keybind(&self, arg: String) -> fdo::Result<()> {
-        let (key, id) = arg.split_once('|').unwrap_or((arg.as_str(), ""));
-        self.send(IPCCommand::PluginKeybind(key.to_string(), id.to_string()))
-    }
-
     async fn plugin_menu(&self, key: String) -> fdo::Result<()> {
         self.send(IPCCommand::PluginMenu(key))
     }

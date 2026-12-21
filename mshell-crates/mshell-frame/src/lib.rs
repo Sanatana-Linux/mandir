@@ -20,8 +20,6 @@ pub mod mdock_surface;
 mod menus;
 mod notification_unread;
 mod plugin_cmd;
-#[cfg(feature = "wasm-plugins")]
-mod plugin_providers;
 pub mod pomodoro;
 mod removable_drives;
 pub mod rss;

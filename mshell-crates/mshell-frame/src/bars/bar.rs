@@ -293,17 +293,6 @@ pub(crate) enum BarOutput {
     /// toggles the in-stack MandirLayout menu (replaces the
     /// legacy in-popover layout chooser).
     MandirLayoutClicked,
-    /// A plugin's panel pill was clicked (mplugins WASM tier). Carries the
-    /// compiled panel path + resolved settings so the frame can host it in the
-    /// first-class plugin-panel menu.
-    PluginPanelClicked {
-        name: String,
-        entry: String,
-        settings: String,
-        capabilities: String,
-        min_width: i32,
-        max_height: i32,
-    },
     /// A plugin pill with a declarative `[[widget.menu]]` was clicked — the
     /// frame opens its command rows in the first-class plugin menu.
     PluginMenuClicked {
@@ -1684,21 +1673,6 @@ impl BarModel {
                     CustomWidgetModel::builder()
                         .launch(CustomWidgetInit { config })
                         .forward(sender.output_sender(), |msg| match msg {
-                            CustomWidgetOutput::OpenPanel {
-                                name,
-                                entry,
-                                settings,
-                                capabilities,
-                                min_width,
-                                max_height,
-                            } => BarOutput::PluginPanelClicked {
-                                name,
-                                entry,
-                                settings,
-                                capabilities,
-                                min_width,
-                                max_height,
-                            },
                             CustomWidgetOutput::OpenMenu {
                                 name,
                                 rows,

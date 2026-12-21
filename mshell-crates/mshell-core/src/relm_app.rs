@@ -216,12 +216,6 @@ pub(crate) enum ShellInput {
     /// Toggle an installed plugin's panel/menu by key (monitor, key). Generic
     /// — the frame resolves the key to the plugin's derived widget.
     TogglePluginMenu(Option<String>, String),
-    /// Force-reload an installed plugin's WASM panel — evict the cached
-    /// instance everywhere so the next open re-instantiates from disk.
-    ReloadPlugin(String),
-    /// `(monitor, plugin-key, bind-id)`: a global keybind fired; open the
-    /// plugin's panel and deliver a `Keybind` event with the bind id.
-    FirePluginKeybind(Option<String>, String, String),
     ToggleIpMenu(Option<String>),
     ToggleVpnIndicatorMenu(Option<String>),
     ToggleNetworkMenu(Option<String>),
@@ -980,20 +974,6 @@ impl Component for Shell {
             ShellInput::TogglePluginMenu(monitor_name, key) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::TogglePluginByKey(key));
-                }
-            }
-            ShellInput::ReloadPlugin(key) => {
-                // Each frame caches its own PluginPanel — broadcast so every
-                // monitor's panel drops the stale instance.
-                for group in self.window_groups.values() {
-                    if let Some(frame) = &group.frame {
-                        frame.emit(FrameInput::ReloadPlugin(key.clone()));
-                    }
-                }
-            }
-            ShellInput::FirePluginKeybind(monitor_name, key, id) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::FirePluginKeybind(key, id));
                 }
             }
             ShellInput::ToggleIpMenu(monitor_name) => {

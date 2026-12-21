@@ -91,18 +91,11 @@ pub struct Frame {
     /// Screenshare + the plugin panel below stay eager (bespoke open paths).
     menus: std::collections::HashMap<&'static str, Controller<MenuModel>>,
     screenshare_menu: Controller<MenuModel>,
-    /// First-class menu hosting whichever plugin WASM panel is opened.
+    /// First-class menu hosting whichever declarative plugin menu is opened.
     plugin_panel_menu: Controller<MenuModel>,
     /// Which screen edge the plugin-panel menu is currently anchored to, so a
     /// per-plugin position change can re-anchor it (move it between stacks).
     plugin_panel_position: Position,
-    /// WASM runtime + the live panel per plugin key, kept alive here so a
-    /// panel's event loop (and chat state) persists across opens. Only built
-    /// with the `wasm-plugins` feature.
-    #[cfg(feature = "wasm-plugins")]
-    plugin_panel_runtime: mshell_plugin_ui::PluginRuntime,
-    #[cfg(feature = "wasm-plugins")]
-    plugin_panels: std::collections::HashMap<String, mshell_plugin_ui::PluginPanel>,
     /// Settings panel — uses its own dedicated model (not
     /// `MenuModel`) because its content is a custom sidebar +
     /// stack rather than the generic menu-widget pipeline.
@@ -569,7 +562,7 @@ impl Component for Frame {
         // deferred to first open via [`ensure_menu_built`], keyed into the
         // `menus` map. Only the two bespoke surfaces stay eager — screenshare
         // (answers a portal reply channel) and the plugin panel (owns re-anchor
-        // position state consulted even with the WASM feature off).
+        // position state consulted even while no plugin menu is open).
         let screenshare_menu =
             Self::build_menu(&sender, MenuType::HyprlandScreenshare, monitor_name.clone());
         let plugin_panel_menu = Self::build_menu(&sender, MenuType::PluginPanel, monitor_name);
@@ -655,14 +648,6 @@ impl Component for Frame {
                 .plugin_panel_menu()
                 .position()
                 .get_untracked(),
-            #[cfg(feature = "wasm-plugins")]
-            plugin_panel_runtime: mshell_plugin_host::PluginRuntime::with_providers(
-                std::sync::Arc::new(crate::plugin_providers::WayleMediaProvider),
-                std::sync::Arc::new(crate::plugin_providers::WayleSystemProvider),
-            )
-            .expect("plugin panel wasm runtime"),
-            #[cfg(feature = "wasm-plugins")]
-            plugin_panels: std::collections::HashMap::new(),
             settings_menu: None,
             pending_kbd_mode: std::rc::Rc::new(std::cell::RefCell::new(None)),
             pending_kbd_mode_timeout: std::rc::Rc::new(std::cell::RefCell::new(None)),
@@ -763,16 +748,6 @@ impl Component for Frame {
                     MenuInput::MdashSelectTab { tab, was_open }
                 });
             }
-            FrameInput::ToggleWasmPluginPanel {
-                name,
-                entry,
-                settings,
-                capabilities,
-                min_width: _,
-                max_height: _,
-            } => {
-                self.toggle_wasm_plugin_panel(name, entry, settings, capabilities, widgets, root);
-            }
             FrameInput::TogglePluginMenu {
                 name,
                 rows,
@@ -783,12 +758,6 @@ impl Component for Frame {
             }
             FrameInput::TogglePluginByKey(key) => {
                 Self::toggle_plugin_by_key(key, &sender);
-            }
-            FrameInput::ReloadPlugin(key) => {
-                self.reload_plugin(key);
-            }
-            FrameInput::FirePluginKeybind(key, bind_id) => {
-                self.fire_plugin_keybind(key, bind_id, widgets, root);
             }
             FrameInput::ToggleSettingsMenu => {
                 self.ensure_settings_built(widgets);

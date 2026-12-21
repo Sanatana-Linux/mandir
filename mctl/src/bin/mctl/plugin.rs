@@ -47,7 +47,7 @@ pub(super) fn cmd_plugin(action: &PluginCmd) -> Result<()> {
                      ~/.config/mandir/plugins/<name>/ (plugin.toml + init.rhai).\n\n  \
                      Personal scripting lives in ~/.config/mandir/init.rhai and loads\n  \
                      automatically — no packaging needed.\n  \
-                     Shell (WASM) plugins are a separate system: Settings → Plugins\n  \
+                     Shell plugins are a separate system: Settings → Plugins\n  \
                      (or `mshellctl`)."
                 );
             }
