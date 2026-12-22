@@ -55,7 +55,7 @@ impl ThemeBaseline {
     }
 }
 
-// ── apply_theme_preset (moved from state.rs, roadmap Q1 split) ──────────
+// ── apply_theme_preset (split out of state.rs) ──────────
 // The live application of a theme preset onto MandirState; the ThemeBaseline
 // data above is its companion. Glue method, kept beside the baseline it reads.
 use super::MandirState;

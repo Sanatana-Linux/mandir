@@ -241,8 +241,6 @@ scripts. The whole shell recolours itself from your wallpaper.
 
 ![Settings — the shell and the compositor's config.conf, with a flat name search](assets/settings.webp){ loading=lazy }
 
-![KDE Connect — phone integration via Valent](assets/valent.webp){ loading=lazy }
-
 ![Keep Awake — a temporary idle inhibitor with a duration grid](assets/keep_awake.webp){ loading=lazy }
 
 </div>

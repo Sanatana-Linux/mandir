@@ -1,6 +1,6 @@
 //! Per-frame animation tick.
 //!
-//! Extracted from `state.rs` (W4.2 follow-up, roadmap Q1). Pure
+//! Extracted from `state.rs` (a follow-up split). Pure
 //! function over `&mut [MandirClient]` + a couple of auxiliary
 //! collections — no `MandirState` coupling — so it lifts cleanly
 //! into its own translation unit. The compositor's main event-loop

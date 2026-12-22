@@ -1,5 +1,5 @@
 //! Presentation-pacing barrier release for `wp_fifo_v1` +
-//! `wp_commit_timing_v1` (road_map P15).
+//! `wp_commit_timing_v1` .
 //!
 //! Smithay's managed protocol states install commit blockers: a FIFO
 //! `wait_barrier` commit stays queued until the previously set barrier is

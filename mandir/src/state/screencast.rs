@@ -1,5 +1,5 @@
 //! xdp-gnome screencast methods on `MandirState`. Extracted from
-//! `state.rs` (roadmap Q1). All three entry points (`on_pw_msg`,
+//! `state.rs` (split out of state.rs). All three entry points (`on_pw_msg`,
 //! `stop_cast`, `start_cast`) are gated behind
 //! `feature = "xdp-gnome-screencast"`, so the build with the
 //! feature disabled compiles this file down to an empty `impl` block.

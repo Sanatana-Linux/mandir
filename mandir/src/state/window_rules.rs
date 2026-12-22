@@ -1,6 +1,6 @@
 //! Window-rule, tag-rule and layout-placement methods on `MandirState`.
 //!
-//! Extracted from `state.rs` (roadmap Q1 / state.rs split): the cluster that
+//! Extracted from `state.rs` (split out of state.rs): the cluster that
 //! decides *where and how* a client lands — `default_layout`, per-tag rule
 //! application, window-rule matching + float geometry, and the Wayland
 //! toplevel-identity refresh. Pure `MandirState` glue; no new types. Kept as a

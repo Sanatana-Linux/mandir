@@ -1623,7 +1623,7 @@ fn main() -> Result<()> {
             error!("Falling back to winit (nested mode — needs WAYLAND_DISPLAY or DISPLAY).");
             utils::set_nested_session();
             error!(
-                "Software rendering (pixman) fallback is W2.2b in road_map.md, not yet shipped."
+                "Software rendering (pixman) fallback is not implemented yet."
             );
             // SAFETY: winit reads WAYLAND_DISPLAY in-process, so it has to
             // be in the real env. The failed udev bring-up may have left

@@ -1,6 +1,6 @@
 //! Pure compositor data types — `MandirClient`, `MandirMonitor`, and
 //! the small enums/snapshots they reference. Extracted from `state.rs`
-//! (roadmap Q1) so adding a per-client flag or a per-monitor field
+//! (split out of state.rs) so adding a per-client flag or a per-monitor field
 //! doesn't recompile the rest of the 6000-LOC translation unit.
 //!
 //! Nothing here references `MandirState`. The only outward coupling is

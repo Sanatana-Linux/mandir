@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # metrics.sh — print the project metrics that docs otherwise hand-carry.
 #
-# road_map.md and CLAUDE.md quote a Rust line count, a crate count, a panic
-# baseline and a test count. Hand-maintained numbers drift the moment anyone
+# Docs used to quote a Rust line count, a crate count, a panic baseline and
+# a test count. Hand-maintained numbers drift the moment anyone
 # touches the tree; this script is the single source of truth so those figures
 # can be regenerated instead of guessed.
 #

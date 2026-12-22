@@ -17,13 +17,10 @@ docs_dir: docs
 # docs/README.md is the contributor-facing "what's in this folder"
 # index that GitHub auto-renders when someone browses /docs/. The
 # site has its own index.md as the landing page, so README.md is
-# excluded from the build, as are the agent/working notes (agents/,
-# superpowers/ plans and specs) which are not user documentation.
+# excluded from the build.
 exclude_docs: |
   README.md
   AGENTS.md
-  agents/
-  superpowers/
 
 # docs.yml builds with --strict, so every warning fails the build: a broken
 # link or anchor, and a page that is neither in the nav nor excluded above.
@@ -92,11 +89,7 @@ nav:
       - Cross-distro installer: install-script.md
       - Wayland protocol comparison: protocol-comparison.md
       - Wayland protocol matrix: protocol-matrix.md
-      - Community plugins review: community-plugins-review.md
-      - Code-quality roadmap: code-quality-roadmap.md
       - Fork checklist: mandir-fork-checklist.md
-  - Roadmap: roadmap.md
-  - 1.0 readiness: 1.0-readiness.md
   - Changelog:
       - Changelog: changelog.md
       - v1.0.1 release notes: release-notes/v1.0.1.md
@@ -132,9 +125,8 @@ markdown_extensions:
       permalink: "#"
       toc_depth: 3
       # GitHub-style slugs preserve double dashes from `&` →  ` -- ` so
-      # cross-doc anchor links from road_map.md (e.g.
-      # `#3-animations--frame-clock-p2`) match the rendered
-      # heading IDs. The default python-markdown slugifier collapses
+      # cross-doc anchor links (e.g. `#3-animations--frame-clock-p2`) match
+      # the rendered heading IDs. The default python-markdown slugifier collapses
       # consecutive dashes; pymdownx.slugs.slugify(case='lower')
       # mirrors GitHub's behaviour.
       slugify: !!python/object/apply:pymdownx.slugs.slugify

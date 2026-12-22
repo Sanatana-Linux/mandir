@@ -322,7 +322,7 @@ install_files() {
     "/usr/share/doc/${DOCNAME}/init.example.rhai"
   install_file 644 "${REPO_ROOT}/mlayout/README.md" "/usr/share/doc/${DOCNAME}/mlayout.md"
   local doc
-  for doc in README.md CHANGELOG.md road_map.md CONTRIBUTING.md; do
+  for doc in README.md CHANGELOG.md CONTRIBUTING.md; do
     install_file 644 "${REPO_ROOT}/$doc" "/usr/share/doc/${DOCNAME}/$doc"
   done
   install_file 644 "${REPO_ROOT}/mshell/README.md" "/usr/share/doc/${DOCNAME}/mshell/README.md"

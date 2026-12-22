@@ -1,7 +1,7 @@
 //! `MandirState::debug_dump` — triggered by `SIGUSR1` or the
 //! `mctl debug-dump` IPC command so a user staring at a frozen / grey
 //! screen can capture full compositor state to the journal without
-//! attaching a debugger. Extracted from `state.rs` (roadmap Q1).
+//! attaching a debugger. Extracted from `state.rs` (split out of state.rs).
 //!
 //! Output is all `tracing::info!` lines so it lands in whatever
 //! subscriber the user has configured (systemd journal, stderr, etc.)

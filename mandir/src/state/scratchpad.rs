@@ -1,6 +1,6 @@
 //! Scratchpad + summon dispatch methods on `MandirState`.
 //!
-//! Extracted from `state.rs` (roadmap Q1). Mango-style named
+//! Extracted from `state.rs` (split out of state.rs). Mango-style named
 //! scratchpads — a regular toplevel the user keeps "in their pocket":
 //! invisible by default, summoned onto the current tag with a single
 //! keybind, dismissed back into hiding with the same keybind. Mandir's

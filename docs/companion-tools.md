@@ -17,7 +17,6 @@ Mandir ships several binaries that share its workspace:
 | **`mlock`** | lock screen (PAM + `ext-session-lock-v1`) |
 | **`start-mandir`** | TTY launcher for a mandir session |
 | **`mvisual`** | GTK4 layout previewer — every layout side by side, per-tag pinning rehearsal |
-| **`mwizard`** | opens the in-shell setup wizard (compatibility shim) |
 | **`mandir-portal`** | mandir's own xdg-desktop-portal backend (ScreenCast, Screenshot, GlobalShortcuts) |
 | **`mshellshare`** | window/monitor picker helper for portal screen sharing |
 
@@ -411,12 +410,6 @@ An interactive GTK4 design tool for the layouts: every layout renders side by
 side at the current parameters, a tag rail rehearses per-tag layout pinning,
 and every tweak (window count, `mfact`, `nmaster`, gaps, focus, scroller
 proportion) re-runs the same `mandir-layouts` arithmetic the compositor uses.
-
-## `mwizard`
-
-A thin shim kept for old keybinds and autostart entries: it asks the running
-shell to open the in-shell setup wizard over D-Bus, exactly like
-`mshellctl wizard`. Legacy flags such as `--force` are accepted and ignored.
 
 ## `mandir-portal` and `mshellshare`
 

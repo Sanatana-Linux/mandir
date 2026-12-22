@@ -245,7 +245,7 @@ fn touches_never_reach_a_window_while_locked() {
 
 #[test]
 fn the_tablet_global_is_not_advertised_until_tablet_input_is_routed() {
-    // Tablet tool events are not handled yet (roadmap W2.3); advertising
+    // Tablet tool events are not handled yet (not yet implemented); advertising
     // zwp_tablet_manager_v2 made apps believe a tablet exists.
     let mut fx = Fixture::new();
     let id = fx.add_client();

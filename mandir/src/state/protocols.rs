@@ -206,7 +206,7 @@ pub struct Protocols {
     pub xdg_foreign: smithay::wayland::xdg_foreign::XdgForeignState,
     /// `zwp_tablet_manager_v2`: Wacom / Huion drawing tablets — pen
     /// pressure, tilt, eraser, buttons. Its global is removed at once
-    /// until tablet tool events are routed (roadmap W2.3).
+    /// until tablet tool events are routed (not yet implemented).
     pub tablet_manager: smithay::wayland::tablet_manager::TabletManagerState,
     /// `wp_security_context_v1`: lets Flatpak / sandboxed clients
     /// connect through a separate socket the sandbox engine
@@ -225,7 +225,7 @@ pub struct Protocols {
     /// `wp_fifo_v1`: FIFO commit ordering. Smithay's managed state installs
     /// commit barriers; `state/pacing.rs` releases them at each output's
     /// present (and via the hidden-surface fallback), which is what makes
-    /// advertising this global safe — see road_map P15.
+    /// advertising this global safe — see the git history.
     pub fifo_manager: smithay::wayland::fifo::FifoManagerState,
     /// `wp_commit_timing_v1`: explicit commit-time targets. Barriers are
     /// released by the same pacing scheduler (present pass + exact deadline
@@ -435,7 +435,7 @@ impl Protocols {
         // `xdg_foreign_v2` — cross-process surface embedding.
         let xdg_foreign = smithay::wayland::xdg_foreign::XdgForeignState::new::<MandirState>(dh);
         // `zwp_tablet_manager_v2` — pen tablets. Withdrawn right away:
-        // mandir doesn't route tablet tool events yet (roadmap W2.3), and
+        // mandir doesn't route tablet tool events yet (not yet implemented), and
         // advertising the global made apps believe a tablet exists. The
         // state stays so the delegate still compiles.
         let tablet_manager =

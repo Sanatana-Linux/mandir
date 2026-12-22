@@ -1,5 +1,5 @@
 //! Overview (mango-ext-style grid + niri-style alt-Tab cycle) methods
-//! on `MandirState`. Extracted from `state.rs` (roadmap Q1) so the
+//! on `MandirState`. Extracted from `state.rs` (split out of state.rs) so the
 //! overview cycle/grid logic gets its own translation unit — touching
 //! the cycle order or hover semantics no longer recompiles the rest
 //! of the compositor.

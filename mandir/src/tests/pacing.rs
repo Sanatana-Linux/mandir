@@ -1,5 +1,5 @@
 //! `wp_fifo_v1` + `wp_commit_timing_v1` barrier-release regressions
-//! (road_map P15). The historical failure mode these guard against: a
+//! . The historical failure mode these guard against: a
 //! barrier nobody signals wedges the client's commit queue — the
 //! hidden-tag Chromium stall that forced the globals' withdrawal.
 

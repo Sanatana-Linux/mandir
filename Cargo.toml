@@ -56,6 +56,8 @@ members = [
     "mshell-crates/mshell-translate",
     "mshell-crates/mshell-utils",
     "mshell-crates/mshell-wallpaper",
+    "mshell-crates/wayle-notification",
+    "mshell-crates/wayle-systray",
 ]
 # Excluded from the main workspace.
 exclude = [
@@ -154,7 +156,6 @@ gtk4 = { version = "0.11", features = ["v4_20"] }
 gtk4-layer-shell = "0.8"
 gtk4-session-lock = { version = "0.4", features = ["v1_2"] }
 relm4 = "0.11"
-cairo-rs = "0.22"
 # gtk-rs 0.22 split the Unix-only bindings out of `glib` / `gio` into
 # companion crates: `glib::unix_fd_add_local` -> `glib_unix`,
 # `gio::DesktopAppInfo` / `gio::UnixInputStream` -> `gio_unix`.
@@ -187,7 +188,6 @@ image = { version = "0.25", default-features = false, features = [
 # its ChaCha RNG.
 grass = { version = "0.13", default-features = false }
 lutgen = { version = "0.14", default-features = false, features = ["rayon"] }
-rayon = "1"
 
 # Filesystem / config / IPC plumbing
 dirs = "6"
@@ -224,7 +224,6 @@ nix = { version = "0.31", features = ["signal", "user"] }
 # Bump it deliberately, and move to "9.0" once 9.0.0 is released.
 notify = "=9.0.0-rc.4"
 notify-rust = "4"
-pam = "0.8"
 regex = "1"
 # Scrubs plaintext secrets (PAM/polkit passwords) from the heap on drop.
 zeroize = "1.8"
@@ -259,10 +258,10 @@ wayle-brightness = "0.1"
 wayle-core = "0.1"
 wayle-media = "0.1"
 wayle-network = "0.1"
-wayle-notification = "0.1"
+wayle-notification = { path = "mshell-crates/wayle-notification" }
 wayle-power-profiles = "0.1"
 wayle-sysinfo = "0.1"
-wayle-systray = { version = "0.1", features = ["adapter-gtk"] }
+wayle-systray = { path = "mshell-crates/wayle-systray", features = ["adapter-gtk"] }
 wayle-weather = "0.1"
 
 # Internal crates — paths relative to workspace root.
@@ -273,7 +272,6 @@ mshell-cache = { path = "mshell-crates/mshell-cache" }
 mshell-cli-style = { path = "mshell-crates/mshell-cli-style" }
 mshell-clipboard = { path = "mshell-crates/mshell-clipboard" }
 mshell-translate = { path = "mshell-crates/mshell-translate" }
-mshell-clut-gen = { path = "mshell-crates/mshell-clut-gen" }
 mshell-common = { path = "mshell-crates/mshell-common" }
 mshell-config = { path = "mshell-crates/mshell-config" }
 mshell-core = { path = "mshell-crates/mshell-core" }
@@ -351,24 +349,20 @@ inherits = "release"
 lto = "fat"
 codegen-units = 1
 
-# ── Vendored patches ─────────────────────────────────────────────────
-# wayle-notification is vendored (verbatim copy of 0.1.3 + a contained
-# mandir extension): KDE-style inline reply — the `inline-reply`
-# capability, `Notification::reply(text)` and the
-# `NotificationReplied(id, text)` signal — plus advertising `sound`
-# (the shell plays notification sounds + honours sound hints), and
-# rejects malformed `image-data` hints that panicked the daemon thread.
-# Upstream PR-able; drop the patch when wayle grows the capability natively.
+# ── Internalised upstream sources ─────────────────────────────────────
+# wayle-notification is an internalised copy of 0.1.3 plus a contained
+# mandir extension: KDE-style inline reply (the `inline-reply` capability,
+# `Notification::reply(text)` and the `NotificationReplied(id, text)`
+# signal), advertising `sound` (the shell plays notification sounds and
+# honours sound hints), and rejecting malformed `image-data` hints that
+# panicked the daemon thread. Upstream PR-able; fold back when wayle grows
+# the capability natively.
 #
-# wayle-systray is vendored (verbatim copy of 0.1.4 + a one-block fix):
-# the `NewIcon` handler now re-reads `IconThemePath` too. Electron apps
-# (Ferdium, Discord, …) write each tray icon into a fresh temp dir and
-# only emit `NewIcon`, so the cached theme path went stale and the tray
-# showed the missing-icon glyph. Upstream PR-able; drop the patch once
-# wayle refreshes the theme path on `NewIcon`.
+# wayle-systray is an internalised copy of 0.1.4 with a one-block fix: the
+# `NewIcon` handler re-reads `IconThemePath` too. Electron apps write each
+# tray icon into a fresh temp dir and only emit `NewIcon`, so the cached
+# theme path went stale and the tray showed the missing-icon glyph.
+# Upstream PR-able.
 #
-# vendor/*/PATCH.md records each crate's exact diff against the upstream
-# release and how to regenerate it.
-[patch.crates-io]
-wayle-notification = { path = "vendor/wayle-notification" }
-wayle-systray = { path = "vendor/wayle-systray" }
+# Each crate's PATCH.md records its exact diff against the upstream release
+# and how to regenerate it.

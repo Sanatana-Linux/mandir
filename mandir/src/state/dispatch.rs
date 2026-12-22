@@ -1,5 +1,5 @@
 //! Dispatch-action methods on `MandirState`. Extracted from `state.rs`
-//! (roadmap Q1). These are the entry points every keybind and IPC
+//! (split out of state.rs). These are the entry points every keybind and IPC
 //! command lands in: focus stack navigation, tag mask flips, layout
 //! switches, sticky/floating/fullscreen toggles, gap and master
 //! tuning, monitor warps. "User typed Super+J, make it happen"

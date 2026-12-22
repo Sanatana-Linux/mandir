@@ -6,7 +6,6 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
-      - 'road_map.md'
       - 'CHANGELOG.md'
       - 'CONTRIBUTING.md'
       - 'mandir/src/config.example.conf'
@@ -40,21 +39,19 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Sync repo-root markdown into docs/
-        # The roadmap, CHANGELOG, and CONTRIBUTING file are source-of-
-        # truth at the repo root (referenced by README, by mctl + by
-        # every PR). Copy them into docs/ at build time so the site
-        # renders the current version without forcing two copies in git.
+        # CHANGELOG and CONTRIBUTING are source-of-truth at the repo root.
+        # Copy them into docs/ at build time so the site renders the current
+        # version without forcing two copies in git.
         run: |
-          cp road_map.md     docs/roadmap.md
           cp CHANGELOG.md    docs/changelog.md
           cp CONTRIBUTING.md docs/contributing.md
 
       - name: Build site
         # --strict: a broken link or anchor, or a docs page missing from the
         # nav, fails the build (mkdocs.yml `validation:`). The root files
-        # copied in above (road_map.md, CHANGELOG.md, CONTRIBUTING.md) render
-        # both on GitHub and here, so they link to other repo files with
-        # absolute GitHub URLs, not repo-root-relative paths.
+        # copied in above (CHANGELOG.md, CONTRIBUTING.md) render both on
+        # GitHub and here, so they link to other repo files with absolute
+        # GitHub URLs, not repo-root-relative paths.
         run: mkdocs build --strict
 
       - name: Configure Pages

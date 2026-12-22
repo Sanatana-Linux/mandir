@@ -3,7 +3,7 @@
 //! Smithay has no native impl; this is hand-rolled, ported from niri's
 //! `protocols/ext_workspace.rs` and adapted to mandir's dwl-style tags.
 //!
-//! Mapping (see road_map.md §15.10 P5):
+//! Mapping:
 //!
 //! - **Workspace group = output (monitor).** One group per connected
 //!   monitor.

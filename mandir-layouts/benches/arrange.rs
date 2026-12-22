@@ -7,7 +7,7 @@
 //! * `arrange-12-windows` — a realistic loaded monitor across the
 //!   representative layout families, as a regression shield.
 //! * `arrange-scaling` — every tileable algorithm at 1 / 16 / 64 windows,
-//!   the CPU-side half of the roadmap's "render-scene at 1/16/64 clients"
+//!   the CPU-side half of the "render-scene at 1/16/64 clients"
 //!   scaling story (the GPU half needs a live backend and lives in
 //!   `mctl perf` instead). 64 is deliberately past any sane daily count so
 //!   super-linear blowups surface here, not on a user's monitor.

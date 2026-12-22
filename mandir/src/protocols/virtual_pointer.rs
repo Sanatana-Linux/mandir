@@ -8,7 +8,7 @@
 //!
 //! Events are fed into mandir's normal input path via
 //! `crate::input_handler::handle_input` (handler in
-//! `state/handlers/virtual_pointer.rs`). Closes road_map §15.10 P7.
+//! `state/handlers/virtual_pointer.rs`).
 
 use std::collections::HashSet;
 use std::sync::Mutex;

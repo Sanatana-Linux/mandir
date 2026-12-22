@@ -1,4 +1,4 @@
-//! Integration test fixture for mandir (W1.6 — see `road_map.md`).
+//! Integration test fixture for mandir .
 //!
 //! Imports both halves of the harness ([`fixture::Fixture`],
 //! [`server::Server`], [`client::Client`]) plus the test modules
