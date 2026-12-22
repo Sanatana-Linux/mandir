@@ -1830,12 +1830,6 @@ esac
     ;;
 esac
 ;;
-(wizard)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (wallpaper)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -4192,10 +4186,6 @@ _arguments "${_arguments_options[@]}" : \
     ;;
 esac
 ;;
-(wizard)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (wallpaper)
 _arguments "${_arguments_options[@]}" : \
 ":: :_mshellctl__subcmd__help__subcmd__wallpaper_commands" \
@@ -4845,7 +4835,6 @@ _mshellctl_commands() {
 'session:Session / power actions — lock, logout, suspend, reboot, shutdown, or open the session menu. Bind \`session logout\` to a key to replace a wlogout/rofi script' \
 'notification:Notification centre — open the panel, clear, dismiss popups, toggle Do Not Disturb, or print the history count' \
 'settings:Open or close the Settings window' \
-'wizard:Open the in-shell setup wizard (a layer-shell menu)' \
 'wallpaper:Cycle the wallpaper — next, previous, or random' \
 'theme:Colour scheme — list, show, or switch the active scheme live (the same picker as Settings → Theme → Color Scheme; no restart)' \
 'screenshot:Capture a screenshot — region / window / output / full, delivered to file + clipboard (or \`--copy\` / \`--save\` / \`--edit\`). Drives the shell'\''s own screenshot engine (same path as the screenshot menu)' \
@@ -5552,7 +5541,6 @@ _mshellctl__subcmd__help_commands() {
 'session:Session / power actions — lock, logout, suspend, reboot, shutdown, or open the session menu. Bind \`session logout\` to a key to replace a wlogout/rofi script' \
 'notification:Notification centre — open the panel, clear, dismiss popups, toggle Do Not Disturb, or print the history count' \
 'settings:Open or close the Settings window' \
-'wizard:Open the in-shell setup wizard (a layer-shell menu)' \
 'wallpaper:Cycle the wallpaper — next, previous, or random' \
 'theme:Colour scheme — list, show, or switch the active scheme live (the same picker as Settings → Theme → Color Scheme; no restart)' \
 'screenshot:Capture a screenshot — region / window / output / full, delivered to file + clipboard (or \`--copy\` / \`--save\` / \`--edit\`). Drives the shell'\''s own screenshot engine (same path as the screenshot menu)' \
@@ -6984,11 +6972,6 @@ _mshellctl__subcmd__help__subcmd__wallpaper__subcmd__prev_commands() {
 _mshellctl__subcmd__help__subcmd__wallpaper__subcmd__random_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help wallpaper random commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__wizard_commands] )) ||
-_mshellctl__subcmd__help__subcmd__wizard_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help wizard commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__hidden-bar_commands] )) ||
 _mshellctl__subcmd__hidden-bar_commands() {
@@ -9383,11 +9366,6 @@ _mshellctl__subcmd__wallpaper__subcmd__prev_commands() {
 _mshellctl__subcmd__wallpaper__subcmd__random_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl wallpaper random commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__wizard_commands] )) ||
-_mshellctl__subcmd__wizard_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl wizard commands' commands "$@"
 }
 
 if [ "$funcstack[1]" = "_mshellctl" ]; then

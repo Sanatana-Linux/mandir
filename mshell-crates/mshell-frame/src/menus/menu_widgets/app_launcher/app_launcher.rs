@@ -1649,7 +1649,7 @@ fn clone_display_item(src: &DisplayItem) -> DisplayItem {
 fn section_for_provider(provider_name: &str) -> &'static str {
     match provider_name {
         "Apps" => "Apps",
-        "Web search" | "Arch packages" => "Search",
+        "Web search" => "Search",
         "Providers" => "Help",
         _ => "Actions",
     }
@@ -1742,10 +1742,6 @@ fn should_auto_close_after_activation(id: &str) -> bool {
     // "Google search", etc. immediately reveals the real result set.
     if id.starts_with("providers:")
         || id.starts_with("websearch:engine:")
-        // The archpkgs community plugin seeds the search entry with a
-        // package-search query; selecting it must keep the launcher open
-        // so the result set appears.
-        || id.starts_with("archpkgs:")
         // `ai`: asking (and the answer streaming in) happens in place.
         || matches!(id, "ai:ask" | "ai:state" | "ai:hint")
     {
@@ -1844,7 +1840,6 @@ mod tests {
     fn prefix_seed_rows_keep_launcher_open() {
         assert!(!should_auto_close_after_activation("providers:14"));
         assert!(!should_auto_close_after_activation("websearch:engine:g"));
-        assert!(!should_auto_close_after_activation("archpkgs:engine"));
     }
 
     #[test]

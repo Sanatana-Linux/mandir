@@ -86,9 +86,6 @@ use crate::menus::menu_widgets::vpn_indicator::vpn_indicator_menu_widget::{
 use crate::menus::menu_widgets::wallpaper::wallpaper_menu_widget::{
     WallpaperMenuWidgetInput, WallpaperMenuWidgetModel,
 };
-use crate::menus::menu_widgets::wizard::wizard_menu_widget::{
-    WizardMenuWidgetInit, WizardMenuWidgetModel, WizardMenuWidgetOutput,
-};
 use mshell_common::dynamic_box::generic_widget_controller::{
     GenericWidgetController, GenericWidgetControllerExtSafe,
 };
@@ -113,7 +110,6 @@ pub(crate) enum MenuType {
     AppLauncher,
     Wallpaper,
     HyprlandScreenshare,
-    Wizard,
     Ufw,
     Dns,
     Ai,
@@ -229,11 +225,6 @@ pub(crate) struct MenuModel {
     /// A deferred `BroadcastReveal` is already queued — coalesces rapid
     /// map/unmap toggles into a single idle-tick apply.
     reveal_broadcast_pending: bool,
-    /// `true` only for the wizard menu, whose dedicated widget is built
-    /// lazily on first reveal (via `AddWizardWidget`) instead of from the
-    /// config-driven `widget_kinds`. Screenshare can't do this (it must
-    /// exist before the portal reply lands), so it stays eager.
-    lazy_wizard: bool,
     /// `true` for a fixed-height menu: `maximum_height` then SETS a fixed
     /// content height (min == max), not just a cap — so the gear's height
     /// control actually resizes the surface instead of only clamping a tall
@@ -262,7 +253,6 @@ pub(crate) enum MenuInput {
     SetExternalContent(gtk::Widget),
     AddHyprlandScreenshareWidget,
     ForwardHyprlandScreenshareReply(tokio::sync::oneshot::Sender<String>, String),
-    AddWizardWidget,
     /// Forward a category-tab pick to the embedded
     /// AppLauncherModel when this menu hosts one. Used by
     /// `mshellctl menu app-launcher --tab <name>` to open the
@@ -487,13 +477,6 @@ impl Component for MenuModel {
             MenuType::HyprlandScreenshare => {
                 css_class = "hyprland-screenshare-menu".to_string();
                 sender.input(MenuInput::AddHyprlandScreenshareWidget);
-            }
-            MenuType::Wizard => {
-                css_class = "wizard-menu".to_string();
-                // Built lazily on first reveal (see `lazy_wizard` +
-                // RevealChanged) — no eager AddWizardWidget here, so the
-                // 8-page Stack + its startup nmcli scan only happen when
-                // the user actually opens the wizard.
             }
             MenuType::Ufw => {
                 css_class = "ufw-menu".to_string();
@@ -747,17 +730,8 @@ impl Component for MenuModel {
             }
         }
 
-        // The wizard is the one menu that isn't config-driven (its arm
-        // above deliberately skips effect_min_width!/effect_max_height!),
-        // so it carries its own fixed start size here: a 640×720
-        // layer-shell surface. The width is pinned (min == max content
-        // width) and `fixed_height` pins the height too (min == max
-        // content height = 720), so the 8-page setup Stack opens at a
-        // stable size instead of jumping as the user steps through pages.
-        let (minimum_width, maximum_height) = match params.menu_type {
-            MenuType::Wizard => (640, 720),
-            _ => (410, 0),
-        };
+        // Default start size until a configured width/height effect runs.
+        let (minimum_width, maximum_height) = (410, 0);
         let model = MenuModel {
             monitor: params.monitor.clone(),
             widget_controllers: Vec::new(),
@@ -771,7 +745,6 @@ impl Component for MenuModel {
             weather_all_in_one: matches!(params.menu_type, MenuType::Weather),
             built: false,
             pending_mdash_tab: None,
-            lazy_wizard: matches!(params.menu_type, MenuType::Wizard),
             // Fixed-height menus: a plain `maximum_height` is only a cap, which
             // does nothing when the content is short/dynamic. Pinning the height
             // (min == max, only when `maximum_height > 0`) makes the configured
@@ -780,11 +753,7 @@ impl Component for MenuModel {
             // the custom menu).
             fixed_height: matches!(
                 params.menu_type,
-                MenuType::CustomMenu
-                    | MenuType::Wizard
-                    | MenuType::Ai
-                    | MenuType::AppLauncher
-                    | MenuType::Translate
+                MenuType::CustomMenu | MenuType::Ai | MenuType::AppLauncher | MenuType::Translate
             ),
             _effects: effects,
         };
@@ -848,13 +817,7 @@ impl Component for MenuModel {
                 // tree must exist before the slide starts (deferring it
                 // would slide an empty child in, then jump to full size).
                 if visible && !self.built {
-                    if self.lazy_wizard {
-                        // Dedicated widget, not config-driven: build it
-                        // (sets `built`) instead of the widget_kinds path.
-                        sender.input(MenuInput::AddWizardWidget);
-                    } else {
-                        self.build_content(&widgets.widget_container, &sender);
-                    }
+                    self.build_content(&widgets.widget_container, &sender);
                 }
                 // Defer the per-widget reveal broadcasts (which kick off
                 // pollers — network/BT scans, launcher requery, …) off the
@@ -1253,20 +1216,6 @@ impl Component for MenuModel {
                 // destroy this widget — taking the pending portal reply
                 // Sender with it (→ the picker returns empty → screen-share
                 // "user cancelled"). See `RevealChanged`.
-                self.built = true;
-            }
-            MenuInput::AddWizardWidget => {
-                let controller = Box::new(
-                    WizardMenuWidgetModel::builder()
-                        .launch(WizardMenuWidgetInit {})
-                        .forward(sender.output_sender(), |msg| match msg {
-                            WizardMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
-                        }),
-                );
-                widgets.widget_container.append(&controller.root_widget());
-                self.widget_controllers.push(controller);
-                // Eagerly built (not from config widget_kinds) — mark built
-                // so the lazy first-reveal rebuild doesn't wipe it.
                 self.built = true;
             }
             MenuInput::ForwardHyprlandScreenshareReply(reply, payload) => {

@@ -123,7 +123,7 @@ fn spawn_load(sender: &ComponentSender<MonitorsModel>) {
                 String::from_utf8_lossy(&o.stderr).trim()
             )),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                Err("wlr-randr is not installed (Arch package: wlr-randr).".into())
+                Err("wlr-randr is not installed".into())
             }
             Err(e) => Err(format!("wlr-randr: {e}")),
         })

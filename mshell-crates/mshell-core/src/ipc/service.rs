@@ -726,9 +726,6 @@ impl IPCService {
     async fn open_settings(&self) -> fdo::Result<()> {
         self.send(IPCCommand::OpenSettings)
     }
-    async fn open_wizard(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::OpenWizard)
-    }
     async fn close_settings(&self) -> fdo::Result<()> {
         self.send(IPCCommand::CloseSettings)
     }

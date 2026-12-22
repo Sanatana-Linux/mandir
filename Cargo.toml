@@ -20,7 +20,6 @@ members = [
     "mscreenshot",
     "mtm",
     "mvisual",
-    "mwizard",
     "start-mandir",
     # Shell — port of OkShell. 3 binaries (mshell, mshellctl,
     # mshellshare) + 39 helper crates under mshell-crates/

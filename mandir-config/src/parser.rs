@@ -155,11 +155,8 @@ pub fn parse_config_str_with_defaults(content: &str, path: Option<&Path>) -> Res
 }
 
 /// Defaults that are part of the mandir suite itself rather than the
-/// user's file. Currently none: the setup wizard used to be floated +
-/// `exec-once`'d here, but it is now an in-shell layer-shell menu
-/// (mshell auto-opens it on first launch, or `mshellctl wizard`), so the
-/// compositor no longer launches any wizard window. Kept as the hook for
-/// future first-party defaults.
+/// user's file. Currently none. Kept as the hook for future first-party
+/// defaults.
 pub fn apply_first_party_defaults(_cfg: &mut Config) {}
 
 // ── Path resolution ──────────────────────────────────────────────────────────

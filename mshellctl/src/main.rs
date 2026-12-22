@@ -103,9 +103,6 @@ async fn main() -> anyhow::Result<()> {
             mshellctl::subcommands::settings::execute(command).await?
         }
         Commands::Theme { command } => mshellctl::subcommands::theme::execute(command).await?,
-        Commands::Wizard => {
-            shell().await?.open_wizard().await?;
-        }
         Commands::Wallpaper { command } => {
             mshellctl::subcommands::wallpaper::execute(command).await?
         }

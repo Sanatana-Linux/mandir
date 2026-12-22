@@ -127,14 +127,8 @@ const ENTRIES: &[Entry] = &[
     Entry {
         prefix: "g <query>",
         example: "g rust async",
-        description: "Web search — Google (also y / ddg / gh / aur / arch / wiki)",
+        description: "Web search — Google (also y / ddg / gh / wiki)",
         icon: "system-search-symbolic",
-    },
-    Entry {
-        prefix: "p <query>",
-        example: "p firefox",
-        description: "Arch / AUR package search",
-        icon: "package-x-generic-symbolic",
     },
     Entry {
         prefix: "yt <query>",

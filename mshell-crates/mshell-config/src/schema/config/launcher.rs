@@ -93,8 +93,6 @@ pub fn default_web_sites() -> Vec<String> {
         "GitHub|https://github.com",
         "YouTube|https://www.youtube.com",
         "Gmail|https://mail.google.com",
-        "Arch Wiki|https://wiki.archlinux.org",
-        "AUR|https://aur.archlinux.org",
     ]
     .iter()
     .map(|s| s.to_string())

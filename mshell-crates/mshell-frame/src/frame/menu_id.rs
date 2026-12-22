@@ -11,7 +11,6 @@ pub(super) const SCREENSHOT_MENU: &str = "screenshot";
 pub(super) const NOTIFICATION_MENU: &str = "notification";
 pub(super) const WALLPAPER_MENU: &str = "wallpaper";
 pub(super) const SCREENSHARE_MENU: &str = "screenshare";
-pub(super) const WIZARD_MENU: &str = "wizard";
 pub(super) const NUFW_MENU: &str = "ufw";
 pub(super) const PRIVACY_MENU: &str = "privacy";
 pub(super) const BLUETOOTH_MENU: &str = "bluetooth";
@@ -72,7 +71,6 @@ pub enum MenuId {
     Screenshot,
     AppLauncher,
     Wallpaper,
-    Wizard,
     Ufw,
     Privacy,
     Bluetooth,
@@ -118,14 +116,13 @@ pub enum MenuId {
 impl MenuId {
     /// Every id, for tests that must cover each menu.
     #[cfg(test)]
-    pub(super) const ALL: [MenuId; 40] = [
+    pub(super) const ALL: [MenuId; 39] = [
         MenuId::Clock,
         MenuId::Clipboard,
         MenuId::Notification,
         MenuId::Screenshot,
         MenuId::AppLauncher,
         MenuId::Wallpaper,
-        MenuId::Wizard,
         MenuId::Ufw,
         MenuId::Privacy,
         MenuId::Bluetooth,
@@ -171,7 +168,6 @@ impl MenuId {
             MenuId::Screenshot => SCREENSHOT_MENU,
             MenuId::AppLauncher => APP_LAUNCHER_MENU,
             MenuId::Wallpaper => WALLPAPER_MENU,
-            MenuId::Wizard => WIZARD_MENU,
             MenuId::Ufw => NUFW_MENU,
             MenuId::Privacy => PRIVACY_MENU,
             MenuId::Bluetooth => BLUETOOTH_MENU,
@@ -226,7 +222,6 @@ impl MenuId {
             MenuId::Screenshot => MenuType::Screenshot,
             MenuId::AppLauncher => MenuType::AppLauncher,
             MenuId::Wallpaper => MenuType::Wallpaper,
-            MenuId::Wizard => MenuType::Wizard,
             MenuId::Ufw => MenuType::Ufw,
             MenuId::Privacy => MenuType::Privacy,
             MenuId::Bluetooth => MenuType::Bluetooth,

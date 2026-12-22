@@ -143,9 +143,6 @@ pub enum BarWidget {
     ColorPicker,
     Lock,
     Logout,
-    /// Opens the Settings panel straight to the Setup page (the in-shell
-    /// setup wizard) — a layer-shell surface, not a separate window.
-    Setup,
     MediaPlayer,
     /// Lyrics pill — current synced line of the now-playing track. Opens the
     /// scrolling lyrics panel (`MenuType::Lyrics`).
@@ -247,7 +244,6 @@ impl BarWidget {
             BarWidget::ColorPicker => "ColorPicker",
             BarWidget::Lock => "Lock",
             BarWidget::Logout => "Logout",
-            BarWidget::Setup => "Setup",
             BarWidget::MediaPlayer => "Media Player",
             BarWidget::Lyrics => "Lyrics",
             BarWidget::Dns => "DNS",
@@ -326,7 +322,6 @@ impl BarWidget {
             BarWidget::ColorPicker,
             BarWidget::Lock,
             BarWidget::Logout,
-            BarWidget::Setup,
             BarWidget::MediaPlayer,
             BarWidget::Lyrics,
             BarWidget::Dns,

@@ -167,7 +167,7 @@ plausible story.
 5. **Symbolise when possible.** Extract the core to a fresh `mktemp` file
    (`coredumpctl dump <pid> --output=\"$core\"`), run
    `gdb -batch -ex 'set debuginfod enabled on' -ex 'thread apply all bt' <exe> \"$core\"`
-   with `DEBUGINFOD_URLS` set (Arch: https://debuginfod.archlinux.org), and
+   with `DEBUGINFOD_URLS` set for your distribution's debuginfod, and
    delete the core afterwards: it is a verbatim copy of the process's memory
    and may hold passwords or tokens. If symbols are not available, say so;
    never invent function names.

@@ -149,7 +149,7 @@ in
       # names the same one: point both at the store, not /usr/lib/mshell.
       export MSHELL_PRIVILEGED_HELPER="$out/lib/mshell/mshell-privileged"
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
-        -p mshell -p mshellctl -p mshellshare -p mpicker -p mwizard \
+        -p mshell -p mshellctl -p mshellshare -p mpicker \
         -p mkeys -p mgreet \
         -p mandir-portal -p mshell-privileged
       runHook postBuild
@@ -167,7 +167,7 @@ in
       for bin in \
           mandir start-mandir \
           mctl mlock mlayout mscreenshot mvisual mlogind mgreet mpower \
-          mshell mshellctl mshellshare mpicker mwizard mkeys mdots mcal mtm; do
+          mshell mshellctl mshellshare mpicker mkeys mdots mcal mtm; do
         install -Dm755 "$rel/$bin" "$out/bin/$bin"
       done
       install -Dm755 "$rel/mandir-portal" "$out/lib/mandir/mandir-portal"

@@ -77,8 +77,8 @@ docs-actions:
 # Build + install every other binary the flake ships.
 helpers:
     cargo build --release -p start-mandir -p mlock -p mlayout -p mvisual -p mlogind -p mpower -p mtm
-    cargo build --release -p mshellshare -p mwizard -p mkeys -p mgreet -p mandir-portal
-    for b in start-mandir mlock mlayout mvisual mlogind mpower mtm mshellshare mwizard mkeys mgreet; do sudo install -m755 target/release/$b {{bindir}}/$b; done
+    cargo build --release -p mshellshare -p mkeys -p mgreet -p mandir-portal
+    for b in start-mandir mlock mlayout mvisual mlogind mpower mtm mshellshare mkeys mgreet; do sudo install -m755 target/release/$b {{bindir}}/$b; done
     sudo install -Dm755 target/release/mandir-portal /usr/lib/mandir/mandir-portal
 
 # Everything the flake ships: compositor, shell, CLI tools, helpers.

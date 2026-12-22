@@ -179,7 +179,6 @@ pub(super) const PAGE_KEYWORDS: &[(&str, &str)] = &[
     ("widgets", "widget pill bar component"),
     ("users", "user account password"),
     ("about", "version build info credits"),
-    ("setup", "wizard onboarding first-run"),
     (
         "guide",
         "help howto documentation actions binds keybinds config reference tutorial",
@@ -215,7 +214,6 @@ pub(super) fn initial_search_index() -> Vec<(String, String)> {
 /// buttons are built.
 pub(super) const SEARCH_ALIASES: &[(&str, &str)] = &[
     ("general", "general"),
-    ("setup", "setup"),
     ("guide", "guide"),
     ("help", "guide"),
     ("documentation", "guide"),

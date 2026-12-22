@@ -92,7 +92,6 @@ pub(super) fn build_top_page(route: &str) -> Option<BuiltPage> {
     }
     let built = match route {
         "general" => page!(GeneralSettingsModel => GeneralSettingsInit {}),
-        "setup" => page!(SetupSettingsModel => SetupSettingsInit {}),
         "calendar" => page!(CalendarSettingsModel => CalendarSettingsInit {}),
         "about" => page!(AboutSettingsModel => AboutSettingsInit {}),
         "guide" => page!(GuideSettingsModel => GuideSettingsInit {}),

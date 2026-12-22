@@ -60,21 +60,6 @@ pub(crate) fn write_active_profile_to_cache(name: Option<&str>) {
     }
 }
 
-/// True once the setup wizard has applied at least once (the sentinel
-/// file exists). Used to gate first-launch auto-open.
-pub fn wizard_completed() -> bool {
-    crate::paths::wizard_sentinel_path().exists()
-}
-
-/// Mark the setup wizard as completed so first-launch auto-open stops.
-pub fn mark_wizard_completed() {
-    let p = crate::paths::wizard_sentinel_path();
-    if let Some(parent) = p.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-    let _ = fs::write(&p, b"1\n");
-}
-
 pub fn list_available_profiles() -> Vec<String> {
     let dir = profiles_dir();
     let mut out = Vec::new();
@@ -429,10 +414,7 @@ fn diff_against_default(value: &Value, base: &Value) -> Option<Value> {
 }
 
 // Starter profiles baked into the binary (also installed to
-// /usr/share/mandir/mshell/profiles/ for reference). The setup wizard seeds
-// the chosen one into the user's profiles dir on first run — baking them in
-// means it works whether or not the package data is present (e.g. a dev
-// `cargo install` of just the binary).
+// /usr/share/mandir/mshell/profiles/ for reference).
 const BUNDLED_DEFAULT: &str = include_str!("../../../mshell/examples/profiles/default.yaml");
 const BUNDLED_MANDIR: &str = include_str!("../../../mshell/examples/profiles/mandir.yaml");
 
@@ -446,9 +428,8 @@ pub fn bundled_profile_yaml(name: &str) -> Option<&'static str> {
 }
 
 /// Write a bundled starter profile into the user's profiles dir, but only if
-/// no profile of that name exists yet — so re-running the wizard never
-/// clobbers a profile the user has customised. Returns whether a file for
-/// `name` exists afterwards (freshly seeded or already there).
+/// no profile of that name exists yet, so an existing customised profile is
+/// never clobbered. Returns whether a file for `name` exists afterwards.
 pub fn seed_bundled_profile(name: &str) -> bool {
     let Some(yaml) = bundled_profile_yaml(name) else {
         return false;

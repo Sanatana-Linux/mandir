@@ -16,8 +16,7 @@ use relm4::gtk::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::path::PathBuf;
 
-/// `~/.config/mandir/config.conf` (XDG-aware), the same file the wizard
-/// patches — so both edit one source of truth.
+/// `~/.config/mandir/config.conf` (XDG-aware).
 fn conf_path() -> PathBuf {
     let base = mandir_fs::xdg::config_home();
     base.join("mandir").join("config.conf")
@@ -32,7 +31,7 @@ fn read_config() -> mandir_config::Config {
 
 /// Patch `key = value` lines in `config.conf` in place, keeping everything
 /// else (comments, layout, unrelated keys). A missing key is appended.
-/// Mirrors the wizard / gestures patcher so they never fight over format.
+/// Mirrors the gestures patcher so they never fight over format.
 fn patch_conf(updates: &[(&str, String)]) -> std::io::Result<()> {
     let path = conf_path();
     if let Some(parent) = path.parent() {

@@ -144,7 +144,6 @@ pub trait Shell {
     fn screenshare(&self, payload: &str) -> zbus::Result<String>;
     fn select_region(&self) -> zbus::Result<String>;
     fn open_settings(&self) -> zbus::Result<()>;
-    fn open_wizard(&self) -> zbus::Result<()>;
     fn close_settings(&self) -> zbus::Result<()>;
     fn inspect(&self) -> zbus::Result<()>;
     fn bar_toggle_top(&self) -> zbus::Result<()>;

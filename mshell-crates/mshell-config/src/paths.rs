@@ -42,13 +42,6 @@ pub fn is_safe_profile_name(name: &str) -> bool {
     )
 }
 
-/// Marker written once the setup wizard has applied, so first-launch
-/// auto-open stops nagging. Re-opening from Settings / `mshellctl
-/// wizard` always works regardless of this file.
-pub fn wizard_sentinel_path() -> PathBuf {
-    xdg::mandir_config_dir().join(".wizard-done")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -52,7 +52,6 @@ SURFACES
   custom-refresh  Re-run a custom bar pill's exec now
   dock            Standalone mdock surface — toggle / show / hide
   settings        Open or close the Settings window
-  wizard          Open the in-shell setup wizard
   inspect         Open the GTK4 inspector
 
 AUDIO & MEDIA
@@ -222,8 +221,6 @@ pub enum Commands {
         #[command(subcommand)]
         command: SettingsCommands,
     },
-    /// Open the in-shell setup wizard (a layer-shell menu).
-    Wizard,
     /// Cycle the wallpaper — next, previous, or random.
     Wallpaper {
         #[command(subcommand)]

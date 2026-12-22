@@ -223,8 +223,6 @@ pub(crate) enum ShellInput {
     ToggleLyricsMenu(Option<String>),
     ToggleSessionMenu(Option<String>),
     ToggleSettingsMenu(Option<String>),
-    /// Toggle the in-shell setup wizard menu on the active monitor.
-    ToggleWizardMenu(Option<String>),
     /// Jump to a specific Settings sidebar section. Routes
     /// through the per-frame settings widget after ensuring it's
     /// visible — same monitor-resolution dance as
@@ -451,19 +449,6 @@ impl Component for Shell {
             }
         });
 
-        // Wizard-menu toggle — same !Send bridge as the settings toggle.
-        let (wizard_tx, mut wizard_rx) = tokio::sync::mpsc::unbounded_channel::<()>();
-        mshell_settings::set_wizard_backend(move || {
-            let _ = wizard_tx.send(());
-        });
-        let wizard_app_sender = sender.input_sender().clone();
-        relm4::gtk::glib::spawn_future_local(async move {
-            while wizard_rx.recv().await.is_some() {
-                let monitor = mandir_service().active_monitor_name().await;
-                wizard_app_sender.emit(ShellInput::ToggleWizardMenu(monitor));
-            }
-        });
-
         // Lock-before-sleep: hold a logind delay inhibitor and lock with
         // mlock on any suspend/hibernate (lid, power menu, `systemctl
         // suspend`, logind idle) before the system actually sleeps.
@@ -472,22 +457,6 @@ impl Component for Shell {
         // Keep the lock-screen info sidecar (notifications / weather /
         // now-playing) fresh for mlock.
         crate::lock_info::start();
-
-        // First launch — no shell profile saved yet. Open the setup
-        // wizard menu once the frames exist (a short delay lets
-        // `sync_monitors` build them first). This is the same in-shell
-        // layer-shell menu as `mshellctl wizard`; the compositor no
-        // longer launches any floating wizard window.
-        if mshell_config::config_utils::list_available_profiles().is_empty()
-            && !mshell_config::config_utils::wizard_completed()
-        {
-            // Lock the first-run wizard out immediately, not only when the
-            // user finishes it: cancelling must never bring onboarding back.
-            mshell_config::config_utils::mark_wizard_completed();
-            relm4::gtk::glib::timeout_add_local_once(std::time::Duration::from_secs(2), || {
-                mshell_settings::open_wizard();
-            });
-        }
 
         let model = Shell {
             window_groups,
@@ -1025,11 +994,6 @@ impl Component for Shell {
                 }
                 if let Some(frame) = target {
                     frame.emit(FrameInput::ToggleSettingsMenu);
-                }
-            }
-            ShellInput::ToggleWizardMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Wizard));
                 }
             }
             ShellInput::OpenSettingsAtSection(monitor_name, section) => {

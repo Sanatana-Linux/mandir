@@ -55,7 +55,6 @@ pub(crate) mod scratchpads;
 pub(crate) mod screen_time;
 pub(crate) mod screenshot;
 pub(crate) mod scroller_ribbon;
-pub(crate) mod setup;
 pub(crate) mod shelf;
 pub(crate) mod shutdown;
 pub(crate) mod sleep_timer;

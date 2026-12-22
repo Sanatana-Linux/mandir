@@ -104,18 +104,6 @@ pub fn default_engines() -> Vec<Engine> {
             icon: "applications-development-symbolic".into(),
         },
         Engine {
-            keyword: "aur".into(),
-            label: "AUR".into(),
-            url_template: "https://aur.archlinux.org/packages?K={q}".into(),
-            icon: "package-x-generic-symbolic".into(),
-        },
-        Engine {
-            keyword: "arch".into(),
-            label: "Arch Wiki".into(),
-            url_template: "https://wiki.archlinux.org/index.php?search={q}".into(),
-            icon: "help-browser-symbolic".into(),
-        },
-        Engine {
             keyword: "wiki".into(),
             label: "Wikipedia".into(),
             url_template: "https://en.wikipedia.org/w/index.php?search={q}".into(),
@@ -131,8 +119,6 @@ pub const DEFAULT_SITES: &[&str] = &[
     "GitHub|https://github.com",
     "YouTube|https://www.youtube.com",
     "Gmail|https://mail.google.com",
-    "Arch Wiki|https://wiki.archlinux.org",
-    "AUR|https://aur.archlinux.org",
 ];
 
 /// One favourite site.

@@ -215,7 +215,7 @@ build_all() {
   log "building shell group"
   cargo build --locked --profile dist \
     -p mshell -p mshellctl -p mshellshare \
-    -p mpicker -p mwizard -p mkeys -p mgreet -p mandir-portal \
+    -p mpicker -p mkeys -p mgreet -p mandir-portal \
     -p mshell-privileged
 }
 
@@ -259,7 +259,7 @@ install_files() {
   # ── binaries ──
   local bin
   for bin in mandir start-mandir mctl mlock mlayout mscreenshot mvisual mdots \
-             mlogind mgreet mpower mshell mshellctl mshellshare mpicker mwizard mkeys mcal mtm; do
+             mlogind mgreet mpower mshell mshellctl mshellshare mpicker mkeys mcal mtm; do
     install_file 755 "${tgt}/${bin}" "/usr/bin/${bin}"
   done
   # mandir-portal lives under /usr/lib (D-Bus-activated, not a CLI)
@@ -412,7 +412,7 @@ MLOGIND_ETC
     install_file 644 "$snd" "/usr/share/mshell/sounds/$(basename "$snd")"
   done
   install_tree "${REPO_ROOT}/mshell-crates/mshell-style/scss" "/usr/share/mshell/scss"
-  # Starter profiles the first-run wizard offers (Default / Nova).
+  # Bundled starter profiles.
   local profile
   for profile in "${REPO_ROOT}"/mshell/examples/profiles/*.yaml; do
     [[ -e "$profile" ]] || continue
@@ -481,7 +481,7 @@ do_uninstall() {
   if [[ ! -f "$MANIFEST" ]]; then
     warn "no manifest at ${MANIFEST} — removing known fixed paths only"
     local p
-    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mlayout,mscreenshot,mvisual,mdots,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mwizard,mkeys,mcal,mtm} \
+    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mlayout,mscreenshot,mvisual,mdots,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mkeys,mcal,mtm} \
              /usr/bin/mandir-uwsm-session /usr/bin/mandir-session \
              /usr/lib/mandir/mandir-portal \
              /usr/lib/mshell/mshell-privileged \

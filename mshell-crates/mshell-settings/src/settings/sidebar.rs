@@ -282,11 +282,6 @@ pub(super) const SIDEBAR: &[SidebarEntry] = &[
         icon: "text-x-generic-symbolic",
         label: "Logging",
     },
-    Page {
-        route: "setup",
-        icon: "emblem-system-symbolic",
-        label: "Setup",
-    },
     Section {
         name: "Help",
         icon: "dialog-question-symbolic",

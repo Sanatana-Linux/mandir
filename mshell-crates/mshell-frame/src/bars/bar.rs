@@ -54,7 +54,6 @@ use crate::bars::bar_widgets::scratchpads::{ScratchpadsInit, ScratchpadsModel};
 use crate::bars::bar_widgets::screen_time::{ScreenTimeInit, ScreenTimeModel, ScreenTimeOutput};
 use crate::bars::bar_widgets::screenshot::{ScreenshotInit, ScreenshotModel, ScreenshotOutput};
 use crate::bars::bar_widgets::scroller_ribbon::{ScrollerRibbonInit, ScrollerRibbonModel};
-use crate::bars::bar_widgets::setup::{SetupInit, SetupModel, SetupOutput};
 use crate::bars::bar_widgets::shelf::{ShelfInit, ShelfModel, ShelfOutput};
 use crate::bars::bar_widgets::shutdown::{ShutdownInit, ShutdownModel};
 use crate::bars::bar_widgets::ssh_sessions::{SshSessionsInit, SshSessionsModel};
@@ -1470,13 +1469,6 @@ impl BarModel {
                     .launch(LockInit { orientation })
                     .forward(sender.output_sender(), |msg| match msg {
                         LockOutput::CloseMenu => BarOutput::CloseMenu,
-                    }),
-            ),
-            BarWidget::Setup => Box::new(
-                SetupModel::builder()
-                    .launch(SetupInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        SetupOutput::CloseMenu => BarOutput::CloseMenu,
                     }),
             ),
             BarWidget::Logout => Box::new(

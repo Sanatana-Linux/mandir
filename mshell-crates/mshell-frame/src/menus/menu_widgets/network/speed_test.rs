@@ -319,7 +319,7 @@ fn sync(m: &SpeedTestModel, w: &SpeedTestModelWidgets) {
     w.value_label.set_label(&value);
 
     let phase = if no_backend {
-        "Install speedtest-cli (or ookla-speedtest-bin from the AUR)".to_string()
+        "Install speedtest-cli or the Ookla speedtest CLI".to_string()
     } else if m.backend.is_none() {
         "…".to_string()
     } else if running {

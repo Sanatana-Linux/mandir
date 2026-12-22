@@ -43,15 +43,6 @@ impl RegionTool {
             RegionTool::Palette => "Select an area and copy its main colours (P)",
         }
     }
-
-    /// Arch packages that provide [`Self::requires`].
-    fn packages(self) -> &'static str {
-        match self {
-            RegionTool::Ocr => "tesseract tesseract-data-eng",
-            RegionTool::Qr => "zbar",
-            RegionTool::Palette => "mandir (mscreenshot)",
-        }
-    }
 }
 
 /// `(sensitive, tooltip)` for a tool button given a PATH probe: a missing
@@ -65,14 +56,7 @@ pub(crate) fn availability(tool: RegionTool, on_path: impl Fn(&str) -> bool) -> 
     if missing.is_empty() {
         (true, tool.summary().to_string())
     } else {
-        (
-            false,
-            format!(
-                "Needs {} — install: {}",
-                missing.join(", "),
-                tool.packages()
-            ),
-        )
+        (false, format!("Needs {}", missing.join(", ")))
     }
 }
 
@@ -144,10 +128,7 @@ mod tests {
         let no_tess = |b: &str| b != "tesseract";
         let (ok, tip) = availability(RegionTool::Ocr, no_tess);
         assert!(!ok);
-        assert_eq!(
-            tip,
-            "Needs tesseract — install: tesseract tesseract-data-eng"
-        );
+        assert_eq!(tip, "Needs tesseract");
 
         let nothing = |_: &str| false;
         let (ok, tip) = availability(RegionTool::Ocr, nothing);
@@ -187,7 +168,7 @@ mod tests {
         assert_eq!(RegionTool::Qr.mode(), "qr");
         let (ok, tip) = availability(RegionTool::Qr, |b: &str| b != "zbarimg");
         assert!(!ok);
-        assert_eq!(tip, "Needs zbarimg — install: zbar");
+        assert_eq!(tip, "Needs zbarimg");
         assert_eq!(RegionTool::Palette.mode(), "palette");
         assert!(availability(RegionTool::Palette, |b: &str| b == "mscreenshot").0);
     }

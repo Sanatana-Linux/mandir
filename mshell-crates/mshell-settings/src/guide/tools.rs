@@ -24,7 +24,6 @@ pub const TOOLS: &[&str] = &[
     "mpicker",
     "mdots",
     "mpower",
-    "mwizard",
 ];
 
 const TIMEOUT: Duration = Duration::from_secs(2);

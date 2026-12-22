@@ -136,7 +136,6 @@ pub(super) enum IPCCommand {
         tokio::sync::oneshot::Sender<Result<String, String>>,
     ),
     OpenSettings,
-    OpenWizard,
     CloseSettings,
     Inspect,
     BarToggleTop,

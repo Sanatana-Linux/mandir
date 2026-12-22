@@ -430,7 +430,6 @@ fn source_badge_label(provider_name: &str) -> String {
         "Web search" => "Web",
         "Providers" => "Help",
         "Player" => "Media",
-        "Arch packages" => "Pkg",
         "Audio" => "Audio",
         "Bluetooth" => "BT",
         "SSH" => "SSH",

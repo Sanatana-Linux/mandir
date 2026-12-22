@@ -136,9 +136,6 @@ _mshellctl() {
             mshellctl,wallpaper)
                 cmd="mshellctl__subcmd__wallpaper"
                 ;;
-            mshellctl,wizard)
-                cmd="mshellctl__subcmd__wizard"
-                ;;
             mshellctl__subcmd__audio,help)
                 cmd="mshellctl__subcmd__audio__subcmd__help"
                 ;;
@@ -561,9 +558,6 @@ _mshellctl() {
                 ;;
             mshellctl__subcmd__help,wallpaper)
                 cmd="mshellctl__subcmd__help__subcmd__wallpaper"
-                ;;
-            mshellctl__subcmd__help,wizard)
-                cmd="mshellctl__subcmd__help__subcmd__wizard"
                 ;;
             mshellctl__subcmd__help__subcmd__audio,input)
                 cmd="mshellctl__subcmd__help__subcmd__audio__subcmd__input"
@@ -2267,7 +2261,7 @@ _mshellctl() {
 
     case "${cmd}" in
         mshellctl)
-            opts="-h -V --help --version quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
+            opts="-h -V --help --version quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wallpaper theme screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -3811,7 +3805,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__help)
-            opts="quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
+            opts="quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wallpaper theme screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -7117,20 +7111,6 @@ _mshellctl() {
         mshellctl__subcmd__help__subcmd__wallpaper__subcmd__random)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__wizard)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
             fi
@@ -12849,20 +12829,6 @@ _mshellctl() {
         mshellctl__subcmd__wallpaper__subcmd__random)
             opts="-h --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__wizard)
-            opts="-h --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
             fi

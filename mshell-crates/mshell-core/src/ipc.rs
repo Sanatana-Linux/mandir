@@ -12,7 +12,7 @@ use mshell_services::{
     tokio_rt,
 };
 use mshell_session::session_lock::{lock_session, session_locked};
-use mshell_settings::{close_settings, open_settings, open_wizard};
+use mshell_settings::{close_settings, open_settings};
 use mshell_sounds::{play_alarm_loop, play_audio_volume_change, stop_alarm};
 use mshell_utils::session::SessionAction;
 use reactive_graph::effect::Effect;
@@ -604,9 +604,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::OpenSettings => {
                     open_settings();
                 }
-                IPCCommand::OpenWizard => {
-                    open_wizard();
-                }
                 IPCCommand::CloseSettings => {
                     close_settings();
                 }
@@ -646,7 +643,7 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
 /// order the launcher runtime exposes display categories. Kept here
 /// — rather than asking the launcher runtime at IPC-query time
 /// — because the runtime only exists while the launcher panel is
-/// open; the wizard / CLI consumer wants the list any time
+/// open; the CLI consumer wants the list any time
 /// mshell is running.
 ///
 /// If you add a new display category in `mshell-launcher::runtime`,

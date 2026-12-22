@@ -23,7 +23,7 @@
 set -euo pipefail
 
 compositor="mandir start-mandir mctl mlock mlayout mscreenshot mvisual mlogind mpower mdots mcal mtm"
-shell="mshell mshellctl mshellshare mpicker mwizard mkeys mgreet mandir-portal mshell-privileged"
+shell="mshell mshellctl mshellshare mpicker mkeys mgreet mandir-portal mshell-privileged"
 
 names() { printf '%s\n' compositor shell; }
 

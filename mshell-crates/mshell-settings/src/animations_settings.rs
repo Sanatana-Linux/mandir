@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 /// `~/.config/mandir/config.conf` — the compositor config (same file the Input
-/// page and the wizard patch).
+/// page and the gestures patch).
 fn conf_path() -> PathBuf {
     let base = mandir_fs::xdg::config_home();
     base.join("mandir").join("config.conf")

@@ -11,7 +11,7 @@
 use super::*;
 
 /// Invoke `$callback! { NAME_CONST => menus_field, ... }` with every menu that
-/// has a configured position. The wizard is not listed: it shares the
+/// has a configured position.
 /// Settings slot (see [`menu_position_in`]).
 macro_rules! positioned_menus {
     ($callback:ident) => {
@@ -70,21 +70,11 @@ macro_rules! positioned_menus {
 }
 pub(in crate::frame) use positioned_menus;
 
-/// The stack name whose position `name` uses: the wizard shares the Settings
-/// slot (both are mutually-exclusive centre panels).
-fn position_slot(name: &str) -> &str {
-    if name == WIZARD_MENU {
-        SETTINGS_MENU
-    } else {
-        name
-    }
-}
-
 /// `name`'s configured anchor in `menus`, or `None` for an unknown name.
 pub(in crate::frame) fn menu_position_in(menus: &Menus, name: &str) -> Option<Position> {
     macro_rules! lookup {
         ($($menu:ident => $field:ident),* $(,)?) => {
-            match position_slot(name) {
+            match name {
                 $($menu => Some(menus.$field.position.clone()),)*
                 _ => None,
             }
@@ -144,16 +134,6 @@ mod tests {
         assert_eq!(menu_position_in(&menus, PRIVACY_MENU), Some(Position::Left));
     }
 
-    #[test]
-    fn wizard_follows_the_settings_position() {
-        let mut menus = Menus::default();
-        menus.settings_menu.position = Position::Bottom;
-        assert_eq!(
-            menu_position_in(&menus, WIZARD_MENU),
-            Some(Position::Bottom)
-        );
-    }
-
     /// The position effect pushes one entry per table row; a menu missing
     /// from the table would never re-fire the restack when moved.
     #[test]
@@ -164,7 +144,7 @@ mod tests {
         let tracked: Vec<&str> = positioned_menus!(names);
         for name in every_positioned_name() {
             assert!(
-                tracked.contains(&position_slot(name)),
+                tracked.contains(&name),
                 "{name} is not tracked by the position effect"
             );
         }

@@ -42,7 +42,6 @@ use crate::power_settings::{PowerSettingsInit, PowerSettingsModel};
 use crate::privacy_settings::{PrivacySettingsInit, PrivacySettingsModel};
 use crate::region_settings::{RegionSettingsInit, RegionSettingsModel};
 use crate::session_settings::{SessionSettingsInit, SessionSettingsModel};
-use crate::setup_settings::{SetupSettingsInit, SetupSettingsModel};
 use crate::sound_settings::{SoundSettingsInit, SoundSettingsModel};
 use crate::startup_env_settings::{StartupEnvInit, StartupEnvModel};
 use crate::tag_layout_settings::{TagLayoutSettingsInit, TagLayoutSettingsModel};
