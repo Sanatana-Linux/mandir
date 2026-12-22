@@ -38,7 +38,6 @@ use crate::network_settings::{NetworkSettingsInit, NetworkSettingsModel};
 use crate::notification_settings::{NotificationSettingsInit, NotificationSettingsModel};
 use crate::osd_settings::{OsdSettingsInit, OsdSettingsModel};
 use crate::overview_settings::{OverviewSettingsInit, OverviewSettingsModel};
-use crate::plugins_settings::{PluginsSettingsInit, PluginsSettingsModel};
 use crate::power_settings::{PowerSettingsInit, PowerSettingsModel};
 use crate::privacy_settings::{PrivacySettingsInit, PrivacySettingsModel};
 use crate::region_settings::{RegionSettingsInit, RegionSettingsModel};

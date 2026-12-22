@@ -15,7 +15,6 @@ use crate::subcommands::menu::MenuCommands;
 use crate::subcommands::notification::NotificationCommands;
 use crate::subcommands::osk::OskCommands;
 use crate::subcommands::play::PlayCommands;
-use crate::subcommands::plugin::PluginCommands;
 use crate::subcommands::power::PowerCommands;
 use crate::subcommands::screen_record::ScreenRecordCommands;
 use crate::subcommands::screenshot::ScreenshotCommands;
@@ -98,7 +97,6 @@ SYSTEM & DIAGNOSTICS
   bluetooth       Auto-connect engine — toggle/connect/disconnect
   ufw             UFW firewall — status / enable / disable / allow / delete
   log             Shell file-logging controls
-  plugin          Manage installed plugins
   doctor          Health check — bus, version, services
   completions     Generate a bash/zsh/fish completion script
   quit            Quit the shell (the compositor keeps running)
@@ -236,11 +234,6 @@ pub enum Commands {
     Theme {
         #[command(subcommand)]
         command: ThemeCommands,
-    },
-    /// Manage installed plugins.
-    Plugin {
-        #[command(subcommand)]
-        command: PluginCommands,
     },
     /// Capture a screenshot — region / window / output / full, delivered to
     /// file + clipboard (or `--copy` / `--save` / `--edit`). Drives the

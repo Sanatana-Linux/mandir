@@ -1,5 +1,5 @@
 //! Frame layout: resize listeners, the side children, and where each menu
-//! and plugin surface is positioned.
+//! and custom menu is positioned.
 
 use super::*;
 
@@ -229,7 +229,7 @@ impl Frame {
             let widget: Widget = controller.widget().clone().upcast();
             Self::add_to_stack(widgets, &widget, name, &menu_position(name));
         }
-        // Eager surfaces: screenshare + the plugin panel (bespoke open paths)
+        // Eager surfaces: screenshare + the custom menu (bespoke open paths)
         // and the lazily-built Settings panel (its own model, attached iff built).
         let screenshare_widget: Widget = self.screenshare_menu.widget().clone().upcast();
         Self::add_to_stack(
@@ -238,12 +238,12 @@ impl Frame {
             SCREENSHARE_MENU,
             &menu_position(SCREENSHARE_MENU),
         );
-        let plugin_panel_widget: Widget = self.plugin_panel_menu.widget().clone().upcast();
+        let custom_menu_widget: Widget = self.custom_menu.widget().clone().upcast();
         Self::add_to_stack(
             widgets,
-            &plugin_panel_widget,
-            NPLUGIN_PANEL_MENU,
-            &menu_position(NPLUGIN_PANEL_MENU),
+            &custom_menu_widget,
+            NCUSTOM_MENU,
+            &menu_position(NCUSTOM_MENU),
         );
         if let Some(controller) = self.settings_menu.as_ref() {
             let settings_widget: Widget = controller.widget().clone().upcast();
@@ -357,29 +357,5 @@ impl Frame {
         }
         self.strips
             .set_band(is_top, f64::from(band), f64::from(full));
-    }
-}
-
-/// The plugin's composite key from a derived widget name. Names look like
-/// `plugin:<composite-key>:<widget-key>` (the composite key may itself contain
-/// a `:` for custom sources), so take everything between the prefix and the
-/// last `:`.
-pub(super) fn plugin_key_from_widget(name: &str) -> Option<String> {
-    let rest = name.strip_prefix("plugin:")?;
-    let (key, _widget) = rest.rsplit_once(':')?;
-    Some(key.to_string())
-}
-
-/// Map a stored kebab position string to a menu anchor (default top-right).
-pub(super) fn position_from_kebab(s: &str) -> Position {
-    match s.trim() {
-        "left" => Position::Left,
-        "right" => Position::Right,
-        "top" => Position::Top,
-        "top-left" => Position::TopLeft,
-        "bottom" => Position::Bottom,
-        "bottom-left" => Position::BottomLeft,
-        "bottom-right" => Position::BottomRight,
-        _ => Position::TopRight,
     }
 }

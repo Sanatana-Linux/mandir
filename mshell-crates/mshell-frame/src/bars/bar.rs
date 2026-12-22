@@ -293,10 +293,9 @@ pub(crate) enum BarOutput {
     /// toggles the in-stack MandirLayout menu (replaces the
     /// legacy in-popover layout chooser).
     MandirLayoutClicked,
-    /// A plugin pill with a declarative `[[widget.menu]]` was clicked — the
-    /// frame opens its command rows in the first-class plugin menu.
-    PluginMenuClicked {
-        name: String,
+    /// A custom pill with a `widget.menu` was clicked — the frame opens its
+    /// command rows in the first-class custom menu.
+    CustomMenuClicked {
         rows: Vec<CustomMenuRow>,
         min_width: i32,
         max_height: i32,
@@ -1037,7 +1036,7 @@ impl BarModel {
         monitor: &str,
         sender: &ComponentSender<Self>,
     ) -> Box<dyn GenericWidgetController> {
-        // Every pill — native widget AND plugin (`BarWidget::Custom`) — is
+        // Every pill — native widget AND custom (`BarWidget::Custom`) — is
         // built here, so tagging the controller's root with `.bar-pill-std`
         // in this one place gives ALL of them a single uniform surface +
         // hover + geometry (see _bar_widget.scss). No per-widget or
@@ -1674,12 +1673,10 @@ impl BarModel {
                         .launch(CustomWidgetInit { config })
                         .forward(sender.output_sender(), |msg| match msg {
                             CustomWidgetOutput::OpenMenu {
-                                name,
                                 rows,
                                 min_width,
                                 max_height,
-                            } => BarOutput::PluginMenuClicked {
-                                name,
+                            } => BarOutput::CustomMenuClicked {
                                 rows,
                                 min_width,
                                 max_height,
@@ -1695,7 +1692,7 @@ impl BarModel {
                     }),
             ),
         };
-        // One pill standard for EVERY widget + plugin: the `.bar-pill-std`
+        // One pill standard for EVERY widget + custom: the `.bar-pill-std`
         // surface/hover/radius (see _bar_widget.scss) PLUS centre alignment so
         // each pill takes its natural, content-sized box (centred in the bar)
         // instead of stretching to fill the bar height/width. This is exactly
@@ -1712,7 +1709,7 @@ impl BarModel {
             // Most pills are icon-only: name them for screen readers (and
             // give the ones without a tooltip a hover hint) in this one place.
             let name = match widget {
-                BarWidget::Custom(plugin) => plugin.as_str(),
+                BarWidget::Custom(name) => name.as_str(),
                 other => other.display_name(),
             };
             mshell_common::a11y::name_pill(root.upcast_ref(), name);

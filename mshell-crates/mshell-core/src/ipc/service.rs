@@ -630,9 +630,6 @@ impl IPCService {
         let tab = parse_mdash_tab(&tab).map_err(fdo::Error::InvalidArgs)?;
         self.send(IPCCommand::MdashTab(tab))
     }
-    async fn plugin_menu(&self, key: String) -> fdo::Result<()> {
-        self.send(IPCCommand::PluginMenu(key))
-    }
     async fn session_lock(&self) -> fdo::Result<()> {
         self.send(IPCCommand::SessionAction(SessionAction::Lock))
     }

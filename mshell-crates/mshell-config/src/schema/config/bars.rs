@@ -699,35 +699,10 @@ pub struct CustomWidgetConfig {
     /// Optional dropdown menu (popover of command rows). When non-empty, a
     /// left click opens this menu instead of running `on_click`.
     pub menu: Vec<CustomMenuRow>,
-    /// Legacy WASM-panel entries from plugin-derived widgets. WASM panels are
-    /// no longer supported; a non-empty value just makes the pill fall back to
-    /// `on_click` (or a hint) on left click.
-    pub panel_entry: String,
-    /// Legacy plugin panel settings (parsed for profile compatibility).
-    pub panel_settings: String,
-    /// Legacy plugin panel capabilities (parsed for profile compatibility).
-    pub panel_capabilities: String,
-    /// The plugin's panel/menu surface min width + max height (a per-plugin
-    /// preference edited in the plugin's own settings, applied to the shared
-    /// plugin-menu surface on open). 0 = use the surface default.
-    pub panel_min_width: i32,
-    pub panel_max_height: i32,
-    /// Secret settings the commands above reference as `${MPLUGIN_SECRET_*}`
-    /// (plugin-derived widgets only). The runner reads each from the keyring
-    /// and exports it to the child, so a secret is never in a command line.
-    pub secret_env: Vec<PluginSecretEnv>,
-}
-
-/// One secret a plugin command needs in its environment: `var` is filled
-/// from the keyring entry of setting `key` of plugin `plugin`.
-#[derive(
-    Debug, Clone, PartialEq, Eq, Default, Deserialize, Serialize, Store, Patch, JsonSchema,
-)]
-#[serde(default)]
-pub struct PluginSecretEnv {
-    pub var: String,
-    pub plugin: String,
-    pub key: String,
+    /// The dropdown menu's surface min width + max height. 0 = use the
+    /// shared menu defaults.
+    pub menu_min_width: i32,
+    pub menu_max_height: i32,
 }
 
 /// One row of a custom widget's dropdown menu: an icon + label that runs a
@@ -742,8 +717,6 @@ pub struct CustomMenuRow {
     pub exec: String,
     /// Severity tint for the row (`"danger"` = destructive), per DESIGN.md.
     pub severity: String,
-    /// Secrets `exec` references (see [`CustomWidgetConfig::secret_env`]).
-    pub secret_env: Vec<PluginSecretEnv>,
 }
 
 /// CPU Dashboard pill (system monitor capsule): the metrics it shows, in

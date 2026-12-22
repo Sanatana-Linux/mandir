@@ -302,8 +302,8 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         }
     }
 
-    // Surface keybind conflicts (a user bind shadowing a plugin shortcut, or
-    // two binds on one combo) as a startup toast — detection + notify both
+    // Surface keybind conflicts (two binds on one combo) as a startup toast —
+    // detection + notify both
     // block, so run them off the main thread.
     std::thread::spawn(mshell_settings::warn_conflicts_toast);
 
@@ -327,53 +327,6 @@ pub fn run() -> Result<(), Box<dyn Error>> {
             }
         }
     });
-
-    // One-shot security migration: any `type = "secret"` plugin setting that
-    // still lives in plaintext in plugins.toml (from before this feature
-    // shipped) gets moved into the system keyring. Idempotent — costs a
-    // toml read each boot once everything is already migrated.
-    let moved = mshell_plugins::PluginStore::new().migrate_plaintext_secrets();
-    if moved > 0 {
-        tracing::info!("migrated {moved} plaintext plugin secret(s) into the keyring");
-    }
-
-    // Auto-update: if the user picked "On login" in Settings → Plugins, fetch
-    // every source registry ~1 minute after login and reinstall any installed,
-    // enabled plugin that has a newer version. Off the main thread; the result
-    // is applied on the main loop (reload_config + a desktop notification).
-    if mshell_plugins::PluginStore::new()
-        .load_state()
-        .auto_update_on_login()
-    {
-        tokio_rt().spawn(async {
-            tokio::time::sleep(std::time::Duration::from_secs(60)).await;
-            let outcome = tokio::task::spawn_blocking(|| {
-                mshell_plugins::PluginStore::new().run_update_pass()
-            })
-            .await
-            .unwrap_or_default();
-            relm4::gtk::glib::MainContext::default().invoke(move || {
-                let n = outcome.updated.len();
-                if n > 0 {
-                    mshell_config::config_manager::config_manager().reload_config();
-                    let body = format!("Updated {n} plugin(s): {}", outcome.updated.join(", "));
-                    mshell_process::desktop::notify(
-                        mshell_process::desktop::Notice::new(
-                            "Plugins",
-                            "Plugin updates installed",
-                            body,
-                        )
-                        .icon("software-update-available-symbolic"),
-                    );
-                } else if !outcome.errors.is_empty() {
-                    tracing::warn!(
-                        errors = ?outcome.errors,
-                        "auto-update: pass had errors"
-                    );
-                }
-            });
-        });
-    }
 
     // skip first run
     let initialized = Cell::new(false);

@@ -181,8 +181,8 @@ impl WidgetSectionModel {
         popover.set_child(Some(&scrolled));
         button.set_popover(Some(&popover));
 
-        // Repopulate on every show — plugin custom widgets are derived from
-        // the live config, so an Install in Settings → Plugins (which mutates
+        // Repopulate on every show — custom widgets come from the live
+        // config, so an edit (which mutates
         // bars.widgets.custom_widgets) shows up here on the next click of the
         // "Add widget" button, without a shell restart.
         populate_add_list(&list, &popover, location);
@@ -229,7 +229,7 @@ fn populate_add_list(list: &gtk::Box, popover: &gtk::Popover, location: BarListL
         list.append(&btn);
     }
 
-    // User-defined + plugin custom widgets — read fresh on every show.
+    // User-defined custom widgets — read fresh on every show.
     let cfg = config_manager().config().read_untracked().clone();
     for cw in &cfg.bars.widgets.custom_widgets {
         if cw.name.trim().is_empty() {
@@ -286,23 +286,7 @@ fn populate_add_list(list: &gtk::Box, popover: &gtk::Popover, location: BarListL
     }
 }
 
-/// Display label for a custom widget in the add menu. Plugin widgets are
-/// named `plugin:<key>:<widget>` (the key may itself contain `:` for
-/// custom-source plugins); show them as "<plugin name> · <widget>" using the
-/// installed manifest's name, falling back to the key. Non-plugin custom
-/// widgets keep their raw name.
+/// Display label for a custom widget in the add menu.
 pub(crate) fn custom_widget_label(name: &str) -> String {
-    if let Some(rest) = name.strip_prefix("plugin:")
-        && let Some((key, widget)) = rest.rsplit_once(':')
-    {
-        let pretty = mshell_plugins::PluginStore::new()
-            .installed()
-            .into_iter()
-            .find(|p| p.key == key)
-            .map(|p| p.manifest.name)
-            .filter(|n| !n.trim().is_empty())
-            .unwrap_or_else(|| key.to_string());
-        return format!("{pretty} · {widget}");
-    }
     name.to_string()
 }

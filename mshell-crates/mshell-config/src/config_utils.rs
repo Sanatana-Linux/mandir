@@ -142,13 +142,10 @@ pub(crate) fn load_effective_config(
         }
     }
 
-    let mut config = figment.extract::<Config>()?;
+    let config = figment.extract::<Config>()?;
     if let Some((path, m)) = write_back {
         write_back_migration(&path, &m);
     }
-    // Plugin widgets are derived from the plugin manager's own files, not the
-    // profile — fold the enabled ones in on every load.
-    crate::plugin_bridge::resync_plugin_widgets(&mut config);
     Ok(config)
 }
 

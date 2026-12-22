@@ -325,9 +325,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 }
                 IPCCommand::SessionAction(a) => app_sender.emit(ShellInput::RunSessionAction(a)),
                 IPCCommand::SessionRebootInto(n) => app_sender.emit(ShellInput::RebootInto(n)),
-                IPCCommand::PluginMenu(key) => {
-                    app_sender.emit(ShellInput::TogglePluginMenu(active_monitor().await, key));
-                }
                 IPCCommand::CloseAllMenus => app_sender.emit(ShellInput::CloseAllMenus),
                 IPCCommand::VolumeUp => {
                     if let Some(output) = audio_service().and_then(|a| a.default_output.get()) {

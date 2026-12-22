@@ -9,7 +9,7 @@
 //! the last one is dropped. A pill rebuilt with a different config gets a
 //! different key, so it never shares a loop with the old one.
 
-use mshell_config::schema::config::{CustomWidgetConfig, PluginSecretEnv};
+use mshell_config::schema::config::CustomWidgetConfig;
 use mshell_utils::shared_poll::BoxFuture;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
@@ -24,9 +24,6 @@ pub(crate) struct ExecKey {
     /// `mshellctl custom-refresh <name>` targets pills by name.
     pub(crate) name: String,
     pub(crate) exec: String,
-    /// The child's extra environment (the rest is mshell's own, as is the
-    /// working directory, so it is the same for every pill).
-    pub(crate) secret_env: Vec<PluginSecretEnv>,
     pub(crate) interval: u64,
     pub(crate) json: bool,
     pub(crate) art: bool,
@@ -41,7 +38,6 @@ impl ExecKey {
         let CustomWidgetConfig {
             name,
             exec,
-            secret_env,
             interval,
             json,
             art,
@@ -54,16 +50,12 @@ impl ExecKey {
             on_click: _,
             on_click_right: _,
             menu: _,
-            panel_entry: _,
-            panel_settings: _,
-            panel_capabilities: _,
-            panel_min_width: _,
-            panel_max_height: _,
+            menu_min_width: _,
+            menu_max_height: _,
         } = config.clone();
         Self {
             name,
             exec,
-            secret_env,
             interval,
             json,
             art,
@@ -442,14 +434,6 @@ mod tests {
                 max_chars: 3,
                 ..base.clone()
             },
-            CustomWidgetConfig {
-                secret_env: vec![PluginSecretEnv {
-                    var: "MPLUGIN_SECRET_K".into(),
-                    plugin: "p".into(),
-                    key: "k".into(),
-                }],
-                ..base.clone()
-            },
         ];
         for c in &differs {
             assert_ne!(ExecKey::of(c), k, "{c:?}");
@@ -461,7 +445,7 @@ mod tests {
             tooltip: "t".into(),
             on_click: "a".into(),
             on_click_right: "b".into(),
-            panel_min_width: 9,
+            menu_min_width: 9,
             ..base.clone()
         };
         assert_eq!(ExecKey::of(&same), k);

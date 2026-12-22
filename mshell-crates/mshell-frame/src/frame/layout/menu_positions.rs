@@ -6,7 +6,7 @@
 //! position effect (which re-fires the restack when a position changes). They
 //! used to be two hand-kept lists, and menus missing from one of them ignored
 //! their configured position (Translate) or only moved after an unrelated
-//! menu was repositioned (Privacy, Translate, the plugin panel).
+//! menu was repositioned (Privacy, Translate, the custom menu).
 
 use super::*;
 
@@ -64,7 +64,7 @@ macro_rules! positioned_menus {
             FLATPAK_BG_MENU => flatpak_bg_menu,
             DOWNLOADS_MENU => downloads_menu,
             SCREEN_TIME_MENU => screen_time_menu,
-            NPLUGIN_PANEL_MENU => plugin_panel_menu,
+            NCUSTOM_MENU => custom_menu,
         }
     };
 }
@@ -115,7 +115,7 @@ mod tests {
     /// restack attaches by name.
     fn every_positioned_name() -> Vec<&'static str> {
         let mut names: Vec<&'static str> = MenuId::ALL.iter().map(|id| id.menu_name()).collect();
-        names.extend([SCREENSHARE_MENU, SETTINGS_MENU, NPLUGIN_PANEL_MENU]);
+        names.extend([SCREENSHARE_MENU, SETTINGS_MENU, NCUSTOM_MENU]);
         names
     }
 

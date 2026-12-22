@@ -15,7 +15,6 @@ pub mod menu;
 pub mod notification;
 pub mod osk;
 pub mod play;
-pub mod plugin;
 pub mod power;
 pub mod proxy;
 pub mod qr;

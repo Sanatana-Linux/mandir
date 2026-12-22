@@ -20,7 +20,7 @@
 
 mod exec;
 
-use crate::plugin_cmd::{run_capture, run_detached};
+use crate::custom_cmd::{run_capture, run_detached};
 use exec::{ExecHub, ExecKey, ExecSubscription, Producer};
 use mshell_config::schema::config::{CustomMenuRow, CustomWidgetConfig};
 use relm4::gtk::prelude::{
@@ -67,11 +67,10 @@ pub(crate) enum CustomWidgetInput {}
 
 #[derive(Debug)]
 pub(crate) enum CustomWidgetOutput {
-    /// A pill with a declarative `[[widget.menu]]` was clicked — ask the frame
-    /// to open its command rows in the first-class plugin menu (layer-shell),
-    /// instead of a pill-anchored popover.
+    /// A pill with a `[[widget.menu]]` was clicked — ask the frame to open its
+    /// command rows in the first-class custom menu (layer-shell), instead of a
+    /// pill-anchored popover.
     OpenMenu {
-        name: String,
         rows: Vec<CustomMenuRow>,
         min_width: i32,
         max_height: i32,
@@ -195,21 +194,16 @@ impl Component for CustomWidgetModel {
             widgets.icon_box.append(&img);
         }
 
-        // Left click priority: a declarative dropdown menu > the panel
-        // fallback > the `on_click` command.
-        if !config.panel_entry.trim().is_empty() {
-            wire_panel(&widgets.root, &config, &sender);
-        } else if !config.menu.is_empty() {
-            // Open the declarative menu rows as a first-class layer-shell menu
-            // (via the frame), not a pill-anchored popover.
-            let name = config.name.clone();
+        // Left click priority: a dropdown menu > the `on_click` command.
+        if !config.menu.is_empty() {
+            // Open the menu rows as a first-class layer-shell menu (via the
+            // frame), not a pill-anchored popover.
             let rows = config.menu.clone();
-            let min_width = config.panel_min_width;
-            let max_height = config.panel_max_height;
+            let min_width = config.menu_min_width;
+            let max_height = config.menu_max_height;
             let sender = sender.clone();
             widgets.root.connect_clicked(move |_| {
                 let _ = sender.output(CustomWidgetOutput::OpenMenu {
-                    name: name.clone(),
                     rows: rows.clone(),
                     min_width,
                     max_height,
@@ -217,10 +211,7 @@ impl Component for CustomWidgetModel {
             });
         } else {
             let cmd = config.on_click.clone();
-            let env = config.secret_env.clone();
-            widgets
-                .root
-                .connect_clicked(move |_| run_detached(&cmd, &env));
+            widgets.root.connect_clicked(move |_| run_detached(&cmd));
         }
 
         // Right click → on_click_right; without one, an `exec` pill re-runs
@@ -239,10 +230,9 @@ impl Component for CustomWidgetModel {
             let gesture = gtk::GestureClick::new();
             gesture.set_button(gtk::gdk::BUTTON_SECONDARY);
             let cmd = config.on_click_right.clone();
-            let env = config.secret_env.clone();
             gesture.connect_pressed(move |g, _, _, _| {
                 g.set_state(gtk::EventSequenceState::Claimed);
-                run_detached(&cmd, &env);
+                run_detached(&cmd);
             });
             widgets.root.add_controller(gesture);
         }
@@ -537,24 +527,6 @@ impl JsonOutput {
     }
 }
 
-/// A panel pill falls back to its `on_click` (e.g. a terminal chat) — or
-/// hints that the plugin's panel is not supported if it offers no fallback.
-fn wire_panel(
-    button: &gtk::Button,
-    config: &CustomWidgetConfig,
-    _sender: &ComponentSender<CustomWidgetModel>,
-) {
-    let cmd = config.on_click.clone();
-    if cmd.trim().is_empty() {
-        button.set_tooltip_text(Some(
-            "This plugin ships a panel, but WASM panels are not supported",
-        ));
-    } else {
-        let env = config.secret_env.clone();
-        button.connect_clicked(move |_| run_detached(&cmd, &env));
-    }
-}
-
 /// Run `f` on the subscription while the pill still holds it.
 fn with_sub(
     sub: &Weak<ExecSubscription<ExecOutput>>,
@@ -587,7 +559,7 @@ fn exec_producer(key: ExecKey) -> Producer<ExecOutput> {
 type ArtState = tokio::sync::Mutex<(ArtTracker, Option<gtk::gdk::Texture>)>;
 
 async fn run_exec(key: &ExecKey, art: &ArtState) -> Option<ExecOutput> {
-    let stdout = run_capture(&key.exec, &key.secret_env).await?;
+    let stdout = run_capture(&key.exec).await?;
     if key.json {
         let parsed = JsonOutput::parse(&stdout).map(|mut j| {
             j.text = truncate(&render(&j.text, &key.template), key.max_chars);

@@ -152,14 +152,6 @@ pub enum MenuCommands {
         #[arg(value_enum)]
         tab: Option<MdashTab>,
     },
-    /// Toggle an installed plugin's panel/menu by key — e.g.
-    /// `menu plugin assistant` or `menu plugin mullvad`. Generic: works for
-    /// any plugin that ships a panel or a `[[widget.menu]]`, with no
-    /// per-plugin code (the key matches the plugin id or a widget key).
-    Plugin {
-        /// The plugin key (its id, or a widget key).
-        key: String,
-    },
     /// Toggle the Translate menu (manual language lookup; the
     /// select-or-copy + keybind flow is headless — see `mshellctl
     /// translate`)
@@ -353,9 +345,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         }
         MenuCommands::Mdash { tab: Some(tab) } => {
             shell().await?.mdash_tab(tab.token()).await?;
-        }
-        MenuCommands::Plugin { key } => {
-            shell().await?.plugin_menu(&key).await?;
         }
         MenuCommands::CloseAll => {
             shell().await?.close_all_menus().await?;

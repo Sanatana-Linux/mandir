@@ -279,15 +279,6 @@ impl Bind {
         a == "tag" || a == "toggletag"
     }
 
-    /// A bind owned by the plugin system (`spawn, mshellctl plugin keybind …`),
-    /// written to `binds.d/mshell-plugins.conf`. The editor must never absorb
-    /// or rewrite these — doing so used to copy them into `binds.conf` on
-    /// every save, accumulating duplicates.
-    fn is_plugin_keybind(&self) -> bool {
-        let a = self.action.to_ascii_lowercase();
-        (a == "spawn" || a == "exec") && self.args.contains("mshellctl plugin keybind")
-    }
-
     /// The raw tag bitmask argument (`tag,16` → 16). Binds carry a raw
     /// mask, not a 1-based index.
     pub(crate) fn tag_mask(&self) -> u32 {
@@ -336,10 +327,8 @@ fn binds_path() -> PathBuf {
 /// `config.conf`.
 ///
 /// Deliberately does NOT follow `source` / `include`: binds in other
-/// fragments (e.g. `binds.d/mshell-plugins.conf`, which the plugin system
-/// rewrites) belong to those files. Absorbing them here copied them into
-/// `binds.conf` on every save and accumulated duplicates. Plugin-keybind
-/// spawns are filtered out for the same reason.
+/// fragments belong to those files. Absorbing them here copied them into
+/// `binds.conf` on every save and accumulated duplicates.
 pub(crate) fn load_binds() -> Vec<Bind> {
     let path = if is_migrated() {
         binds_path()
@@ -347,11 +336,7 @@ pub(crate) fn load_binds() -> Vec<Bind> {
         config_path()
     };
     let text = std::fs::read_to_string(&path).unwrap_or_default();
-    let mut binds: Vec<Bind> = text
-        .lines()
-        .filter_map(parse_bind_line)
-        .filter(|b| !b.is_plugin_keybind())
-        .collect();
+    let mut binds: Vec<Bind> = text.lines().filter_map(parse_bind_line).collect();
     binds.sort_by(sort_key);
     binds
 }
@@ -359,8 +344,8 @@ pub(crate) fn load_binds() -> Vec<Bind> {
 // ── Conflict detection (across ALL active bind sources) ─────────────────────
 
 /// A `(mods, key)` combo bound by more than one active bind. Unlike
-/// [`load_binds`] — which owns only the user's `binds.conf` and drops plugin
-/// keybinds — this scans **every** file the compositor actually reads (the
+/// [`load_binds`] — which owns only the user's `binds.conf` — this scans
+/// **every** file the compositor actually reads (the
 /// managed main file plus each `binds.d/*.conf`), because a real conflict only
 /// exists across all of them. The compositor resolves a keypress
 /// first-match-wins (`input/mod.rs`), so a later-sourced bind is silently
@@ -438,9 +423,8 @@ pub(crate) fn detect_conflicts() -> Vec<BindConflict> {
 }
 
 /// Fire a one-shot desktop toast if any keybind is bound twice across the
-/// active sources, naming the clashing combos. Called at shell start (after the
-/// plugin-keybind sync) so a conflict — e.g. a user bind shadowing a plugin
-/// shortcut — is surfaced instead of silently swallowed by first-match-wins.
+/// active sources, naming the clashing combos. Called at shell start so a
+/// conflict is surfaced instead of silently swallowed by first-match-wins.
 /// No-op when clean; errors are swallowed (a dead notification daemon must not
 /// break startup).
 pub fn warn_conflicts_toast() {
@@ -691,8 +675,8 @@ fn migrate(all: &[Bind]) -> std::io::Result<()> {
 /// (the ones [`load_binds`] reads, which `binds.conf` is written from) and
 /// ensure a single `source = binds.conf` is present (inserted after the last
 /// existing `source`/`include`, else where the first bind was). A bind line
-/// the editor doesn't take over — one mandir drops, or a plugin keybind — stays
-/// where it is rather than being deleted. No IO — testable.
+/// the editor doesn't take over — one mandir drops — stays where it is rather
+/// than being deleted. No IO — testable.
 fn plan_config_rewrite(text: &str) -> String {
     let mut kept: Vec<String> = Vec::new();
     let mut first_bind_at: Option<usize> = None;
@@ -700,7 +684,7 @@ fn plan_config_rewrite(text: &str) -> String {
     let mut already_sources = false;
     for line in text.lines() {
         let t = line.trim();
-        let taken_over = parse_bind_line(t).is_some_and(|b| !b.is_plugin_keybind());
+        let taken_over = parse_bind_line(t).is_some();
         if taken_over {
             first_bind_at.get_or_insert(kept.len());
             continue;
@@ -1739,20 +1723,11 @@ env = FOO,bar
     }
 
     #[test]
-    fn plugin_keybinds_are_recognised() {
-        let p = parse_bind_line("bind = super+shift,t,spawn,mshellctl plugin keybind todo open")
-            .unwrap();
-        assert!(p.is_plugin_keybind());
-        let normal = parse_bind_line("bind = super,Return,spawn,kitty").unwrap();
-        assert!(!normal.is_plugin_keybind());
-    }
-
-    #[test]
     fn render_collapses_duplicate_lines() {
         // Regression: the old source-absorbing bug accumulated identical bind
         // lines; render_binds_conf must collapse exact duplicates so a polluted
         // binds.conf self-heals on the next save.
-        let line = "bind = super+shift,t,spawn,mshellctl plugin keybind todo open";
+        let line = "bind = super+shift,t,spawn,kitty";
         let dupes: Vec<Bind> = (0..8).map(|_| parse_bind_line(line).unwrap()).collect();
         let rendered = render_binds_conf(&dupes);
         assert_eq!(
@@ -1764,8 +1739,7 @@ env = FOO,bar
 
     #[test]
     fn conflicts_in_reports_cross_source_duplicates() {
-        // The exact scenario the plugin/focus clash hit: a binds.conf bind and a
-        // binds.d plugin bind on the same super+alt+k.
+        // A binds.conf bind and a binds.d fragment bind on the same super+alt+k.
         let sources = vec![
             (
                 "binds.conf".to_string(),
@@ -1774,8 +1748,8 @@ env = FOO,bar
                     .to_string(),
             ),
             (
-                "binds.d/plugins".to_string(),
-                "bind = super+alt,k,spawn,mshellctl plugin show-keys\n".to_string(),
+                "binds.d/extra".to_string(),
+                "bind = super+alt,k,spawn,kitty\n".to_string(),
             ),
         ];
         let c = conflicts_in(&sources);

@@ -11,7 +11,7 @@
 | `mandir-layouts` | Pure tiling layout algorithms (tile, scroller, grid, monocle, …) with snapshot tests | none (pure) |
 | `mctl` | Compositor IPC client + dispatch/action catalogue + `check-config`; generated action docs/completions | `mandir-config`, `mshell-ipc` |
 | `mshell` | GTK4 + Relm4 desktop shell binary: bars, menus, settings, dashboards, notifications, OSD, plugins | `mshell-crates/*` |
-| `mshell-crates/*` | ~35 helper crates: `mshell-frame` (bar strips/menus/widgets), `mshell-core` (app/IPC), `mshell-config` (schema + defaults), `mshell-style` (SCSS + matugen), `mshell-services`, `mshell-mandir-client`, `mshell-plugins` (declarative manager), etc. | GTK4 0.11, Relm4 0.11, gtk4-layer-shell 0.8, zbus 5 |
+| `mshell-crates/*` | ~35 helper crates: `mshell-frame` (bar strips/menus/widgets), `mshell-core` (app/IPC), `mshell-config` (schema + defaults), `mshell-style` (SCSS + matugen), `mshell-services`, `mshell-mandir-client`, etc. | GTK4 0.11, Relm4 0.11, gtk4-layer-shell 0.8, zbus 5 |
 | `mlogind`, `mgreet`, `mlock`, `mpower`, `mpicker`, `mwizard`, `start-mandir`, `mandir-portal`, `mscreenshot`, `mandir-fs`, `mandir-logging`, `mcal`, `mdots`, `mlayout`, `mvisual`, `mtm` | Session/login, greeter, lock screen, power, pickers, wizard, session launcher, portal, screenshot, filesystem helpers, logging, calendar, dots, monitor layouts, visual tooling, time tracking | shared crates + system libs (PAM/polkit/drm) |
 | `scripts/` | CI gates and smoke tests (build groups, design lint, panic ratchet, file-size, docs drift, install checks) | bash, python3 |
 | `nix/` | Flake package + NixOS/Home-Manager modules | nixpkgs, flake-parts |

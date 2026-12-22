@@ -4446,7 +4446,6 @@ version = "5.7.0"
 dependencies = [
  "figment",
  "mandir-fs",
- "mshell-plugins",
  "notify",
  "reactive_graph",
  "reactive_stores",
@@ -4480,7 +4479,6 @@ dependencies = [
  "mshell-mandir-client",
  "mshell-notification-popups",
  "mshell-osd",
- "mshell-plugins",
  "mshell-polkit",
  "mshell-process",
  "mshell-screenshot",
@@ -4530,7 +4528,6 @@ dependencies = [
  "mshell-mandir-client",
  "mshell-matugen",
  "mshell-osd",
- "mshell-plugins",
  "mshell-privileged",
  "mshell-process",
  "mshell-screenshot",
@@ -4720,19 +4717,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mshell-plugins"
-version = "5.7.0"
-dependencies = [
- "dirs",
- "keyring",
- "mshell-mandir-client",
- "serde",
- "thiserror 2.0.18",
- "toml",
- "tracing",
-]
-
-[[package]]
 name = "mshell-polkit"
 version = "5.7.0"
 dependencies = [
@@ -4852,7 +4836,6 @@ dependencies = [
  "mshell-logging",
  "mshell-mandir-client",
  "mshell-matugen",
- "mshell-plugins",
  "mshell-privileged",
  "mshell-process",
  "mshell-services",
@@ -4995,7 +4978,6 @@ dependencies = [
  "mctl",
  "mshell-cli-style",
  "mshell-ipc",
- "mshell-plugins",
  "mshell-privileged",
  "mshell-translate",
  "serde",

@@ -2,14 +2,13 @@
 //!
 //! Extracted from frame.rs: the self-less builders that spin up the bar and
 //! menu relm4 controllers (and translate their `*Output` messages back into
-//! `FrameInput`), the declarative-plugin menu content builder + per-plugin
-//! layout application, and the `add_to_stack` / `remove_from_stack` helpers
-//! that name-attach a widget into one of the eight positional `gtk::Stack`s.
+//! `FrameInput`), the custom-menu content builder, and the `add_to_stack` /
+//! `remove_from_stack` helpers that name-attach a widget into one of the eight
+//! positional `gtk::Stack`s.
 //!
 //! `pub(super)` because `Frame`'s own methods (the parent module) call these;
-//! kept as a child module so `Self`, `Frame`'s fields, the free helpers
-//! (`plugin_key_from_widget`, `position_from_kebab`) and
-//! every imported type resolve through `use super::*`.
+//! kept as a child module so `Self`, `Frame`'s fields, the free helper
+//! `use super::*`.
 
 use super::*;
 
@@ -106,13 +105,11 @@ impl Frame {
                 BarOutput::HostMonitorClicked => FrameInput::ToggleMenu(MenuId::HostMonitor),
                 BarOutput::AgentsClicked => FrameInput::ToggleMenu(MenuId::Agents),
                 BarOutput::NotesClicked => FrameInput::ToggleMenu(MenuId::Notes),
-                BarOutput::PluginMenuClicked {
-                    name,
+                BarOutput::CustomMenuClicked {
                     rows,
                     min_width,
                     max_height,
-                } => FrameInput::TogglePluginMenu {
-                    name,
+                } => FrameInput::ToggleCustomMenu {
                     rows,
                     min_width,
                     max_height,
@@ -146,70 +143,24 @@ impl Frame {
             })
     }
 
-    /// Apply a plugin's per-plugin panel layout (size + position) to the shared
-    /// plugin-menu surface before showing it. Read **fresh** from the plugin
-    /// store (keyed off the widget name) so a change just made in the gear takes
-    /// effect — the bar pill may still hold the value it was built with. Size
-    /// 0 = leave as-is; position re-anchors the menu between stacks.
-    pub(super) fn apply_plugin_layout(&mut self, widget_name: &str, widgets: &FrameWidgets) {
-        let Some(key) = plugin_key_from_widget(widget_name) else {
-            return;
-        };
-        let layout = mshell_plugins::PluginStore::new().load_state().panel(&key);
-        if layout.min_width > 0 {
-            self.plugin_panel_menu
-                .sender()
-                .send(MenuInput::SetMinimumWidth(layout.min_width))
-                .ok();
-        }
-        if layout.max_height > 0 {
-            self.plugin_panel_menu
-                .sender()
-                .send(MenuInput::SetMaximumHeight(layout.max_height))
-                .ok();
-        }
-        let new_pos = position_from_kebab(&layout.position);
-        if new_pos != self.plugin_panel_position {
-            let widget: Widget = self.plugin_panel_menu.widget().clone().upcast();
-            Self::remove_from_stack(widgets, &widget, &self.plugin_panel_position);
-            Self::add_to_stack(widgets, &widget, NPLUGIN_PANEL_MENU, &new_pos);
-            self.plugin_panel_position = new_pos;
-        }
-    }
-
-    /// Inverse of [`add_to_stack`](Self::add_to_stack): detach the menu from the
-    /// stack for `position` so it can be re-anchored elsewhere.
-    pub(super) fn remove_from_stack(widgets: &FrameWidgets, widget: &Widget, position: &Position) {
-        match position {
-            Position::Top => widgets.top_stack.remove(widget),
-            Position::Bottom => widgets.bottom_stack.remove(widget),
-            Position::Left => widgets.left_stack.remove(widget),
-            Position::Right => widgets.right_stack.remove(widget),
-            Position::TopLeft => widgets.top_left_stack.remove(widget),
-            Position::TopRight => widgets.top_right_stack.remove(widget),
-            Position::BottomLeft => widgets.bottom_left_stack.remove(widget),
-            Position::BottomRight => widgets.bottom_right_stack.remove(widget),
-        }
-    }
-
-    /// Build the content widget for a declarative plugin menu: a vertical list
-    /// of command-row buttons (icon + label). Clicking a row runs its `exec`
-    /// and closes the menu. Hosted in the first-class plugin menu surface.
-    pub(super) fn build_plugin_menu_content(
+    /// Build the content widget for a custom widget's dropdown menu: a vertical
+    /// list of command-row buttons (icon + label). Clicking a row runs its
+    /// `exec` and closes the menu.
+    pub(super) fn build_custom_menu_content(
         rows: &[CustomMenuRow],
         sender: &ComponentSender<Self>,
     ) -> Widget {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        list.add_css_class("plugin-menu-list");
+        list.add_css_class("custom-menu-list");
         for row in rows {
             let label = row.label.trim();
             if label.is_empty() && row.exec.trim().is_empty() {
                 continue;
             }
             let btn = gtk::Button::new();
-            btn.add_css_class("plugin-menu-row");
+            btn.add_css_class("custom-menu-row");
             if row.severity.trim() == "danger" {
-                btn.add_css_class("plugin-menu-row-danger");
+                btn.add_css_class("custom-menu-row-danger");
             }
             btn.set_has_frame(false);
             let hb = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -229,10 +180,9 @@ impl Frame {
             hb.append(&lbl);
             btn.set_child(Some(&hb));
             let cmd = row.exec.clone();
-            let env = row.secret_env.clone();
             let sender = sender.clone();
             btn.connect_clicked(move |_| {
-                crate::plugin_cmd::run_detached(&cmd, &env);
+                crate::custom_cmd::run_detached(&cmd);
                 sender.input(FrameInput::CloseMenus);
             });
             list.append(&btn);

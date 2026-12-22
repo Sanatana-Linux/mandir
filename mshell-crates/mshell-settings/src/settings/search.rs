@@ -167,7 +167,6 @@ pub(super) const PAGE_KEYWORDS: &[(&str, &str)] = &[
         "tiling layout",
         "tile tiling gaps layout window split master stack",
     ),
-    ("plugins", "plugin wasm extension addon"),
     (
         "default_apps",
         "default browser terminal editor mime handler email calendar files archive music video photos text code pdf document spreadsheet presentation torrent",
@@ -308,7 +307,6 @@ pub(super) const SEARCH_ALIASES: &[(&str, &str)] = &[
     ("launcher", "launcher"),
     ("menus", "menus"),
     ("network", "network"),
-    ("plugins", "plugins"),
     ("power", "power"),
     ("privacy", "privacy"),
     ("theme", "theme"),

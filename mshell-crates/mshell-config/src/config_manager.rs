@@ -31,9 +31,6 @@ pub fn config_manager() -> &'static ConfigManager {
 impl ConfigManager {
     fn new() -> Self {
         info!("Creating new ConfigManager");
-        // Plugin secrets are read off-thread (see plugin_bridge); once they
-        // are in, re-derive the plugin widgets with the real values.
-        crate::plugin_bridge::on_secrets_loaded(|| config_manager().refresh_plugin_widgets());
         let mut active_profile = read_active_profile_from_cache();
         // Drop a stale cached name whose profile file no longer exists. The
         // cache lives in ~/.cache/mshell, so it survives a `~/.config/mandir`
@@ -214,17 +211,13 @@ impl ConfigManager {
         // Snapshot current effective config and apply the mutation.
         let mut updated = self.config.read_untracked().clone();
         f(&mut updated);
-        // Plugin widgets are a derived layer (re-added on load); never write
-        // them into the user's profile.
-        crate::plugin_bridge::strip_plugin_widgets(&mut updated);
 
         // No-op guard: if the mutation left the effective config unchanged,
         // skip the persist + reload (and its "Config reloaded" log). Eagerly
         // built per-monitor widgets re-persist unchanged values at startup,
         // which otherwise triggers a YAML write + a full reparse each time —
         // the ~45 "Config reloaded" burst at login.
-        let mut baseline = self.config.read_untracked().clone();
-        crate::plugin_bridge::strip_plugin_widgets(&mut baseline);
+        let baseline = self.config.read_untracked().clone();
         if updated == baseline {
             return;
         }
@@ -252,7 +245,6 @@ impl ConfigManager {
             );
             self.degraded.notify_refused(&layer_path);
             drop(active);
-            crate::plugin_bridge::resync_plugin_widgets(&mut updated);
             self.config.patch(updated);
             return;
         }
@@ -268,15 +260,13 @@ impl ConfigManager {
         // persist thread with a short trailing debounce, so a slider drag is
         // one write of the final value instead of a serialise + two fsyncs
         // on the GTK thread per step. `flush()` (shutdown) writes anything
-        // still queued. Only the plugin-widget layer stripped above needs
-        // re-adding before the patch (a fresh load does the same).
+        // still queued.
         //
         // The `None` (default-layer) branch keeps its bootstrap behaviour:
         // write the default profile now, then make it active.
         if active.is_some() {
             drop(active);
             self.persister.schedule(layer_path, updated.clone());
-            crate::plugin_bridge::resync_plugin_widgets(&mut updated);
             self.config.patch(updated);
         } else {
             drop(active);
@@ -292,17 +282,6 @@ impl ConfigManager {
     /// profile file back).
     pub fn flush(&self) {
         self.persister.flush();
-    }
-
-    /// Re-derive the plugin-widget layer on the live config (after plugin
-    /// secrets arrive from the keyring). No file I/O beyond the plugin
-    /// manifests; patches only on a real change.
-    pub fn refresh_plugin_widgets(&self) {
-        let mut cfg = self.config.read_untracked().clone();
-        crate::plugin_bridge::resync_plugin_widgets(&mut cfg);
-        if cfg != *self.config.read_untracked() {
-            self.config.patch(cfg);
-        }
     }
 
     pub fn reload_config(&self) {

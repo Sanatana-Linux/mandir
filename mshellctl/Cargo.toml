@@ -21,7 +21,6 @@ mandir-logging = { path = "../mandir-logging" }
 mctl = { path = "../mctl" }
 mshell-cli-style.workspace = true
 mshell-ipc.workspace = true
-mshell-plugins.workspace = true
 mshell-privileged.workspace = true
 mshell-translate.workspace = true
 serde.workspace = true

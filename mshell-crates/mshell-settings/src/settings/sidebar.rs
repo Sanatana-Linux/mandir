@@ -227,11 +227,6 @@ pub(super) const SIDEBAR: &[SidebarEntry] = &[
         icon: "x-office-calendar-symbolic",
         label: "Calendar",
     },
-    Page {
-        route: "plugins",
-        icon: "application-x-addon-symbolic",
-        label: "Plugins",
-    },
     Section {
         name: "System",
         icon: "computer-symbolic",

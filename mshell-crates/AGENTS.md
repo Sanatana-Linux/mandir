@@ -15,7 +15,6 @@
 - mshell-crates/mshell-style/ — SCSS tokens/components compiled by grass, matugen palette
 - mshell-crates/mshell-core/ — shell app state, IPC handlers, per-monitor WindowGroup
 - mshell-crates/mshell-services/ and wayle-* wrappers — audio/network/bluetooth/battery/media
-- mshell-crates/mshell-plugins/ — declarative plugin manager
 
 ## For AI Agents
 - Bar frame invariants: `FrameSpacer` owns exclusive zone; `ReserveHeight { reserve, band, full }` drives band and reserve; hidden strips collapse to 1px so layer blur leaves no band; all-bar verbs act on every monitor frame.

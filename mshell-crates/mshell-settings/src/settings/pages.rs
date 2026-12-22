@@ -135,7 +135,6 @@ pub(super) fn build_top_page(route: &str) -> Option<BuiltPage> {
         "tiling_layout" => page!(TagLayoutSettingsModel => TagLayoutSettingsInit {}),
         "launcher" => page!(LauncherSettingsModel => LauncherSettingsInit {}),
         "bar" => page!(BarSettingsModel => BarSettingsInit {}),
-        "plugins" => page!(PluginsSettingsModel => PluginsSettingsInit {}),
         "menus" => page!(MenuSettingsModel => MenuSettingsInit {}),
         _ => return None,
     };

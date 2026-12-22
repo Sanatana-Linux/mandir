@@ -39,7 +39,6 @@ binary and several are **machine-written**. Do not move or merge across owners.
 | `conf.d/colors.conf` | mandir (sourced) | **matugen** (wallpaper palette) | no — regenerated |
 | `conf.d/taglayouts.conf` | mandir (sourced) | **mshell** (Settings → Tiling Layout) | tolerated |
 | `conf.d/mlayout.conf` | mandir (sourced) | `mlayout` (active-layout symlink → `../layouts/…`) | no — runtime state |
-| `binds.d/*.conf` | mandir (sourced) | **plugin manager** (plugin keybinds) | tolerated |
 | `layouts/layout_*.conf` | `mlayout` | `mlayout` (+ user-saved) | yes |
 
 `config.conf` also has one machine-writer of its own: `mctl config
@@ -52,8 +51,8 @@ rollback can clobber hand-edits made since the last successful boot or
 points at.
 
 Mandir's own `source`d fragments are grouped under `conf.d/` (matugen
-colors, mshell taglayouts, the mlayout active-layout symlink); plugin
-keybinds keep their own `binds.d/`; monitor-arrangement snapshots live in
+colors, mshell taglayouts, the mlayout active-layout symlink); extra bind
+fragments can live in `binds.d/`; monitor-arrangement snapshots live in
 `layouts/`. `config.conf` itself stays at the config-dir root (that's what
 `mandir -c` reads). `mlock.conf` / `mpower.toml` are
 **not** mandir config — they're separate tools' files that happen to share the
@@ -61,12 +60,10 @@ dir, so they stay at the root, not in `conf.d/`.
 | `mlock.conf` | `mlock` | user | yes |
 | `mpower.toml` | `mpower` | **mshell** (Settings → Power → Automatic Power Profile) + user | yes — re-read every tick |
 | `mshell/profiles/*.yaml` | mshell | **mshell** | tolerated |
-| `mshell/plugins.toml` | mshell | **mshell** (plugin manager) | no |
-| `mshell/plugins/<key>/` | mshell | **plugin manager** (install) | no |
 
 **Rule:** the file count reflects this multi-tool design. Reducing it by
 merging machine-written fragments into `config.conf` **breaks the writer**
-(matugen, mshell, the plugin manager hardcode their output paths). Don't.
+(matugen and mshell hardcode their output paths). Don't.
 
 ### Where `~/.config/mandir` really is
 
@@ -86,7 +83,6 @@ hand-roll `env::var("XDG_…")` — `scripts/design-lint.sh` L11 fails on it.
 source = conf.d/colors.conf       # matugen-written
 source = conf.d/taglayouts.conf   # mshell-written (Settings → Tiling Layout)
 source = conf.d/mlayout.conf      # mlayout active-layout symlink → ../layouts/
-source = binds.d/<plugin>.conf    # plugin-manager-written
 ```
 
 - **Machine-written fragments are append-or-overwrite targets for their tool.**
@@ -113,8 +109,7 @@ writes a `.conf`), do NOT reach into the compositor — they are separate worlds
    a background thread; mandir validates and keeps the old config on errors).
    Don't fork `mctl` for it (`mctl config reload` is not even a subcommand).
 
-Examples: `taglayouts.conf` (Tiling Layout), `binds.d/` (plugin keybinds),
-the Keybinds editor. This is the same rule DESIGN.md §8b states for Settings
+Examples: `taglayouts.conf` (Tiling Layout) and the Keybinds editor. This is the same rule DESIGN.md §8b states for Settings
 pages; shell-owned settings instead go through `config_manager()` (the
 reactive store), never a managed `.conf`.
 
@@ -180,7 +175,7 @@ Touch all four or the knob silently no-ops / fails validation:
   the next start, not on reload (the bug behind "Apply does nothing").
 - **Before adding a knob, check for an existing mechanism on the same axis.**
   Two ways to set one thing (e.g. `tagrule layout_name` vs `taglayout`, or the
-  reverted menu min/max vs auto vs plugin-panel min/max) need an explicit
+  reverted menu min/max vs auto) need an explicit
   precedence or they fight. Define it up front.
 
 ## 7. mlayout (monitor arrangement) convention
@@ -194,16 +189,6 @@ Touch all four or the knob silently no-ops / fails validation:
 - This is idiomatic — `mlayout.conf → layout_*.conf` is the design, not a
   redundant chain. Distinct from §6's *tiling* layout (`taglayout`), which is a
   different concept (per-tag tiling algorithm, not monitor arrangement).
-
-## 8. Plugin install = runtime files only
-
-Installed plugins live in `~/.config/mandir/mshell/plugins/<key>/`. The shell
-runs only the `manifest.toml`, the wasm `entry`, and any scripts/assets the
-manifest references (`*.sh`, `sounds/`, …). The install copy
-(`mshell-plugins/src/git.rs::copy_dir_all`) **skips plugin source** (`src/`,
-`Cargo.toml`/`lock`, `README`, `.gitignore`, `target/`, `.git`) — the source
-lives in the plugin repo, not the config dir. Keep it that way; don't
-reintroduce a whole-dir copy.
 
 ## 9. Settings pages: changed-settings + Defaults scope
 

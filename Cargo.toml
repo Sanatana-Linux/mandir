@@ -48,7 +48,6 @@ members = [
     "mshell-crates/mshell-matugen",
     "mshell-crates/mshell-notification-popups",
     "mshell-crates/mshell-osd",
-    "mshell-crates/mshell-plugins",
     "mshell-crates/mshell-polkit",
     "mshell-crates/mshell-privileged",
     "mshell-crates/mshell-process",
@@ -197,7 +196,7 @@ rayon = "1"
 # Filesystem / config / IPC plumbing
 dirs = "6"
 # Cross-platform keyring — Linux backend is the Secret Service (gnome-keyring
-# / kde-wallet). Used by mshell-plugins for `type = "secret"` settings, mcal
+# / kde-wallet). Used by mcal
 # for OAuth refresh tokens, and mshell-ai for the API key.
 #
 # keyring 4 moved the backends into separate store crates. The `v1` feature
@@ -294,7 +293,6 @@ mshell-mandir-client = { path = "mshell-crates/mshell-mandir-client" }
 mshell-matugen = { path = "mshell-crates/mshell-matugen" }
 mshell-notification-popups = { path = "mshell-crates/mshell-notification-popups" }
 mshell-osd = { path = "mshell-crates/mshell-osd" }
-mshell-plugins = { path = "mshell-crates/mshell-plugins" }
 mshell-polkit = { path = "mshell-crates/mshell-polkit" }
 mshell-privileged = { path = "mshell-crates/mshell-privileged" }
 mshell-process = { path = "mshell-crates/mshell-process" }

@@ -215,7 +215,6 @@ pub(crate) enum ShellInput {
     ToggleNotesMenu(Option<String>),
     /// Toggle an installed plugin's panel/menu by key (monitor, key). Generic
     /// — the frame resolves the key to the plugin's derived widget.
-    TogglePluginMenu(Option<String>, String),
     ToggleIpMenu(Option<String>),
     ToggleVpnIndicatorMenu(Option<String>),
     ToggleNetworkMenu(Option<String>),
@@ -969,11 +968,6 @@ impl Component for Shell {
             ShellInput::ToggleNotesMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::Notes));
-                }
-            }
-            ShellInput::TogglePluginMenu(monitor_name, key) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::TogglePluginByKey(key));
                 }
             }
             ShellInput::ToggleIpMenu(monitor_name) => {

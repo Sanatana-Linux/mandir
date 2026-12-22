@@ -477,13 +477,6 @@ _arguments "${_arguments_options[@]}" : \
 '::tab -- The tab to show:(today controls system tools)' \
 && ret=0
 ;;
-(plugin)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-':key -- The plugin key (its id, or a widget key):_default' \
-&& ret=0
-;;
 (translate)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -743,10 +736,6 @@ _arguments "${_arguments_options[@]}" : \
 esac
 ;;
 (mdash)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(plugin)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -2055,56 +2044,6 @@ _arguments "${_arguments_options[@]}" : \
         esac
     ;;
 esac
-;;
-(help)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-        esac
-    ;;
-esac
-;;
-        esac
-    ;;
-esac
-;;
-(plugin)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-":: :_mshellctl__subcmd__plugin_commands" \
-"*::: :->plugin" \
-&& ret=0
-
-    case $state in
-    (plugin)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-plugin-command-$line[1]:"
-        case $line[1] in
-            (list)
-_arguments "${_arguments_options[@]}" : \
-'--names[Print only the composite keys (machine-friendly)]' \
-'--enabled[Only show enabled plugins]' \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
-(help)
-_arguments "${_arguments_options[@]}" : \
-":: :_mshellctl__subcmd__plugin__subcmd__help_commands" \
-"*::: :->help" \
-&& ret=0
-
-    case $state in
-    (help)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-plugin-help-command-$line[1]:"
-        case $line[1] in
-            (list)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
 ;;
 (help)
 _arguments "${_arguments_options[@]}" : \
@@ -3825,10 +3764,6 @@ esac
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(plugin)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (translate)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -4336,26 +4271,6 @@ _arguments "${_arguments_options[@]}" : \
         esac
     ;;
 esac
-;;
-        esac
-    ;;
-esac
-;;
-(plugin)
-_arguments "${_arguments_options[@]}" : \
-":: :_mshellctl__subcmd__help__subcmd__plugin_commands" \
-"*::: :->plugin" \
-&& ret=0
-
-    case $state in
-    (plugin)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-help-plugin-command-$line[1]:"
-        case $line[1] in
-            (list)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
 ;;
         esac
     ;;
@@ -4933,7 +4848,6 @@ _mshellctl_commands() {
 'wizard:Open the in-shell setup wizard (a layer-shell menu)' \
 'wallpaper:Cycle the wallpaper — next, previous, or random' \
 'theme:Colour scheme — list, show, or switch the active scheme live (the same picker as Settings → Theme → Color Scheme; no restart)' \
-'plugin:Manage installed plugins' \
 'screenshot:Capture a screenshot — region / window / output / full, delivered to file + clipboard (or \`--copy\` / \`--save\` / \`--edit\`). Drives the shell'\''s own screenshot engine (same path as the screenshot menu)' \
 'screenrecord:Screen recording — start / stop / toggle. Drives the shell'\''s own recording engine (same as the screenshot menu'\''s recording section)' \
 'clipboard:Clipboard history — list / copy / pin / delete / clear / wipe. Drives the same store as \`mshellctl menu clipboard\`' \
@@ -5641,7 +5555,6 @@ _mshellctl__subcmd__help_commands() {
 'wizard:Open the in-shell setup wizard (a layer-shell menu)' \
 'wallpaper:Cycle the wallpaper — next, previous, or random' \
 'theme:Colour scheme — list, show, or switch the active scheme live (the same picker as Settings → Theme → Color Scheme; no restart)' \
-'plugin:Manage installed plugins' \
 'screenshot:Capture a screenshot — region / window / output / full, delivered to file + clipboard (or \`--copy\` / \`--save\` / \`--edit\`). Drives the shell'\''s own screenshot engine (same path as the screenshot menu)' \
 'screenrecord:Screen recording — start / stop / toggle. Drives the shell'\''s own recording engine (same as the screenshot menu'\''s recording section)' \
 'clipboard:Clipboard history — list / copy / pin / delete / clear / wipe. Drives the same store as \`mshellctl menu clipboard\`' \
@@ -6183,7 +6096,6 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
 'mdash:Toggle the mdash dashboard — greeting header, status strip and the Today / Controls / System / Tools tabs. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
-'plugin:Toggle an installed plugin'\''s panel/menu by key — e.g. \`menu plugin assistant\` or \`menu plugin mullvad\`. Generic\: works for any plugin that ships a panel or a \`\[\[widget.menu\]\]\`, with no per-plugin code (the key matches the plugin id or a widget key)' \
 'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \
@@ -6359,11 +6271,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__notifications__subcmd__dnd_comma
 _mshellctl__subcmd__help__subcmd__menu__subcmd__notifications__subcmd__read_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu notifications read commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__plugin_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__plugin_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu plugin commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__podman_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__podman_commands() {
@@ -6637,18 +6544,6 @@ _mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper__subcmd__start_command
 _mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper__subcmd__stop_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help play wallpaper stop commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__plugin_commands] )) ||
-_mshellctl__subcmd__help__subcmd__plugin_commands() {
-    local commands; commands=(
-'list:List installed plugins with their version, enabled state, keybinds. \`--names\` prints just the composite keys, one per line — useful for shell completions' \
-    )
-    _describe -t commands 'mshellctl help plugin commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__plugin__subcmd__list_commands] )) ||
-_mshellctl__subcmd__help__subcmd__plugin__subcmd__list_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help plugin list commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__pomodoro_commands] )) ||
 _mshellctl__subcmd__help__subcmd__pomodoro_commands() {
@@ -7455,7 +7350,6 @@ _mshellctl__subcmd__menu_commands() {
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
 'mdash:Toggle the mdash dashboard — greeting header, status strip and the Today / Controls / System / Tools tabs. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
-'plugin:Toggle an installed plugin'\''s panel/menu by key — e.g. \`menu plugin assistant\` or \`menu plugin mullvad\`. Generic\: works for any plugin that ships a panel or a \`\[\[widget.menu\]\]\`, with no per-plugin code (the key matches the plugin id or a widget key)' \
 'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \
@@ -7599,7 +7493,6 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
 'mdash:Toggle the mdash dashboard — greeting header, status strip and the Today / Controls / System / Tools tabs. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
-'plugin:Toggle an installed plugin'\''s panel/menu by key — e.g. \`menu plugin assistant\` or \`menu plugin mullvad\`. Generic\: works for any plugin that ships a panel or a \`\[\[widget.menu\]\]\`, with no per-plugin code (the key matches the plugin id or a widget key)' \
 'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \
@@ -7781,11 +7674,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__notifications__subcmd__dnd_comma
 _mshellctl__subcmd__menu__subcmd__help__subcmd__notifications__subcmd__read_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help notifications read commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__plugin_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__plugin_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help plugin commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__podman_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__podman_commands() {
@@ -8019,11 +7907,6 @@ _mshellctl__subcmd__menu__subcmd__notifications__subcmd__help__subcmd__read_comm
 _mshellctl__subcmd__menu__subcmd__notifications__subcmd__read_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu notifications read commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__plugin_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__plugin_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu plugin commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__podman_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__podman_commands() {
@@ -8543,37 +8426,6 @@ _mshellctl__subcmd__play__subcmd__wallpaper__subcmd__start_commands() {
 _mshellctl__subcmd__play__subcmd__wallpaper__subcmd__stop_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl play wallpaper stop commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__plugin_commands] )) ||
-_mshellctl__subcmd__plugin_commands() {
-    local commands; commands=(
-'list:List installed plugins with their version, enabled state, keybinds. \`--names\` prints just the composite keys, one per line — useful for shell completions' \
-'help:Print this message or the help of the given subcommand(s)' \
-    )
-    _describe -t commands 'mshellctl plugin commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__plugin__subcmd__help_commands] )) ||
-_mshellctl__subcmd__plugin__subcmd__help_commands() {
-    local commands; commands=(
-'list:List installed plugins with their version, enabled state, keybinds. \`--names\` prints just the composite keys, one per line — useful for shell completions' \
-'help:Print this message or the help of the given subcommand(s)' \
-    )
-    _describe -t commands 'mshellctl plugin help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__plugin__subcmd__help__subcmd__help_commands] )) ||
-_mshellctl__subcmd__plugin__subcmd__help__subcmd__help_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl plugin help help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__plugin__subcmd__help__subcmd__list_commands] )) ||
-_mshellctl__subcmd__plugin__subcmd__help__subcmd__list_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl plugin help list commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__plugin__subcmd__list_commands] )) ||
-_mshellctl__subcmd__plugin__subcmd__list_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl plugin list commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__pomodoro_commands] )) ||
 _mshellctl__subcmd__pomodoro_commands() {

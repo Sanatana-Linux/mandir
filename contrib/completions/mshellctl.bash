@@ -88,9 +88,6 @@ _mshellctl() {
             mshellctl,play)
                 cmd="mshellctl__subcmd__play"
                 ;;
-            mshellctl,plugin)
-                cmd="mshellctl__subcmd__plugin"
-                ;;
             mshellctl,pomodoro)
                 cmd="mshellctl__subcmd__pomodoro"
                 ;;
@@ -517,9 +514,6 @@ _mshellctl() {
             mshellctl__subcmd__help,play)
                 cmd="mshellctl__subcmd__help__subcmd__play"
                 ;;
-            mshellctl__subcmd__help,plugin)
-                cmd="mshellctl__subcmd__help__subcmd__plugin"
-                ;;
             mshellctl__subcmd__help,pomodoro)
                 cmd="mshellctl__subcmd__help__subcmd__pomodoro"
                 ;;
@@ -838,9 +832,6 @@ _mshellctl() {
             mshellctl__subcmd__help__subcmd__menu,notifications)
                 cmd="mshellctl__subcmd__help__subcmd__menu__subcmd__notifications"
                 ;;
-            mshellctl__subcmd__help__subcmd__menu,plugin)
-                cmd="mshellctl__subcmd__help__subcmd__menu__subcmd__plugin"
-                ;;
             mshellctl__subcmd__help__subcmd__menu,podman)
                 cmd="mshellctl__subcmd__help__subcmd__menu__subcmd__podman"
                 ;;
@@ -987,9 +978,6 @@ _mshellctl() {
                 ;;
             mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper,stop)
                 cmd="mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper__subcmd__stop"
-                ;;
-            mshellctl__subcmd__help__subcmd__plugin,list)
-                cmd="mshellctl__subcmd__help__subcmd__plugin__subcmd__list"
                 ;;
             mshellctl__subcmd__help__subcmd__power,auto)
                 cmd="mshellctl__subcmd__help__subcmd__power__subcmd__auto"
@@ -1393,9 +1381,6 @@ _mshellctl() {
             mshellctl__subcmd__menu,notifications)
                 cmd="mshellctl__subcmd__menu__subcmd__notifications"
                 ;;
-            mshellctl__subcmd__menu,plugin)
-                cmd="mshellctl__subcmd__menu__subcmd__plugin"
-                ;;
             mshellctl__subcmd__menu,podman)
                 cmd="mshellctl__subcmd__menu__subcmd__podman"
                 ;;
@@ -1536,9 +1521,6 @@ _mshellctl() {
                 ;;
             mshellctl__subcmd__menu__subcmd__help,notifications)
                 cmd="mshellctl__subcmd__menu__subcmd__help__subcmd__notifications"
-                ;;
-            mshellctl__subcmd__menu__subcmd__help,plugin)
-                cmd="mshellctl__subcmd__menu__subcmd__help__subcmd__plugin"
                 ;;
             mshellctl__subcmd__menu__subcmd__help,podman)
                 cmd="mshellctl__subcmd__menu__subcmd__help__subcmd__podman"
@@ -1851,18 +1833,6 @@ _mshellctl() {
                 ;;
             mshellctl__subcmd__play__subcmd__wallpaper__subcmd__help,stop)
                 cmd="mshellctl__subcmd__play__subcmd__wallpaper__subcmd__help__subcmd__stop"
-                ;;
-            mshellctl__subcmd__plugin,help)
-                cmd="mshellctl__subcmd__plugin__subcmd__help"
-                ;;
-            mshellctl__subcmd__plugin,list)
-                cmd="mshellctl__subcmd__plugin__subcmd__list"
-                ;;
-            mshellctl__subcmd__plugin__subcmd__help,help)
-                cmd="mshellctl__subcmd__plugin__subcmd__help__subcmd__help"
-                ;;
-            mshellctl__subcmd__plugin__subcmd__help,list)
-                cmd="mshellctl__subcmd__plugin__subcmd__help__subcmd__list"
                 ;;
             mshellctl__subcmd__power,auto)
                 cmd="mshellctl__subcmd__power__subcmd__auto"
@@ -2297,7 +2267,7 @@ _mshellctl() {
 
     case "${cmd}" in
         mshellctl)
-            opts="-h -V --help --version quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme plugin screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
+            opts="-h -V --help --version quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -3841,7 +3811,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__help)
-            opts="quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme plugin screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
+            opts="quit inspect set-wallpaper menu bar hidden-bar custom-refresh audio bluetooth media brightness log dock lock session notification settings wizard wallpaper theme screenshot screenrecord clipboard translate qr toast gamemode pomodoro timer sleep-timer eyecare calendar power ufw layout osk color play doctor completions help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -4975,7 +4945,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__help__subcmd__menu)
-            opts="app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all"
+            opts="app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash translate color-picker close-all"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -5439,20 +5409,6 @@ _mshellctl() {
         mshellctl__subcmd__help__subcmd__menu__subcmd__notifications__subcmd__read)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 5 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__menu__subcmd__plugin)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
             fi
@@ -6125,34 +6081,6 @@ _mshellctl() {
         mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper__subcmd__stop)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 5 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__plugin)
-            opts="list"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__help__subcmd__plugin__subcmd__list)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
             fi
@@ -7943,7 +7871,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__menu)
-            opts="-h --help app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all help"
+            opts="-h --help app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash translate color-picker close-all help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -8213,7 +8141,7 @@ _mshellctl() {
             return 0
             ;;
         mshellctl__subcmd__menu__subcmd__help)
-            opts="app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash plugin translate color-picker close-all help"
+            opts="app-launcher clipboard clock notifications screenshot wallpaper ufw privacy bluetooth cpu-dashboard audio-dashboard valent keep-awake mandir-layout weather keybinds alarm-clock control-center ssh-sessions usb shelf storage flatpak-background downloads screen-time discord-voice crashes dns ai podman github host-monitor agents qr notes ip vpn-indicator network power media-player lyrics session mdash translate color-picker close-all help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -8691,20 +8619,6 @@ _mshellctl() {
         mshellctl__subcmd__menu__subcmd__help__subcmd__notifications__subcmd__read)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 5 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__menu__subcmd__help__subcmd__plugin)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
             fi
@@ -9307,20 +9221,6 @@ _mshellctl() {
         mshellctl__subcmd__menu__subcmd__notifications__subcmd__read)
             opts="-h --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__menu__subcmd__plugin)
-            opts="-h --help <KEY>"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
             fi
@@ -10601,76 +10501,6 @@ _mshellctl() {
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__plugin)
-            opts="-h --help list help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__plugin__subcmd__help)
-            opts="list help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__plugin__subcmd__help__subcmd__help)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__plugin__subcmd__help__subcmd__list)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 4 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
-        mshellctl__subcmd__plugin__subcmd__list)
-            opts="-h --names --enabled --help"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
                 *)
                     COMPREPLY=()
                     ;;

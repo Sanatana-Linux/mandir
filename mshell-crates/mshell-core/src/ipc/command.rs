@@ -77,8 +77,6 @@ pub(super) enum IPCCommand {
     Lyrics,
     Mdash,
     MdashTab(mshell_config::schema::dashboard::DashboardTab),
-    /// Toggle an installed plugin's panel/menu by key (generic — any plugin).
-    PluginMenu(String),
     CloseAllMenus,
     VolumeUp,
     VolumeDown,

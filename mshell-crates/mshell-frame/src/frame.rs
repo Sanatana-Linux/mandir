@@ -22,6 +22,7 @@ use mshell_config::schema::config::CustomMenuRow;
 mod bar_visibility;
 /// Self-less controller/content builders + GTK-stack attach/detach helpers.
 mod build;
+mod custom_menu;
 mod effects;
 mod hooks;
 mod input;
@@ -30,7 +31,6 @@ mod layout;
 mod menu_id;
 mod menu_state;
 mod pieces;
-mod plugins;
 mod signals;
 mod strips;
 pub use input::*;
@@ -88,14 +88,11 @@ pub struct Frame {
     /// effects, and one `Frame` exists per monitor, so building all 36 eagerly
     /// in `init` attached ~108 GLib sources per monitor to the main loop for
     /// surfaces most sessions never open. A name is absent until first toggled.
-    /// Screenshare + the plugin panel below stay eager (bespoke open paths).
+    /// Screenshare + the custom menu below stay eager (bespoke open paths).
     menus: std::collections::HashMap<&'static str, Controller<MenuModel>>,
     screenshare_menu: Controller<MenuModel>,
-    /// First-class menu hosting whichever declarative plugin menu is opened.
-    plugin_panel_menu: Controller<MenuModel>,
-    /// Which screen edge the plugin-panel menu is currently anchored to, so a
-    /// per-plugin position change can re-anchor it (move it between stacks).
-    plugin_panel_position: Position,
+    /// First-class menu hosting a custom widget's dropdown command rows.
+    custom_menu: Controller<MenuModel>,
     /// Settings panel — uses its own dedicated model (not
     /// `MenuModel`) because its content is a custom sidebar +
     /// stack rather than the generic menu-widget pipeline.
@@ -561,11 +558,11 @@ impl Component for Frame {
         // The 36 uniform [`MenuId`] menus are no longer built here: each is
         // deferred to first open via [`ensure_menu_built`], keyed into the
         // `menus` map. Only the two bespoke surfaces stay eager — screenshare
-        // (answers a portal reply channel) and the plugin panel (owns re-anchor
-        // position state consulted even while no plugin menu is open).
+        // (answers a portal reply channel) and the custom menu (owns re-anchor
+        // position state consulted even while no custom menu is open).
         let screenshare_menu =
             Self::build_menu(&sender, MenuType::HyprlandScreenshare, monitor_name.clone());
-        let plugin_panel_menu = Self::build_menu(&sender, MenuType::PluginPanel, monitor_name);
+        let custom_menu = Self::build_menu(&sender, MenuType::CustomMenu, monitor_name);
 
         // Settings doesn't go through `build_menu` because its content
         // isn't a list of `MenuWidget`s — it's a custom sidebar + stack
@@ -641,13 +638,7 @@ impl Component for Frame {
             bottom_spacer,
             menus: std::collections::HashMap::new(),
             screenshare_menu,
-            plugin_panel_menu,
-            plugin_panel_position: mshell_config::config_manager::config_manager()
-                .config()
-                .menus()
-                .plugin_panel_menu()
-                .position()
-                .get_untracked(),
+            custom_menu,
             settings_menu: None,
             pending_kbd_mode: std::rc::Rc::new(std::cell::RefCell::new(None)),
             pending_kbd_mode_timeout: std::rc::Rc::new(std::cell::RefCell::new(None)),
@@ -748,16 +739,12 @@ impl Component for Frame {
                     MenuInput::MdashSelectTab { tab, was_open }
                 });
             }
-            FrameInput::TogglePluginMenu {
-                name,
+            FrameInput::ToggleCustomMenu {
                 rows,
-                min_width: _,
-                max_height: _,
+                min_width,
+                max_height,
             } => {
-                self.toggle_plugin_menu(name, rows, widgets, &sender, root);
-            }
-            FrameInput::TogglePluginByKey(key) => {
-                Self::toggle_plugin_by_key(key, &sender);
+                self.toggle_custom_menu(rows, min_width, max_height, widgets, &sender, root);
             }
             FrameInput::ToggleSettingsMenu => {
                 self.ensure_settings_built(widgets);

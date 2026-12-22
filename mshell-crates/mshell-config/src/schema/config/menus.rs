@@ -120,17 +120,15 @@ pub struct Menus {
     /// content is a single `MandirLayout` widget rendering a
     /// vertical list of compositor layouts.
     pub mandir_layout_menu: Menu,
-    /// First-class surface for declarative plugin menus. One menu hosts
-    /// whichever plugin menu is opened (by key), so an installed plugin's menu
-    /// is as position/size-configurable as any built-in menu. Default-on-missing
-    /// so older YAML parses.
-    #[serde(default = "default_plugin_panel_menu")]
-    pub plugin_panel_menu: Menu,
+    /// First-class surface for custom-widget dropdown menus (`[[widget.menu]]`
+    /// command rows). Default-on-missing so older YAML parses.
+    #[serde(default = "default_custom_menu")]
+    pub custom_menu: Menu,
     pub left_menu_expansion_type: VerticalMenuExpansion,
     pub right_menu_expansion_type: VerticalMenuExpansion,
 }
 
-pub(super) fn default_plugin_panel_menu() -> Menu {
+pub(super) fn default_custom_menu() -> Menu {
     Menu {
         position: Position::TopRight,
         // Content is injected by the frame, not config widgets.
@@ -676,7 +674,7 @@ impl Default for Menus {
             vpn_indicator_menu: default_vpn_indicator_menu(),
             translate_menu: default_translate_menu(),
             color_picker_menu: default_color_picker_menu(),
-            plugin_panel_menu: default_plugin_panel_menu(),
+            custom_menu: default_custom_menu(),
             media_player_menu: Menu {
                 position: Position::TopRight,
                 widgets: vec![MenuWidget::MediaPlayer],

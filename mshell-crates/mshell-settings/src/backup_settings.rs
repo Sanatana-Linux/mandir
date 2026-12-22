@@ -4,7 +4,7 @@
 //!   `config_manager` already maintains (`~/.config/mandir/mshell/profiles/`).
 //! - **Export** — bundle the live config into a portable `.tar.gz`: the shell
 //!   profiles **and** the compositor's hand-edited `config.conf` + `binds.conf`
-//!   (machine-generated fragments — colours, plugin binds — regenerate
+//!   (machine-generated fragments like colours regenerate
 //!   themselves and are left out).
 //! - **Import** — restore a bundle: files are copied **through** any dotfiles
 //!   symlink (so a symlinked `config.conf` keeps its link), then the shell

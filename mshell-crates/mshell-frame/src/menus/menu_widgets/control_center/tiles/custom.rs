@@ -95,7 +95,7 @@ async fn probe_state(cfg: &CustomShortcutTile) -> Option<Option<(bool, String)>>
     if cmd.is_empty() {
         return None;
     }
-    let run = crate::plugin_cmd::shell(cmd, &[])
+    let run = crate::custom_cmd::shell(cmd)
         .stdin(std::process::Stdio::null())
         .kill_on_drop(true)
         .output();
@@ -127,7 +127,7 @@ pub(super) fn click(sender: &ComponentSender<ControlCenterTilesModel>) {
         mshell_settings::open_settings_at_section("widgets/control_center");
         return;
     }
-    crate::plugin_cmd::run_detached(&cfg.command, &[]);
+    crate::custom_cmd::run_detached(&cfg.command);
     refresh(sender, true);
 }
 

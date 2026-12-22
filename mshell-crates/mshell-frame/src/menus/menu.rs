@@ -181,9 +181,9 @@ pub(crate) enum MenuType {
     /// Audio Route picker — the Audio Route bar pill's right-click
     /// surface. Lists every routable output so the user can jump
     /// straight to one (left-click on the pill cycles instead).
-    /// First-class surface for a declarative plugin menu. Content is injected
-    /// from the frame via [`MenuInput::SetExternalContent`].
-    PluginPanel,
+    /// First-class surface for a custom widget's dropdown menu. Content is
+    /// injected from the frame via [`MenuInput::SetExternalContent`].
+    CustomMenu,
 }
 
 pub(crate) struct MenuModel {
@@ -234,7 +234,7 @@ pub(crate) struct MenuModel {
     /// config-driven `widget_kinds`. Screenshare can't do this (it must
     /// exist before the portal reply lands), so it stays eager.
     lazy_wizard: bool,
-    /// `true` for the plugin-panel menu: `maximum_height` then SETS a fixed
+    /// `true` for a fixed-height menu: `maximum_height` then SETS a fixed
     /// content height (min == max), not just a cap — so the gear's height
     /// control actually resizes the surface instead of only clamping a tall
     /// one. Other menus keep grow-to-fit.
@@ -258,7 +258,7 @@ pub(crate) enum MenuInput {
     SetMinimumWidth(i32),
     SetMaximumHeight(i32),
     /// Replace the menu's content with a single externally-built widget — used
-    /// by the `PluginPanel` menu, whose declarative rows the frame builds.
+    /// by the `CustomMenu` menu, whose rows the frame builds.
     SetExternalContent(gtk::Widget),
     AddHyprlandScreenshareWidget,
     ForwardHyprlandScreenshareReply(tokio::sync::oneshot::Sender<String>, String),
@@ -370,9 +370,9 @@ impl Component for MenuModel {
             set_css_classes: &["menu-scroll-window"],
             set_vscrollbar_policy: gtk::PolicyType::Automatic,
             set_hscrollbar_policy: gtk::PolicyType::Never,
-            // The plugin panel hosts selectable text (chat bubbles); kinetic
-            // scrolling would steal the click-drag and scroll instead of
-            // selecting. Disable it there so drag-select + Ctrl+C works.
+            // Fixed-height menus host selectable text; kinetic scrolling
+            // would steal the click-drag and scroll instead of selecting.
+            // Disable it there so drag-select + Ctrl+C works.
             set_kinetic_scrolling: !model.fixed_height,
             set_propagate_natural_height: true,
             // Pin the viewport to exactly `minimum_width` on both
@@ -739,11 +739,11 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, mandir_layout_menu);
                 effect_max_height!(effects, base_config, sender, mandir_layout_menu);
             }
-            MenuType::PluginPanel => {
-                css_class = "plugin-panel-menu".to_string();
+            MenuType::CustomMenu => {
+                css_class = "custom-menu".to_string();
                 // No SetWidget — content is injected via SetExternalContent.
-                effect_min_width!(effects, base_config, sender, plugin_panel_menu);
-                effect_max_height!(effects, base_config, sender, plugin_panel_menu);
+                effect_min_width!(effects, base_config, sender, custom_menu);
+                effect_max_height!(effects, base_config, sender, custom_menu);
             }
         }
 
@@ -777,10 +777,10 @@ impl Component for MenuModel {
             // (min == max, only when `maximum_height > 0`) makes the configured
             // size a real target the content fills/scrolls within — so the
             // Settings → Widgets size knobs actually resize these menus (AI chat,
-            // the plugin panel).
+            // the custom menu).
             fixed_height: matches!(
                 params.menu_type,
-                MenuType::PluginPanel
+                MenuType::CustomMenu
                     | MenuType::Wizard
                     | MenuType::Ai
                     | MenuType::AppLauncher
@@ -1381,7 +1381,7 @@ impl Debug for MenuModel {
 /// horizontal axis ignores the child's natural width only when both are
 /// equal). Height caps at `maximum_height` (0 → -1 = no cap);
 /// `fixed_height` additionally pins the *minimum* content height so the
-/// plugin panel gets a fixed surface rather than just a scroll cap.
+/// custom menu gets a fixed surface rather than just a scroll cap.
 ///
 /// Each axis drops its floor to `-1` before setting the new pair, so no
 /// transient state ever has `min > max` — safe whether the value grew
