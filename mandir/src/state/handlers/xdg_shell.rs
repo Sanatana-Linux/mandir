@@ -537,10 +537,13 @@ impl XdgShellHandler for MandirState {
     fn maximize_request(&mut self, toplevel: ToplevelSurface) {
         // mandir doesn't have a separate maximized-vs-tiled state
         // (we're a tiling compositor — the layout drives sizing).
-        // Treat maximize the same as fullscreen so apps like
-        // gnome-calculator / pavucontrol get the screen-filling
-        // behaviour they expect from `set_maximized`. Better than
-        // smithay's default of "configure with no state change".
+        // A tiled client that asks to maximize is promoted to work-area
+        // fullscreen so apps like browsers get the behaviour they expect
+        // from `set_maximized`. A FLOATING client is not: dialogs and
+        // utility windows (pavucontrol, calculators, file choosers) ask
+        // for maximize on their own and used to cover the whole screen.
+        // They stay at their floating geometry; we only acknowledge the
+        // state bit so they stop requesting.
         let wl_surf = toplevel.wl_surface().clone();
         let Some(idx) = self
             .clients
@@ -550,6 +553,14 @@ impl XdgShellHandler for MandirState {
             toplevel.send_configure();
             return;
         };
+        if self.clients[idx].is_floating {
+            use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
+            toplevel.with_pending_state(|state| {
+                state.states.set(xdg_toplevel::State::Maximized);
+            });
+            toplevel.send_configure();
+            return;
+        }
         self.set_client_fullscreen(idx, true);
     }
 
@@ -572,6 +583,17 @@ impl XdgShellHandler for MandirState {
             toplevel.send_configure();
             return;
         };
+        if self.clients[idx].is_floating {
+            // Mirror maximize_request: a floating client only gets the
+            // state bit cleared, never a fullscreen exit that would
+            // rearrange it as a tile.
+            use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
+            toplevel.with_pending_state(|state| {
+                state.states.unset(xdg_toplevel::State::Maximized);
+            });
+            toplevel.send_configure();
+            return;
+        }
         self.set_client_fullscreen(idx, false);
     }
 }
