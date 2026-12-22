@@ -27,7 +27,7 @@ Project-specific rules for the Nix flake, dev shell, and build tooling.
 - `scripts/test-panic-baseline-guard.sh`, `scripts/panic-ratchet.sh`
 - `scripts/test-file-size-gate.sh`, `scripts/file-size-gate.sh`
 - `bash -n install.sh`, install/retirement script tests
-- `cargo build --locked -p mctl -p mshellctl -p mdots`
+- `cargo build --locked -p mctl -p mshellctl`
 - `./contrib/completions/generate.sh --check`
 - `mctl check-config --strict --config mandir/src/config.example.conf`
 - `cargo test --workspace --locked`

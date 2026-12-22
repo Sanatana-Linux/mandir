@@ -159,10 +159,6 @@ impl Roots {
         self.home.join(".icons").join("default")
     }
 
-    pub(crate) fn mdots_env(&self) -> PathBuf {
-        self.home.join(".mdots").join("environment")
-    }
-
     pub(crate) fn kcminputrc(&self) -> PathBuf {
         self.config_home.join("kcminputrc")
     }
@@ -210,28 +206,6 @@ pub(crate) enum Step {
     /// Left alone on purpose (the reason is shown).
     Skipped(String),
     Failed(String),
-}
-
-/// `text` (a shell env file of `export KEY="value"` lines) with each
-/// `(key, value)` set: an existing `export KEY=` / `KEY=` line is replaced,
-/// a missing one appended.
-pub(crate) fn set_env_exports(text: &str, pairs: &[(&str, &str)]) -> String {
-    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
-    for (key, value) in pairs {
-        let new = format!("export {key}=\"{value}\"");
-        let hit = lines.iter_mut().find(|l| {
-            let t = l.trim_start();
-            let t = t.strip_prefix("export ").unwrap_or(t).trim_start();
-            t.strip_prefix(key).is_some_and(|r| r.starts_with('='))
-        });
-        match hit {
-            Some(line) => *line = new,
-            None => lines.push(new),
-        }
-    }
-    let mut out = lines.join("\n");
-    out.push('\n');
-    out
 }
 
 /// `text` (an `environment.d` file of `KEY=value` lines) with the value of

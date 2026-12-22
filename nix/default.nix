@@ -144,7 +144,7 @@ in
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
         -p mandir -p start-mandir \
         -p mctl -p mlock -p mlayout -p mscreenshot -p mvisual -p mlogind -p mpower \
-        -p mdots -p mcal -p mtm
+        -p mcal
       # mshell runs its root helper by absolute path, and the polkit policy
       # names the same one: point both at the store, not /usr/lib/mshell.
       export MSHELL_PRIVILEGED_HELPER="$out/lib/mshell/mshell-privileged"
@@ -167,7 +167,7 @@ in
       for bin in \
           mandir start-mandir \
           mctl mlock mlayout mscreenshot mvisual mlogind mgreet mpower \
-          mshell mshellctl mshellshare mpicker mkeys mdots mcal mtm; do
+          mshell mshellctl mshellshare mpicker mkeys mcal; do
         install -Dm755 "$rel/$bin" "$out/bin/$bin"
       done
       install -Dm755 "$rel/mandir-portal" "$out/lib/mandir/mandir-portal"
@@ -234,7 +234,7 @@ in
 
       # Man pages, completions, examples, licenses.
       install -Dm644 -t "$out/share/man/man1" man/*.1
-      for tool in mctl mshellctl mdots; do
+      for tool in mctl mshellctl; do
         install -Dm644 "contrib/completions/$tool.bash" "$out/share/bash-completion/completions/$tool"
         install -Dm644 "contrib/completions/_$tool" "$out/share/zsh/site-functions/_$tool"
         install -Dm644 "contrib/completions/$tool.fish" "$out/share/fish/vendor_completions.d/$tool.fish"

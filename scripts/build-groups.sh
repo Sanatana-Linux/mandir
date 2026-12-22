@@ -22,7 +22,7 @@
 # builds the argument list itself, so the caller's shell never word-splits it.
 set -euo pipefail
 
-compositor="mandir start-mandir mctl mlock mlayout mscreenshot mvisual mlogind mpower mdots mcal mtm"
+compositor="mandir start-mandir mctl mlock mlayout mscreenshot mvisual mlogind mpower mcal"
 shell="mshell mshellctl mshellshare mpicker mkeys mgreet mandir-portal mshell-privileged"
 
 names() { printf '%s\n' compositor shell; }

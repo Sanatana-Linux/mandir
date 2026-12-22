@@ -12,8 +12,6 @@
 //! | `~/.icons/default/index.theme` | `Inherits` | libXcursor's fallback: X11 / XWayland and Qt apps without the env |
 //! | systemd + D-Bus activation environment | `XCURSOR_THEME` / `XCURSOR_SIZE` | Qt, Electron, apps started by D-Bus / systemd |
 //!
-//! These are the same places `mdots`' theming (`apply_cursor_theme`,
-//! `apply_gtk_settings`, `apply_environment_vars`) writes.
 
 use crate::theme_files::ini_value;
 use std::path::PathBuf;
@@ -79,8 +77,6 @@ pub(crate) enum Place {
     SessionEnv,
     /// KDE's `kcminputrc` (written only when it exists).
     Kde,
-    /// mdots' `~/.mdots/environment` (written only when it exists).
-    ShellEnv,
 }
 
 impl Place {
@@ -93,7 +89,6 @@ impl Place {
             Self::XDefault => "X11 / XWayland default (~/.icons/default)",
             Self::SessionEnv => "session environment (XCURSOR_*)",
             Self::Kde => "KDE (kcminputrc)",
-            Self::ShellEnv => "shell environment (~/.mdots/environment)",
         }
     }
 }

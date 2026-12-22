@@ -19,7 +19,7 @@ Several artifacts are generated and drift-gated; update them when the source cha
 | Change | Regenerate / verify |
 |--------|---------------------|
 | Action catalogue / bind docs / man pages | `MANDIR_BLESS_DOCS=1 cargo test -q -p mctl --lib actions::tests::docs_embed_the_current_action_reference`; run `cargo test -q -p mctl --lib actions::tests::docs_embed_the_current_action_reference` un-blessed to confirm |
-| Completions / mdots man page | `./contrib/completions/generate.sh --check` (generate when changing CLI flags/help) |
+| Completions | `./contrib/completions/generate.sh --check` (generate when changing CLI flags/help) |
 | Shell profile/default fixtures | `MSHELL_BLESS_GOLDEN=1 cargo test -p mshell-config real_profile_round_trips_byte_stable`; then full `cargo test -p mshell-config` |
 | Stock settings/binds defaults | Edit `mandir-config/src/stock-*.conf`, regenerate commented `mandir/assets/default-*.conf`, update example profiles, re-bless fixtures, run `mandir-config` + `mshell-config` tests |
 | Docs | `mkdocs build --strict` (CI runs it; `exclude_docs` must list non-site notes); `scripts/docs-drift.py` |

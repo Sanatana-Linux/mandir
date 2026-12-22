@@ -10,7 +10,7 @@ Completions, plugin examples and helper scripts.
 - contrib/completions/generate.sh
 
 ## Subdirectories
-- contrib/completions/ — generated shell completions + mdots man page (drift-gated)
+- contrib/completions/ — generated shell completions (drift-gated)
 - contrib/scripts/, contrib/plugins/, contrib/sessions/
 
 ## For AI Agents

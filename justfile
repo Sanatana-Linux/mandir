@@ -52,16 +52,10 @@ cli:
     sudo install -m755 target/release/mpicker {{bindir}}/mpicker
     sudo install -m755 target/release/mcal {{bindir}}/mcal
 
-# Build + install mdots (declarative package/dotfiles manager).
-dots:
-    cargo build --release -p mdots
-    sudo install -m755 target/release/mdots {{bindir}}/mdots
-
-# Regenerate the checked-in mctl + mshellctl + mdots shell completions
-# (bash/zsh/fish) and man/mdots.1 from clap. Run after adding/renaming a
-# subcommand or argument, then commit contrib/completions/ and man/ (CI fails
-# on drift; the hand-written man/mctl.1 + man/mshellctl.1 are held to the CLI
-# by `cargo test -p mctl -p mshellctl`).
+# Regenerate the checked-in mctl + mshellctl shell completions (bash/zsh/fish)
+# from clap. Run after adding/renaming a subcommand or argument, then commit
+# contrib/completions/ (CI fails on drift; the hand-written man/mctl.1 +
+# man/mshellctl.1 are held to the CLI by `cargo test -p mctl -p mshellctl`).
 completions:
     ./contrib/completions/generate.sh
 
@@ -76,13 +70,13 @@ docs-actions:
 # start-mandir and mandir-portal at the next session.
 # Build + install every other binary the flake ships.
 helpers:
-    cargo build --release -p start-mandir -p mlock -p mlayout -p mvisual -p mlogind -p mpower -p mtm
+    cargo build --release -p start-mandir -p mlock -p mlayout -p mvisual -p mlogind -p mpower
     cargo build --release -p mshellshare -p mkeys -p mgreet -p mandir-portal
-    for b in start-mandir mlock mlayout mvisual mlogind mpower mtm mshellshare mkeys mgreet; do sudo install -m755 target/release/$b {{bindir}}/$b; done
+    for b in start-mandir mlock mlayout mvisual mlogind mpower mshellshare mkeys mgreet; do sudo install -m755 target/release/$b {{bindir}}/$b; done
     sudo install -Dm755 target/release/mandir-portal /usr/lib/mandir/mandir-portal
 
 # Everything the flake ships: compositor, shell, CLI tools, helpers.
-all: mandir shell cli dots helpers
+all: mandir shell cli helpers
 
 # Re-read the compositor config (config.conf + sourced fragments). Does NOT
 # install or swap the mandir binary — use `just mandir` + re-login for that.
@@ -114,7 +108,7 @@ check:
     ./scripts/file-size-gate.sh
     bash -n install.sh
     ./scripts/test-install-rust.sh
-    cargo build --locked -p mctl -p mshellctl -p mdots
+    cargo build --locked -p mctl -p mshellctl
     ./contrib/completions/generate.sh --check
     if cargo run --locked -q -p mctl -- check-config --help | grep -q -- --strict; then s=--strict; fi; cargo run --locked -q -p mctl -- check-config $s --config mandir/src/config.example.conf
     cargo test --workspace --locked

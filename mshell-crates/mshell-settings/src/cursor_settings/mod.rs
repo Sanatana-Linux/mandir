@@ -3,7 +3,7 @@
 //! cursor from in one step: mandir (`cursor_theme` / `cursor_size` +
 //! reload, which also reaches XWayland and apps mandir starts), GNOME
 //! settings, GTK 3/4, the X11 default theme, the session environment, and
-//! KDE / mdots files when present. A warning lists the places that are out
+//! KDE files when present. A warning lists the places that are out
 //! of step.
 //!
 //! Importing Windows `.cur` / `.ani` packs is not offered: it needs a

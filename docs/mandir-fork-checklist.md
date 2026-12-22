@@ -39,10 +39,6 @@ where practical.
       page, dashboard cards) deleted, `mshell-privileged` pacman +
       pacnew verbs and their polkit actions deleted, launcher Arch
       provider and storage pacman/AUR items deleted.
-      One deliberate remainder: `mdots` (a terminal tool) still has
-      its pacman backend — it is its only package backend, and on
-      NixOS it is inert (no pacman present). Replacing it needs a
-      designed Nix backend for mdots; flagged, not half-done.
 - [x] 11. Eleven new tiling layouts (22 tileable total): cascade,
       cascade_tile, thrizen, equalarea, termfair, mstab, spiral,
       vstack, hstack, top_tile, centerwork_h — from awesomewm's

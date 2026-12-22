@@ -82,7 +82,6 @@ nav:
   - Dock (mdock): mdock.md
   - Companion tools:
       - Overview: companion-tools.md
-      - mdots: mdots.md
   - Scripting: scripting.md
   - IPC protocol: ipc.md
   - Manual checklist: manual-checklist.md

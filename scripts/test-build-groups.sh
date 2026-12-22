@@ -18,10 +18,10 @@ run() { set +e; "$here/build-groups.sh" "$@" >/dev/null 2>&1; echo $?; set -e; }
 fresh
 check "the checked-in install.sh matches" 0 "$(run --check "$tmp")"
 
-fresh; sed -i 's/ -p mcal -p mtm$/ -p mcal/' "$tmp/install.sh"
+fresh; sed -i 's/ -p mcal$/ -p mcal/' "$tmp/install.sh"
 check "a crate missing from an install.sh group fails" 1 "$(run --check "$tmp")"
 
-fresh; sed -i 's/ -p mcal -p mtm$/ -p mcal -p mtm -p mpicker/; s/-p mshell -p mshellctl -p mshellshare/-p mshell -p mshellctl -p mshellshare -p mtm/' "$tmp/install.sh"
+fresh; sed -i 's/ -p mcal$/ -p mcal -p mpicker/; s/-p mshell -p mshellctl -p mshellshare/-p mshell -p mshellctl -p mshellshare -p mpicker/' "$tmp/install.sh"
 check "a crate moved to another install.sh group fails" 1 "$(run --check "$tmp")"
 
 check "an unknown group fails" 1 "$(run run nope true)"

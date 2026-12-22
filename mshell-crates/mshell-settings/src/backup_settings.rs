@@ -98,9 +98,8 @@ fn import_bundle(src: &Path) -> std::io::Result<()> {
         }
     }
     // Profiles: copy every *.yaml into the profiles dir. These are never
-    // symlinked (they live under the plain `mshell/profiles` dir `mdots`/
-    // dotfiles tooling doesn't touch), so a temp-file + rename in place is
-    // enough — no need for `atomic_write`'s symlink resolution.
+    // symlinked, so a temp-file + rename in place is enough — no need for
+    // `atomic_write`'s symlink resolution.
     let prof_src = tmp.join("mshell/profiles");
     let prof_dst = base.join("mshell/profiles");
     if prof_src.is_dir() {

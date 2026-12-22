@@ -13,11 +13,9 @@ Mandir ships several binaries that share its workspace:
 | **`mkeys`** | on-screen keyboard (layer-shell, virtual-keyboard protocol) |
 | **`mlogind`** | login / display manager (matugen-themed) — hosts the GTK4 greeter |
 | **`mgreet`** | GTK4 multi-monitor login greeter for `mlogind` (the default host) |
-| **`mdots`** | declarative dotfiles manager (pacman/AUR/Flatpak backend for Arch systems, Nix/home-manager integration, Lua modules, SOPS/age secrets) |
 | **`mpicker`** | native screen colour picker (frozen overlay + zoom lens) |
 | **`mlock`** | lock screen (PAM + `ext-session-lock-v1`) |
 | **`start-mandir`** | TTY launcher for a mandir session |
-| **`mtm`** | tmux session / layout / buffer / clipboard manager |
 | **`mvisual`** | GTK4 layout previewer — every layout side by side, per-tag pinning rehearsal |
 | **`mwizard`** | opens the in-shell setup wizard (compatibility shim) |
 | **`mandir-portal`** | mandir's own xdg-desktop-portal backend (ScreenCast, Screenshot, GlobalShortcuts) |
@@ -407,16 +405,6 @@ with the systemd watchdog + restart backoff so a hung compositor is recovered
 rather than left frozen. This is what a display manager (or `exec start-mandir`
 from a TTY) runs — not `mandir` directly.
 
-## `mtm`
-
-A native tmux manager (Rust port of `tm.sh`): `mtm session …`
-(create / list / kill / attach / layout / term), `mtm buffer` (pick a tmux
-buffer with fzf and copy it), `mtm clip` (clipboard history via cliphist or
-clipse), `mtm plugin` (TPM plugins), `mtm speed` (a category-aware fzf command
-launcher with pins and recency) and `mtm config` (config backup / restore).
-Bare `mtm` attaches to the default session; any other word is taken as a
-session name to create or attach to.
-
 ## `mvisual`
 
 An interactive GTK4 design tool for the layouts: every layout renders side by
@@ -443,12 +431,6 @@ hand. Design notes: [Built-in portal](portal-design.md).
 ## Shell completions
 
 Bash, zsh, and fish completions ship under `/usr/share/{bash-completion,zsh,fish}/...` and pull dispatch action names from `mctl actions --names` at completion time. They auto-load — no rc-file work needed.
-
-## `mdots`
-
-Declarative dotfiles manager — declares which packages, systemd services, and SOPS/age-encrypted secrets each machine should have, then drives the appropriate package managers to converge reality to the declaration. Its package backend is pacman/AUR/Flatpak; on NixOS (mandir's primary platform) the pacman backend is inert — mdots' Nix config generation is the live path there. Supports static YAML modules, Lua modules with runtime hardware/service detection, and Nix/home-manager integration.
-
-Full user guide: **[mdots](mdots.md)**
 
 ## See also
 

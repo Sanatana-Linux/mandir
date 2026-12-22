@@ -5,8 +5,7 @@
 
 use super::engine::{Place, Reading, default_index_theme};
 use crate::theme_files::{
-    Roots, Runner, Step, edit_ini, env_value, ini_value, parse_gsettings_value, set_env_exports,
-    write,
+    Roots, Runner, Step, edit_ini, env_value, ini_value, parse_gsettings_value, write,
 };
 
 /// Every place's current theme and size, mandir first (it decides what
@@ -62,8 +61,7 @@ pub(crate) fn read_all(
 }
 
 /// Write `theme` / `size` to every file-based place: GTK 3 and 4
-/// `settings.ini`, the X11 default theme, KDE's `kcminputrc` (if present)
-/// and mdots' shell environment (if present).
+/// `settings.ini`, the X11 default theme and KDE's `kcminputrc` (if present).
 pub(crate) fn apply_files(roots: &Roots, theme: &str, size: u32) -> Vec<(Place, Step)> {
     let mut out = Vec::new();
     let gtk = [
@@ -99,16 +97,6 @@ pub(crate) fn apply_files(roots: &Roots, theme: &str, size: u32) -> Vec<(Place, 
         out.push((Place::Kde, Step::Failed(e)));
     }
 
-    let env_file = roots.mdots_env();
-    if let Ok(text) = std::fs::read_to_string(&env_file) {
-        let size = size.to_string();
-        let new = set_env_exports(&text, &[("XCURSOR_THEME", theme), ("XCURSOR_SIZE", &size)]);
-        if new != text
-            && let Err(e) = write(&env_file, &new)
-        {
-            out.push((Place::ShellEnv, Step::Failed(e)));
-        }
-    }
     out
 }
 
@@ -199,7 +187,6 @@ mod tests {
             Some("Bibata-Modern-Ice")
         );
         assert!(!r.kcminputrc().exists(), "KDE file not created");
-        assert!(!r.mdots_env().exists(), "mdots file not created");
     }
 
     #[test]
@@ -207,12 +194,6 @@ mod tests {
         let tmp = tempfile::tempdir().expect("tempdir");
         let r = roots(tmp.path());
         std::fs::create_dir_all(r.x_default_dir().join("cursors")).expect("mkdir");
-        std::fs::create_dir_all(r.home.join(".mdots")).expect("mkdir");
-        std::fs::write(
-            r.mdots_env(),
-            "# mdots\nexport GTK_THEME=\"x\"\nexport XCURSOR_THEME=\"capitaine-cursors\"\n",
-        )
-        .expect("write");
         std::fs::create_dir_all(&r.config_home).expect("mkdir");
         std::fs::write(r.kcminputrc(), "[Mouse]\ncursorTheme=breeze_cursors\n").expect("write");
         let steps = apply_files(&r, "Adwaita", 24);
@@ -222,25 +203,9 @@ mod tests {
         ));
         assert!(!r.x_default_dir().join("index.theme").exists());
         assert_eq!(
-            std::fs::read_to_string(r.mdots_env()).expect("read"),
-            "# mdots\nexport GTK_THEME=\"x\"\nexport XCURSOR_THEME=\"Adwaita\"\nexport XCURSOR_SIZE=\"24\"\n"
-        );
-        assert_eq!(
             std::fs::read_to_string(r.kcminputrc()).expect("read"),
             "[Mouse]\ncursorTheme=Adwaita\ncursorSize=24\n"
         );
-    }
-
-    #[test]
-    fn env_exports_replace_plain_and_exported_lines() {
-        assert_eq!(
-            set_env_exports(
-                "XCURSOR_SIZE=24\nXCURSOR_SIZE_X=1\n",
-                &[("XCURSOR_SIZE", "32")]
-            ),
-            "export XCURSOR_SIZE=\"32\"\nXCURSOR_SIZE_X=1\n"
-        );
-        assert_eq!(set_env_exports("", &[("A", "b")]), "export A=\"b\"\n");
     }
 
     #[test]

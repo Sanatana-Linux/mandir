@@ -22,7 +22,6 @@ pub const TOOLS: &[&str] = &[
     "mkeys",
     "mcal",
     "mpicker",
-    "mdots",
     "mpower",
 ];
 

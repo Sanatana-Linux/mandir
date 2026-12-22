@@ -155,12 +155,6 @@ const ENTRIES: &[Entry] = &[
         icon: "network-server-symbolic",
     },
     Entry {
-        prefix: "mtm <session>",
-        example: "mtm work",
-        description: "Attach to a running tmux session",
-        icon: "utilities-terminal-symbolic",
-    },
-    Entry {
         prefix: "nv <project>",
         example: "nv mandir",
         description: "Neovim — reopen a saved session / project in the terminal",

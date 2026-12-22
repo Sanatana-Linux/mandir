@@ -64,8 +64,8 @@ use mshell_launcher::providers::{
     BluetoothProvider, CalculatorProvider, CaseConvertProvider, CommandProvider, EmojiProvider,
     FileSearchProvider, MctlProvider, NvimProvider, PassProvider, PlayerctlProvider,
     ProviderListProvider, ScriptsProvider, SessionProvider, SettingsProvider, SshProvider,
-    SymbolsProvider, SystemdProvider, TmuxProvider, WebappProvider, WebsearchProvider,
-    WireplumberProvider, YoutubeProvider,
+    SymbolsProvider, SystemdProvider, WebappProvider, WebsearchProvider, WireplumberProvider,
+    YoutubeProvider,
 };
 use mshell_launcher::{DisplayItem, FrecencyStore, LauncherItem, LauncherRuntime};
 use reactive_graph::traits::*;
@@ -644,7 +644,6 @@ impl Component for AppLauncherModel {
         runtime.register(Box::new(WireplumberProvider::new()));
         runtime.register(Box::new(BluetoothProvider::new()));
         runtime.register(Box::new(SshProvider::new()));
-        runtime.register(Box::new(TmuxProvider::new()));
         // `nv`: the projects folder follows Settings → Launcher; re-read on open.
         runtime.register(Box::new(NvimProvider::new(Box::new(|| {
             config_manager()

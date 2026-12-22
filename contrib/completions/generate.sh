@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 #
-# Regenerate the checked-in shell completions for mctl, mshellctl and mdots,
-# and man/mdots.1 (`mdots man`, clap_mangen output).
+# Regenerate the checked-in shell completions for mctl and mshellctl.
 #
 # The completion scripts in this directory are produced by clap
-# (`mctl|mshellctl completions <shell>`, `mdots completion <shell>`), so they
+# (`mctl|mshellctl completions <shell>`), so they
 # cover EVERY subcommand, flag, and value-enum. Run this after adding/renaming
 # any subcommand or argument, then commit the result; CI runs `--check` and
 # fails when they drift.
@@ -20,10 +19,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 cd "$root"
 
-bins=(mctl mshellctl mdots)
+bins=(mctl mshellctl)
 
-# write_all <bindir> <outdir> — the nine completion files, named as checked
-# in, plus mdots.1. (man/mctl.1 and man/mshellctl.1 are hand-written; their
+# write_all <bindir> <outdir> — the six completion files, named as checked
+# in. (man/mctl.1 and man/mshellctl.1 are hand-written; their
 # drift tests live in mctl/src/man_page_tests.rs and mshellctl/tests/.)
 write_all() {
     local bindir="$1" out="$2" bin sub exe
@@ -31,17 +30,15 @@ write_all() {
         exe="$bindir/$bin"
         [[ -x "$exe" ]] || { echo "missing $exe (build it first)" >&2; return 1; }
         sub=completions
-        [[ "$bin" == mdots ]] && sub=completion
         "$exe" "$sub" bash >"$out/$bin.bash"
         "$exe" "$sub" zsh  >"$out/_$bin"
         "$exe" "$sub" fish >"$out/$bin.fish"
     done
-    "$bindir/mdots" man >"$out/mdots.1"
 }
 
 # checked_in <name> — where a generated file lives in the tree.
 checked_in() {
-    if [[ "$1" == *.1 ]]; then echo "$root/man/$1"; else echo "$here/$1"; fi
+    echo "$here/$1"
 }
 
 if [[ "${1:-}" == "--check" ]]; then
@@ -60,16 +57,15 @@ if [[ "${1:-}" == "--check" ]]; then
         fi
     done
     if (( drift )); then
-        echo "the checked-in completions / man/mdots.1 are stale: run ./contrib/completions/generate.sh and commit"
+        echo "the checked-in completions are stale: run ./contrib/completions/generate.sh and commit"
         exit 1
     fi
-    echo "completions + man/mdots.1: up to date"
+    echo "completions: up to date"
     exit 0
 fi
 
 echo "building ${bins[*]} (release)…"
-cargo build --release -p mctl -p mshellctl -p mdots
+cargo build --release -p mctl -p mshellctl
 write_all "${CARGO_TARGET_DIR:-$root/target}/release" "$here"
-mv "$here/mdots.1" "$root/man/mdots.1"
-echo "  ✓ ${bins[*]} — bash/zsh/fish, man/mdots.1"
+echo "  ✓ ${bins[*]} — bash/zsh/fish"
 echo "done — review & commit contrib/completions/ and man/"
