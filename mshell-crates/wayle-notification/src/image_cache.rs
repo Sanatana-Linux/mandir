@@ -46,11 +46,17 @@ fn cache_image_data(
     // would take down the whole notification daemon thread — a remote DoS
     // from any unprivileged process.
     if width <= 0 || height <= 0 || rowstride <= 0 {
-        warn!(width, height, rowstride, "invalid image-data geometry, skipping cache");
+        warn!(
+            width,
+            height, rowstride, "invalid image-data geometry, skipping cache"
+        );
         return None;
     }
     let Some(row_bytes) = channels.checked_mul(width).filter(|rb| *rb > 0) else {
-        warn!(width, channels, "image-data row size overflow, skipping cache");
+        warn!(
+            width,
+            channels, "image-data row size overflow, skipping cache"
+        );
         return None;
     };
     if rowstride < row_bytes {
