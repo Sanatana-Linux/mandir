@@ -1,9 +1,5 @@
 use crate::menus::builder::build_widget;
 use crate::menus::list_fit::{MenuLists, lists_follow_menu_height};
-use crate::menus::menu_widgets::agents::agents_menu_widget::{
-    AgentsMenuWidgetInput, AgentsMenuWidgetModel,
-};
-use crate::menus::menu_widgets::ai::ai_menu_widget::{AiMenuWidgetInput, AiMenuWidgetModel};
 use crate::menus::menu_widgets::alarm_clock::alarm_clock_menu_widget::{
     AlarmClockMenuWidgetInput, AlarmClockMenuWidgetModel,
 };
@@ -31,9 +27,6 @@ use crate::menus::menu_widgets::crashes::crashes_menu_widget::{
     CrashesMenuWidgetInput, CrashesMenuWidgetModel,
 };
 use crate::menus::menu_widgets::dns::dns_menu_widget::{DnsMenuWidgetInput, DnsMenuWidgetModel};
-use crate::menus::menu_widgets::github::github_menu_widget::{
-    GithubMenuWidgetInput, GithubMenuWidgetModel,
-};
 use crate::menus::menu_widgets::host_monitor::host_monitor_menu_widget::{
     HostMonitorMenuWidgetInput, HostMonitorMenuWidgetModel,
 };
@@ -112,12 +105,9 @@ pub(crate) enum MenuType {
     HyprlandScreenshare,
     Ufw,
     Dns,
-    Ai,
     Podman,
-    Github,
     HostMonitor,
     Qr,
-    Agents,
     Notes,
     Ip,
     VpnIndicator,
@@ -127,7 +117,6 @@ pub(crate) enum MenuType {
     CpuDashboard,
     AudioDashboard,
     /// `valent` bar pill's panel — paired phone status + actions.
-    Valent,
     /// `weather` bar pill's panel — the Current / Hourly / Daily surface.
     Weather,
     /// `keep_awake` bar pill's panel — duration grid + countdown.
@@ -153,7 +142,6 @@ pub(crate) enum MenuType {
     FlatpakBackground,
     Downloads,
     ScreenTime,
-    DiscordVoice,
     /// Crash history + this boot's journal errors (`crashes` menu).
     Crashes,
     /// `privacy` bar pill's panel — live "in use now" rows + a
@@ -490,18 +478,6 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, dns_menu);
                 effect_max_height!(effects, base_config, sender, dns_menu);
             }
-            MenuType::Ai => {
-                css_class = "ai-menu".to_string();
-                effect_widgets!(effects, base_config, sender, ai_menu);
-                effect_min_width!(effects, base_config, sender, ai_menu);
-                effect_max_height!(effects, base_config, sender, ai_menu);
-            }
-            MenuType::Agents => {
-                css_class = "agents-menu".to_string();
-                effect_widgets!(effects, base_config, sender, agents_menu);
-                effect_min_width!(effects, base_config, sender, agents_menu);
-                effect_max_height!(effects, base_config, sender, agents_menu);
-            }
             MenuType::HostMonitor => {
                 css_class = "host-monitor-menu".to_string();
                 effect_widgets!(effects, base_config, sender, host_monitor_menu);
@@ -513,12 +489,6 @@ impl Component for MenuModel {
                 effect_widgets!(effects, base_config, sender, qr_menu);
                 effect_min_width!(effects, base_config, sender, qr_menu);
                 effect_max_height!(effects, base_config, sender, qr_menu);
-            }
-            MenuType::Github => {
-                css_class = "github-menu".to_string();
-                effect_widgets!(effects, base_config, sender, github_menu);
-                effect_min_width!(effects, base_config, sender, github_menu);
-                effect_max_height!(effects, base_config, sender, github_menu);
             }
             MenuType::Podman => {
                 css_class = "podman-menu".to_string();
@@ -573,12 +543,6 @@ impl Component for MenuModel {
                 effect_widgets!(effects, base_config, sender, audio_dashboard_menu);
                 effect_min_width!(effects, base_config, sender, audio_dashboard_menu);
                 effect_max_height!(effects, base_config, sender, audio_dashboard_menu);
-            }
-            MenuType::Valent => {
-                css_class = "valent-menu".to_string();
-                effect_widgets!(effects, base_config, sender, valent_menu);
-                effect_min_width!(effects, base_config, sender, valent_menu);
-                effect_max_height!(effects, base_config, sender, valent_menu);
             }
             MenuType::Weather => {
                 css_class = "weather-menu".to_string();
@@ -664,12 +628,6 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, screen_time_menu);
                 effect_max_height!(effects, base_config, sender, screen_time_menu);
             }
-            MenuType::DiscordVoice => {
-                css_class = "quick-settings-menu discord-voice-menu".to_string();
-                effect_widgets!(effects, base_config, sender, discord_voice_menu);
-                effect_min_width!(effects, base_config, sender, discord_voice_menu);
-                effect_max_height!(effects, base_config, sender, discord_voice_menu);
-            }
             MenuType::Power => {
                 css_class = "power-menu".to_string();
                 effect_widgets!(effects, base_config, sender, power_menu);
@@ -749,11 +707,10 @@ impl Component for MenuModel {
             // does nothing when the content is short/dynamic. Pinning the height
             // (min == max, only when `maximum_height > 0`) makes the configured
             // size a real target the content fills/scrolls within — so the
-            // Settings → Widgets size knobs actually resize these menus (AI chat,
-            // the custom menu).
+            // Settings → Widgets size knobs actually resize these menus.
             fixed_height: matches!(
                 params.menu_type,
-                MenuType::CustomMenu | MenuType::Ai | MenuType::AppLauncher | MenuType::Translate
+                MenuType::CustomMenu | MenuType::AppLauncher | MenuType::Translate
             ),
             _effects: effects,
         };
@@ -1004,27 +961,11 @@ impl Component for MenuModel {
                             .ok();
                     }
                     if let Some(controller) =
-                        controller.downcast_ref::<Controller<AiMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(AiMenuWidgetInput::ParentRevealChanged(visible))
-                            .ok();
-                    }
-                    if let Some(controller) =
                         controller.downcast_ref::<Controller<UfwMenuWidgetModel>>()
                     {
                         controller
                             .sender()
                             .send(UfwMenuWidgetInput::ParentRevealChanged(visible))
-                            .ok();
-                    }
-                    if let Some(controller) =
-                        controller.downcast_ref::<Controller<AgentsMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(AgentsMenuWidgetInput::ParentRevealChanged(visible))
                             .ok();
                     }
                     if let Some(controller) =
@@ -1041,14 +982,6 @@ impl Component for MenuModel {
                         controller
                             .sender()
                             .send(QrMenuWidgetInput::ParentRevealChanged(visible))
-                            .ok();
-                    }
-                    if let Some(controller) =
-                        controller.downcast_ref::<Controller<GithubMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(GithubMenuWidgetInput::ParentRevealChanged(visible))
                             .ok();
                     }
                     if let Some(controller) =

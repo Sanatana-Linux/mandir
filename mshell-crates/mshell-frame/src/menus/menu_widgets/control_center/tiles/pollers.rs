@@ -4,7 +4,7 @@
 
 use super::tile_probes::{
     podman_machines_cached, podman_tile_state, read_disk_usage, read_mirror_tile_state,
-    read_ufw_tile_state, valent_state_from_report,
+    read_ufw_tile_state,
 };
 use super::{ControlCenterTilesCommandOutput, ControlCenterTilesModel};
 use crate::menus::reveal_poll::RevealGate;
@@ -152,26 +152,6 @@ pub(super) fn start_watchers(
                 () = tile_tick(&revealed, delay) => {}
             }
             let _ = out.send(ControlCenterTilesCommandOutput::SubtitlesRefreshed);
-        }
-    });
-
-    // Valent tile: follows the shared Valent poll.
-    let mut valent_rx = model.valent_poll.receiver();
-    sender.command(move |out, shutdown| async move {
-        let shutdown_fut = shutdown.wait();
-        tokio::pin!(shutdown_fut);
-        loop {
-            let report = valent_rx.borrow_and_update().clone();
-            if let Some(report) = report {
-                let (subtitle, connected) = valent_state_from_report(&report);
-                let _ = out.send(ControlCenterTilesCommandOutput::ValentStateRefreshed(
-                    subtitle, connected,
-                ));
-            }
-            tokio::select! {
-                () = &mut shutdown_fut => break,
-                r = valent_rx.changed() => if r.is_err() { break },
-            }
         }
     });
 }

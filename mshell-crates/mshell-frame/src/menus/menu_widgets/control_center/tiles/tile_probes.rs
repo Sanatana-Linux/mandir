@@ -1,6 +1,6 @@
 //! Service-state probes for the control-center tiles: the pure/async helpers
 //! that read live system state (battery, disk, UFW, podman, Wi-Fi,
-//! Bluetooth, audio, VPN, Valent, airplane) into the `(subtitle, is_active)`
+//! Bluetooth, audio, VPN, airplane) into the `(subtitle, is_active)`
 //! shape the tile widgets render. Kept separate from the widget wiring so these I/O helpers are
 //! independently reviewable; their tests live here too.
 
@@ -368,30 +368,6 @@ fn vpn_interface() -> Option<String> {
     names.into_iter().next()
 }
 
-/// Compute (subtitle, is_connected) from a ValentReport.
-pub(super) fn valent_state_from_report(report: &crate::valent::ValentReport) -> (String, bool) {
-    if !report.daemon_available {
-        return ("Unavailable".to_string(), false);
-    }
-    // Find a connected device: reachable + paired
-    let connected: Vec<_> = report
-        .devices
-        .iter()
-        .filter(|d| d.reachable && d.paired)
-        .collect();
-    match connected.len() {
-        0 => {
-            if report.devices.is_empty() {
-                ("No devices".to_string(), false)
-            } else {
-                ("Not reachable".to_string(), false)
-            }
-        }
-        1 => (connected[0].name.clone(), true),
-        n => (format!("{n} connected"), true),
-    }
-}
-
 pub(super) fn read_airplane_state() -> (bool, bool) {
     // Airplane mode = Wi-Fi is disabled. Returns (is_airplane_on, is_wifi_available).
     if let Some(wifi) = network_service().and_then(|n| n.wifi.get()) {
@@ -405,7 +381,7 @@ pub(super) fn read_airplane_state() -> (bool, bool) {
 
 #[cfg(test)]
 mod tests {
-    use super::{PodmanMachine, mirror_tile_state, podman_tile_state, valent_state_from_report};
+    use super::{PodmanMachine, mirror_tile_state, podman_tile_state};
     use crate::bars::bar_widgets::podman::PodmanSummary;
 
     /// The Podman tile reads the shared poll's summary: machines win,
@@ -448,17 +424,6 @@ mod tests {
             ("Stopped".into(), false)
         );
     }
-    use crate::valent::{Device, ValentReport};
-
-    fn device(name: &str, reachable: bool, paired: bool) -> Device {
-        Device {
-            name: name.to_string(),
-            reachable,
-            paired,
-            ..Default::default()
-        }
-    }
-
     #[test]
     fn mirror_tile_shows_the_pair_the_refusal_or_off() {
         use mshell_mandir_client::ctl::MirrorStatus;
@@ -488,57 +453,6 @@ mod tests {
         assert_eq!(
             mirror_tile_state(&MirrorStatus::default()),
             ("Unavailable".to_string(), false)
-        );
-    }
-
-    #[test]
-    fn valent_state_daemon_unavailable() {
-        let r = ValentReport {
-            daemon_available: false,
-            ..Default::default()
-        };
-        assert_eq!(
-            valent_state_from_report(&r),
-            ("Unavailable".to_string(), false)
-        );
-    }
-
-    #[test]
-    fn valent_state_no_devices_vs_not_reachable() {
-        let r = ValentReport {
-            daemon_available: true,
-            devices: vec![],
-        };
-        assert_eq!(
-            valent_state_from_report(&r),
-            ("No devices".to_string(), false)
-        );
-
-        let r = ValentReport {
-            daemon_available: true,
-            devices: vec![device("Phone", false, true)],
-        };
-        assert_eq!(
-            valent_state_from_report(&r),
-            ("Not reachable".to_string(), false)
-        );
-    }
-
-    #[test]
-    fn valent_state_one_and_many_connected() {
-        let r = ValentReport {
-            daemon_available: true,
-            devices: vec![device("Phone", true, true)],
-        };
-        assert_eq!(valent_state_from_report(&r), ("Phone".to_string(), true));
-
-        let r = ValentReport {
-            daemon_available: true,
-            devices: vec![device("A", true, true), device("B", true, true)],
-        };
-        assert_eq!(
-            valent_state_from_report(&r),
-            ("2 connected".to_string(), true)
         );
     }
 }

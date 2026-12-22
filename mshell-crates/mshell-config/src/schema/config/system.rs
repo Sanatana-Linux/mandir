@@ -373,7 +373,6 @@ pub struct ControlCenterConfig {
     pub color_picker: bool,
     pub disk: bool,
     pub airplane_mode: bool,
-    pub valent: bool,
     pub ufw: bool,
     pub podman: bool,
     /// Output-mirroring toggle (mandir `toggle_mirror`). Off by default so
@@ -467,7 +466,6 @@ pub(super) fn default_cc_tile_order() -> Vec<String> {
         "bluetooth".to_string(),
         "audio_out".to_string(),
         "mic".to_string(),
-        "valent".to_string(),
         "battery".to_string(),
         "keep_awake".to_string(),
         "dnd".to_string(),
@@ -495,7 +493,6 @@ impl Default for ControlCenterConfig {
             color_picker: true,
             disk: true,
             airplane_mode: true,
-            valent: true,
             ufw: true,
             podman: true,
             mirror: false,

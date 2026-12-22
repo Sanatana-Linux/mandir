@@ -4,7 +4,7 @@
 //! geometry page. Rows are built in code: every one is a label pair and
 //! one control writing its key on change (entries on Enter / focus out).
 
-use crate::github_settings::row_text;
+use crate::row_text::row_text;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
     AUDIO_FORMATS, ConfigStoreFields, DownloadsConfig, VIDEO_QUALITIES,

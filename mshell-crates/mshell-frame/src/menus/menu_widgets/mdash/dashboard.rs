@@ -15,7 +15,7 @@ use super::card::GAP;
 use super::controls::ControlsTab;
 use super::header::{Header, HeaderEvent, datetime_line};
 use super::strip::{Strip, StripState};
-use super::system::{AiRow, SystemTab};
+use super::system::SystemTab;
 use super::tab_state::{self, TabRequest};
 use super::today::TodayTab;
 use super::today::media::{Idle, MediaEvent, MediaView, NowPlaying, pick_player};
@@ -27,7 +27,7 @@ use crate::frame::MenuId;
 use crate::menus::list_fit::mark_menu_list;
 use crate::menus::menu_widgets::calendar_data;
 use crate::menus::menu_widgets::panel_header::greeting_text;
-use crate::menus::reveal_poll::{RevealGate, watch_stream};
+use crate::menus::reveal_poll::RevealGate;
 use chrono::{Local, NaiveDateTime};
 use futures::StreamExt;
 use mshell_config::config_manager::config_manager;
@@ -89,7 +89,6 @@ pub(crate) enum DashboardCommand {
     Events(Vec<mcal::Event>),
     WeatherChanged,
     Media(MediaView, Option<Arc<Player>>),
-    Ai(Vec<AiRow>),
     Cpu(f64, Option<u64>, Option<f64>),
     Memory(u64, u64, f64),
     Net(u64, u64),
@@ -116,7 +115,6 @@ pub(crate) struct DashboardModel {
     /// Open and on Today / on System.
     today_gate: RevealGate,
     system_gate: RevealGate,
-    ai_poll: Option<mshell_utils::shared_poll::PollSubscription<crate::agents::UsageSnapshot>>,
     /// The player the media card shows (transport target).
     player: Option<Arc<Player>>,
     /// A player picked with the switch buttons (by bus name).
@@ -143,9 +141,6 @@ impl DashboardModel {
         self.system_gate.set(open && tab == DashboardTab::System);
         if let Some(controls) = &self.controls {
             controls.set_visible(open && tab == DashboardTab::Controls);
-        }
-        if let Some(poll) = &self.ai_poll {
-            poll.set_active(open && tab == DashboardTab::System);
         }
         if open
             && tab == DashboardTab::System
@@ -443,40 +438,6 @@ fn idle_offers() -> Idle {
 }
 
 /// The Claude / Codex / Antigravity windows worth a glance: session +
-/// weekly of each provider that has a reading. Antigravity's limits are
-/// per model group ("Gemini · 5-hour"); a group never used (no running
-/// window, nothing used) is left out.
-fn ai_rows(snap: &crate::agents::UsageSnapshot) -> Vec<AiRow> {
-    use crate::agents::limits::{Provider, WindowKind};
-    let providers = std::iter::once(&snap.claude)
-        .chain(snap.codex.as_ref())
-        .chain(snap.antigravity.as_ref());
-    let mut rows = Vec::new();
-    for p in providers {
-        let Some(usage) = &p.usage else { continue };
-        for w in &usage.windows {
-            let span = match w.kind {
-                WindowKind::Session => "5-hour",
-                WindowKind::Weekly => "weekly",
-                _ => continue,
-            };
-            let label = if p.provider == Provider::Antigravity {
-                if w.resets_at.is_none() && w.percent <= 0.0 {
-                    continue;
-                }
-                format!("{} {}", p.provider.name(), w.label)
-            } else {
-                format!("{} · {span}", p.provider.name())
-            };
-            rows.push(AiRow {
-                label,
-                percent: w.percent,
-            });
-        }
-    }
-    rows
-}
-
 /// Wrap a tab page in its own scroller: the page scrolls inside the tab
 /// when the screen (or `maximum_height`) is too small.
 fn page(child: &impl gtk::prelude::IsA<gtk::Widget>) -> gtk::ScrolledWindow {
@@ -638,29 +599,8 @@ impl Component for DashboardModel {
         let today_gate = RevealGate::new(false);
         let system_gate = RevealGate::new(false);
         let picked_player: Arc<std::sync::Mutex<Option<String>>> = Arc::default();
-
-        let mut ai_poll = None;
         if live {
             spawn_live_feeds(&sender, &today_gate, &system_gate, &picked_player);
-            if system.is_some() {
-                let poll = crate::agents::USAGE_POLL.subscribe();
-                let rx = poll.receiver();
-                sender.command(move |out, shutdown| {
-                    shutdown
-                        .register(async move {
-                            let mut stream = Box::pin(watch_stream(rx));
-                            while let Some(snap) = stream.next().await {
-                                if let Some(snap) = snap
-                                    && out.send(DashboardCommand::Ai(ai_rows(&snap))).is_err()
-                                {
-                                    break;
-                                }
-                            }
-                        })
-                        .drop_on_shutdown()
-                });
-                ai_poll = Some(poll);
-            }
         }
 
         let model = DashboardModel {
@@ -681,7 +621,6 @@ impl Component for DashboardModel {
             ticks: 0,
             today_gate,
             system_gate,
-            ai_poll,
             player: None,
             picked_player,
             frozen_now: None,
@@ -785,11 +724,6 @@ impl Component for DashboardModel {
                 self.player = player;
                 if let Some(today) = &self.today {
                     today.apply_media(&view);
-                }
-            }
-            DashboardCommand::Ai(rows) => {
-                if let Some(system) = &self.system {
-                    system.apply_ai(&rows);
                 }
             }
             DashboardCommand::Cpu(pct, freq, temp) => {
@@ -1031,75 +965,5 @@ impl DashboardModel {
 
     pub(crate) fn stack(&self) -> &gtk::Stack {
         &self.stack
-    }
-}
-
-#[cfg(test)]
-mod ai_rows_tests {
-    use super::ai_rows;
-    use crate::agents::limits::{LimitWindow, PlanUsage, Provider, Severity, WindowKind};
-    use crate::agents::{ProviderLimits, UsageSnapshot};
-
-    fn w(kind: WindowKind, label: &str, percent: f64, resets_at: Option<i64>) -> LimitWindow {
-        LimitWindow {
-            kind,
-            label: label.into(),
-            percent,
-            resets_at,
-            period_ms: 0,
-            severity: Severity::Normal,
-        }
-    }
-
-    fn limits(provider: Provider, windows: Vec<LimitWindow>) -> ProviderLimits {
-        ProviderLimits {
-            provider,
-            usage: Some(PlanUsage {
-                provider,
-                plan: String::new(),
-                windows,
-            }),
-            error: None,
-            fetched_at: Some(0),
-        }
-    }
-
-    #[test]
-    fn antigravity_rows_name_their_group_and_skip_unused_ones() {
-        let snap = UsageSnapshot {
-            claude: limits(
-                Provider::Claude,
-                vec![
-                    w(WindowKind::Session, "5-hour", 30.0, Some(1)),
-                    w(WindowKind::Model, "Weekly · Fable", 50.0, Some(1)),
-                ],
-            ),
-            claude_label: None,
-            others: Vec::new(),
-            codex: None,
-            antigravity: Some(limits(
-                Provider::Antigravity,
-                vec![
-                    w(WindowKind::Weekly, "Gemini · Weekly", 4.4, Some(1)),
-                    w(WindowKind::Session, "Gemini · 5-hour", 0.0, Some(1)),
-                    w(WindowKind::Weekly, "Claude & GPT · Weekly", 0.0, None),
-                ],
-            )),
-            local: Default::default(),
-            session_rate: None,
-            now_ms: 0,
-        };
-        let got: Vec<_> = ai_rows(&snap)
-            .into_iter()
-            .map(|r| (r.label, r.percent))
-            .collect();
-        assert_eq!(
-            got,
-            [
-                ("Claude · 5-hour".to_string(), 30.0),
-                ("Antigravity Gemini · Weekly".to_string(), 4.4),
-                ("Antigravity Gemini · 5-hour".to_string(), 0.0),
-            ]
-        );
     }
 }

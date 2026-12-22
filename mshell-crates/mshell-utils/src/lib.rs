@@ -9,7 +9,6 @@ pub mod brightness;
 pub mod bt_audio;
 pub mod clear_box;
 pub mod denoise;
-pub mod discord;
 pub mod gtk;
 pub mod host_monitor;
 pub mod hotspot;

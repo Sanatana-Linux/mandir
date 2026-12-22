@@ -32,8 +32,6 @@ bars:
     cpu_dashboard:
       show_gpu: true
       show_ram: true
-    agents:
-      ask_model: ''
     catwalk:
       minimum_threshold: 20
       size: 24
@@ -116,12 +114,6 @@ menus:
     - !Spacer
       size: 16
     - Ip
-  ai_menu:
-    minimum_width: 640
-    maximum_height: 1080
-  agents_menu:
-    minimum_width: 640
-    maximum_height: 1920
   notes_menu:
     position: Top
     minimum_width: 540
@@ -213,7 +205,6 @@ control_center:
   - bluetooth
   - audio_out
   - mic
-  - valent
   - battery
   - airplane_mode
   - keep_awake

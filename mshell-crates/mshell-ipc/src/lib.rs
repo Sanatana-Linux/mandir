@@ -86,7 +86,6 @@ pub trait Shell {
     fn media_list_json(&self) -> zbus::Result<String>;
     fn media_status_text(&self) -> zbus::Result<String>;
     fn media_status_json(&self) -> zbus::Result<String>;
-    fn valent(&self) -> zbus::Result<()>;
     fn keep_awake(&self) -> zbus::Result<()>;
     fn mandir_layout_menu(&self) -> zbus::Result<()>;
     fn weather(&self) -> zbus::Result<()>;
@@ -102,16 +101,12 @@ pub trait Shell {
     fn flatpak_bg(&self) -> zbus::Result<()>;
     fn downloads(&self) -> zbus::Result<()>;
     fn screen_time(&self) -> zbus::Result<()>;
-    fn discord_voice(&self) -> zbus::Result<()>;
     fn crashes(&self) -> zbus::Result<()>;
-    fn ai(&self) -> zbus::Result<()>;
     fn dns(&self) -> zbus::Result<()>;
     fn translate_menu(&self) -> zbus::Result<()>;
     fn color_picker(&self) -> zbus::Result<()>;
     fn podman(&self) -> zbus::Result<()>;
-    fn github(&self) -> zbus::Result<()>;
     fn host_monitor(&self) -> zbus::Result<()>;
-    fn agents(&self) -> zbus::Result<()>;
     fn qr_menu(&self) -> zbus::Result<()>;
     fn qr(&self, mode: &str, text: &str) -> zbus::Result<()>;
     fn notes(&self) -> zbus::Result<()>;

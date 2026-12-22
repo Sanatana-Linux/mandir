@@ -17,7 +17,6 @@ mandir-logging = { path = "../../mandir-logging" }
 mcal.workspace = true
 mctl = { path = "../../mctl" }
 mpower = { path = "../../mpower" }
-mshell-ai.workspace = true
 mshell-cache.workspace = true
 mshell-clipboard.workspace = true
 mshell-common.workspace = true

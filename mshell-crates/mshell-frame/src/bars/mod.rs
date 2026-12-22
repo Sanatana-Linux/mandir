@@ -12,10 +12,6 @@ mod anatomy_tests {
         ("keymode", include_str!("bar_widgets/keymode.rs")),
         ("usb", include_str!("bar_widgets/usb.rs")),
         (
-            "discord_voice",
-            include_str!("bar_widgets/discord_voice.rs"),
-        ),
-        (
             "keyboard_layout",
             include_str!("bar_widgets/keyboard_layout.rs"),
         ),

@@ -77,7 +77,6 @@ impl Frame {
                 BarOutput::BluetoothClicked => FrameInput::ToggleMenu(MenuId::Bluetooth),
                 BarOutput::CpuDashboardClicked => FrameInput::ToggleMenu(MenuId::CpuDashboard),
                 BarOutput::AudioDashboardClicked => FrameInput::ToggleMenu(MenuId::AudioDashboard),
-                BarOutput::ValentClicked => FrameInput::ToggleMenu(MenuId::Valent),
                 BarOutput::WeatherClicked => FrameInput::ToggleMenu(MenuId::Weather),
                 BarOutput::KeepAwakeClicked => FrameInput::ToggleMenu(MenuId::KeepAwake),
                 BarOutput::KeybindsClicked => FrameInput::ToggleMenu(MenuId::Keybinds),
@@ -97,13 +96,9 @@ impl Frame {
                 }
                 BarOutput::DownloadsClicked => FrameInput::ToggleMenu(MenuId::Downloads),
                 BarOutput::ScreenTimeClicked => FrameInput::ToggleMenu(MenuId::ScreenTime),
-                BarOutput::DiscordVoiceClicked => FrameInput::ToggleMenu(MenuId::DiscordVoice),
-                BarOutput::AiClicked => FrameInput::ToggleMenu(MenuId::Ai),
                 BarOutput::DnsClicked => FrameInput::ToggleMenu(MenuId::Dns),
                 BarOutput::PodmanClicked => FrameInput::ToggleMenu(MenuId::Podman),
-                BarOutput::GithubClicked => FrameInput::ToggleMenu(MenuId::Github),
                 BarOutput::HostMonitorClicked => FrameInput::ToggleMenu(MenuId::HostMonitor),
-                BarOutput::AgentsClicked => FrameInput::ToggleMenu(MenuId::Agents),
                 BarOutput::NotesClicked => FrameInput::ToggleMenu(MenuId::Notes),
                 BarOutput::CustomMenuClicked {
                     rows,

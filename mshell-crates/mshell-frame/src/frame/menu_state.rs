@@ -387,11 +387,8 @@ impl Frame {
             NIP_MENU,
             NVPN_INDICATOR_MENU,
             NDNS_MENU,
-            NAI_MENU,
             NUFW_MENU,
             NPODMAN_MENU,
-            NGITHUB_MENU,
-            NAGENTS_MENU,
             NNETWORK_MENU,
         ] {
             if let Some(menu) = self.menus.get(menu_name) {
@@ -438,11 +435,8 @@ impl Frame {
             NIP_MENU,
             NVPN_INDICATOR_MENU,
             NDNS_MENU,
-            NAI_MENU,
             NUFW_MENU,
             NPODMAN_MENU,
-            NGITHUB_MENU,
-            NAGENTS_MENU,
             NNETWORK_MENU,
         ] {
             if let Some(menu) = self.menus.get(name) {

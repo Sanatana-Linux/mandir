@@ -1,10 +1,6 @@
 use crate::bars::bar::BarType;
 use crate::bars::bar_widgets::mandir_dock::{MandirDockInit, MandirDockModel, MandirDockOutput};
 use crate::menus::menu::{MenuModel, MenuOutput};
-use crate::menus::menu_widgets::agents::agents_menu_widget::{
-    AgentsMenuWidgetInit, AgentsMenuWidgetModel,
-};
-use crate::menus::menu_widgets::ai::ai_menu_widget::{AiMenuWidgetInit, AiMenuWidgetModel};
 use crate::menus::menu_widgets::alarm_clock::alarm_clock_menu_widget::{
     AlarmClockMenuWidgetInit, AlarmClockMenuWidgetModel,
 };
@@ -44,9 +40,6 @@ use crate::menus::menu_widgets::cpu_dashboard::cpu_dashboard_menu_widget::{
 use crate::menus::menu_widgets::crashes::crashes_menu_widget::{
     CrashesMenuWidgetInit, CrashesMenuWidgetModel,
 };
-use crate::menus::menu_widgets::discord_voice::discord_voice_menu_widget::{
-    DiscordVoiceMenuWidgetInit, DiscordVoiceMenuWidgetModel,
-};
 use crate::menus::menu_widgets::divider::{DividerMenuWidgetInit, DividerMenuWidgetModel};
 use crate::menus::menu_widgets::dns::dns_menu_widget::{DnsMenuWidgetInit, DnsMenuWidgetModel};
 use crate::menus::menu_widgets::downloads::downloads_menu_widget::{
@@ -54,9 +47,6 @@ use crate::menus::menu_widgets::downloads::downloads_menu_widget::{
 };
 use crate::menus::menu_widgets::flatpak_bg::flatpak_bg_menu_widget::{
     FlatpakBackgroundMenuWidgetInit, FlatpakBackgroundMenuWidgetModel,
-};
-use crate::menus::menu_widgets::github::github_menu_widget::{
-    GithubMenuWidgetInit, GithubMenuWidgetModel,
 };
 use crate::menus::menu_widgets::host_monitor::host_monitor_menu_widget::{
     HostMonitorMenuWidgetInit, HostMonitorMenuWidgetModel,
@@ -139,9 +129,6 @@ use crate::menus::menu_widgets::translate::translate_menu_widget::{
 };
 use crate::menus::menu_widgets::ufw::ufw_menu_widget::{UfwMenuWidgetInit, UfwMenuWidgetModel};
 use crate::menus::menu_widgets::usb::usb_menu_widget::{UsbMenuWidgetInit, UsbMenuWidgetModel};
-use crate::menus::menu_widgets::valent::valent_menu_widget::{
-    ValentMenuWidgetInit, ValentMenuWidgetModel, ValentMenuWidgetOutput,
-};
 use crate::menus::menu_widgets::vpn_indicator::vpn_indicator_menu_widget::{
     VpnIndicatorMenuWidgetInit, VpnIndicatorMenuWidgetModel,
 };
@@ -247,13 +234,7 @@ pub fn build_widget(
                 .launch(CpuDashboardMenuWidgetInit {})
                 .detach(),
         ),
-        MenuWidget::Valent => Box::new(
-            ValentMenuWidgetModel::builder()
-                .launch(ValentMenuWidgetInit {})
-                .forward(sender.output_sender(), |msg| match msg {
-                    ValentMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
-                }),
-        ),
+
         MenuWidget::KeepAwake => Box::new(
             KeepAwakeMenuWidgetModel::builder()
                 .launch(KeepAwakeMenuWidgetInit {})
@@ -306,11 +287,6 @@ pub fn build_widget(
                 .launch(ScreenTimeMenuWidgetInit {})
                 .detach(),
         ),
-        MenuWidget::DiscordVoice => Box::new(
-            DiscordVoiceMenuWidgetModel::builder()
-                .launch(DiscordVoiceMenuWidgetInit {})
-                .detach(),
-        ),
         MenuWidget::Divider => Box::new(
             DividerMenuWidgetModel::builder()
                 .launch(DividerMenuWidgetInit { orientation })
@@ -352,11 +328,6 @@ pub fn build_widget(
         MenuWidget::Dns => Box::new(
             DnsMenuWidgetModel::builder()
                 .launch(DnsMenuWidgetInit {})
-                .detach(),
-        ),
-        MenuWidget::Ai => Box::new(
-            AiMenuWidgetModel::builder()
-                .launch(AiMenuWidgetInit {})
                 .detach(),
         ),
         MenuWidget::NetworkToggle => Box::new(
@@ -407,16 +378,6 @@ pub fn build_widget(
                 .forward(sender.output_sender(), |msg| match msg {
                     SessionMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
                 }),
-        ),
-        MenuWidget::Agents => Box::new(
-            AgentsMenuWidgetModel::builder()
-                .launch(AgentsMenuWidgetInit {})
-                .detach(),
-        ),
-        MenuWidget::Github => Box::new(
-            GithubMenuWidgetModel::builder()
-                .launch(GithubMenuWidgetInit {})
-                .detach(),
         ),
         MenuWidget::HostMonitor => Box::new(
             HostMonitorMenuWidgetModel::builder()

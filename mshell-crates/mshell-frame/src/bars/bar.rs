@@ -1,5 +1,4 @@
 use crate::bars::bar_widgets::active_window::{ActiveWindowInit, ActiveWindowModel};
-use crate::bars::bar_widgets::agents::{AgentsInit, AgentsModel};
 use crate::bars::bar_widgets::alarm_clock::{AlarmClockInit, AlarmClockModel};
 use crate::bars::bar_widgets::audio_visualizer::{AudioVisualizerInit, AudioVisualizerModel};
 use crate::bars::bar_widgets::bluetooth::{BluetoothInit, BluetoothModel};
@@ -12,12 +11,10 @@ use crate::bars::bar_widgets::control_center::{ControlCenterInit, ControlCenterM
 use crate::bars::bar_widgets::cpu_dashboard::{CpuDashboardInit, CpuDashboardModel};
 use crate::bars::bar_widgets::custom::{CustomWidgetInit, CustomWidgetModel, CustomWidgetOutput};
 use crate::bars::bar_widgets::dark_mode::{DarkModeInit, DarkModeModel};
-use crate::bars::bar_widgets::discord_voice::{DiscordVoiceInit, DiscordVoiceModel};
 use crate::bars::bar_widgets::downloads::{DownloadsInit, DownloadsModel, DownloadsOutput};
 use crate::bars::bar_widgets::flatpak_bg::{
     FlatpakBackgroundInit, FlatpakBackgroundModel, FlatpakBackgroundOutput,
 };
-use crate::bars::bar_widgets::github::{GithubInit, GithubModel};
 use crate::bars::bar_widgets::host_monitor::{HostMonitorInit, HostMonitorModel};
 use crate::bars::bar_widgets::ip::{IpInit, IpModel};
 use crate::bars::bar_widgets::keep_awake::{KeepAwakeInit, KeepAwakeModel};
@@ -254,7 +251,6 @@ pub(crate) enum BarOutput {
     UfwClicked,
     BluetoothClicked,
     CpuDashboardClicked,
-    ValentClicked,
     WeatherClicked,
     KeepAwakeClicked,
     KeybindsClicked,
@@ -269,14 +265,10 @@ pub(crate) enum BarOutput {
     FlatpakBackgroundClicked,
     DownloadsClicked,
     ScreenTimeClicked,
-    DiscordVoiceClicked,
     AudioDashboardClicked,
-    AiClicked,
     DnsClicked,
     PodmanClicked,
-    GithubClicked,
     HostMonitorClicked,
-    AgentsClicked,
     NotesClicked,
     IpClicked,
     VpnIndicatorClicked,
@@ -1403,15 +1395,6 @@ impl BarModel {
                         ScreenTimeOutput::Clicked => BarOutput::ScreenTimeClicked,
                     }),
             ),
-            BarWidget::DiscordVoice => Box::new(
-                DiscordVoiceModel::builder()
-                    .launch(DiscordVoiceInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::discord_voice::DiscordVoiceOutput::Clicked => {
-                            BarOutput::DiscordVoiceClicked
-                        }
-                    }),
-            ),
             BarWidget::LockKeys => Box::new(
                 LockKeysModel::builder()
                     .launch(LockKeysInit { orientation })
@@ -1476,14 +1459,6 @@ impl BarModel {
                     .launch(LogoutInit { orientation })
                     .detach(),
             ),
-            // AI pill — opens the native streaming chat menu (`MenuType::Ai`).
-            BarWidget::Ai => Box::new(
-                crate::bars::bar_widgets::ai::AiModel::builder()
-                    .launch(crate::bars::bar_widgets::ai::AiInit {})
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::ai::AiOutput::Clicked => BarOutput::AiClicked,
-                    }),
-            ),
             // DNS pill — opens the standalone DNS menu (`mshellctl menu dns`).
             BarWidget::Dns => Box::new(
                 crate::bars::bar_widgets::dns::DnsModel::builder()
@@ -1511,22 +1486,6 @@ impl BarModel {
                 |msg| match msg {
                     crate::bars::bar_widgets::notes::NotesOutput::Clicked => {
                         BarOutput::NotesClicked
-                    }
-                },
-            )),
-            BarWidget::Agents => Box::new(AgentsModel::builder().launch(AgentsInit {}).forward(
-                sender.output_sender(),
-                |msg| match msg {
-                    crate::bars::bar_widgets::agents::AgentsOutput::Clicked => {
-                        BarOutput::AgentsClicked
-                    }
-                },
-            )),
-            BarWidget::Github => Box::new(GithubModel::builder().launch(GithubInit {}).forward(
-                sender.output_sender(),
-                |msg| match msg {
-                    crate::bars::bar_widgets::github::GithubOutput::Clicked => {
-                        BarOutput::GithubClicked
                     }
                 },
             )),
@@ -1617,15 +1576,7 @@ impl BarModel {
                     .launch(SystemTrayInit { orientation })
                     .detach(),
             ),
-            BarWidget::Valent => Box::new(
-                crate::bars::bar_widgets::valent::ValentModel::builder()
-                    .launch(crate::bars::bar_widgets::valent::ValentInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::valent::ValentOutput::Clicked => {
-                            BarOutput::ValentClicked
-                        }
-                    }),
-            ),
+
             BarWidget::VpnIndicator => Box::new(
                 VpnIndicatorModel::builder()
                     .launch(VpnIndicatorInit { orientation })

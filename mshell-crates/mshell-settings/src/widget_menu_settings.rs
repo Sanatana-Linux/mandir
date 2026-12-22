@@ -40,7 +40,6 @@ pub(crate) enum MenuKind {
     /// No bar pill — its config is only useful for that terminal verb.
     Dns,
     /// The AI assistant chat menu (`ai_menu`), opened by the AI bar pill.
-    Ai,
     Ip,
     /// The generic-VPN detail menu (`vpn_indicator_menu`), opened by the
     /// VPN Indicator bar pill / `mshellctl menu vpn-indicator`.
@@ -50,16 +49,13 @@ pub(crate) enum MenuKind {
     Notifications,
     Podman,
     /// The `agents_menu`, opened by the AI Agents bar pill.
-    Agents,
     /// The `github_menu`, opened by the GitHub bar pill.
-    Github,
     /// The `host_monitor_menu`, opened by the Host Monitor bar pill.
     HostMonitor,
     /// The `qr_menu`, opened by `mshellctl qr` / `mshellctl menu qr`.
     Qr,
     Power,
     Screenshot,
-    Valent,
     Weather,
     KeepAwake,
     Keybinds,
@@ -77,7 +73,6 @@ pub(crate) enum MenuKind {
     Downloads,
     /// Toggle the Screen Time menu (today's focused time per app, last 7 days)
     ScreenTime,
-    DiscordVoice,
     Crashes,
     Ufw,
     Wallpaper,
@@ -105,17 +100,14 @@ macro_rules! menu_read {
             MenuKind::MediaPlayer => m.media_player_menu().$field().$g(),
             MenuKind::Lyrics => m.lyrics_menu().$field().$g(),
             MenuKind::Dns => m.dns_menu().$field().$g(),
-            MenuKind::Ai => m.ai_menu().$field().$g(),
             MenuKind::Ip => m.ip_menu().$field().$g(),
             MenuKind::VpnIndicator => m.vpn_indicator_menu().$field().$g(),
             MenuKind::Network => m.network_menu().$field().$g(),
             MenuKind::Notes => m.notes_menu().$field().$g(),
             MenuKind::Notifications => m.notification_menu().$field().$g(),
             MenuKind::Podman => m.podman_menu().$field().$g(),
-            MenuKind::Github => m.github_menu().$field().$g(),
             MenuKind::HostMonitor => m.host_monitor_menu().$field().$g(),
             MenuKind::Qr => m.qr_menu().$field().$g(),
-            MenuKind::Agents => m.agents_menu().$field().$g(),
             MenuKind::Wallpaper => m.wallpaper_menu().$field().$g(),
             MenuKind::Power => m.power_menu().$field().$g(),
             MenuKind::Screenshot => m.screenshot_menu().$field().$g(),
@@ -123,7 +115,6 @@ macro_rules! menu_read {
             MenuKind::Bluetooth => m.bluetooth_menu().$field().$g(),
             MenuKind::CpuDashboard => m.cpu_dashboard_menu().$field().$g(),
             MenuKind::AudioDashboard => m.audio_dashboard_menu().$field().$g(),
-            MenuKind::Valent => m.valent_menu().$field().$g(),
             MenuKind::Weather => m.weather_menu().$field().$g(),
             MenuKind::KeepAwake => m.keep_awake_menu().$field().$g(),
             MenuKind::Keybinds => m.keybinds_menu().$field().$g(),
@@ -136,7 +127,6 @@ macro_rules! menu_read {
             MenuKind::FlatpakBackground => m.flatpak_bg_menu().$field().$g(),
             MenuKind::Downloads => m.downloads_menu().$field().$g(),
             MenuKind::ScreenTime => m.screen_time_menu().$field().$g(),
-            MenuKind::DiscordVoice => m.discord_voice_menu().$field().$g(),
             MenuKind::Crashes => m.crashes_menu().$field().$g(),
             MenuKind::MandirLayout => m.mandir_layout_menu().$field().$g(),
             MenuKind::Translate => m.translate_menu().$field().$g(),
@@ -155,17 +145,14 @@ macro_rules! menu_write {
             MenuKind::MediaPlayer => c.menus.media_player_menu.$field = $val,
             MenuKind::Lyrics => c.menus.lyrics_menu.$field = $val,
             MenuKind::Dns => c.menus.dns_menu.$field = $val,
-            MenuKind::Ai => c.menus.ai_menu.$field = $val,
             MenuKind::Ip => c.menus.ip_menu.$field = $val,
             MenuKind::VpnIndicator => c.menus.vpn_indicator_menu.$field = $val,
             MenuKind::Network => c.menus.network_menu.$field = $val,
             MenuKind::Notes => c.menus.notes_menu.$field = $val,
             MenuKind::Notifications => c.menus.notification_menu.$field = $val,
             MenuKind::Podman => c.menus.podman_menu.$field = $val,
-            MenuKind::Github => c.menus.github_menu.$field = $val,
             MenuKind::HostMonitor => c.menus.host_monitor_menu.$field = $val,
             MenuKind::Qr => c.menus.qr_menu.$field = $val,
-            MenuKind::Agents => c.menus.agents_menu.$field = $val,
             MenuKind::Wallpaper => c.menus.wallpaper_menu.$field = $val,
             MenuKind::Power => c.menus.power_menu.$field = $val,
             MenuKind::Screenshot => c.menus.screenshot_menu.$field = $val,
@@ -173,7 +160,6 @@ macro_rules! menu_write {
             MenuKind::Bluetooth => c.menus.bluetooth_menu.$field = $val,
             MenuKind::CpuDashboard => c.menus.cpu_dashboard_menu.$field = $val,
             MenuKind::AudioDashboard => c.menus.audio_dashboard_menu.$field = $val,
-            MenuKind::Valent => c.menus.valent_menu.$field = $val,
             MenuKind::Weather => c.menus.weather_menu.$field = $val,
             MenuKind::KeepAwake => c.menus.keep_awake_menu.$field = $val,
             MenuKind::Keybinds => c.menus.keybinds_menu.$field = $val,
@@ -186,7 +172,6 @@ macro_rules! menu_write {
             MenuKind::FlatpakBackground => c.menus.flatpak_bg_menu.$field = $val,
             MenuKind::Downloads => c.menus.downloads_menu.$field = $val,
             MenuKind::ScreenTime => c.menus.screen_time_menu.$field = $val,
-            MenuKind::DiscordVoice => c.menus.discord_voice_menu.$field = $val,
             MenuKind::Crashes => c.menus.crashes_menu.$field = $val,
             MenuKind::MandirLayout => c.menus.mandir_layout_menu.$field = $val,
             MenuKind::Translate => c.menus.translate_menu.$field = $val,
@@ -209,20 +194,16 @@ impl MenuKind {
             Self::MediaPlayer => "Media Player",
             Self::Lyrics => "Lyrics",
             Self::Dns => "DNS",
-            Self::Ai => "AI",
             Self::Ip => "Public IP",
             Self::VpnIndicator => "VPN Indicator",
             Self::Network => "Network Console",
             Self::Notes => "Notes Hub",
             Self::Notifications => "Notifications",
             Self::Podman => "Podman",
-            Self::Github => "GitHub",
             Self::HostMonitor => "Host Monitor",
             Self::Qr => "QR Code",
-            Self::Agents => "AI Agents",
             Self::Power => "Power Profile",
             Self::Screenshot => "Screenshot",
-            Self::Valent => "Valent Connect",
             Self::Weather => "Weather",
             Self::KeepAwake => "Keep Awake",
             Self::Keybinds => "Keyboard Shortcuts",
@@ -235,7 +216,6 @@ impl MenuKind {
             Self::FlatpakBackground => "Flatpak Background",
             Self::Downloads => "Downloads",
             Self::ScreenTime => "Screen Time",
-            Self::DiscordVoice => "Discord Voice",
             Self::Crashes => "Crashes",
             Self::Ufw => "UFW Firewall",
             Self::Wallpaper => "Wallpaper",
@@ -262,7 +242,6 @@ impl MenuKind {
             MenuKind::Bluetooth,
             MenuKind::CpuDashboard,
             MenuKind::AudioDashboard,
-            MenuKind::Valent,
             MenuKind::Weather,
             MenuKind::KeepAwake,
             MenuKind::Keybinds,
@@ -275,16 +254,12 @@ impl MenuKind {
             MenuKind::FlatpakBackground,
             MenuKind::Downloads,
             MenuKind::ScreenTime,
-            MenuKind::DiscordVoice,
             MenuKind::Crashes,
             MenuKind::Ufw,
             MenuKind::Dns,
-            MenuKind::Ai,
             MenuKind::Podman,
-            MenuKind::Github,
             MenuKind::HostMonitor,
             MenuKind::Qr,
-            MenuKind::Agents,
             MenuKind::Notes,
             MenuKind::Ip,
             MenuKind::VpnIndicator,
@@ -373,8 +348,6 @@ pub(crate) struct WidgetMenuSettingsModel {
     _mdash_buttons_controller: Option<Controller<MdashButtonsSettingsModel>>,
     /// Mdash-only: keeps the Tabs section's config mirror.
     _mdash_tabs_effects: Option<EffectScope>,
-    /// Valent-only: keeps the screen-mirroring section's config mirror.
-    _valent_effects: Option<EffectScope>,
     _host_monitor_effects: Option<EffectScope>,
     /// CpuDashboard-only: keeps the drive-health section's config mirror.
     _drive_health_effects: Option<EffectScope>,
@@ -644,9 +617,6 @@ impl Component for WidgetMenuSettingsModel {
         // Mdash-only: the dashboard's tab / card editor.
         let mdash_tabs_section =
             (kind == MenuKind::Mdash).then(crate::mdash_tabs_settings::build_mdash_tabs_section);
-        // Valent-only: the scrcpy (screen mirroring) options.
-        let valent_section = (kind == MenuKind::Valent)
-            .then(crate::valent_mirror_settings::build_valent_mirror_section);
         // Host Monitor-only: interval, timeout and notifications.
         let host_monitor_section = (kind == MenuKind::HostMonitor)
             .then(crate::net::host_monitor_settings::build_host_monitor_section);
@@ -663,7 +633,6 @@ impl Component for WidgetMenuSettingsModel {
             _cc_tiles_controller: cc_tiles_controller,
             _mdash_buttons_controller: mdash_buttons_controller,
             _mdash_tabs_effects: None,
-            _valent_effects: None,
             _host_monitor_effects: None,
             _drive_health_effects: None,
             _effects: effects,
@@ -683,10 +652,6 @@ impl Component for WidgetMenuSettingsModel {
         }
         if let Some(ctrl) = &model._mdash_buttons_controller {
             widgets.page_box.append(ctrl.widget());
-        }
-        if let Some((section, effects)) = valent_section {
-            widgets.page_box.append(&section);
-            model._valent_effects = Some(effects);
         }
         if let Some((section, effects)) = host_monitor_section {
             widgets.page_box.append(&section);

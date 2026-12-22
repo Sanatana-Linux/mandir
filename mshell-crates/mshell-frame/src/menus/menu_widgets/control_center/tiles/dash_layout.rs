@@ -56,13 +56,7 @@ impl TileGroup {
     pub(crate) fn tiles(self) -> &'static [TileId] {
         use TileId as T;
         match self {
-            TileGroup::Connectivity => &[
-                T::Wifi,
-                T::Bluetooth,
-                T::AirplaneMode,
-                T::Hotspot,
-                T::Valent,
-            ],
+            TileGroup::Connectivity => &[T::Wifi, T::Bluetooth, T::AirplaneMode, T::Hotspot],
             TileGroup::Display => &[T::DarkMode, T::Mirror, T::ColorPicker],
             TileGroup::Focus => &[T::Dnd, T::KeepAwake],
             TileGroup::Audio => &[T::AudioOut, T::Mic, T::MicDenoise],
@@ -95,7 +89,7 @@ pub(crate) enum Placement {
 /// four left to right, so every row is full except possibly the last, and
 /// a section may start in the middle of a row. A section's caption sits on
 /// a caption line above its first tile and spans that section's tiles on
-/// that row (Focus 2 + Audio 2 share a row; Valent ends Connectivity's
+/// that row (Focus 2 + Audio 2 share a row).
 /// second row beside Display's captioned three). A row on which no section
 /// starts has no caption line. Sections keep their order, their tiles stay
 /// contiguous, and empty sections vanish.
@@ -167,7 +161,6 @@ pub(crate) fn dash_actions(id: TileId) -> (DashPrimary, Option<MenuId>) {
         TileId::Wifi => (Open(MenuId::Network), None),
         TileId::Bluetooth => (Input(|| In::ToggleBluetooth), Some(MenuId::Bluetooth)),
         TileId::AudioOut | TileId::Mic => (Open(MenuId::AudioDashboard), None),
-        TileId::Valent => (Open(MenuId::Valent), None),
         TileId::Battery => (Open(MenuId::Power), None),
         TileId::KeepAwake => (Input(|| In::ClickKeepAwake), Some(MenuId::KeepAwake)),
         TileId::Dnd => (Input(|| In::ClickDnd), Some(MenuId::Notification)),
@@ -315,8 +308,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert_eq!(rows, [1, 1, 1, 1, 2], "5 tiles: a row of 4, then 1");
-        // The second row continues the section: no caption line above it.
+        assert_eq!(rows, [1, 1, 1, 1], "4 tiles: one full row");
         assert_eq!(captions_of(&p).len(), 1);
     }
 
@@ -373,7 +365,6 @@ mod tests {
             TileId::Wifi,
             TileId::Bluetooth,
             TileId::AirplaneMode,
-            TileId::Valent,
             TileId::DarkMode,
             TileId::ColorPicker,
             TileId::Dnd,
@@ -390,15 +381,15 @@ mod tests {
         assert_eq!(
             captions_of(&p),
             [
-                (TileGroup::Connectivity, 0, 0, 4),
-                (TileGroup::Display, 2, 0, 2),
-                (TileGroup::Focus, 2, 2, 2),
-                (TileGroup::Audio, 4, 0, 2),
-                (TileGroup::Services, 4, 2, 2),
-                (TileGroup::Hardware, 6, 0, 2),
+                (TileGroup::Connectivity, 0, 0, 3),
+                (TileGroup::Display, 0, 3, 1),
+                (TileGroup::Focus, 2, 1, 2),
+                (TileGroup::Audio, 2, 3, 1),
+                (TileGroup::Services, 4, 1, 2),
+                (TileGroup::Hardware, 4, 3, 1),
             ]
         );
-        assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 4), (7, 2)]);
+        assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 4), (6, 1)]);
         assert_eq!(tiles_of(&p), shown, "tiles keep section order");
     }
 

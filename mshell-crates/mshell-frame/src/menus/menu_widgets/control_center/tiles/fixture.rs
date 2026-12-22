@@ -25,8 +25,6 @@ impl TilesFixture {
         m.bt_connected = true;
         m.audio_out_subtitle = "Speakers · 45%".into();
         m.mic_subtitle = "Built-in mic · 60%".into();
-        m.valent_subtitle = "Pixel · 71%".into();
-        m.valent_connected = true;
         m.keep_awake = false;
         m.dnd = false;
         m.airplane_mode = false;

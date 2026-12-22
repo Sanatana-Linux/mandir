@@ -473,9 +473,6 @@ impl IPCService {
     async fn media_status_json(&self) -> String {
         render_media_status(true)
     }
-    async fn valent(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Valent)
-    }
     async fn keep_awake(&self) -> fdo::Result<()> {
         self.send(IPCCommand::KeepAwake)
     }
@@ -553,12 +550,6 @@ impl IPCService {
             false,
         ))
     }
-    async fn discord_voice(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::DiscordVoice)
-    }
-    async fn ai(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Ai)
-    }
     async fn dns(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Dns)
     }
@@ -574,17 +565,11 @@ impl IPCService {
     async fn podman(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Podman)
     }
-    async fn github(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Menu(mshell_frame::frame::MenuId::Github, false))
-    }
     async fn host_monitor(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Menu(
             mshell_frame::frame::MenuId::HostMonitor,
             false,
         ))
-    }
-    async fn agents(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Menu(mshell_frame::frame::MenuId::Agents, false))
     }
     async fn qr_menu(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Menu(mshell_frame::frame::MenuId::Qr, false))

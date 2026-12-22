@@ -2,7 +2,7 @@
 //! (`bars.widgets.ufw`). Composed with the generic per-menu geometry
 //! page.
 
-use crate::github_settings::row_text;
+use crate::row_text::row_text;
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{

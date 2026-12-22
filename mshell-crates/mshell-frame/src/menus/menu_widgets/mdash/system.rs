@@ -4,7 +4,7 @@
 //! detailed menu. The data comes from the shared services / polls (see
 //! the dashboard's live feeds), only while this tab is on screen.
 
-use super::card::{Card, GAP, empty_label, value_label};
+use super::card::{Card, GAP, value_label};
 use super::layout::{self, Slot};
 use super::sparkline::Sparkline;
 use crate::frame::MenuId;
@@ -85,12 +85,6 @@ pub(crate) fn battery_time_line(charging: bool, time_to_empty: i64, time_to_full
 }
 
 /// One limits row: "Claude · 5h", 42 %.
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) struct AiRow {
-    pub(crate) label: String,
-    pub(crate) percent: f64,
-}
-
 /// A metric card: big value + dim detail + sparkline (or a bar).
 struct Metric {
     card: Card,
@@ -158,9 +152,6 @@ pub(crate) struct SystemTab {
     battery_time: gtk::Label,
     pub(crate) power_profile: Controller<ControlCenterPowerProfileModel>,
     network: Metric,
-    ai_card: Card,
-    ai_rows: gtk::Box,
-    ai_empty: gtk::Label,
 }
 
 impl SystemTab {
@@ -212,9 +203,10 @@ impl SystemTab {
         disk.card.body.append(&disk_visual);
 
         let battery_card = {
-            let open = open.clone();
-            Card::new("battery-good-symbolic", "Battery & power")
-                .opens("Power", move || open(MenuId::Power))
+            Card::new("battery-good-symbolic", "Battery & power").opens("Power", {
+                let open = open.clone();
+                move || open(MenuId::Power)
+            })
         };
         let battery_line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let battery_value = value_label("mdash-metric-value");
@@ -235,18 +227,8 @@ impl SystemTab {
             "Network",
             Some(Sparkline::new(None)),
             MenuId::Network,
-            open.clone(),
+            open,
         );
-
-        let ai_card = {
-            let open = open.clone();
-            Card::new("ai-agents-symbolic", "AI usage")
-                .opens("AI agents", move || open(MenuId::Agents))
-        };
-        let ai_rows = gtk::Box::new(gtk::Orientation::Vertical, 8);
-        ai_card.body.append(&ai_rows);
-        let ai_empty = empty_label("No Claude or Codex sign-in found");
-        ai_card.body.append(&ai_empty);
 
         let tab = Self {
             root,
@@ -262,9 +244,6 @@ impl SystemTab {
             battery_time,
             power_profile,
             network,
-            ai_card,
-            ai_rows,
-            ai_empty,
         };
         // One homogeneous row per layout row: the cards of a row share its
         // height, and every card keeps its natural content (no card
@@ -278,7 +257,6 @@ impl SystemTab {
                 DashboardCard::Disk => &tab.disk.card.root,
                 DashboardCard::Battery => &tab.battery_card.root,
                 DashboardCard::Network => &tab.network.card.root,
-                DashboardCard::AiUsage => &tab.ai_card.root,
                 _ => continue,
             };
             let row = row as usize;
@@ -291,7 +269,6 @@ impl SystemTab {
             }
             rows[row].append(widget);
         }
-        tab.apply_ai(&[]);
         tab.apply_battery(None);
         tab
     }
@@ -374,40 +351,6 @@ impl SystemTab {
                 self.battery_detail.set_label("Plugged in");
                 self.battery_time.set_label("No battery");
             }
-        }
-    }
-
-    pub(crate) fn apply_ai(&self, rows: &[AiRow]) {
-        while let Some(child) = self.ai_rows.first_child() {
-            self.ai_rows.remove(&child);
-        }
-        self.ai_empty.set_visible(rows.is_empty());
-        self.ai_rows.set_visible(!rows.is_empty());
-        for r in rows.iter().take(4) {
-            // One line per window: label · bar · percent.
-            let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            let label = gtk::Label::new(Some(&r.label));
-            label.add_css_class("mdash-ai-label");
-            label.set_xalign(0.0);
-            // The longest default window name ("Claude · weekly") whole.
-            label.set_width_chars(16);
-            label.set_max_width_chars(16);
-            label.set_ellipsize(gtk::pango::EllipsizeMode::End);
-            row.append(&label);
-            let bar = gtk::LevelBar::new();
-            bar.add_css_class("mdash-bar");
-            bar.add_css_class(usage_severity(r.percent));
-            bar.set_hexpand(true);
-            bar.set_valign(gtk::Align::Center);
-            bar.set_value((r.percent / 100.0).clamp(0.0, 1.0));
-            row.append(&bar);
-            let pct = gtk::Label::new(Some(&format!("{:.0}%", r.percent)));
-            pct.add_css_class("mdash-ai-percent");
-            pct.add_css_class(usage_severity(r.percent));
-            pct.set_xalign(1.0);
-            pct.set_width_chars(4);
-            row.append(&pct);
-            self.ai_rows.append(&row);
         }
     }
 }

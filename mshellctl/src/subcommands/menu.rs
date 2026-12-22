@@ -75,8 +75,6 @@ pub enum MenuCommands {
     CpuDashboard,
     /// Toggle the Audio Dashboard menu (output + input mixer)
     AudioDashboard,
-    /// Toggle the Valent Connect menu (phone status + actions)
-    Valent,
     /// Toggle the Keep Awake menu (duration grid + countdown)
     KeepAwake,
     /// Toggle the Mandir Layout Switcher menu (pick the current tag's tiling
@@ -106,22 +104,15 @@ pub enum MenuCommands {
     Downloads,
     /// Toggle the Screen Time menu (today's focused time per app, last 7 days)
     ScreenTime,
-    /// Toggle the Discord voice menu (call controls + participants)
-    DiscordVoice,
     /// Toggle the Crashes menu (your core dumps + this boot's journal errors)
     Crashes,
     /// Toggle the DNS menu (Blocky + resolver presets)
     Dns,
     /// Toggle the AI assistant chat menu
-    Ai,
     /// Toggle the Podman menu
     Podman,
-    /// Toggle the GitHub menu
-    Github,
     /// Toggle the Host Monitor menu (pinged hosts: up / down, latency)
     HostMonitor,
-    /// Toggle the AI Agents menu
-    Agents,
     /// Toggle the QR code menu (share text / Wi-Fi with a phone)
     Qr,
     /// Toggle the Notes Hub menu
@@ -224,9 +215,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         MenuCommands::AudioDashboard => {
             shell().await?.audio_dashboard().await?;
         }
-        MenuCommands::Valent => {
-            shell().await?.valent().await?;
-        }
         MenuCommands::KeepAwake => {
             shell().await?.keep_awake().await?;
         }
@@ -269,9 +257,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         MenuCommands::ScreenTime => {
             shell().await?.screen_time().await?;
         }
-        MenuCommands::DiscordVoice => {
-            shell().await?.discord_voice().await?;
-        }
         MenuCommands::Dns => {
             shell().await?.dns().await?;
         }
@@ -281,20 +266,11 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         MenuCommands::ColorPicker => {
             shell().await?.color_picker().await?;
         }
-        MenuCommands::Ai => {
-            shell().await?.ai().await?;
-        }
         MenuCommands::Podman => {
             shell().await?.podman().await?;
         }
-        MenuCommands::Github => {
-            shell().await?.github().await?;
-        }
         MenuCommands::HostMonitor => {
             shell().await?.host_monitor().await?;
-        }
-        MenuCommands::Agents => {
-            shell().await?.agents().await?;
         }
         MenuCommands::Qr => {
             shell().await?.qr_menu().await?;

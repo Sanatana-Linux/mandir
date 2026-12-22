@@ -43,11 +43,6 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
     // Mic
     w.tile(TileId::Mic).set_subtitle(&model.mic_subtitle);
 
-    // Valent — active when a device is reachable + paired
-    let valent = w.tile(TileId::Valent);
-    valent.set_subtitle(&model.valent_subtitle);
-    valent.set_active(model.valent_connected);
-
     // Firewall (UFW) — active (accent) when enabled; icon reflects state.
     let ufw = w.tile(TileId::Ufw);
     ufw.set_subtitle(&model.ufw_subtitle);

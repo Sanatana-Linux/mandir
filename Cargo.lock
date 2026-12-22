@@ -3916,20 +3916,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mshell-ai"
-version = "5.7.0"
-dependencies = [
- "keyring",
- "mandir-fs",
- "serde",
- "serde_json",
- "tempfile",
- "tracing",
- "ureq",
- "zeroize",
-]
-
-[[package]]
 name = "mshell-auth"
 version = "5.7.0"
 dependencies = [
@@ -4084,7 +4070,6 @@ dependencies = [
  "mandir-config",
  "mandir-fs",
  "mcal",
- "mshell-ai",
  "mshell-cache",
  "mshell-clipboard",
  "mshell-common",
@@ -4392,7 +4377,6 @@ dependencies = [
  "mcal",
  "mctl",
  "mpower",
- "mshell-ai",
  "mshell-cache",
  "mshell-clipboard",
  "mshell-common",

@@ -16,7 +16,6 @@ pub(super) const PRIVACY_MENU: &str = "privacy";
 pub(super) const BLUETOOTH_MENU: &str = "bluetooth";
 pub(super) const CPU_DASHBOARD_MENU: &str = "cpu_dashboard";
 pub(super) const AUDIO_DASHBOARD_MENU: &str = "audio_dashboard";
-pub(super) const VALENT_MENU: &str = "valent";
 pub(super) const WEATHER_MENU: &str = "weather";
 pub(super) const KEEP_AWAKE_MENU: &str = "keep_awake";
 pub(super) const KEYBINDS_MENU: &str = "keybinds";
@@ -30,10 +29,8 @@ pub(super) const STORAGE_MENU: &str = "storage";
 pub(super) const FLATPAK_BG_MENU: &str = "flatpak_bg";
 pub(super) const DOWNLOADS_MENU: &str = "downloads";
 pub(super) const SCREEN_TIME_MENU: &str = "screen_time";
-pub(super) const DISCORD_MENU: &str = "discord_voice";
 pub(super) const CRASHES_MENU: &str = "crashes";
 pub(super) const NDNS_MENU: &str = "dns";
-pub(super) const NAI_MENU: &str = "ai";
 pub(super) const NPODMAN_MENU: &str = "podman";
 pub(super) const NNOTES_MENU: &str = "notes";
 pub(super) const NCUSTOM_MENU: &str = "custom_menu";
@@ -49,8 +46,6 @@ pub(super) const MDASH_MENU: &str = "mdash";
 pub(super) const MANDIR_LAYOUT_MENU: &str = "mandir_layout";
 pub(super) const TRANSLATE_MENU: &str = "translate";
 pub(super) const COLOR_PICKER_MENU: &str = "color_picker";
-pub(super) const NAGENTS_MENU: &str = "agents";
-pub(super) const NGITHUB_MENU: &str = "github";
 pub(super) const NQR_MENU: &str = "qr";
 pub(super) const NHOST_MONITOR_MENU: &str = "host_monitor";
 
@@ -76,7 +71,6 @@ pub enum MenuId {
     Bluetooth,
     CpuDashboard,
     AudioDashboard,
-    Valent,
     Weather,
     KeepAwake,
     Keybinds,
@@ -90,15 +84,11 @@ pub enum MenuId {
     FlatpakBackground,
     Downloads,
     ScreenTime,
-    DiscordVoice,
     Crashes,
     Dns,
-    Ai,
     Podman,
-    Github,
     HostMonitor,
     Qr,
-    Agents,
     Notes,
     Ip,
     VpnIndicator,
@@ -116,7 +106,7 @@ pub enum MenuId {
 impl MenuId {
     /// Every id, for tests that must cover each menu.
     #[cfg(test)]
-    pub(super) const ALL: [MenuId; 39] = [
+    pub(super) const ALL: [MenuId; 34] = [
         MenuId::Clock,
         MenuId::Clipboard,
         MenuId::Notification,
@@ -128,7 +118,6 @@ impl MenuId {
         MenuId::Bluetooth,
         MenuId::CpuDashboard,
         MenuId::AudioDashboard,
-        MenuId::Valent,
         MenuId::Weather,
         MenuId::KeepAwake,
         MenuId::Keybinds,
@@ -137,13 +126,9 @@ impl MenuId {
         MenuId::ControlCenter,
         MenuId::SshSessions,
         MenuId::Usb,
-        MenuId::DiscordVoice,
         MenuId::Crashes,
         MenuId::Dns,
-        MenuId::Ai,
         MenuId::Podman,
-        MenuId::Github,
-        MenuId::Agents,
         MenuId::Notes,
         MenuId::Ip,
         MenuId::VpnIndicator,
@@ -173,7 +158,6 @@ impl MenuId {
             MenuId::Bluetooth => BLUETOOTH_MENU,
             MenuId::CpuDashboard => CPU_DASHBOARD_MENU,
             MenuId::AudioDashboard => AUDIO_DASHBOARD_MENU,
-            MenuId::Valent => VALENT_MENU,
             MenuId::Weather => WEATHER_MENU,
             MenuId::KeepAwake => KEEP_AWAKE_MENU,
             MenuId::Keybinds => KEYBINDS_MENU,
@@ -187,15 +171,11 @@ impl MenuId {
             MenuId::FlatpakBackground => FLATPAK_BG_MENU,
             MenuId::Downloads => DOWNLOADS_MENU,
             MenuId::ScreenTime => SCREEN_TIME_MENU,
-            MenuId::DiscordVoice => DISCORD_MENU,
             MenuId::Crashes => CRASHES_MENU,
             MenuId::Dns => NDNS_MENU,
-            MenuId::Ai => NAI_MENU,
             MenuId::Podman => NPODMAN_MENU,
-            MenuId::Github => NGITHUB_MENU,
             MenuId::Qr => NQR_MENU,
             MenuId::HostMonitor => NHOST_MONITOR_MENU,
-            MenuId::Agents => NAGENTS_MENU,
             MenuId::Notes => NNOTES_MENU,
             MenuId::Ip => NIP_MENU,
             MenuId::VpnIndicator => NVPN_INDICATOR_MENU,
@@ -227,7 +207,6 @@ impl MenuId {
             MenuId::Bluetooth => MenuType::Bluetooth,
             MenuId::CpuDashboard => MenuType::CpuDashboard,
             MenuId::AudioDashboard => MenuType::AudioDashboard,
-            MenuId::Valent => MenuType::Valent,
             MenuId::Weather => MenuType::Weather,
             MenuId::KeepAwake => MenuType::KeepAwake,
             MenuId::Keybinds => MenuType::Keybinds,
@@ -241,15 +220,11 @@ impl MenuId {
             MenuId::FlatpakBackground => MenuType::FlatpakBackground,
             MenuId::Downloads => MenuType::Downloads,
             MenuId::ScreenTime => MenuType::ScreenTime,
-            MenuId::DiscordVoice => MenuType::DiscordVoice,
             MenuId::Crashes => MenuType::Crashes,
             MenuId::Dns => MenuType::Dns,
-            MenuId::Ai => MenuType::Ai,
             MenuId::Podman => MenuType::Podman,
-            MenuId::Github => MenuType::Github,
             MenuId::Qr => MenuType::Qr,
             MenuId::HostMonitor => MenuType::HostMonitor,
-            MenuId::Agents => MenuType::Agents,
             MenuId::Notes => MenuType::Notes,
             MenuId::Ip => MenuType::Ip,
             MenuId::VpnIndicator => MenuType::VpnIndicator,

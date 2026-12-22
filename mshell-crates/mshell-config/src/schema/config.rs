@@ -26,7 +26,6 @@ mod launcher;
 mod menus;
 mod notifications;
 mod osd;
-mod rss;
 mod screen_time;
 mod session;
 mod sleep_timer;
@@ -35,7 +34,6 @@ mod storage;
 mod system;
 mod theme;
 mod time;
-mod valent;
 pub use bars::*;
 pub use crashes::*;
 pub use dock::*;
@@ -46,7 +44,6 @@ pub use launcher::*;
 pub use menus::*;
 pub use notifications::*;
 pub use osd::*;
-pub use rss::*;
 pub use screen_time::*;
 pub use session::*;
 pub use sleep_timer::*;
@@ -55,7 +52,6 @@ pub use storage::*;
 pub use system::*;
 pub use theme::*;
 pub use time::*;
-pub use valent::*;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
@@ -74,7 +70,6 @@ pub struct Config {
     pub session: Session,
     pub clipboard: Clipboard,
     pub launcher: Launcher,
-    pub valent: Valent,
     pub dock: Dock,
     pub system_tray: SystemTray,
     pub pass: Pass,
@@ -94,12 +89,6 @@ pub struct Config {
     pub eyecare: EyeCare,
     /// Notes Hub Markdown folder + AI/git options.
     pub notes: NotesConfig,
-    /// GitHub pill metric (+ PR search rules).
-    pub github: GithubConfig,
-    /// Discord voice pill: launch on click, hide when not in a call.
-    pub discord: DiscordConfig,
-    /// RSS / Atom feeds that notify on new items.
-    pub rss: RssConfig,
     /// Focused-app time per day (Screen Time pill + menu).
     pub screen_time: ScreenTimeConfig,
     /// Media downloader (yt-dlp): folders, formats, extra arguments.

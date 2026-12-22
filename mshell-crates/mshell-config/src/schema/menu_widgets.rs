@@ -66,9 +66,6 @@ pub enum MenuWidget {
     /// Lyrics menu content — the scrolling synced-lyrics column.
     Lyrics,
     Dns,
-    /// AI assistant menu — a streaming multi-provider chat panel. Config
-    /// (provider / model / key) lives in Settings → AI.
-    Ai,
     NetworkToggle,
     Ip,
     /// Generic-VPN detail menu — one card per active OpenVPN / WireGuard
@@ -79,10 +76,6 @@ pub enum MenuWidget {
     Notes,
     Notifications,
     Podman,
-    /// AI agents pill — Claude Code / Codex plan limits with burn-rate forecast, today's local stats and the live Claude Code sessions.
-    Agents,
-    /// GitHub pill — unread notification count (gh CLI); the menu is an inbox plus the user's open PRs with CI / review state.
-    Github,
     /// Host Monitor menu — the monitored hosts with up / down and round-trip time, add / remove, check now.
     HostMonitor,
     /// QR menu — share a text / URL, the current Wi-Fi network or the hotspot as a QR code to scan from a phone (`mshellctl qr`).
@@ -118,9 +111,6 @@ pub enum MenuWidget {
     /// in the dashboard's right column where each of the three
     /// metrics was previously its own widget.
     SystemStatus,
-    /// `valent` bar pill's panel — paired phone status (battery,
-    /// connectivity) + find / ping / browse / share / pair actions.
-    Valent,
     /// `keep_awake` bar pill's panel — duration grid (30m / 1h / …
     /// / ∞), live countdown, quick-extend, turn-off.
     KeepAwake,
@@ -146,7 +136,6 @@ pub enum MenuWidget {
     Downloads,
     /// Toggle the Screen Time menu (today's focused time per app, last 7 days)
     ScreenTime,
-    DiscordVoice,
     /// Crash history (systemd-coredump, your own processes) with
     /// per-program mute, plus this boot's journal errors.
     Crashes,
@@ -206,7 +195,6 @@ impl MenuWidget {
             MenuWidget::MediaPlayer => "Media Player",
             MenuWidget::Lyrics => "Lyrics",
             MenuWidget::Dns => "DNS",
-            MenuWidget::Ai => "AI Assistant",
             MenuWidget::NetworkToggle => "Network",
             MenuWidget::Ip => "Public IP",
             MenuWidget::VpnIndicator => "VPN Indicator",
@@ -214,10 +202,8 @@ impl MenuWidget {
             MenuWidget::Notes => "Notes Hub",
             MenuWidget::Notifications => "Notifications",
             MenuWidget::Podman => "Podman",
-            MenuWidget::Github => "GitHub",
             MenuWidget::HostMonitor => "Host Monitor",
             MenuWidget::Qr => "QR Code",
-            MenuWidget::Agents => "AI Agents",
             MenuWidget::Power => "Power Profile",
             MenuWidget::Privacy => "Privacy",
             MenuWidget::OverviewIntel => "Overview Intelligence",
@@ -230,7 +216,6 @@ impl MenuWidget {
             MenuWidget::SectionLabel(_) => "Section Label",
             MenuWidget::PanelHeader(_) => "Panel Header",
             MenuWidget::SystemStatus => "System Status",
-            MenuWidget::Valent => "Valent Connect",
             MenuWidget::KeepAwake => "Keep Awake",
             MenuWidget::Keybinds => "Keyboard Shortcuts",
             MenuWidget::SshSessions => "SSH Sessions",
@@ -240,7 +225,6 @@ impl MenuWidget {
             MenuWidget::FlatpakBackground => "Flatpak Background",
             MenuWidget::Downloads => "Downloads",
             MenuWidget::ScreenTime => "Screen Time",
-            MenuWidget::DiscordVoice => "Discord Voice",
             MenuWidget::Crashes => "Crashes",
             MenuWidget::ThemePicker => "Theme Picker",
             MenuWidget::ColorPicker => "Color Picker",
@@ -286,7 +270,6 @@ impl MenuWidget {
             MenuWidget::MediaPlayer,
             MenuWidget::Lyrics,
             MenuWidget::Dns,
-            MenuWidget::Ai,
             MenuWidget::NetworkToggle,
             MenuWidget::Ip,
             MenuWidget::VpnIndicator,
@@ -294,10 +277,8 @@ impl MenuWidget {
             MenuWidget::Notes,
             MenuWidget::Notifications,
             MenuWidget::Podman,
-            MenuWidget::Github,
             MenuWidget::HostMonitor,
             MenuWidget::Qr,
-            MenuWidget::Agents,
             MenuWidget::Power,
             MenuWidget::Privacy,
             MenuWidget::OverviewIntel,
@@ -310,7 +291,6 @@ impl MenuWidget {
             MenuWidget::SectionLabel(SectionLabelConfig::default()),
             MenuWidget::PanelHeader(PanelHeaderConfig::default()),
             MenuWidget::SystemStatus,
-            MenuWidget::Valent,
             MenuWidget::KeepAwake,
             MenuWidget::Keybinds,
             MenuWidget::SshSessions,
@@ -320,7 +300,6 @@ impl MenuWidget {
             MenuWidget::FlatpakBackground,
             MenuWidget::Downloads,
             MenuWidget::ScreenTime,
-            MenuWidget::DiscordVoice,
             MenuWidget::Crashes,
             MenuWidget::ThemePicker,
             MenuWidget::ColorPicker,

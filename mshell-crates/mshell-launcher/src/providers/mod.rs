@@ -4,7 +4,6 @@
 //! `gtk::gio_unix::DesktopAppInfo` and so lives in `mshell-frame`
 //! alongside the rest of the GTK code.
 
-pub mod ai;
 pub(crate) mod bg_cache;
 pub mod bluetooth;
 pub(crate) mod calc_expr;
@@ -32,7 +31,6 @@ pub mod websearch;
 pub mod wireplumber;
 pub mod youtube;
 
-pub use ai::AiProvider;
 pub use bluetooth::BluetoothProvider;
 pub use calculator::CalculatorProvider;
 pub use case_convert::CaseConvertProvider;

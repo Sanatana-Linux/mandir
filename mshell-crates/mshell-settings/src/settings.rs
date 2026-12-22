@@ -1,5 +1,4 @@
 use crate::about_settings::{AboutSettingsInit, AboutSettingsModel};
-use crate::ai_settings::{AiSettingsInit, AiSettingsModel};
 use crate::animations_settings::{AnimationsSettingsInit, AnimationsSettingsModel};
 use crate::appearance_settings::{AppearanceInit, AppearanceModel};
 use crate::backup_settings::{BackupSettingsInit, BackupSettingsModel};

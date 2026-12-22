@@ -45,7 +45,6 @@ pub(super) enum IPCCommand {
     /// Cycle the default output to the next routable sink, HDMI/DP skipped
     /// (`mshellctl audio route-next` — bind to a key).
     AudioRouteCycle,
-    Valent,
     KeepAwake,
     /// Game Mode / Pomodoro / … — answered by `local::dispatch` with no UI
     /// round-trip.
@@ -58,9 +57,7 @@ pub(super) enum IPCCommand {
     HiddenBar(mshell_common::hidden_bar::HiddenBarVerb, Option<String>),
     SshSessions,
     Usb,
-    DiscordVoice,
     Crashes,
-    Ai,
     Dns,
     Translate,
     Podman,

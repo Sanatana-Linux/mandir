@@ -602,7 +602,6 @@ mod tests {
                 "bluetooth",
                 "audio_out",
                 "mic",
-                "valent",
                 "battery",
                 "keep_awake",
                 "dnd",

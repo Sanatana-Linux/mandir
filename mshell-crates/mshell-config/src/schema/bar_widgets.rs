@@ -9,9 +9,6 @@ pub enum BarWidget {
     AppLauncher,
     /// Focused-window control buttons (minimize / maximize / close).
     WindowControls,
-    /// AI assistant pill — opens the native streaming chat menu
-    /// (`MenuType::Ai`). Provider / model / key live in Settings → AI.
-    Ai,
     /// Alarm clock pill — alarm-bell glyph that opens the Alarm Clock
     /// menu (alarms list + add/edit + stopwatch). Shows the running
     /// stopwatch time inline when one is going, and a ringing badge
@@ -117,7 +114,6 @@ pub enum BarWidget {
     Downloads,
     /// Toggle the Screen Time menu (today's focused time per app, last 7 days)
     ScreenTime,
-    DiscordVoice,
     LockKeys,
     /// Keyboard-layout pill — shows the active xkb layout (e.g. "US",
     /// "TR") read from mandir's state.json. Click cycles to the next
@@ -164,10 +160,6 @@ pub enum BarWidget {
     Notes,
     Notifications,
     Podman,
-    /// AI agents pill — Claude Code / Codex / Antigravity plan limits with burn-rate forecast, today's local stats and the live Claude Code sessions.
-    Agents,
-    /// GitHub pill — unread notification count (gh CLI); the menu is an inbox plus the user's open PRs with CI / review state.
-    Github,
     /// Host Monitor pill — pings a list of hosts (`network.host_monitor`); a count badge when any is down, notifications on down and recovery.
     HostMonitor,
     Power,
@@ -177,7 +169,6 @@ pub enum BarWidget {
     RecordingIndicator,
     Screenshot,
     Shutdown,
-    Valent,
     Tray,
     VpnIndicator,
     Wallpaper,
@@ -231,7 +222,6 @@ impl BarWidget {
             BarWidget::FlatpakBackground => "Flatpak Background",
             BarWidget::Downloads => "Downloads",
             BarWidget::ScreenTime => "Screen Time",
-            BarWidget::DiscordVoice => "Discord Voice",
             BarWidget::LockKeys => "Lock Keys (Caps/Num/Scroll)",
             BarWidget::KeyboardLayout => "Keyboard Layout",
             BarWidget::Keymode => "Keymode",
@@ -247,7 +237,6 @@ impl BarWidget {
             BarWidget::MediaPlayer => "Media Player",
             BarWidget::Lyrics => "Lyrics",
             BarWidget::Dns => "DNS",
-            BarWidget::Ai => "AI",
             BarWidget::Ip => "Public IP",
             BarWidget::Network => "Network Console",
             BarWidget::Translate => "Translate",
@@ -257,9 +246,7 @@ impl BarWidget {
             BarWidget::Notes => "Notes Hub",
             BarWidget::Notifications => "Notifications",
             BarWidget::Podman => "Podman",
-            BarWidget::Github => "GitHub",
             BarWidget::HostMonitor => "Host Monitor",
-            BarWidget::Agents => "AI Agents",
             BarWidget::Power => "Power Profile",
             BarWidget::Ufw => "UFW Firewall",
             BarWidget::Privacy => "Privacy",
@@ -267,7 +254,6 @@ impl BarWidget {
             BarWidget::RecordingIndicator => "Recording Indicator",
             BarWidget::Screenshot => "Screenshot",
             BarWidget::Shutdown => "Shutdown",
-            BarWidget::Valent => "Valent Connect",
             BarWidget::Tray => "Tray",
             BarWidget::VpnIndicator => "VPN Indicator",
             BarWidget::Wallpaper => "Wallpaper",
@@ -309,7 +295,6 @@ impl BarWidget {
             BarWidget::FlatpakBackground,
             BarWidget::Downloads,
             BarWidget::ScreenTime,
-            BarWidget::DiscordVoice,
             BarWidget::LockKeys,
             BarWidget::KeyboardLayout,
             BarWidget::Keymode,
@@ -325,7 +310,6 @@ impl BarWidget {
             BarWidget::MediaPlayer,
             BarWidget::Lyrics,
             BarWidget::Dns,
-            BarWidget::Ai,
             BarWidget::Translate,
             BarWidget::Ip,
             BarWidget::Network,
@@ -334,9 +318,7 @@ impl BarWidget {
             BarWidget::Notes,
             BarWidget::Notifications,
             BarWidget::Podman,
-            BarWidget::Github,
             BarWidget::HostMonitor,
-            BarWidget::Agents,
             BarWidget::Power,
             BarWidget::Ufw,
             BarWidget::Privacy,
@@ -344,7 +326,6 @@ impl BarWidget {
             BarWidget::RecordingIndicator,
             BarWidget::Screenshot,
             BarWidget::Shutdown,
-            BarWidget::Valent,
             BarWidget::Tray,
             BarWidget::VpnIndicator,
             BarWidget::Wallpaper,

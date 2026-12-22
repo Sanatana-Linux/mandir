@@ -12,7 +12,6 @@
 
 use super::dashboard::{DashboardInit, DashboardInput, DashboardModel};
 use super::strip::StripState;
-use super::system::AiRow;
 use super::today::media::{Idle, MediaView, NowPlaying};
 use super::today::timers::alarm_line;
 use super::today::today_card::{NoteLine, note_time};
@@ -257,20 +256,6 @@ impl DashboardFixture {
                     super::system::battery_time_line(false, 11_520, 0),
                 )
             }));
-            s.apply_ai(&[
-                AiRow {
-                    label: "Claude · 5-hour".into(),
-                    percent: 42.0,
-                },
-                AiRow {
-                    label: "Claude · weekly".into(),
-                    percent: 18.0,
-                },
-                AiRow {
-                    label: "Codex · 5-hour".into(),
-                    percent: 81.0,
-                },
-            ]);
         }
         m.fixture_refresh();
         // A busy laptop day: an alarm tomorrow and two running timers.

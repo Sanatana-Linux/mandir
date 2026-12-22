@@ -202,12 +202,6 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
-(valent)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (keep-awake)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -286,12 +280,6 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
-(discord-voice)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (crashes)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -304,31 +292,13 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
-(ai)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (podman)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
 '--help[Print help]' \
 && ret=0
 ;;
-(github)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (host-monitor)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
-(agents)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
 '--help[Print help]' \
@@ -579,10 +549,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(valent)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (keep-awake)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -635,10 +601,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(discord-voice)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (crashes)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -647,23 +609,11 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(ai)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (podman)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(github)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (host-monitor)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(agents)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -3598,10 +3548,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(valent)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (keep-awake)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -3654,10 +3600,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(discord-voice)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (crashes)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -3666,23 +3608,11 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(ai)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (podman)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(github)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (host-monitor)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(agents)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -6052,7 +5982,6 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
-'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
@@ -6066,14 +5995,10 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'flatpak-background:Toggle the Flatpak Background menu (Flatpak apps running without a window)' \
 'downloads:Toggle the Downloads menu (yt-dlp queue\: progress, cancel, open folder)' \
 'screen-time:Toggle the Screen Time menu (today'\''s focused time per app, last 7 days)' \
-'discord-voice:Toggle the Discord voice menu (call controls + participants)' \
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
 'dns:Toggle the DNS menu (Blocky + resolver presets)' \
-'ai:Toggle the AI assistant chat menu' \
-'podman:Toggle the Podman menu' \
-'github:Toggle the GitHub menu' \
+'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
 'host-monitor:Toggle the Host Monitor menu (pinged hosts\: up / down, latency)' \
-'agents:Toggle the AI Agents menu' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
 'ip:Toggle the Public IP menu' \
@@ -6089,16 +6014,6 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'close-all:Close all open menus' \
     )
     _describe -t commands 'mshellctl help menu commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__agents_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__agents_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu agents commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__ai_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__ai_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu ai commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__alarm-clock_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__alarm-clock_commands() {
@@ -6155,11 +6070,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__crashes_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu crashes commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__discord-voice_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__discord-voice_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu discord-voice commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__dns_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__dns_commands() {
     local commands; commands=()
@@ -6174,11 +6084,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__downloads_commands() {
 _mshellctl__subcmd__help__subcmd__menu__subcmd__flatpak-background_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu flatpak-background commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__github_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__github_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu github commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__host-monitor_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__host-monitor_commands() {
@@ -6355,11 +6260,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__ufw_commands() {
 _mshellctl__subcmd__help__subcmd__menu__subcmd__usb_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu usb commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__valent_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__valent_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu valent commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__vpn-indicator_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__vpn-indicator_commands() {
@@ -7301,7 +7201,6 @@ _mshellctl__subcmd__menu_commands() {
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
-'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
@@ -7315,14 +7214,10 @@ _mshellctl__subcmd__menu_commands() {
 'flatpak-background:Toggle the Flatpak Background menu (Flatpak apps running without a window)' \
 'downloads:Toggle the Downloads menu (yt-dlp queue\: progress, cancel, open folder)' \
 'screen-time:Toggle the Screen Time menu (today'\''s focused time per app, last 7 days)' \
-'discord-voice:Toggle the Discord voice menu (call controls + participants)' \
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
 'dns:Toggle the DNS menu (Blocky + resolver presets)' \
-'ai:Toggle the AI assistant chat menu' \
-'podman:Toggle the Podman menu' \
-'github:Toggle the GitHub menu' \
+'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
 'host-monitor:Toggle the Host Monitor menu (pinged hosts\: up / down, latency)' \
-'agents:Toggle the AI Agents menu' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
 'ip:Toggle the Public IP menu' \
@@ -7339,16 +7234,6 @@ _mshellctl__subcmd__menu_commands() {
 'help:Print this message or the help of the given subcommand(s)' \
     )
     _describe -t commands 'mshellctl menu commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__agents_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__agents_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu agents commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__ai_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__ai_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu ai commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__alarm-clock_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__alarm-clock_commands() {
@@ -7405,11 +7290,6 @@ _mshellctl__subcmd__menu__subcmd__crashes_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu crashes commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__discord-voice_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__discord-voice_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu discord-voice commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__menu__subcmd__dns_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__dns_commands() {
     local commands; commands=()
@@ -7425,11 +7305,6 @@ _mshellctl__subcmd__menu__subcmd__flatpak-background_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu flatpak-background commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__github_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__github_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu github commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help_commands() {
     local commands; commands=(
@@ -7444,7 +7319,6 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
-'valent:Toggle the Valent Connect menu (phone status + actions)' \
 'keep-awake:Toggle the Keep Awake menu (duration grid + countdown)' \
 'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
@@ -7458,14 +7332,10 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'flatpak-background:Toggle the Flatpak Background menu (Flatpak apps running without a window)' \
 'downloads:Toggle the Downloads menu (yt-dlp queue\: progress, cancel, open folder)' \
 'screen-time:Toggle the Screen Time menu (today'\''s focused time per app, last 7 days)' \
-'discord-voice:Toggle the Discord voice menu (call controls + participants)' \
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
 'dns:Toggle the DNS menu (Blocky + resolver presets)' \
-'ai:Toggle the AI assistant chat menu' \
-'podman:Toggle the Podman menu' \
-'github:Toggle the GitHub menu' \
+'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
 'host-monitor:Toggle the Host Monitor menu (pinged hosts\: up / down, latency)' \
-'agents:Toggle the AI Agents menu' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
 'ip:Toggle the Public IP menu' \
@@ -7482,16 +7352,6 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'help:Print this message or the help of the given subcommand(s)' \
     )
     _describe -t commands 'mshellctl menu help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__agents_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__agents_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help agents commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__ai_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__ai_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help ai commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__alarm-clock_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__alarm-clock_commands() {
@@ -7548,11 +7408,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__crashes_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help crashes commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__discord-voice_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__discord-voice_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help discord-voice commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__dns_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__dns_commands() {
     local commands; commands=()
@@ -7567,11 +7422,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__downloads_commands() {
 _mshellctl__subcmd__menu__subcmd__help__subcmd__flatpak-background_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help flatpak-background commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__github_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__github_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help github commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__help_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__help_commands() {
@@ -7753,11 +7603,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__ufw_commands() {
 _mshellctl__subcmd__menu__subcmd__help__subcmd__usb_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help usb commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__valent_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__valent_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help valent commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__vpn-indicator_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__vpn-indicator_commands() {
@@ -8029,11 +7874,6 @@ _mshellctl__subcmd__menu__subcmd__ufw_commands() {
 _mshellctl__subcmd__menu__subcmd__usb_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu usb commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__valent_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__valent_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu valent commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__vpn-indicator_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__vpn-indicator_commands() {

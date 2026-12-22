@@ -43,7 +43,6 @@
 @use "bluetooth_widget";
 @use "bluetooth_settings";
 @use "ufw";
-@use "discord_voice";
 @use "dns";
 @use "ai";
 @use "mdock";
@@ -66,7 +65,6 @@
 @use "section_label";
 @use "system_status";
 @use "system_update";
-@use "valent";
 @use "keep_awake";
 @use "keyboard_layout";
 @use "translate";

@@ -234,9 +234,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::AudioDashboard => {
                     app_sender.emit(ShellInput::ToggleAudioDashboardMenu(active_monitor().await));
                 }
-                IPCCommand::Valent => {
-                    app_sender.emit(ShellInput::ToggleValentMenu(active_monitor().await));
-                }
                 IPCCommand::KeepAwake => {
                     app_sender.emit(ShellInput::ToggleKeepAwakeMenu(active_monitor().await));
                 }
@@ -266,12 +263,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 }
                 IPCCommand::Usb => {
                     app_sender.emit(ShellInput::ToggleUsbMenu(active_monitor().await));
-                }
-                IPCCommand::DiscordVoice => {
-                    app_sender.emit(ShellInput::ToggleDiscordVoiceMenu(active_monitor().await));
-                }
-                IPCCommand::Ai => {
-                    app_sender.emit(ShellInput::ToggleAiMenu(active_monitor().await));
                 }
                 IPCCommand::Dns => {
                     app_sender.emit(ShellInput::ToggleDnsMenu(active_monitor().await));

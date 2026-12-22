@@ -20,7 +20,6 @@ mshell-process.workspace = true
 mshell-privileged.workspace = true
 notify-rust.workspace = true
 mcal.workspace = true
-mshell-ai.workspace = true
 mshell-cache.workspace = true
 mshell-clipboard.workspace = true
 mshell-common.workspace = true

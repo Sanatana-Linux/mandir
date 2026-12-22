@@ -92,14 +92,6 @@ impl Segmented {
             b.set_css_classes(segment_classes(self.style, i == active));
         }
     }
-
-    pub(crate) fn set_label(&self, i: usize, label: &str) {
-        if let Some(b) = self.buttons.get(i)
-            && b.label().as_deref() != Some(label)
-        {
-            b.set_label(label);
-        }
-    }
 }
 
 #[cfg(test)]

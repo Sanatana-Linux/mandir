@@ -111,30 +111,6 @@ fn notes_parts() -> Vec<PagePart> {
     ]
 }
 
-/// AI Agents: the agents knobs above the menu geometry.
-fn agents_parts() -> Vec<PagePart> {
-    vec![
-        page_part!(crate::agents_settings::AgentsSettingsModel => crate::agents_settings::AgentsSettingsInit {}),
-        page_part!(WidgetMenuSettingsModel => WidgetMenuSettingsInit { kind: MenuKind::Agents }),
-    ]
-}
-
-/// GitHub: the account / PR rules above the menu geometry.
-fn github_parts() -> Vec<PagePart> {
-    vec![
-        page_part!(crate::github_settings::GithubSettingsModel => crate::github_settings::GithubSettingsInit {}),
-        page_part!(WidgetMenuSettingsModel => WidgetMenuSettingsInit { kind: MenuKind::Github }),
-    ]
-}
-
-/// Discord Voice: saved channels / mic options above the menu geometry.
-fn discord_voice_parts() -> Vec<PagePart> {
-    vec![
-        page_part!(crate::discord_settings::DiscordSettingsModel => crate::discord_settings::DiscordSettingsInit {}),
-        page_part!(WidgetMenuSettingsModel => WidgetMenuSettingsInit { kind: MenuKind::DiscordVoice }),
-    ]
-}
-
 /// UFW Firewall: the pill's rule count above the menu geometry.
 fn ufw_parts() -> Vec<PagePart> {
     vec![
@@ -254,12 +230,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             icon: "network-server-symbolic",
         },
         WidgetEntry::Menu {
-            kind: MenuKind::Ai,
-            stack_name: "ai_widget",
-            label: "AI",
-            icon: "starred-symbolic",
-        },
-        WidgetEntry::Menu {
             kind: MenuKind::Translate,
             stack_name: "translate",
             label: "Translate",
@@ -287,20 +257,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             label: "Notes Hub",
             icon: "notes-symbolic",
             parts: notes_parts,
-        },
-        // AI Agents = the agents knobs above the menu geometry.
-        WidgetEntry::Composite {
-            stack_name: "agents",
-            label: "AI Agents",
-            icon: "ai-agents-symbolic",
-            parts: agents_parts,
-        },
-        // GitHub = the account / PR rules above the menu geometry.
-        WidgetEntry::Composite {
-            stack_name: "github",
-            label: "GitHub",
-            icon: "github-symbolic",
-            parts: github_parts,
         },
         WidgetEntry::Menu {
             kind: MenuKind::HostMonitor,
@@ -363,12 +319,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             stack_name: "audio_dashboard",
             label: "Audio Dashboard",
             icon: "audio-volume-high-symbolic",
-        },
-        WidgetEntry::Menu {
-            kind: MenuKind::Valent,
-            stack_name: "valent",
-            label: "Valent Connect",
-            icon: "phone-symbolic",
         },
         // Weather owns a dedicated page (location query + units), and it's
         // the single home for weather config — there's no separate
@@ -441,13 +391,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             label: "Screen Time",
             icon: "preferences-system-time-symbolic",
             parts: screen_time_parts,
-        },
-        // Discord Voice = saved channels / mic options above the menu geometry.
-        WidgetEntry::Composite {
-            stack_name: "discord_voice",
-            label: "Discord Voice",
-            icon: "call-start-symbolic",
-            parts: discord_voice_parts,
         },
         WidgetEntry::Menu {
             kind: MenuKind::Crashes,

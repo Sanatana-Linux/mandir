@@ -117,9 +117,9 @@ impl Default for Launcher {
 /// GNU pass (password-store) launcher provider. Surfaced under
 /// Settings → Launcher → Password store (pass).
 ///
-/// Hand-written `Default` (not derived) for the same reason as
-/// [`super::Valent`]: a profile without a `pass:` block takes the whole-struct
-/// default, so the non-zero defaults below must live there too.
+/// Hand-written `Default` (not derived): a profile without a `pass:` block
+/// takes the whole-struct default, so the non-zero defaults below must live
+/// there too.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
 pub struct Pass {

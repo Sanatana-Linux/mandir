@@ -13,9 +13,6 @@ pub(crate) const MAX_NOTE_BYTES: u64 = 256 * 1024;
 pub(crate) const MAX_DEPTH: usize = 3;
 /// The capture target inside the folder.
 pub(crate) const INBOX: &str = "Inbox.md";
-/// Per-note body budget inside an AI prompt.
-const PROMPT_NOTE_CHARS: usize = 4000;
-
 /// One Markdown note found in the folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct NoteFile {
@@ -199,117 +196,6 @@ pub(crate) fn matches_query(note: &NoteFile, query: &str) -> bool {
                 || note.rel.to_lowercase().contains(w)
                 || note.body.to_lowercase().contains(w)
         })
-}
-
-const STOPWORDS: &[&str] = &[
-    "the", "and", "for", "are", "was", "what", "when", "where", "which", "who", "how", "why",
-    "with", "that", "this", "from", "have", "has", "had", "you", "your", "about", "into", "did",
-    "does", "can", "should", "would", "could", "there", "their", "them", "then", "than", "any",
-    "all", "not", "but", "out", "our", "its", "his", "her", "she", "him", "they", "were", "will",
-    "been", "being", "notes", "note", "my", "me",
-];
-
-fn terms(question: &str) -> Vec<String> {
-    question
-        .split(|c: char| !c.is_alphanumeric())
-        .map(str::to_lowercase)
-        .filter(|w| w.chars().count() >= 3 && !STOPWORDS.contains(&w.as_str()))
-        .collect()
-}
-
-/// The notes to send along with `question`: the `limit` best keyword
-/// matches (a title hit weighs 5, body hits count once each up to 5 per
-/// term), or — when
-/// nothing matches — the most recently modified notes. Oversized notes are
-/// never picked.
-pub(crate) fn pick_context<'a>(
-    notes: &'a [NoteFile],
-    question: &str,
-    limit: usize,
-) -> Vec<&'a NoteFile> {
-    let terms = terms(question);
-    let usable: Vec<&NoteFile> = notes.iter().filter(|n| !n.too_big).collect();
-    let mut scored: Vec<(usize, &NoteFile)> = usable
-        .iter()
-        .map(|n| {
-            let title = n.title.to_lowercase();
-            let body = n.body.to_lowercase();
-            let score = terms
-                .iter()
-                .map(|t| {
-                    title.matches(t.as_str()).count() * 5 + body.matches(t.as_str()).count().min(5)
-                })
-                .sum();
-            (score, *n)
-        })
-        .filter(|(s, _)| *s > 0)
-        .collect();
-    if scored.is_empty() {
-        // `notes` is newest-first already.
-        return usable.into_iter().take(limit).collect();
-    }
-    scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.modified.cmp(&a.1.modified)));
-    scored.into_iter().take(limit).map(|(_, n)| n).collect()
-}
-
-fn clip(s: &str, max: usize) -> String {
-    if s.chars().count() <= max {
-        s.to_string()
-    } else {
-        let mut t: String = s.chars().take(max).collect();
-        t.push_str("\n…");
-        t
-    }
-}
-
-/// System + user prompt for a question over `context`.
-pub(crate) fn ask_prompt(context: &[&NoteFile], question: &str) -> (String, String) {
-    let system = "You answer questions using only the user's notes below. Be concise. \
-Cite the note titles you used in square brackets, e.g. [Project ideas]. \
-If the notes don't contain the answer, say so."
-        .to_string();
-    let mut user = String::new();
-    for n in context {
-        user.push_str(&format!(
-            "### {} ({})\n{}\n\n",
-            n.title,
-            n.rel,
-            clip(&n.body, PROMPT_NOTE_CHARS)
-        ));
-    }
-    user.push_str(&format!("Question: {}", question.trim()));
-    (system, user)
-}
-
-pub(crate) fn summarize_prompt(title: &str, body: &str) -> (String, String) {
-    (
-        "Summarise the note in at most five short Markdown bullet points. Reply with the bullets only."
-            .to_string(),
-        format!("# {title}\n\n{}", clip(body, PROMPT_NOTE_CHARS * 4)),
-    )
-}
-
-pub(crate) fn rewrite_prompt(body: &str, instruction: &str) -> (String, String) {
-    (
-        "Rewrite the user's Markdown note as instructed. Keep its meaning, headings, links and \
-`- [ ]` checkboxes unless told otherwise. Reply with the full rewritten note only, no preamble \
-and no code fence."
-            .to_string(),
-        format!(
-            "Instruction: {}\n\nNote:\n{}",
-            instruction.trim(),
-            clip(body, PROMPT_NOTE_CHARS * 4)
-        ),
-    )
-}
-
-pub(crate) fn capture_prompt(text: &str) -> (String, String) {
-    (
-        "Turn the user's text into one Markdown todo line of the form `- [ ] <task>`. Fix spelling, \
-keep it short, keep any date or #tag the user wrote. Reply with that single line only."
-            .to_string(),
-        text.trim().to_string(),
-    )
 }
 
 /// The one line a capture appends to the inbox. The model's reply (or the
@@ -537,7 +423,7 @@ mod tests {
 
     #[test]
     fn context_prefers_title_hits_and_falls_back_to_recent() {
-        let notes = vec![
+        let notes = [
             nf("new.md", "Groceries", "milk eggs", 1),
             nf("b.md", "Dentist", "call the dentist friday", 5),
             nf(
@@ -551,25 +437,8 @@ mod tests {
                 ..nf("big.md", "Dentist log", "", 0)
             },
         ];
-        let picked = pick_context(&notes, "When is the dentist?", 2);
-        let rels: Vec<&str> = picked.iter().map(|n| n.rel.as_str()).collect();
-        // A title hit (5) + body hit (1) outranks body spam (capped at 5).
-        assert_eq!(rels, ["b.md", "c.md"]);
-        let picked = pick_context(&notes, "the what?", 1);
-        assert_eq!(picked[0].rel, "new.md", "no terms → most recent usable");
         assert!(matches_query(&notes[1], "DENT fri"));
         assert!(!matches_query(&notes[1], "dentist milk"));
-    }
-
-    #[test]
-    fn ask_prompt_names_sources_and_clips_bodies() {
-        let long = "x".repeat(PROMPT_NOTE_CHARS + 50);
-        let n = nf("a.md", "Alpha", &long, 0);
-        let (system, user) = ask_prompt(&[&n], "  what?  ");
-        assert!(system.contains("[Project ideas]"));
-        assert!(user.starts_with("### Alpha (a.md)\n"));
-        assert!(user.contains("…"));
-        assert!(user.ends_with("Question: what?"));
     }
 
     #[test]

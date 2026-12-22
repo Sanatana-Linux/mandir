@@ -14,16 +14,7 @@ pub struct Menus {
     pub screenshare_menu: ScreenshareMenu,
     pub ufw_menu: Menu,
     pub dns_menu: Menu,
-    pub ai_menu: Menu,
     pub podman_menu: Menu,
-    /// `github` bar pill's panel. Default-on-missing so profiles
-    /// predating it still parse.
-    #[serde(default = "default_github_menu")]
-    pub github_menu: Menu,
-    /// `agents` bar pill's panel. Default-on-missing so profiles
-    /// predating it still parse.
-    #[serde(default = "default_agents_menu")]
-    pub agents_menu: Menu,
     /// The QR menu (`mshellctl qr`, the Network menu's share). Default-on-
     /// missing so profiles predating it still parse.
     #[serde(default = "default_qr_menu")]
@@ -44,8 +35,6 @@ pub struct Menus {
     pub cpu_dashboard_menu: Menu,
     #[serde(default = "default_audio_dashboard_menu")]
     pub audio_dashboard_menu: Menu,
-    #[serde(default = "default_valent_menu")]
-    pub valent_menu: Menu,
     #[serde(default = "default_keep_awake_menu")]
     pub keep_awake_menu: Menu,
     #[serde(default = "default_weather_menu")]
@@ -72,8 +61,6 @@ pub struct Menus {
     pub downloads_menu: Menu,
     #[serde(default = "default_screen_time_menu")]
     pub screen_time_menu: Menu,
-    #[serde(default = "default_discord_voice_menu")]
-    pub discord_voice_menu: Menu,
     #[serde(default = "default_crashes_menu")]
     pub crashes_menu: Menu,
     #[serde(default = "default_privacy_menu")]
@@ -292,15 +279,6 @@ pub(super) fn default_bluetooth_menu() -> Menu {
     }
 }
 
-pub(super) fn default_agents_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::Agents],
-        minimum_width: 460,
-        maximum_height: 0,
-    }
-}
-
 pub(super) fn default_qr_menu() -> Menu {
     Menu {
         position: Position::TopRight,
@@ -315,15 +293,6 @@ pub(super) fn default_host_monitor_menu() -> Menu {
         position: Position::TopRight,
         widgets: vec![MenuWidget::HostMonitor],
         minimum_width: 380,
-        maximum_height: 0,
-    }
-}
-
-pub(super) fn default_github_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::Github],
-        minimum_width: 460,
         maximum_height: 0,
     }
 }
@@ -352,15 +321,6 @@ pub(super) fn default_vpn_indicator_menu() -> Menu {
         widgets: vec![MenuWidget::VpnIndicator],
         minimum_width: 380,
         maximum_height: 0,
-    }
-}
-
-pub(super) fn default_valent_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::Valent],
-        minimum_width: 460,
-        maximum_height: 620,
     }
 }
 
@@ -503,17 +463,6 @@ pub(super) fn default_ssh_menu() -> Menu {
     }
 }
 
-/// Discord voice panel: header, call controls and a participant list
-/// with per-user volume sliders.
-pub(super) fn default_discord_voice_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::DiscordVoice],
-        minimum_width: 420,
-        maximum_height: 640,
-    }
-}
-
 pub(super) fn default_privacy_menu() -> Menu {
     Menu {
         position: Position::TopRight,
@@ -611,14 +560,6 @@ impl Default for Menus {
                 minimum_width: 420,
                 maximum_height: 0,
             },
-            ai_menu: Menu {
-                position: Position::TopRight,
-                widgets: vec![MenuWidget::Ai],
-                minimum_width: 460,
-                maximum_height: 560,
-            },
-            agents_menu: default_agents_menu(),
-            github_menu: default_github_menu(),
             qr_menu: default_qr_menu(),
             host_monitor_menu: default_host_monitor_menu(),
             podman_menu: Menu {
@@ -654,7 +595,6 @@ impl Default for Menus {
             bluetooth_menu: default_bluetooth_menu(),
             cpu_dashboard_menu: default_cpu_dashboard_menu(),
             audio_dashboard_menu: default_audio_dashboard_menu(),
-            valent_menu: default_valent_menu(),
             keep_awake_menu: default_keep_awake_menu(),
             weather_menu: default_weather_menu(),
             keybinds_menu: default_keybinds_menu(),
@@ -668,7 +608,6 @@ impl Default for Menus {
             flatpak_bg_menu: default_flatpak_bg_menu(),
             downloads_menu: default_downloads_menu(),
             screen_time_menu: default_screen_time_menu(),
-            discord_voice_menu: default_discord_voice_menu(),
             crashes_menu: default_crashes_menu(),
             privacy_menu: default_privacy_menu(),
             vpn_indicator_menu: default_vpn_indicator_menu(),

@@ -653,13 +653,6 @@ impl Component for AppLauncherModel {
                 .get_untracked()
         }))));
         runtime.register(Box::new(
-            crate::agents::launcher::ClaudeSessionsProvider::new(),
-        ));
-        runtime.register(Box::new(
-            mshell_launcher::providers::AiProvider::new()
-                .with_settings_resolver(Box::new(crate::agents::settings::ask_settings)),
-        ));
-        runtime.register(Box::new(
             SystemdProvider::new().with_search_setter(make_search_setter()),
         ));
         // pass: store path follows Settings → Launcher (else

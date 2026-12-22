@@ -60,26 +60,19 @@ pub(crate) fn list_cap(menu_max_height: i32, default_cap: i32, follows_menu: boo
 pub(crate) fn lists_follow_menu_height(kinds: &[MenuWidget]) -> bool {
     !kinds.is_empty()
         && kinds.iter().all(|k| {
-            matches!(
-                k,
-                MenuWidget::Agents
-                    | MenuWidget::Github
-                    | MenuWidget::HostMonitor
-                    | MenuWidget::Crashes
-                    | MenuWidget::Usb
-                    | MenuWidget::Shelf
-                    | MenuWidget::Storage
-                    | MenuWidget::FlatpakBackground
-                    | MenuWidget::Downloads
-                    | MenuWidget::ScreenTime
-                    | MenuWidget::DiscordVoice
-                    | MenuWidget::Podman
-                    | MenuWidget::Notes
-                    | MenuWidget::Ufw
-                    | MenuWidget::Network
-                    | MenuWidget::CpuDashboard
-                    | MenuWidget::Dashboard(_)
-            )
+            matches!(k, |MenuWidget::HostMonitor| MenuWidget::Crashes
+                | MenuWidget::Usb
+                | MenuWidget::Shelf
+                | MenuWidget::Storage
+                | MenuWidget::FlatpakBackground
+                | MenuWidget::Downloads
+                | MenuWidget::ScreenTime
+                | MenuWidget::Podman
+                | MenuWidget::Notes
+                | MenuWidget::Ufw
+                | MenuWidget::Network
+                | MenuWidget::CpuDashboard
+                | MenuWidget::Dashboard(_))
         })
 }
 
@@ -207,8 +200,6 @@ mod tests {
     fn single_list_menus_follow_their_height() {
         let m = Menus::default();
         for kinds in [
-            &m.agents_menu.widgets,
-            &m.github_menu.widgets,
             &m.host_monitor_menu.widgets,
             &m.crashes_menu.widgets,
             &m.usb_menu.widgets,
@@ -217,7 +208,6 @@ mod tests {
             &m.flatpak_bg_menu.widgets,
             &m.downloads_menu.widgets,
             &m.screen_time_menu.widgets,
-            &m.discord_voice_menu.widgets,
             &m.podman_menu.widgets,
             &m.notes_menu.widgets,
             &m.ufw_menu.widgets,

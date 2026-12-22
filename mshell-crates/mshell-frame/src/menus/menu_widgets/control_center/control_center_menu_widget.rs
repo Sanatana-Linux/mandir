@@ -4,7 +4,7 @@
 //! The body is a `gtk::Stack` with a slide-left-right transition:
 //!   * `"main"` page — the existing sliders + tile grid.
 //!   * `"wifi"`, `"bluetooth"`, `"audio_out"`, `"mic"`, `"battery"`,
-//!     `"valent"` — detail sub-pages, each with a back-arrow
+//!     detail sub-pages, each with a back-arrow
 //!     row + an embedded detail component.
 //!
 //! Clicking an expandable tile → stack slides to the detail page and
@@ -50,9 +50,6 @@ use crate::menus::menu_widgets::power::power_menu_widget::{
 use crate::menus::menu_widgets::ufw::ufw_menu_widget::{
     UfwMenuWidgetInit, UfwMenuWidgetInput, UfwMenuWidgetModel,
 };
-use crate::menus::menu_widgets::valent::valent_menu_widget::{
-    ValentMenuWidgetInit, ValentMenuWidgetInput, ValentMenuWidgetModel,
-};
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{ConfigStoreFields, ControlCenterConfigStoreFields};
 use reactive_graph::traits::GetUntracked;
@@ -67,7 +64,6 @@ const PAGE_BLUETOOTH: &str = "bluetooth";
 const PAGE_AUDIO_OUT: &str = "audio_out";
 const PAGE_MIC: &str = "mic";
 const PAGE_BATTERY: &str = "battery";
-const PAGE_VALENT: &str = "valent";
 const PAGE_KEEP_AWAKE: &str = "keep_awake";
 const PAGE_UFW: &str = "ufw";
 const PAGE_PODMAN: &str = "podman";
@@ -90,7 +86,6 @@ pub(crate) struct ControlCenterMenuWidgetModel {
     /// Held for widget lifetime; power detail has no separate lazy-load signal.
     #[allow(dead_code)]
     battery_detail: Controller<PowerMenuWidgetModel>,
-    valent_detail: Controller<ValentMenuWidgetModel>,
     keep_awake_detail: Controller<KeepAwakeMenuWidgetModel>,
     ufw_detail: Controller<UfwMenuWidgetModel>,
     podman_detail: Controller<PodmanMenuWidgetModel>,
@@ -217,10 +212,6 @@ impl Component for ControlCenterMenuWidgetModel {
             .launch(PowerMenuWidgetInit {})
             .detach();
 
-        let valent_detail = ValentMenuWidgetModel::builder()
-            .launch(ValentMenuWidgetInit {})
-            .detach();
-
         let keep_awake_detail = KeepAwakeMenuWidgetModel::builder()
             .launch(KeepAwakeMenuWidgetInit {})
             .detach();
@@ -283,14 +274,6 @@ impl Component for ControlCenterMenuWidgetModel {
         );
         stack.add_named(
             &build_detail_page(
-                "Valent Connect",
-                sender.input_sender(),
-                valent_detail.widget(),
-            ),
-            Some(PAGE_VALENT),
-        );
-        stack.add_named(
-            &build_detail_page(
                 "Keep Awake",
                 sender.input_sender(),
                 keep_awake_detail.widget(),
@@ -319,7 +302,6 @@ impl Component for ControlCenterMenuWidgetModel {
             audio_out_detail,
             mic_detail,
             battery_detail,
-            valent_detail,
             keep_awake_detail,
             ufw_detail,
             podman_detail,
@@ -441,14 +423,6 @@ impl Component for ControlCenterMenuWidgetModel {
                         PAGE_MIC
                     }
                     DetailPage::Battery => PAGE_BATTERY,
-                    DetailPage::Valent => {
-                        // Valent probes on init already; re-probe on every show.
-                        self.valent_detail
-                            .sender()
-                            .send(ValentMenuWidgetInput::Reprobe)
-                            .ok();
-                        PAGE_VALENT
-                    }
                     DetailPage::KeepAwake => {
                         self.keep_awake_detail
                             .sender()

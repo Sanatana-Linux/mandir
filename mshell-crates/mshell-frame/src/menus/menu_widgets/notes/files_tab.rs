@@ -2,16 +2,14 @@
 //! (Settings → Widgets → Notes Hub → Notes folder), with search, a
 //! quick capture to `Inbox.md`, an inline editor (autosave), optional git
 //! history, and AI actions through the shared `mshell-ai` provider:
-//! summarise / rewrite the open note, tidy a capture, and ask questions
 //! over the notes.
 //!
 //! All file, git and AI work runs off the GTK thread; the tab rescans the
 //! folder each time it is shown and after every write.
 
 use super::files_model::{
-    self, INBOX, NoteFile, append_to_inbox, ask_prompt, capture_line, capture_prompt, contained,
-    expand_tilde, matches_query, new_note_name, note_title, pick_context, rewrite_prompt,
-    summarize_prompt,
+    self, INBOX, NoteFile, append_to_inbox, capture_line, contained, expand_tilde, matches_query,
+    new_note_name, note_title,
 };
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
@@ -24,41 +22,11 @@ use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
 const SAVE_DEBOUNCE: Duration = Duration::from_millis(800);
 /// Git commits wait for a quiet spell so a typing burst is one commit.
 const GIT_DEBOUNCE: Duration = Duration::from_secs(8);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum AiKind {
-    Ask,
-    Summarize,
-    Rewrite,
-}
-
-impl AiKind {
-    fn busy_label(self) -> &'static str {
-        match self {
-            Self::Ask => "Reading your notes…",
-            Self::Summarize => "Summarising…",
-            Self::Rewrite => "Rewriting…",
-        }
-    }
-}
-
-struct AiState {
-    generation: u64,
-    kind: AiKind,
-    text: String,
-    running: bool,
-    error: Option<String>,
-    /// Note titles a question was answered from.
-    sources: Vec<String>,
-    cancel: Arc<AtomicBool>,
-}
 
 struct OpenNote {
     rel: String,
@@ -68,14 +36,11 @@ struct OpenNote {
 pub(crate) struct FilesTabModel {
     folder: Option<PathBuf>,
     git_history: bool,
-    ai_capture: bool,
-    context_notes: usize,
     notes: Vec<NoteFile>,
     scan_error: Option<String>,
     scanned: bool,
     query: String,
     open: Option<OpenNote>,
-    ai: AiState,
     // Widgets updated imperatively.
     pages: gtk::Stack,
     hint: gtk::Label,
@@ -84,13 +49,6 @@ pub(crate) struct FilesTabModel {
     editor: gtk::TextView,
     editor_quiet: Rc<Cell<bool>>,
     editor_title: gtk::Label,
-    rewrite_entry: gtk::Entry,
-    ai_box: gtk::Box,
-    ai_status: gtk::Label,
-    ai_text: gtk::Label,
-    ai_replace: gtk::Button,
-    ai_append: gtk::Button,
-    ai_stop: gtk::Button,
     save_token: Rc<Cell<u64>>,
     git_token: Rc<Cell<u64>>,
     _effects: EffectScope,
@@ -121,16 +79,8 @@ pub(crate) enum FilesTabInput {
     NewNote,
     OpenExternally,
     Capture(String),
-    Ask(String),
-    Summarize,
-    Rewrite,
-    AiStop,
-    AiDismiss,
-    AiCopy,
     /// Replace the open note with the rewrite.
-    AiReplace,
     /// Append the summary to the open note.
-    AiAppend,
     GitNow(u64),
     OpenSettings,
 }
@@ -150,14 +100,6 @@ pub(crate) enum FilesTabCommandOutput {
     Saved(Result<(), String>),
     Created(Result<String, String>),
     Captured(Result<String, String>),
-    AiDelta {
-        generation: u64,
-        text: String,
-    },
-    AiDone {
-        generation: u64,
-        res: Result<(), String>,
-    },
     GitDone(Result<Option<String>, String>),
 }
 
@@ -273,17 +215,6 @@ impl Component for FilesTabModel {
             .build();
         list_page.append(&scroller);
 
-        let ask = entry("Ask your notes… — Enter");
-        ask.set_primary_icon_name(Some("dialog-question-symbolic"));
-        ask.update_property(&[gtk::accessible::Property::Label("Ask your notes")]);
-        let s = sender.clone();
-        ask.connect_activate(move |e| {
-            let t = e.text().to_string();
-            if !t.trim().is_empty() {
-                s.input(FilesTabInput::Ask(t));
-            }
-        });
-        list_page.append(&ask);
         pages.add_named(&list_page, Some("list"));
 
         // ── Editor page ─────────────────────────────────────────────
@@ -331,59 +262,8 @@ impl Component for FilesTabModel {
             .build();
         editor_page.append(&editor_scroll);
 
-        let ai_row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        let summarize = text_button("Summarize");
-        let s = sender.clone();
-        summarize.connect_clicked(move |_| s.input(FilesTabInput::Summarize));
-        ai_row.append(&summarize);
-        let rewrite_entry = entry("Rewrite: e.g. fix grammar, shorten…");
-        let s = sender.clone();
-        rewrite_entry.connect_activate(move |_| s.input(FilesTabInput::Rewrite));
-        ai_row.append(&rewrite_entry);
-        let rewrite = text_button("Rewrite");
-        let s = sender.clone();
-        rewrite.connect_clicked(move |_| s.input(FilesTabInput::Rewrite));
-        ai_row.append(&rewrite);
-        editor_page.append(&ai_row);
         pages.add_named(&editor_page, Some("editor"));
         root.append(&pages);
-
-        // ── AI result pane (both pages) ─────────────────────────────
-        let ai_box = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        ai_box.add_css_class("notes-ai-pane");
-        ai_box.set_visible(false);
-        let ai_status = label("", &["notes-card-meta"]);
-        ai_box.append(&ai_status);
-        let ai_text = label("", &["notes-ai-text"]);
-        ai_text.set_selectable(true);
-        let ai_scroll = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .propagate_natural_height(true)
-            .max_content_height(260)
-            .child(&ai_text)
-            .build();
-        ai_box.append(&ai_scroll);
-        let ai_actions = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        ai_actions.set_halign(gtk::Align::End);
-        let ai_stop = text_button("Stop");
-        let ai_replace = text_button("Replace note");
-        let ai_append = text_button("Append to note");
-        let ai_copy = text_button("Copy");
-        let ai_dismiss = text_button("Dismiss");
-        let actions: [(&gtk::Button, fn() -> FilesTabInput); 5] = [
-            (&ai_stop, || FilesTabInput::AiStop),
-            (&ai_replace, || FilesTabInput::AiReplace),
-            (&ai_append, || FilesTabInput::AiAppend),
-            (&ai_copy, || FilesTabInput::AiCopy),
-            (&ai_dismiss, || FilesTabInput::AiDismiss),
-        ];
-        for (b, input) in actions {
-            let s = sender.clone();
-            b.connect_clicked(move |_| s.input(input()));
-            ai_actions.append(b);
-        }
-        ai_box.append(&ai_actions);
-        root.append(&ai_box);
 
         let mut effects = EffectScope::new();
         let s = sender.clone();
@@ -396,22 +276,11 @@ impl Component for FilesTabModel {
         let model = FilesTabModel {
             folder: resolved_folder(&cfg.folder),
             git_history: cfg.git_history,
-            ai_capture: cfg.ai_capture,
-            context_notes: cfg.ai_context_notes.clamp(1, 12) as usize,
             notes: Vec::new(),
             scan_error: None,
             scanned: false,
             query: String::new(),
             open: None,
-            ai: AiState {
-                generation: 0,
-                kind: AiKind::Ask,
-                text: String::new(),
-                running: false,
-                error: None,
-                sources: Vec::new(),
-                cancel: Arc::new(AtomicBool::new(false)),
-            },
             pages,
             hint,
             list,
@@ -419,13 +288,6 @@ impl Component for FilesTabModel {
             editor,
             editor_quiet,
             editor_title,
-            rewrite_entry,
-            ai_box,
-            ai_status,
-            ai_text,
-            ai_replace,
-            ai_append,
-            ai_stop,
             save_token: Rc::default(),
             git_token: Rc::default(),
             _effects: effects,
@@ -442,8 +304,6 @@ impl Component for FilesTabModel {
                 let cfg = config_manager().config().notes().get_untracked();
                 let folder = resolved_folder(&cfg.folder);
                 self.git_history = cfg.git_history;
-                self.ai_capture = cfg.ai_capture;
-                self.context_notes = cfg.ai_context_notes.clamp(1, 12) as usize;
                 if folder != self.folder {
                     self.folder = folder;
                     self.open = None;
@@ -474,7 +334,6 @@ impl Component for FilesTabModel {
             FilesTabInput::Back => {
                 self.flush_save(&sender);
                 self.open = None;
-                self.clear_ai();
                 self.pages.set_visible_child_name("list");
                 self.rescan(&sender);
             }
@@ -515,63 +374,6 @@ impl Component for FilesTabModel {
                 }
             }
             FilesTabInput::Capture(text) => self.capture(&sender, text),
-            FilesTabInput::Ask(question) => {
-                let context = pick_context(&self.notes, &question, self.context_notes);
-                if context.is_empty() {
-                    self.show_ai_error(AiKind::Ask, "No notes to ask about yet");
-                    return;
-                }
-                self.ai.sources = context.iter().map(|n| n.title.clone()).collect();
-                let (system, user) = ask_prompt(&context, &question);
-                self.run_ai(&sender, AiKind::Ask, system, user);
-            }
-            FilesTabInput::Summarize => {
-                let (title, body) = self.editor_title_and_text();
-                if body.trim().is_empty() {
-                    return;
-                }
-                self.ai.sources.clear();
-                let (system, user) = summarize_prompt(&title, &body);
-                self.run_ai(&sender, AiKind::Summarize, system, user);
-            }
-            FilesTabInput::Rewrite => {
-                let instruction = self.rewrite_entry.text().to_string();
-                let (_, body) = self.editor_title_and_text();
-                if instruction.trim().is_empty() || body.trim().is_empty() {
-                    self.rewrite_entry.grab_focus();
-                    return;
-                }
-                self.ai.sources.clear();
-                let (system, user) = rewrite_prompt(&body, &instruction);
-                self.run_ai(&sender, AiKind::Rewrite, system, user);
-            }
-            FilesTabInput::AiStop => {
-                self.ai.cancel.store(true, Ordering::Relaxed);
-            }
-            FilesTabInput::AiDismiss => self.clear_ai(),
-            FilesTabInput::AiCopy => {
-                self.ai_text.clipboard().set_text(&self.ai.text);
-            }
-            FilesTabInput::AiReplace => {
-                if self.open.is_some() && !self.ai.running && !self.ai.text.trim().is_empty() {
-                    let text = strip_fence(&self.ai.text);
-                    self.editor.buffer().set_text(&text);
-                    self.flush_save(&sender);
-                    self.clear_ai();
-                }
-            }
-            FilesTabInput::AiAppend => {
-                if self.open.is_some() && !self.ai.running && !self.ai.text.trim().is_empty() {
-                    let buf = self.editor.buffer();
-                    let mut end = buf.end_iter();
-                    buf.insert(
-                        &mut end,
-                        &format!("\n\n## Summary\n\n{}\n", self.ai.text.trim()),
-                    );
-                    self.flush_save(&sender);
-                    self.clear_ai();
-                }
-            }
             FilesTabInput::GitNow(token) => {
                 if token != self.git_token.get() || !self.git_history {
                     return;
@@ -621,7 +423,6 @@ impl Component for FilesTabModel {
                     self.editor.buffer().set_text(&text);
                     self.editor_quiet.set(false);
                     self.open = Some(OpenNote { rel, path });
-                    self.clear_ai();
                     self.pages.set_visible_child_name("editor");
                     self.editor.grab_focus();
                 }
@@ -651,23 +452,6 @@ impl Component for FilesTabModel {
                 }
                 Err(e) => toast_warn("Capture failed", &e),
             },
-            FilesTabCommandOutput::AiDelta { generation, text } => {
-                if generation == self.ai.generation {
-                    self.ai.text.push_str(&text);
-                    self.render_ai();
-                }
-            }
-            FilesTabCommandOutput::AiDone { generation, res } => {
-                if generation == self.ai.generation {
-                    self.ai.running = false;
-                    if let Err(e) = res {
-                        self.ai.error = Some(e);
-                    } else if self.ai.text.trim().is_empty() {
-                        self.ai.error = Some("The model sent an empty reply".into());
-                    }
-                    self.render_ai();
-                }
-            }
             FilesTabCommandOutput::GitDone(res) => match res {
                 Ok(Some(msg)) => tracing::info!(%msg, "notes: committed"),
                 Ok(None) => {}
@@ -687,18 +471,6 @@ fn toast_warn(title: &str, body: &str) {
         body: Some(body.into()),
         severity: ToastSeverity::Warn,
     });
-}
-
-/// A model that wraps its whole reply in a ``` fence: keep the inside.
-fn strip_fence(s: &str) -> String {
-    let t = s.trim();
-    if let Some(inner) = t.strip_prefix("```") {
-        let inner = inner.split_once('\n').map_or("", |(_, rest)| rest);
-        if let Some(body) = inner.trim_end().strip_suffix("```") {
-            return format!("{}\n", body.trim_end());
-        }
-    }
-    format!("{t}\n")
 }
 
 /// Create `<slug>.md` titled `title` in `folder` (created if missing);
@@ -785,7 +557,7 @@ impl FilesTabModel {
             let age = n
                 .modified
                 .and_then(|m| now.duration_since(m).ok())
-                .map(|d| crate::github::ago(d.as_millis() as i64, 0))
+                .map(ago)
                 .unwrap_or_default();
             let mut meta = n.rel.clone();
             if !age.is_empty() {
@@ -867,23 +639,9 @@ impl FilesTabModel {
             );
             return;
         };
-        let use_ai = self.ai_capture;
         sender.oneshot_command(async move {
             let res = tokio::task::spawn_blocking(move || -> Result<String, String> {
-                let raw = if use_ai {
-                    // The AI only tidies the wording; any failure falls back
-                    // to the raw text, so a capture is never lost.
-                    let (system, user) = capture_prompt(&text);
-                    ai_complete(system, user).unwrap_or_else(|e| {
-                        tracing::warn!(error = %e, "notes: AI capture failed; keeping raw text");
-                        text.clone()
-                    })
-                } else {
-                    text.clone()
-                };
-                let line = capture_line(&raw)
-                    .or_else(|| capture_line(&text))
-                    .ok_or("nothing to capture")?;
+                let line = capture_line(&text).ok_or("nothing to capture")?;
                 std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
                 let path = contained(&folder, INBOX).ok_or("bad inbox path")?;
                 let existing = std::fs::read_to_string(&path).ok();
@@ -897,123 +655,22 @@ impl FilesTabModel {
             FilesTabCommandOutput::Captured(res)
         });
     }
-
-    fn run_ai(
-        &mut self,
-        sender: &ComponentSender<Self>,
-        kind: AiKind,
-        system: String,
-        user: String,
-    ) {
-        self.ai.cancel.store(true, Ordering::Relaxed);
-        self.ai.generation += 1;
-        self.ai.kind = kind;
-        self.ai.text.clear();
-        self.ai.error = None;
-        self.ai.running = true;
-        self.ai.cancel = Arc::new(AtomicBool::new(false));
-        self.render_ai();
-        let generation = self.ai.generation;
-        let cancel = self.ai.cancel.clone();
-        sender.command(move |out, _shutdown| async move {
-            let token_out = out.clone();
-            let res = tokio::task::spawn_blocking(move || -> Result<(), String> {
-                let cfg = ai_config(system)?;
-                mshell_ai::chat_stream(&cfg, &[mshell_ai::Message::user(user)], &cancel, |d| {
-                    let _ = token_out.send(FilesTabCommandOutput::AiDelta {
-                        generation,
-                        text: d.to_string(),
-                    });
-                })
-            })
-            .await
-            .unwrap_or_else(|e| Err(e.to_string()));
-            let _ = out.send(FilesTabCommandOutput::AiDone { generation, res });
-        });
-    }
-
-    fn show_ai_error(&mut self, kind: AiKind, error: &str) {
-        self.ai.generation += 1;
-        self.ai.kind = kind;
-        self.ai.text.clear();
-        self.ai.running = false;
-        self.ai.error = Some(error.to_string());
-        self.render_ai();
-    }
-
-    fn clear_ai(&mut self) {
-        self.ai.cancel.store(true, Ordering::Relaxed);
-        self.ai.generation += 1;
-        self.ai.running = false;
-        self.ai.text.clear();
-        self.ai.error = None;
-        self.ai.sources.clear();
-        self.render_ai();
-    }
-
-    fn render_ai(&self) {
-        let ai = &self.ai;
-        let visible = ai.running || ai.error.is_some() || !ai.text.is_empty();
-        self.ai_box.set_visible(visible);
-        let status = if let Some(e) = &ai.error {
-            e.clone()
-        } else if ai.running {
-            ai.kind.busy_label().to_string()
-        } else if !ai.sources.is_empty() {
-            format!("From: {}", ai.sources.join(", "))
-        } else {
-            String::new()
-        };
-        self.ai_status.set_label(&status);
-        self.ai_status.set_visible(!status.is_empty());
-        if ai.error.is_some() {
-            self.ai_status.add_css_class("label-small-error");
-        } else {
-            self.ai_status.remove_css_class("label-small-error");
-        }
-        self.ai_text.set_label(&ai.text);
-        self.ai_text.set_visible(!ai.text.is_empty());
-        let done = !ai.running && ai.error.is_none() && !ai.text.trim().is_empty();
-        self.ai_stop.set_visible(ai.running);
-        self.ai_replace
-            .set_visible(done && ai.kind == AiKind::Rewrite && self.open.is_some());
-        self.ai_append
-            .set_visible(done && ai.kind == AiKind::Summarize && self.open.is_some());
-    }
 }
 
-/// The user's AI provider (Settings → AI) with our system prompt. Reads the
-/// keyring — call it off the GTK thread. The key is never logged.
-fn ai_config(system: String) -> Result<mshell_ai::AiConfig, String> {
-    let mut cfg = mshell_ai::config::resolved();
-    if cfg.provider.needs_key() && cfg.api_key.trim().is_empty() {
-        return Err("No AI provider set up — add one in Settings → AI".into());
+/// "3m" / "2h" / "5d" from a duration.
+fn ago(d: std::time::Duration) -> String {
+    let secs = d.as_secs();
+    match secs {
+        0..=59 => format!("{secs}s"),
+        60..=3599 => format!("{}m", secs / 60),
+        3600..=86_399 => format!("{}h", secs / 3600),
+        _ => format!("{}d", secs / 86_400),
     }
-    cfg.system_prompt = system;
-    Ok(cfg)
-}
-
-/// A whole (non-streamed to the UI) completion; blocking.
-fn ai_complete(system: String, user: String) -> Result<String, String> {
-    let cfg = ai_config(system)?;
-    let mut out = String::new();
-    let cancel = Arc::new(AtomicBool::new(false));
-    mshell_ai::chat_stream(&cfg, &[mshell_ai::Message::user(user)], &cancel, |d| {
-        out.push_str(d);
-    })?;
-    Ok(out)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn fenced_replies_are_unwrapped() {
-        assert_eq!(strip_fence("```markdown\n# A\n\nb\n```"), "# A\n\nb\n");
-        assert_eq!(strip_fence("  # A  "), "# A\n");
-        assert_eq!(strip_fence("```\nunterminated"), "```\nunterminated\n");
-    }
 
     #[test]
     fn create_note_picks_a_free_slug() {

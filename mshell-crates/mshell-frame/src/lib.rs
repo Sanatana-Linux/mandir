@@ -1,11 +1,9 @@
-mod agents;
 pub mod audio_inhibit;
 mod bars;
 mod common_widgets;
 mod countdown;
 mod crashes;
 mod custom_cmd;
-mod discord;
 mod downloads;
 mod drive_health;
 pub mod eyecare;
@@ -13,7 +11,6 @@ mod flatpak_bg;
 pub mod frame;
 mod frame_draw_widget;
 mod frame_spacer;
-mod github;
 mod keep_awake;
 mod keybinds;
 mod lyrics;
@@ -22,7 +19,6 @@ mod menus;
 mod notification_unread;
 pub mod pomodoro;
 mod removable_drives;
-pub mod rss;
 pub mod screen_corners;
 mod screen_time;
 mod shelf;
@@ -69,4 +65,3 @@ pub fn screen_record(
 
 mod stopwatch;
 pub mod timers;
-mod valent;

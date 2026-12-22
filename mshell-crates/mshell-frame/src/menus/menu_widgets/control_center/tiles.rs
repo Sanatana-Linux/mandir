@@ -1,11 +1,11 @@
 //! Control Center tile grid — 2-column grid of toggle/info tiles.
 //!
 //! The grid order is driven by `ControlCenterConfig::tile_order`. Wide tiles
-//! (dnd, valent) span both columns. Tiles not present in `tile_order` append
+//! (dnd) span both columns. Tiles not present in `tile_order` append
 //! at the end in canonical order so nothing silently disappears after an
 //! upgrade.
 //!
-//! Wi-Fi, Bluetooth, Audio Out, Mic, Battery, Valent,
+//! Wi-Fi, Bluetooth, Audio Out, Mic, Battery,
 //! Keep Awake, Firewall (UFW), and Podman tiles are *expandable*:
 //! left-clicking them emits `ControlCenterTilesOutput::ExpandPage` so the
 //! parent `ControlCenterMenuWidgetModel` can switch the Stack to the
@@ -106,9 +106,6 @@ pub(crate) struct ControlCenterTilesModel {
     audio_out_subtitle: String,
     // Mic subtitle
     mic_subtitle: String,
-    // Valent subtitle + connected state
-    valent_subtitle: String,
-    valent_connected: bool,
     // UFW firewall subtitle + active (enabled) state
     ufw_subtitle: String,
     ufw_active: bool,
@@ -131,16 +128,15 @@ pub(crate) struct ControlCenterTilesModel {
     custom: custom::CustomState,
     // Lazy-start guard — watchers only start on first reveal
     watchers_started: bool,
-    // Shared with the pollers (ufw / podman / disk / valent):
+    // Shared with the pollers (ufw / podman / disk):
     // they wait on it with no timer armed while the panel is hidden, so a
     // closed control center neither wakes nor spawns `mctl` / `systemctl`
     // / `podman`.
     revealed: RevealGate,
-    // The Podman and Valent tiles read the shared pill polls (one probe
-    // loop for the whole shell, `podman events`-driven for Podman) instead
-    // of probing on their own; active while the panel is revealed.
+    // The Podman tile reads the shared pill poll (one `podman events`-driven
+    // loop for the whole shell) instead of probing on its own; active while
+    // the panel is revealed.
     podman_poll: PollSubscription<PodmanSummary>,
-    valent_poll: PollSubscription<crate::valent::ValentReport>,
     // Edit mode — when true, all tiles visible + per-tile visibility toggles shown
     edit_mode: bool,
     // Current tile order — mirrors config; used to detect changes that need
@@ -159,7 +155,6 @@ pub(crate) enum DetailPage {
     AudioOut,
     Mic,
     Battery,
-    Valent,
     KeepAwake,
     Ufw,
     Podman,
@@ -232,8 +227,6 @@ pub(crate) enum ControlCenterTilesCommandOutput {
     BatteryChanged,
     DiskRefreshed(DiskUsage),
     SubtitlesRefreshed,
-    /// Async valent probe finished — (subtitle, is_connected).
-    ValentStateRefreshed(String, bool),
     /// Async UFW probe finished — (subtitle, is_active).
     UfwRefreshed(String, bool),
     /// Async Podman probe finished — (subtitle, is_active).
@@ -327,7 +320,6 @@ impl Component for ControlCenterTilesModel {
             .unwrap_or(PowerProfile::Unknown);
         let (wifi_subtitle, wifi_connected) = read_wifi_state();
         let (bt_subtitle, bt_connected) = read_bt_state();
-        let (valent_subtitle, valent_connected) = (String::from("…"), false);
 
         // Airplane mode initial state (wifi disabled = airplane on)
         let (airplane_mode, airplane_available) = read_airplane_state();
@@ -360,8 +352,6 @@ impl Component for ControlCenterTilesModel {
             bt_connected,
             audio_out_subtitle: read_audio_out_subtitle(),
             mic_subtitle: read_mic_subtitle(),
-            valent_subtitle,
-            valent_connected,
             ufw_subtitle: String::from("…"),
             ufw_active: false,
             podman_subtitle: String::from("…"),
@@ -376,7 +366,6 @@ impl Component for ControlCenterTilesModel {
             custom: custom::CustomState::default(),
             revealed: RevealGate::new(false),
             podman_poll: PODMAN_POLL.subscribe(),
-            valent_poll: crate::valent::VALENT_POLL.subscribe(),
             watchers_started: false,
             edit_mode: false,
             tile_order: initial_tile_order.clone(),
@@ -404,7 +393,6 @@ impl Component for ControlCenterTilesModel {
             ControlCenterTilesInput::Reveal(true) => {
                 self.revealed.set(true);
                 self.podman_poll.set_active(true);
-                self.valent_poll.set_active(true);
                 if !self.watchers_started {
                     self.watchers_started = true;
                     pollers::start_watchers(self, &sender);
@@ -438,7 +426,6 @@ impl Component for ControlCenterTilesModel {
             ControlCenterTilesInput::Reveal(false) => {
                 self.revealed.set(false);
                 self.podman_poll.set_active(false);
-                self.valent_poll.set_active(false);
             }
 
             ControlCenterTilesInput::RefreshSubtitles => {
@@ -642,10 +629,6 @@ impl Component for ControlCenterTilesModel {
             }
             ControlCenterTilesCommandOutput::SubtitlesRefreshed => {
                 sender.input(ControlCenterTilesInput::RefreshSubtitles);
-            }
-            ControlCenterTilesCommandOutput::ValentStateRefreshed(subtitle, connected) => {
-                self.valent_subtitle = subtitle;
-                self.valent_connected = connected;
             }
             ControlCenterTilesCommandOutput::UfwRefreshed(subtitle, active) => {
                 self.ufw_subtitle = subtitle;

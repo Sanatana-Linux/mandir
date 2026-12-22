@@ -192,7 +192,6 @@ pub(crate) enum ShellInput {
     ToggleBluetoothMenu(Option<String>),
     ToggleCpuDashboardMenu(Option<String>),
     ToggleAudioDashboardMenu(Option<String>),
-    ToggleValentMenu(Option<String>),
     ToggleKeepAwakeMenu(Option<String>),
     ToggleMandirLayoutMenu(Option<String>),
     ToggleWeatherMenu(Option<String>),
@@ -201,9 +200,7 @@ pub(crate) enum ShellInput {
     ToggleControlCenterMenu(Option<String>),
     ToggleSshSessionsMenu(Option<String>),
     ToggleUsbMenu(Option<String>),
-    ToggleDiscordVoiceMenu(Option<String>),
     ToggleCrashesMenu(Option<String>),
-    ToggleAiMenu(Option<String>),
     ToggleDnsMenu(Option<String>),
     ToggleTranslateMenu(Option<String>),
     TogglePodmanMenu(Option<String>),
@@ -310,8 +307,6 @@ impl Component for Shell {
         let audio_inhibit = AudioInhibitModel::builder()
             .launch(AudioInhibitInit {})
             .detach();
-        // RSS / Atom notifier: idles until `rss.feeds` lists a feed.
-        mshell_frame::rss::start();
 
         let style_manager = StyleManagerModel::builder().launch(()).forward(
             sender.input_sender(),
@@ -849,11 +844,6 @@ impl Component for Shell {
                     frame.emit(FrameInput::ToggleMenu(MenuId::AudioDashboard));
                 }
             }
-            ShellInput::ToggleValentMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Valent));
-                }
-            }
             ShellInput::ToggleKeepAwakeMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::KeepAwake));
@@ -897,16 +887,6 @@ impl Component for Shell {
             ShellInput::ToggleUsbMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::Usb));
-                }
-            }
-            ShellInput::ToggleDiscordVoiceMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::DiscordVoice));
-                }
-            }
-            ShellInput::ToggleAiMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Ai));
                 }
             }
             ShellInput::ToggleDnsMenu(monitor_name) => {
