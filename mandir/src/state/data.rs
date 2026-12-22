@@ -163,6 +163,10 @@ pub struct MandirClient {
     /// focused. Drives the Super+Tab window switcher's ordering.
     pub last_focus_serial: u64,
     pub is_floating: bool,
+    /// The floating state a window rule explicitly set (`Some`) or
+    /// `None` when only the defaults / the user decided. A transient
+    /// dialog auto-floats only when no rule made that call.
+    pub rule_floating: Option<bool>,
     /// Whether the client is in any fullscreen mode. Kept as a bool
     /// for backward-compat; the *kind* lives in `fullscreen_mode` and
     /// setters keep the two in lock-step.
@@ -364,6 +368,7 @@ impl MandirClient {
             old_tags: 0,
             last_focus_serial: 0,
             is_floating: false,
+            rule_floating: None,
             is_fullscreen: false,
             fullscreen_mode: FullscreenMode::Off,
             is_fake_fullscreen: false,

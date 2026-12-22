@@ -373,6 +373,7 @@ impl MandirState {
 
             if let Some(value) = rule.is_floating {
                 client.is_floating = value;
+                client.rule_floating = Some(value);
             }
             if let Some(value) = rule.is_fullscreen {
                 client.is_fullscreen = value;

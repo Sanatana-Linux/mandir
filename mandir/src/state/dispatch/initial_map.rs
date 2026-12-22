@@ -71,6 +71,9 @@ impl MandirState {
         }
 
         let target_mon = self.clients[idx].monitor;
+        // A dialog / utility toplevel (one with a parent) floats over that
+        // parent instead of joining the tiling container.
+        self.float_transient_dialog(idx, target_mon);
         let focus_new = allow_focus
             && !self.clients[idx].no_focus
             && !self.clients[idx].open_silent
@@ -240,6 +243,69 @@ impl MandirState {
         self.emit_windows_changed();
     }
 
+    /// The client index of `idx`'s parent toplevel, Wayland (`xdg_toplevel`
+    /// parent) or X11 (`WM_TRANSIENT_FOR`).
+    fn transient_parent_idx(&self, idx: usize) -> Option<usize> {
+        let window = &self.clients.get(idx)?.window;
+        match window.underlying_surface() {
+            WindowSurface::Wayland(toplevel) => {
+                let parent = toplevel.parent()?;
+                self.clients
+                    .iter()
+                    .position(|c| c.window.wl_surface().as_deref() == Some(&parent))
+            }
+            WindowSurface::X11(surface) => {
+                let parent = surface.is_transient_for()?;
+                self.clients.iter().position(|c| {
+                    matches!(
+                        c.window.underlying_surface(),
+                        WindowSurface::X11(w) if w.window_id() == parent
+                    )
+                })
+            }
+        }
+    }
+
+    /// Float a transient dialog over its parent, at the size it asked for
+    /// (its own committed size, clamped to its min/max hints and the work
+    /// area), so menus / tool windows from apps like GIMP or Inkscape sit on
+    /// top of the window that opened them instead of joining the tile stack
+    /// below it. A window rule that set `isfloating` explicitly wins.
+    fn float_transient_dialog(&mut self, idx: usize, target_mon: usize) {
+        if idx >= self.clients.len() || self.clients[idx].rule_floating.is_some() {
+            return;
+        }
+        let Some(parent_idx) = self.transient_parent_idx(idx) else {
+            return;
+        };
+        let area = self
+            .monitors
+            .get(target_mon)
+            .map(|m| m.work_area)
+            .unwrap_or(crate::layout::Rect::new(0, 0, 1280, 720));
+        let client = &self.clients[idx];
+        let geom = transient_float_rect(
+            area,
+            self.clients[parent_idx].geom,
+            (
+                client.window.geometry().size.w,
+                client.window.geometry().size.h,
+            ),
+            (client.min_width, client.min_height),
+            (client.max_width, client.max_height),
+        );
+
+        let client = &mut self.clients[idx];
+        client.is_floating = true;
+        client.float_geom = geom;
+        tracing::info!(
+            "transient dialog floats over its parent: app_id={} parent={} geom={:?}",
+            client.app_id,
+            parent_idx,
+            geom,
+        );
+    }
+
     /// Complete only the toplevels that actually attached a buffer while the
     /// desktop was locked. Stable ids survive smart-insert/plugin mutations of
     /// the client Vec; each id is resolved immediately before use. These maps
@@ -269,5 +335,101 @@ impl MandirState {
                 self.finalize_initial_map_with_policy(idx, false, false);
             }
         }
+    }
+}
+
+/// Where a transient dialog lands: the size it asked for (`actual`),
+/// clamped to its min/max hints and the work area, centred on its parent
+/// (`anchor`) and kept inside `area`.
+fn transient_float_rect(
+    area: crate::layout::Rect,
+    anchor: crate::layout::Rect,
+    actual: (i32, i32),
+    min: (i32, i32),
+    max: (i32, i32),
+) -> crate::layout::Rect {
+    let mut w = if actual.0 >= 100 {
+        actual.0
+    } else {
+        (area.width as f64 * 0.6) as i32
+    };
+    let mut h = if actual.1 >= 100 {
+        actual.1
+    } else {
+        (area.height as f64 * 0.6) as i32
+    };
+    if max.0 > 0 {
+        w = w.min(max.0);
+    }
+    if max.1 > 0 {
+        h = h.min(max.1);
+    }
+    if min.0 > 0 {
+        w = w.max(min.0);
+    }
+    if min.1 > 0 {
+        h = h.max(min.1);
+    }
+    w = w.clamp(1, area.width.max(1));
+    h = h.clamp(1, area.height.max(1));
+
+    let x =
+        (anchor.x + (anchor.width - w) / 2).clamp(area.x, (area.x + area.width - w).max(area.x));
+    let y =
+        (anchor.y + (anchor.height - h) / 2).clamp(area.y, (area.y + area.height - h).max(area.y));
+    crate::layout::Rect::new(x, y, w, h)
+}
+
+#[cfg(test)]
+mod transient_tests {
+    use super::*;
+
+    fn r(x: i32, y: i32, w: i32, h: i32) -> crate::layout::Rect {
+        crate::layout::Rect::new(x, y, w, h)
+    }
+
+    #[test]
+    fn a_dialog_takes_its_own_size_and_centres_on_the_parent() {
+        let g = transient_float_rect(
+            r(0, 0, 1920, 1080),
+            r(600, 400, 800, 600),
+            (320, 200),
+            (0, 0),
+            (0, 0),
+        );
+        assert_eq!(g, r(840, 600, 320, 200));
+    }
+
+    #[test]
+    fn hints_and_the_work_area_bound_it() {
+        // Too small for its minimum, too big for its maximum and the area.
+        let g = transient_float_rect(
+            r(0, 0, 800, 600),
+            r(0, 0, 800, 600),
+            (50, 5000),
+            (200, 120),
+            (700, 400),
+        );
+        assert_eq!(g, r(160, 100, 480, 400));
+        let g = transient_float_rect(
+            r(0, 0, 800, 600),
+            r(700, 500, 100, 100),
+            (300, 300),
+            (0, 0),
+            (0, 0),
+        );
+        assert_eq!(g, r(500, 300, 300, 300));
+    }
+
+    #[test]
+    fn an_unset_size_falls_back_to_sixty_percent() {
+        let g = transient_float_rect(
+            r(0, 0, 1000, 500),
+            r(0, 0, 1000, 500),
+            (1, 1),
+            (0, 0),
+            (0, 0),
+        );
+        assert_eq!(g, r(200, 100, 600, 300));
     }
 }
