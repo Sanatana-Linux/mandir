@@ -1,0 +1,30 @@
+// Workspace + taskbar row (`.taskbar-bar-widget`).
+//
+// Only the workspace buttons are buttons: they keep the surface fill and
+// the hover / press feedback. The group container and the per-window
+// buttons are flat, so the bar surface shows through.
+
+.taskbar-bar-widget {
+  .taskbar-group {
+    background: none;
+    box-shadow: none;
+  }
+
+  .taskbar-task {
+    background: none;
+    box-shadow: none;
+    border: none;
+    padding: 0 var(--space-1);
+
+    &:hover,
+    &:active {
+      background: none;
+      box-shadow: none;
+    }
+  }
+
+  .taskbar-tag {
+    min-width: var(--space-5);
+    padding: 0 var(--space-2);
+  }
+}
