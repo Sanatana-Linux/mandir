@@ -71,11 +71,9 @@ bars:
     left_widgets:
     - AppLauncher
     - Separator
-    - MandirTags
-    - Separator
     - MandirLayoutSwitcher
     center_widgets:
-    - MandirDock
+    - Taskbar
     right_widgets:
     - HiddenBar
     - Separator
