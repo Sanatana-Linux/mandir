@@ -17,7 +17,7 @@ pub const TOOLS: &[&str] = &[
     "mshellctl",
     "mlock",
     "mlogind",
-    "mlayout",
+    "mrandr",
     "mscreenshot",
     "mkeys",
     "mcal",

@@ -217,7 +217,7 @@ impl MandirState {
                     "y": mon.monitor_area.y,
                     // Current mode size in physical pixels (pre-transform,
                     // pre-scale), as older mandir reported it — clients
-                    // (mlock, mlayout, mscreenshot, mshell's mode / scale
+                    // (mlock, mrandr, mscreenshot, mshell's mode / scale
                     // fallback) read it as such. Layout-space size is
                     // `logical_width` / `logical_height`.
                     "width": phys_w,

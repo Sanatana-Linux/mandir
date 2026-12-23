@@ -1,5 +1,5 @@
 [package]
-name = "mlayout"
+name = "mrandr"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -7,7 +7,7 @@ description = "Switch mandir's monitor layout between named profiles — multi-s
 repository.workspace = true
 
 [[bin]]
-name = "mlayout"
+name = "mrandr"
 path = "src/main.rs"
 
 [dependencies]

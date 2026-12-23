@@ -1,7 +1,7 @@
 //! Display → Tiling Layout sub-page — pick a global default tiling layout and
 //! add per-tag overrides.
 //!
-//! Unlike the sibling `layout_settings` page (which drives `mlayout`, the
+//! Unlike the sibling `layout_settings` page (which drives `mrandr`, the
 //! *monitor* arrangement tool), this edits the compositor's per-tag *tiling*
 //! layout. mshell owns a managed `~/.config/mandir/taglayouts.conf` holding a
 //! `default_layout = <name>` line (applied to every tag without an override —

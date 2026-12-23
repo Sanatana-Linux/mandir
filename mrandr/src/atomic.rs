@@ -38,7 +38,7 @@ mod tests {
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let dir = std::env::temp_dir().join(format!(
-            "mlayout-atomic-{name}-{}-{nanos}",
+            "mrandr-atomic-{name}-{}-{nanos}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).unwrap();
@@ -57,7 +57,7 @@ mod tests {
     #[test]
     fn replace_symlink_swaps_the_target() {
         let dir = scratch("link");
-        let link = dir.join("mlayout.conf");
+        let link = dir.join("mrandr.conf");
         replace_symlink(Path::new("layouts/layout_a.conf"), &link).unwrap();
         assert_eq!(
             std::fs::read_link(&link).unwrap(),
@@ -68,7 +68,7 @@ mod tests {
             std::fs::read_link(&link).unwrap(),
             Path::new("layouts/layout_b.conf")
         );
-        assert_eq!(entries(&dir), vec!["mlayout.conf".to_string()]);
+        assert_eq!(entries(&dir), vec!["mrandr.conf".to_string()]);
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

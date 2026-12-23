@@ -4781,7 +4781,7 @@ _mshellctl_commands() {
 'calendar:Calendar — today'\''s / upcoming events and connected accounts (proxied to the \`mcal\` calendar tool). \`calendar account setup google\` connects a Google account' \
 'power:Power-profile control — status / cycle / set / pause / resume (proxied to the \`mpower\` daemon). Use \`menu power\` for the panel' \
 'ufw:UFW firewall — status / enable / disable / allow / deny / reject / limit / delete, through the shell'\''s root helper (one polkit prompt per change). Use \`menu ufw\` for the panel' \
-'layout:Saved tiling-layout snapshots — list / set / next / prev / preview (proxied to \`mlayout\`)' \
+'layout:Saved tiling-layout snapshots — list / set / next / prev / preview (proxied to \`mrandr\`)' \
 'osk:On-screen keyboard — show / hide / toggle (proxied to \`mkeys\`)' \
 'color:Pick a screen colour (proxied to \`mpicker\`) — prints the colour; use \`--copy\` / \`--notify\` / \`--format\`' \
 'play:mpv companion — window control, playback, yt-dlp downloads, and the native video-wallpaper engine' \
@@ -5487,7 +5487,7 @@ _mshellctl__subcmd__help_commands() {
 'calendar:Calendar — today'\''s / upcoming events and connected accounts (proxied to the \`mcal\` calendar tool). \`calendar account setup google\` connects a Google account' \
 'power:Power-profile control — status / cycle / set / pause / resume (proxied to the \`mpower\` daemon). Use \`menu power\` for the panel' \
 'ufw:UFW firewall — status / enable / disable / allow / deny / reject / limit / delete, through the shell'\''s root helper (one polkit prompt per change). Use \`menu ufw\` for the panel' \
-'layout:Saved tiling-layout snapshots — list / set / next / prev / preview (proxied to \`mlayout\`)' \
+'layout:Saved tiling-layout snapshots — list / set / next / prev / preview (proxied to \`mrandr\`)' \
 'osk:On-screen keyboard — show / hide / toggle (proxied to \`mkeys\`)' \
 'color:Pick a screen colour (proxied to \`mpicker\`) — prints the colour; use \`--copy\` / \`--notify\` / \`--format\`' \
 'play:mpv companion — window control, playback, yt-dlp downloads, and the native video-wallpaper engine' \

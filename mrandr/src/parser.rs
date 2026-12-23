@@ -9,15 +9,15 @@
 //!
 //! Every line that mandir's parser reads as a comment (`#` prefix)
 //! is normal — but lines beginning with `#@` are *meta-directives*
-//! consumed by `mlayout` itself. They configure the picker
+//! consumed by `mrandr` itself. They configure the picker
 //! UX: layout title, keyboard shortcut, per-output display name +
 //! color hint for the preview rectangles.
 //!
-//! When the active layout is switched (`mlayout set <name>`),
-//! the chosen file is symlinked to `~/.config/mandir/mlayout.conf`
+//! When the active layout is switched (`mrandr set <name>`),
+//! the chosen file is symlinked to `~/.config/mandir/mrandr.conf`
 //! and a `mctl reload` triggers mandir to re-read its config without
 //! a logout. The user's main `config.conf` is expected to contain a
-//! `source = mlayout.conf` line picking up the active layout.
+//! `source = mrandr.conf` line picking up the active layout.
 //!
 //! ## Meta-directive grammar
 //!
@@ -38,7 +38,7 @@
 //!     of the connector name picks a colour automatically.
 //!
 //! Anything else after `#@` is silently ignored — the prefix is
-//! reserved for `mlayout` and won't collide with mandir's
+//! reserved for `mrandr` and won't collide with mandir's
 //! parser, which treats every `#`-prefixed line as a comment.
 
 use anyhow::{Context, Result, anyhow, bail};

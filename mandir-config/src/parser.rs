@@ -190,9 +190,9 @@ pub(crate) fn resolve_include_path(include: &str, relative_to: &Path) -> PathBuf
 
     // Bare relative paths (`source = foo.conf`) — resolve
     // against the parent directory of the file being parsed,
-    // NOT the process CWD. Without this, `source = mlayout
+    // NOT the process CWD. Without this, `source = mrandr
     // .conf` from `~/.config/mandir/config.conf` would look for
-    // `./mlayout.conf` relative to wherever mandir was
+    // `./mrandr.conf` relative to wherever mandir was
     // launched (typically `/`), silently load nothing, and the
     // sourced rules disappear into the void.
     let dir = relative_to.parent().unwrap_or(Path::new("."));

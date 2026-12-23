@@ -1,10 +1,10 @@
-//! `mlayout` — quick-switch helper for mandir's monitor layout.
+//! `mrandr` — quick-switch helper for mandir's monitor layout.
 //!
 //! Drop one `layout_<name>.conf` file per setup into the mandir
 //! config's `layouts/` subdir (each containing the `monitorrule`
 //! lines that describe that arrangement), point your main
-//! `config.conf` at `source = mlayout.conf`, and use this binary to
-//! flip the root-level `mlayout.conf` symlink between the files in
+//! `config.conf` at `source = mrandr.conf`, and use this binary to
+//! flip the root-level `mrandr.conf` symlink between the files in
 //! `layouts/`. A
 //! `mctl reload` fires automatically after the swap so the change
 //! lands without a logout.
@@ -39,13 +39,13 @@ mod preview;
 use parser::Layout;
 
 /// Default link basename inside the mandir config directory. The
-/// user's `config.conf` should `source = mlayout.conf` so this
+/// user's `config.conf` should `source = mrandr.conf` so this
 /// path gets pulled into the active config on every reload.
-const ACTIVE_LINK: &str = "conf.d/mlayout.conf";
+const ACTIVE_LINK: &str = "conf.d/mrandr.conf";
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "mlayout",
+    name = "mrandr",
     version,
     about = "Switch mandir's monitor layout between named profiles",
     long_about = "Maintain a catalogue of named monitor arrangements as \
@@ -67,7 +67,7 @@ enum Cmd {
     /// First-time setup. Reads the live monitor configuration via
     /// `wlr-randr`, writes it as a layout file (`layout_<name>.conf`,
     /// default name `default`), checks the main `config.conf` for a
-    /// `source = mlayout.conf` line and offers to add one if
+    /// `source = mrandr.conf` line and offers to add one if
     /// it's missing, then activates the new layout. Idempotent —
     /// safe to re-run; existing layout files aren't overwritten
     /// unless `--force` is passed.
@@ -76,7 +76,7 @@ enum Cmd {
         /// `layout_<name>.conf`). Default: `default`.
         #[arg(long, default_value = "default")]
         name: String,
-        /// Don't ask before adding `source = mlayout.conf` to
+        /// Don't ask before adding `source = mrandr.conf` to
         /// `config.conf`.
         #[arg(short, long)]
         yes: bool,
@@ -110,7 +110,7 @@ enum Cmd {
         /// edits aren't lost).
         #[arg(long)]
         force: bool,
-        /// Also wire `source = mlayout.conf` into
+        /// Also wire `source = mrandr.conf` into
         /// `config.conf` if it isn't already.
         #[arg(short, long)]
         yes: bool,
@@ -119,8 +119,8 @@ enum Cmd {
     /// Snapshot the current monitor configuration as a new named
     /// layout file. Use this when you've physically rearranged
     /// monitors and want to bookmark the new setup as a profile —
-    /// e.g. plug in a projector, run `mlayout new meeting`,
-    /// later run `mlayout set meeting` to flip back.
+    /// e.g. plug in a projector, run `mrandr new meeting`,
+    /// later run `mrandr set meeting` to flip back.
     New {
         /// Slug for the new layout file (`layout_<name>.conf`).
         name: String,
@@ -154,7 +154,7 @@ enum Cmd {
     },
 
     /// Print the slug of the currently-active layout (whatever
-    /// `mlayout.conf` symlinks to). Exit non-zero if no
+    /// `mrandr.conf` symlinks to). Exit non-zero if no
     /// active layout is set.
     Current,
 
@@ -216,7 +216,7 @@ enum Cmd {
 
 fn main() {
     if let Err(err) = run() {
-        eprintln!("mlayout: {err:#}");
+        eprintln!("mrandr: {err:#}");
         std::process::exit(1);
     }
 }
@@ -334,13 +334,13 @@ fn cmd_init(config_dir: &Path, name: &str, yes: bool, force: bool, no_reload: bo
     if needs_wire {
         if !yes
             && !confirm_prompt(&format!(
-                "Add `source = mlayout.conf` to {}? [Y/n] ",
+                "Add `source = mrandr.conf` to {}? [Y/n] ",
                 config_file.display()
             ))?
         {
             println!(
                 "Skipped wiring config.conf. Add this line yourself when \
-                 ready:\n\n    source = mlayout.conf\n"
+                 ready:\n\n    source = mrandr.conf\n"
             );
         } else {
             wire_config_file(&config_file)?;
@@ -362,7 +362,7 @@ fn cmd_init(config_dir: &Path, name: &str, yes: bool, force: bool, no_reload: bo
     }
 
     println!(
-        "\nNext steps:\n  • `mlayout list`            — view your catalogue\n  • `mlayout new <name>`      — capture more setups\n  • `mlayout pick`            — interactive switcher\n  • Bind `mlayout next` to a hotkey for one-press cycling"
+        "\nNext steps:\n  • `mrandr list`            — view your catalogue\n  • `mrandr new <name>`      — capture more setups\n  • `mrandr pick`            — interactive switcher\n  • Bind `mrandr next` to a hotkey for one-press cycling"
     );
     Ok(())
 }
@@ -426,7 +426,7 @@ fn cmd_suggest(
     if needs_wire {
         let yes_to_wire = yes
             || confirm_prompt(&format!(
-                "Add `source = mlayout.conf` to {}? [Y/n] ",
+                "Add `source = mrandr.conf` to {}? [Y/n] ",
                 config_file.display()
             ))?;
         if yes_to_wire {
@@ -434,7 +434,7 @@ fn cmd_suggest(
             println!("Wired {}.", config_file.display());
         } else {
             println!(
-                "Skipped wiring config.conf. Add this line yourself when ready:\n    source = mlayout.conf"
+                "Skipped wiring config.conf. Add this line yourself when ready:\n    source = mrandr.conf"
             );
         }
     }
@@ -510,7 +510,7 @@ fn cmd_suggest(
     trigger_reload();
 
     println!(
-        "\nNext steps:\n  • Re-run `mlayout suggest` to switch arrangement\n  • `mlayout new <name>` to capture a custom one\n  • `mlayout pick` for an interactive switcher across hand-edited layouts"
+        "\nNext steps:\n  • Re-run `mrandr suggest` to switch arrangement\n  • `mrandr new <name>` to capture a custom one\n  • `mrandr pick` for an interactive switcher across hand-edited layouts"
     );
     Ok(())
 }
@@ -577,14 +577,14 @@ fn cleanup_auto_generated_presets(config_dir: &Path) -> Result<Vec<String>> {
         };
         // New format → first non-empty line is the marker.
         // Legacy format (pre-marker, suggest v0) → starts with
-        // "# Generated by `mlayout suggest`". Both count as
+        // "# Generated by `mrandr suggest`". Both count as
         // auto-generated for cleanup purposes; hand-edited
         // layouts (`init` output) start with "# Generated by
-        // `mlayout` from the live monitor configuration"
+        // `mrandr` from the live monitor configuration"
         // which we deliberately don't sweep.
         let is_autogen = body.lines().take(3).any(|l| {
             let t = l.trim();
-            t == presets::AUTOGEN_MARKER.trim() || t.starts_with("# Generated by `mlayout suggest`")
+            t == presets::AUTOGEN_MARKER.trim() || t.starts_with("# Generated by `mrandr suggest`")
         });
         if is_autogen && std::fs::remove_file(&path).is_ok() {
             let slug = name_str
@@ -646,7 +646,7 @@ fn cmd_new(
             trigger_reload();
         }
     } else {
-        println!("\nRun `mlayout set {}` to activate this layout.", name);
+        println!("\nRun `mrandr set {}` to activate this layout.", name);
     }
     Ok(())
 }
@@ -662,9 +662,9 @@ fn render_layout_file(
     shortcuts: &[String],
 ) -> String {
     let mut buf = String::new();
-    buf.push_str("# Generated by `mlayout` from the live monitor configuration.\n");
-    buf.push_str("# Edit freely — `mlayout` will preserve your edits on\n");
-    buf.push_str("# subsequent reads. Re-capture with `mlayout new ");
+    buf.push_str("# Generated by `mrandr` from the live monitor configuration.\n");
+    buf.push_str("# Edit freely — `mrandr` will preserve your edits on\n");
+    buf.push_str("# subsequent reads. Re-capture with `mrandr new ");
     buf.push_str(slug);
     buf.push_str(" --force` if you rearrange.\n\n");
     let display_title = title
@@ -708,11 +708,11 @@ fn title_case(slug: &str) -> String {
     parts.join(" ")
 }
 
-/// Marker comment used to identify the line `mlayout` adds
+/// Marker comment used to identify the line `mrandr` adds
 /// to `config.conf`. Lets us check on re-run whether wiring is
 /// already in place without false positives from user-added
 /// `source =` lines pointing somewhere else.
-const WIRE_MARKER: &str = "# managed by mlayout";
+const WIRE_MARKER: &str = "# managed by mrandr";
 
 fn config_already_sourced(path: &Path) -> Result<bool> {
     if !path.exists() {
@@ -726,7 +726,7 @@ fn is_layout_source_line(line: &str) -> bool {
     if !line.starts_with("source") {
         return false;
     }
-    // `source = mlayout.conf` — accept with or without
+    // `source = mrandr.conf` — accept with or without
     // surrounding whitespace, with optional quotes.
     let Some(rest) = line.strip_prefix("source") else {
         return false;
@@ -737,9 +737,9 @@ fn is_layout_source_line(line: &str) -> bool {
     };
     let rest = rest.trim();
     let rest = rest.trim_matches('"').trim_matches('\'');
-    // Accept the current `conf.d/mlayout.conf` and the legacy top-level
-    // `mlayout.conf` so an already-wired config isn't re-wired.
-    rest == "conf.d/mlayout.conf" || rest == "mlayout.conf"
+    // Accept the current `conf.d/mrandr.conf` and the legacy top-level
+    // `mrandr.conf` so an already-wired config isn't re-wired.
+    rest == "conf.d/mrandr.conf" || rest == "mrandr.conf"
 }
 
 fn wire_config_file(path: &Path) -> Result<()> {
@@ -754,7 +754,7 @@ fn wire_config_file(path: &Path) -> Result<()> {
     existing.push('\n');
     existing.push_str(WIRE_MARKER);
     existing.push('\n');
-    existing.push_str("source = conf.d/mlayout.conf\n");
+    existing.push_str("source = conf.d/mrandr.conf\n");
 
     // Atomic so a crash or ^C mid-write can't truncate the user's primary
     // config.conf.
@@ -770,8 +770,8 @@ fn write_file(path: &Path, body: &str) -> Result<()> {
 
 /// The `layouts/` subdir under the mandir config dir. All named
 /// `layout_<slug>.conf` snapshots live here; the active-layout symlink
-/// lives at `conf.d/mlayout.conf` (a sibling dir) and `config.conf`
-/// `source`s `conf.d/mlayout.conf`.
+/// lives at `conf.d/mrandr.conf` (a sibling dir) and `config.conf`
+/// `source`s `conf.d/mrandr.conf`.
 fn layouts_dir(config_dir: &Path) -> PathBuf {
     config_dir.join("layouts")
 }
@@ -841,7 +841,7 @@ fn cmd_list(
 
     if layouts.is_empty() {
         println!("No layouts found in {}.", config_dir.display());
-        println!("Create one or more layout_<name>.conf files there to use mlayout.");
+        println!("Create one or more layout_<name>.conf files there to use mrandr.");
         return Ok(());
     }
 
@@ -876,7 +876,7 @@ fn cmd_list(
 
 fn cmd_current(config_dir: &Path, layouts: &[Layout]) -> Result<()> {
     let Some(slug) = current_slug(config_dir) else {
-        bail!("no active layout (run `mlayout set <name>` to pick one)");
+        bail!("no active layout (run `mrandr set <name>` to pick one)");
     };
     let layout = layouts
         .iter()
@@ -895,7 +895,7 @@ fn cmd_current(config_dir: &Path, layouts: &[Layout]) -> Result<()> {
     Ok(())
 }
 
-/// `mlayout outputs` — emit the live monitor configuration as JSON.
+/// `mrandr outputs` — emit the live monitor configuration as JSON.
 /// Mirrors the per-output shape of `list --json` (plus scale / transform
 /// / refresh) so the Settings editor can seed itself from the current
 /// arrangement and apply drags back via `wlr-randr`.
@@ -971,7 +971,7 @@ fn cmd_preview(config_dir: &Path, layouts: &[Layout], needle: Option<&str>) -> R
 
     if layouts.is_empty() {
         bail!(
-            "no layouts in {} — run `mlayout init` first",
+            "no layouts in {} — run `mrandr init` first",
             config_dir.display()
         );
     }
@@ -1172,14 +1172,14 @@ fn match_layout<'a>(layouts: &'a [Layout], needle: &str) -> Result<&'a Layout> {
     );
 }
 
-/// Atomically swap the `mlayout.conf` symlink to point at the
+/// Atomically swap the `mrandr.conf` symlink to point at the
 /// chosen layout AND push the geometry to the live session via
 /// `wlr-randr` so outputs reposition immediately. The symlink
 /// makes the choice durable; the wlr-randr call makes it visible.
 ///
 /// Three steps, in order:
 ///   1. write fresh symlink at a unique sibling path
-///   2. atomic `rename` over the live `mlayout.conf` target
+///   2. atomic `rename` over the live `mrandr.conf` target
 ///      (so a racing `mctl reload` can never see a half-updated link)
 ///   3. spawn `wlr-randr` with all positions / modes from the
 ///      layout file — atomic transaction inside wlr-randr, applies
@@ -1187,13 +1187,13 @@ fn match_layout<'a>(layouts: &'a [Layout], needle: &str) -> Result<&'a Layout> {
 fn activate(config_dir: &Path, layout: &Layout) -> Result<()> {
     let active = config_dir.join(ACTIVE_LINK);
 
-    // The active link lives at `conf.d/mlayout.conf`; make sure conf.d
+    // The active link lives at `conf.d/mrandr.conf`; make sure conf.d
     // exists before we drop the symlink in it.
     if let Some(parent) = active.parent() {
         std::fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
     }
 
-    // Point `conf.d/mlayout.conf` at `../layouts/<file>` with a *relative*
+    // Point `conf.d/mrandr.conf` at `../layouts/<file>` with a *relative*
     // target (conf.d/ and layouts/ are siblings) so the symlink survives
     // being moved with a dotfiles tree. Falls back to the absolute path if
     // the layout file somehow has no name.
@@ -1222,7 +1222,7 @@ fn current_slug(config_dir: &Path) -> Option<String> {
 }
 
 /// Best-effort `mctl reload`. Failure is non-fatal — the user
-/// might be running `mlayout` outside a mandir session, or
+/// might be running `mrandr` outside a mandir session, or
 /// they may have set `--no-reload` for scripting reasons.
 fn trigger_reload() {
     match Command::new("mctl")

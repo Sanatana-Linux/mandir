@@ -1,17 +1,17 @@
-//! Display → Layout sub-page — surfaces the `mlayout` CLI in the
+//! Display → Layout sub-page — surfaces the `mrandr` CLI in the
 //! Settings panel.
 //!
-//! `mlayout` (a separate binary in this workspace) maintains a
+//! `mrandr` (a separate binary in this workspace) maintains a
 //! catalogue of named monitor arrangements as `layout_<slug>.conf`
 //! files under `~/.config/mandir/` and flips between them via a
-//! `mlayout.conf` symlink that the user's `config.conf` is
+//! `mrandr.conf` symlink that the user's `config.conf` is
 //! expected to `source`. This page reads the catalogue with
-//! `mlayout list --json`, shows one row per layout (active marked
+//! `mrandr list --json`, shows one row per layout (active marked
 //! with a primary accent), and lets the user activate / refresh /
-//! seed presets via buttons that shell out to `mlayout`.
+//! seed presets via buttons that shell out to `mrandr`.
 //!
 //! We deliberately drive a child-process boundary instead of
-//! depending on `mlayout` as a library — `mlayout` performs side
+//! depending on `mrandr` as a library — `mrandr` performs side
 //! effects (wlr-randr calls, symlink rewrites, `mctl reload`)
 //! that we'd rather not duplicate in mshell. The user can also
 //! invoke the same commands from the terminal and the panel
@@ -26,7 +26,7 @@ use serde_json::Value;
 use std::process::Stdio;
 use tracing::warn;
 
-/// One row of `mlayout list --json` output.
+/// One row of `mrandr list --json` output.
 #[derive(Debug, Clone)]
 pub(crate) struct LayoutEntry {
     pub slug: String,
@@ -44,7 +44,7 @@ pub(crate) struct OutputEntry {
     pub y: i32,
     pub width: i32,
     pub height: i32,
-    /// `mlayout`'s per-output tint (hex `#rrggbb`), used to colour the
+    /// `mrandr`'s per-output tint (hex `#rrggbb`), used to colour the
     /// rectangle in the mini-map so monitors are told apart at a glance.
     pub color: Option<String>,
 }
@@ -68,12 +68,12 @@ pub(crate) struct LayoutSettingsModel {
     layouts: Vec<LayoutEntry>,
     active_slug: Option<String>,
     config_dir: String,
-    /// Last error from a `mlayout` invocation. Shown inline; the
+    /// Last error from a `mrandr` invocation. Shown inline; the
     /// next successful command clears it.
     last_error: Option<String>,
     new_slug_buf: String,
     /// Live monitors for the drag-to-arrange editor (from
-    /// `mlayout outputs`). Mutated as the user drags tiles.
+    /// `mrandr outputs`). Mutated as the user drags tiles.
     editor: Vec<EditorOut>,
     /// True while the dragged arrangement differs from what's applied,
     /// so the Apply button can light up / dim.
@@ -82,25 +82,25 @@ pub(crate) struct LayoutSettingsModel {
 
 #[derive(Debug)]
 pub(crate) enum LayoutSettingsInput {
-    /// Re-run `mlayout list --json`.
+    /// Re-run `mrandr list --json`.
     Refresh,
-    /// `mlayout set <slug>` then refresh.
+    /// `mrandr set <slug>` then refresh.
     Activate(String),
-    /// `mlayout init` then refresh. Used when the catalogue is
+    /// `mrandr init` then refresh. Used when the catalogue is
     /// empty — captures the live monitor state as `layout_default.conf`.
     Init,
-    /// `mlayout suggest --activate <first>` then refresh.
+    /// `mrandr suggest --activate <first>` then refresh.
     /// Non-interactive: picks the first generated preset.
     Suggest,
-    /// `mlayout new <slug>` then refresh.
+    /// `mrandr new <slug>` then refresh.
     NewFromCurrent,
     NewSlugChanged(String),
-    /// Result of an `mlayout` command — refresh the list and
+    /// Result of an `mrandr` command — refresh the list and
     /// surface any error.
     CommandResult(Result<String, String>),
-    /// Result of a fresh `mlayout list --json` parse.
+    /// Result of a fresh `mrandr list --json` parse.
     ListLoaded(LayoutCatalogue),
-    /// Live outputs parsed from `mlayout outputs` — seeds the editor.
+    /// Live outputs parsed from `mrandr outputs` — seeds the editor.
     OutputsLoaded(Vec<EditorOut>),
     /// A tile was dropped at real coords `(x, y)` — snap + re-layout.
     OutputMoved(String, i32, i32),
@@ -189,7 +189,7 @@ impl Component for LayoutSettingsModel {
                         },
                         gtk::Label {
                             add_css_class: "settings-hero-subtitle",
-                            set_label: "Saved mlayout profiles for this hardware setup. Click a row to activate.",
+                            set_label: "Saved mrandr profiles for this hardware setup. Click a row to activate.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,
@@ -305,7 +305,7 @@ impl Component for LayoutSettingsModel {
 
                 gtk::Label {
                     add_css_class: "label-small",
-                    set_label: "Named monitor arrangements live as `layout_<slug>.conf` files in mandir's config directory; the active one is symlinked into `mlayout.conf`. Activate switches the symlink, re-applies geometry via wlr-randr, and pokes `mctl reload`.",
+                    set_label: "Named monitor arrangements live as `layout_<slug>.conf` files in mandir's config directory; the active one is symlinked into `mrandr.conf`. Activate switches the symlink, re-applies geometry via wlr-randr, and pokes `mctl reload`.",
                     set_halign: gtk::Align::Start,
                     set_xalign: 0.0,
                     set_wrap: true,
@@ -484,7 +484,7 @@ impl Component for LayoutSettingsModel {
                 // useless. Instead pass `--activate vertical-ext-top`
                 // as the most common pick. If that slug doesn't
                 // exist for the detected outputs, the CLI bails.
-                // The user can also run `mlayout suggest`
+                // The user can also run `mrandr suggest`
                 // interactively from a terminal — this button is
                 // a convenience, not the only way in.
                 spawn_cmd(
@@ -638,7 +638,7 @@ fn rebuild_layout_rows(
 
 fn spawn_list(sender: ComponentSender<LayoutSettingsModel>) {
     relm4::spawn(async move {
-        let out = tokio::process::Command::new("mlayout")
+        let out = tokio::process::Command::new("mrandr")
             .args(["list", "--json"])
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -648,18 +648,18 @@ fn spawn_list(sender: ComponentSender<LayoutSettingsModel>) {
             Ok(o) if o.status.success() => {
                 let body = String::from_utf8_lossy(&o.stdout).into_owned();
                 let cat = parse_catalogue(&body).unwrap_or_else(|e| {
-                    warn!(error = %e, "mlayout list --json: parse failed");
+                    warn!(error = %e, "mrandr list --json: parse failed");
                     LayoutCatalogue::default()
                 });
                 sender.input(LayoutSettingsInput::ListLoaded(cat));
             }
             Ok(o) => {
                 let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
-                warn!(?o.status, %err, "mlayout list --json: non-zero exit");
+                warn!(?o.status, %err, "mrandr list --json: non-zero exit");
                 sender.input(LayoutSettingsInput::ListLoaded(LayoutCatalogue::default()));
             }
             Err(e) => {
-                warn!(error = %e, "mlayout list --json: spawn failed");
+                warn!(error = %e, "mrandr list --json: spawn failed");
                 sender.input(LayoutSettingsInput::ListLoaded(LayoutCatalogue::default()));
             }
         }
@@ -669,7 +669,7 @@ fn spawn_list(sender: ComponentSender<LayoutSettingsModel>) {
 fn spawn_cmd(sender: ComponentSender<LayoutSettingsModel>, args: Vec<String>) {
     relm4::spawn(async move {
         let label = args.join(" ");
-        let res = tokio::process::Command::new("mlayout")
+        let res = tokio::process::Command::new("mrandr")
             .args(&args)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -680,22 +680,22 @@ fn spawn_cmd(sender: ComponentSender<LayoutSettingsModel>, args: Vec<String>) {
             Ok(o) => {
                 let stderr = String::from_utf8_lossy(&o.stderr).trim().to_string();
                 if stderr.is_empty() {
-                    Err(format!("mlayout {label}: exit {}", o.status))
+                    Err(format!("mrandr {label}: exit {}", o.status))
                 } else {
-                    Err(format!("mlayout {label}: {stderr}"))
+                    Err(format!("mrandr {label}: {stderr}"))
                 }
             }
-            Err(e) => Err(format!("mlayout {label}: spawn failed: {e}")),
+            Err(e) => Err(format!("mrandr {label}: spawn failed: {e}")),
         };
         sender.input(LayoutSettingsInput::CommandResult(outcome));
     });
 }
 
-/// Read the live monitor configuration via `mlayout outputs` and seed
+/// Read the live monitor configuration via `mrandr outputs` and seed
 /// the drag editor.
 fn spawn_outputs(sender: ComponentSender<LayoutSettingsModel>) {
     relm4::spawn(async move {
-        let out = tokio::process::Command::new("mlayout")
+        let out = tokio::process::Command::new("mrandr")
             .arg("outputs")
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -706,11 +706,11 @@ fn spawn_outputs(sender: ComponentSender<LayoutSettingsModel>) {
                 parse_outputs(&String::from_utf8_lossy(&o.stdout)).unwrap_or_default()
             }
             Ok(o) => {
-                warn!(status = ?o.status, "mlayout outputs: non-zero exit");
+                warn!(status = ?o.status, "mrandr outputs: non-zero exit");
                 Vec::new()
             }
             Err(e) => {
-                warn!(error = %e, "mlayout outputs: spawn failed");
+                warn!(error = %e, "mrandr outputs: spawn failed");
                 Vec::new()
             }
         };
@@ -1106,7 +1106,7 @@ fn build_tile(o: &EditorOut, tw: f64, th: f64) -> gtk::Box {
 }
 
 /// The tile's output-colour dot. An output without (or with an unreadable)
-/// mlayout colour gets a plain dot in the label's own theme colour rather
+/// mrandr colour gets a plain dot in the label's own theme colour rather
 /// than a hardcoded grey; a readable one is re-emitted as `#rrggbb`, so the
 /// raw config string never lands inside the markup attribute.
 fn dot_markup(color: Option<&str>) -> String {
@@ -1196,7 +1196,7 @@ fn parse_output_entry(v: &Value) -> Option<OutputEntry> {
 
 /// Draw a scaled top-down map of `outputs` into `cr` (size `area_w ×
 /// area_h`). Rectangles keep the real aspect + relative positions; each
-/// is tinted with its mlayout colour so monitors are distinguishable,
+/// is tinted with its mrandr colour so monitors are distinguishable,
 /// labelled with the connector + resolution in the widget's foreground.
 fn draw_layout_map(
     cr: &gtk::cairo::Context,
@@ -1296,14 +1296,14 @@ fn rounded_rect(cr: &gtk::cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64
     cr.close_path();
 }
 
-/// An output's mlayout colour as RGB (alpha ignored — the preview paints
+/// An output's mrandr colour as RGB (alpha ignored — the preview paints
 /// its own translucency).
 fn parse_hex_rgb(s: Option<&str>) -> Option<(f64, f64, f64)> {
     let (r, g, b, _) = mshell_common::color::parse_hex_rgba(s?)?;
     Some((r, g, b))
 }
 
-/// Distinct fallback swatches when an output carries no mlayout colour.
+/// Distinct fallback swatches when an output carries no mrandr colour.
 fn default_swatch(i: usize) -> (f64, f64, f64) {
     const SWATCHES: [(f64, f64, f64); 6] = [
         (0.45, 0.62, 0.95),
@@ -1316,7 +1316,7 @@ fn default_swatch(i: usize) -> (f64, f64, f64) {
     SWATCHES[i % SWATCHES.len()]
 }
 
-/// Slug validation mirrors what `mlayout new` accepts: ascii
+/// Slug validation mirrors what `mrandr new` accepts: ascii
 /// alphanumerics, `-`, `_`. Empty is rejected.
 fn is_valid_slug(s: &str) -> bool {
     let s = s.trim();
@@ -1360,7 +1360,7 @@ mod tests {
     }
 
     #[test]
-    fn catalogue_parses_mlayout_list_json() {
+    fn catalogue_parses_mrandr_list_json() {
         let body = r##"{
             "active": "desk",
             "config_dir": "/home/u/.config/mandir",
@@ -1418,7 +1418,7 @@ mod tests {
         let cat = parse_catalogue(r#"{"active": null, "layouts": {}}"#).unwrap();
         assert!(cat.active.is_none() && cat.layouts.is_empty());
         assert!(parse_catalogue("").is_err());
-        assert!(parse_catalogue("mlayout: command not found").is_err());
+        assert!(parse_catalogue("mrandr: command not found").is_err());
     }
 
     #[test]
@@ -1456,7 +1456,7 @@ mod tests {
     }
 
     #[test]
-    fn slugs_follow_mlayout_rules() {
+    fn slugs_follow_mrandr_rules() {
         for ok in ["desk", "work-2", "home_office", "  padded  "] {
             assert!(is_valid_slug(ok), "{ok:?}");
         }

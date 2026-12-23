@@ -38,8 +38,8 @@ binary and several are **machine-written**. Do not move or merge across owners.
 | `config.conf` | mandir | user (often a **dotfiles symlink**) | yes |
 | `conf.d/colors.conf` | mandir (sourced) | **matugen** (wallpaper palette) | no — regenerated |
 | `conf.d/taglayouts.conf` | mandir (sourced) | **mshell** (Settings → Tiling Layout) | tolerated |
-| `conf.d/mlayout.conf` | mandir (sourced) | `mlayout` (active-layout symlink → `../layouts/…`) | no — runtime state |
-| `layouts/layout_*.conf` | `mlayout` | `mlayout` (+ user-saved) | yes |
+| `conf.d/mrandr.conf` | mandir (sourced) | `mrandr` (active-layout symlink → `../layouts/…`) | no — runtime state |
+| `layouts/layout_*.conf` | `mrandr` | `mrandr` (+ user-saved) | yes |
 
 `config.conf` also has one machine-writer of its own: `mctl config
 rollback` (`$XDG_STATE_HOME/mandir/config-generations/` holds the
@@ -51,7 +51,7 @@ rollback can clobber hand-edits made since the last successful boot or
 points at.
 
 Mandir's own `source`d fragments are grouped under `conf.d/` (matugen
-colors, mshell taglayouts, the mlayout active-layout symlink); extra bind
+colors, mshell taglayouts, the mrandr active-layout symlink); extra bind
 fragments can live in `binds.d/`; monitor-arrangement snapshots live in
 `layouts/`. `config.conf` itself stays at the config-dir root (that's what
 `mandir -c` reads). `mlock.conf` / `mpower.toml` are
@@ -82,7 +82,7 @@ hand-roll `env::var("XDG_…")` — `scripts/design-lint.sh` L11 fails on it.
 ```
 source = conf.d/colors.conf       # matugen-written
 source = conf.d/taglayouts.conf   # mshell-written (Settings → Tiling Layout)
-source = conf.d/mlayout.conf      # mlayout active-layout symlink → ../layouts/
+source = conf.d/mrandr.conf      # mrandr active-layout symlink → ../layouts/
 ```
 
 - **Machine-written fragments are append-or-overwrite targets for their tool.**
@@ -178,15 +178,15 @@ Touch all four or the knob silently no-ops / fails validation:
   reverted menu min/max vs auto) need an explicit
   precedence or they fight. Define it up front.
 
-## 7. mlayout (monitor arrangement) convention
+## 7. mrandr (monitor arrangement) convention
 
 - Named layouts are `layout_<slug>.conf` files in
-  `~/.config/mandir/layouts/`; `mlayout` scans that subdir (`gather_layouts`).
-- The **active** layout is the `conf.d/mlayout.conf` **symlink** → the chosen
+  `~/.config/mandir/layouts/`; `mrandr` scans that subdir (`gather_layouts`).
+- The **active** layout is the `conf.d/mrandr.conf` **symlink** → the chosen
   `../layouts/layout_<slug>.conf` (relative target, dotfiles-portable);
-  `config.conf` `source = conf.d/mlayout.conf` picks it up. The symlink *is*
+  `config.conf` `source = conf.d/mrandr.conf` picks it up. The symlink *is*
   the runtime selection; the `layouts/layout_*` files are the catalogue.
-- This is idiomatic — `mlayout.conf → layout_*.conf` is the design, not a
+- This is idiomatic — `mrandr.conf → layout_*.conf` is the design, not a
   redundant chain. Distinct from §6's *tiling* layout (`taglayout`), which is a
   different concept (per-tag tiling algorithm, not monitor arrangement).
 

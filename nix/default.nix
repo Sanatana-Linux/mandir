@@ -143,7 +143,7 @@ in
       runHook preBuild
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
         -p mandir -p start-mandir \
-        -p mctl -p mlock -p mlayout -p mscreenshot -p mvisual -p mlogind -p mpower \
+        -p mctl -p mlock -p mrandr -p mscreenshot -p mvisual -p mlogind -p mpower \
         -p mcal
       # mshell runs its root helper by absolute path, and the polkit policy
       # names the same one: point both at the store, not /usr/lib/mshell.
@@ -166,7 +166,7 @@ in
       rel=target/release
       for bin in \
           mandir start-mandir \
-          mctl mlock mlayout mscreenshot mvisual mlogind mgreet mpower \
+          mctl mlock mrandr mscreenshot mvisual mlogind mgreet mpower \
           mshell mshellctl mshellshare mpicker mkeys mcal; do
         install -Dm755 "$rel/$bin" "$out/bin/$bin"
       done
@@ -240,7 +240,7 @@ in
         install -Dm644 "contrib/completions/$tool.fish" "$out/share/fish/vendor_completions.d/$tool.fish"
       done
       install -Dm644 mandir/src/config.example.conf "$out/share/doc/mandir/config.example.conf"
-      install -Dm644 -t "$out/share/doc/mandir/layouts" mlayout/examples/layout_*.conf
+      install -Dm644 -t "$out/share/doc/mandir/layouts" mrandr/examples/layout_*.conf
       install -Dm644 -t "$out/share/licenses/mandir" LICENSE licenses/*
       for lic in mlogind/LICENSE-MIT mlogind/LICENSE-APACHE; do
         install -Dm644 "$lic" "$out/share/licenses/mandir/mlogind-$(basename "$lic")"

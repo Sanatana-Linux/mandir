@@ -11,7 +11,7 @@ reactive store and hosts the `com.mshell.Shell` D-Bus service.
   clock, media player, network speed, battery, audio, system tray,
   notifications. Plus opt-in indicators (privacy mic/cam, CPU/RAM/temp, lock
   keys, dark-mode toggle, keep-awake, rounded corners) and system widgets
-  (update badge, display→layout panel driving `mlayout`).
+  (update badge, display→layout panel driving `mrandr`).
 - **Menus & dashboard** — quick-settings/control-center, calendar, weather,
   media, wallpaper, and a tabbed dashboard.
 - **Notifications, OSD, launcher** — corner toasts, volume/brightness pulses,

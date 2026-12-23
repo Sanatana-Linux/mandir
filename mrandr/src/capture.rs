@@ -27,7 +27,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use std::process::Command;
 
 /// One captured output as it currently looks on the running
-/// session — what `mlayout new` writes into the layout file.
+/// session — what `mrandr new` writes into the layout file.
 #[derive(Debug, Clone)]
 pub struct CapturedOutput {
     pub connector: String,
@@ -54,7 +54,7 @@ pub fn capture_via_wlr_randr() -> Result<Vec<CapturedOutput>> {
         if e.kind() == std::io::ErrorKind::NotFound {
             anyhow!(
                 "`wlr-randr` not found on PATH. Install it (on NixOS: \
-                     `nix profile install nixpkgs#wlr-randr`) — mlayout needs it to read \
+                     `nix profile install nixpkgs#wlr-randr`) — mrandr needs it to read \
                      the live monitor configuration."
             )
         } else {

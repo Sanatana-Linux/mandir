@@ -762,6 +762,6 @@ when it is already showing that tab. The last tab used is remembered in
 ## See also
 
 - [**Full config reference**](config-reference.md) — every option with inline commentary, the complete `config.example.conf` rendered in-page.
-- [Companion tools](companion-tools.md) — `mctl`, `mlayout`, `mscreenshot`.
+- [Companion tools](companion-tools.md) — `mctl`, `mrandr`, `mscreenshot`.
 - [Scripting](scripting.md) — `~/.config/mandir/init.rhai` for what window rules and keybinds can't express.
 - [Manual checklist](manual-checklist.md) — what to verify after a fresh install.

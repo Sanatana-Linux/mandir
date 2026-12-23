@@ -1,4 +1,4 @@
-//! `mshellctl layout …` — saved tiling-layout snapshots, proxied to `mlayout`
+//! `mshellctl layout …` — saved tiling-layout snapshots, proxied to `mrandr`
 //! (the layout file parser/applier).
 
 use crate::subcommands::proxy;
@@ -26,7 +26,7 @@ pub enum LayoutCommands {
     },
     /// Interactive layout picker.
     Pick,
-    /// Any other `mlayout` subcommand passes through — e.g.
+    /// Any other `mrandr` subcommand passes through — e.g.
     /// `layout new`, `layout init`, `layout suggest`, `layout outputs`.
     #[command(external_subcommand)]
     Exec(Vec<String>),
@@ -34,13 +34,13 @@ pub enum LayoutCommands {
 
 pub async fn execute(command: LayoutCommands) -> anyhow::Result<()> {
     match command {
-        LayoutCommands::List => proxy::run("mlayout", ["list"]),
-        LayoutCommands::Current => proxy::run("mlayout", ["current"]),
-        LayoutCommands::Set { name } => proxy::run("mlayout", ["set", &name]),
-        LayoutCommands::Next => proxy::run("mlayout", ["next"]),
-        LayoutCommands::Prev => proxy::run("mlayout", ["prev"]),
-        LayoutCommands::Preview { name } => proxy::run("mlayout", ["preview", &name]),
-        LayoutCommands::Pick => proxy::run("mlayout", ["pick"]),
-        LayoutCommands::Exec(args) => proxy::run("mlayout", &args),
+        LayoutCommands::List => proxy::run("mrandr", ["list"]),
+        LayoutCommands::Current => proxy::run("mrandr", ["current"]),
+        LayoutCommands::Set { name } => proxy::run("mrandr", ["set", &name]),
+        LayoutCommands::Next => proxy::run("mrandr", ["next"]),
+        LayoutCommands::Prev => proxy::run("mrandr", ["prev"]),
+        LayoutCommands::Preview { name } => proxy::run("mrandr", ["preview", &name]),
+        LayoutCommands::Pick => proxy::run("mrandr", ["pick"]),
+        LayoutCommands::Exec(args) => proxy::run("mrandr", &args),
     }
 }

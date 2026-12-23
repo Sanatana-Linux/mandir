@@ -165,7 +165,7 @@ module, and source-install details.
 
     ---
 
-    `mctl`, `mlayout`, `mscreenshot`, `mpicker` — drive mandir from the shell.
+    `mctl`, `mrandr`, `mscreenshot`, `mpicker` — drive mandir from the shell.
 
     [:octicons-arrow-right-24: Companion tools](companion-tools.md)
 

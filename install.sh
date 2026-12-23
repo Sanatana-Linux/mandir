@@ -210,7 +210,7 @@ build_all() {
   # faster, smaller installed binary. `just` / CI stay on `release`.
   log "building compositor group (dist)"
   cargo build --locked --profile dist -p mandir -p start-mandir \
-    -p mctl -p mlock -p mlayout -p mscreenshot -p mvisual \
+    -p mctl -p mlock -p mrandr -p mscreenshot -p mvisual \
     -p mlogind -p mpower -p mcal
   log "building shell group"
   cargo build --locked --profile dist \
@@ -258,7 +258,7 @@ install_files() {
 
   # ── binaries ──
   local bin
-  for bin in mandir start-mandir mctl mlock mlayout mscreenshot mvisual \
+  for bin in mandir start-mandir mctl mlock mrandr mscreenshot mvisual \
              mlogind mgreet mpower mshell mshellctl mshellshare mpicker mkeys mcal; do
     install_file 755 "${tgt}/${bin}" "/usr/bin/${bin}"
   done
@@ -320,14 +320,14 @@ install_files() {
     "/usr/share/doc/${DOCNAME}/config.example.conf"
   install_file 644 "${REPO_ROOT}/contrib/scripts/init.example.rhai" \
     "/usr/share/doc/${DOCNAME}/init.example.rhai"
-  install_file 644 "${REPO_ROOT}/mlayout/README.md" "/usr/share/doc/${DOCNAME}/mlayout.md"
+  install_file 644 "${REPO_ROOT}/mrandr/README.md" "/usr/share/doc/${DOCNAME}/mrandr.md"
   local doc
   for doc in README.md CHANGELOG.md CONTRIBUTING.md; do
     install_file 644 "${REPO_ROOT}/$doc" "/usr/share/doc/${DOCNAME}/$doc"
   done
   install_file 644 "${REPO_ROOT}/mshell/README.md" "/usr/share/doc/${DOCNAME}/mshell/README.md"
   local layout
-  for layout in "${REPO_ROOT}"/mlayout/examples/layout_*.conf; do
+  for layout in "${REPO_ROOT}"/mrandr/examples/layout_*.conf; do
     [[ -e "$layout" ]] || continue
     install_file 644 "$layout" "/usr/share/doc/${DOCNAME}/layouts/$(basename "$layout")"
   done
@@ -474,7 +474,7 @@ do_uninstall() {
   if [[ ! -f "$MANIFEST" ]]; then
     warn "no manifest at ${MANIFEST} — removing known fixed paths only"
     local p
-    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mlayout,mscreenshot,mvisual,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mkeys,mcal} \
+    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mrandr,mscreenshot,mvisual,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mkeys,mcal} \
              /usr/bin/mandir-uwsm-session /usr/bin/mandir-session \
              /usr/lib/mandir/mandir-portal \
              /usr/lib/mshell/mshell-privileged \

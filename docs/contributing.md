@@ -39,7 +39,7 @@ mandir-layouts/     tiling layout algorithms (tile, scroller, grid, monocle, …
 mctl/              compositor IPC client + the dispatch/action catalogue
 mshell/            GTK4 desktop shell (bar + menus + settings + dashboard)
 mshell-crates/     shell helper crates (frame, config, launcher, plugins, …)
-mlayout/           named monitor-arrangement profiles
+mrandr/           named monitor-arrangement profiles
 mscreenshot/       screenshot helper (grim/slurp/wl-copy orchestration)
 contrib/           shell completions, example init.rhai, plugins
 docs/              design docs (HDR, scripting, portal)

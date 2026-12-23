@@ -609,7 +609,7 @@
 
 // ── Display → Layout panel ─────────────────────────────────────
 //
-// One row per `mlayout` entry. The active layout gets a primary-
+// One row per `mrandr` entry. The active layout gets a primary-
 // tinted background so the user can spot it without reading.
 .layout-list {
     padding: var(--space-1) 0;

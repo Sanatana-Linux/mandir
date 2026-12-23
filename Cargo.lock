@@ -3776,16 +3776,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mlayout"
-version = "5.7.0"
-dependencies = [
- "anyhow",
- "clap",
- "mandir-fs",
- "serde_json",
-]
-
-[[package]]
 name = "mlock"
 version = "5.7.0"
 dependencies = [
@@ -3888,6 +3878,16 @@ dependencies = [
  "anyhow",
  "serde",
  "toml",
+]
+
+[[package]]
+name = "mrandr"
+version = "5.7.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "mandir-fs",
+ "serde_json",
 ]
 
 [[package]]

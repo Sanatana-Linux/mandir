@@ -182,7 +182,7 @@ COMPANION BINARIES (each has its own --help):
                     dispatch, actions catalogue (`mctl actions`).
   mshellctl         Desktop-shell IPC client — toggle menus, audio,
                     brightness, wallpaper, lock.
-  mlayout           Named monitor-arrangement profiles. Capture the
+  mrandr           Named monitor-arrangement profiles. Capture the
                     live setup with `init` / `new`, switch with
                     `set`, `next`, `prev`, or `pick`.
   mscreenshot       Screenshot helper — `rec` / `area` / `screen` /

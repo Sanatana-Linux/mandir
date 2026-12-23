@@ -87,7 +87,7 @@ CAPTURE
 COMPANION TOOLS
   calendar        Events & connected accounts           (mcal)
   power           Power profile — status / set / cycle   (mpower)
-  layout          Saved tiling-layout snapshots          (mlayout)
+  layout          Saved tiling-layout snapshots          (mrandr)
   osk             On-screen keyboard — show/hide/toggle  (mkeys)
   color           Pick a screen colour                   (mpicker)
   play            mpv companion + video wallpaper
@@ -344,7 +344,7 @@ pub enum Commands {
         command: UfwCommands,
     },
     /// Saved tiling-layout snapshots — list / set / next / prev / preview
-    /// (proxied to `mlayout`).
+    /// (proxied to `mrandr`).
     Layout {
         #[command(subcommand)]
         command: LayoutCommands,

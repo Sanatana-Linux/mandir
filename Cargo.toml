@@ -9,7 +9,7 @@ members = [
     "mcal",
     "mctl",
     "mkeys",
-    "mlayout",
+    "mrandr",
     "mlock",
     "mlogind",
     "mlogind-proto",

@@ -6,7 +6,7 @@ Mandir ships several binaries that share its workspace:
 |---|---|
 | **`mandir`** | the compositor itself |
 | **`mctl`** | IPC + dispatch (Swiss-army CLI) |
-| **`mlayout`** | named monitor profiles |
+| **`mrandr`** | named monitor profiles |
 | **`mscreenshot`** | screen / region / window capture |
 | **`mcal`** | calendar — local + remote ICS (read-only), CLI + Settings → Calendar |
 | **`mpower`** | automatic power-profile daemon + manual `cycle` / `set` |
@@ -81,19 +81,19 @@ mctl migrate ~/.config/sway/config                         > out.conf  # auto-de
 
 Translates the high-value subset (keybinds, spawn lines, workspace → tag bitmask, modifier names, key aliases). Window rules / animations / monitor topology stay manual — auto-translating them would invent semantics the source compositor doesn't actually mean. Niri's KDL is intentionally out-of-scope (workspaces+scrolling don't map onto tag-based without inventing wrong semantics). Unconvertible source lines emit warnings to stderr with line numbers; every translatable line still gets written.
 
-## `mlayout`
+## `mrandr`
 
 Named monitor-topology profiles. Useful for laptops with frequent dock changes.
 
 ```bash
-mlayout suggest                          # propose & activate a preset for the live setup
-mlayout list                             # show saved profiles
-mlayout set vertical-ext-top             # apply a saved profile
-mlayout save my-desk                     # save the current topology under that name
-mlayout edit my-desk                     # open the profile in $EDITOR
+mrandr suggest                          # propose & activate a preset for the live setup
+mrandr list                             # show saved profiles
+mrandr set vertical-ext-top             # apply a saved profile
+mrandr save my-desk                     # save the current topology under that name
+mrandr edit my-desk                     # open the profile in $EDITOR
 ```
 
-Profiles live at `~/.config/mandir/layouts/<name>.conf`. Internally `mlayout set` re-positions outputs via `wlr-randr` (which routes through mandir's `wlr-output-management-v1` handler — runtime mode + position changes apply live, no logout).
+Profiles live at `~/.config/mandir/layouts/<name>.conf`. Internally `mrandr set` re-positions outputs via `wlr-randr` (which routes through mandir's `wlr-output-management-v1` handler — runtime mode + position changes apply live, no logout).
 
 ## Screenshots & recording — `mshellctl screenshot` / `screenrecord`
 

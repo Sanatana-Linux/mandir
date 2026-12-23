@@ -2,7 +2,7 @@
 //!
 //! The preview draws each output as a coloured rectangle in a
 //! fixed-width terminal grid, with the output's display name
-//! centred inside. Used by `mlayout list --preview` and the
+//! centred inside. Used by `mrandr list --preview` and the
 //! `pick` TUI to give the user a visual sanity check that the
 //! layout file matches the physical setup they think it does.
 //!
@@ -155,7 +155,7 @@ pub const PALETTE_HEX: [&str; 18] = [
 
 /// Resolve a `#@ color` index to a hex string. `None` hashes `label` the
 /// same way the ASCII preview does, so an unset output still gets a
-/// stable hue that matches what `mlayout preview` shows.
+/// stable hue that matches what `mrandr preview` shows.
 pub fn color_hex(index: Option<u8>, label: &str) -> &'static str {
     let idx = index.unwrap_or_else(|| auto_colour(label)) as usize;
     PALETTE_HEX[idx % PALETTE_HEX.len()]

@@ -24,7 +24,7 @@
 compositor in the dwl/mango tradition with a complete first-party desktop: a
 GTK4 shell (`mshell`) with bar, menus, notifications, OSD and settings, a
 control CLI (`mctl`), a screen locker (`mlock`), a login manager (`mlogind`)
-with a GTK4 greeter (`mgreet`), monitor profiles (`mlayout`), screenshots, an
+with a GTK4 greeter (`mgreet`), monitor profiles (`mrandr`), screenshots, an
 on-screen keyboard, a calendar, a music player and more — all from one
 workspace and one release. Package management is handled by Nix (or your
 terminal), never by the desktop: mandir ships no package-manager GUI.
@@ -106,7 +106,7 @@ bindn = super+shift,1,tag,1
 
 Each binary lives in its own top-level directory (compositor `mandir`,
 supervisor `start-mandir`, `mctl`, `mshell`/`mshellctl`, `mlock`, `mlogind` +
-`mgreet`, `mpower`, `mlayout`, `mscreenshot`, `mkeys`, `mcal`,
+`mgreet`, `mpower`, `mrandr`, `mscreenshot`, `mkeys`, `mcal`,
 `mpicker`, `mvisual`, `mandir-portal`) —
 see the [companion tools guide](docs/companion-tools.md).
 
