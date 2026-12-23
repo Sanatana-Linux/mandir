@@ -98,8 +98,17 @@ impl TaskbarModel {
         }
 
         let masks = crate::bars::bar_widgets::mandir_tags::monitor_tag_state(&self.monitor);
+        // One row per workspace: the tag button ("1") with its windows right
+        // beside it, like awesome's taglist with clients attached.
+        let clients = mandir_service().clients.get();
         for id in 1..=TAGS {
             let bit = 1u32 << (id - 1) as u32;
+            let group = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+            group.add_css_class("taskbar-group");
+            if masks.active_mask & bit != 0 {
+                group.add_css_class("taskbar-group-active");
+            }
+
             let b = gtk::Button::with_label(&id.to_string());
             b.add_css_class("taskbar-tag");
             if masks.active_mask & bit != 0 {
@@ -119,15 +128,16 @@ impl TaskbarModel {
                     mshell_mandir_client::ctl::dispatch_detached("viewon", &[&monitor, &mask]);
                 }
             });
-            self.row.append(&b);
-        }
+            group.append(&b);
 
-        // Every client gets a button, on any workspace: a click goes through
-        // `focuswindowid`, which switches to the window's workspace, restores
-        // it from minimize, activates its tab in a group and raises it.
-        let clients = mandir_service().clients.get();
-        for c in clients.iter() {
-            self.row.append(&task_button(c));
+            // This workspace's windows, in client order. A click goes through
+            // `focuswindowid`, which switches to the window's workspace,
+            // restores it from minimize, activates its tab in a group and
+            // raises it.
+            for c in clients.iter().filter(|c| c.workspace.get().id == id) {
+                group.append(&task_button(c));
+            }
+            self.row.append(&group);
         }
     }
 }
