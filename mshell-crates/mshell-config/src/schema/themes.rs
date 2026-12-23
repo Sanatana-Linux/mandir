@@ -52,8 +52,8 @@ impl Themes {
     }
 
     /// Resolve a user-typed name to a theme, tolerant of case and of
-    /// separators. `Default` is an alias for Sanatana Linux; `materialyou`
-    /// / `material-you` / `wallpaper` all name the explicit Material You mode.
+    /// separators. `Default` and the legacy `material` aliases resolve to
+    /// Sanatana Linux.
     pub fn from_cli(input: &str) -> Option<Self> {
         let skeleton = |s: &str| -> String {
             s.chars()
@@ -65,12 +65,13 @@ impl Themes {
         if target.is_empty() {
             return None;
         }
-        if target == "default" || target == "sanatana" || target == "material" {
-            return Some(if target == "material" {
-                Self::Wallpaper
-            } else {
-                Self::SanatanaLinux
-            });
+        if matches!(
+            target.as_str(),
+            "default" | "sanatana" | "material" | "materialyou" | "wallpaper"
+        ) {
+            // `material` is a legacy alias: the wallpaper-derived scheme is
+            // gone, so it resolves to the one house scheme.
+            return Some(Self::SanatanaLinux);
         }
         Self::all()
             .iter()
@@ -78,8 +79,10 @@ impl Themes {
             .find(|t| skeleton(t.ident()) == target || skeleton(t.label()) == target)
     }
 
+    /// Every offered theme. One house scheme: the Material You /
+    /// wallpaper-derived option was removed.
     pub fn all() -> &'static [Self] {
-        &[Self::SanatanaLinux, Self::Wallpaper]
+        &[Self::SanatanaLinux]
     }
 }
 
@@ -390,15 +393,12 @@ mod theme_ident_tests {
                 "{input}"
             );
         }
-        for input in [
-            "material-you",
-            "MaterialYou",
-            "materialyou",
-            "Material You",
-            "wallpaper",
-            "Wallpaper",
-        ] {
-            assert_eq!(Themes::from_cli(input), Some(Themes::Wallpaper), "{input}");
+        for input in ["material-you", "MaterialYou", "material", "wallpaper"] {
+            assert_eq!(
+                Themes::from_cli(input),
+                Some(Themes::SanatanaLinux),
+                "{input} is a legacy alias for the one house scheme"
+            );
         }
     }
 
