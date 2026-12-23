@@ -82,23 +82,20 @@ fn push_group_tabs(
     if bar_h <= 0 {
         return;
     }
-    let Some((active_idx, client)) = client else {
+    let Some((idx, client)) = client else {
         return;
     };
-    // Only the visible (active) member carries the strip; hidden
-    // members aren't rendered at all.
-    let Some(gid) = client.group_id else { return };
-    if !client.group_active {
+    // One strip per stack (group, or windows sharing one slot in a stacked
+    // layout like deck / mstab), carried by its highlighted member so the
+    // chips are not drawn once per sibling.
+    let members = state.stack_tab_members(idx);
+    if members.len() < 2 {
         return;
     }
-    let members: Vec<usize> = state
-        .clients
-        .iter()
-        .enumerate()
-        .filter(|(_, c)| c.group_id == Some(gid))
-        .map(|(i, _)| i)
-        .collect();
-    if members.len() < 2 {
+    let Some(active_idx) = state.stack_active_member(&members) else {
+        return;
+    };
+    if idx != active_idx {
         return;
     }
 

@@ -245,6 +245,57 @@ impl MandirState {
     /// to the same chip rectangles (one geometry helper for drawing and
     /// input). Only on-screen groups on the monitor's current tag are
     /// considered, matching what is actually painted.
+    /// The windows sharing `idx`'s slot as a tab stack: its group members,
+    /// or for an ungrouped window every visible tiled client with the
+    /// identical geometry (deck / mstab style stacking). Empty when there is
+    /// nothing to tab through.
+    pub fn stack_tab_members(&self, idx: usize) -> Vec<usize> {
+        let Some(c) = self.clients.get(idx) else {
+            return Vec::new();
+        };
+        if let Some(gid) = c.group_id {
+            if !c.group_active {
+                return Vec::new();
+            }
+            return self.group_members(gid);
+        }
+        if c.is_floating || c.is_in_scratchpad || c.is_overlay || c.is_initial_map_pending {
+            return Vec::new();
+        }
+        let Some(mon) = self.monitors.get(c.monitor) else {
+            return Vec::new();
+        };
+        let tagset = mon.current_tagset();
+        self.clients
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| {
+                o.is_visible_on(c.monitor, tagset)
+                    && !o.is_floating
+                    && !o.is_in_scratchpad
+                    && !o.is_overlay
+                    && o.geom == c.geom
+            })
+            .map(|(i, _)| i)
+            .collect()
+    }
+
+    /// The member a stack's strip should highlight: the focused one when it
+    /// is in the stack, else the last (topmost) member.
+    pub fn stack_active_member(&self, members: &[usize]) -> Option<usize> {
+        if members.is_empty() {
+            return None;
+        }
+        self.focused_client_idx()
+            .filter(|f| members.contains(f))
+            .or_else(|| members.last().copied())
+    }
+
+    /// If the logical point `(px, py)` is on a stack's tab strip, switch to
+    /// that member and return true. The strip is drawn above the shared slot
+    /// by `render::group_tabs`; this maps a click back to the same chip
+    /// rectangles (one geometry helper for drawing and input). Covers grouped
+    /// windows and plain stacked layouts (deck / mstab) alike.
     pub fn click_group_tab(&mut self, px: i32, py: i32) -> bool {
         let bar_h = self.config.group_bar_height as i32;
         if bar_h <= 0 {
@@ -253,22 +304,24 @@ impl MandirState {
         let gap = self.config.group_bar_gap as i32;
         let mut hit = None;
         for idx in 0..self.clients.len() {
-            let c = &self.clients[idx];
-            let Some(gid) = c.group_id else { continue };
-            if !c.group_active || c.is_initial_map_pending {
-                continue;
-            }
-            let Some(mon) = self.monitors.get(c.monitor) else {
-                continue;
-            };
-            if !c.is_visible_on(c.monitor, mon.current_tagset()) {
-                continue;
-            }
-            let members = self.group_members(gid);
+            let members = self.stack_tab_members(idx);
             if members.len() < 2 {
                 continue;
             }
-            for chip in crate::render::group_tabs::chip_rects(c.geom, &members, idx, bar_h, gap) {
+            let Some(active) = self.stack_active_member(&members) else {
+                continue;
+            };
+            // One strip per stack: only the highlighted member draws it.
+            if idx != active {
+                continue;
+            }
+            for chip in crate::render::group_tabs::chip_rects(
+                self.clients[idx].geom,
+                &members,
+                active,
+                bar_h,
+                gap,
+            ) {
                 let r = chip.rect;
                 if px >= r.x && px < r.x + r.width && py >= r.y && py < r.y + r.height {
                     hit = Some(chip.client_idx);
@@ -277,7 +330,18 @@ impl MandirState {
         }
         match hit {
             Some(target) => {
-                self.activate_group_member(target);
+                if self.clients[target].group_id.is_some() {
+                    self.activate_group_member(target);
+                } else {
+                    let mon = self.clients[target].monitor;
+                    if mon < self.monitors.len() {
+                        self.monitors[mon].selected = Some(target);
+                    }
+                    let window = self.clients[target].window.clone();
+                    self.space.raise_element(&window, false);
+                    self.focus_surface(Some(FocusTarget::Window(window)));
+                    self.request_repaint();
+                }
                 true
             }
             None => false,
