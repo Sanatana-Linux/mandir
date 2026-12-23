@@ -14,7 +14,7 @@ use relm4::gtk::prelude::{BoxExt, ButtonExt, OrientableExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::path::PathBuf;
 
-/// The 26 layouts offered per-tag, in `LayoutId` order. `floating`
+/// The 27 layouts offered per-tag, in `LayoutId` order. `floating`
 /// and `mosaic` are stacking layouts — the compositor bypasses
 /// the tiler for them and auto-floats the tag's windows (`mosaic` packs
 /// them by their own requested size instead of just cascading).
@@ -45,6 +45,7 @@ const LAYOUTS: &[&str] = &[
     "corner_tr",
     "corner_bl",
     "corner_br",
+    "bottom_tile",
 ];
 
 /// mandir's tag count.

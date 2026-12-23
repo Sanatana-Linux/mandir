@@ -1177,6 +1177,47 @@ pub fn tile_br(ctx: &ArrangeCtx) -> ArrangeResult {
     corner_tile(ctx, MasterCorner::BottomRight)
 }
 
+pub fn bottom_tile(ctx: &ArrangeCtx) -> ArrangeResult {
+    let n = ctx.tiled.len();
+    if n == 0 {
+        return vec![];
+    }
+    let a = inner_area(ctx);
+    let g = ctx.gaps;
+    let nm = (ctx.nmaster as usize).min(n);
+    let stack_count = n - nm;
+    let master_h = if stack_count > 0 {
+        ((a.height as f32 * ctx.mfact) as i32).max(1)
+    } else {
+        a.height
+    };
+    let mut out = Vec::with_capacity(n);
+    if stack_count > 0 {
+        let sh = (a.height - master_h - g.gappiv).max(1);
+        stack_evenly(&ctx.tiled[nm..], a.x, a.y, a.width, sh, g.gappiv, &mut out);
+        row_evenly(
+            &ctx.tiled[..nm],
+            a.x,
+            a.y + sh + g.gappiv,
+            a.width,
+            master_h,
+            g.gappih,
+            &mut out,
+        );
+    } else {
+        row_evenly(
+            &ctx.tiled[..nm],
+            a.x,
+            a.y,
+            a.width,
+            a.height,
+            g.gappih,
+            &mut out,
+        );
+    }
+    out
+}
+
 pub fn thrizen(ctx: &ArrangeCtx) -> ArrangeResult {
     let n = ctx.tiled.len();
     if n == 0 {
@@ -1503,6 +1544,7 @@ pub fn arrange(layout: LayoutId, ctx: &ArrangeCtx) -> ArrangeResult {
         LayoutId::CornerTR => tile_tr(ctx),
         LayoutId::CornerBL => tile_bl(ctx),
         LayoutId::CornerBR => tile_br(ctx),
+        LayoutId::BottomTile => bottom_tile(ctx),
         LayoutId::Overview => monocle(ctx), // overview handled elsewhere
     }
 }

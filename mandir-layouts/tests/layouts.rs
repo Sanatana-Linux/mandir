@@ -280,9 +280,9 @@ fn layout_symbols_round_trip() {
 }
 
 #[test]
-fn all_tileable_has_26_entries_and_excludes_overview() {
+fn all_tileable_has_27_entries_and_excludes_overview() {
     let tileable = LayoutId::all_tileable();
-    assert_eq!(tileable.len(), 26);
+    assert_eq!(tileable.len(), 27);
     assert!(!tileable.contains(&LayoutId::Overview));
     assert!(tileable.contains(&LayoutId::Floating));
     assert!(tileable.contains(&LayoutId::Mosaic));

@@ -1,4 +1,4 @@
-//! Layout arithmetic for mandir's tiling algorithms (26 tileable
+//! Layout arithmetic for mandir's tiling algorithms (27 tileable
 //! layouts plus the pseudo-layout `Overview`).
 //!
 //! Pure functions — no Wayland, smithay, or wlroots dependencies. The
@@ -182,6 +182,8 @@ pub enum LayoutId {
     HStack,
     /// Master row on top, stack column below.
     TopTile,
+    /// Master row at the bottom, stack above.
+    BottomTile,
     /// Centered master row, slaves split above/below
     /// (horizontal counterpart of `CenterTile`; awesomewm
     /// `centerworkh`).
@@ -208,6 +210,7 @@ impl LayoutId {
                 | LayoutId::CascadeTile
                 | LayoutId::Mstab
                 | LayoutId::TopTile
+                | LayoutId::BottomTile
                 | LayoutId::CornerTL
                 | LayoutId::CornerTR
                 | LayoutId::CornerBL
@@ -238,6 +241,7 @@ impl LayoutId {
             LayoutId::VStack => "VS",
             LayoutId::HStack => "HS",
             LayoutId::TopTile => "TP",
+            LayoutId::BottomTile => "BT",
             LayoutId::CenterWorkH => "CWH",
             LayoutId::CornerTL => "C1",
             LayoutId::CornerTR => "C2",
@@ -270,6 +274,7 @@ impl LayoutId {
             LayoutId::VStack => "vstack",
             LayoutId::HStack => "hstack",
             LayoutId::TopTile => "top_tile",
+            LayoutId::BottomTile => "bottom_tile",
             LayoutId::CenterWorkH => "centerwork_h",
             LayoutId::CornerTL => "corner_tl",
             LayoutId::CornerTR => "corner_tr",
@@ -323,6 +328,7 @@ impl LayoutId {
             LayoutId::CornerTR,
             LayoutId::CornerBL,
             LayoutId::CornerBR,
+            LayoutId::BottomTile,
         ]
     }
 }

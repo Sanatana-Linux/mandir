@@ -441,6 +441,7 @@ fn default_layout_names() -> Vec<String> {
         "corner_tr",
         "corner_bl",
         "corner_br",
+        "bottom_tile",
     ]
     .iter()
     .map(|s| s.to_string())
