@@ -87,11 +87,11 @@ impl Default for Bars {
                 left_widgets: vec![
                     BarWidget::AppLauncher,
                     BarWidget::Separator,
-                    BarWidget::MandirTags,
-                    BarWidget::Separator,
                     BarWidget::MandirLayoutSwitcher,
                 ],
-                center_widgets: vec![BarWidget::MandirDock],
+                // Workspace indicator + taskbar in one centred row (awesome's
+                // taglist with clients), replacing the dock and the tag pills.
+                center_widgets: vec![BarWidget::Taskbar],
                 // The cat sits on the bottom bar between the "..." drawer
                 // trigger and the clock (Mdash), where it is always visible
                 // and purely decorative (clicks do nothing).

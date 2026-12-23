@@ -30,13 +30,6 @@ bars:
       size: 24
     privacy:
       hide_inactive: true
-  bottom_bar:
-    left_widgets:
-    - AppLauncher
-    - Separator
-    - MandirLayoutSwitcher
-    center_widgets:
-    - Taskbar
 menus:
   clipboard_menu:
     minimum_width: 720
