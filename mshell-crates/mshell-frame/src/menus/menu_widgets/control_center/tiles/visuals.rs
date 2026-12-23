@@ -5,7 +5,6 @@
 use super::ControlCenterTilesModel;
 use super::grid::ControlCenterTilesWidgets;
 use super::registry::TileId;
-use mshell_config::schema::themes::MatugenMode;
 use mshell_utils::battery::{get_battery_icon, get_charging_battery_icon};
 use mshell_utils::power_profile::get_power_profile_label;
 use relm4::gtk::prelude::WidgetExt;
@@ -89,12 +88,13 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
 
     // Dark Mode — now a full labeled tile
     let dark_mode = w.tile(TileId::DarkMode);
-    let is_dark = model.dark == MatugenMode::Dark;
+    let is_dark = model.dark;
     dark_mode.set_active(is_dark);
     dark_mode.set_subtitle(if is_dark { "On" } else { "Off" });
-    dark_mode.set_icon(match model.dark {
-        MatugenMode::Dark => "weather-clear-symbolic",
-        MatugenMode::Light => "weather-clear-night-symbolic",
+    dark_mode.set_icon(if model.dark {
+        "weather-clear-symbolic"
+    } else {
+        "weather-clear-night-symbolic"
     });
 
     // Airplane Mode

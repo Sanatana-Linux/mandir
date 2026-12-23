@@ -8,8 +8,8 @@ use lutgen::GenerateLut;
 use lutgen::identity::{correct_image, correct_pixel};
 use lutgen::interpolation::GaussianRemapper;
 use mshell_config::schema::themes::Themes;
-use mshell_matugen::json_struct::MatugenTheme;
-use mshell_matugen::static_theme_mapping::static_theme;
+use mshell_theme::json_struct::ThemePalette;
+use mshell_theme::static_theme_mapping::static_theme;
 use relm4::gtk;
 use relm4::gtk::gdk_pixbuf::{Pixbuf, PixbufLoader};
 use relm4::gtk::prelude::{
@@ -17,15 +17,12 @@ use relm4::gtk::prelude::{
 };
 use tracing::warn;
 
-/// The only static palette (Sanatana Linux) owns one CLUT; Material You
-/// (`Wallpaper`) grades from the live wallpaper and has none.
+/// The one house palette (Sanatana Linux) owns one CLUT.
 pub const CLUT_THEMES: &[(&str, Themes)] = &[("sanatana_linux", Themes::SanatanaLinux)];
 
-/// Stable CLUT basename for a theme, or `None` for the explicit Material You
-/// `Wallpaper` mode (no static CLUT).
+/// Stable CLUT basename for a theme.
 pub fn clut_name(theme: &Themes) -> Option<&'static str> {
     match theme {
-        Themes::Wallpaper => None,
         Themes::SanatanaLinux => Some("sanatana_linux"),
     }
 }
@@ -39,7 +36,7 @@ const LUM_FACTOR: f64 = 1.0;
 const PRESERVE: bool = false;
 
 /// The 68 Material + base16 swatches that seed a theme's Gaussian remap.
-fn extract_palette(theme: &MatugenTheme) -> Vec<[u8; 3]> {
+fn extract_palette(theme: &ThemePalette) -> Vec<[u8; 3]> {
     let c = &theme.colors;
     let b = &theme.base16;
 
@@ -752,7 +749,6 @@ mod tests {
         assert_eq!(names.len(), CLUT_THEMES.len(), "duplicate CLUT name");
         assert!(clut_name(&Themes::SanatanaLinux).is_some());
         assert_eq!(clut_name(&Themes::SanatanaLinux), Some("sanatana_linux"));
-        assert_eq!(clut_name(&Themes::Wallpaper), None);
     }
 
     #[test]
@@ -827,7 +823,6 @@ mod tests {
         assert_eq!(fs::read(&path).expect("rewritten"), generated);
 
         // Wallpaper has no CLUT and must not touch the cache.
-        assert_eq!(load_clut_in(Some(&dir), &Themes::Wallpaper), None);
         assert_eq!(file_names(&dir), vec!["sanatana_linux.bin"]);
     }
 
@@ -836,7 +831,6 @@ mod tests {
         let clut = load_clut_in(None, &Themes::SanatanaLinux).expect("generate");
         assert_eq!(clut.len(), CLUT_BYTE_LEN);
         assert_eq!(Some(clut), generate_clut(&Themes::SanatanaLinux));
-        assert_eq!(generate_clut(&Themes::Wallpaper), None);
     }
 
     fn write_test_png(name: &str, w: u32, h: u32) -> PathBuf {
@@ -938,15 +932,9 @@ mod tests {
     }
 
     #[test]
-    fn theme_filter_skips_wallpaper_and_honours_cancel() {
+    fn theme_filter_honours_cancel() {
         let path = write_test_png("filter", 12, 6);
-        let idle = AtomicBool::new(false);
         let cancelled = AtomicBool::new(true);
-        assert!(apply_theme_filter(&path, &Themes::Wallpaper, 1.0, 1.0, 0.0, &idle).is_none());
-        assert!(
-            apply_theme_filter_rgba(test_image(4, 4), &Themes::Wallpaper, 1.0, 1.0, 0.0, &idle)
-                .is_none()
-        );
         let clut = test_clut();
         assert!(
             filter_with_clut(

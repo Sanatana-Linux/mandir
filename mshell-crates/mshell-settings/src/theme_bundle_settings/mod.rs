@@ -18,7 +18,7 @@ use mshell_cache::theme_bundle::{
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{ConfigStoreFields, ThemeBundle, ThemeStoreFields};
-use mshell_config::schema::themes::{MatugenMode, MatugenType, Themes};
+use mshell_config::schema::themes::Themes;
 use reactive_graph::traits::{Get, GetUntracked};
 use relm4::gtk::prelude::*;
 use relm4::gtk::{gio, glib};
@@ -48,8 +48,6 @@ pub(crate) enum ThemeBundleSettingsInput {
     Delete(String),
     DraftName(String),
     DraftTheme(u32),
-    DraftScheme(u32),
-    DraftMode(u32),
     AddWallpapers,
     WallpapersPicked(Vec<PathBuf>),
     AddCurrentWallpaper,
@@ -267,16 +265,6 @@ impl Component for ThemeBundleSettingsModel {
                     d.bundle.theme = *t;
                 }
             }
-            ThemeBundleSettingsInput::DraftScheme(i) => {
-                if let (Some(d), Some(t)) = (&mut self.draft, MatugenType::all().get(i as usize)) {
-                    d.bundle.scheme_type = *t;
-                }
-            }
-            ThemeBundleSettingsInput::DraftMode(i) => {
-                if let (Some(d), Some(m)) = (&mut self.draft, MatugenMode::all().get(i as usize)) {
-                    d.bundle.mode = *m;
-                }
-            }
             ThemeBundleSettingsInput::AddWallpapers => {
                 let sender = sender.clone();
                 image_dialog("Add wallpapers").open_multiple(
@@ -444,13 +432,6 @@ fn image_dialog(title: &str) -> gtk::FileDialog {
 /// One line under a bundle's name: scheme, mode and wallpaper count.
 pub(super) fn bundle_summary(bundle: &ThemeBundle, wallpapers_on_disk: usize) -> String {
     let mut parts = vec![bundle.theme.label().to_string()];
-    if bundle.theme == Themes::Wallpaper {
-        parts.push(format!(
-            "{} · {}",
-            bundle.scheme_type.label(),
-            bundle.mode.label()
-        ));
-    }
     let listed = bundle.wallpapers.len();
     parts.push(match (listed, wallpapers_on_disk) {
         (0, _) => "no wallpapers".to_string(),
@@ -574,24 +555,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn summary_names_scheme_mode_and_missing_wallpapers() {
+    fn summary_names_scheme_and_missing_wallpapers() {
         let mut b = ThemeBundle {
             name: "x".into(),
-            theme: Themes::Wallpaper,
-            scheme_type: MatugenType::Vibrant,
-            mode: MatugenMode::Light,
+            theme: Themes::SanatanaLinux,
             wallpapers: vec!["/a".into(), "/b".into()],
             preview: String::new(),
         };
-        assert_eq!(
-            bundle_summary(&b, 2),
-            "Material You · Vibrant · Light · 2 wallpapers"
-        );
+        assert_eq!(bundle_summary(&b, 2), "Sanatana Linux · 2 wallpapers");
         assert_eq!(
             bundle_summary(&b, 1),
-            "Material You · Vibrant · Light · 1 of 2 wallpapers found"
+            "Sanatana Linux · 1 of 2 wallpapers found"
         );
-        b.theme = Themes::SanatanaLinux;
         b.wallpapers.truncate(1);
         assert_eq!(bundle_summary(&b, 1), "Sanatana Linux · 1 wallpaper");
         b.wallpapers.clear();

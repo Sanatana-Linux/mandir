@@ -13,7 +13,7 @@ relm4.workspace = true
 image.workspace = true
 lutgen.workspace = true
 mshell-config.workspace = true
-mshell-matugen.workspace = true
+mshell-theme.workspace = true
 tracing.workspace = true
 [lints]
 workspace = true

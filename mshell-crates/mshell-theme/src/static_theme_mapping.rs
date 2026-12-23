@@ -1,15 +1,12 @@
-use crate::json_struct::{MShell, MatugenTheme};
+use crate::json_struct::{MShell, ThemePalette};
 use crate::static_themes::sanatana_linux::sanatana_linux;
 use mshell_config::schema::themes::Themes;
 
-/// The shell's palette source. Sanatana Linux is the one static scheme (and
-/// the default); `Wallpaper` is the explicit Material You opt-in and derives
-/// its palette from the wallpaper through matugen, so it has no static theme.
-pub fn static_theme(theme: &Themes, mshell: Option<MShell>) -> Option<MatugenTheme> {
+/// The shell's palette source: Sanatana Linux, the one house scheme.
+pub fn static_theme(theme: &Themes, mshell: Option<MShell>) -> Option<ThemePalette> {
     let mshell = mshell.unwrap_or_default();
     match theme {
         Themes::SanatanaLinux => Some(sanatana_linux(mshell)),
-        Themes::Wallpaper => None,
     }
 }
 
@@ -83,7 +80,6 @@ mod theme_invariant_tests {
 
     #[test]
     fn wallpaper_is_the_only_dynamic_theme() {
-        assert!(static_theme(&Themes::Wallpaper, None).is_none());
         assert!(static_theme(&Themes::SanatanaLinux, None).is_some());
     }
 

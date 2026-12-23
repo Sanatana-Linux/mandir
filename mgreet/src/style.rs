@@ -52,7 +52,7 @@ pub fn install(display: &Display, matugen_css: Option<&str>, admin_css: Option<&
 mod tests {
     use super::STYLE_CSS;
 
-    /// Exactly the custom properties `mshell-matugen::css_mapping::to_css`
+    /// Exactly the custom properties `mshell-theme::css_mapping::to_css`
     /// emits. The overlay sets these and nothing else: both mlogind (before it
     /// publishes) and `matugen_css` (when it loads) keep only these.
     const MATUGEN_TOKENS: &[&str] = mlogind_proto::theme_css::TOKENS;
@@ -144,7 +144,7 @@ mod tests {
             assert!(
                 MATUGEN_TOKENS.contains(&token.as_str()),
                 "--{token} is a colour matugen never writes; \
-                 use an M3 name from mshell-matugen::css_mapping::to_css"
+                 use an M3 name from mshell-theme::css_mapping::to_css"
             );
         }
     }

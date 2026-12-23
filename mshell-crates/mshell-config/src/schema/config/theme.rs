@@ -7,7 +7,6 @@ use super::*;
 pub struct Theme {
     pub icons: Icons,
     pub theme: Themes,
-    pub matugen: Matugen,
     pub apps: ThemeApps,
     pub css_file: String,
     pub attributes: ThemeAttributes,
@@ -26,7 +25,6 @@ impl Default for Theme {
         Self {
             icons: Icons::default(),
             theme: Themes::SanatanaLinux,
-            matugen: Matugen::default(),
             apps: ThemeApps::default(),
             css_file: String::new(),
             attributes: ThemeAttributes::default(),
@@ -44,10 +42,6 @@ pub struct ThemeBundle {
     pub name: String,
     /// The colour scheme the bundle switches to.
     pub theme: Themes,
-    /// Matugen scheme type (used by the wallpaper-driven scheme).
-    pub scheme_type: MatugenType,
-    /// Light or dark (used by the wallpaper-driven scheme).
-    pub mode: MatugenMode,
     /// Wallpaper image paths; the first one that exists is set on apply.
     pub wallpapers: Vec<String>,
     /// Preview image path (a desktop capture or any picture); empty = the
@@ -60,8 +54,6 @@ impl Default for ThemeBundle {
         Self {
             name: String::new(),
             theme: Themes::SanatanaLinux,
-            scheme_type: MatugenType::TonalSpot,
-            mode: MatugenMode::Dark,
             wallpapers: Vec::new(),
             preview: String::new(),
         }
@@ -75,8 +67,6 @@ impl ThemeBundle {
         Self {
             name: name.to_string(),
             theme: theme.theme,
-            scheme_type: theme.matugen.scheme_type,
-            mode: theme.matugen.mode,
             wallpapers: wallpaper.map(str::to_string).into_iter().collect(),
             preview: String::new(),
         }
@@ -86,8 +76,6 @@ impl ThemeBundle {
     /// it active. The wallpaper is the caller's job (it is file IO).
     pub fn apply_to(&self, theme: &mut Theme) {
         theme.theme = self.theme;
-        theme.matugen.scheme_type = self.scheme_type;
-        theme.matugen.mode = self.mode;
         theme.active_bundle = self.name.clone();
     }
 
@@ -220,35 +208,24 @@ mod bundle_tests {
     }
 
     #[test]
-    fn apply_sets_scheme_matugen_and_active_name_only() {
+    fn apply_sets_scheme_and_active_name_only() {
         let mut theme = Theme::default();
-        let before_contrast = theme.matugen.contrast.clone();
         let b = ThemeBundle {
             name: "Rose".into(),
-            theme: Themes::Wallpaper,
-            scheme_type: MatugenType::Vibrant,
-            mode: MatugenMode::Light,
+            theme: Themes::SanatanaLinux,
             wallpapers: vec!["/w/a.png".into()],
             preview: String::new(),
         };
         b.apply_to(&mut theme);
-        assert_eq!(theme.theme, Themes::Wallpaper);
-        assert_eq!(theme.matugen.scheme_type, MatugenType::Vibrant);
-        assert_eq!(theme.matugen.mode, MatugenMode::Light);
+        assert_eq!(theme.theme, Themes::SanatanaLinux);
         assert_eq!(theme.active_bundle, "Rose");
-        assert_eq!(theme.matugen.contrast, before_contrast);
     }
 
     #[test]
     fn from_current_captures_the_look_in_use() {
-        let mut theme = Theme {
-            theme: Themes::SanatanaLinux,
-            ..Theme::default()
-        };
-        theme.matugen.mode = MatugenMode::Light;
+        let theme = Theme::default();
         let b = ThemeBundle::from_current("Now", &theme, Some("/w/x.jpg"));
         assert_eq!(b.theme, Themes::SanatanaLinux);
-        assert_eq!(b.mode, MatugenMode::Light);
         assert_eq!(b.wallpapers, ["/w/x.jpg"]);
         assert!(
             ThemeBundle::from_current("Now", &theme, None)
@@ -592,29 +569,3 @@ impl Default for Sizing {
 // reactive store's change detection — float comparison is exact
 // here because slider widgets snap to user-typed values.
 impl Eq for Sizing {}
-
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
-#[serde(default)]
-pub struct Matugen {
-    pub preference: MatugenPreference,
-    pub scheme_type: MatugenType,
-    pub mode: MatugenMode,
-    pub contrast: MatugenContrast,
-    /// When true, the light/dark polarity is auto-derived from the
-    /// wallpaper's average luminance (bright → Light, dark → Dark) on each
-    /// wallpaper change, overriding `mode`. Only applies to the
-    /// wallpaper-driven (`Themes::Wallpaper`) theme.
-    pub auto_polarity: bool,
-}
-
-impl Default for Matugen {
-    fn default() -> Self {
-        Self {
-            preference: MatugenPreference::Darkness,
-            scheme_type: MatugenType::TonalSpot,
-            mode: MatugenMode::Dark,
-            contrast: MatugenContrast::new(0.0),
-            auto_polarity: false,
-        }
-    }
-}

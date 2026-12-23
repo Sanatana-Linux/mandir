@@ -8,9 +8,7 @@ use crate::schema::menu_widgets::{
 };
 use crate::schema::position::{Orientation, OsdPosition, Position};
 use crate::schema::temperature::TemperatureUnitConfig;
-use crate::schema::themes::{
-    MatugenContrast, MatugenMode, MatugenPreference, MatugenType, Themes, WindowOpacity,
-};
+use crate::schema::themes::{Themes, WindowOpacity};
 use crate::schema::wallpaper::{ContrastFilterStrength, ThemeFilterStrength};
 use reactive_stores::{KeyMap, Patch, PatchField, Store, StorePath};
 use schemars::JsonSchema;

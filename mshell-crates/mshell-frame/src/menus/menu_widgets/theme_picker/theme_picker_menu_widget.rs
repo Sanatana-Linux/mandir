@@ -6,7 +6,7 @@ use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{ConfigStoreFields, ThemeBundle, ThemeStoreFields};
 use mshell_config::schema::themes::Themes;
-use mshell_matugen::static_theme_mapping::static_theme;
+use mshell_theme::static_theme_mapping::static_theme;
 use mshell_utils::scroll_extensions::wire_vertical_to_horizontal;
 use reactive_graph::prelude::Get;
 use reactive_graph::traits::GetUntracked;

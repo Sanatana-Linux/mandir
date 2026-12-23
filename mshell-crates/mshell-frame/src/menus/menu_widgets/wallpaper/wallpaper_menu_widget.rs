@@ -7,13 +7,9 @@ use mshell_cache::wallpaper::{
 };
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
-use mshell_config::schema::config::{
-    ConfigStoreFields, MatugenStoreFields, ThemeStoreFields, WallpaperStoreFields,
-};
+use mshell_config::schema::config::{ConfigStoreFields, ThemeStoreFields, WallpaperStoreFields};
 use mshell_config::schema::content_fit::ContentFit;
-use mshell_config::schema::themes::{
-    MatugenContrast, MatugenMode, MatugenPreference, MatugenType, Themes,
-};
+use mshell_config::schema::themes::Themes;
 use mshell_config::schema::wallpaper::ThemeFilterStrength;
 use mshell_utils::scroll_extensions::wire_vertical_to_horizontal;
 use reactive_graph::prelude::{Get, GetUntracked};
@@ -120,14 +116,6 @@ pub(crate) struct WallpaperMenuWidgetModel {
     apply_theme_filter: bool,
     filter_strength: f64,
 
-    matugen_preferences: gtk::StringList,
-    active_matugen_preference: MatugenPreference,
-    matugen_types: gtk::StringList,
-    active_matugen_type: MatugenType,
-    matugen_modes: gtk::StringList,
-    active_matugen_mode: MatugenMode,
-    matugen_contrast: f64,
-
     _effects: EffectScope,
 }
 
@@ -155,21 +143,11 @@ pub(crate) enum WallpaperMenuWidgetInput {
     ThemeFilterChanged(bool),
     FilterStrengthChanged(f64),
 
-    MatugenPreferenceSelected(MatugenPreference),
-    MatugenTypeSelected(MatugenType),
-    MatugenModeSelected(MatugenMode),
-    MatugenContrastSelected(f64),
-
     DirectoryEffect(String),
     ContentFitEffect(ContentFit),
     ThemeFilterEffect(bool),
     FilterStrengthEffect(f64),
     ThemeEffect(Themes),
-
-    MatugenTypeEffect(MatugenType),
-    MatugenPreferenceEffect(MatugenPreference),
-    MatugenModeEffect(MatugenMode),
-    MatugenContrastEffect(f64),
 }
 
 #[derive(Debug)]
@@ -361,96 +339,6 @@ impl Component for WallpaperMenuWidgetModel {
                                 connect_value_changed[sender] => move |s| {
                                     sender.input(WallpaperMenuWidgetInput::FilterStrengthChanged(s.value()));
                                 } @filter_strength_handler,
-                            },
-                        },
-                    },
-
-                    add_named[Some("wallpaper")] = &gtk::Box {
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_hexpand: false,
-                        set_width_request: 200,
-                        set_halign: gtk::Align::Start,
-                        set_spacing: 16,
-
-                        #[name = "matugen_type_dropdown"]
-                        gtk::DropDown {
-                            set_width_request: 200,
-                            set_valign: gtk::Align::Center,
-                            set_model: Some(&model.matugen_types),
-                            #[watch]
-                            #[block_signal(type_handler)]
-                            set_selected: MatugenType::all()
-                                .iter()
-                                .position(|k| k == &model.active_matugen_type)
-                                .unwrap_or(0) as u32,
-                            connect_selected_notify[sender] => move |dd| {
-                                let idx = dd.selected() as usize;
-                                if let Some(kind) = MatugenType::all().get(idx) {
-                                    sender.input(WallpaperMenuWidgetInput::MatugenTypeSelected(*kind));
-                                }
-                            } @type_handler,
-                        },
-
-                        #[name = "matugen_preference_dropdown"]
-                        gtk::DropDown {
-                            set_width_request: 200,
-                            set_valign: gtk::Align::Center,
-                            set_model: Some(&model.matugen_preferences),
-                            #[watch]
-                            #[block_signal(preference_handler)]
-                            set_selected: MatugenPreference::all()
-                                .iter()
-                                .position(|k| k == &model.active_matugen_preference)
-                                .unwrap_or(0) as u32,
-                            connect_selected_notify[sender] => move |dd| {
-                                let idx = dd.selected() as usize;
-                                if let Some(kind) = MatugenPreference::all().get(idx) {
-                                    sender.input(WallpaperMenuWidgetInput::MatugenPreferenceSelected(*kind));
-                                }
-                            } @preference_handler,
-                        },
-
-                        #[name = "matugen_mode_dropdown"]
-                        gtk::DropDown {
-                            set_width_request: 200,
-                            set_valign: gtk::Align::Center,
-                            set_model: Some(&model.matugen_modes),
-                            #[watch]
-                            #[block_signal(mode_handler)]
-                            set_selected: MatugenMode::all()
-                                .iter()
-                                .position(|k| k == &model.active_matugen_mode)
-                                .unwrap_or(0) as u32,
-                            connect_selected_notify[sender] => move |dd| {
-                                let idx = dd.selected() as usize;
-                                if let Some(kind) = MatugenMode::all().get(idx) {
-                                    sender.input(WallpaperMenuWidgetInput::MatugenModeSelected(*kind));
-                                }
-                            } @mode_handler,
-                        },
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Horizontal,
-                            set_spacing: 16,
-
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Contrast",
-                                set_hexpand: true,
-                            },
-
-                            gtk::SpinButton {
-                                set_valign: gtk::Align::Center,
-                                set_range: (-1.0, 1.0),
-                                set_increments: (0.1, 0.1),
-                                set_digits: 2,
-                                #[watch]
-                                #[block_signal(matugen_contrast_handler)]
-                                set_value: model.matugen_contrast,
-                                connect_value_changed[sender] => move |s| {
-                                    sender.input(WallpaperMenuWidgetInput::MatugenContrastSelected(s.value()));
-                                } @matugen_contrast_handler,
                             },
                         },
                     },
@@ -722,27 +610,6 @@ impl Component for WallpaperMenuWidgetModel {
             unsafe { picture.set_data::<String>("loading-path", String::new()) };
         });
 
-        let matugen_preferences = gtk::StringList::new(
-            &MatugenPreference::all()
-                .iter()
-                .map(|p| p.label())
-                .collect::<Vec<_>>(),
-        );
-
-        let matugen_types = gtk::StringList::new(
-            &MatugenType::all()
-                .iter()
-                .map(|p| p.label())
-                .collect::<Vec<_>>(),
-        );
-
-        let matugen_modes = gtk::StringList::new(
-            &MatugenMode::all()
-                .iter()
-                .map(|p| p.label())
-                .collect::<Vec<_>>(),
-        );
-
         let mut effects = EffectScope::new();
         // Each applied wallpaper bumps the revision; its caption (if it is
         // a daily one) is a small sidecar read.
@@ -792,34 +659,6 @@ impl Component for WallpaperMenuWidgetModel {
             sender_clone.input(WallpaperMenuWidgetInput::ThemeEffect(value));
         });
 
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().scheme_type().get();
-            sender_clone.input(WallpaperMenuWidgetInput::MatugenTypeEffect(value));
-        });
-
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().preference().get();
-            sender_clone.input(WallpaperMenuWidgetInput::MatugenPreferenceEffect(value));
-        });
-
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().mode().get();
-            sender_clone.input(WallpaperMenuWidgetInput::MatugenModeEffect(value));
-        });
-
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().contrast().get();
-            sender_clone.input(WallpaperMenuWidgetInput::MatugenContrastEffect(value.get()));
-        });
-
         let model = WallpaperMenuWidgetModel {
             is_revealed: false,
             dir_monitor: None,
@@ -849,35 +688,6 @@ impl Component for WallpaperMenuWidgetModel {
                 .config()
                 .wallpaper()
                 .theme_filter_strength()
-                .get_untracked()
-                .get(),
-
-            matugen_preferences,
-            active_matugen_preference: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .preference()
-                .get_untracked(),
-            matugen_types,
-            active_matugen_type: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .scheme_type()
-                .get_untracked(),
-            matugen_modes,
-            active_matugen_mode: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .mode()
-                .get_untracked(),
-            matugen_contrast: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .contrast()
                 .get_untracked()
                 .get(),
 
@@ -1106,26 +916,6 @@ impl Component for WallpaperMenuWidgetModel {
                 .update_config(|config| {
                     config.wallpaper.theme_filter_strength = ThemeFilterStrength::new(strength)
                 }),
-            WallpaperMenuWidgetInput::MatugenPreferenceSelected(preference) => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.preference = preference;
-                });
-            }
-            WallpaperMenuWidgetInput::MatugenTypeSelected(scheme_type) => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.scheme_type = scheme_type;
-                });
-            }
-            WallpaperMenuWidgetInput::MatugenModeSelected(mode) => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.mode = mode;
-                });
-            }
-            WallpaperMenuWidgetInput::MatugenContrastSelected(contrast) => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.contrast = MatugenContrast::new(contrast);
-                });
-            }
 
             WallpaperMenuWidgetInput::ContentFitEffect(content_fit) => {
                 self.content_fit = content_fit;
@@ -1197,23 +987,8 @@ impl Component for WallpaperMenuWidgetModel {
                 });
             }
             WallpaperMenuWidgetInput::ThemeEffect(theme) => {
-                self.settings_visible_child = if theme == Themes::Wallpaper {
-                    "wallpaper".to_string()
-                } else {
-                    "sanatana".to_string()
-                };
-            }
-            WallpaperMenuWidgetInput::MatugenTypeEffect(matugen_type) => {
-                self.active_matugen_type = matugen_type;
-            }
-            WallpaperMenuWidgetInput::MatugenPreferenceEffect(preference) => {
-                self.active_matugen_preference = preference;
-            }
-            WallpaperMenuWidgetInput::MatugenModeEffect(matugen_mode) => {
-                self.active_matugen_mode = matugen_mode;
-            }
-            WallpaperMenuWidgetInput::MatugenContrastEffect(matugen_contrast) => {
-                self.matugen_contrast = matugen_contrast;
+                let _ = theme;
+                self.settings_visible_child = "sanatana".to_string();
             }
         }
 

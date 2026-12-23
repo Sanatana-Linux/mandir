@@ -102,12 +102,12 @@ report "L7" "DragSource/DropTarget row reorder (use reorder_dnd)" "$hits"
 # L10 — no hardcoded colours in mshell Rust (matugen owns colour; read the
 # theme from CSS instead). Flags RGBA::new(<literal>…), "#rrggbb[aa]" string
 # literals and cairo set_source_rgb[a](<literals>). Exceptions: the palette
-# crates (mshell-matugen, mshell-style), test-only items (cfg(test)
+# crates (mshell-theme, mshell-style), test-only items (cfg(test)
 # modules/fns and #[test] fns — their span only), comments, and lines carrying an explicit
 # `design-lint: allow-colour <why>` marker (e.g. a black scrim over
 # arbitrary screen content, a value written to another tool's config).
 hits=$(find mshell-crates -path '*/target' -prune -o -name '*.rs' -print 2>/dev/null \
-    | grep -vE '^mshell-crates/(mshell-matugen|mshell-style)/' \
+    | grep -vE '^mshell-crates/(mshell-theme|mshell-style)/' \
     | xargs awk "$skip_cfg_test"'
         /design-lint: allow-colour/ { next }
         { line = $0; sub(/\/\/.*/, "", line) }

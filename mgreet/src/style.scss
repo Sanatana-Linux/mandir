@@ -6,7 +6,7 @@
 // the login screen tracks the desktop theme exactly like the shell.
 //
 // EVERY COLOUR TOKEN HERE MUST BE ONE MATUGEN WRITES. The overlay only sets the
-// M3 names emitted by `mshell-matugen::css_mapping::to_css`; a token outside
+// M3 names emitted by `mshell-theme::css_mapping::to_css`; a token outside
 // that set can never be overridden, so it silently keeps its baked value while
 // everything around it turns. `--surface-container-lowest` and `--error` are
 // the M3 roles for the dim over the wallpaper and the Caps Lock warning.

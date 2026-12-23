@@ -4527,7 +4527,7 @@ mshelldash surface.
 
 ### Changed
 
-- **mshell-matugen owns its own CLUT** — Mandir's theme is
+- **mshell-theme owns its own CLUT** — Mandir's theme is
   independent of Dracula references; previous wrapper around
   matugen-pure for the Mandir palette is now a first-class palette
   inside mshell.

@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 #[allow(dead_code)]
 #[derive(Debug, Deserialize, Serialize)]
-pub struct MatugenTheme {
+pub struct ThemePalette {
     pub base16: Base16,
     pub colors: Colors,
     pub image: String,
@@ -14,7 +14,7 @@ pub struct MatugenTheme {
 
 #[allow(dead_code)]
 #[derive(Debug, Deserialize, Serialize)]
-pub struct MatugenThemeCustomOnly {
+pub struct ThemeOverrides {
     pub mshell: MShell,
 }
 
@@ -217,7 +217,7 @@ impl Default for MShell {
     }
 }
 
-impl Default for MatugenTheme {
+impl Default for ThemePalette {
     fn default() -> Self {
         Self {
             base16: Default::default(),

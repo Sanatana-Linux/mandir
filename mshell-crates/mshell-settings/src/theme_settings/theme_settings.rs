@@ -2,12 +2,10 @@ use crate::theme_settings::theme_card::{ThemeCardInput, ThemeCardModel, ThemeCar
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
-    ConfigStoreFields, IconsStoreFields, MatugenStoreFields, Sizing, SizingStoreFields,
-    ThemeAttributesStoreFields, ThemeStoreFields,
+    ConfigStoreFields, IconsStoreFields, Sizing, SizingStoreFields, ThemeAttributesStoreFields,
+    ThemeStoreFields,
 };
-use mshell_config::schema::themes::{
-    MatugenContrast, MatugenMode, MatugenPreference, MatugenType, Themes, WindowOpacity,
-};
+use mshell_config::schema::themes::{Themes, WindowOpacity};
 use mshell_config::schema::wallpaper::{ContrastFilterStrength, ThemeFilterStrength};
 use mshell_style::user_css::style_utils::list_available_styles;
 use reactive_graph::prelude::{Get, GetUntracked};
@@ -33,15 +31,6 @@ pub(crate) struct ThemeSettingsModel {
     surface_opacity: i32,
     available_css: gtk::StringList,
     active_css: String,
-    matugen_preferences: gtk::StringList,
-    active_matugen_preference: MatugenPreference,
-    matugen_types: gtk::StringList,
-    active_matugen_type: MatugenType,
-    matugen_modes: gtk::StringList,
-    active_matugen_mode: MatugenMode,
-    auto_polarity: bool,
-    matugen_contrast: f64,
-    matugen_contrast_debounce: Option<glib::JoinHandle<()>>,
     window_opacity: f64,
     theme_cards: Option<FactoryVecDeque<ThemeCardModel>>,
     _effects: EffectScope,
@@ -55,11 +44,6 @@ pub(crate) enum ThemeSettingsInput {
     FilterStrengthChanged(f64),
     ContrastStrengthChanged(f64),
     MonochromeStrengthChanged(f64),
-    MatugenPreferenceSelected(MatugenPreference),
-    MatugenTypeSelected(MatugenType),
-    MatugenModeSelected(MatugenMode),
-    AutoPolarityChanged(bool),
-    MatugenContrastSelected(f64),
     WindowOpacitySelected(f64),
     SurfaceOpacitySelected(i32),
     ThemeSelected(Themes),
@@ -77,11 +61,6 @@ pub(crate) enum ThemeSettingsInput {
     MonochromeStrengthEffect(f64),
     CssFileEffect(String),
     WindowOpacityEffect(f64),
-    MatugenTypeEffect(MatugenType),
-    MatugenPreferenceEffect(MatugenPreference),
-    MatugenModeEffect(MatugenMode),
-    AutoPolarityEffect(bool),
-    MatugenContrastEffect(f64),
     ThemeEffect(Themes),
     RadiusWidgetEffect(i32),
     RadiusWindowEffect(i32),
@@ -753,255 +732,6 @@ impl Component for ThemeSettingsModel {
 
                 gtk::Label {
                     add_css_class: "label-large-bold",
-                    set_label: "Wallpaper Matugen",
-                    set_halign: gtk::Align::Start,
-                },
-
-                gtk::Label {
-                    add_css_class: "label-small",
-                    set_halign: gtk::Align::Start,
-                    set_label: "Change how the Wallpaper theme chooses colors.",
-                    set_hexpand: true,
-                    set_xalign: 0.0,
-                    set_wrap: true,
-                    set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                },
-
-                gtk::Box {
-                    add_css_class: "boxed-list",
-                    set_orientation: gtk::Orientation::Vertical,
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/theme/matugen/scheme_type",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_valign: gtk::Align::Center,
-
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Type",
-                                set_hexpand: true,
-                            },
-
-                            gtk::Label {
-                                add_css_class: "label-small",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Sets a custom color scheme type.",
-                                set_hexpand: true,
-                                set_xalign: 0.0,
-                                set_wrap: true,
-                                set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                            },
-                        },
-
-                        #[name = "matugen_type_dropdown"]
-                        gtk::DropDown {
-                            set_width_request: 200,
-                            set_valign: gtk::Align::Center,
-                            set_model: Some(&model.matugen_types),
-                            #[watch]
-                            #[block_signal(type_handler)]
-                            set_selected: MatugenType::all()
-                                .iter()
-                                .position(|k| k == &model.active_matugen_type)
-                                .unwrap_or(0) as u32,
-                            connect_selected_notify[sender] => move |dd| {
-                                let idx = dd.selected() as usize;
-                                if let Some(kind) = MatugenType::all().get(idx) {
-                                    sender.input(ThemeSettingsInput::MatugenTypeSelected(*kind));
-                                }
-                            } @type_handler,
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/theme/matugen/preference",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_valign: gtk::Align::Center,
-
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Preference",
-                                set_hexpand: true,
-                            },
-
-                            gtk::Label {
-                                add_css_class: "label-small",
-                                set_halign: gtk::Align::Start,
-                                set_label: "When multiple colors can be extracted from an image, this will decide which to pick.",
-                                set_hexpand: true,
-                                set_xalign: 0.0,
-                                set_wrap: true,
-                                set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                            },
-                        },
-
-                        #[name = "matugen_preference_dropdown"]
-                        gtk::DropDown {
-                            set_width_request: 200,
-                            set_valign: gtk::Align::Center,
-                            set_model: Some(&model.matugen_preferences),
-                            #[watch]
-                            #[block_signal(preference_handler)]
-                            set_selected: MatugenPreference::all()
-                                .iter()
-                                .position(|k| k == &model.active_matugen_preference)
-                                .unwrap_or(0) as u32,
-                            connect_selected_notify[sender] => move |dd| {
-                                let idx = dd.selected() as usize;
-                                if let Some(kind) = MatugenPreference::all().get(idx) {
-                                    sender.input(ThemeSettingsInput::MatugenPreferenceSelected(*kind));
-                                }
-                            } @preference_handler,
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/theme/matugen/mode",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_valign: gtk::Align::Center,
-
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Mode",
-                                set_hexpand: true,
-                            },
-
-                            gtk::Label {
-                                add_css_class: "label-small",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Light or dark mode.",
-                                set_hexpand: true,
-                                set_xalign: 0.0,
-                                set_wrap: true,
-                                set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                            },
-                        },
-
-                        #[name = "matugen_mode_dropdown"]
-                        gtk::DropDown {
-                            set_width_request: 200,
-                            set_valign: gtk::Align::Center,
-                            set_model: Some(&model.matugen_modes),
-                            #[watch]
-                            #[block_signal(mode_handler)]
-                            set_selected: MatugenMode::all()
-                                .iter()
-                                .position(|k| k == &model.active_matugen_mode)
-                                .unwrap_or(0) as u32,
-                            connect_selected_notify[sender] => move |dd| {
-                                let idx = dd.selected() as usize;
-                                if let Some(kind) = MatugenMode::all().get(idx) {
-                                    sender.input(ThemeSettingsInput::MatugenModeSelected(*kind));
-                                }
-                            } @mode_handler,
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/theme/matugen/auto_polarity",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_valign: gtk::Align::Center,
-
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Auto light/dark from wallpaper",
-                                set_hexpand: true,
-                            },
-
-                            gtk::Label {
-                                add_css_class: "label-small",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Pick the Mode automatically from the wallpaper's brightness — a bright wallpaper goes Light, a dark one goes Dark. Overrides the Mode above while on.",
-                                set_hexpand: true,
-                                set_xalign: 0.0,
-                                set_wrap: true,
-                                set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                            },
-                        },
-
-                        gtk::Switch {
-                            set_valign: gtk::Align::Center,
-                            #[watch]
-                            #[block_signal(auto_polarity_handler)]
-                            set_active: model.auto_polarity,
-                            connect_state_set[sender] => move |_, enabled| {
-                                sender.input(ThemeSettingsInput::AutoPolarityChanged(enabled));
-                                glib::Propagation::Proceed
-                            } @auto_polarity_handler,
-                        },
-                    },
-
-                    gtk::Box {
-                        add_css_class: "action-row",
-                        set_widget_name: "setting:/theme/matugen/contrast",
-                        set_orientation: gtk::Orientation::Horizontal,
-                        set_spacing: 20,
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_valign: gtk::Align::Center,
-
-                            gtk::Label {
-                                add_css_class: "label-medium-bold",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Contrast",
-                                set_hexpand: true,
-                            },
-
-                            gtk::Label {
-                                add_css_class: "label-small",
-                                set_halign: gtk::Align::Start,
-                                set_label: "Value from -1 to 1. -1 represents minimum contrast, 0 represents standard (i.e. the design as spec'd), and 1 represents maximum contrast.",
-                                set_hexpand: true,
-                                set_xalign: 0.0,
-                                set_wrap: true,
-                                set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                            },
-                        },
-
-                        gtk::SpinButton {
-                            set_valign: gtk::Align::Center,
-                            set_range: (-1.0, 1.0),
-                            set_increments: (0.1, 0.1),
-                            set_digits: 2,
-                            #[watch]
-                            #[block_signal(matugen_contrast_handler)]
-                            set_value: model.matugen_contrast,
-                            connect_value_changed[sender] => move |s| {
-                                sender.input(ThemeSettingsInput::MatugenContrastSelected(s.value()));
-                            } @matugen_contrast_handler,
-                        },
-                    },
-                },
-
-                gtk::Separator {},
-
-                gtk::Label {
-                    add_css_class: "label-large-bold",
                     set_label: "Color Scheme",
                     set_halign: gtk::Align::Start,
                 },
@@ -1033,27 +763,6 @@ impl Component for ThemeSettingsModel {
         style_sheets.insert(0, "(none)".to_string());
         let style_refs: Vec<&str> = style_sheets.iter().map(|s| s.as_str()).collect();
         let available_css = gtk::StringList::new(&style_refs);
-
-        let matugen_preferences = gtk::StringList::new(
-            &MatugenPreference::all()
-                .iter()
-                .map(|p| p.label())
-                .collect::<Vec<_>>(),
-        );
-
-        let matugen_types = gtk::StringList::new(
-            &MatugenType::all()
-                .iter()
-                .map(|p| p.label())
-                .collect::<Vec<_>>(),
-        );
-
-        let matugen_modes = gtk::StringList::new(
-            &MatugenMode::all()
-                .iter()
-                .map(|p| p.label())
-                .collect::<Vec<_>>(),
-        );
 
         let mut effects = EffectScope::new();
 
@@ -1130,41 +839,6 @@ impl Component for ThemeSettingsModel {
             let config = config_manager().config();
             let value = config.theme().attributes().window_opacity().get();
             sender_clone.input(ThemeSettingsInput::WindowOpacityEffect(value.get()));
-        });
-
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().scheme_type().get();
-            sender_clone.input(ThemeSettingsInput::MatugenTypeEffect(value));
-        });
-
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().preference().get();
-            sender_clone.input(ThemeSettingsInput::MatugenPreferenceEffect(value));
-        });
-
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().mode().get();
-            sender_clone.input(ThemeSettingsInput::MatugenModeEffect(value));
-        });
-
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().auto_polarity().get();
-            sender_clone.input(ThemeSettingsInput::AutoPolarityEffect(value));
-        });
-
-        let sender_clone = sender.clone();
-        effects.push(move |_| {
-            let config = config_manager().config();
-            let value = config.theme().matugen().contrast().get();
-            sender_clone.input(ThemeSettingsInput::MatugenContrastEffect(value.get()));
         });
 
         let sender_clone = sender.clone();
@@ -1281,41 +955,6 @@ impl Component for ThemeSettingsModel {
                     css
                 }
             },
-            matugen_preferences,
-            active_matugen_preference: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .preference()
-                .get_untracked(),
-            matugen_types,
-            active_matugen_type: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .scheme_type()
-                .get_untracked(),
-            matugen_modes,
-            active_matugen_mode: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .mode()
-                .get_untracked(),
-            auto_polarity: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .auto_polarity()
-                .get_untracked(),
-            matugen_contrast: config_manager()
-                .config()
-                .theme()
-                .matugen()
-                .contrast()
-                .get_untracked()
-                .get(),
-            matugen_contrast_debounce: None,
             window_opacity: config_manager()
                 .config()
                 .theme()
@@ -1388,37 +1027,6 @@ impl Component for ThemeSettingsModel {
                 config_manager().update_config(|config| {
                     config.theme.icons.contrast_strength = ContrastFilterStrength::new(value);
                 })
-            }
-            ThemeSettingsInput::MatugenPreferenceSelected(preference) => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.preference = preference;
-                });
-            }
-            ThemeSettingsInput::MatugenTypeSelected(scheme_type) => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.scheme_type = scheme_type;
-                });
-            }
-            ThemeSettingsInput::MatugenModeSelected(mode) => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.mode = mode;
-                });
-            }
-            ThemeSettingsInput::AutoPolarityChanged(enabled) => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.auto_polarity = enabled;
-                });
-            }
-            ThemeSettingsInput::MatugenContrastSelected(contrast) => {
-                if let Some(handle) = self.matugen_contrast_debounce.take() {
-                    handle.abort();
-                }
-                self.matugen_contrast_debounce = Some(glib::spawn_future_local(async move {
-                    glib::timeout_future(std::time::Duration::from_millis(500)).await;
-                    config_manager().update_config(|config| {
-                        config.theme.matugen.contrast = MatugenContrast::new(contrast);
-                    });
-                }));
             }
             ThemeSettingsInput::WindowOpacitySelected(opacity) => {
                 config_manager().update_config(|config| {
@@ -1505,21 +1113,6 @@ impl Component for ThemeSettingsModel {
             }
             ThemeSettingsInput::WindowOpacityEffect(opacity) => {
                 self.window_opacity = opacity;
-            }
-            ThemeSettingsInput::MatugenTypeEffect(matugen_type) => {
-                self.active_matugen_type = matugen_type;
-            }
-            ThemeSettingsInput::MatugenPreferenceEffect(preference) => {
-                self.active_matugen_preference = preference;
-            }
-            ThemeSettingsInput::MatugenModeEffect(matugen_mode) => {
-                self.active_matugen_mode = matugen_mode;
-            }
-            ThemeSettingsInput::AutoPolarityEffect(enabled) => {
-                self.auto_polarity = enabled;
-            }
-            ThemeSettingsInput::MatugenContrastEffect(matugen_contrast) => {
-                self.matugen_contrast = matugen_contrast;
             }
             ThemeSettingsInput::ThemeEffect(theme) => {
                 if let Some(theme_cards) = &mut self.theme_cards {

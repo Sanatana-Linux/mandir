@@ -1,4 +1,4 @@
-use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
+use crate::json_struct::{Base16, Colors, MShell, Palettes, ThemePalette, color};
 
 /// Sanatana Linux — the mandir default scheme.
 ///
@@ -11,7 +11,7 @@ use crate::json_struct::{Base16, Colors, MShell, MatugenTheme, Palettes, color};
 /// muted text is base04, outlines are base03, primary (the accent)
 /// is the grey base04, secondary the red base08, tertiary the cyan base0C and
 /// error base08.
-pub fn sanatana_linux(mshell: MShell) -> MatugenTheme {
+pub fn sanatana_linux(mshell: MShell) -> ThemePalette {
     // base16 ramp (sanatana-linux)
     const B00: &str = "#0c0c0c";
     const B01: &str = "#1c1c1c";
@@ -30,7 +30,7 @@ pub fn sanatana_linux(mshell: MShell) -> MatugenTheme {
     const B0E: &str = "#c084e0";
     const B0F: &str = "#555566";
 
-    MatugenTheme {
+    ThemePalette {
         mshell,
         image: String::new(),
         is_dark_mode: true,

@@ -8,7 +8,7 @@
 //! instructions (`background-image: url(file://…)`) on the next person's login
 //! screen.
 //!
-//! [`sanitize`] keeps only what mshell-matugen's `css_mapping::to_css` writes:
+//! [`sanitize`] keeps only what mshell-theme's `css_mapping::to_css` writes:
 //! one `:root { … }` block of `--<token>: <colour>;` declarations, the token
 //! from [`TOKENS`], the colour a hex or `rgb()`/`rgba()` literal. It returns
 //! its own serialisation, never the input's bytes: every colour as opaque
@@ -19,7 +19,7 @@
 //! before it publishes, mgreet when it loads (which also neutralises a file an
 //! older mlogind copied verbatim).
 
-/// Exactly the custom properties `mshell-matugen::css_mapping::to_css` emits.
+/// Exactly the custom properties `mshell-theme::css_mapping::to_css` emits.
 pub const TOKENS: &[&str] = &[
     "surface",
     "on-surface",

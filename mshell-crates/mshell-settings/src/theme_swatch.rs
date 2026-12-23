@@ -2,7 +2,7 @@
 //! frame's theme-picker menu (the drawing code used to be copied in both).
 
 use mshell_config::schema::themes::Themes;
-use mshell_matugen::static_theme_mapping::static_theme;
+use mshell_theme::static_theme_mapping::static_theme;
 use relm4::gtk;
 use relm4::gtk::gdk;
 use relm4::gtk::prelude::DrawingAreaExtManual;

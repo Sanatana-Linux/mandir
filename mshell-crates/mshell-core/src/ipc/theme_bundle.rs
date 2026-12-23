@@ -45,7 +45,7 @@ mod tests {
         theme.bundles = vec![
             ThemeBundle {
                 name: "Day".into(),
-                theme: Themes::Wallpaper,
+                theme: Themes::SanatanaLinux,
                 wallpapers: vec!["/a".into(), "/b".into()],
                 ..ThemeBundle::default()
             },
@@ -57,7 +57,7 @@ mod tests {
         ];
         theme.active_bundle = "Night".into();
         let night = Themes::SanatanaLinux.ident();
-        let day = Themes::Wallpaper.ident();
+        let day = Themes::SanatanaLinux.ident();
         assert_eq!(
             list(&theme),
             format!("Day\t{day}\t2\nNight\t{night}\t0\tactive")

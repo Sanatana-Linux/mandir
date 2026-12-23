@@ -52,10 +52,7 @@ use crate::bars::bar_widgets::podman::{PODMAN_POLL, PodmanSummary};
 use crate::menus::reveal_poll::RevealGate;
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
-use mshell_config::schema::config::{
-    ConfigStoreFields, ControlCenterConfigStoreFields, MatugenStoreFields, ThemeStoreFields,
-};
-use mshell_config::schema::themes::MatugenMode;
+use mshell_config::schema::config::{ConfigStoreFields, ControlCenterConfigStoreFields};
 use mshell_idle::inhibitor::IdleInhibitor;
 use mshell_services::{
     bluetooth_service, network_service, notification_service, power_profile_service,
@@ -86,7 +83,7 @@ pub(crate) struct ControlCenterTilesModel {
     // DND
     dnd: bool,
     // Dark Mode
-    dark: MatugenMode,
+    dark: bool,
     // Airplane Mode
     airplane_mode: bool,
     airplane_available: bool,
@@ -191,9 +188,6 @@ pub(crate) enum ControlCenterTilesInput {
     /// Custom tile click → run its command.
     ClickCustom,
 
-    /// Reactive dark-mode update from EffectScope.
-    DarkModeChanged(MatugenMode),
-
     /// Re-read live subtitles for the expandable tiles.
     RefreshSubtitles,
 
@@ -274,15 +268,7 @@ impl Component for ControlCenterTilesModel {
         // the `wide_tiles` config.
         let widgets = ControlCenterTilesWidgets::build(&sender, params.layout, &root, params.live);
 
-        // Reactive dark-mode effect (always active — cheap config-store watch)
         let mut effects = EffectScope::new();
-        {
-            let s = sender.clone();
-            effects.push(move |_| {
-                let mode = config_manager().config().theme().matugen().mode().get();
-                s.input(ControlCenterTilesInput::DarkModeChanged(mode));
-            });
-        }
 
         // Reactive tile-order / visibility / wide_tiles effect — fires whenever
         // tile_order, wide_tiles, or any per-tile visibility bool changes in
@@ -307,12 +293,10 @@ impl Component for ControlCenterTilesModel {
         // Snapshot initial state
         let keep_awake = IdleInhibitor::global().get();
         let dnd = notification_service().map(|s| s.dnd.get()).unwrap_or(false);
-        let dark = config_manager()
-            .config()
-            .theme()
-            .matugen()
-            .mode()
-            .get_untracked();
+        #[allow(deprecated)]
+        let dark = gtk::Settings::default()
+            .map(|s| s.is_gtk_application_prefer_dark_theme())
+            .unwrap_or(true);
         let disk = read_disk_usage();
         let battery = read_battery();
         let power_profile = power_profile_service()
@@ -401,12 +385,12 @@ impl Component for ControlCenterTilesModel {
                 // Re-snapshot fast values on each reveal
                 self.keep_awake = IdleInhibitor::global().get();
                 self.dnd = notification_service().map(|s| s.dnd.get()).unwrap_or(false);
-                self.dark = config_manager()
-                    .config()
-                    .theme()
-                    .matugen()
-                    .mode()
-                    .get_untracked();
+                #[allow(deprecated)]
+                {
+                    self.dark = gtk::Settings::default()
+                        .map(|s| s.is_gtk_application_prefer_dark_theme())
+                        .unwrap_or(true);
+                }
                 self.battery = read_battery();
                 self.power_profile = power_profile_service()
                     .map(|s| s.power_profiles.active_profile.get())
@@ -454,12 +438,11 @@ impl Component for ControlCenterTilesModel {
             }
 
             ControlCenterTilesInput::ClickDarkMode => {
-                config_manager().update_config(|config| {
-                    config.theme.matugen.mode = match config.theme.matugen.mode {
-                        MatugenMode::Light => MatugenMode::Dark,
-                        MatugenMode::Dark => MatugenMode::Light,
-                    };
-                });
+                self.dark = !self.dark;
+                #[allow(deprecated)]
+                if let Some(settings) = gtk::Settings::default() {
+                    settings.set_gtk_application_prefer_dark_theme(self.dark);
+                }
             }
 
             ControlCenterTilesInput::ClickColorPicker => {
@@ -574,10 +557,6 @@ impl Component for ControlCenterTilesModel {
 
             ControlCenterTilesInput::ToggleLed => led::toggle(self, &sender),
             ControlCenterTilesInput::ClickCustom => custom::click(&sender),
-
-            ControlCenterTilesInput::DarkModeChanged(mode) => {
-                self.dark = mode;
-            }
 
             ControlCenterTilesInput::SetEditMode(on) => {
                 self.edit_mode = on;

@@ -4077,7 +4077,6 @@ dependencies = [
  "mshell-idle",
  "mshell-launcher",
  "mshell-mandir-client",
- "mshell-matugen",
  "mshell-osd",
  "mshell-privileged",
  "mshell-process",
@@ -4086,6 +4085,7 @@ dependencies = [
  "mshell-session",
  "mshell-settings",
  "mshell-sounds",
+ "mshell-theme",
  "mshell-translate",
  "mshell-utils",
  "notify-rust",
@@ -4140,7 +4140,7 @@ dependencies = [
  "lutgen",
  "mandir-fs",
  "mshell-config",
- "mshell-matugen",
+ "mshell-theme",
  "relm4",
  "tracing",
 ]
@@ -4211,21 +4211,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-stream",
- "tracing",
-]
-
-[[package]]
-name = "mshell-matugen"
-version = "5.7.0"
-dependencies = [
- "anyhow",
- "mandir-fs",
- "mlogind-proto",
- "mshell-config",
- "mshell-mandir-client",
- "relm4",
- "serde",
- "serde_json",
  "tracing",
 ]
 
@@ -4385,12 +4370,12 @@ dependencies = [
  "mshell-launcher",
  "mshell-logging",
  "mshell-mandir-client",
- "mshell-matugen",
  "mshell-privileged",
  "mshell-process",
  "mshell-services",
  "mshell-sounds",
  "mshell-style",
+ "mshell-theme",
  "mshell-translate",
  "mshell-utils",
  "paste",
@@ -4429,11 +4414,26 @@ dependencies = [
  "mshell-cache",
  "mshell-config",
  "mshell-image",
- "mshell-matugen",
+ "mshell-theme",
  "notify",
  "reactive_graph",
  "reactive_stores",
  "relm4",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "mshell-theme"
+version = "5.7.0"
+dependencies = [
+ "anyhow",
+ "mandir-fs",
+ "mlogind-proto",
+ "mshell-config",
+ "mshell-mandir-client",
+ "relm4",
+ "serde",
  "serde_json",
  "tracing",
 ]

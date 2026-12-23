@@ -6,13 +6,13 @@ use crate::user_css::user_style_manager::style_manager;
 use mshell_cache::wallpaper::{WallpaperStateStoreFields, wallpaper_store};
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
-    ConfigStoreFields, FontStoreFields, Matugen, OsdStoreFields, SizingStoreFields,
-    ThemeAttributes, ThemeAttributesStoreFields, ThemeStoreFields,
+    ConfigStoreFields, FontStoreFields, OsdStoreFields, SizingStoreFields, ThemeAttributes,
+    ThemeAttributesStoreFields, ThemeStoreFields,
 };
 use mshell_config::schema::themes::Themes;
-use mshell_matugen::json_struct::{Font, MShell, MatugenTheme, Sizing};
-use mshell_matugen::matugen::apply_matugen_from_theme_queued;
-use mshell_matugen::static_theme_mapping::static_theme;
+use mshell_theme::apply::apply_theme_queued;
+use mshell_theme::json_struct::{Font, MShell, Sizing, ThemePalette};
+use mshell_theme::static_theme_mapping::static_theme;
 use reactive_graph::effect::Effect;
 use reactive_graph::prelude::{Get, GetUntracked};
 use reactive_graph::traits::ReadUntracked;
@@ -181,9 +181,8 @@ pub enum StyleManagerInput {
     ReloadUserCss(String),
     ReloadTheme(Themes),
     WallpaperRevisionChanged,
-    MatugenUpdate(Matugen),
-    SetMatugenCssWithStaticTheme(MatugenTheme),
-    MatugenComplete(anyhow::Result<String>),
+    SetThemeCss(ThemePalette),
+    ThemeComplete(anyhow::Result<String>),
     AttributesUpdate(ThemeAttributes),
 }
 
@@ -272,13 +271,6 @@ impl Component for StyleManagerModel {
 
         let sender_clone = sender.clone();
         Effect::new(move || {
-            let config = config_manager().config();
-            let matugen = config.theme().matugen().get();
-            sender_clone.input(MatugenUpdate(matugen));
-        });
-
-        let sender_clone = sender.clone();
-        Effect::new(move || {
             let attributes = config_manager().config().theme().attributes().get();
             // Subscribe to the OSD chrome knobs too — they ride the same
             // attributes CSS provider (--osd-* injected in the handler), so
@@ -298,6 +290,9 @@ impl Component for StyleManagerModel {
 
         let widgets = view_output!();
 
+        // One palette, a dark one: tell GTK apps to prefer dark too.
+        sync_gtk_appearance(true);
+
         ComponentParts { model, widgets }
     }
 
@@ -311,8 +306,8 @@ impl Component for StyleManagerModel {
                 // One house scheme: Sanatana Linux on Solid Glass. The
                 // palette never follows the wallpaper.
                 let theme = Themes::SanatanaLinux;
-                if let Some(static_theme) = static_theme(&theme, Some(build_mshell_matugen())) {
-                    sender.input(SetMatugenCssWithStaticTheme(static_theme));
+                if let Some(static_theme) = static_theme(&theme, Some(build_mshell_theme())) {
+                    sender.input(SetThemeCss(static_theme));
                 }
                 let _ = sender.output(QueueFrameRedraw);
             }
@@ -320,17 +315,13 @@ impl Component for StyleManagerModel {
                 // The Sanatana scheme is fixed; a new wallpaper changes
                 // nothing.
             }
-            MatugenUpdate(_matugen) => {
-                // Always dark: the Sanatana palette is a dark scheme.
-                sync_gtk_appearance(true);
-            }
-            SetMatugenCssWithStaticTheme(theme) => {
+            SetThemeCss(theme) => {
                 let sender = sender.clone();
-                apply_matugen_from_theme_queued(theme, move |result| {
-                    sender.input(MatugenComplete(result));
+                apply_theme_queued(theme, move |result| {
+                    sender.input(ThemeComplete(result));
                 });
             }
-            MatugenComplete(result) => match result {
+            ThemeComplete(result) => match result {
                 Ok(css) => {
                     self.theme_css_provider.load_from_string(&css);
                     // Persist for next session's synchronous load —
@@ -463,7 +454,7 @@ impl Component for StyleManagerModel {
     }
 }
 
-fn build_mshell_matugen() -> MShell {
+fn build_mshell_theme() -> MShell {
     MShell {
         font: Font {
             primary: config_manager()

@@ -482,7 +482,7 @@ fn start_refilter() {
     // grades the wallpaper like any other static theme; only `Wallpaper`
     // (the dynamic-from-image mode) is excluded. The bundled default is shown
     // as shipped.
-    let should_filter = user_set && apply && strength != 0.0 && theme != Themes::Wallpaper;
+    let should_filter = user_set && apply && strength != 0.0;
 
     let cancel = Arc::new(AtomicBool::new(false));
     if let Ok(mut inner) = WALLPAPER_INNER.lock() {

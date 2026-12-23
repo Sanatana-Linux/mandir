@@ -81,7 +81,7 @@ impl FactoryComponent for ThemeCardModel {
                 },
 
                 gtk::Label {
-                    set_visible: self.theme == Themes::Wallpaper,
+                    set_visible: false,
                     add_css_class: "label-small",
                     set_halign: gtk::Align::Center,
                     set_label: "Material You — colours generated from the wallpaper.",
@@ -92,7 +92,7 @@ impl FactoryComponent for ThemeCardModel {
                 },
 
                 gtk::Box {
-                    set_visible: self.theme != Themes::Wallpaper,
+                    set_visible: true,
                     set_orientation: gtk::Orientation::Horizontal,
                     set_halign: gtk::Align::Center,
                     set_spacing: 8,

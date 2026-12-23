@@ -1,4 +1,4 @@
-use crate::json_struct::MatugenTheme;
+use crate::json_struct::ThemePalette;
 
 /// A hex colour with a Solid Glass alpha fill: `#rrggbb` → `rgba(r, g, b, a)`.
 /// The RGB channels stay the active Sanatana (or explicit Material You)
@@ -14,7 +14,7 @@ fn glass(hex: &str, alpha: f64) -> String {
     hex.to_string()
 }
 
-pub fn to_css(theme: &MatugenTheme) -> String {
+pub fn to_css(theme: &ThemePalette) -> String {
     let c = &theme.colors;
     let mode = &theme.mode;
 
@@ -112,7 +112,7 @@ pub fn to_css(theme: &MatugenTheme) -> String {
 /// expects (`[appearance]` with `background_color`/`primary_color` tables,
 /// `#rrggbb` hex). Without this the file went stale and panels rendered a
 /// month-old palette (the "why is mvpn brown" bug).
-pub fn to_mshell_colors(theme: &MatugenTheme) -> String {
+pub fn to_mshell_colors(theme: &ThemePalette) -> String {
     let c = &theme.colors;
     let mode = &theme.mode;
 
@@ -150,7 +150,7 @@ pub fn to_mshell_colors(theme: &MatugenTheme) -> String {
 /// compositor's window borders track the wallpaper scheme alongside the
 /// shell UI. `rootcolor` is intentionally left to the user's static
 /// config. Emitted as `0xRRGGBBAA` (mandir's `parse_color` accepts that).
-pub fn to_mandir_colors(theme: &MatugenTheme) -> String {
+pub fn to_mandir_colors(theme: &ThemePalette) -> String {
     let c = &theme.colors;
     let mode = &theme.mode;
 

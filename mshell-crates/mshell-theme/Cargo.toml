@@ -1,9 +1,9 @@
 [package]
-name = "mshell-matugen"
+name = "mshell-theme"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "MShell matugen."
+description = "MShell theme palette: static scheme mapping and CSS generation."
 repository.workspace = true
 license.workspace = true
 

@@ -4,7 +4,7 @@
 
 use super::{ThemeBundleSettingsInput as Input, ThemeBundleSettingsModel, thumbnail_picture};
 use mshell_config::schema::config::ThemeBundle;
-use mshell_config::schema::themes::{MatugenMode, MatugenType, Themes};
+use mshell_config::schema::themes::Themes;
 use relm4::ComponentSender;
 use relm4::gtk;
 use relm4::gtk::prelude::*;
@@ -153,28 +153,6 @@ pub(crate) fn render_editor(container: &gtk::Box, draft: &Draft, sender: &Sender
         "A built-in palette, or Wallpaper to generate one from the bundle's wallpaper.",
         &dropdown(&themes, theme_idx, Input::DraftTheme, sender),
     ));
-    let schemes: Vec<&str> = MatugenType::all().iter().map(|t| t.label()).collect();
-    let scheme_idx = MatugenType::all()
-        .iter()
-        .position(|t| *t == b.scheme_type)
-        .unwrap_or(0);
-    look.append(&row(
-        "Generator scheme",
-        "How the Wallpaper scheme builds its palette.",
-        &dropdown(&schemes, scheme_idx, Input::DraftScheme, sender),
-    ));
-    let modes: Vec<&str> = MatugenMode::all().iter().map(|m| m.label()).collect();
-    let mode_idx = MatugenMode::all()
-        .iter()
-        .position(|m| *m == b.mode)
-        .unwrap_or(0);
-    look.append(&row(
-        "Light or dark",
-        "Polarity of the Wallpaper scheme.",
-        &dropdown(&modes, mode_idx, Input::DraftMode, sender),
-    ));
-    container.append(&look);
-
     // ── Wallpapers ──
     container.append(
         &gtk::Label::builder()
