@@ -107,6 +107,14 @@ pub struct Viewport {
     pub owned: Option<Vec<Rect>>,
 }
 
+/// Thickness of the hidden bar strip's screen-edge hover band, in logical px.
+///
+/// 1 px was too exact: the pointer only reveals the bar when it lands on that
+/// single row, so on a secondary output (where the edge is not where the
+/// pointer naturally rests) the bar felt dead. A few px is still invisible
+/// (the strip paints a 1/255-alpha dot) while being a real target.
+pub(crate) const EDGE_HOVER_BAND: i32 = 4;
+
 /// Which screen edge a bar strip surface owns for its auto-hide hover strip.
 /// Unioned into the input region even when the bar is hidden (band height 0),
 /// so hovering the screen edge can still reveal the bar.
@@ -1075,11 +1083,12 @@ pub(crate) fn surface_input_region(
         && widget_width > 0
         && widget_height > 0
     {
+        let band = EDGE_HOVER_BAND.min(widget_height);
         let y = match edge {
             HoverEdge::Top => 0,
-            HoverEdge::Bottom => widget_height - 1,
+            HoverEdge::Bottom => widget_height - band,
         };
-        let _ = region.union_rectangle(&RectangleInt::new(0, y, widget_width, 1));
+        let _ = region.union_rectangle(&RectangleInt::new(0, y, widget_width, band));
     }
     region
 }
@@ -1732,7 +1741,15 @@ pub(crate) mod tests {
         let with = surface_input_region(&style, w, h, &vp, 400, 30, Some(HoverEdge::Bottom));
         assert!(
             with.contains_point(200, 29),
-            "bottom 1px edge stays hoverable while the bar is hidden"
+            "the bottom edge row stays hoverable while the bar is hidden"
+        );
+        assert!(
+            with.contains_point(200, 30 - EDGE_HOVER_BAND),
+            "the whole hover band is part of the input region"
+        );
+        assert!(
+            !with.contains_point(200, 30 - EDGE_HOVER_BAND - 1),
+            "above the band is not"
         );
     }
 

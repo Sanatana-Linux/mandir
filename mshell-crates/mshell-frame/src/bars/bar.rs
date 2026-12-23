@@ -401,7 +401,7 @@ impl Component for BarModel {
                 css_class = "bar-top".to_string();
                 transition_type = gtk::RevealerTransitionType::SlideDown;
                 hover_strip_width = -1;
-                hover_strip_height = 1;
+                hover_strip_height = crate::frame_draw_widget::EDGE_HOVER_BAND;
                 reveal_by_default = config_manager()
                     .config()
                     .bars()
@@ -464,7 +464,7 @@ impl Component for BarModel {
                 css_class = "bar-bottom".to_string();
                 transition_type = gtk::RevealerTransitionType::SlideUp;
                 hover_strip_width = -1;
-                hover_strip_height = 1;
+                hover_strip_height = crate::frame_draw_widget::EDGE_HOVER_BAND;
                 reveal_by_default = config_manager()
                     .config()
                     .bars()

@@ -177,8 +177,8 @@ impl EdgeStrips {
         left_window.set_child(Some(&left_draw));
         let right_draw = FrameDrawWidget::new();
         right_window.set_child(Some(&right_draw));
-        // Hidden bars still need pointer input on the 1 px screen edge so
-        // edge hover can reveal them.
+        // Hidden bars still need pointer input on the screen edge so edge
+        // hover can reveal them.
         top_draw.set_hover_edge(Some(HoverEdge::Top));
         bottom_draw.set_hover_edge(Some(HoverEdge::Bottom));
 
@@ -277,7 +277,7 @@ impl EdgeStrips {
 
     /// Push the size-dependent requests: filler = overhang, content = band +
     /// overhang — but only while a band is actually shown. A hidden bar's
-    /// strip collapses to the 1 px hover target instead of keeping the
+    /// strip collapses to the thin hover band instead of keeping the
     /// overhang (or the band) painted/reserved after the bar auto-hides.
     fn apply_sizes(&self) {
         let overhang = self.state.overhang.get();
@@ -288,7 +288,7 @@ impl EdgeStrips {
         let top_on = top_band > 0;
         let bottom_on = bottom_band > 0;
         // While a band is shown the strip is bar + overhang (the filler
-        // absorbs the overhang). Hidden, it collapses to the 1 px hover box
+        // absorbs the overhang). Hidden, it collapses to the thin hover band
         // pinned to the screen edge by the vexpanding filler: a full-height
         // transparent strip surface would still get a layer blur under its
         // whole rect (`blur_layer = 1`), painting a band over the wallpaper
@@ -304,7 +304,7 @@ impl EdgeStrips {
                 top_band + overhang
             }
         } else {
-            1
+            crate::frame_draw_widget::EDGE_HOVER_BAND
         };
         let bottom_height = if bottom_on {
             if bottom_full > 0 {
@@ -313,7 +313,7 @@ impl EdgeStrips {
                 bottom_band + overhang
             }
         } else {
-            1
+            crate::frame_draw_widget::EDGE_HOVER_BAND
         };
         self.top_content.set_height_request(top_height);
         self.bottom_content.set_height_request(bottom_height);
