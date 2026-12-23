@@ -808,7 +808,7 @@ fn focus_command(client: &Client) -> Option<String> {
         .map(|id| format!("dispatch focuswindowid {id}"))
 }
 
-fn add_launch_to_menu(
+pub(crate) fn add_launch_to_menu(
     menu: &gio::Menu,
     action_group: &gio::SimpleActionGroup,
     app: &DesktopAppInfo,
@@ -822,7 +822,7 @@ fn add_launch_to_menu(
     menu.append(Some("Launch"), Some("main.launch"));
 }
 
-fn add_app_actions_to_menu(
+pub(crate) fn add_app_actions_to_menu(
     menu: &gio::Menu,
     action_group: &gio::SimpleActionGroup,
     app: &DesktopAppInfo,
@@ -843,7 +843,7 @@ fn add_app_actions_to_menu(
     }
 }
 
-fn add_move_focused_client_to_menu(
+pub(crate) fn add_move_focused_client_to_menu(
     menu: &gio::Menu,
     action_group: &gio::SimpleActionGroup,
     focused_client: &Client,
@@ -906,7 +906,7 @@ fn add_move_focused_client_to_menu(
     menu.append_item(&menu_item);
 }
 
-fn add_close_focused_to_menu(
+pub(crate) fn add_close_focused_to_menu(
     menu: &gio::Menu,
     action_group: &gio::SimpleActionGroup,
     focused_client: &Client,
@@ -927,7 +927,11 @@ fn add_close_focused_to_menu(
     menu.append(Some("Close Focused"), Some("main.close-focused"));
 }
 
-fn add_quit_to_menu(menu: &gio::Menu, action_group: &gio::SimpleActionGroup, class: &str) {
+pub(crate) fn add_quit_to_menu(
+    menu: &gio::Menu,
+    action_group: &gio::SimpleActionGroup,
+    class: &str,
+) {
     let action = gio::SimpleAction::new("quit", None);
     let class = class.to_string();
     action.connect_activate(move |_, _| {
@@ -954,7 +958,7 @@ fn add_quit_to_menu(menu: &gio::Menu, action_group: &gio::SimpleActionGroup, cla
     menu.append(Some("Quit"), Some("main.quit"));
 }
 
-fn add_window_details_to_menu(
+pub(crate) fn add_window_details_to_menu(
     menu: &gio::Menu,
     action_group: &gio::SimpleActionGroup,
     class: &str,

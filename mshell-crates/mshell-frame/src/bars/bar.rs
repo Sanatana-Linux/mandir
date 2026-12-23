@@ -1631,6 +1631,8 @@ impl BarModel {
                 crate::bars::bar_widgets::taskbar::TaskbarModel::builder()
                     .launch(crate::bars::bar_widgets::taskbar::TaskbarInit {
                         monitor: monitor.to_string(),
+                        bar_type,
+                        bar_sender: Some(sender.clone()),
                     })
                     .detach(),
             ),
