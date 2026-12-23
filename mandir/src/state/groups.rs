@@ -239,6 +239,51 @@ impl MandirState {
     /// Make `target` the active (displayed) member of its group, take
     /// keyboard focus to it, and re-arrange. Shared by
     /// `changegroupactive` and the tab-strip click/scroll input.
+    /// If the logical point `(px, py)` is on a group's tab strip, switch to
+    /// that chip's member and return true. The strip is drawn above the
+    /// active member's slot by `render::group_tabs`; this maps a click back
+    /// to the same chip rectangles (one geometry helper for drawing and
+    /// input). Only on-screen groups on the monitor's current tag are
+    /// considered, matching what is actually painted.
+    pub fn click_group_tab(&mut self, px: i32, py: i32) -> bool {
+        let bar_h = self.config.group_bar_height as i32;
+        if bar_h <= 0 {
+            return false;
+        }
+        let gap = self.config.group_bar_gap as i32;
+        let mut hit = None;
+        for idx in 0..self.clients.len() {
+            let c = &self.clients[idx];
+            let Some(gid) = c.group_id else { continue };
+            if !c.group_active || c.is_initial_map_pending {
+                continue;
+            }
+            let Some(mon) = self.monitors.get(c.monitor) else {
+                continue;
+            };
+            if !c.is_visible_on(c.monitor, mon.current_tagset()) {
+                continue;
+            }
+            let members = self.group_members(gid);
+            if members.len() < 2 {
+                continue;
+            }
+            for chip in crate::render::group_tabs::chip_rects(c.geom, &members, idx, bar_h, gap) {
+                let r = chip.rect;
+                if px >= r.x && px < r.x + r.width && py >= r.y && py < r.y + r.height {
+                    hit = Some(chip.client_idx);
+                }
+            }
+        }
+        match hit {
+            Some(target) => {
+                self.activate_group_member(target);
+                true
+            }
+            None => false,
+        }
+    }
+
     pub fn activate_group_member(&mut self, target: usize) {
         if target >= self.clients.len() || self.clients[target].group_id.is_none() {
             return;

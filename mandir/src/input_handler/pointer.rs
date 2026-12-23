@@ -457,6 +457,16 @@ pub(super) fn handle_pointer_button<B: InputBackend, E: PointerButtonEvent<B>>(
         }
     }
 
+    // A left-press on a grouped window's tab strip switches to that member
+    // and never reaches the window below (the strip is chrome, not content).
+    if btn_state == ButtonState::Pressed
+        && button == 0x110
+        && state.click_group_tab(pos.x as i32, pos.y as i32)
+    {
+        state.request_repaint();
+        return;
+    }
+
     // Skip our own focus-on-click logic while smithay holds an
     // active pointer or keyboard grab. The interesting case is an
     // xdg_popup grab (right-click menu, GTK/Chromium chevron menus):

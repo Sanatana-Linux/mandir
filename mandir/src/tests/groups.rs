@@ -284,3 +284,49 @@ fn hidden_members_are_not_visible() {
         .count();
     assert_eq!(visible, 1, "only the active member of a group is visible");
 }
+
+#[test]
+fn clicking_a_tab_chip_switches_members() {
+    let mut fx = Fixture::new();
+    let _ = three_windows(&mut fx);
+    fx.server.state.config.group_bar_height = 22;
+
+    // Group all three.
+    focus_client(&mut fx, 0);
+    fx.server.state.toggle_group();
+    focus_client(&mut fx, 2);
+    fx.server.state.toggle_group();
+    let gid = group_of(&fx, 0).unwrap();
+    assert_eq!(members(&fx, gid), 3);
+
+    let active = (0..3)
+        .find(|&i| fx.server.state.clients[i].group_active)
+        .unwrap();
+    let members: Vec<usize> = (0..3)
+        .filter(|&i| fx.server.state.clients[i].group_id == Some(gid))
+        .collect();
+    let target = *members.iter().find(|&&i| i != active).unwrap();
+    let slot = fx.server.state.clients[active].geom;
+    let chips = crate::render::group_tabs::chip_rects(slot, &members, active, 22, 4);
+    let chip = chips
+        .iter()
+        .find(|c| c.client_idx == target)
+        .expect("chip for every member");
+    let (x, y) = (
+        chip.rect.x + chip.rect.width / 2,
+        chip.rect.y + chip.rect.height / 2,
+    );
+
+    // A click nowhere near the strip is not consumed.
+    assert!(!fx.server.state.click_group_tab(x, y + 22 + 400));
+
+    assert!(
+        fx.server.state.click_group_tab(x, y),
+        "chip click is consumed"
+    );
+    assert!(
+        fx.server.state.clients[target].group_active,
+        "clicked member becomes active"
+    );
+    assert_eq!(active_members(&fx, gid), 1, "still exactly one active");
+}
