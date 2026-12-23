@@ -1,11 +1,9 @@
 use crate::app_icon::icon_index::IconIndex;
 use gio_unix::DesktopAppInfo;
 use mshell_config::schema::themes::Themes;
-use mshell_image::lut::{apply_theme_filter, clut_name, rgba_to_texture};
 use relm4::gtk;
 use relm4::gtk::prelude::{AppInfoExt, Cast, FileExt};
 use relm4::gtk::{gio, glib};
-use std::sync::atomic::AtomicBool;
 
 /// The generic "this app has no icon" glyph. Taken from the shell icon
 /// theme (MandirMaterial ships it as a symbolic icon) rather than the
@@ -14,19 +12,19 @@ use std::sync::atomic::AtomicBool;
 /// black-on-dark (invisible) beside the pack's icons.
 const GENERIC_APP_ICON: &str = "application-x-executable-symbolic";
 
+/// Icons are always drawn with the icon pack's own colours: the pack is
+/// themed on purpose and there is no wallpaper-derived recolouring.
 pub fn set_icon(
     app_info: &Option<DesktopAppInfo>,
     app_id: &Option<String>,
     image: &gtk::Image,
     theme: String,
-    color_theme: &Themes,
-    apply_filter: bool,
-    filter_strength: f64,
-    monochrome_strength: f64,
-    contrast_strength: f64,
+    _color_theme: &Themes,
+    _apply_filter: bool,
+    _filter_strength: f64,
+    _monochrome_strength: f64,
+    _contrast_strength: f64,
 ) {
-    let should_recolor = apply_filter && clut_name(color_theme).is_some();
-
     let app = match app_info {
         Some(app) => app,
         None => {
@@ -43,7 +41,6 @@ pub fn set_icon(
     };
 
     let image = image.clone();
-    let color_theme = *color_theme;
     let app_id = app_id.clone();
 
     // Also grab the direct file path if it's a FileIcon
@@ -74,16 +71,7 @@ pub fn set_icon(
             return;
         };
 
-        apply_resolved_icon(
-            image,
-            path,
-            should_recolor,
-            color_theme,
-            filter_strength,
-            monochrome_strength,
-            contrast_strength,
-        )
-        .await;
+        apply_resolved_icon(image, path).await;
     });
 }
 
@@ -96,15 +84,13 @@ pub fn set_icon(
 pub fn set_terminal_icon(
     image: &gtk::Image,
     theme: String,
-    color_theme: &Themes,
-    apply_filter: bool,
-    filter_strength: f64,
-    monochrome_strength: f64,
-    contrast_strength: f64,
+    _color_theme: &Themes,
+    _apply_filter: bool,
+    _filter_strength: f64,
+    _monochrome_strength: f64,
+    _contrast_strength: f64,
 ) {
-    let should_recolor = apply_filter && clut_name(color_theme).is_some();
     let image = image.clone();
-    let color_theme = *color_theme;
     glib::spawn_future_local(async move {
         let candidates = terminal_icon_candidates();
         let theme_clone = theme.clone();
@@ -123,16 +109,7 @@ pub fn set_terminal_icon(
             return;
         };
 
-        apply_resolved_icon(
-            image,
-            path,
-            should_recolor,
-            color_theme,
-            filter_strength,
-            monochrome_strength,
-            contrast_strength,
-        )
-        .await;
+        apply_resolved_icon(image, path).await;
     });
 }
 
@@ -164,47 +141,14 @@ fn terminal_icon_candidates() -> Vec<String> {
     out
 }
 
-/// Load a resolved icon file into `image`, applying the theme colour filter
-/// when enabled, and fall back to the generic glyph on any failure.
-async fn apply_resolved_icon(
-    image: gtk::Image,
-    path: std::path::PathBuf,
-    should_recolor: bool,
-    color_theme: Themes,
-    filter_strength: f64,
-    monochrome_strength: f64,
-    contrast_strength: f64,
-) {
-    if should_recolor {
-        let result = gio::spawn_blocking(move || {
-            let cancel = AtomicBool::new(false);
-            apply_theme_filter(
-                &path,
-                &color_theme,
-                filter_strength,
-                contrast_strength,
-                monochrome_strength,
-                &cancel,
-            )
-        })
-        .await;
-
-        if let Ok(Some(r)) = result
-            && let Some(texture) = rgba_to_texture(&r.buf, r.width, r.height)
-        {
-            image.set_paintable(Some(&texture));
-            return;
-        }
-    } else {
-        let result =
-            gio::spawn_blocking(move || gtk::gdk::Texture::from_filename(&path).ok()).await;
-
-        if let Ok(Some(texture)) = result {
-            image.set_paintable(Some(&texture));
-            return;
-        }
+/// Load a resolved icon file into `image`, falling back to the generic
+/// glyph on any failure.
+async fn apply_resolved_icon(image: gtk::Image, path: std::path::PathBuf) {
+    let result = gio::spawn_blocking(move || gtk::gdk::Texture::from_filename(&path).ok()).await;
+    if let Ok(Some(texture)) = result {
+        image.set_paintable(Some(&texture));
+        return;
     }
-
     image.set_icon_name(Some(GENERIC_APP_ICON));
 }
 

@@ -3,15 +3,15 @@ use crate::style_manager::StyleManagerInput::*;
 use crate::style_manager::StyleManagerOutput::QueueFrameRedraw;
 use crate::user_css::style::StyleStoreFields;
 use crate::user_css::user_style_manager::style_manager;
-use mshell_cache::wallpaper::{WallpaperStateStoreFields, source_path, wallpaper_store};
+use mshell_cache::wallpaper::{WallpaperStateStoreFields, wallpaper_store};
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
     ConfigStoreFields, FontStoreFields, Matugen, OsdStoreFields, SizingStoreFields,
     ThemeAttributes, ThemeAttributesStoreFields, ThemeStoreFields,
 };
-use mshell_config::schema::themes::{MatugenMode, Themes};
-use mshell_matugen::json_struct::{Font, MShell, MatugenTheme, MatugenThemeCustomOnly, Sizing};
-use mshell_matugen::matugen::{apply_matugen_from_image_queued, apply_matugen_from_theme_queued};
+use mshell_config::schema::themes::Themes;
+use mshell_matugen::json_struct::{Font, MShell, MatugenTheme, Sizing};
+use mshell_matugen::matugen::apply_matugen_from_theme_queued;
 use mshell_matugen::static_theme_mapping::static_theme;
 use reactive_graph::effect::Effect;
 use reactive_graph::prelude::{Get, GetUntracked};
@@ -20,10 +20,6 @@ use relm4::gtk::{CssProvider, STYLE_PROVIDER_PRIORITY_USER, gdk};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::path::{Path, PathBuf};
 use tracing::{error, warn};
-
-/// Wallpaper average-luminance cutoff for auto light/dark polarity
-/// (`matugen.auto_polarity`): at or above → Light scheme, below → Dark.
-const AUTO_POLARITY_THRESHOLD: f64 = 0.5;
 
 /// Path to the cached matugen CSS — written on every successful
 /// matugen run, loaded synchronously at startup to eliminate the
@@ -36,19 +32,6 @@ const AUTO_POLARITY_THRESHOLD: f64 = 0.5;
 fn cached_theme_path() -> PathBuf {
     let base = mandir_fs::xdg::cache_home();
     base.join("mshell").join("last_theme.css")
-}
-
-/// Synchronously read the last successful matugen CSS, if any. Used
-/// at startup to paint the bar in the correct palette from the very
-/// first frame — the async matugen run that follows produces the
-/// same result on the steady-state path (wallpaper / theme didn't
-/// change) and the CssProvider reload is a no-op visually.
-fn read_cached_theme() -> Option<String> {
-    let path = cached_theme_path();
-    // A cache written by an older mshell is 0644; tighten it now rather than
-    // waiting for the next successful matugen run to replace it.
-    restrict_to_owner(&path);
-    std::fs::read_to_string(&path).ok()
 }
 
 /// Atomically overwrite the cache with the latest matugen CSS.
@@ -105,23 +88,6 @@ fn write_private_atomic(path: &Path, contents: &str) -> std::io::Result<()> {
         let _ = std::fs::remove_file(&tmp);
     }
     result
-}
-
-/// Drop group/other access from an existing file. Best-effort: a missing
-/// file or a failed chmod changes nothing for the reader.
-fn restrict_to_owner(path: &Path) {
-    use std::os::unix::fs::PermissionsExt as _;
-    let Ok(meta) = std::fs::symlink_metadata(path) else {
-        return;
-    };
-    let mode = meta.permissions().mode();
-    if meta.is_file()
-        && mode & 0o077 != 0
-        && let Err(err) =
-            std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode & 0o700))
-    {
-        warn!(path = %path.display(), error = %err, "cached theme: chmod failed");
-    }
 }
 
 /// Propagate mandir's light/dark choice to GTK apps so they follow the
@@ -215,7 +181,6 @@ pub enum StyleManagerInput {
     ReloadUserCss(String),
     ReloadTheme(Themes),
     WallpaperRevisionChanged,
-    SetMatugenCssWithWallpaper(Matugen),
     MatugenUpdate(Matugen),
     SetMatugenCssWithStaticTheme(MatugenTheme),
     MatugenComplete(anyhow::Result<String>),
@@ -275,20 +240,6 @@ impl Component for StyleManagerModel {
         );
 
         base_css_provider.load_from_string(compiled_css());
-
-        // Synchronously load the cached matugen CSS — if a previous
-        // session wrote one. This eliminates the ~300 ms "compiled
-        // baseline → matugen completes" flash on every login after
-        // the first: the cached output produces the same palette as
-        // the about-to-run async matugen pass (wallpaper / theme
-        // didn't change), so when MatugenComplete fires later the
-        // CssProvider reload is visually a no-op. First-ever login
-        // pays the flash once because the cache file doesn't exist
-        // yet — covered by the mandir-aligned compile-time baseline
-        // in `_colors.scss` so even that flash is barely visible.
-        if let Some(cached) = read_cached_theme() {
-            theme_css_provider.load_from_string(&cached);
-        }
 
         style_manager().watch_style();
 
@@ -356,36 +307,18 @@ impl Component for StyleManagerModel {
                 self.user_css_provider.load_from_string(&css);
                 let _ = sender.output(QueueFrameRedraw);
             }
-            ReloadTheme(requested) => {
-                // Material You is opt-in and explicit (`theme: Wallpaper`).
-                // Everything else — including the default — is the Sanatana
-                // Linux scheme on Solid Glass, never a wallpaper-derived
-                // palette by accident.
-                if requested == Themes::Wallpaper {
-                    let source = source_path();
-                    if source.exists() {
-                        let matugen = config_manager().config().theme().matugen().get_untracked();
-                        sender.input(SetMatugenCssWithWallpaper(matugen));
-                    } else {
-                        self.theme_css_provider.load_from_string("");
-                    }
-                } else {
-                    let theme = Themes::SanatanaLinux;
-                    if let Some(static_theme) = static_theme(&theme, Some(build_mshell_matugen())) {
-                        sender.input(SetMatugenCssWithStaticTheme(static_theme));
-                    }
+            ReloadTheme(_requested) => {
+                // One house scheme: Sanatana Linux on Solid Glass. The
+                // palette never follows the wallpaper.
+                let theme = Themes::SanatanaLinux;
+                if let Some(static_theme) = static_theme(&theme, Some(build_mshell_matugen())) {
+                    sender.input(SetMatugenCssWithStaticTheme(static_theme));
                 }
                 let _ = sender.output(QueueFrameRedraw);
             }
             WallpaperRevisionChanged => {
-                // Only an explicit Material You profile recolours on
-                // wallpaper rotation; Sanatana is a fixed scheme.
-                if config_manager().config().theme().theme().get_untracked() == Themes::Wallpaper
-                    && source_path().exists()
-                {
-                    let matugen = config_manager().config().theme().matugen().get_untracked();
-                    sender.input(SetMatugenCssWithWallpaper(matugen));
-                }
+                // The Sanatana scheme is fixed; a new wallpaper changes
+                // nothing.
             }
             MatugenUpdate(_matugen) => {
                 // Always dark: the Sanatana palette is a dark scheme.
@@ -397,41 +330,11 @@ impl Component for StyleManagerModel {
                     sender.input(MatugenComplete(result));
                 });
             }
-            SetMatugenCssWithWallpaper(mut matugen) => {
-                // Auto polarity: derive Light/Dark from the wallpaper's
-                // average luminance (bright → Light, dark → Dark), overriding
-                // the configured `mode`. Decoded small, so cheap enough to do
-                // inline on a wallpaper change.
-                if matugen.auto_polarity
-                    && let Some(lum) = mshell_image::lut::average_luminance(&source_path())
-                {
-                    matugen.mode = if lum >= AUTO_POLARITY_THRESHOLD {
-                        MatugenMode::Light
-                    } else {
-                        MatugenMode::Dark
-                    };
-                }
-                // Propagate the *effective* light/dark to GTK apps (covers
-                // both the manual Mode and the auto-polarity resolution).
-                sync_gtk_appearance(matugen.mode == MatugenMode::Dark);
-                let theme_overrides = MatugenThemeCustomOnly {
-                    mshell: build_mshell_matugen(),
-                };
-                let sender = sender.clone();
-                apply_matugen_from_image_queued(
-                    source_path(),
-                    matugen,
-                    theme_overrides,
-                    move |result| {
-                        sender.input(MatugenComplete(result));
-                    },
-                );
-            }
             MatugenComplete(result) => match result {
                 Ok(css) => {
                     self.theme_css_provider.load_from_string(&css);
                     // Persist for next session's synchronous load —
-                    // see read_cached_theme in init(). Best-effort:
+                    // Best-effort:
                     // failures are logged at warn but don't affect
                     // the current session.
                     write_cached_theme(&css);
@@ -620,7 +523,7 @@ fn build_mshell_matugen() -> MShell {
 
 #[cfg(test)]
 mod tests {
-    use super::{restrict_to_owner, write_private_atomic};
+    use super::write_private_atomic;
     use std::os::unix::fs::PermissionsExt as _;
     use std::path::PathBuf;
 
@@ -656,19 +559,6 @@ mod tests {
         );
         assert_eq!(mode(&path), 0o600);
         assert_eq!(std::fs::read_to_string(&tmp).unwrap(), "stale");
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn existing_cache_is_tightened() {
-        let dir = scratch("tighten");
-        let path = dir.join("last_theme.css");
-        std::fs::write(&path, "x").unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
-        restrict_to_owner(&path);
-        assert_eq!(mode(&path), 0o600);
-        // Missing file: nothing to do, no panic.
-        restrict_to_owner(&dir.join("absent.css"));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
