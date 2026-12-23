@@ -17,7 +17,7 @@
 - mshell-crates/mshell-services/ and wayle-* wrappers — audio/network/bluetooth/battery/media
 
 ## For AI Agents
-- Bar frame invariants: `FrameSpacer` owns exclusive zone; `ReserveHeight { reserve, band, full }` drives band and reserve; hidden strips collapse to 1px so layer blur leaves no band; all-bar verbs act on every monitor frame.
+- Bar frame invariants: `FrameSpacer` owns exclusive zone; `ReserveHeight { reserve, band, full }` drives band and reserve; hidden strips collapse to a thin edge band so layer blur leaves no visible band; all-bar verbs act on every monitor frame.
 - SCSS changes are compiled by `mshell-style/build.rs`; use tokens only (`scripts/design-lint.sh`).
 - Respect `scripts/file-size-limits.txt`; split new code into owning submodule.
 

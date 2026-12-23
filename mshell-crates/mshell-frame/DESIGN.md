@@ -1394,7 +1394,7 @@ menus / dashboards / bar widgets are untouched. Don't reintroduce a bare
 - **Standalone surface** — `mdock_surface.rs`: a per-output layer-shell window
   (`namespace = "mdock"`) hosting the *same* `MandirDockModel` strip inside a
   `Revealer`. Three behaviours (`config.dock.behavior`): **Always** (visible,
-  `auto_exclusive_zone_enable`), **AutoHide** (hidden; a 1px
+  `auto_exclusive_zone_enable`), **AutoHide** (hidden; a thin
   `namespace = "mdock-trigger"` edge strip reveals it on pointer-enter, a
   `leave` controller hides it — hydock pattern; no exclusive zone), **Toggle**
   (hidden; `mshellctl dock toggle|show|hide` → `Dock*` D-Bus → `ShellInput::Dock*`
