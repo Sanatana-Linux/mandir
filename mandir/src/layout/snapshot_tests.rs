@@ -482,6 +482,10 @@ const ALL_LAYOUTS: &[LayoutId] = &[
     LayoutId::HStack,
     LayoutId::TopTile,
     LayoutId::CenterWorkH,
+    LayoutId::CornerTL,
+    LayoutId::CornerTR,
+    LayoutId::CornerBL,
+    LayoutId::CornerBR,
     LayoutId::Overview,
 ];
 
@@ -535,6 +539,10 @@ fn arrange_dispatcher_matches_direct_call_all_layouts() {
             LayoutId::HStack => hstack(&ctx),
             LayoutId::TopTile => top_tile(&ctx),
             LayoutId::CenterWorkH => centerwork_h(&ctx),
+            LayoutId::CornerTL => tile_tl(&ctx),
+            LayoutId::CornerTR => tile_tr(&ctx),
+            LayoutId::CornerBL => tile_bl(&ctx),
+            LayoutId::CornerBR => tile_br(&ctx),
             LayoutId::Overview => monocle(&ctx),
             LayoutId::Floating | LayoutId::Mosaic => {
                 unreachable!("Floating / Mosaic are filtered out of the test loop earlier")

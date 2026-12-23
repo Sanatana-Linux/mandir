@@ -204,7 +204,7 @@ scripts. The whole shell recolours itself from your wallpaper.
 
 <div class="grid" markdown>
 
-![Tiling layouts — 22 layouts, remembered per workspace](assets/layout.webp){ loading=lazy }
+![Tiling layouts — 26 layouts, remembered per workspace](assets/layout.webp){ loading=lazy }
 
 ![System monitor — CPU, memory, and the top processes](assets/cpu.webp){ loading=lazy }
 

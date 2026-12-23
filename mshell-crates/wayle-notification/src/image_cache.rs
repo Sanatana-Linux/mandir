@@ -37,35 +37,7 @@ fn cache_image_data(
     data: &[u8],
 ) -> Option<String> {
     let color_type = png_color_type(bits_per_sample, channels)?;
-
-    // width / height / rowstride / data all come straight from an untrusted
-    // `image-data` D-Bus hint — any app on the session bus can send a
-    // crafted one. Reject degenerate geometry before it reaches
-    // strip_rowstride_padding, whose `data.chunks(rowstride)` panics on
-    // rowstride == 0 and whose `channels * width` can overflow i32. Either
-    // would take down the whole notification daemon thread — a remote DoS
-    // from any unprivileged process.
-    if width <= 0 || height <= 0 || rowstride <= 0 {
-        warn!(
-            width,
-            height, rowstride, "invalid image-data geometry, skipping cache"
-        );
-        return None;
-    }
-    let Some(row_bytes) = channels.checked_mul(width).filter(|rb| *rb > 0) else {
-        warn!(
-            width,
-            channels, "image-data row size overflow, skipping cache"
-        );
-        return None;
-    };
-    if rowstride < row_bytes {
-        warn!(
-            rowstride,
-            row_bytes, "image-data rowstride smaller than one row, skipping cache"
-        );
-        return None;
-    }
+    validated_row_bytes(width, height, rowstride, channels)?;
 
     let dir = cache_dir();
     let path = dir.join(format!("{}.png", content_hash(data)));
@@ -90,6 +62,39 @@ fn cache_image_data(
 
     debug!(path = %path.display(), "cached notification image");
     Some(path_to_string(&path))
+}
+
+/// Reject degenerate geometry from an untrusted `image-data` hint.
+///
+/// width / height / rowstride / data all come straight from the D-Bus
+/// hint, which any app on the session bus can craft. They must be sane
+/// before reaching [`strip_rowstride_padding`], whose `data.chunks(rowstride)`
+/// panics on rowstride == 0 and whose `channels * width` can overflow i32.
+/// Either would take down the whole notification daemon thread, a remote DoS
+/// from any unprivileged process. Returns the byte width of one row.
+fn validated_row_bytes(width: i32, height: i32, rowstride: i32, channels: i32) -> Option<i32> {
+    if width <= 0 || height <= 0 || rowstride <= 0 {
+        warn!(
+            width,
+            height, rowstride, "invalid image-data geometry, skipping cache"
+        );
+        return None;
+    }
+    let Some(row_bytes) = channels.checked_mul(width).filter(|rb| *rb > 0) else {
+        warn!(
+            width,
+            channels, "image-data row size overflow, skipping cache"
+        );
+        return None;
+    };
+    if rowstride < row_bytes {
+        warn!(
+            rowstride,
+            row_bytes, "image-data rowstride smaller than one row, skipping cache"
+        );
+        return None;
+    }
+    Some(row_bytes)
 }
 
 fn png_color_type(bits_per_sample: i32, channels: i32) -> Option<ColorType> {

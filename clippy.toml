@@ -11,3 +11,8 @@ ignore-interior-mutability = [
     "wayland_server::backend::ClientId",
     "wayland_server::backend::ObjectId",
 ]
+
+# Tests assert on fixtures and setups; an `expect` there documents the
+# assumption instead of obscuring the test body with match arms.
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true

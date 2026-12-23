@@ -1077,6 +1077,106 @@ pub fn top_tile(ctx: &ArrangeCtx) -> ArrangeResult {
     out
 }
 
+/// Which corner the master area sits in for [`corner_tile`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MasterCorner {
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
+/// Master box in one corner, slaves filling the remaining L: a full-height
+/// column beside the master plus a band under (or over) it. Half the slaves
+/// (rounded up) go in the column, the rest in the band.
+pub fn corner_tile(ctx: &ArrangeCtx, corner: MasterCorner) -> ArrangeResult {
+    let n = ctx.tiled.len();
+    if n == 0 {
+        return vec![];
+    }
+    let a = inner_area(ctx);
+    let g = ctx.gaps;
+    let nm = (ctx.nmaster as usize).min(n);
+    let stack = n - nm;
+
+    let mw = if stack > 0 {
+        ((a.width as f32 * ctx.mfact) as i32).clamp(1, a.width)
+    } else {
+        a.width
+    };
+    let mh = if stack > 0 {
+        ((a.height as f32 * ctx.mfact) as i32).clamp(1, a.height)
+    } else {
+        a.height
+    };
+    let (mx, my) = match corner {
+        MasterCorner::TopLeft => (a.x, a.y),
+        MasterCorner::TopRight => (a.x + a.width - mw, a.y),
+        MasterCorner::BottomLeft => (a.x, a.y + a.height - mh),
+        MasterCorner::BottomRight => (a.x + a.width - mw, a.y + a.height - mh),
+    };
+
+    let mut out = Vec::with_capacity(n);
+    stack_evenly(&ctx.tiled[..nm], mx, my, mw, mh, g.gappiv, &mut out);
+    if stack == 0 {
+        return out;
+    }
+
+    let left = matches!(corner, MasterCorner::TopLeft | MasterCorner::BottomLeft);
+    let top = matches!(corner, MasterCorner::TopLeft | MasterCorner::TopRight);
+    let col = Rect::new(
+        if left { a.x + mw + g.gappih } else { a.x },
+        a.y,
+        (a.width - mw - g.gappih).max(1),
+        a.height,
+    );
+    let band = Rect::new(
+        if left { a.x } else { a.x + a.width - mw },
+        if top { a.y + mh + g.gappiv } else { a.y },
+        mw,
+        (a.height - mh - g.gappiv).max(1),
+    );
+
+    let in_col = stack.div_ceil(2);
+    stack_evenly(
+        &ctx.tiled[nm..nm + in_col],
+        col.x,
+        col.y,
+        col.width,
+        col.height,
+        g.gappiv,
+        &mut out,
+    );
+    if stack > in_col {
+        stack_evenly(
+            &ctx.tiled[nm + in_col..],
+            band.x,
+            band.y,
+            band.width,
+            band.height,
+            g.gappiv,
+            &mut out,
+        );
+    }
+    out
+}
+
+pub fn tile_tl(ctx: &ArrangeCtx) -> ArrangeResult {
+    corner_tile(ctx, MasterCorner::TopLeft)
+}
+
+pub fn tile_tr(ctx: &ArrangeCtx) -> ArrangeResult {
+    corner_tile(ctx, MasterCorner::TopRight)
+}
+
+pub fn tile_bl(ctx: &ArrangeCtx) -> ArrangeResult {
+    corner_tile(ctx, MasterCorner::BottomLeft)
+}
+
+pub fn tile_br(ctx: &ArrangeCtx) -> ArrangeResult {
+    corner_tile(ctx, MasterCorner::BottomRight)
+}
+
 pub fn thrizen(ctx: &ArrangeCtx) -> ArrangeResult {
     let n = ctx.tiled.len();
     if n == 0 {
@@ -1399,6 +1499,10 @@ pub fn arrange(layout: LayoutId, ctx: &ArrangeCtx) -> ArrangeResult {
         LayoutId::HStack => hstack(ctx),
         LayoutId::TopTile => top_tile(ctx),
         LayoutId::CenterWorkH => centerwork_h(ctx),
+        LayoutId::CornerTL => tile_tl(ctx),
+        LayoutId::CornerTR => tile_tr(ctx),
+        LayoutId::CornerBL => tile_bl(ctx),
+        LayoutId::CornerBR => tile_br(ctx),
         LayoutId::Overview => monocle(ctx), // overview handled elsewhere
     }
 }
