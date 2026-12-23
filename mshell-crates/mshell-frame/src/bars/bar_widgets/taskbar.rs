@@ -122,16 +122,11 @@ impl TaskbarModel {
             self.row.append(&b);
         }
 
+        // Every client gets a button, on any workspace: a click goes through
+        // `focuswindowid`, which switches to the window's workspace, restores
+        // it from minimize, activates its tab in a group and raises it.
         let clients = mandir_service().clients.get();
-        let shown: Vec<&std::sync::Arc<Client>> = clients
-            .iter()
-            .filter(|c| {
-                !c.hidden.get()
-                    && c.mapped.get()
-                    && masks.active_mask & (1u32 << (c.workspace.get().id.max(1) - 1) as u32) != 0
-            })
-            .collect();
-        for c in shown {
+        for c in clients.iter() {
             self.row.append(&task_button(c));
         }
     }
@@ -141,6 +136,9 @@ impl TaskbarModel {
 fn task_button(client: &Client) -> gtk::Button {
     let b = gtk::Button::new();
     b.add_css_class("taskbar-task");
+    if client.hidden.get() {
+        b.add_css_class("taskbar-task-hidden");
+    }
     let hb = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     let class = client.class.get();
     let icon = match find_app_info(&class).and_then(|app| app.icon()) {
