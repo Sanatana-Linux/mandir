@@ -52,6 +52,21 @@ impl MandirState {
             .collect()
     }
 
+    /// True when two clients share one slot as a stack (tabbed group or a
+    /// deck / mstab stack): same monitor, tag set and geometry, both tiled.
+    /// Pointer-driven focus must never flip between them.
+    pub fn same_stack(&self, a: usize, b: usize) -> bool {
+        let (Some(a), Some(b)) = (self.clients.get(a), self.clients.get(b)) else {
+            return false;
+        };
+        a.monitor == b.monitor
+            && a.tags == b.tags
+            && a.geom == b.geom
+            && !a.is_floating
+            && !b.is_floating
+            && a.geom.width > 0
+    }
+
     /// Ordered member indices of a group, in `clients` order (stable
     /// tab order). Empty when `gid` has no members.
     fn group_members(&self, gid: u32) -> Vec<usize> {

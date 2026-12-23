@@ -221,9 +221,19 @@ fn apply_sloppy_focus(state: &mut MandirState, target: Option<&FocusTarget>) {
     let Some(FocusTarget::Window(window)) = target else {
         return;
     };
-    // Already focused? skip.
+    let target_idx = state.clients.iter().position(|c| c.window == *window);
     if let Some(idx) = state.focused_client_idx() {
+        // Already focused? skip.
         if state.clients[idx].window == *window {
+            return;
+        }
+        // Stack siblings (a tabbed group or deck/mstab stack) share one
+        // rect: the pointer cannot tell them apart, so crossing it must
+        // not undo a switch made by keybind or tab click. The stack is
+        // switched deliberately, not by hovering.
+        if let Some(t) = target_idx
+            && state.same_stack(idx, t)
+        {
             return;
         }
     }

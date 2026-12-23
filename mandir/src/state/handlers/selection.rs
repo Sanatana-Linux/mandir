@@ -62,7 +62,52 @@ impl DataDeviceHandler for MandirState {
         &mut self.protocols.data_device
     }
 }
-impl WaylandDndGrabHandler for MandirState {}
+impl WaylandDndGrabHandler for MandirState {
+    /// Start the drag'n'drop grab. Smithay's default is to CANCEL the
+    /// source, which silently kills every drag between apps; the grab is
+    /// what routes motion to the hovered target, offers the mime types and
+    /// performs the drop.
+    fn dnd_requested<S: smithay::input::dnd::Source>(
+        &mut self,
+        source: S,
+        _icon: Option<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface>,
+        seat: Seat<Self>,
+        serial: smithay::utils::Serial,
+        type_: smithay::input::dnd::GrabType,
+    ) {
+        use smithay::input::dnd::{DnDGrab, GrabType};
+        use smithay::input::pointer::Focus;
+
+        match type_ {
+            GrabType::Pointer => {
+                let Some(pointer) = seat.get_pointer() else {
+                    source.cancel();
+                    return;
+                };
+                let Some(start_data) = pointer.grab_start_data() else {
+                    source.cancel();
+                    return;
+                };
+                let grab =
+                    DnDGrab::new_pointer(&self.display_handle, start_data, source, seat.clone());
+                pointer.set_grab(self, grab, serial, Focus::Keep);
+            }
+            GrabType::Touch => {
+                let Some(touch) = seat.get_touch() else {
+                    source.cancel();
+                    return;
+                };
+                let Some(start_data) = touch.grab_start_data() else {
+                    source.cancel();
+                    return;
+                };
+                let grab =
+                    DnDGrab::new_touch(&self.display_handle, start_data, source, seat.clone());
+                touch.set_grab(self, grab, serial);
+            }
+        }
+    }
+}
 impl DndGrabHandler for MandirState {}
 
 impl PrimarySelectionHandler for MandirState {
