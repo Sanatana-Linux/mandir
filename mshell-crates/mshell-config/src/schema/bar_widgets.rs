@@ -170,6 +170,9 @@ pub enum BarWidget {
     Screenshot,
     Shutdown,
     Tray,
+    /// Awesome-style taskbar: workspace tabs + one button per window on the
+    /// current tag, centred. Click a tag to view it, a window to focus it.
+    Taskbar,
     VpnIndicator,
     Wallpaper,
     Weather,
@@ -255,6 +258,7 @@ impl BarWidget {
             BarWidget::Screenshot => "Screenshot",
             BarWidget::Shutdown => "Shutdown",
             BarWidget::Tray => "Tray",
+            BarWidget::Taskbar => "Taskbar",
             BarWidget::VpnIndicator => "VPN Indicator",
             BarWidget::Wallpaper => "Wallpaper",
             BarWidget::Weather => "Weather",
@@ -327,6 +331,7 @@ impl BarWidget {
             BarWidget::Screenshot,
             BarWidget::Shutdown,
             BarWidget::Tray,
+            BarWidget::Taskbar,
             BarWidget::VpnIndicator,
             BarWidget::Wallpaper,
             BarWidget::Weather,

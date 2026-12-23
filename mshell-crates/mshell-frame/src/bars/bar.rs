@@ -1627,6 +1627,13 @@ impl BarModel {
                         }),
                 )
             }
+            BarWidget::Taskbar => Box::new(
+                crate::bars::bar_widgets::taskbar::TaskbarModel::builder()
+                    .launch(crate::bars::bar_widgets::taskbar::TaskbarInit {
+                        monitor: monitor.to_string(),
+                    })
+                    .detach(),
+            ),
             BarWidget::Wallpaper => Box::new(
                 WallpaperModel::builder()
                     .launch(WallpaperInit { orientation })

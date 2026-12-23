@@ -98,6 +98,7 @@ parameter and use YAML tag syntax:
 | `Keymode` | Keymode | mandir's active keymode (`setkeymode`, e.g. `resize`). Hidden in the default keymode; click returns to it. Settings → Toasts → Keymode (`toasts.keymode`, off by default) adds a toast on every change. |
 | `Privacy` | Privacy | Lights up while the mic, camera, or screen is in use; click shows a per-sensor access log. |
 | `RecordingIndicator` | Recording Indicator | Lights up while a screen recording is in progress; click stops the recording. |
+| `Taskbar` | Taskbar | Awesome-style taskbar, centred in the bar: workspace tabs (1–9) followed by one button per window on the current tag, each with the app icon and its elided title. Click a tag to view it (`viewon` on that output), click a window to focus it (`focuswindowid`). |
 | `Tray` | System Tray | StatusNotifierItem tray icons for apps that publish one. |
 | `Notifications` | Notifications | Bell pill with unread count; click opens the notification center (history + Do Not Disturb). |
 

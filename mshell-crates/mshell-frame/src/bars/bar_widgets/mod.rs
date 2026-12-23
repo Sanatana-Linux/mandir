@@ -59,6 +59,7 @@ pub(crate) mod storage;
 pub(crate) mod sysstat;
 pub(crate) mod system_tray;
 pub(crate) mod system_tray_item;
+pub(crate) mod taskbar;
 pub(crate) mod translate;
 pub(crate) mod ufw;
 pub(crate) mod usb;
