@@ -607,6 +607,9 @@ pub struct MandirState {
     pub lock_keys: LockKeys,
     pub enable_gaps: bool,
     pub cursor_status: CursorImageStatus,
+    /// The drag'n'drop icon surface the client requested, drawn under the
+    /// cursor during a drag and cleared when the grab ends.
+    pub dnd_icon: Option<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface>,
     pub cursor_manager: CursorManager,
     /// Animation tick pacing (see [`crate::animation::animation_tick_due`]):
     /// set by every present (`send_frame_callbacks`), cleared by the tick.
@@ -887,6 +890,7 @@ impl MandirState {
             next_render_retry_id: 0,
             enable_gaps: config.enable_gaps,
             cursor_status: CursorImageStatus::default_named(),
+            dnd_icon: None,
             cursor_manager: CursorManager::for_config(&config),
             animation_presented_since_tick: false,
             animating_at_last_tick: false,

@@ -2,6 +2,7 @@
 //! or drag icon) pushed on top of a frame.
 
 use super::*;
+use smithay::utils::IsAlive;
 
 /// Build just the cursor sprite render elements for a given output
 /// without any of the surrounding scene (no clients, no layers, no
@@ -113,6 +114,25 @@ pub(super) fn push_cursor_elements(
             {
                 elements.push(MandirRenderElement::Cursor(cursor_elem));
             }
+        }
+    }
+
+    // The drag'n'drop icon (if the client offered one) rides just below the
+    // pointer, offset so it doesn't hide the cursor itself.
+    if let Some(icon) = &state.dnd_icon
+        && icon.alive()
+    {
+        let icon_pos = (ptr_pos + Point::<f64, Logical>::from((12.0, 12.0)))
+            .to_physical_precise_round::<f64, i32>(output_scale);
+        for e in render_elements_from_surface_tree(
+            renderer,
+            icon,
+            icon_pos,
+            output_scale,
+            1.0f32,
+            Kind::Unspecified,
+        ) {
+            elements.push(MandirRenderElement::WaylandSurface(e));
         }
     }
 }

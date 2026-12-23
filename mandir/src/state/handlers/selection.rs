@@ -70,13 +70,15 @@ impl WaylandDndGrabHandler for MandirState {
     fn dnd_requested<S: smithay::input::dnd::Source>(
         &mut self,
         source: S,
-        _icon: Option<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface>,
+        icon: Option<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface>,
         seat: Seat<Self>,
         serial: smithay::utils::Serial,
         type_: smithay::input::dnd::GrabType,
     ) {
         use smithay::input::dnd::{DnDGrab, GrabType};
         use smithay::input::pointer::Focus;
+
+        self.dnd_icon = icon;
 
         match type_ {
             GrabType::Pointer => {
@@ -108,7 +110,27 @@ impl WaylandDndGrabHandler for MandirState {
         }
     }
 }
-impl DndGrabHandler for MandirState {}
+impl DndGrabHandler for MandirState {
+    /// The drop ended: the icon has no reason to stay on screen.
+    fn dropped(
+        &mut self,
+        _target: Option<smithay::input::dnd::DndTarget<'_, Self>>,
+        _validated: bool,
+        _seat: Seat<Self>,
+        _location: smithay::utils::Point<f64, smithay::utils::Logical>,
+    ) {
+        self.dnd_icon = None;
+    }
+
+    /// The grab was cancelled (source died, seat reset): same cleanup.
+    fn cancelled(
+        &mut self,
+        _seat: Seat<Self>,
+        _location: smithay::utils::Point<f64, smithay::utils::Logical>,
+    ) {
+        self.dnd_icon = None;
+    }
+}
 
 impl PrimarySelectionHandler for MandirState {
     fn primary_selection_state(&mut self) -> &mut PrimarySelectionState {
