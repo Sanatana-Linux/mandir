@@ -1,5 +1,6 @@
 //! Custom render elements (shader-based) used by mandir's renderer.
 
+pub mod app_icon;
 pub mod blur;
 pub mod clipped_surface;
 pub mod config_error_overlay;

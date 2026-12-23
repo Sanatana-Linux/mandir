@@ -124,7 +124,31 @@ fn push_group_tabs(
         let phys_h = (chip.rect.height as f64) * output_scale;
         let text_h = (phys_h * 0.6).round() as i32;
         let pad_x = (phys_h * 0.3).round();
-        let max_w = (phys_w - 2.0 * pad_x).round() as i32;
+        // Icon on the leading edge of the chip, then the title.
+        let mut text_x = phys_x + pad_x;
+        let mut max_w = (phys_w - 2.0 * pad_x).round() as i32;
+        if text_h > 2 {
+            let icon_size = text_h;
+            if let Some(icon) = crate::render::app_icon::icon_element(
+                renderer,
+                &c.app_id,
+                state
+                    .clients
+                    .get(chip.client_idx)
+                    .and_then(|m| m.window.wl_surface())
+                    .map(|s| state.decoration_element_id(&s, DecorationKind::GroupTabIcon))
+                    .unwrap_or_else(smithay::backend::renderer::element::Id::new),
+                smithay::utils::Point::<f64, smithay::utils::Physical>::from((
+                    phys_x + pad_x,
+                    phys_y + ((phys_h - icon_size as f64) / 2.0).max(0.0),
+                )),
+                icon_size,
+            ) {
+                elements.push(MandirRenderElement::Wallpaper(icon));
+                text_x += icon_size as f64 + pad_x;
+                max_w -= icon_size + pad_x as i32;
+            }
+        }
         if text_h <= 2 || max_w <= 2 {
             continue;
         }
@@ -143,8 +167,7 @@ fn push_group_tabs(
         // Vertically centre the (≈1.2×text_h tall) label within the chip.
         let label_h = (text_h as f64) * 1.2;
         let pos_y = phys_y + ((phys_h - label_h) / 2.0).max(0.0);
-        let pos =
-            smithay::utils::Point::<f64, smithay::utils::Physical>::from((phys_x + pad_x, pos_y));
+        let pos = smithay::utils::Point::<f64, smithay::utils::Physical>::from((text_x, pos_y));
         if let Some(el) =
             crate::render::text::label_element(renderer, label, text_h, max_w, rgb, pos)
         {

@@ -1172,6 +1172,7 @@ impl MandirState {
             DecorationKind::Blur => ids.blur.clone(),
             DecorationKind::Dim => ids.dim.clone(),
             DecorationKind::GroupChip => ids.group_chip.clone(),
+            DecorationKind::GroupTabIcon => ids.group_tab_icon.clone(),
         }
     }
 
@@ -1206,6 +1207,8 @@ pub enum DecorationKind {
     Dim,
     /// The surface's own chip in its group's tab strip.
     GroupChip,
+    /// The app icon drawn inside that chip.
+    GroupTabIcon,
 }
 
 /// Per-surface stable render-element ids (see
@@ -1216,6 +1219,8 @@ pub struct DecorationIds {
     pub dim: smithay::backend::renderer::element::Id,
     /// The surface's own chip in its group's tab strip.
     pub group_chip: smithay::backend::renderer::element::Id,
+    /// The app icon drawn inside that chip.
+    pub group_tab_icon: smithay::backend::renderer::element::Id,
 }
 
 impl DecorationIds {
@@ -1226,6 +1231,7 @@ impl DecorationIds {
             blur: Id::new(),
             dim: Id::new(),
             group_chip: Id::new(),
+            group_tab_icon: Id::new(),
         }
     }
 }
