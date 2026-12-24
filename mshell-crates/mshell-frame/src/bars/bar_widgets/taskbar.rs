@@ -1,24 +1,35 @@
-//! Awesome-style taskbar: one button per workspace, each holding the icons
-//! of that workspace's windows on the left and the workspace number after
-//! them, centred in the bar.
+//! Awesome-style taskbar: one button per workspace, the workspace number on
+//! the left and the icons of that workspace's windows on THIS output after
+//! it, centred in the bar. Tags are shared across outputs, windows are not:
+//! a window on tag 1 of eDP-1 is not listed on HDMI's tag 1. Tucked-away
+//! scratchpads are left out; they pop up over everything when toggled.
 //!
-//! Clicking the number dispatches `viewon <monitor> <mask>` (each output
-//! keeps its own tagset); clicking a window icon dispatches
-//! `focuswindowid <id>`, the same race-free path the dock uses, and
-//! right-clicking it opens the dock's client context menu.
+//! Clicking the number dispatches `viewon <monitor> <mask>`; clicking a
+//! window icon dispatches `focuswindowid <id>`, the same race-free path the
+//! dock uses, and right-clicking it opens the dock's client context menu.
+//! That menu is parented to the taskbar root, not the icon: as a child of
+//! the icon, the icon's own click gesture claimed the menu-item clicks (so
+//! no item ever activated) and every rebuild destroyed the open menu.
+//! Icons resolve like the dock's: per-app override, terminal icon for a
+//! terminal with a synthetic class, else the configured `app_icon_theme`.
 
 use crate::bars::bar::{BarInput, BarType};
 use crate::bars::bar_widgets::mandir_dock_item::{
     add_app_actions_to_menu, add_close_focused_to_menu, add_launch_to_menu,
     add_move_focused_client_to_menu, add_quit_to_menu, add_window_details_to_menu,
+    apply_override_icon, dock_icon_override,
 };
 use futures::StreamExt;
 use gio_unix::DesktopAppInfo;
 use mshell_cache::pinned_apps::{PinnedApp, pin_app, pinned_apps_store, unpin_app};
+use mshell_config::config_manager::config_manager;
+use mshell_config::schema::config::{ConfigStoreFields, IconsStoreFields, ThemeStoreFields};
 use mshell_mandir_client::{Address, Client};
 use mshell_services::mandir_service;
+use mshell_utils::app_icon::app_icon::{set_icon, set_terminal_icon};
 use mshell_utils::app_info::find_app_info;
 use mshell_utils::strings::truncate_string;
+use reactive_graph::traits::GetUntracked;
 use reactive_graph::traits::ReadUntracked;
 use relm4::gtk::gio;
 use relm4::{Component, ComponentParts, ComponentSender, gtk, gtk::prelude::*};
@@ -29,6 +40,8 @@ pub(crate) struct TaskbarModel {
     monitor: String,
     bar_type: BarType,
     bar_sender: Option<ComponentSender<crate::bars::bar::BarModel>>,
+    /// Survives rebuilds; the client context menu is parented here.
+    root: gtk::Box,
     row: gtk::Box,
 }
 
@@ -77,6 +90,7 @@ impl Component for TaskbarModel {
             monitor: params.monitor,
             bar_type: params.bar_type,
             bar_sender: params.bar_sender,
+            root: root.clone(),
             row: widgets.row.clone(),
         };
         model.rebuild();
@@ -84,12 +98,16 @@ impl Component for TaskbarModel {
         let service = mandir_service();
         let mut clients = service.clients.watch();
         let mut tags = service.monitor_tags.watch();
+        // Showing / tucking a scratchpad changes no Client field the taskbar
+        // reads (hidden stays true either way), so watch the chips too.
+        let mut scratchpads = service.scratchpads.watch();
         let sender = sender.clone();
         relm4::spawn_local(async move {
             loop {
                 tokio::select! {
                     c = clients.next() => if c.is_none() { break },
                     t = tags.next() => if t.is_none() { break },
+                    s = scratchpads.next() => if s.is_none() { break },
                 }
                 let _ = sender.input_sender().send(TaskbarInput::Rebuild);
             }
@@ -112,9 +130,18 @@ impl TaskbarModel {
         }
 
         let masks = crate::bars::bar_widgets::mandir_tags::monitor_tag_state(&self.monitor);
-        // One button per workspace: its clients' icons on the left, then the
-        // workspace number (awesome's taglist with clients attached).
+        // One button per workspace: the workspace number, then the icons of
+        // its clients on this output (awesome's taglist with clients).
         let clients = mandir_service().clients.get();
+        let monitor_key = (!self.monitor.trim().is_empty())
+            .then(|| mshell_mandir_client::state_json::monitor_id(&self.monitor));
+        let tucked: Vec<u64> = mandir_service()
+            .scratchpads
+            .get()
+            .iter()
+            .filter(|s| !s.shown)
+            .map(|s| s.id)
+            .collect();
         for id in 1..=TAGS {
             let bit = 1u32 << (id - 1) as u32;
             let b = gtk::Button::new();
@@ -128,11 +155,25 @@ impl TaskbarModel {
                 b.add_css_class("taskbar-tag-urgent");
             }
             let content = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-            for c in clients.iter().filter(|c| c.workspace.get().id == id) {
-                content.append(&client_icon(c, self.bar_type, self.bar_sender.clone()));
-            }
             let number = gtk::Label::new(Some(&id.to_string()));
             content.append(&number);
+            for c in clients.iter().filter(|c| {
+                listed_on_tag(
+                    c.workspace.get().id,
+                    c.monitor.get(),
+                    c.address.get().mandir_id(),
+                    id,
+                    monitor_key,
+                    &tucked,
+                )
+            }) {
+                content.append(&client_icon(
+                    c,
+                    self.bar_type,
+                    self.bar_sender.clone(),
+                    &self.root,
+                ));
+            }
             b.set_child(Some(&content));
 
             let monitor = self.monitor.clone();
@@ -157,16 +198,11 @@ fn client_icon(
     client: &Client,
     bar_type: BarType,
     bar_sender: Option<ComponentSender<crate::bars::bar::BarModel>>,
+    root: &gtk::Box,
 ) -> gtk::Image {
     let class = client.class.get();
-    let image = match find_app_info(&class).and_then(|app| app.icon()) {
-        Some(gicon) => gtk::Image::from_gicon(&gicon),
-        None => gtk::Image::from_icon_name(if class.trim().is_empty() {
-            "application-x-executable-symbolic"
-        } else {
-            &class
-        }),
-    };
+    let image = gtk::Image::new();
+    apply_client_icon(&image, &class, client.is_term.get());
     image.add_css_class("taskbar-task");
     if client.hidden.get() {
         image.add_css_class("taskbar-task-hidden");
@@ -189,20 +225,115 @@ fn client_icon(
     let right = gtk::GestureClick::new();
     right.set_button(gtk::gdk::BUTTON_SECONDARY);
     let weak = image.downgrade();
+    let weak_root = root.downgrade();
     right.connect_released(move |g, _, _, _| {
         g.set_state(gtk::EventSequenceState::Claimed);
-        if let Some(image) = weak.upgrade() {
-            show_client_menu(&image, &class, &address, bar_type, bar_sender.clone());
+        if let (Some(image), Some(root)) = (weak.upgrade(), weak_root.upgrade()) {
+            show_client_menu(
+                &image,
+                &root,
+                &class,
+                &address,
+                bar_type,
+                bar_sender.clone(),
+            );
         }
     });
     image.add_controller(right);
     image
 }
 
+/// Whether a client belongs on workspace button `tag` of this bar: same
+/// tag, same output (when the bar knows its output), and not a tucked-away
+/// scratchpad. Pure so the rule is testable without GTK.
+fn listed_on_tag(
+    client_tag: i64,
+    client_monitor: i64,
+    client_id: Option<u64>,
+    tag: i64,
+    monitor_key: Option<i64>,
+    tucked: &[u64],
+) -> bool {
+    client_tag == tag
+        && monitor_key.is_none_or(|m| m == client_monitor)
+        && !client_id.is_some_and(|id| tucked.contains(&id))
+}
+
+/// Resolve a client's icon the way the dock does, through the configured
+/// `app_icon_theme` index. The old `Image::from_gicon` went through GTK's
+/// default theme, which lacks `kitty`, so terminals fell back to the
+/// generic glyph.
+fn apply_client_icon(image: &gtk::Image, class: &str, is_term: bool) {
+    let theme = config_manager()
+        .config()
+        .theme()
+        .icons()
+        .app_icon_theme()
+        .get_untracked();
+    if let Some(icon) = dock_icon_override(class) {
+        apply_override_icon(image, &icon, &theme);
+        return;
+    }
+    let color_theme = config_manager().config().theme().theme().get_untracked();
+    let filter = config_manager()
+        .config()
+        .theme()
+        .icons()
+        .apply_theme_filter()
+        .get_untracked();
+    let filter_strength = config_manager()
+        .config()
+        .theme()
+        .icons()
+        .filter_strength()
+        .get_untracked()
+        .get();
+    let mono = config_manager()
+        .config()
+        .theme()
+        .icons()
+        .monochrome_strength()
+        .get_untracked()
+        .get();
+    let contrast = config_manager()
+        .config()
+        .theme()
+        .icons()
+        .contrast_strength()
+        .get_untracked()
+        .get();
+    let app_info = find_app_info(class);
+    let terminal = is_term || class.to_ascii_lowercase().contains("terminal");
+    if app_info.is_none() && terminal {
+        set_terminal_icon(
+            image,
+            theme,
+            &color_theme,
+            filter,
+            filter_strength,
+            mono,
+            contrast,
+        );
+    } else {
+        set_icon(
+            &app_info,
+            &Some(class.to_string()),
+            image,
+            theme,
+            &color_theme,
+            filter,
+            filter_strength,
+            mono,
+            contrast,
+        );
+    }
+}
+
 /// Pop up the same context menu the dock item builds for an app class,
 /// anchored to the clicked task icon.
 fn show_client_menu(
-    parent: &gtk::Image,
+    anchor: &gtk::Image,
+    root: &gtk::Box,
     class: &str,
     address: &Address,
     bar_type: BarType,
@@ -279,7 +410,17 @@ fn show_client_menu(
         BarType::Bottom => gtk::PositionType::Top,
     });
     popover.insert_action_group("main", Some(&action_group));
-    popover.set_parent(parent);
+    // Parent to the taskbar root (survives rebuilds, outside the icon's
+    // click gesture) and point at the clicked icon.
+    popover.set_parent(root);
+    if let Some(b) = anchor.compute_bounds(root) {
+        popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(
+            b.x() as i32,
+            b.y() as i32,
+            b.width() as i32,
+            b.height() as i32,
+        )));
+    }
     if let Some(bar) = bar_sender {
         bar.input(BarInput::SetPopupHeld(true));
         popover.connect_closed(move |p| {
@@ -290,4 +431,24 @@ fn show_client_menu(
         popover.connect_closed(gtk::PopoverMenu::unparent);
     }
     popover.popup();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::listed_on_tag;
+
+    #[test]
+    fn clients_are_listed_per_output_and_tucked_scratchpads_are_not() {
+        let (edp, hdmi) = (11, 22);
+        // Same tag, this output.
+        assert!(listed_on_tag(1, edp, Some(5), 1, Some(edp), &[]));
+        // Same tag, other output: not listed on this bar.
+        assert!(!listed_on_tag(1, edp, Some(5), 1, Some(hdmi), &[]));
+        // Other tag.
+        assert!(!listed_on_tag(2, edp, Some(5), 1, Some(edp), &[]));
+        // Tucked-away scratchpad.
+        assert!(!listed_on_tag(1, edp, Some(7), 1, Some(edp), &[7]));
+        // A bar without a known output lists every output's windows.
+        assert!(listed_on_tag(1, hdmi, Some(5), 1, None, &[]));
+    }
 }

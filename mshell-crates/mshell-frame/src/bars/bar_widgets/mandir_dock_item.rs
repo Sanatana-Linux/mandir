@@ -999,7 +999,7 @@ pub(crate) fn add_window_details_to_menu(
 
 /// Per-app icon override for `class` from `dock.icon_overrides`
 /// (case-insensitive). `None` when there's no non-empty match.
-fn dock_icon_override(class: &str) -> Option<String> {
+pub(crate) fn dock_icon_override(class: &str) -> Option<String> {
     config_manager()
         .config()
         .dock()
@@ -1013,7 +1013,7 @@ fn dock_icon_override(class: &str) -> Option<String> {
 
 /// Apply an override icon: a `file://` URI or absolute / `~/` path loads from
 /// file; anything else is treated as a themed icon name.
-fn apply_override_icon(image: &gtk::Image, icon: &str, app_icon_theme: &str) {
+pub(crate) fn apply_override_icon(image: &gtk::Image, icon: &str, app_icon_theme: &str) {
     let icon = icon.trim();
     if let Some(path) = icon.strip_prefix("file://") {
         image.set_from_file(Some(path));
