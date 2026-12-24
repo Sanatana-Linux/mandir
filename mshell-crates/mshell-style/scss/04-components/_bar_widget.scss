@@ -392,3 +392,19 @@
 .bar.islands .bar-pill-std .mandir-tags-bar-widget {
     background-color: transparent;
 }
+
+// Box-wrapped pills (power, audio, network, cpu, host monitor, ...) put
+// their click target in a Button that carries only `.ok-button-flat`, which
+// has no primitive of its own. The GTK theme's button styling (fill,
+// gradient, border, hover) therefore painted a second, smaller button inside
+// the pill, and the hover landed on that inner one. The lock pill looked
+// right because its inner button is `.ok-button-surface`, whose mixin starts
+// with `all: unset`. Reset the flat inner buttons the same way so the pill
+// root is the only surface and the only hover.
+.bar .bar-pill-std button.ok-button-flat,
+.bar .bar-pill-std button.ok-button-flat:hover,
+.bar .bar-pill-std button.ok-button-flat:active,
+.bar .bar-pill-std button.ok-button-flat:focus,
+.bar .bar-pill-std button.ok-button-flat:focus-visible {
+    all: unset;
+}
