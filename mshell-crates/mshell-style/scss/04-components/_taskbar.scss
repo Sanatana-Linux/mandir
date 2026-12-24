@@ -28,3 +28,64 @@
     padding: 0 var(--space-2);
   }
 }
+
+// The workspace row is a container of buttons, so the pill root paints no
+// pane of its own (like the dock and tag rows).
+.bar:not(.islands) .bar-pill-std.taskbar-bar-widget,
+.bar:not(.islands) .bar-pill-std.taskbar-bar-widget:hover,
+.bar:not(.islands) .bar-pill-std.taskbar-bar-widget:active {
+  background-color: transparent;
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+// Workspace buttons are flat (shadcn toggle / Solid Glass state pane):
+//   rest           no fill; empty workspaces dim their number
+//   hovered        faint glass with the rim line
+//   active         the state pane (fill + rim + hairline)
+//   active+hover   the state pane one step brighter
+// Scoped with an element name and the bar so they outrank both the GTK
+// theme's button rules and the bar-pill neutralisers.
+.bar .taskbar-bar-widget button.taskbar-tag {
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: var(--bar-button-radius);
+  transition: background-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+
+  label {
+    opacity: 0.6;
+  }
+}
+
+.bar .taskbar-bar-widget button.taskbar-tag.taskbar-tag-occupied label,
+.bar .taskbar-bar-widget button.taskbar-tag.taskbar-tag-active label {
+  opacity: 1;
+}
+
+.bar .taskbar-bar-widget button.taskbar-tag:hover {
+  background-color: var(--sg-hover-faint);
+  box-shadow: inset 0 1px 0 var(--sg-control-rim);
+}
+
+.bar .taskbar-bar-widget button.taskbar-tag.taskbar-tag-active {
+  background-color: var(--sg-state);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+}
+
+.bar .taskbar-bar-widget button.taskbar-tag.taskbar-tag-active:hover {
+  background-color: var(--sg-hover);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+}
+
+.bar .taskbar-bar-widget button.taskbar-tag:active {
+  background-color: var(--sg-state);
+}
+
+.bar .taskbar-bar-widget button.taskbar-tag.taskbar-tag-urgent {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--error) 55%, transparent);
+}
