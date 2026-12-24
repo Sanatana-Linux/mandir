@@ -811,44 +811,32 @@ impl MandirState {
         } else {
             enabled
         };
-        let Some(&first) = areas.first() else {
+        if areas.is_empty() {
             return;
-        };
-
-        let (mut min_x, mut min_y, mut max_x, mut max_y) = area_edges(first);
-        for &area in &areas[1..] {
-            let (x0, y0, x1, y1) = area_edges(area);
-            min_x = min_x.min(x0);
-            min_y = min_y.min(y0);
-            max_x = max_x.max(x1);
-            max_y = max_y.max(y1);
         }
-        let (x, y) = clamp_to_edges(
-            (self.input_pointer.x, self.input_pointer.y),
-            (min_x, min_y, max_x, max_y),
-        );
-        self.input_pointer.x = x;
-        self.input_pointer.y = y;
+        let (x, y) = (self.input_pointer.x, self.input_pointer.y);
+        if areas.iter().any(|&a| point_in_area(a, x, y)) {
+            return;
+        }
 
-        // Still inside a disabled output's rectangle (it sits within the
-        // enabled outputs' bounding box): move to the closest point of the
-        // nearest enabled output.
-        let on_disabled = self
-            .monitors
+        // Outside every enabled output: past the layout's outer edge, over a
+        // disabled output, or in a gap the outputs' bounding box covers but
+        // no output does (above an output placed lower than its neighbour).
+        // Clamping to the bounding box let the pointer wander into that gap
+        // and slide past the hidden bar's edge hover band on the lower
+        // output, so its top bar revealed only by luck. Move to the closest
+        // point of the nearest output instead: every output edge next to a
+        // gap is then a real edge the pointer stops on.
+        let nearest = areas
             .iter()
-            .any(|m| !m.enabled && point_in_area(m.monitor_area, x, y));
-        if on_disabled && !areas.iter().any(|&a| point_in_area(a, x, y)) {
-            let nearest = areas
-                .iter()
-                .map(|&a| clamp_to_edges((x, y), area_edges(a)))
-                .min_by(|a, b| {
-                    let d = |p: (f64, f64)| (p.0 - x).powi(2) + (p.1 - y).powi(2);
-                    d(*a).total_cmp(&d(*b))
-                });
-            if let Some((nx, ny)) = nearest {
-                self.input_pointer.x = nx;
-                self.input_pointer.y = ny;
-            }
+            .map(|&a| clamp_to_edges((x, y), area_edges(a)))
+            .min_by(|a, b| {
+                let d = |p: (f64, f64)| (p.0 - x).powi(2) + (p.1 - y).powi(2);
+                d(*a).total_cmp(&d(*b))
+            });
+        if let Some((nx, ny)) = nearest {
+            self.input_pointer.x = nx;
+            self.input_pointer.y = ny;
         }
     }
 }

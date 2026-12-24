@@ -181,6 +181,43 @@ fn pointer_clamp_uses_the_logical_rect() {
 }
 
 #[test]
+fn pointer_stops_on_the_top_edge_of_a_lower_output() {
+    // eDP-1 2560x1600 at (0,0) beside HDMI-A-1 1920x1080 at (2560,520): the
+    // two outputs' bounding box covers x 2560..4480, y 0..520, which no
+    // output does. Clamping to that box let the pointer drift above HDMI's
+    // top edge and past its hidden top bar's hover band.
+    let mut fx = Fixture::new();
+    fx.add_output("eDP-1", (2560, 1600));
+    fx.add_output("HDMI-A-1", (1920, 1080));
+    apply(
+        &mut fx,
+        [
+            ("eDP-1", head(None, None, Some((0, 0)))),
+            ("HDMI-A-1", head(None, None, Some((2560, 520)))),
+        ],
+    );
+    let state = &mut fx.server.state;
+    assert_eq!(state.monitors[1].monitor_area, rect(2560, 520, 1920, 1080));
+
+    state.input_pointer.x = 3500.0;
+    state.input_pointer.y = 100.0;
+    state.clamp_pointer_to_outputs();
+    assert_eq!(
+        (state.input_pointer.x, state.input_pointer.y),
+        (3500.0, 520.0)
+    );
+
+    // A point on an output is left alone.
+    state.input_pointer.x = 1000.0;
+    state.input_pointer.y = 1000.0;
+    state.clamp_pointer_to_outputs();
+    assert_eq!(
+        (state.input_pointer.x, state.input_pointer.y),
+        (1000.0, 1000.0)
+    );
+}
+
+#[test]
 fn hit_testing_and_focus_mon_use_the_logical_rect() {
     let mut fx = scaled_desk();
     let state = &mut fx.server.state;
