@@ -35,11 +35,12 @@ use crate::bars::bar_widgets::sysstat::{
     find_cpu_temp_sensor_pub, read_all_fans_pub, read_all_temp_sensors_pub, read_cpu_stat_pub,
     read_temp_millideg_pub,
 };
+use crate::common_widgets::segmented::{SegmentedStyle, TRACK_CLASS, segment_classes};
 use crate::menus::reveal_poll::{RevealGate, RevealPoll};
 use futures::StreamExt;
 use mshell_services::sys_info_service;
 use relm4::gtk::prelude::{
-    BoxExt, DrawingAreaExt, DrawingAreaExtManual, GridExt, OrientableExt, WidgetExt,
+    BoxExt, ButtonExt, DrawingAreaExt, DrawingAreaExtManual, GridExt, OrientableExt, WidgetExt,
 };
 use relm4::{
     Component, ComponentController, ComponentParts, ComponentSender, Controller, RelmWidgetExt, gtk,
@@ -195,6 +196,8 @@ pub(crate) enum CpuDashboardMenuWidgetInput {
     ParentRevealChanged(bool),
     /// The tab stack switched page (its child name).
     TabChanged(String),
+    /// A tab segment of the capsule was clicked.
+    TabPicked(String),
 }
 
 #[derive(Debug)]
@@ -238,11 +241,65 @@ impl Component for CpuDashboardMenuWidgetModel {
                 },
             },
 
-            // ── Tabs (podman pattern: StackSwitcher + Stack) ────
-            #[name = "stack_switcher"]
-            gtk::StackSwitcher {
-                set_stack: Some(&stack),
+            // ── Tabs: the shared §12 capsule segmented control ────
+            // The bare StackSwitcher this replaces painted raw GTK theme
+            // chrome (a black-on-grey active tab); DESIGN §12 sanctions the
+            // capsule for 2–4 mutually exclusive panel views and forbids
+            // per-menu tab copies. A click picks the tab; the stack's
+            // visible-child notify still drives `tab` + the poll gates.
+            gtk::Box {
+                add_css_class: TRACK_CLASS,
+                add_css_class: "cpu-dashboard-tabs",
+                set_orientation: gtk::Orientation::Horizontal,
+                set_spacing: 4,
                 set_halign: gtk::Align::Start,
+
+                gtk::Button {
+                    set_label: "Overview",
+                    #[watch]
+                    set_css_classes: segment_classes(
+                        SegmentedStyle::Capsule,
+                        model.tab == "overview",
+                    ),
+                    connect_clicked[sender] => move |_| {
+                        sender.input(CpuDashboardMenuWidgetInput::TabPicked(
+                            "overview".to_string(),
+                        ));
+                    },
+                },
+                gtk::Button {
+                    set_label: "Processes",
+                    #[watch]
+                    set_css_classes: segment_classes(
+                        SegmentedStyle::Capsule,
+                        model.tab == "processes",
+                    ),
+                    connect_clicked[sender] => move |_| {
+                        sender.input(CpuDashboardMenuWidgetInput::TabPicked(
+                            "processes".to_string(),
+                        ));
+                    },
+                },
+                gtk::Button {
+                    set_label: "Ports",
+                    #[watch]
+                    set_css_classes: segment_classes(SegmentedStyle::Capsule, model.tab == "ports"),
+                    connect_clicked[sender] => move |_| {
+                        sender.input(CpuDashboardMenuWidgetInput::TabPicked(
+                            "ports".to_string(),
+                        ));
+                    },
+                },
+                gtk::Button {
+                    set_label: "Drives",
+                    #[watch]
+                    set_css_classes: segment_classes(SegmentedStyle::Capsule, model.tab == "drives"),
+                    connect_clicked[sender] => move |_| {
+                        sender.input(CpuDashboardMenuWidgetInput::TabPicked(
+                            "drives".to_string(),
+                        ));
+                    },
+                },
             },
 
             #[name = "stack"]
@@ -720,6 +777,11 @@ impl Component for CpuDashboardMenuWidgetModel {
             }
             CpuDashboardMenuWidgetInput::TabChanged(name) => {
                 self.tab = name;
+                self.sync_tabs();
+            }
+            CpuDashboardMenuWidgetInput::TabPicked(name) => {
+                self.tab = name.clone();
+                widgets.stack.set_visible_child_name(&name);
                 self.sync_tabs();
             }
             CpuDashboardMenuWidgetInput::Poll => {

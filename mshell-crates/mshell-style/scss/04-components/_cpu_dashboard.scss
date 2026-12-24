@@ -268,9 +268,22 @@
   &.danger progress { background-color: var(--error); }
 }
 
-// ── Tabs: Processes / Ports / Drives ───────────────────────────
-// List tabs reuse the §5 boxed-list (.ok-boxed-list.compact) for the
-// rows; these rules only cover the dashboard-specific bits.
+// ── Tabs: Overview / Processes / Ports / Drives ────────────────
+// The tab row is the shared §12 capsule (`common_widgets::segmented`,
+// `.ok-segmented`); only the sizing is dashboard-specific — track,
+// hover and active fills come from the primitive + Solid Glass, and
+// DESIGN §12 forbids per-menu copies of them. List tabs reuse the §5
+// boxed-list (.ok-boxed-list.compact) for their rows.
+.cpu-dashboard-tabs > button.ok-segment {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-sm);
+  font-weight: 600;
+
+  label {
+    font-size: var(--font-sm);
+    font-weight: 600;
+  }
+}
 
 // Keep the list + its scroller transparent so slack under a short list
 // reads as the panel surface, not a dark band (DESIGN.md §5).
