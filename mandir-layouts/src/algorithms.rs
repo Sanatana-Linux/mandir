@@ -1015,22 +1015,11 @@ fn inner_area(ctx: &ArrangeCtx) -> Rect {
     )
 }
 
+// Layout direction names refer to the axis of the split between windows:
+// `vstack` has vertical splits (full-height columns side by side), `hstack`
+// has horizontal splits (full-width rows). The dwl/mango port named them by
+// the direction windows were stacked, which read backwards.
 pub fn vstack(ctx: &ArrangeCtx) -> ArrangeResult {
-    let mut out = Vec::with_capacity(ctx.tiled.len());
-    let a = inner_area(ctx);
-    stack_evenly(
-        ctx.tiled,
-        a.x,
-        a.y,
-        a.width,
-        a.height,
-        ctx.gaps.gappiv,
-        &mut out,
-    );
-    out
-}
-
-pub fn hstack(ctx: &ArrangeCtx) -> ArrangeResult {
     let mut out = Vec::with_capacity(ctx.tiled.len());
     let a = inner_area(ctx);
     row_evenly(
@@ -1040,6 +1029,21 @@ pub fn hstack(ctx: &ArrangeCtx) -> ArrangeResult {
         a.width,
         a.height,
         ctx.gaps.gappih,
+        &mut out,
+    );
+    out
+}
+
+pub fn hstack(ctx: &ArrangeCtx) -> ArrangeResult {
+    let mut out = Vec::with_capacity(ctx.tiled.len());
+    let a = inner_area(ctx);
+    stack_evenly(
+        ctx.tiled,
+        a.x,
+        a.y,
+        a.width,
+        a.height,
+        ctx.gaps.gappiv,
         &mut out,
     );
     out
@@ -1431,29 +1435,31 @@ pub fn mstab(ctx: &ArrangeCtx) -> ArrangeResult {
     let g = ctx.gaps;
     let nm = (ctx.nmaster as usize).min(n);
     let stack_count = n - nm;
-    let master_h = if stack_count > 0 {
-        ((a.height as f32 * ctx.mfact) as i32).max(1)
+    // Vertical split: master column on the left, tabbed stack column on the
+    // right. It used to put a master row above the stack (a horizontal
+    // split), which is not what mstab is meant to be.
+    let master_w = if nm == 0 {
+        0
+    } else if stack_count > 0 {
+        ((a.width as f32 * ctx.mfact) as i32).max(1)
     } else {
-        a.height
+        a.width
     };
     let mut out = Vec::with_capacity(n);
-    row_evenly(
+    stack_evenly(
         &ctx.tiled[..nm],
         a.x,
         a.y,
-        a.width,
-        master_h,
-        g.gappih,
+        master_w,
+        a.height,
+        g.gappiv,
         &mut out,
     );
     if stack_count > 0 {
-        // Tabbed stack: every slave shares the one rect below.
-        let rect = Rect::new(
-            a.x,
-            a.y + master_h + g.gappiv,
-            a.width,
-            (a.height - master_h - g.gappiv).max(1),
-        );
+        // Tabbed stack: every slave shares the one rect right of the
+        // masters; the tab strip is drawn over it.
+        let offset = if nm > 0 { master_w + g.gappih } else { 0 };
+        let rect = Rect::new(a.x + offset, a.y, (a.width - offset).max(1), a.height);
         for &idx in &ctx.tiled[nm..] {
             out.push((idx, rect));
         }

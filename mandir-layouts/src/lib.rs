@@ -172,13 +172,14 @@ pub enum LayoutId {
     /// Fair terminal grid: balanced row counts, last row stretched
     /// full-width (awesomewm `termfair`).
     Termfair,
-    /// Master row on top + tabbed stack below (awesomewm `mstab`).
+    /// Master column on the left + tabbed stack column on the right
+    /// (vertical split, tab strip over the stack).
     Mstab,
     /// Fibonacci/golden spiral recursive split.
     Spiral,
-    /// Every window a full-width row.
+    /// Vertical splits: every window a full-height column.
     VStack,
-    /// Every window a full-height column.
+    /// Horizontal splits: every window a full-width row.
     HStack,
     /// Master row on top, stack column below.
     TopTile,

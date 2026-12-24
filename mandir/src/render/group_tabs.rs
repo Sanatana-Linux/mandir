@@ -90,6 +90,32 @@ pub fn chip_rects(
     out
 }
 
+/// Reserve the tab strip's band at the top of every slot that two or more
+/// windows share (a deck / mstab stack), the same way `apply_layout_rect`
+/// does for a tabbed group. Without it `chip_rects` drew a plain stack's
+/// strip at `slot.y - bar_height`: in the outer gap, or under the top bar.
+/// Active group members are skipped because `apply_layout_rect` already
+/// shrinks them; shrinking here too would take the band twice.
+pub fn reserve_stack_strips(
+    geoms: &mut [(usize, Rect)],
+    bar_height: i32,
+    is_group: impl Fn(usize) -> bool,
+) {
+    if bar_height <= 0 {
+        return;
+    }
+    let shared: Vec<bool> = geoms
+        .iter()
+        .map(|(_, r)| geoms.iter().filter(|(_, o)| o == r).count() > 1)
+        .collect();
+    for ((idx, rect), shared) in geoms.iter_mut().zip(shared) {
+        if shared && !is_group(*idx) && rect.height > bar_height {
+            rect.y += bar_height;
+            rect.height -= bar_height;
+        }
+    }
+}
+
 /// Build the rounded-solid render elements for a group's tab strip.
 ///
 /// `slot` is the active member's geometry (global-logical),
@@ -165,6 +191,23 @@ mod tests {
         // Exactly one active chip, matching active_idx.
         assert_eq!(chips.iter().filter(|c| c.active).count(), 1);
         assert!(chips[1].active);
+    }
+
+    #[test]
+    fn shared_slots_reserve_the_strip_and_lone_slots_do_not() {
+        let master = Rect::new(0, 0, 500, 1000);
+        let stack = Rect::new(510, 0, 490, 1000);
+        let mut geoms = vec![(0, master), (1, stack), (2, stack), (3, stack)];
+        // Client 3 is an active group member: apply_layout_rect shrinks it.
+        reserve_stack_strips(&mut geoms, 22, |idx| idx == 3);
+        assert_eq!(geoms[0].1, master);
+        assert_eq!(geoms[1].1, Rect::new(510, 22, 490, 978));
+        assert_eq!(geoms[2].1, Rect::new(510, 22, 490, 978));
+        assert_eq!(geoms[3].1, stack);
+
+        let mut off = vec![(0, stack), (1, stack)];
+        reserve_stack_strips(&mut off, 0, |_| false);
+        assert_eq!(off[0].1, stack);
     }
 
     #[test]

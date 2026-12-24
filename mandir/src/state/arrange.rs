@@ -629,6 +629,24 @@ impl MandirState {
             rect.width = rect.width.max(1);
             rect.height = rect.height.max(1);
         }
+        // Deck / mstab stacks share one slot and get a tab strip drawn over
+        // it; reserve its band inside the slot like a tabbed group's.
+        if !is_overview
+            && matches!(
+                layout,
+                crate::layout::LayoutId::Deck | crate::layout::LayoutId::Mstab
+            )
+        {
+            crate::render::group_tabs::reserve_stack_strips(
+                &mut geometries,
+                self.config.group_bar_height as i32,
+                |idx| {
+                    self.clients
+                        .get(idx)
+                        .is_some_and(|c| c.group_active && c.group_id.is_some())
+                },
+            );
+        }
 
         let now = crate::utils::now_ms();
         // gid → active group member's TARGET slot rect, filled during the
