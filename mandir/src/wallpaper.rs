@@ -430,17 +430,11 @@ fn resolve_path(explicit: Option<&str>) -> Option<PathBuf> {
         return Some(user_fallback);
     }
 
-    for system_fallback in mandir_fs::xdg::system_data_dirs()
+    mandir_fs::xdg::system_data_dirs()
         .into_iter()
         .map(|dir| dir.join("mandir/wallpapers/default.jpg"))
         .chain(std::iter::once(PathBuf::from(FALLBACK_SYSTEM)))
-    {
-        if exists_and_readable(&system_fallback) {
-            return Some(system_fallback);
-        }
-    }
-
-    None
+        .find(|system_fallback| exists_and_readable(system_fallback))
 }
 
 /// The greeter backdrop's header size, in bytes: two little-endian `u32`s.
