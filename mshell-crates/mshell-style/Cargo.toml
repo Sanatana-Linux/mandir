@@ -16,7 +16,6 @@ mandir-fs.workspace = true
 anyhow.workspace = true
 mshell-cache.workspace = true
 mshell-config.workspace = true
-mshell-image.workspace = true
 mshell-theme.workspace = true
 notify.workspace = true
 reactive_graph.workspace = true
