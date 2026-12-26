@@ -65,7 +65,7 @@ jobs:
             mesa libdrm seatd pixman libgudev systemd-libs \
             pcre2 pam cairo pango dbus \
             mpv \
-            gtk4 gtk4-layer-shell libadwaita gdk-pixbuf2 graphene fontconfig freetype2 \
+            gtk4 gtk4-layer-shell gdk-pixbuf2 graphene fontconfig freetype2 \
             gstreamer gst-plugins-base gst-plugins-base-libs gst-plugins-good gst-libav \
             alsa-lib libpulse pipewire
 
@@ -119,10 +119,6 @@ jobs:
 
       - name: cargo build (shell group)
         run: ./scripts/build-groups.sh run shell cargo build --locked
-
-      - name: cargo build (mtune)
-        # Built on its own in flake.nix too (its GStreamer/libadwaita stack).
-        run: ./scripts/build-groups.sh run mtune cargo build --locked
 
       - name: shell completions drift (gate)
         # contrib/completions/ are clap output checked in for packagers;
@@ -205,11 +201,6 @@ jobs:
           bash -n install.sh
           ./scripts/test-install-rust.sh
 
-      - name: mtune de-brand (gate)
-        # The mtune/ tree is a fork of an upstream GPL-3.0 GTK player; the
-        # upstream project name and app-id namespace must not survive it.
-        run: ./scripts/mtune-debrand-gate.sh
-
       - name: mctl check-config (bundled example)
         # Validates that an example user config has no diagnostics: errors,
         # and with --strict also warnings (unknown keys/rule options,
@@ -274,7 +265,7 @@ jobs:
       - name: ./install.sh deps
         run: ./install.sh deps
       - name: pkg-config probes (libs the build links that `check` doesn't)
-        run: pkg-config --exists --print-errors gtk4 gtk4-layer-shell-0 libadwaita-1 mpv gstreamer-play-1.0
+        run: pkg-config --exists --print-errors gtk4 gtk4-layer-shell-0 mpv gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0
       - name: Rust (rust-toolchain.toml pin)
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
@@ -329,7 +320,7 @@ jobs:
             mesa libdrm seatd pixman libgudev systemd-libs \
             pcre2 pam cairo pango dbus \
             mpv \
-            gtk4 gtk4-layer-shell libadwaita gdk-pixbuf2 graphene fontconfig freetype2 \
+            gtk4 gtk4-layer-shell gdk-pixbuf2 graphene fontconfig freetype2 \
             gstreamer gst-plugins-base gst-plugins-base-libs gst-plugins-good gst-libav \
             alsa-lib libpulse pipewire
       - uses: actions/checkout@v7

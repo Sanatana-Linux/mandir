@@ -4313,7 +4313,6 @@ name = "mshell-services"
 version = "5.7.0"
 dependencies = [
  "anyhow",
- "futures",
  "mandir-fs",
  "mpd_client",
  "mshell-config",
@@ -4321,7 +4320,6 @@ dependencies = [
  "mshell-process",
  "notify-rust",
  "reactive_graph",
- "serde",
  "tokio",
  "tracing",
  "wayle-audio",
