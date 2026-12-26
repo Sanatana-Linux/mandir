@@ -176,11 +176,7 @@ fn encode_png(
 }
 
 fn cache_dir() -> PathBuf {
-    let base = std::env::var("XDG_CACHE_HOME")
-        .or_else(|_| std::env::var("HOME").map(|home| format!("{home}/.cache")))
-        .unwrap_or_else(|_| String::from("/tmp"));
-
-    PathBuf::from(base).join("wayle/notifications")
+    mandir_fs::xdg::cache_home().join("wayle/notifications")
 }
 
 fn content_hash(data: &[u8]) -> u64 {

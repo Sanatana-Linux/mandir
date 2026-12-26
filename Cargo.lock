@@ -8027,6 +8027,7 @@ dependencies = [
  "chrono",
  "derive_more",
  "futures",
+ "mandir-fs",
  "png",
  "rusqlite",
  "serde",
