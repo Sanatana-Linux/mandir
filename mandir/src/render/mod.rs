@@ -19,6 +19,7 @@ pub mod rounded_solid;
 pub mod shader_cache;
 pub mod shadow;
 pub mod text;
+pub mod titlebar;
 pub mod window_capture;
 
 /// Each corner's share of an element's radius (top left, top right,

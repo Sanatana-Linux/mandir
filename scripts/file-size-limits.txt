@@ -5,7 +5,7 @@
 
 # MandirState's struct, constructor and the few methods with no better home.
 # Subsystem code lives in mandir/src/state/*.rs.
-mandir/src/state.rs 1248
+mandir/src/state.rs 1280
 
 # mshell god files (split along their seams; new code goes into the submodule
 # that owns it).

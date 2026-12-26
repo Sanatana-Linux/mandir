@@ -477,6 +477,17 @@ pub(super) fn handle_pointer_button<B: InputBackend, E: PointerButtonEvent<B>>(
         return;
     }
 
+    // A left-press on a window's titlebar is chrome too: the control buttons
+    // fire minimize/maximize/close and the strip body starts a move grab, so
+    // the press never reaches the client underneath.
+    if btn_state == ButtonState::Pressed
+        && button == 0x110
+        && state.click_titlebar(pos.x as i32, pos.y as i32)
+    {
+        state.request_repaint();
+        return;
+    }
+
     // Skip our own focus-on-click logic while smithay holds an
     // active pointer or keyboard grab. The interesting case is an
     // xdg_popup grab (right-click menu, GTK/Chromium chevron menus):

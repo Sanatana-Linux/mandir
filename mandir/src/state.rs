@@ -1177,6 +1177,11 @@ impl MandirState {
             DecorationKind::Dim => ids.dim.clone(),
             DecorationKind::GroupChip => ids.group_chip.clone(),
             DecorationKind::GroupTabIcon => ids.group_tab_icon.clone(),
+            DecorationKind::TitlebarGlass => ids.titlebar_glass.clone(),
+            DecorationKind::TitlebarIcon => ids.titlebar_icon.clone(),
+            DecorationKind::TitlebarButtonMin => ids.titlebar_button_min.clone(),
+            DecorationKind::TitlebarButtonMax => ids.titlebar_button_max.clone(),
+            DecorationKind::TitlebarButtonClose => ids.titlebar_button_close.clone(),
         }
     }
 
@@ -1213,6 +1218,16 @@ pub enum DecorationKind {
     GroupChip,
     /// The app icon drawn inside that chip.
     GroupTabIcon,
+    /// The Solid Glass strip of the per-window titlebar.
+    TitlebarGlass,
+    /// The app icon at the titlebar's left edge.
+    TitlebarIcon,
+    /// The minimize control-button background.
+    TitlebarButtonMin,
+    /// The maximize control-button background.
+    TitlebarButtonMax,
+    /// The close control-button background.
+    TitlebarButtonClose,
 }
 
 /// Per-surface stable render-element ids (see
@@ -1225,6 +1240,16 @@ pub struct DecorationIds {
     pub group_chip: smithay::backend::renderer::element::Id,
     /// The app icon drawn inside that chip.
     pub group_tab_icon: smithay::backend::renderer::element::Id,
+    /// The Solid Glass titlebar strip.
+    pub titlebar_glass: smithay::backend::renderer::element::Id,
+    /// The titlebar's app icon.
+    pub titlebar_icon: smithay::backend::renderer::element::Id,
+    /// The minimize button background.
+    pub titlebar_button_min: smithay::backend::renderer::element::Id,
+    /// The maximize button background.
+    pub titlebar_button_max: smithay::backend::renderer::element::Id,
+    /// The close button background.
+    pub titlebar_button_close: smithay::backend::renderer::element::Id,
 }
 
 impl DecorationIds {
@@ -1236,6 +1261,11 @@ impl DecorationIds {
             dim: Id::new(),
             group_chip: Id::new(),
             group_tab_icon: Id::new(),
+            titlebar_glass: Id::new(),
+            titlebar_icon: Id::new(),
+            titlebar_button_min: Id::new(),
+            titlebar_button_max: Id::new(),
+            titlebar_button_close: Id::new(),
         }
     }
 }

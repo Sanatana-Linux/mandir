@@ -124,4 +124,63 @@ impl MandirState {
         };
         pointer.set_grab(self, grab, serial, smithay::input::pointer::Focus::Clear);
     }
+
+    /// A left-press on a window's titlebar is chrome, not content: the
+    /// control buttons fire their action and the strip body starts a move
+    /// grab, so `handle_pointer_button` consumes the press and it never
+    /// reaches the client underneath. Mirrors `click_group_tab`'s hit-test
+    /// + focus-and-raise resolution.
+    ///
+    /// Returns `true` when the press landed on some window's titlebar and was
+    /// handled, `false` otherwise so the caller falls through to normal
+    /// click-to-focus / client delivery. Geometry comes from
+    /// `render::titlebar::titlebar_layout` — the same function the renderer
+    /// draws from — so what is clickable is exactly what is drawn.
+    pub fn click_titlebar(&mut self, px: i32, py: i32) -> bool {
+        let height = self.config.titlebar_height as i32;
+        if height <= 0 {
+            return false;
+        }
+        // Scan every non-fullscreen window; the last hit wins (the same
+        // simple resolution `click_group_tab` uses — titlebars only overlap
+        // when windows are stacked, which is rare).
+        let mut hit: Option<(usize, crate::render::titlebar::TitlebarHit)> = None;
+        for idx in 0..self.clients.len() {
+            if self.clients[idx].is_fullscreen {
+                continue;
+            }
+            let Some(layout) =
+                crate::render::titlebar::titlebar_layout(self.clients[idx].geom, height)
+            else {
+                continue;
+            };
+            if let Some(h) = layout.hit_test(px, py) {
+                hit = Some((idx, h));
+            }
+        }
+        let Some((idx, hit)) = hit else {
+            return false;
+        };
+
+        // Focus + raise the clicked window, exactly as a group-tab click does.
+        let window = self.clients[idx].window.clone();
+        let mon = self.clients[idx].monitor;
+        if mon < self.monitors.len() {
+            self.monitors[mon].selected = Some(idx);
+        }
+        self.space.raise_element(&window, false);
+        self.focus_surface(Some(FocusTarget::Window(window)));
+
+        use crate::render::titlebar::{TitlebarButtonKind, TitlebarHit};
+        match hit {
+            TitlebarHit::Button(TitlebarButtonKind::Minimize) => self.minimize_client(idx),
+            TitlebarHit::Button(TitlebarButtonKind::Maximize) => self.toggle_fullscreen(),
+            TitlebarHit::Button(TitlebarButtonKind::Close) => self.kill_focused(),
+            // Press+hold on the strip body drags the window; a click without
+            // motion simply focuses it (the grab ends on release).
+            TitlebarHit::Body => self.start_interactive_move(),
+        }
+        self.request_repaint();
+        true
+    }
 }

@@ -1082,6 +1082,14 @@ pub struct Config {
     /// `bordercolor`; override via matugen `colors.conf`.
     pub group_inactive_color: Rgba,
 
+    // per-window titlebar (compositor-drawn server-side decoration)
+    /// Height in logical pixels of the titlebar the compositor paints over
+    /// the top edge of each window — app icon far left, window title in the
+    /// centre, minimize / maximize / close far right. `0` disables it.
+    /// Default 32. Fullscreen windows never get one; maximized and
+    /// scratchpad windows do.
+    pub titlebar_height: u32,
+
     // input
     pub repeat_rate: i32,
     pub repeat_delay: i32,
@@ -1483,6 +1491,11 @@ impl Default for Config {
                 0x2c_u8 as f32 / 255.0,
                 1.0,
             ]),
+
+            // Per-window titlebar: on by default (32 px). It replaces the
+            // top bar's active-window pill + window-controls widgets as the
+            // window's titlebar; `0` turns it off.
+            titlebar_height: 32,
 
             repeat_rate: 25,
             repeat_delay: 600,

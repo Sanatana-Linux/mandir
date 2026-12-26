@@ -65,8 +65,11 @@ fn the_focusing_click_is_swallowed() {
         .expect("a focused window");
     let other = 1 - focused;
     let g = fx.server.state.clients[other].geom;
-    // Inside its 64×64 buffer (the window's input region).
-    let (x, y) = ((g.x + 20) as u32, (g.y + 20) as u32);
+    // Inside its 64×64 buffer (the window's input region), but *below* the
+    // 32px titlebar. The top strip is compositor chrome that `click_titlebar`
+    // claims for focus+drag (it sets a pointer grab), so a body click — what
+    // `swallow_focus_click` is under test here — has to land under the strip.
+    let (x, y) = ((g.x + 20) as u32, (g.y + 45) as u32);
 
     let id = fx.add_client();
     let pointer = fx.client(id).create_virtual_pointer();

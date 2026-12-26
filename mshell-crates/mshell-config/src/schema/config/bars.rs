@@ -66,17 +66,13 @@ impl Default for Bars {
                     BarWidget::HostMonitor,
                     BarWidget::Separator,
                 ],
-                center_widgets: vec![
-                    BarWidget::Spacer(8),
-                    BarWidget::ActiveWindow,
-                    BarWidget::Spacer(8),
-                ],
-                right_widgets: vec![
-                    BarWidget::Separator,
-                    BarWidget::Spacer(8),
-                    BarWidget::WindowControls,
-                    BarWidget::Spacer(8),
-                ],
+                // The window title and the minimize/maximize/close controls
+                // left the bar: each window now carries its own Solid Glass
+                // titlebar (mandir `titlebar_height`) with the app icon, the
+                // title and those same three controls. The top bar keeps only
+                // the left applets.
+                center_widgets: vec![],
+                right_widgets: vec![],
                 hidden_widgets: Vec::new(),
             },
             bottom_bar: HorizontalBar {

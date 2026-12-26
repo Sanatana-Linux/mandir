@@ -30,6 +30,16 @@ bars:
       size: 24
     privacy:
       hide_inactive: true
+  top_bar:
+    center_widgets:
+    - !Spacer 8
+    - ActiveWindow
+    - !Spacer 8
+    right_widgets:
+    - Separator
+    - !Spacer 8
+    - WindowControls
+    - !Spacer 8
 menus:
   clipboard_menu:
     minimum_width: 720

@@ -326,6 +326,9 @@ pub(super) fn parse_option(cfg: &mut Config, key: &str, val: &str) -> Result<()>
         "group_active_color" => cfg.group_active_color = parse_color(val)?,
         "group_inactive_color" => cfg.group_inactive_color = parse_color(val)?,
 
+        // per-window titlebar
+        "titlebar_height" => cfg.titlebar_height = parse_u32(val),
+
         // input
         "repeat_rate" => cfg.repeat_rate = parse_i32(val),
         "repeat_delay" => cfg.repeat_delay = parse_i32(val),
@@ -759,6 +762,7 @@ pub const OPTION_KEYS: &[&str] = &[
     "tag_gather",
     "tap_and_drag",
     "tap_to_click",
+    "titlebar_height",
     "touch_degrees_leniency",
     "touch_distance_threshold",
     "touch_edge_size_bottom",

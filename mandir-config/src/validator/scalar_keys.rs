@@ -160,6 +160,7 @@ pub(super) const UINT_KEYS: &[&str] = &[
     "send_events_mode",
     "shadows_size",
     "swipe_min_threshold",
+    "titlebar_height",
     "touch_timeoutms",
     "trackpad_accel_profile",
     "warmup_hidden_ms",

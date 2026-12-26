@@ -207,6 +207,179 @@ fn push_group_tabs(
     }
 }
 
+/// The per-window titlebar: a Solid Glass strip over the window's top edge
+/// carrying the app icon (far left), the window title (centred) and the
+/// minimize / maximize / close controls (far right). Drawn for every
+/// non-fullscreen window — maximized, floating and scratchpad windows
+/// included — and skipped entirely when `titlebar_height` is 0 or the window
+/// is fullscreen (the strip would cover the top of fullscreen content).
+///
+/// Layering mirrors `push_group_tabs`: the foreground pieces (icon, title,
+/// button glyphs) are pushed first so they sit at lower indices and draw on
+/// top; the button backgrounds and the glass strip are pushed last so they
+/// sit beneath. Geometry comes from `render::titlebar::titlebar_layout` — the
+/// same module the input layer hit-tests against — so what is drawn and what
+/// is clickable cannot drift apart.
+fn push_titlebar(
+    renderer: &mut GlesRenderer,
+    state: &MandirState,
+    client: Option<(usize, &MandirClient)>,
+    output_geo: Rectangle<i32, Logical>,
+    output_scale: f64,
+    elements: &mut Vec<MandirRenderElement>,
+) {
+    let height = state.config.titlebar_height as i32;
+    if height <= 0 {
+        return;
+    }
+    let Some((idx, client)) = client else {
+        return;
+    };
+    // A fullscreen window owns the whole output; a strip across its top
+    // would cover the content (and the app's own fullscreen chrome).
+    if client.is_fullscreen {
+        return;
+    }
+    let Some(layout) = crate::render::titlebar::titlebar_layout(client.geom, height) else {
+        return;
+    };
+    let Some(prog) = crate::render::rounded_solid::shader(renderer) else {
+        return;
+    };
+
+    // Stable per-window ids so the damage tracker does not repaint the
+    // strip every frame.
+    let surface = client.window.wl_surface();
+    let did = |kind: DecorationKind| match &surface {
+        Some(s) => state.decoration_element_id(s, kind),
+        None => smithay::backend::renderer::element::Id::new(),
+    };
+    // global-logical Rect → output-local physical, the group-tab mapping.
+    let to_rect = |r: crate::layout::Rect| {
+        Rectangle::new(
+            smithay::utils::Point::<i32, smithay::utils::Physical>::from((
+                (((r.x - output_geo.loc.x) as f64) * output_scale).round() as i32,
+                (((r.y - output_geo.loc.y) as f64) * output_scale).round() as i32,
+            )),
+            smithay::utils::Size::<i32, smithay::utils::Physical>::from((
+                ((r.width as f64) * output_scale).round() as i32,
+                ((r.height as f64) * output_scale).round() as i32,
+            )),
+        )
+    };
+    let to_loc = |r: crate::layout::Rect| {
+        smithay::utils::Point::<f64, smithay::utils::Physical>::from((
+            ((r.x - output_geo.loc.x) as f64) * output_scale,
+            ((r.y - output_geo.loc.y) as f64) * output_scale,
+        ))
+    };
+
+    // Solid Glass: a dark translucent strip; light ink reads on it. The
+    // blur behind it is a fast-follow — the Kawase pass captures what is
+    // *beneath* an element, and this strip sits on top of the window's own
+    // content, so blurring it needs an offscreen capture of the surface.
+    let glass_color = [0.09f32, 0.09, 0.11, 0.72];
+    let button_color = [0.20f32, 0.20, 0.24, 0.55];
+    let ink = [232u8, 232, 238];
+    let radius = state.client_radius(idx);
+
+    // ── Foreground: pushed first, drawn on top ─────────────────────
+    // App icon, far left.
+    let icon_size = ((layout.icon.width as f64) * output_scale).round() as i32;
+    if icon_size > 2 {
+        if let Some(icon) = crate::render::app_icon::icon_element(
+            renderer,
+            &client.app_id,
+            did(DecorationKind::TitlebarIcon),
+            to_loc(layout.icon),
+            icon_size,
+        ) {
+            elements.push(MandirRenderElement::Wallpaper(icon));
+        }
+    }
+
+    // Window title, centred in the section between the icon and the buttons.
+    let title = if client.title.is_empty() {
+        client.app_id.as_str()
+    } else {
+        client.title.as_str()
+    };
+    if !title.is_empty() && layout.title.width > 2 {
+        let max_w = ((layout.title.width as f64) * output_scale).round() as i32;
+        let text_h = ((layout.title.height as f64) * output_scale * 0.62)
+            .round()
+            .max(2.0) as i32;
+        if let Some(w) = crate::render::text::label_width(title, text_h, max_w) {
+            let bw = layout.title.width as f64 * output_scale;
+            let bh = layout.title.height as f64 * output_scale;
+            let base = to_loc(layout.title);
+            let pos = smithay::utils::Point::<f64, smithay::utils::Physical>::from((
+                (base.x + (bw - w as f64) / 2.0).max(base.x),
+                (base.y + (bh - text_h as f64 * 1.2) / 2.0).max(base.y),
+            ));
+            if let Some(el) =
+                crate::render::text::label_element(renderer, title, text_h, max_w, ink, pos)
+            {
+                elements.push(MandirRenderElement::Cursor(el));
+            }
+        }
+    }
+
+    // Control glyphs (—, □, ×), centred in each button. Pushed before the
+    // button backgrounds so they sit on top of them.
+    let glyphs = ["—", "□", "×"];
+    for (i, b) in layout.buttons.iter().enumerate() {
+        let max_w = ((b.rect.width as f64) * output_scale).round() as i32;
+        if max_w <= 2 {
+            continue;
+        }
+        let text_h = (max_w as f64 * 0.5).round().max(2.0) as i32;
+        if let Some(w) = crate::render::text::label_width(glyphs[i], text_h, max_w) {
+            let bw = b.rect.width as f64 * output_scale;
+            let bh = b.rect.height as f64 * output_scale;
+            let base = to_loc(b.rect);
+            let pos = smithay::utils::Point::<f64, smithay::utils::Physical>::from((
+                (base.x + (bw - w as f64) / 2.0).max(base.x),
+                (base.y + (bh - text_h as f64 * 1.2) / 2.0).max(base.y),
+            ));
+            if let Some(el) =
+                crate::render::text::label_element(renderer, glyphs[i], text_h, max_w, ink, pos)
+            {
+                elements.push(MandirRenderElement::Cursor(el));
+            }
+        }
+    }
+
+    // ── Backgrounds: pushed last, drawn beneath ────────────────────
+    // The three control buttons (clear-glass panes).
+    let button_kinds = [
+        DecorationKind::TitlebarButtonMin,
+        DecorationKind::TitlebarButtonMax,
+        DecorationKind::TitlebarButtonClose,
+    ];
+    for (b, kind) in layout.buttons.iter().zip(button_kinds) {
+        elements.push(MandirRenderElement::RoundedSolid(
+            crate::render::rounded_solid::RoundedSolidElement::new(
+                did(kind),
+                to_rect(b.rect),
+                (b.rect.width as f32 * 0.5) * output_scale as f32,
+                button_color,
+                prog.0.clone(),
+            ),
+        ));
+    }
+    // The glass strip itself.
+    elements.push(MandirRenderElement::RoundedSolid(
+        crate::render::rounded_solid::RoundedSolidElement::new(
+            did(DecorationKind::TitlebarGlass),
+            to_rect(layout.strip),
+            radius,
+            glass_color,
+            prog.0.clone(),
+        ),
+    ));
+}
+
 /// Phase 2 drag-tile-to-tile drop-target preview — see
 /// `render::drag_highlight`. Called once per client alongside
 /// `push_group_tabs`; no-ops unless `client` is exactly the client
@@ -526,6 +699,14 @@ pub(super) fn push_client_elements(
                 }
 
                 push_group_tabs(
+                    renderer,
+                    state,
+                    client_entry,
+                    output_geo,
+                    output_scale,
+                    elements,
+                );
+                push_titlebar(
                     renderer,
                     state,
                     client_entry,
@@ -966,6 +1147,14 @@ pub(super) fn push_client_elements(
                 }
 
                 push_group_tabs(
+                    renderer,
+                    state,
+                    client_entry,
+                    output_geo,
+                    output_scale,
+                    elements,
+                );
+                push_titlebar(
                     renderer,
                     state,
                     client_entry,
