@@ -6,7 +6,7 @@
 //!      passes through; typically populated by the user's external
 //!      shell — noctalia, swww, swaybg, …).
 //!   2. `~/.local/share/mandir/wallpapers/default.jpg`  — user override.
-//!   3. `/usr/share/mandir/wallpapers/default.jpg`      — package default
+//!   3. `mandir/wallpapers/default.jpg` in package/profile data directories
 //!      (shipped by `mandir-git`; reasonable 4K image so the lock screen
 //!      never falls back to a flat dark backdrop on a clean install).
 //!
@@ -173,10 +173,15 @@ fn resolve_path() -> Option<PathBuf> {
         return Some(user_fallback);
     }
 
-    let system_fallback = PathBuf::from(FALLBACK_SYSTEM);
-    if exists_and_readable(&system_fallback) {
-        tracing::info!(path = %system_fallback.display(), "wallpaper: system fallback");
-        return Some(system_fallback);
+    for system_fallback in mandir_fs::xdg::system_data_dirs()
+        .into_iter()
+        .map(|dir| dir.join("mandir/wallpapers/default.jpg"))
+        .chain(std::iter::once(PathBuf::from(FALLBACK_SYSTEM)))
+    {
+        if exists_and_readable(&system_fallback) {
+            tracing::info!(path = %system_fallback.display(), "wallpaper: system fallback");
+            return Some(system_fallback);
+        }
     }
 
     tracing::warn!("wallpaper: no source found, lock will use solid backdrop");

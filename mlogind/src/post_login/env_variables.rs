@@ -175,12 +175,20 @@ pub fn set_basic_variables(username: &str, homedir: &str, shell: &str, path: &st
 pub fn set_xdg_common_paths(homedir: &str) {
     info!("Setting XDG Common Paths");
 
-    // This is according to https://wiki.archlinux.org/title/XDG_Base_Directory
+    // Keep package/profile data visible even before a login shell has
+    // populated the NixOS session environment.
     set_or_own_env("XDG_CONFIG_HOME", &format!("{homedir}/.config"));
     set_or_own_env("XDG_CACHE_HOME", &format!("{homedir}/.cache"));
     set_or_own_env("XDG_DATA_HOME", &format!("{homedir}/.local/share"));
     set_or_own_env("XDG_STATE_HOME", &format!("{homedir}/.local/state"));
-    set_or_own_env("XDG_DATA_DIRS", "/usr/local/share:/usr/share");
+    let profiles = std::env::var("USER")
+        .ok()
+        .filter(|user| !user.is_empty())
+        .map(|user| OsString::from(format!("/etc/profiles/per-user/{user}")));
+    let dirs = mandir_fs::xdg::system_data_dirs_from(None, Some(homedir.into()), profiles);
+    if let Ok(value) = std::env::join_paths(dirs) {
+        set_or_own_env("XDG_DATA_DIRS", &value.to_string_lossy());
+    }
     set_or_own_env("XDG_CONFIG_DIRS", "/etc/xdg");
 }
 

@@ -119,7 +119,7 @@ in {
         description = "mlogind greeter";
         home = "/nonexistent";
         createHome = false;
-        shell = "/bin/false";
+        shell = "${pkgs.coreutils}/bin/false";
       };
       groups.mlogind-greeter = {};
     };
@@ -128,19 +128,21 @@ in {
       "mlogind/config.toml".source = pkgs.writeText "mlogind-config.toml" (
         let
           upstream = builtins.readFile ../mlogind/extra/config.toml;
-          nixosPaths = builtins.replaceStrings [
-            "/usr/local/sbin:/usr/local/bin:/usr/bin:/bin"
-            "/usr/bin/xauth"
-            "/usr/bin/X"
-            "/usr/share/xsessions"
-            "/usr/share/wayland-sessions"
-          ] [
-            "/run/current-system/sw/bin"
-            "/run/current-system/sw/bin/xauth"
-            "/run/current-system/sw/bin/X"
-            "/run/current-system/sw/share/xsessions"
-            "/run/current-system/sw/share/wayland-sessions"
-          ] upstream;
+          nixosPaths =
+            builtins.replaceStrings [
+              "/usr/local/sbin:/usr/local/bin:/usr/bin:/bin"
+              "/usr/bin/xauth"
+              "/usr/bin/X"
+              "/usr/share/xsessions"
+              "/usr/share/wayland-sessions"
+            ] [
+              "/run/wrappers/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin"
+              "/run/current-system/sw/bin/xauth"
+              "/run/current-system/sw/bin/X"
+              "/run/current-system/sw/share/xsessions"
+              "/run/current-system/sw/share/wayland-sessions"
+            ]
+            upstream;
         in
           if cfg.greeter.autologinUser != null
           then
@@ -150,7 +152,8 @@ in {
             ] [
               "user = \"${cfg.greeter.autologinUser}\""
               "session = \"${cfg.greeter.autologinSession}\""
-            ] nixosPaths
+            ]
+            nixosPaths
           else nixosPaths
       );
       "mlogind/xsetup.sh" = {

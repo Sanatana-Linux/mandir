@@ -179,10 +179,22 @@ pub enum ShellLoginFlag {
 
 impl Default for Config {
     fn default() -> Config {
-        toml::from_str(include_str!("../extra/config.toml")).unwrap_or_else(|e| {
-            eprintln!("Default configuration file cannot be properly parsed: {e}");
-            process::exit(1);
-        })
+        let mut config: Config = toml::from_str(include_str!("../extra/config.toml"))
+            .unwrap_or_else(|e| {
+                eprintln!("Default configuration file cannot be properly parsed: {e}");
+                process::exit(1);
+            });
+        if std::path::Path::new("/etc/NIXOS").exists() {
+            config.initial_path =
+                "/run/wrappers/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin"
+                    .into();
+            config.x11.xserver_path = "/run/current-system/sw/bin/X".into();
+            config.x11.xauth_path = "/run/current-system/sw/bin/xauth".into();
+            config.x11.xsessions_path = "/run/current-system/sw/share/xsessions".into();
+            config.wayland.wayland_sessions_path =
+                "/run/current-system/sw/share/wayland-sessions".into();
+        }
+        config
     }
 }
 

@@ -3784,6 +3784,7 @@ dependencies = [
  "chrono",
  "image",
  "libc",
+ "mandir-fs",
  "pango",
  "pangocairo",
  "serde_json",

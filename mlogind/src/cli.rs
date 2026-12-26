@@ -17,8 +17,8 @@ OPTIONS:
         --no-log
         --show-config         Print the parsed configuration to be used
         --tty <N>             Override the configured TTY number
-        --xsessions <DIR>     Override the path to /usr/share/xsessions
-        --wlsessions <DIR>    Override the path to /usr/share/wayland-sessions
+        --xsessions <DIR>     Override the X11 session directory
+        --wlsessions <DIR>    Override the Wayland session directory
         --initial-path <PATH> Override the initial value of the PATH variable
     -V, --version             Print version information
 

@@ -56,6 +56,8 @@ pub fn ladspa_dirs(ladspa_path: Option<&str>, home: Option<&Path>) -> Vec<PathBu
         .map(PathBuf::from)
         .collect();
     for d in [
+        "/run/current-system/sw/lib/ladspa",
+        "/nix/var/nix/profiles/default/lib/ladspa",
         "/usr/lib/ladspa",
         "/usr/lib64/ladspa",
         "/usr/local/lib/ladspa",
@@ -63,6 +65,8 @@ pub fn ladspa_dirs(ladspa_path: Option<&str>, home: Option<&Path>) -> Vec<PathBu
         dirs.push(PathBuf::from(d));
     }
     if let Some(h) = home {
+        dirs.push(h.join(".nix-profile/lib/ladspa"));
+        dirs.push(h.join(".local/state/nix/profile/lib/ladspa"));
         dirs.push(h.join(".ladspa"));
         dirs.push(h.join(".local/lib/ladspa"));
     }
@@ -643,6 +647,8 @@ mod tests {
         std::fs::create_dir_all(&custom).unwrap();
         let dirs = ladspa_dirs(Some(custom.to_str().unwrap()), Some(Path::new("/home/x")));
         assert_eq!(dirs[0], custom);
+        assert!(dirs.contains(&PathBuf::from("/run/current-system/sw/lib/ladspa")));
+        assert!(dirs.contains(&PathBuf::from("/home/x/.nix-profile/lib/ladspa")));
         assert!(dirs.contains(&PathBuf::from("/usr/lib/ladspa")));
         assert!(dirs.contains(&PathBuf::from("/home/x/.local/lib/ladspa")));
         assert_eq!(find_plugin_in(std::slice::from_ref(&custom)), None);

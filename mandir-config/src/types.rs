@@ -1008,7 +1008,7 @@ pub struct Config {
     /// Resolution chain when this field is `None`:
     ///
     /// 1. `~/.local/share/mandir/wallpapers/default.jpg` (user override)
-    /// 2. `/usr/share/mandir/wallpapers/default.jpg`     (package default)
+    /// 2. `mandir/wallpapers/default.jpg` in package/profile data directories
     ///
     /// External shells (noctalia / swww / swaybg) are still free to
     /// paint on top via layer-shell — they win the z-fight either way

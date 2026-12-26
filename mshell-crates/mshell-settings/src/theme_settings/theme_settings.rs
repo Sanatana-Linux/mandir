@@ -1170,13 +1170,17 @@ fn available_shell_icon_themes() -> Vec<String> {
 fn available_app_icon_themes() -> Vec<String> {
     let mut themes = std::collections::HashSet::new();
 
-    let search_paths = [
-        dirs::home_dir().map(|h| h.join(".local/share/icons")),
-        Some(PathBuf::from("/usr/share/icons")),
-        Some(PathBuf::from("/usr/local/share/icons")),
-    ];
+    let mut search_paths = vec![mandir_fs::xdg::data_home().join("icons")];
+    if let Some(home) = mandir_fs::xdg::home() {
+        search_paths.push(home.join(".icons"));
+    }
+    search_paths.extend(
+        mandir_fs::xdg::system_data_dirs()
+            .into_iter()
+            .map(|d| d.join("icons")),
+    );
 
-    for path in search_paths.iter().flatten() {
+    for path in &search_paths {
         let Ok(entries) = std::fs::read_dir(path) else {
             continue;
         };

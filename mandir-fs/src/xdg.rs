@@ -48,6 +48,55 @@ pub fn data_home() -> PathBuf {
     base("XDG_DATA_HOME", ".local/share")
 }
 
+/// System data roots, retaining explicit XDG order and adding package/profile
+/// fallbacks for services that start with an incomplete login environment.
+pub fn system_data_dirs() -> Vec<PathBuf> {
+    system_data_dirs_from(
+        std::env::var_os("XDG_DATA_DIRS"),
+        std::env::var_os("HOME"),
+        std::env::var_os("NIX_PROFILES"),
+    )
+}
+
+pub fn system_data_dirs_from(
+    data_dirs: Option<OsString>,
+    home: Option<OsString>,
+    profiles: Option<OsString>,
+) -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    let mut push = |path: PathBuf| {
+        if path.is_absolute() && !roots.contains(&path) {
+            roots.push(path);
+        }
+    };
+    if let Some(value) = data_dirs {
+        for path in std::env::split_paths(&value) {
+            push(path);
+        }
+    }
+    if let Some(dir) = option_env!("MANDIR_DATA_DIR") {
+        push(PathBuf::from(dir));
+    }
+    if let Some(home) = home.map(PathBuf::from).filter(|p| p.is_absolute()) {
+        push(home.join(".nix-profile/share"));
+        push(home.join(".local/state/nix/profile/share"));
+    }
+    if let Some(profiles) = profiles {
+        for profile in profiles.to_string_lossy().split_whitespace() {
+            push(PathBuf::from(profile).join("share"));
+        }
+    }
+    for dir in [
+        "/run/current-system/sw/share",
+        "/nix/var/nix/profiles/default/share",
+        "/usr/local/share",
+        "/usr/share",
+    ] {
+        push(PathBuf::from(dir));
+    }
+    roots
+}
+
 /// `$XDG_STATE_HOME`, default `~/.local/state`.
 pub fn state_home() -> PathBuf {
     base("XDG_STATE_HOME", ".local/state")
@@ -110,5 +159,28 @@ mod tests {
         assert_eq!(r(None, None), None);
         assert_eq!(r(None, Some("")), None);
         assert_eq!(r(Some(""), Some("relative")), None);
+    }
+
+    #[test]
+    fn data_dirs_preserve_overrides_and_include_nix_profiles_without_fhs() {
+        let dirs = system_data_dirs_from(
+            Some("/custom/share:relative:/custom/share:".into()),
+            Some("/home/test".into()),
+            Some("/etc/profiles/per-user/test /nix/var/nix/profiles/default".into()),
+        );
+        assert_eq!(dirs[0], PathBuf::from("/custom/share"));
+        assert!(dirs.iter().all(|dir| dir.is_absolute()));
+        assert_eq!(dirs.iter().filter(|dir| **dir == dirs[0]).count(), 1);
+        assert!(dirs.contains(&PathBuf::from("/home/test/.nix-profile/share")));
+        assert!(dirs.contains(&PathBuf::from("/etc/profiles/per-user/test/share")));
+        assert!(dirs.contains(&PathBuf::from("/run/current-system/sw/share")));
+    }
+
+    #[test]
+    fn missing_xdg_data_dirs_still_find_the_system_profile() {
+        assert!(
+            system_data_dirs_from(None, None, None)
+                .contains(&PathBuf::from("/run/current-system/sw/share"))
+        );
     }
 }

@@ -177,7 +177,9 @@ pub fn start_args(f: &SshForward) -> Vec<String> {
         "--property=RestartSec=10".into(),
         "--property=StartLimitIntervalSec=0".into(),
         "--".into(),
-        "/usr/bin/env".into(),
+        mandir_fs::path::env_program()
+            .to_string_lossy()
+            .into_owned(),
         "ssh".into(),
         "-N".into(),
         "-T".into(),
@@ -413,7 +415,15 @@ mod tests {
                 "--",
             ]
         );
-        assert_eq!(&args[9..13], ["/usr/bin/env", "ssh", "-N", "-T"]);
+        assert_eq!(
+            &args[9..13],
+            [
+                mandir_fs::path::env_program().to_string_lossy().as_ref(),
+                "ssh",
+                "-N",
+                "-T",
+            ]
+        );
         assert!(args.windows(2).any(|w| w == ["-o", "BatchMode=yes"]));
         assert!(args.windows(2).any(|w| w == ["-o", "ControlPath=none"]));
         let n = args.len();

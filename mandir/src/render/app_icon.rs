@@ -98,17 +98,12 @@ fn upload(renderer: &mut GlesRenderer, app_id: &str, size: i32) -> Option<GlesTe
 
 /// The XDG icon roots, most specific first.
 fn icon_roots() -> Vec<PathBuf> {
-    let mut roots = Vec::new();
+    let mut roots = vec![mandir_fs::xdg::data_home().join("icons")];
     if let Some(home) = std::env::var_os("HOME") {
         let home = PathBuf::from(home);
-        roots.push(home.join(".local/share/icons"));
         roots.push(home.join(".icons"));
-        roots.push(home.join(".nix-profile/share/icons"));
     }
-    roots.push(PathBuf::from("/run/current-system/sw/share/icons"));
-    let data_dirs =
-        std::env::var_os("XDG_DATA_DIRS").unwrap_or_else(|| "/usr/local/share:/usr/share".into());
-    for dir in std::env::split_paths(&data_dirs) {
+    for dir in mandir_fs::xdg::system_data_dirs() {
         roots.push(dir.join("icons"));
         roots.push(dir.clone());
     }
@@ -144,14 +139,8 @@ fn icon_path(app_id: &str) -> Option<PathBuf> {
 }
 
 fn desktop_icon_name(app_id: &str) -> Option<String> {
-    let mut dirs = Vec::new();
-    if let Some(home) = std::env::var_os("HOME") {
-        dirs.push(PathBuf::from(home).join(".local/share"));
-    }
-    dirs.extend(std::env::split_paths(
-        &std::env::var_os("XDG_DATA_DIRS").unwrap_or_else(|| "/usr/local/share:/usr/share".into()),
-    ));
-    dirs.push(PathBuf::from("/run/current-system/sw/share"));
+    let mut dirs = vec![mandir_fs::xdg::data_home()];
+    dirs.extend(mandir_fs::xdg::system_data_dirs());
     for dir in dirs {
         let applications = dir.join("applications");
         for name in [app_id.to_string(), app_id.to_ascii_lowercase()] {

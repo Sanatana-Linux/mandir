@@ -45,6 +45,7 @@
   grim,
   slurp,
   wl-clipboard,
+  coreutils,
   enableXWayland ? true,
 }: let
   # One source of truth for the version: the workspace manifest.
@@ -140,6 +141,8 @@ in
     # which crate belongs where and why.
     buildPhase = ''
       runHook preBuild
+      export MANDIR_DATA_DIR="$out/share"
+      export MANDIR_ENV_PROGRAM="${coreutils}/bin/env"
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
         -p mandir -p start-mandir \
         -p mctl -p mlock -p mrandr -p mscreenshot -p mvisual -p mlogind -p mpower \
@@ -251,6 +254,7 @@ in
     # threads gappsWrapperArgs into every wrapped binary.
     preFixup = ''
       gappsWrapperArgs+=(
+        --prefix XDG_DATA_DIRS : "$out/share:/run/current-system/sw/share"
         --prefix PATH : ${lib.makeBinPath ([
           uwsm
           xdg-desktop-portal
@@ -258,6 +262,8 @@ in
           grim
           slurp
           wl-clipboard
+          coreutils
+          fontconfig # compositor text rendering resolves the configured font with fc-match
           gtk4 # gtk4-launch: how mshell starts desktop apps
         ]
         ++ lib.optionals enableXWayland [xwayland])}

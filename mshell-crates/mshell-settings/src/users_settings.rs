@@ -296,7 +296,11 @@ impl Component for UsersSettingsModel {
                         "useradd".into(),
                         "-m".into(),
                         "-s".into(),
-                        "/bin/bash".into(),
+                        if std::path::Path::new("/run/current-system/sw/bin/bash").is_file() {
+                            "/run/current-system/sw/bin/bash".into()
+                        } else {
+                            "/bin/bash".into()
+                        },
                         name,
                     ],
                     "User created — set a password from their card",

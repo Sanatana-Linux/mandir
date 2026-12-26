@@ -123,6 +123,12 @@ pub fn restore_args(uuid: &str, saved: &IpSettings) -> Result<Vec<String>, Strin
 /// `systemd-run` argv arming the rollback `secs` seconds from now.
 pub fn arm_args(uuid: &str, saved: &IpSettings, secs: u32) -> Result<Vec<String>, String> {
     let restore = restore_args(uuid, saved)?;
+    let env = mandir_fs::path::env_program()
+        .to_string_lossy()
+        .into_owned();
+    if env.chars().any(char::is_whitespace) || env.contains(['"', '\\', '%', '$']) {
+        return Err("env executable path cannot be represented in a systemd unit".into());
+    }
     let mut args: Vec<String> = [
         "--user",
         "--quiet",
@@ -135,9 +141,9 @@ pub fn arm_args(uuid: &str, saved: &IpSettings, secs: u32) -> Result<Vec<String>
         // modify finished and succeeded — with the default `simple` type it
         // would race it.
         "--property=Type=oneshot",
-        &format!("--property=ExecStartPost=/usr/bin/env nmcli connection up {uuid}"),
+        &format!("--property=ExecStartPost={env} nmcli connection up {uuid}"),
         "--",
-        "/usr/bin/env",
+        &env,
         "nmcli",
     ]
     .iter()
@@ -289,6 +295,9 @@ mod tests {
             ..IpSettings::default()
         };
         let args = arm_args(UUID, &saved, 30).unwrap();
+        let env = mandir_fs::path::env_program()
+            .to_string_lossy()
+            .into_owned();
         let unit = "mandir-net-rollback-7d1c3b0e5a39";
         assert_eq!(unit_name(UUID), unit);
         assert_eq!(
@@ -302,9 +311,9 @@ mod tests {
                 "--timer-property=AccuracySec=1s",
                 "--description=mandir: roll back unconfirmed network settings",
                 "--property=Type=oneshot",
-                &format!("--property=ExecStartPost=/usr/bin/env nmcli connection up {UUID}"),
+                &format!("--property=ExecStartPost={env} nmcli connection up {UUID}"),
                 "--",
-                "/usr/bin/env",
+                &env,
                 "nmcli",
             ]
         );

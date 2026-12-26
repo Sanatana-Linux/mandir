@@ -18,7 +18,7 @@ hide:
 
 <p align="center">
   <a href="https://github.com/Sanatana-Linux/mandir/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License"></a>
-  <a href="roadmap/"><img src="https://img.shields.io/badge/status-daily%20driver-success" alt="Status"></a>
+  <a href="configuration/"><img src="https://img.shields.io/badge/status-daily%20driver-success" alt="Status"></a>
   <a href="https://github.com/Sanatana-Linux/mandir"><img src="https://img.shields.io/badge/built%20on-Smithay-blueviolet" alt="Smithay"></a>
   <a href="https://github.com/Sanatana-Linux/mandir/actions"><img src="https://github.com/Sanatana-Linux/mandir/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
@@ -185,13 +185,13 @@ module, and source-install details.
 
     [:octicons-arrow-right-24: Protocol comparison](protocol-comparison.md)
 
--   :material-map-marker-path:{ .lg .middle } **Roadmap**
+-   :material-map-marker-path:{ .lg .middle } **Configuration**
 
     ---
 
     What's shipped, what's queued.
 
-    [:octicons-arrow-right-24: Roadmap](roadmap.md) · [Changelog](changelog.md)
+    [:octicons-arrow-right-24: Configuration](configuration.md) · [Changelog](changelog.md)
 
 </div>
 

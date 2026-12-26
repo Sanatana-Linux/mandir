@@ -10,13 +10,12 @@ use std::path::{Path, PathBuf};
 /// `~/.local/share/icons`, `~/.icons`, then each `$XDG_DATA_DIRS/icons`.
 pub(crate) fn icon_dirs(home: &Path, data_home: &Path, data_dirs: &str) -> Vec<PathBuf> {
     let mut dirs = vec![data_home.join("icons"), home.join(".icons")];
-    let data_dirs = if data_dirs.trim().is_empty() {
-        "/usr/local/share:/usr/share"
-    } else {
-        data_dirs
-    };
-    for d in data_dirs.split(':').filter(|d| !d.is_empty()) {
-        let p = Path::new(d).join("icons");
+    for d in mandir_fs::xdg::system_data_dirs_from(
+        Some(data_dirs.into()),
+        Some(home.as_os_str().into()),
+        None,
+    ) {
+        let p = d.join("icons");
         if !dirs.contains(&p) {
             dirs.push(p);
         }
@@ -267,7 +266,7 @@ mod tests {
             "/usr/local/share:/usr/share:/usr/share",
         );
         assert_eq!(
-            dirs,
+            dirs[..4],
             [
                 "/home/u/.local/share/icons",
                 "/home/u/.icons",
@@ -276,9 +275,9 @@ mod tests {
             ]
             .map(PathBuf::from)
         );
-        assert_eq!(
-            icon_dirs(Path::new("/h"), Path::new("/h/.local/share"), "").len(),
-            4
+        assert!(
+            icon_dirs(Path::new("/h"), Path::new("/h/.local/share"), "")
+                .contains(&PathBuf::from("/run/current-system/sw/share/icons"))
         );
     }
 

@@ -48,12 +48,16 @@ fn current_path_file() -> PathBuf {
 
 /// Path to the bundled mandir default wallpaper (`mandir-hero.png`), if it's
 /// installed. Resolved in priority order: the user data-dir override, then the
-/// system data dirs (`/usr/share/mandir/wallpapers/…`). `None` on an
+/// package/profile and system data directories. `None` on an
 /// uninstalled dev tree where the asset hasn't been deployed.
 pub fn default_wallpaper_path() -> Option<PathBuf> {
     const REL: &str = "mandir/wallpapers/mandir-hero.png";
     let mut candidates = vec![glib::user_data_dir().join(REL)];
-    candidates.extend(glib::system_data_dirs().into_iter().map(|d| d.join(REL)));
+    candidates.extend(
+        mandir_fs::xdg::system_data_dirs()
+            .into_iter()
+            .map(|d| d.join(REL)),
+    );
     candidates.into_iter().find(|p| p.exists())
 }
 

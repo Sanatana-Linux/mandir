@@ -17,7 +17,7 @@ pub struct Session {
 /// The mlogind runner passes the configured session directories here, so a
 /// distro that keeps sessions outside `/usr/share` (NixOS: `/run/current-system/
 /// sw/share`) still gets them listed, and `--wlsessions`/`--xsessions` overrides
-/// work end to end. Unset falls back to the upstream defaults for preview runs.
+/// work end to end. Preview runs prefer the NixOS system profile when present.
 const WAYLAND_SESSIONS_ENV: &str = "MLOGIND_WAYLAND_SESSIONS";
 const XSESSIONS_ENV: &str = "MLOGIND_XSESSIONS";
 const DEFAULT_WAYLAND_DIR: &str = "/usr/share/wayland-sessions";
@@ -27,7 +27,15 @@ fn env_dir(var: &str, default: &str) -> PathBuf {
     std::env::var_os(var)
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(default))
+        .unwrap_or_else(|| {
+            let nixos =
+                PathBuf::from(default.replace("/usr/share/", "/run/current-system/sw/share/"));
+            if nixos.is_dir() {
+                nixos
+            } else {
+                PathBuf::from(default)
+            }
+        })
 }
 
 /// All sessions found under the configured dirs, de-duplicated by name and in

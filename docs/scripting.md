@@ -161,4 +161,4 @@ on_window_open(|| {
 journalctl --user -u mandir -f | grep mandir::scripting
 ```
 
-See [Roadmap → Scripting & plugins](roadmap.md#7-scripting--plugins) for the full rollout history (Phase 1 → 3 shipped, plugin packaging shipped, `mctl run` + `mctl plugin list/enable/disable` shipped, `on_output_change` shipped).
+See the [IPC reference](ipc.md) for compositor control alongside scripts.

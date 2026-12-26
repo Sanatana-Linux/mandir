@@ -201,7 +201,7 @@ FILES:
 
 DOCUMENTATION:
   man mandir, man mctl, man mshellctl
-  /usr/share/doc/mandir/        config example, road map, READMEs
+  share/doc/mandir/            config example under the installed package/profile
   https://github.com/Sanatana-Linux/mandir"
 )]
 struct Args {

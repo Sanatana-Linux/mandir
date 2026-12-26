@@ -107,19 +107,14 @@ fn fontconfig_sans_path() -> Option<std::path::PathBuf> {
 
 /// Font roots that exist across distros and NixOS system/user profiles.
 fn font_dirs() -> Vec<std::path::PathBuf> {
-    let mut dirs = vec![
-        std::path::PathBuf::from("/run/current-system/sw/share/fonts"),
-        std::path::PathBuf::from("/run/current-system/sw/share/X11/fonts"),
-        std::path::PathBuf::from("/usr/share/fonts"),
-        std::path::PathBuf::from("/usr/local/share/fonts"),
-    ];
-    if let Some(data) = std::env::var_os("XDG_DATA_HOME") {
-        dirs.push(std::path::PathBuf::from(data).join("fonts"));
-    }
+    let mut dirs: Vec<_> = mandir_fs::xdg::system_data_dirs()
+        .into_iter()
+        .flat_map(|dir| [dir.join("fonts"), dir.join("X11/fonts")])
+        .collect();
+    dirs.insert(0, mandir_fs::xdg::data_home().join("fonts"));
     if let Some(home) = std::env::var_os("HOME") {
         let home = std::path::PathBuf::from(home);
-        dirs.push(home.join(".local/share/fonts"));
-        dirs.push(home.join(".nix-profile/share/fonts"));
+        dirs.push(home.join(".fonts"));
     }
     dirs
 }
@@ -323,11 +318,11 @@ mod tests {
 
     /// fontdue's glyph tables (char -> glyph id, kerning) are hash maps; these
     /// lookups are what every label goes through. Skipped on a host with no
-    /// font under /usr/share/fonts (labels are disabled there anyway).
+    /// usable system font (labels are disabled there anyway).
     #[test]
     fn labels_measure_fit_and_rasterise() {
         let Some(font) = font() else {
-            eprintln!("no font under /usr/share/fonts; skipping");
+            eprintln!("no usable system font; skipping");
             return;
         };
         let px = 14.0;

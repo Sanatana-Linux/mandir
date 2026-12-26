@@ -11,7 +11,7 @@
 //!
 //! Resolution chain when [`Config::wallpaper`] is `None`:
 //!   1. `~/.local/share/mandir/wallpapers/default.jpg` — user override.
-//!   2. `/usr/share/mandir/wallpapers/default.jpg`     — package default.
+//!   2. `mandir/wallpapers/default.jpg` in package/profile data directories.
 //!
 //! Mirrors mlock's chain so the lock screen and the desktop pick the
 //! same image on a clean install.
@@ -430,9 +430,14 @@ fn resolve_path(explicit: Option<&str>) -> Option<PathBuf> {
         return Some(user_fallback);
     }
 
-    let system_fallback = PathBuf::from(FALLBACK_SYSTEM);
-    if exists_and_readable(&system_fallback) {
-        return Some(system_fallback);
+    for system_fallback in mandir_fs::xdg::system_data_dirs()
+        .into_iter()
+        .map(|dir| dir.join("mandir/wallpapers/default.jpg"))
+        .chain(std::iter::once(PathBuf::from(FALLBACK_SYSTEM)))
+    {
+        if exists_and_readable(&system_fallback) {
+            return Some(system_fallback);
+        }
     }
 
     None

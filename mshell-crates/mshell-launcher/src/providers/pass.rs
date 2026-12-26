@@ -590,12 +590,23 @@ pub fn parse_detail_query(rest: &str, is_entry: impl Fn(&str) -> bool) -> Option
 
 /// pass-otp installed? It is a pass extension script, not a binary.
 pub fn otp_extension_installed() -> bool {
-    [
-        "/usr/lib/password-store/extensions/otp.bash",
-        "/usr/local/lib/password-store/extensions/otp.bash",
-    ]
-    .iter()
-    .any(|p| Path::new(p).is_file())
+    let mut dirs: Vec<PathBuf> = ["PASSWORD_STORE_EXTENSIONS_DIR", "SYSTEM_EXTENSION_DIR"]
+        .into_iter()
+        .filter_map(std::env::var_os)
+        .map(PathBuf::from)
+        .collect();
+    if let Some(pass) =
+        mandir_fs::path::find_in_path("pass").and_then(|p| std::fs::canonicalize(p).ok())
+        && let Some(prefix) = pass.parent().and_then(Path::parent)
+    {
+        dirs.push(prefix.join("lib/password-store/extensions"));
+    }
+    dirs.extend([
+        PathBuf::from("/run/current-system/sw/lib/password-store/extensions"),
+        PathBuf::from("/usr/lib/password-store/extensions"),
+        PathBuf::from("/usr/local/lib/password-store/extensions"),
+    ]);
+    dirs.iter().any(|dir| dir.join("otp.bash").is_file())
 }
 
 fn detail_id(entry: &str, field: &Field) -> String {

@@ -1,4 +1,5 @@
-//! "Is this tool installed?" — `$PATH` lookup without forking `which`.
+//! "Is this tool installed?" — `$PATH` plus NixOS profile fallbacks, without
+//! forking `which`.
 //!
 //! Every mandir tool and mshell probes for optional helpers (`flatpak`,
 //! `scrcpy`, `notify-send`, a terminal …). This is the one rule they share:
@@ -11,11 +12,27 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-/// Absolute path of `bin`: the first executable file named `bin` in one of
-/// the `$PATH` directories. A `bin` containing `/` is checked as-is.
+/// Absolute path of `bin`: PATH first, then NixOS system profile locations.
+/// A `bin` containing `/` is checked as-is.
 pub fn find_in_path(bin: &str) -> Option<PathBuf> {
-    let path = std::env::var_os("PATH")?;
-    find_in_path_in(bin, &path)
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    find_in_path_in(bin, &path).or_else(|| {
+        find_in_path_in(
+            bin,
+            OsStr::new(
+                "/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/run/wrappers/bin",
+            ),
+        )
+    })
+}
+
+/// Absolute `env` for transient services. Nix builds pin it to coreutils;
+/// unlike a caller's PATH, that path survives a user-manager restart.
+pub fn env_program() -> PathBuf {
+    option_env!("MANDIR_ENV_PROGRAM")
+        .map(PathBuf::from)
+        .or_else(|| find_in_path("env"))
+        .unwrap_or_else(|| PathBuf::from("/usr/bin/env"))
 }
 
 /// `true` when [`find_in_path`] finds `bin`.
@@ -66,16 +83,20 @@ mod tests {
 
     #[test]
     fn finds_sh_and_rejects_missing() {
-        let path = OsString::from("/nonexistent:/usr/bin:/bin");
-        assert!(on_path_in("sh", &path));
-        assert!(!on_path_in("definitely-not-a-real-tool-xyz", &path));
-        assert!(!on_path_in("", &path));
+        let dir = tempfile::tempdir().unwrap();
+        write_file(dir.path(), "sh", 0o755);
+        let path = dir.path().as_os_str();
+        assert!(on_path_in("sh", path));
+        assert!(!on_path_in("definitely-not-a-real-tool-xyz", path));
+        assert!(!on_path_in("", path));
     }
 
     #[test]
     fn absolute_path_is_checked_directly() {
         let empty = OsString::new();
-        assert!(on_path_in("/bin/sh", &empty));
+        let dir = tempfile::tempdir().unwrap();
+        let tool = write_file(dir.path(), "sh", 0o755);
+        assert!(on_path_in(tool.to_str().unwrap(), &empty));
         assert!(!on_path_in("/nonexistent/sh", &empty));
     }
 
