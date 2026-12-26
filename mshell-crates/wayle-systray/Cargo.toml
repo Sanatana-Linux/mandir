@@ -38,7 +38,6 @@ resolver = "2"
 
 [features]
 adapter-gtk = [
-    "dep:gdk-pixbuf",
     "dep:glib",
     "dep:gtk4",
 ]
@@ -47,12 +46,6 @@ default = []
 [lib]
 name = "wayle_systray"
 path = "src/lib.rs"
-
-[dependencies.async-stream]
-version = "0.3.6"
-
-[dependencies.async-trait]
-version = "0.1.89"
 
 [dependencies.chrono]
 version = "0.4.42"
@@ -68,10 +61,6 @@ default-features = false
 
 [dependencies.futures]
 version = "0.3.31"
-
-[dependencies.gdk-pixbuf]
-version = "0.22.0"
-optional = true
 
 [dependencies.glib]
 version = "0.22.0"

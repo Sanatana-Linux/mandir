@@ -26,6 +26,9 @@ license = "MIT"
 repository = "https://github.com/wayle-rs/wayle-services"
 resolver = "2"
 
+[package.metadata.cargo-machete]
+ignored = ["futures"]
+
 [lib]
 name = "wayle_notification"
 path = "src/lib.rs"
@@ -41,6 +44,9 @@ features = [
 version = "2.0.1"
 features = ["debug"]
 default-features = false
+
+[dependencies.futures]
+version = "0.3.31"
 
 [dependencies.png]
 version = "0.18"
