@@ -13,7 +13,6 @@ use relm4::gtk::glib;
 use relm4::gtk::prelude::{BoxExt, ButtonExt, CastNone, ListModelExt, OrientableExt, WidgetExt};
 use relm4::prelude::FactoryVecDeque;
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
-use std::path::PathBuf;
 
 #[derive(Debug)]
 pub(crate) struct ThemeSettingsModel {
