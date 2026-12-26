@@ -61,7 +61,9 @@ fn an_env_line_counts_when_the_keys_are_unset() {
     reload_with(
         &mut fx,
         dir.path(),
-        "env = XCURSOR_THEME,mandir-test-env-theme\nenv = XCURSOR_SIZE,36\n",
+        // Stock settings set cursor_size=24; 0 means unset, allowing the
+        // config env directive to provide the value under test.
+        "cursor_size = 0\nenv = XCURSOR_THEME,mandir-test-env-theme\nenv = XCURSOR_SIZE,36\n",
     );
     assert_eq!(
         fx.server.state.cursor_manager.settings(),

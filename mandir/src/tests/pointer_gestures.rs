@@ -13,6 +13,10 @@ use crate::input_handler as input;
 /// One mapped window under the pointer, its client subscribed to all
 /// three gesture kinds.
 fn window_under_pointer(config: Config) -> (Fixture, ClientId, impl Sized) {
+    // Gesture protocol tests target the client surface, not the new
+    // compositor-drawn titlebar above it.
+    let mut config = config;
+    config.titlebar_height = 0;
     let mut fx = Fixture::with_config(config);
     fx.add_keyboard();
     fx.add_output("DP-1", (1920, 1080));

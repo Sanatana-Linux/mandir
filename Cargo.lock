@@ -8027,17 +8027,14 @@ dependencies = [
 name = "wayle-notification"
 version = "0.1.3"
 dependencies = [
- "async-trait",
  "chrono",
  "derive_more",
- "futures",
  "png",
  "rusqlite",
  "serde",
  "serde_json",
  "thiserror 2.0.18",
  "tokio",
- "tokio-stream",
  "tokio-util",
  "tracing",
  "wayle-core",

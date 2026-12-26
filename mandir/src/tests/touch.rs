@@ -18,6 +18,10 @@ use crate::layout::LayoutId;
 
 /// One mapped 400x300 window, its client holding a `wl_touch`.
 fn window_with_touch(config: Config) -> (Fixture, ClientId, u32, impl Sized) {
+    // These tests exercise wl_touch delivery to client content. Keep their
+    // coordinates independent of the compositor-drawn titlebar reservation.
+    let mut config = config;
+    config.titlebar_height = 0;
     let mut fx = Fixture::with_config(config);
     fx.add_keyboard();
     fx.add_output("DP-1", (1920, 1080));
