@@ -110,14 +110,14 @@ impl MandirState {
         self.maybe_auto_group(idx);
         self.session_window_mapped(idx);
 
-        // `isfullscreen:1` / `is_maximized:1` set only the flag; give the
-        // window the mode too, so it is sized to the work area and told it
-        // is fullscreen.
+        // Promote initial size-state rules to protocol states as well.
         if self.clients[idx].is_fullscreen
             && self.clients[idx].fullscreen_mode == crate::state::FullscreenMode::Off
             && target_mon < self.monitors.len()
         {
             self.set_client_fullscreen_mode(idx, crate::state::FullscreenMode::WorkArea);
+        } else if self.clients[idx].is_maximized_screen && target_mon < self.monitors.len() {
+            self.set_client_maximized(idx, true);
         } else if !self.monitors.is_empty() {
             self.arrange_monitor(target_mon);
         }

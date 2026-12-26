@@ -82,7 +82,7 @@ fn push_group_tabs(
     if bar_h <= 0 {
         return;
     }
-    let Some((idx, client)) = client else {
+    let Some((idx, _client)) = client else {
         return;
     };
     // One strip per stack (group, or windows sharing one slot in a stacked
@@ -104,8 +104,21 @@ fn push_group_tabs(
     // its chip. Skipped silently when no font is available; the coloured
     // chips still render.
     let gap = state.config.group_bar_gap as i32;
-    for chip in crate::render::group_tabs::chip_rects(client.geom, &members, active_idx, bar_h, gap)
-    {
+    let slot = state.group_tab_slot(idx);
+    let chip_color = |chip: &crate::render::group_tabs::TabChip| {
+        let r = chip.rect;
+        let hovered = state.input_pointer.x >= f64::from(r.x)
+            && state.input_pointer.x < f64::from(r.x + r.width)
+            && state.input_pointer.y >= f64::from(r.y)
+            && state.input_pointer.y < f64::from(r.y + r.height);
+        crate::render::group_tabs::chip_color(
+            chip.active,
+            hovered,
+            state.config.group_active_color.0,
+            state.config.group_inactive_color.0,
+        )
+    };
+    for chip in crate::render::group_tabs::chip_rects(slot, &members, active_idx, bar_h, gap) {
         let Some(c) = state.clients.get(chip.client_idx) else {
             continue;
         };
@@ -153,11 +166,7 @@ fn push_group_tabs(
             continue;
         }
         // Contrast: dark text on a light chip, light text on a dark one.
-        let bg = if chip.active {
-            state.config.group_active_color.0
-        } else {
-            state.config.group_inactive_color.0
-        };
+        let bg = chip_color(&chip);
         let lum = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2];
         let rgb = if lum > 0.55 {
             [0u8, 0, 0]
@@ -182,13 +191,12 @@ fn push_group_tabs(
         // read as rounded pills regardless of group_bar_height.
         let radius = (bar_h as f32 * 0.4).min(10.0);
         for chip in crate::render::group_tabs::render_elements(
-            client.geom,
+            slot,
             &members,
             active_idx,
             bar_h,
             state.config.group_bar_gap as i32,
-            state.config.group_active_color.0,
-            state.config.group_inactive_color.0,
+            chip_color,
             output_geo.loc,
             output_scale,
             radius,
@@ -207,7 +215,7 @@ fn push_group_tabs(
     }
 }
 
-/// The per-window titlebar: a Solid Glass strip over the window's top edge
+/// The per-window titlebar: a Solid Glass strip above the client content
 /// carrying the app icon (far left), the window title (centred) and the
 /// minimize / maximize / close controls (far right). Drawn for every
 /// non-fullscreen window — maximized, floating and scratchpad windows
@@ -240,7 +248,9 @@ fn push_titlebar(
     if client.is_fullscreen {
         return;
     }
-    let Some(layout) = crate::render::titlebar::titlebar_layout(client.geom, height) else {
+    let Some(layout) =
+        crate::render::titlebar::titlebar_layout(client.decoration_rect(&state.config), height)
+    else {
         return;
     };
     let Some(prog) = crate::render::rounded_solid::shader(renderer) else {
@@ -274,14 +284,11 @@ fn push_titlebar(
         ))
     };
 
-    // Solid Glass: a dark translucent strip; light ink reads on it. The
-    // blur behind it is a fast-follow — the Kawase pass captures what is
-    // *beneath* an element, and this strip sits on top of the window's own
-    // content, so blurring it needs an offscreen capture of the surface.
+    // Solid Glass tint over the backdrop blur below.
     let glass_color = [0.09f32, 0.09, 0.11, 0.72];
     let button_color = [0.20f32, 0.20, 0.24, 0.55];
     let ink = [232u8, 232, 238];
-    let radius = state.client_radius(idx);
+    let radius = state.client_radius(idx) * output_scale as f32;
 
     // ── Foreground: pushed first, drawn on top ─────────────────────
     // App icon, far left.
@@ -378,6 +385,22 @@ fn push_titlebar(
             prog.0.clone(),
         ),
     ));
+    if !client.no_blur && crate::render::blur::shader(renderer).is_some() {
+        let strip = layout.strip;
+        elements.push(MandirRenderElement::Blur(
+            crate::render::blur::BlurRenderElement::new(
+                did(DecorationKind::TitlebarBlur),
+                Rectangle::new(
+                    (strip.x - output_geo.loc.x, strip.y - output_geo.loc.y).into(),
+                    (strip.width, strip.height).into(),
+                ),
+                state.client_radius(idx),
+                state.config.blur_params,
+                output_scale.into(),
+            )
+            .with_corner_shape(state.corner_shape()),
+        ));
+    }
 }
 
 /// Phase 2 drag-tile-to-tile drop-target preview — see
@@ -625,6 +648,7 @@ pub(super) fn push_client_elements(
         // which is what skipping the intersection during a snapshot
         // achieves.
         let clip_geometry = client.map(|client| {
+            let content = client.content_rect(&state.config);
             let actual = client.window.geometry().size;
             // `snapshot_pending` mirrors the same gate used in
             // border::refresh — the clip and the border have to
@@ -632,8 +656,8 @@ pub(super) fn push_client_elements(
             // snapshot (drawn at the full slot) would extend past
             // the border that already shrunk to `actual`.
             let snapshot_active = client.resize_snapshot.is_some() || client.snapshot_pending;
-            let mut w = client.geom.width.max(1);
-            let mut h = client.geom.height.max(1);
+            let mut w = content.width.max(1);
+            let mut h = content.height.max(1);
             if !snapshot_active {
                 if actual.w > 0 && actual.w < w {
                     w = actual.w;
@@ -644,8 +668,8 @@ pub(super) fn push_client_elements(
             }
             Rectangle::new(
                 (
-                    f64::from(client.geom.x - output_geo.loc.x),
-                    f64::from(client.geom.y - output_geo.loc.y),
+                    f64::from(content.x - output_geo.loc.x),
+                    f64::from(content.y - output_geo.loc.y),
                 )
                     .into(),
                 (f64::from(w), f64::from(h)).into(),
@@ -770,8 +794,7 @@ pub(super) fn push_client_elements(
                             let shadow_geom = if snapshot_active {
                                 client.geom
                             } else {
-                                let actual = window.geometry().size;
-                                client.geom.clamped_to_actual_size(actual.w, actual.h)
+                                client.decoration_rect(&state.config)
                             };
                             let win_rect = smithay::utils::Rectangle::new(
                                 (
@@ -888,9 +911,10 @@ pub(super) fn push_client_elements(
                             .as_ref()
                             .and_then(|a| c.opening_texture.as_ref().map(|t| (a, t)))
                         {
+                            let content = c.content_rect(&state.config);
                             let dst = smithay::utils::Rectangle::new(
-                                (c.geom.x - output_geo.loc.x, c.geom.y - output_geo.loc.y).into(),
-                                (c.geom.width.max(1), c.geom.height.max(1)).into(),
+                                (content.x - output_geo.loc.x, content.y - output_geo.loc.y).into(),
+                                (content.width.max(1), content.height.max(1)).into(),
                             );
                             let id = smithay::backend::renderer::element::Id::from_wayland_resource(
                                 wl_surface,
@@ -944,9 +968,10 @@ pub(super) fn push_client_elements(
                     let elapsed_ms = snapshot.captured_at.elapsed().as_millis() as f32;
                     let progress = (elapsed_ms / dur_ms).clamp(0.0, 1.0);
 
+                    let content = c.content_rect(&state.config);
                     let dst = smithay::utils::Rectangle::new(
-                        (c.geom.x - output_geo.loc.x, c.geom.y - output_geo.loc.y).into(),
-                        (c.geom.width.max(1), c.geom.height.max(1)).into(),
+                        (content.x - output_geo.loc.x, content.y - output_geo.loc.y).into(),
+                        (content.width.max(1), content.height.max(1)).into(),
                     );
                     let id =
                         smithay::backend::renderer::element::Id::from_wayland_resource(wl_surface);

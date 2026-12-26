@@ -535,11 +535,8 @@ impl XdgShellHandler for MandirState {
     }
 
     fn maximize_request(&mut self, toplevel: ToplevelSurface) {
-        // mandir doesn't have a separate maximized-vs-tiled state
-        // (we're a tiling compositor — the layout drives sizing).
-        // A tiled client that asks to maximize is promoted to work-area
-        // fullscreen so apps like browsers get the behaviour they expect
-        // from `set_maximized`. A FLOATING client is not: dialogs and
+        // Maximization fills the work area but retains server decorations.
+        // A FLOATING client is not promoted on an unsolicited request: dialogs and
         // utility windows (pavucontrol, calculators, file choosers) ask
         // for maximize on their own and used to cover the whole screen.
         // They stay at their floating geometry; we only acknowledge the
@@ -553,7 +550,7 @@ impl XdgShellHandler for MandirState {
             toplevel.send_configure();
             return;
         };
-        if self.clients[idx].is_floating {
+        if self.clients[idx].is_floating && !self.clients[idx].is_maximized_screen {
             use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
             toplevel.with_pending_state(|state| {
                 state.states.set(xdg_toplevel::State::Maximized);
@@ -561,7 +558,7 @@ impl XdgShellHandler for MandirState {
             toplevel.send_configure();
             return;
         }
-        self.set_client_fullscreen(idx, true);
+        self.set_client_maximized(idx, true);
     }
 
     /// The app's own minimize (a CSD minimize button, `gtk_window_minimize`).
@@ -583,7 +580,7 @@ impl XdgShellHandler for MandirState {
             toplevel.send_configure();
             return;
         };
-        if self.clients[idx].is_floating {
+        if self.clients[idx].is_floating && !self.clients[idx].is_maximized_screen {
             // Mirror maximize_request: a floating client only gets the
             // state bit cleared, never a fullscreen exit that would
             // rearrange it as a tile.
@@ -594,7 +591,7 @@ impl XdgShellHandler for MandirState {
             toplevel.send_configure();
             return;
         }
-        self.set_client_fullscreen(idx, false);
+        self.set_client_maximized(idx, false);
     }
 }
 

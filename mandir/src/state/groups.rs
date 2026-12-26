@@ -37,6 +37,17 @@
 use super::{FocusTarget, MandirState};
 
 impl MandirState {
+    pub(crate) fn group_tab_window_gap(&self, monitor: usize) -> i32 {
+        self.monitors
+            .get(monitor)
+            .map_or(0, |mon| mon.gaps(self.enable_gaps).gappih.max(0) / 2)
+    }
+
+    pub(crate) fn group_tab_slot(&self, idx: usize) -> crate::layout::Rect {
+        let c = &self.clients[idx];
+        crate::render::group_tabs::strip_slot(c.geom, self.group_tab_window_gap(c.monitor))
+    }
+
     /// Visible tiled clients on a monitor's current tagset, in
     /// `clients` order. Used to find a window's "layout neighbour"
     /// for `togglegroup`. Note: hidden group members are already
@@ -331,7 +342,7 @@ impl MandirState {
                 continue;
             }
             for chip in crate::render::group_tabs::chip_rects(
-                self.clients[idx].geom,
+                self.group_tab_slot(idx),
                 &members,
                 active,
                 bar_h,

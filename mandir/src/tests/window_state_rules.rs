@@ -44,9 +44,11 @@ fn is_maximized_rule_opens_the_window_maximized() {
     let c = &state.clients[idx];
     assert_eq!(
         c.fullscreen_mode,
-        FullscreenMode::WorkArea,
-        "maximized fills the work area"
+        FullscreenMode::Off,
+        "maximized retains decorations instead of entering fullscreen"
     );
+    assert!(c.is_maximized_screen);
+    assert!(!c.is_fullscreen);
     let wa = state.monitors[c.monitor].work_area;
     assert_eq!((c.geom.width, c.geom.height), (wa.width, wa.height));
 }

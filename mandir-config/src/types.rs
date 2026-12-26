@@ -1075,16 +1075,14 @@ pub struct Config {
     pub group_bar_height: u32,
     /// Horizontal gap in logical pixels between adjacent tab chips.
     pub group_bar_gap: u32,
-    /// Fill colour of the active member's tab chip. Defaults to
-    /// `focuscolor`; override via matugen `colors.conf`.
+    /// Selected tab fill. Defaults to the neutral Solid Glass state wash.
     pub group_active_color: Rgba,
-    /// Fill colour of inactive members' tab chips. Defaults to
-    /// `bordercolor`; override via matugen `colors.conf`.
+    /// Resting tab fill. Transparent like the taskbar by default.
     pub group_inactive_color: Rgba,
 
     // per-window titlebar (compositor-drawn server-side decoration)
-    /// Height in logical pixels of the titlebar the compositor paints over
-    /// the top edge of each window — app icon far left, window title in the
+    /// Height in logical pixels reserved above each window's content —
+    /// app icon far left, window title in the
     /// centre, minimize / maximize / close far right. `0` disables it.
     /// Default 32. Fullscreen windows never get one; maximized and
     /// scratchpad windows do.
@@ -1479,18 +1477,8 @@ impl Default for Config {
             // active matugen theme out of the box.
             group_bar_height: 0,
             group_bar_gap: 4,
-            group_active_color: Rgba([
-                0xc0_u8 as f32 / 255.0,
-                0x84_u8 as f32 / 255.0,
-                0xe0_u8 as f32 / 255.0,
-                1.0,
-            ]),
-            group_inactive_color: Rgba([
-                0x2c_u8 as f32 / 255.0,
-                0x2c_u8 as f32 / 255.0,
-                0x2c_u8 as f32 / 255.0,
-                1.0,
-            ]),
+            group_active_color: Rgba([44.0 / 255.0, 44.0 / 255.0, 44.0 / 255.0, 0.6]),
+            group_inactive_color: Rgba([0.0; 4]),
 
             // Per-window titlebar: on by default (32 px). It replaces the
             // top bar's active-window pill + window-controls widgets as the

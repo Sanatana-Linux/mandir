@@ -251,7 +251,7 @@ fn refresh_client(state: &mut MandirState, idx: usize, focused: Option<usize>) {
         let g = if snapshot_active {
             c.geom
         } else {
-            c.geom.clamped_to_actual_size(actual.w, actual.h)
+            c.decoration_rect(&state.config)
         };
         let border_shrunk_to_actual = g != c.geom;
 

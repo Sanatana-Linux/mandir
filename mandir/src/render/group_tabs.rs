@@ -1,24 +1,6 @@
-//! Tab-strip chrome for tabbed window groups (`togglegroup`).
-//!
-//! A grouped tile shows one member at a time (see `state::groups`). To
-//! make the hidden members visible/pickable, we draw a thin strip of
-//! solid-colour chips along the top edge of the active member's slot —
-//! one chip per group member, the active member's chip filled with
-//! `group_active_color`, the rest with `group_inactive_color` (both
-//! matugen-overridable via `colors.conf`).
-//!
-//! This is deliberately a **minimal** chrome: flat solid quads, no text
-//! / icons / rounded corners. It reuses smithay's `SolidColorRenderElement`
-//! (the same primitive `config_error_overlay` and the screencast blackout
-//! use) so it needs no new GLES program and slots straight into the
-//! existing `MandirRenderElement::Solid` variant. Per-chip click/scroll
-//! hit-testing is a follow-up (the `changegroupactive` keybind drives
-//! cycling today); the geometry helper here is written so that input
-//! code can re-derive the same chip rects when that lands.
-//!
-//! Drawn only when `config.group_bar_height > 0`. Default is `0`, so
-//! the strip is invisible until the user opts in — groups still work
-//! by keybind without it.
+//! Shared geometry for stack tabs, their labels and pointer hit regions.
+//! The caller reserves the strip and its separation from the window inside
+//! the layout allocation, so tabs never consume the outer work-area gap.
 
 use smithay::backend::renderer::element::Id;
 use smithay::backend::renderer::gles::GlesPixelProgram;
@@ -42,6 +24,23 @@ pub struct TabChip {
     pub rect: Rect,
     /// Whether this chip's member is the active (displayed) one.
     pub active: bool,
+}
+
+/// Anchor the strip above the window with a separate vertical gap.
+pub fn strip_slot(mut slot: Rect, window_gap: i32) -> Rect {
+    slot.y = slot.y.saturating_sub(window_gap.max(0));
+    slot
+}
+
+/// Solid Glass taskbar state washes: selected, hovered, both, or neither.
+/// Explicit group colours remain the selected/resting fills.
+pub fn chip_color(active: bool, hovered: bool, selected: [f32; 4], rest: [f32; 4]) -> [f32; 4] {
+    match (active, hovered) {
+        (true, true) => [28.0 / 255.0, 28.0 / 255.0, 28.0 / 255.0, 0.55],
+        (false, true) => [12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.50],
+        (true, false) => selected,
+        (false, false) => rest,
+    }
 }
 
 /// Lay out the tab chips for a group occupying `slot` (the active
@@ -99,6 +98,7 @@ pub fn chip_rects(
 pub fn reserve_stack_strips(
     geoms: &mut [(usize, Rect)],
     bar_height: i32,
+    window_gap: i32,
     is_group: impl Fn(usize) -> bool,
 ) {
     if bar_height <= 0 {
@@ -108,10 +108,11 @@ pub fn reserve_stack_strips(
         .iter()
         .map(|(_, r)| geoms.iter().filter(|(_, o)| o == r).count() > 1)
         .collect();
+    let band = bar_height.saturating_add(window_gap.max(0));
     for ((idx, rect), shared) in geoms.iter_mut().zip(shared) {
-        if shared && !is_group(*idx) && rect.height > bar_height {
-            rect.y += bar_height;
-            rect.height -= bar_height;
+        if shared && !is_group(*idx) && rect.height > band {
+            rect.y += band;
+            rect.height -= band;
         }
     }
 }
@@ -128,8 +129,7 @@ pub fn render_elements(
     active_idx: usize,
     bar_height: i32,
     gap: i32,
-    active_color: [f32; 4],
-    inactive_color: [f32; 4],
+    chip_color: impl Fn(&TabChip) -> [f32; 4],
     output_origin: Point<i32, smithay::utils::Logical>,
     output_scale: f64,
     radius: f32,
@@ -148,11 +148,7 @@ pub fn render_elements(
                 ((chip.rect.width as f64) * output_scale).round() as i32,
                 ((chip.rect.height as f64) * output_scale).round() as i32,
             ));
-            let color = if chip.active {
-                active_color
-            } else {
-                inactive_color
-            };
+            let color = chip_color(&chip);
             // Stable per-member id + a colour-derived commit: an
             // unchanged chip reports no damage, a focus change (colour
             // swap) does.
@@ -199,14 +195,17 @@ mod tests {
         let stack = Rect::new(510, 0, 490, 1000);
         let mut geoms = vec![(0, master), (1, stack), (2, stack), (3, stack)];
         // Client 3 is an active group member: apply_layout_rect shrinks it.
-        reserve_stack_strips(&mut geoms, 22, |idx| idx == 3);
+        reserve_stack_strips(&mut geoms, 22, 4, |idx| idx == 3);
         assert_eq!(geoms[0].1, master);
-        assert_eq!(geoms[1].1, Rect::new(510, 22, 490, 978));
-        assert_eq!(geoms[2].1, Rect::new(510, 22, 490, 978));
+        assert_eq!(geoms[1].1, Rect::new(510, 26, 490, 974));
+        assert_eq!(geoms[2].1, Rect::new(510, 26, 490, 974));
+        let chips = chip_rects(strip_slot(geoms[1].1, 4), &[1, 2], 1, 22, 4);
+        assert_eq!(chips[0].rect.y, stack.y);
+        assert_eq!(chips[0].rect.y + chips[0].rect.height + 4, geoms[1].1.y);
         assert_eq!(geoms[3].1, stack);
 
         let mut off = vec![(0, stack), (1, stack)];
-        reserve_stack_strips(&mut off, 0, |_| false);
+        reserve_stack_strips(&mut off, 0, 4, |_| false);
         assert_eq!(off[0].1, stack);
     }
 
@@ -220,5 +219,15 @@ mod tests {
     fn empty_for_no_members() {
         let slot = Rect::new(0, 0, 800, 600);
         assert!(chip_rects(slot, &[], 0, 24, 4).is_empty());
+    }
+
+    #[test]
+    fn hover_states_do_not_use_the_accent_colour() {
+        let selected = [0.17, 0.17, 0.17, 0.6];
+        let rest = [0.0; 4];
+        assert_eq!(chip_color(true, false, selected, rest), selected);
+        assert_eq!(chip_color(false, false, selected, rest), rest);
+        assert_ne!(chip_color(true, true, selected, rest), selected);
+        assert_ne!(chip_color(false, true, selected, rest), rest);
     }
 }

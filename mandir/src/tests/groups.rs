@@ -306,7 +306,7 @@ fn clicking_a_tab_chip_switches_members() {
         .filter(|&i| fx.server.state.clients[i].group_id == Some(gid))
         .collect();
     let target = *members.iter().find(|&&i| i != active).unwrap();
-    let slot = fx.server.state.clients[active].geom;
+    let slot = fx.server.state.group_tab_slot(active);
     let chips = crate::render::group_tabs::chip_rects(slot, &members, active, 22, 4);
     let chip = chips
         .iter()

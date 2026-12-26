@@ -174,6 +174,7 @@ pub struct MandirClient {
     pub fullscreen_mode: FullscreenMode,
     pub is_fake_fullscreen: bool,
     pub is_maximized_screen: bool,
+    pub titlebar_last_click: Option<(u32, i32, i32)>,
     /// Hidden from every tag: a tucked-away scratchpad, or a window the
     /// user / app / taskbar minimized (see [`Self::is_user_minimized`]).
     pub is_minimized: bool,
@@ -357,6 +358,34 @@ pub struct MandirClient {
 }
 
 impl MandirClient {
+    pub(crate) fn content_rect_for(&self, outer: Rect, config: &Config) -> Rect {
+        let height = if self.is_fullscreen {
+            0
+        } else {
+            i32::try_from(config.titlebar_height).unwrap_or(i32::MAX)
+        };
+        crate::render::titlebar::content_rect(outer, height)
+    }
+
+    pub(crate) fn content_rect(&self, config: &Config) -> Rect {
+        self.content_rect_for(self.geom, config)
+    }
+
+    pub(crate) fn decoration_rect(&self, config: &Config) -> Rect {
+        if self.resize_snapshot.is_some() || self.snapshot_pending {
+            return self.geom;
+        }
+        let content = self.content_rect(config);
+        let actual = self.window.geometry().size;
+        let visible = content.clamped_to_actual_size(actual.w, actual.h);
+        Rect::new(
+            self.geom.x,
+            self.geom.y,
+            visible.width,
+            visible.height + (content.y - self.geom.y),
+        )
+    }
+
     pub fn new(window: Window, monitor: usize, tags: u32, config: &Config) -> Self {
         Self {
             id: NEXT_CLIENT_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
@@ -373,6 +402,7 @@ impl MandirClient {
             fullscreen_mode: FullscreenMode::Off,
             is_fake_fullscreen: false,
             is_maximized_screen: false,
+            titlebar_last_click: None,
             is_minimized: false,
             launch_argv: None,
             minimized_seq: 0,

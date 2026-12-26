@@ -482,8 +482,13 @@ pub(super) fn handle_pointer_button<B: InputBackend, E: PointerButtonEvent<B>>(
     // the press never reaches the client underneath.
     if btn_state == ButtonState::Pressed
         && button == 0x110
+        && !state.seat.get_pointer().is_some_and(|p| p.is_grabbed())
+        && !state.seat.get_keyboard().is_some_and(|k| k.is_grabbed())
         && state.click_titlebar(pos.x as i32, pos.y as i32)
     {
+        if !state.seat.get_pointer().is_some_and(|p| p.is_grabbed()) {
+            state.input_pointer.swallowed_buttons.push(button);
+        }
         state.request_repaint();
         return;
     }

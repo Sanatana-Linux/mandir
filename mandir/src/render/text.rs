@@ -47,8 +47,22 @@ fn font() -> Option<&'static Font> {
 }
 
 fn load_font() -> Option<Font> {
+    // Ask fontconfig first: on NixOS (and most distros) the system's
+    // configured sans face is only reachable through its cache — the
+    // classic `/usr/share/fonts` tree does not exist on NixOS at all.
+    if let Some(path) = fontconfig_sans_path() {
+        if let Ok(bytes) = std::fs::read(&path)
+            && let Ok(f) = Font::from_bytes(bytes, FontSettings::default())
+        {
+            info!(path = %path.display(), "compositor: loaded font via fontconfig");
+            return Some(f);
+        }
+    }
     // Common regular sans faces across distros (Arch/Cachy paths first).
     const CANDIDATES: &[&str] = &[
+        "/run/current-system/sw/share/fonts/noto/NotoSans-Regular.ttf",
+        "/run/current-system/sw/share/fonts/TTF/DejaVuSans.ttf",
+        "/run/current-system/sw/share/fonts/dejavu/DejaVuSans.ttf",
         "/usr/share/fonts/noto/NotoSans-Regular.ttf",
         "/usr/share/fonts/TTF/DejaVuSans.ttf",
         "/usr/share/fonts/dejavu/DejaVuSans.ttf",
@@ -60,20 +74,54 @@ fn load_font() -> Option<Font> {
     for p in CANDIDATES {
         if let Ok(bytes) = std::fs::read(p) {
             if let Ok(f) = Font::from_bytes(bytes, FontSettings::default()) {
-                info!(path = p, "group tabs: loaded font for tab labels");
+                info!(path = p, "compositor: loaded font for labels");
                 return Some(f);
             }
         }
     }
-    // Last resort: first .ttf/.otf anywhere under /usr/share/fonts.
-    if let Some((path, bytes)) = find_any_font("/usr/share/fonts".as_ref(), 0) {
-        if let Ok(f) = Font::from_bytes(bytes, FontSettings::default()) {
-            info!(path = %path.display(), "group tabs: loaded fallback font for tab labels");
-            return Some(f);
+    // Last resort: first .ttf/.otf anywhere under the known font roots.
+    for dir in font_dirs() {
+        if let Some((path, bytes)) = find_any_font(&dir, 0) {
+            if let Ok(f) = Font::from_bytes(bytes, FontSettings::default()) {
+                info!(path = %path.display(), "compositor: loaded fallback font for labels");
+                return Some(f);
+            }
         }
     }
-    warn!("group tabs: no usable font found under /usr/share/fonts — tab labels disabled");
+    warn!("compositor: no usable font found (fc-match and font dirs empty) — labels disabled");
     None
+}
+
+/// The file fontconfig resolves for generic `sans`.
+fn fontconfig_sans_path() -> Option<std::path::PathBuf> {
+    let out = std::process::Command::new("fc-match")
+        .args(["-f", "%{file}", "sans"])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    (!path.is_empty()).then(|| std::path::PathBuf::from(path))
+}
+
+/// Font roots that exist across distros and NixOS system/user profiles.
+fn font_dirs() -> Vec<std::path::PathBuf> {
+    let mut dirs = vec![
+        std::path::PathBuf::from("/run/current-system/sw/share/fonts"),
+        std::path::PathBuf::from("/run/current-system/sw/share/X11/fonts"),
+        std::path::PathBuf::from("/usr/share/fonts"),
+        std::path::PathBuf::from("/usr/local/share/fonts"),
+    ];
+    if let Some(data) = std::env::var_os("XDG_DATA_HOME") {
+        dirs.push(std::path::PathBuf::from(data).join("fonts"));
+    }
+    if let Some(home) = std::env::var_os("HOME") {
+        let home = std::path::PathBuf::from(home);
+        dirs.push(home.join(".local/share/fonts"));
+        dirs.push(home.join(".nix-profile/share/fonts"));
+    }
+    dirs
 }
 
 /// Bounded recursive search for the first usable font file.

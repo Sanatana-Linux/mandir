@@ -94,6 +94,7 @@ mod tag_mask;
 mod tag_mon;
 mod tag_transition_anim;
 mod theme;
+mod titlebar;
 mod touch;
 mod virtual_pointer;
 mod wallpaper_runtime;

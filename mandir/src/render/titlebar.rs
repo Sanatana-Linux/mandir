@@ -18,12 +18,9 @@
 //! a rectangle, so the drawn strip and the clickable regions can never
 //! drift apart.
 //!
-//! The strip overlays the *top edge* of the window (`strip.y == geom.y`),
-//! not a band reserved above it: tiling keeps the window's geometry and the
-//! titlebar paints over the top of the content, the way the border and
-//! group-tab chrome already paint over a slot. Fullscreen windows are
-//! skipped by the caller (the strip would cover the top of the fullscreen
-//! content); maximized and scratchpad windows are not.
+//! `client.geom` is the outer allocation. The strip occupies its top band;
+//! the client surface is configured and mapped into [`content_rect`] below
+//! it. Move/resize grabs keep using the outer allocation.
 
 use crate::layout::Rect;
 
@@ -78,7 +75,7 @@ fn edge_margin(height: i32) -> i32 {
     (height / 8).clamp(2, 6)
 }
 
-/// Lay out a titlebar over the top edge of `geom`.
+/// Lay out the reserved titlebar band of the outer allocation `geom`.
 ///
 /// `height` is the strip height; the icon and the buttons are squares that
 /// fill it minus a small edge margin, so they scale with the strip. Returns
@@ -89,17 +86,18 @@ pub fn titlebar_layout(geom: Rect, height: i32) -> Option<TitlebarLayout> {
         return None;
     }
 
+    let height = height.min(geom.height.saturating_sub(1));
     // Edge padding and the gap between sections scale with the strip so a
     // tall titlebar does not look cramped and a short one does not swallow
     // itself. `margin` doubles as the gap between the title and the buttons.
     let margin = edge_margin(height);
-    let side = height - 2 * margin; // icon / button square
+    let side = (height - 2 * margin).min((geom.width - 5 * margin) / 4);
     if side <= 0 {
         return None;
     }
 
     // The strip never grows past the window it sits on.
-    let strip = Rect::new(geom.x, geom.y, geom.width, height.min(geom.height));
+    let strip = Rect::new(geom.x, geom.y, geom.width, height);
     let strip_h = strip.height;
 
     // Icon: far left, vertically centred in the strip.
@@ -129,7 +127,8 @@ pub fn titlebar_layout(geom: Rect, height: i32) -> Option<TitlebarLayout> {
     // Title: the section between the icon and the leftmost button. Clamped
     // to zero width on a narrow window — the renderer skips a title whose
     // width is not positive rather than overlapping the icon or buttons.
-    let title_x = icon.x + icon.width + margin;
+    let title_x =
+        (icon.x + icon.width + margin).max(strip.x + (strip.x + strip.width - (min_x - margin)));
     let title_right = min_x - margin;
     let title = Rect::new(
         title_x,
@@ -144,6 +143,20 @@ pub fn titlebar_layout(geom: Rect, height: i32) -> Option<TitlebarLayout> {
         title,
         buttons,
     })
+}
+
+/// Client content below the reserved chrome; disabled/fullscreen callers
+/// pass height zero and keep the allocation unchanged.
+pub fn content_rect(outer: Rect, height: i32) -> Rect {
+    let Some(layout) = titlebar_layout(outer, height) else {
+        return outer;
+    };
+    Rect::new(
+        outer.x,
+        outer.y.saturating_add(layout.strip.height),
+        outer.width,
+        outer.height - layout.strip.height,
+    )
 }
 
 impl TitlebarLayout {
@@ -188,15 +201,20 @@ mod tests {
     }
 
     #[test]
-    fn strip_overlays_the_top_edge_of_the_window() {
+    fn strip_is_above_content_inside_the_outer_allocation() {
         let l = titlebar_layout(Rect::new(10, 20, 300, 200), 32).unwrap();
         assert_eq!(l.strip, Rect::new(10, 20, 300, 32));
+        let content = content_rect(Rect::new(10, 20, 300, 200), 32);
+        assert_eq!(content, Rect::new(10, 52, 300, 168));
+        assert_eq!(l.strip.y + l.strip.height, content.y);
+        assert_eq!(l.hit_test(content.x + 10, content.y), None);
     }
 
     #[test]
     fn strip_is_clamped_to_a_short_window() {
         let l = titlebar_layout(Rect::new(0, 0, 300, 20), 32).unwrap();
-        assert_eq!(l.strip.height, 20);
+        assert_eq!(l.strip.height, 19);
+        assert_eq!(content_rect(Rect::new(0, 0, 300, 20), 32).height, 1);
     }
 
     #[test]
@@ -294,5 +312,12 @@ mod tests {
             l.hit_test(c.x, c.y),
             Some(TitlebarHit::Button(TitlebarButtonKind::Close))
         );
+    }
+
+    #[test]
+    fn disabled_chrome_keeps_the_entire_content_rect() {
+        let outer = Rect::new(10, 20, 300, 200);
+        assert_eq!(content_rect(outer, 0), outer);
+        assert_eq!(content_rect(Rect::new(0, 0, 300, 1), 32).height, 1);
     }
 }

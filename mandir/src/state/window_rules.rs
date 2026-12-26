@@ -378,10 +378,8 @@ impl MandirState {
             if let Some(value) = rule.is_fullscreen {
                 client.is_fullscreen = value;
             }
-            // Maximized is work-area fullscreen in mandir; finalize_initial_map
-            // turns the flag into the mode.
-            if rule.is_maximized == Some(true) {
-                client.is_fullscreen = true;
+            if let Some(value) = rule.is_maximized {
+                client.is_maximized_screen = value;
             }
             if let Some(value) = rule.is_fake_fullscreen {
                 client.is_fake_fullscreen = value;

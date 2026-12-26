@@ -203,25 +203,24 @@ The tab strip is the **only** on-screen cue that a tile is a group, and it is
 merges windows, but you see no strip and can't tell which tile is grouped — raise
 `group_bar_height` to ~22 to draw it.
 
-Each chip shows the member's **window title** (app-id fallback), rasterised with
+Each chip shows the app icon followed by the member's **window title** (app-id fallback), rasterised with
 [`fontdue`](https://crates.io/crates/fontdue) and truncated with an ellipsis to
 fit. The active member's chip uses `group_active_color`, the rest
 `group_inactive_color`, and the label colour auto-picks black/white for contrast.
-Cycle members with `changegroupactive`. Colours default to the focus/border
-palette and follow matugen via `colors.conf`. (If no system font is found under
-`/usr/share/fonts` the labels are skipped, but the coloured chips still draw.)
+Cycle members with `changegroupactive` or click a chip. Default fills use the
+taskbar's neutral Solid Glass state washes, with separate hover states.
+Font discovery uses fontconfig first, then system and user font directories.
+The strip is separated from its window by half the monitor's horizontal inner
+gap, reserved inside the layout allocation.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `group_bar_height` | `0` | tab-strip height in px; `0` hides it (groups still work by keybind) |
 | `group_bar_gap` | `4` | px gap between tab chips |
-| `group_active_color` | `focuscolor` | active member's chip fill |
-| `group_inactive_color` | `bordercolor` | inactive members' chip fill |
+| `group_active_color` | `0x2c2c2c99` | active member's chip fill |
+| `group_inactive_color` | `0x00000000` | inactive members' chip fill |
 
-> Clicking / scrolling the tab chips to switch members is not wired yet — use
-> `changegroupactive` for now. The strip currently renders above the tile's top
-> edge; on a window flush against the work-area top it can overlap the area
-> above it.
+Scrolling the chips is not wired; use clicking or `changegroupactive`.
 
 ### Scroller options
 

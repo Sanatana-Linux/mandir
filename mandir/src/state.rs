@@ -1178,6 +1178,7 @@ impl MandirState {
             DecorationKind::GroupChip => ids.group_chip.clone(),
             DecorationKind::GroupTabIcon => ids.group_tab_icon.clone(),
             DecorationKind::TitlebarGlass => ids.titlebar_glass.clone(),
+            DecorationKind::TitlebarBlur => ids.titlebar_blur.clone(),
             DecorationKind::TitlebarIcon => ids.titlebar_icon.clone(),
             DecorationKind::TitlebarButtonMin => ids.titlebar_button_min.clone(),
             DecorationKind::TitlebarButtonMax => ids.titlebar_button_max.clone(),
@@ -1220,6 +1221,7 @@ pub enum DecorationKind {
     GroupTabIcon,
     /// The Solid Glass strip of the per-window titlebar.
     TitlebarGlass,
+    TitlebarBlur,
     /// The app icon at the titlebar's left edge.
     TitlebarIcon,
     /// The minimize control-button background.
@@ -1242,6 +1244,7 @@ pub struct DecorationIds {
     pub group_tab_icon: smithay::backend::renderer::element::Id,
     /// The Solid Glass titlebar strip.
     pub titlebar_glass: smithay::backend::renderer::element::Id,
+    pub titlebar_blur: smithay::backend::renderer::element::Id,
     /// The titlebar's app icon.
     pub titlebar_icon: smithay::backend::renderer::element::Id,
     /// The minimize button background.
@@ -1262,6 +1265,7 @@ impl DecorationIds {
             group_chip: Id::new(),
             group_tab_icon: Id::new(),
             titlebar_glass: Id::new(),
+            titlebar_blur: Id::new(),
             titlebar_icon: Id::new(),
             titlebar_button_min: Id::new(),
             titlebar_button_max: Id::new(),

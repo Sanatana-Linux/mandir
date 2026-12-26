@@ -5,6 +5,33 @@
 use super::*;
 
 impl MandirState {
+    /// Maximization keeps decorations and the floating restore rectangle;
+    /// fullscreen is a separate protocol state and never drives this flag.
+    pub(crate) fn set_client_maximized(&mut self, idx: usize, maximized: bool) {
+        if self.clients[idx].is_fullscreen {
+            self.set_client_fullscreen(idx, false);
+        }
+        let client = &mut self.clients[idx];
+        client.is_maximized_screen = maximized;
+        client.animation.running = false;
+        if let smithay::desktop::WindowSurface::Wayland(toplevel) =
+            client.window.underlying_surface()
+        {
+            use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
+            toplevel.with_pending_state(|pending| {
+                if maximized {
+                    pending.states.set(xdg_toplevel::State::Maximized);
+                } else {
+                    pending.states.unset(xdg_toplevel::State::Maximized);
+                }
+            });
+            toplevel.send_pending_configure();
+        }
+        let monitor = client.monitor;
+        self.arrange_monitor(monitor);
+        self.mark_state_dirty();
+    }
+
     /// Start an interactive move grab on the currently focused window.
     /// Triggered by the `moveresize,curmove` action (typically a super+
     /// left-drag mousebind). No-op if there's no focused client or no
@@ -141,22 +168,31 @@ impl MandirState {
         if height <= 0 {
             return false;
         }
-        // Scan every non-fullscreen window; the last hit wins (the same
-        // simple resolution `click_group_tab` uses — titlebars only overlap
-        // when windows are stacked, which is rare).
+        if self.session_locked || self.is_overview_open() || self.is_scroller_overview_open() {
+            return false;
+        }
+        // Match the rendered stacking order, excluding hidden/unmapped
+        // clients. A foreground window's body occludes chrome beneath it.
         let mut hit: Option<(usize, crate::render::titlebar::TitlebarHit)> = None;
-        for idx in 0..self.clients.len() {
-            if self.clients[idx].is_fullscreen {
+        for window in self.space.elements().rev() {
+            let Some(idx) = self.clients.iter().position(|c| &c.window == window) else {
+                continue;
+            };
+            let geom = self.clients[idx].decoration_rect(&self.config);
+            if px < geom.x || px >= geom.x + geom.width || py < geom.y || py >= geom.y + geom.height
+            {
                 continue;
             }
-            let Some(layout) =
-                crate::render::titlebar::titlebar_layout(self.clients[idx].geom, height)
-            else {
+            if self.clients[idx].is_fullscreen {
+                return false;
+            }
+            let Some(layout) = crate::render::titlebar::titlebar_layout(geom, height) else {
                 continue;
             };
             if let Some(h) = layout.hit_test(px, py) {
                 hit = Some((idx, h));
             }
+            break;
         }
         let Some((idx, hit)) = hit else {
             return false;
@@ -174,11 +210,34 @@ impl MandirState {
         use crate::render::titlebar::{TitlebarButtonKind, TitlebarHit};
         match hit {
             TitlebarHit::Button(TitlebarButtonKind::Minimize) => self.minimize_client(idx),
-            TitlebarHit::Button(TitlebarButtonKind::Maximize) => self.toggle_fullscreen(),
-            TitlebarHit::Button(TitlebarButtonKind::Close) => self.kill_focused(),
+            TitlebarHit::Button(TitlebarButtonKind::Maximize) => {
+                self.set_client_maximized(idx, !self.clients[idx].is_maximized_screen);
+            }
+            TitlebarHit::Button(TitlebarButtonKind::Close) => {
+                match self.clients[idx].window.underlying_surface() {
+                    smithay::desktop::WindowSurface::Wayland(toplevel) => toplevel.send_close(),
+                    smithay::desktop::WindowSurface::X11(x11) => {
+                        let _ = x11.close();
+                    }
+                }
+            }
             // Press+hold on the strip body drags the window; a click without
             // motion simply focuses it (the grab ends on release).
-            TitlebarHit::Body => self.start_interactive_move(),
+            TitlebarHit::Body => {
+                let now = crate::utils::now_ms();
+                let previous = self.clients[idx].titlebar_last_click.take();
+                let double = previous.is_some_and(|(time, x, y)| {
+                    now.wrapping_sub(time) <= 400
+                        && (i64::from(px) - i64::from(x)).abs() <= 5
+                        && (i64::from(py) - i64::from(y)).abs() <= 5
+                });
+                if double {
+                    self.set_client_maximized(idx, !self.clients[idx].is_maximized_screen);
+                } else {
+                    self.clients[idx].titlebar_last_click = Some((now, px, py));
+                    self.start_interactive_move();
+                }
+            }
         }
         self.request_repaint();
         true

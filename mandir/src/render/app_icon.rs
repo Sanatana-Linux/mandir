@@ -103,7 +103,9 @@ fn icon_roots() -> Vec<PathBuf> {
         let home = PathBuf::from(home);
         roots.push(home.join(".local/share/icons"));
         roots.push(home.join(".icons"));
+        roots.push(home.join(".nix-profile/share/icons"));
     }
+    roots.push(PathBuf::from("/run/current-system/sw/share/icons"));
     let data_dirs =
         std::env::var_os("XDG_DATA_DIRS").unwrap_or_else(|| "/usr/local/share:/usr/share".into());
     for dir in std::env::split_paths(&data_dirs) {
@@ -116,7 +118,15 @@ fn icon_roots() -> Vec<PathBuf> {
 /// First icon file named `app_id` (or its lowercase form), searched in the
 /// theme trees and pixmap dirs.
 fn icon_path(app_id: &str) -> Option<PathBuf> {
-    let names = [app_id.to_string(), app_id.to_ascii_lowercase()];
+    let desktop_icon = desktop_icon_name(app_id);
+    let mut names = vec![app_id.to_string(), app_id.to_ascii_lowercase()];
+    if let Some(icon) = desktop_icon {
+        let path = PathBuf::from(&icon);
+        if path.is_absolute() && path.is_file() {
+            return Some(path);
+        }
+        names.insert(0, icon);
+    }
     for root in icon_roots() {
         for name in &names {
             for sub in ["pixmaps", ""] {
@@ -128,6 +138,44 @@ fn icon_path(app_id: &str) -> Option<PathBuf> {
             if let Some(p) = find_in_theme_dir(&root, name) {
                 return Some(p);
             }
+        }
+    }
+    None
+}
+
+fn desktop_icon_name(app_id: &str) -> Option<String> {
+    let mut dirs = Vec::new();
+    if let Some(home) = std::env::var_os("HOME") {
+        dirs.push(PathBuf::from(home).join(".local/share"));
+    }
+    dirs.extend(std::env::split_paths(
+        &std::env::var_os("XDG_DATA_DIRS").unwrap_or_else(|| "/usr/local/share:/usr/share".into()),
+    ));
+    dirs.push(PathBuf::from("/run/current-system/sw/share"));
+    for dir in dirs {
+        let applications = dir.join("applications");
+        for name in [app_id.to_string(), app_id.to_ascii_lowercase()] {
+            if let Ok(contents) =
+                std::fs::read_to_string(applications.join(format!("{name}.desktop")))
+                && let Some(icon) = desktop_entry_icon(&contents)
+            {
+                return Some(icon.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn desktop_entry_icon(contents: &str) -> Option<&str> {
+    let mut main_entry = false;
+    for line in contents.lines().map(str::trim) {
+        if line.starts_with('[') {
+            main_entry = line == "[Desktop Entry]";
+        } else if main_entry
+            && let Some(icon) = line.strip_prefix("Icon=")
+            && !icon.trim().is_empty()
+        {
+            return Some(icon.trim());
         }
     }
     None
@@ -168,7 +216,12 @@ fn find_in_theme_dir(root: &Path, name: &str) -> Option<PathBuf> {
         });
         for size_dir in sizes {
             for sub in ["apps", "applications"] {
-                let p = size_dir.join(sub).join(format!("{name}.png"));
+                let filename = if name.ends_with(".png") {
+                    name.to_string()
+                } else {
+                    format!("{name}.png")
+                };
+                let p = size_dir.join(sub).join(filename);
                 if p.is_file() {
                     return Some(p);
                 }
@@ -176,4 +229,21 @@ fn find_in_theme_dir(root: &Path, name: &str) -> Option<PathBuf> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn desktop_icon_comes_from_the_main_entry_not_an_action() {
+        assert_eq!(
+            desktop_entry_icon("[Desktop Entry]\nIcon=browser\n[Desktop Action New]\nIcon=other\n"),
+            Some("browser")
+        );
+        assert_eq!(
+            desktop_entry_icon("[Desktop Action New]\nIcon=other\n"),
+            None
+        );
+    }
 }

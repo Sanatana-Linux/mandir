@@ -696,10 +696,9 @@ fn tick_frame_animations(state: &mut MandirState, now: u32) -> bool {
                 .monitors
                 .get(client.monitor)
                 .is_some_and(|monitor| state.client_renders_on_output(client, &monitor.output));
-            let loc = smithay::utils::Point::<i32, smithay::utils::Logical>::from((
-                client.geom.x,
-                client.geom.y,
-            ));
+            let content = client.content_rect(&state.config);
+            let loc =
+                smithay::utils::Point::<i32, smithay::utils::Logical>::from((content.x, content.y));
             if !on_its_output || state.space.element_location(&client.window) == Some(loc) {
                 continue;
             }

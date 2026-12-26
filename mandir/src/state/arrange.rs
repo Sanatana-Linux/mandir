@@ -640,6 +640,7 @@ impl MandirState {
             crate::render::group_tabs::reserve_stack_strips(
                 &mut geometries,
                 self.config.group_bar_height as i32,
+                self.group_tab_window_gap(mon_idx),
                 |idx| {
                     self.clients
                         .get(idx)
@@ -694,7 +695,9 @@ impl MandirState {
                         self.clients[i].geom = fit_size_rules(work_area, c.rule_size_limits);
                     }
                     FullscreenMode::Off => {
-                        if c.is_floating && c.float_geom.width > 0 {
+                        if c.is_maximized_screen {
+                            self.clients[i].geom = work_area;
+                        } else if c.is_floating && c.float_geom.width > 0 {
                             self.clients[i].geom = self.clients[i].float_geom;
                         }
                     }
@@ -713,7 +716,11 @@ impl MandirState {
                 } else {
                     c.geom
                 };
-                (c.window.clone(), c.geom, configure_geom)
+                (
+                    c.window.clone(),
+                    c.content_rect(&self.config),
+                    c.content_rect_for(configure_geom, &self.config),
+                )
             })
             .collect();
 
@@ -757,9 +764,11 @@ impl MandirState {
         if self.clients[client_idx].group_active {
             if let Some(gid) = self.clients[client_idx].group_id {
                 let bar_h = self.config.group_bar_height as i32;
-                if bar_h > 0 && rect.height > bar_h {
-                    rect.y += bar_h;
-                    rect.height -= bar_h;
+                let band = bar_h
+                    .saturating_add(self.group_tab_window_gap(self.clients[client_idx].monitor));
+                if bar_h > 0 && rect.height > band {
+                    rect.y += band;
+                    rect.height -= band;
                 }
                 group_slots.insert(gid, rect);
             }
@@ -1230,6 +1239,7 @@ impl MandirState {
             let rect = match c.fullscreen_mode {
                 FullscreenMode::Exclusive => Some(fit_size_rules(monitor_area, c.rule_size_limits)),
                 FullscreenMode::WorkArea => Some(fit_size_rules(work_area, c.rule_size_limits)),
+                FullscreenMode::Off if c.is_maximized_screen => Some(work_area),
                 FullscreenMode::Off if c.is_floating && c.float_geom.width > 0 => {
                     Some(c.float_geom)
                 }
@@ -1248,6 +1258,7 @@ impl MandirState {
     /// from `arrange_monitor`'s visible-window loop; only fires once the
     /// initial configure has gone out.
     fn configure_window_size(&mut self, client_idx: usize, geom: Rect) {
+        let geom = self.clients[client_idx].content_rect_for(geom, &self.config);
         let window = self.clients[client_idx].window.clone();
         if let WindowSurface::Wayland(toplevel) = window.underlying_surface() {
             toplevel.with_pending_state(|state| {
