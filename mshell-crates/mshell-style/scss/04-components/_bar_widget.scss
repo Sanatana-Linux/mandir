@@ -342,10 +342,9 @@
     border-radius: var(--bar-button-radius);
 }
 
-// Hidden Bar (the "..." drawer). The folded widget is a container of buttons,
-// so it carries no pane of its own — neither at rest nor while hovered — and
-// the revealed applets sit on a darker strip than the rest of the bar, so the
-// unfolded drawer reads as one recessed tray.
+// Hidden Bar (the "..." drawer). Each revealed applet already carries the
+// normal `.bar-pill-std` surface and hover; keep their parent transparent so
+// those pills match their siblings in the bar instead of sitting on a tray.
 .bar .bar-pill-std.hidden-bar,
 .bar .bar-pill-std.hidden-bar:hover,
 .bar .bar-pill-std.hidden-bar:active {
@@ -356,9 +355,7 @@
 }
 
 .bar .hidden-bar-items {
-    background-color: var(--surface-container-lowest);
-    border-radius: var(--bar-button-radius);
-    padding: 0 var(--space-2);
+    background-color: transparent;
 }
 
 // Islands: the pill root is an opaque themed surface; the hover composites the
