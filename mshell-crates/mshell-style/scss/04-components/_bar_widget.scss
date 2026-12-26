@@ -342,9 +342,8 @@
     border-radius: var(--bar-button-radius);
 }
 
-// Hidden Bar (the "..." drawer). Each revealed applet already carries the
-// normal `.bar-pill-std` surface and hover; keep their parent transparent so
-// those pills match their siblings in the bar instead of sitting on a tray.
+// Hidden Bar (the "..." drawer). The drawer stays a recessed tray, while
+// every revealed applet keeps its own `.bar-pill-std` button surface.
 .bar .bar-pill-std.hidden-bar,
 .bar .bar-pill-std.hidden-bar:hover,
 .bar .bar-pill-std.hidden-bar:active {
@@ -355,7 +354,16 @@
 }
 
 .bar .hidden-bar-items {
-    background-color: transparent;
+    background-color: var(--surface-container-lowest);
+    border-radius: var(--bar-button-radius);
+    padding: 0 var(--space-2);
+}
+
+// Hidden applets use a stable wrapper for the pill because their own root
+// state may replace its CSS class list. Keep the same minimum hit box as the
+// ordinary top-bar pills.
+.bar .hidden-bar-items > .bar-pill-std {
+    min-width: 28px;
 }
 
 // Islands: the pill root is an opaque themed surface; the hover composites the

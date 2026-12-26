@@ -177,9 +177,21 @@ impl Component for HiddenBarModel {
                 gtk::RevealerTransitionType::SlideRight
             });
 
-        // Parent the hidden children inside the revealer.
+        // Give each hidden widget a stable pill wrapper. A widget may replace
+        // its root CSS class list on state changes, which would drop the
+        // `.bar-pill-std` class bar.rs added during construction. The wrapper
+        // keeps the shared bar-button size/surface while the tray stays a
+        // separate recessed background.
         for child in &init.children {
-            widgets.child_box.append(child);
+            child.remove_css_class("bar-pill-std");
+            let pill = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            pill.add_css_class("bar-pill-std");
+            pill.set_halign(gtk::Align::Center);
+            pill.set_valign(gtk::Align::Center);
+            pill.set_hexpand(false);
+            pill.set_vexpand(false);
+            pill.append(child);
+            widgets.child_box.append(&pill);
         }
 
         ComponentParts { model, widgets }
