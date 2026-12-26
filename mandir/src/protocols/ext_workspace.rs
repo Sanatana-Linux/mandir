@@ -7,18 +7,15 @@
 //!
 //! - **Workspace group = output (monitor).** One group per connected
 //!   monitor.
-//! - **9 fixed workspaces per group**, one per tag bit (mandir/dwl use a
-//!   9-tag bitmask). Workspaces never appear/disappear at runtime —
-//!   only their `active` state flips. Groups come and go with monitors.
-//! - **active** = the tag bit is set in the monitor's current tagset.
-//!   mandir tags are a bitmask, so several workspaces can be active at
-//!   once on one monitor — which the protocol's per-workspace `Active`
-//!   state allows.
+//! - **9 fixed workspace instances per group**, one per shared workspace
+//!   index (mandir/dwl use a 9-tag bitmask). Groups come and go with monitors.
+//! - **active** = the index is the globally selected workspace. Every output's
+//!   instance for that index is active together; only one index is active.
 //! - **id** = `"<connector>:<n>"` (stable across the session), **name**
 //!   = `"<n>"` (1-based), **coordinates** = `[monitor_index, tag_index]`.
-//! - `activate` → warp focus to the workspace's monitor + `view_tag`.
+//! - `activate` → warp focus to the requested output + globally `view_tag`.
 //! - `assign` / `remove` / `create_workspace` → no-op (mandir's tag set
-//!   is fixed per monitor).
+//!   is fixed).
 //!
 //! Tag state is also exposed over mandir's IPC socket; this protocol
 //! lets standard ext-workspace shells (sfwbar, ironbar, …) show mandir
@@ -44,7 +41,7 @@ use crate::state::MandirState;
 
 const VERSION: u32 = 1;
 
-/// Number of tags mandir exposes per monitor (dwl default).
+/// Number of global workspace indices mandir exposes on every output.
 pub const WORKSPACE_COUNT: usize = 9;
 
 /// Stable key for one workspace: which output it lives on + tag index 0..9.
@@ -52,7 +49,7 @@ type WsKey = (Output, usize);
 
 pub trait ExtWorkspaceHandler {
     fn ext_workspace_manager_state(&mut self) -> &mut ExtWorkspaceManagerState;
-    /// Make the `tag_idx`-th tag visible on `output`'s monitor.
+    /// Make the `tag_idx`-th global workspace visible and focus `output`.
     fn activate_workspace(&mut self, output: Output, tag_idx: usize);
 }
 

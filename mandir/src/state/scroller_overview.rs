@@ -211,20 +211,22 @@ impl MandirState {
             return;
         }
 
-        // Commit every monitor to its centered tag (no-op where unchanged).
+        // A workspace index is global: commit the focused monitor's centered
+        // workspace, then reveal that same index on every output.
         let focused = self.focused_monitor();
+        let tags = self.scroller_overview_tags(focused);
+        let target = tags
+            .get(self.scroller_centered_index(focused, tags.len()))
+            .map(|tag| 1u32 << (*tag - 1))
+            .or_else(|| self.monitors.get(focused).map(|mon| mon.current_tagset()))
+            .unwrap_or(1);
         let mut flipped: Vec<usize> = Vec::new();
         for mon_idx in 0..self.monitors.len() {
-            let tags = self.scroller_overview_tags(mon_idx);
-            if tags.is_empty() {
-                continue;
-            }
-            let idx = self.scroller_centered_index(mon_idx, tags.len());
-            let bit = 1u32 << (tags[idx] - 1);
             let seltags = self.monitors[mon_idx].seltags;
-            if self.monitors[mon_idx].tagset[seltags] != bit {
-                self.monitors[mon_idx].tagset[seltags] = bit;
-                self.update_pertag_for_tagset(mon_idx, bit);
+            if self.monitors[mon_idx].tagset[seltags] != target {
+                self.monitors[mon_idx].tagset[seltags ^ 1] = self.monitors[mon_idx].tagset[seltags];
+                self.monitors[mon_idx].tagset[seltags] = target;
+                self.update_pertag_for_tagset(mon_idx, target);
                 flipped.push(mon_idx);
             }
         }

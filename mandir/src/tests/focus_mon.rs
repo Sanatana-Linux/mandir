@@ -119,10 +119,9 @@ fn map_window_on(fx: &mut Fixture, mon: usize) -> usize {
     idx
 }
 
-/// eDP-1 is focused on tag 1; a window on DP-3 has tag 4 while DP-3 shows
-/// tag 2. Clicking it in the dock (or an xdg-activation) switched the
-/// *focused* monitor to tag 4 and gave keyboard focus to the still hidden
-/// window.
+/// A window on DP-3 has tag 4 while workspace 2 is globally active. Clicking
+/// it in the dock (or an xdg-activation) switches every monitor to workspace 4
+/// and gives keyboard focus to the window.
 #[test]
 fn activating_a_window_on_another_monitors_hidden_tag_shows_it_there() {
     let mut fx = Fixture::new();
@@ -134,15 +133,14 @@ fn activating_a_window_on_another_monitors_hidden_tag_shows_it_there() {
     fx.server.state.view_tag_on(1, 1 << 1);
     let here = map_window_on(&mut fx, 0);
     assert_eq!(fx.server.state.focused_client_idx(), Some(here));
-    let edp_tags = fx.server.state.monitors[0].current_tagset();
 
     fx.server.state.activate_window_idx(hidden);
 
     let st = &fx.server.state;
     assert_eq!(
         st.monitors[0].current_tagset(),
-        edp_tags,
-        "eDP-1 keeps its tag"
+        1 << 3,
+        "eDP-1 follows the globally active workspace"
     );
     assert_eq!(st.monitors[1].current_tagset(), 1 << 3, "DP-3 shows tag 4");
     assert_eq!(st.focused_client_idx(), Some(hidden));

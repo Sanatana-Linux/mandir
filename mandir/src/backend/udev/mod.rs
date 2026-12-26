@@ -560,13 +560,18 @@ pub fn run(
             state.config.default_nmaster,
         );
         pertag.seed_taglayouts(&state.config.taglayouts);
+        let current_workspace = state
+            .monitors
+            .first()
+            .map(|mon| mon.current_tagset())
+            .unwrap_or(1);
         state.monitors.push(crate::state::MandirMonitor {
             name: output_name,
             output: output.clone(),
             monitor_area,
             work_area: monitor_area,
             seltags: 0,
-            tagset: [1, 1],
+            tagset: [current_workspace, current_workspace],
             gappih: state.config.gappih as i32,
             gappiv: state.config.gappiv as i32,
             gappoh: state.config.gappoh as i32,
@@ -575,7 +580,7 @@ pub fn run(
             selected: None,
             prev_selected: None,
             is_overview: false,
-            overview_backup_tagset: 1,
+            overview_backup_tagset: current_workspace,
             minimap_visible: false,
             enabled: true,
             gamma_size: 0, // backfilled by GAMMA_LUT discovery below

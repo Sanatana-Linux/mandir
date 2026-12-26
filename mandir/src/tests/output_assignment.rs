@@ -59,25 +59,21 @@ fn mixed_width_outputs_use_cumulative_offsets() {
     );
 }
 
-/// Each output gets its own `MandirMonitor` with an independent
-/// pertag snapshot. Mutating one monitor's tagset must not bleed
-/// into another — the bug that the overview restore tests guard
-/// from the other direction.
+/// Workspace switching is global: one selected index must be visible on
+/// every output, and the previous-workspace binding must restore it globally.
 #[test]
-fn each_output_has_independent_pertag_state() {
+fn workspace_switch_and_history_are_global_across_outputs() {
     let mut fx = Fixture::new();
     fx.add_output("DP-1", (1920, 1080));
     fx.add_output("DP-2", (1920, 1080));
 
-    fx.server.state.monitors[0].tagset[0] = 0b0000_0001;
-    fx.server.state.monitors[1].tagset[0] = 0b0000_1000;
+    fx.server.state.view_tag(0b0000_0100);
+    assert_eq!(fx.server.state.monitors[0].current_tagset(), 0b0000_0100);
+    assert_eq!(fx.server.state.monitors[1].current_tagset(), 0b0000_0100);
 
+    fx.server.state.view_tag(0b0000_0100);
     assert_eq!(fx.server.state.monitors[0].current_tagset(), 0b0000_0001);
-    assert_eq!(
-        fx.server.state.monitors[1].current_tagset(),
-        0b0000_1000,
-        "per-monitor tagsets must not share storage",
-    );
+    assert_eq!(fx.server.state.monitors[1].current_tagset(), 0b0000_0001);
 }
 
 /// A `tagrule` pinning tag 2 to "DP-2" with a custom nmaster must

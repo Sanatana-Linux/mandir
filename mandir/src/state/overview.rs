@@ -161,6 +161,25 @@ impl MandirState {
         // that actually leave overview state. Track them up-front so
         // the tagset restore + arrange operate on the same set even
         // if some side effect somewhere later mutates `is_overview`.
+        let focused = self.focused_monitor();
+        let backup = self
+            .monitors
+            .get(focused)
+            .map(|mon| mon.overview_backup_tagset.max(1))
+            .unwrap_or(1);
+        let target_tagset = activate_idx
+            .map(|idx| {
+                let tags = self.clients[idx].tags;
+                let backup_intersection = tags & backup;
+                if backup_intersection != 0 {
+                    backup_intersection
+                } else {
+                    tags & tags.wrapping_neg()
+                }
+            })
+            .filter(|tagset| *tagset != 0)
+            .unwrap_or(backup);
+
         let mut flipped: Vec<usize> = Vec::new();
         for mon_idx in 0..self.monitors.len() {
             if !self.monitors[mon_idx].is_overview {
@@ -168,22 +187,11 @@ impl MandirState {
             }
 
             let seltags = self.monitors[mon_idx].seltags;
-            let backup = self.monitors[mon_idx].overview_backup_tagset.max(1);
-            let target_tagset = activate_idx
-                .filter(|&idx| self.clients[idx].monitor == mon_idx)
-                .map(|idx| {
-                    let tags = self.clients[idx].tags;
-                    let backup_intersection = tags & backup;
-                    if backup_intersection != 0 {
-                        backup_intersection
-                    } else {
-                        tags & tags.wrapping_neg()
-                    }
-                })
-                .filter(|tagset| *tagset != 0)
-                .unwrap_or(backup);
-
+            let current = self.monitors[mon_idx].tagset[seltags];
             self.monitors[mon_idx].is_overview = false;
+            if current != target_tagset {
+                self.monitors[mon_idx].tagset[seltags ^ 1] = current;
+            }
             self.monitors[mon_idx].tagset[seltags] = target_tagset;
             self.update_pertag_for_tagset(mon_idx, target_tagset);
             flipped.push(mon_idx);

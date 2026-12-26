@@ -417,6 +417,29 @@ pub fn apply_to_state(state: &mut MandirState, snap: &SessionSnapshot) -> usize 
         applied += 1;
     }
 
+    // Workspace selection is global even though per-tag layouts remain
+    // monitor-local. Prefer the focused monitor's saved selection and
+    // normalize every output before arranging the restored session.
+    if applied > 0 {
+        let focused = state.focused_monitor();
+        if let Some(target) = state
+            .monitors
+            .get(focused)
+            .map(|mon| mon.current_tagset())
+            .filter(|tagset| *tagset != 0)
+        {
+            for mon_idx in 0..state.monitors.len() {
+                let seltags = state.monitors[mon_idx].seltags;
+                let current = state.monitors[mon_idx].tagset[seltags];
+                if current != target {
+                    state.monitors[mon_idx].tagset[seltags ^ 1] = current;
+                    state.monitors[mon_idx].tagset[seltags] = target;
+                }
+                state.monitors[mon_idx].pertag.curtag = target.trailing_zeros() as usize + 1;
+            }
+        }
+    }
+
     // Scratchpad restore. Walk the saved entries and re-flag any live
     // client whose `app_id` matches. Apps that aren't open yet at
     // load time are silently skipped — the user's spawn line (an

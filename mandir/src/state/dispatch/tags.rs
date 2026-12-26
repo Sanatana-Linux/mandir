@@ -16,31 +16,12 @@ impl MandirState {
         if tagmask == 0 {
             return;
         }
-        // If a tagrule pins this tag to a specific monitor, jump focus
-        // there first so multi-monitor users get niri-style "tag 7 is on
-        // eDP-1, super+7 from anywhere takes me to it" behaviour. We
-        // skip the redirect when the user is already on the home
-        // monitor or the tagmask is the all-tags special value.
-        let current_mon = self.focused_monitor();
-        let mon_idx = if tagmask != crate::TAGMASK {
-            if let Some(home) = self.tag_home_monitor(tagmask) {
-                if home != current_mon && home < self.monitors.len() {
-                    self.warp_focus_to_monitor(home);
-                }
-                home
-            } else {
-                current_mon
-            }
-        } else {
-            current_mon
-        };
-        self.view_tag_on(mon_idx, tagmask);
+        self.view_tag_on(self.focused_monitor(), tagmask);
     }
 
-    /// Show `tagmask` on monitor `mon_idx` — [`Self::view_tag`] once the
-    /// monitor is picked. Activating a window on a hidden tag uses it
-    /// directly: the tag must change on the window's own monitor, not on
-    /// the focused one.
+    /// Show one workspace index on every monitor. `mon_idx` chooses which
+    /// monitor's previous-workspace slot is used when the active index is
+    /// requested again; the resulting workspace is still global.
     pub fn view_tag_on(&mut self, mon_idx: usize, tagmask: u32) {
         let tagmask = single_workspace_mask(tagmask);
         if tagmask == 0 || mon_idx >= self.monitors.len() {
@@ -48,28 +29,38 @@ impl MandirState {
         }
         let seltags = self.monitors[mon_idx].seltags;
         let current = self.monitors[mon_idx].tagset[seltags];
-
-        // dwm/mango pattern: tagset has two slots. The "active" slot is
-        // tagset[seltags]; the other slot remembers the previously viewed
-        // tagmask. If the user re-presses the binding for the *current*
-        // tag, swap the two slots so we land on the previous tag — like
-        // alt-tab for workspaces.
-        let new_tagmask = if current == tagmask {
+        let target = if current == tagmask {
+            // The requested workspace is already globally active. Repeating
+            // the binding restores the prior workspace, using the selected
+            // monitor's history as the shared history source.
             let other = self.monitors[mon_idx].tagset[seltags ^ 1];
             if other == 0 || other == current {
-                // No meaningful previous tag → no-op (don't toggle into
-                // an empty/identical state).
                 return;
             }
-            self.monitors[mon_idx].seltags = seltags ^ 1;
             other
         } else {
-            // First press of a different tag: stash current as "previous"
-            // in the other slot, then write new mask into active slot.
-            self.monitors[mon_idx].tagset[seltags ^ 1] = current;
-            self.monitors[mon_idx].tagset[seltags] = tagmask;
             tagmask
         };
+
+        for idx in 0..self.monitors.len() {
+            self.view_tag_on_target(idx, target);
+        }
+        crate::scripting::fire_tag_switch(self);
+    }
+
+    /// Apply a globally selected workspace to one monitor, preserving that
+    /// monitor's per-workspace layout state and tag-transition animation.
+    fn view_tag_on_target(&mut self, mon_idx: usize, new_tagmask: u32) {
+        if mon_idx >= self.monitors.len() {
+            return;
+        }
+        let seltags = self.monitors[mon_idx].seltags;
+        let current = self.monitors[mon_idx].tagset[seltags];
+        if current == new_tagmask {
+            return;
+        }
+        self.monitors[mon_idx].tagset[seltags ^ 1] = current;
+        self.monitors[mon_idx].tagset[seltags] = new_tagmask;
 
         // ── Tag transition animation ──────────────────────────────
         //
@@ -272,11 +263,6 @@ impl MandirState {
             self.request_repaint_output(&output);
         }
         self.mark_state_dirty();
-        // Phase 3 scripting: fire `on_tag_switch` handlers. Runs
-        // after focus + broadcast so a handler reading
-        // `current_tag()` / `focused_appid()` sees the post-switch
-        // state, not the pre-switch.
-        crate::scripting::fire_tag_switch(self);
     }
 
     /// Workspace semantics for the legacy `toggleview` action: there
@@ -320,7 +306,6 @@ impl MandirState {
             let highest = self
                 .clients
                 .iter()
-                .filter(|c| c.monitor == mon_idx)
                 .map(|c| (u32::BITS - (c.tags & tag_bits).leading_zeros()) as i32)
                 .max()
                 .unwrap_or(0);
@@ -367,7 +352,7 @@ impl MandirState {
             state
                 .clients
                 .iter()
-                .any(|c| c.is_visible_on(mon_idx, 1u32 << (n - 1)))
+                .any(|c| (c.tags & (1u32 << (n - 1))) != 0)
         };
 
         let target = if next {
@@ -400,7 +385,9 @@ impl MandirState {
             *m = i + 1;
         }
         map[max] = max;
-        self.remap_monitor_tags(mon_idx, &map);
+        for idx in 0..self.monitors.len() {
+            self.remap_monitor_tags(idx, &map);
+        }
 
         // Suppress tag_gather across the view switch below: the newly
         // freed `target` slot is empty by construction, and without this

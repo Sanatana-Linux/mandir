@@ -569,13 +569,17 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
             let idx = state.focused_monitor();
             let mask = crate::single_workspace_mask(arg.i as u32);
             if idx < state.monitors.len() && mask != 0 {
-                let sel = if arg.i2 != 0 {
-                    state.monitors[idx].seltags ^ 1
-                } else {
-                    state.monitors[idx].seltags
-                };
-                state.monitors[idx].tagset[sel] = mask;
-                state.arrange_monitor(idx);
+                for mon in &mut state.monitors {
+                    let slot = if arg.i2 != 0 {
+                        mon.seltags ^ 1
+                    } else {
+                        mon.seltags
+                    };
+                    mon.tagset[slot] = mask;
+                }
+                if arg.i2 == 0 {
+                    state.arrange_monitors(&(0..state.monitors.len()).collect::<Vec<_>>());
+                }
                 state.mark_state_dirty();
             }
         }

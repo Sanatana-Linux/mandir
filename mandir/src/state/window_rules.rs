@@ -266,20 +266,16 @@ impl MandirState {
         }
     }
 
-    /// mango 0.16.1's `tag_gather`: compact this monitor's occupied tags
-    /// to consecutive numbers starting at 1 (e.g. windows on tags 1, 3, 9
-    /// move to 1, 2, 3). The current view always counts as "occupied"
-    /// even with zero clients, so switching to an empty tag doesn't get
-    /// compacted away out from under you. No-op if nothing would move.
-    pub(crate) fn tag_gather_apply(&mut self, mon_idx: usize) {
-        let Some(mon) = self.monitors.get(mon_idx) else {
+    /// Compact globally occupied workspaces to consecutive numbers starting
+    /// at 1. The active workspace counts as occupied even with zero clients,
+    /// and client assignments are collected across all monitors.
+    pub(crate) fn tag_gather_apply(&mut self, _mon_idx: usize) {
+        if self.monitors.is_empty() {
             return;
-        };
-        let mut occupied_mask = mon.tagset[mon.seltags];
+        }
+        let mut occupied_mask = self.monitors[0].current_tagset();
         for c in &self.clients {
-            if c.monitor == mon_idx {
-                occupied_mask |= c.tags;
-            }
+            occupied_mask |= c.tags;
         }
 
         let mut map = [0usize; crate::MAX_TAGS + 1];
@@ -297,7 +293,9 @@ impl MandirState {
         if !changed {
             return;
         }
-        self.remap_monitor_tags(mon_idx, &map);
+        for mon_idx in 0..self.monitors.len() {
+            self.remap_monitor_tags(mon_idx, &map);
+        }
     }
 
     /// Why a window-rule reapply is happening. Lets the single
