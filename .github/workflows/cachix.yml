@@ -18,7 +18,7 @@ jobs:
     # A release-profile workspace build fits comfortably inside this.
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # The Nix store + cargo artifacts need room; the hosted runner's /
       # partition is small.
@@ -36,7 +36,7 @@ jobs:
       # recompiles what actually changed. The cache is bounded so it
       # never evicts the mandir closure itself.
       - name: Cache the Nix store
-        uses: nix-community/cache-nix-action@v6
+        uses: nix-community/cache-nix-action@v7
         with:
           primary-key: nix-x86_64-linux-${{ hashFiles('flake.lock', 'flake.nix', 'nix/**', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml') }}
           restore-prefixes-first-match: nix-x86_64-linux-
@@ -51,7 +51,7 @@ jobs:
       # (Sanatana-Linux/pyrefox .github/workflows/cachix.yml) so consumers
       # (e.g. the Sanatana-Linux/nixos configuration) hit these paths.
       - name: Set up Cachix
-        uses: cachix/cachix-action@v15
+        uses: cachix/cachix-action@v18
         with:
           name: sanatana
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
