@@ -212,6 +212,13 @@ fn client_icon(
 
     let id = client.address.get().mandir_id();
     let left = gtk::GestureClick::new();
+    left.set_button(gtk::gdk::BUTTON_PRIMARY);
+    left.connect_pressed(|g, _, _, _| {
+        // Claim before the containing workspace button receives the release;
+        // the icon action must activate the client, not also switch the tag
+        // button's workspace underneath it.
+        g.set_state(gtk::EventSequenceState::Claimed);
+    });
     left.connect_released(move |g, _, _, _| {
         g.set_state(gtk::EventSequenceState::Claimed);
         if let Some(id) = id {

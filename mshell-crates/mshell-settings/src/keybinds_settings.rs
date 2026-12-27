@@ -123,6 +123,10 @@ pub(crate) struct Bind {
     args: String,
     /// Optional human description (trailing `#"…"` comment).
     desc: String,
+    /// Compiled stock binding; edits are written as user overrides.
+    builtin: bool,
+    /// Belongs to the managed config/binds file rather than a read-only fragment.
+    managed: bool,
 }
 
 impl Bind {
@@ -322,23 +326,57 @@ fn binds_path() -> PathBuf {
 }
 
 // ── Reading ─────────────────────────────────────────────────────────────────
-/// The user-editable binds this page owns, parsed from the **single managed
-/// file** — `binds.conf` once migrated, else the inline binds in
-/// `config.conf`.
-///
-/// Deliberately does NOT follow `source` / `include`: binds in other
-/// fragments belong to those files. Absorbing them here copied them into
-/// `binds.conf` on every save and accumulated duplicates.
+/// Effective user and stock binds, in compositor precedence order.
 pub(crate) fn load_binds() -> Vec<Bind> {
-    let path = if is_migrated() {
-        binds_path()
-    } else {
-        config_path()
-    };
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
-    let mut binds: Vec<Bind> = text.lines().filter_map(parse_bind_line).collect();
-    binds.sort_by(sort_key);
-    binds
+    let sources = active_bind_sources();
+    let mut user = Vec::new();
+    let mut fragments = Vec::new();
+    for (idx, (_, text)) in sources.into_iter().enumerate() {
+        let binds = text.lines().filter_map(parse_bind_line).map(|mut bind| {
+            bind.managed = idx == 0;
+            bind
+        });
+        if idx == 0 {
+            user.extend(binds);
+        } else {
+            fragments.extend(binds);
+        }
+    }
+    let stock: Vec<Bind> = include_str!("../../../mandir-config/src/stock-binds.conf")
+        .lines()
+        .filter_map(parse_bind_line)
+        .collect();
+    effective_binds(user, fragments, stock)
+}
+
+fn effective_binds(user: Vec<Bind>, fragments: Vec<Bind>, stock: Vec<Bind>) -> Vec<Bind> {
+    // First match wins: main config, binds.d fragments, then stock binds.
+    let mut effective = user;
+    for fragment in fragments {
+        if !effective.iter().any(|bind| same_chord(bind, &fragment)) {
+            effective.push(fragment);
+        }
+    }
+    let stock: Vec<Bind> = stock
+        .into_iter()
+        .filter(|builtin| !effective.iter().any(|custom| same_chord(custom, builtin)))
+        .map(|mut bind| {
+            bind.builtin = true;
+            bind
+        })
+        .collect();
+    effective.extend(stock);
+    effective.sort_by(sort_key);
+    effective
+}
+
+fn same_chord(a: &Bind, b: &Bind) -> bool {
+    a.m_super == b.m_super
+        && a.m_ctrl == b.m_ctrl
+        && a.m_shift == b.m_shift
+        && a.m_alt == b.m_alt
+        && a.m_hyper == b.m_hyper
+        && a.key.eq_ignore_ascii_case(&b.key)
 }
 
 // ── Conflict detection (across ALL active bind sources) ─────────────────────
@@ -754,7 +792,12 @@ fn write_binds_conf(binds: &[Bind]) -> std::io::Result<()> {
 
 /// Migrate-if-needed, write `binds.conf`, reload the compositor.
 pub(crate) fn persist(binds: &[Bind]) {
-    if let Err(e) = migrate(binds).and_then(|_| write_binds_conf(binds)) {
+    let user_binds: Vec<Bind> = binds
+        .iter()
+        .filter(|bind| bind.managed && !bind.builtin)
+        .cloned()
+        .collect();
+    if let Err(e) = migrate(&user_binds).and_then(|_| write_binds_conf(&user_binds)) {
         tracing::warn!(error = %e, "keybinds: failed to write binds.conf");
         return;
     }
@@ -1232,7 +1275,7 @@ impl Component for KeybindsSettingsModel {
                 {
                     self.mode = Mode::Edit(Some(idx));
                     self.load_draft(&b);
-                    self.delete_btn.set_visible(true);
+                    self.delete_btn.set_visible(b.managed && !b.builtin);
                     self.edit_title.set_label("Edit shortcut");
                     self.stack.set_visible_child_name("edit");
                 }
@@ -1270,12 +1313,14 @@ impl Component for KeybindsSettingsModel {
                 match self.mode {
                     Mode::Edit(Some(idx)) if idx < self.binds.len() => {
                         bind.keep_hidden_from(&self.binds[idx]);
+                        bind.builtin = false;
+                        bind.managed = true;
                         self.binds[idx] = bind;
                     }
                     _ => self.binds.push(bind),
                 }
-                self.binds.sort_by(sort_key);
                 persist(&self.binds);
+                self.binds = load_binds();
                 self.migrated = true;
                 self.subtitle = make_subtitle(true, self.binds.len());
                 self.conflict_summary = conflict_summary_text();
@@ -1292,9 +1337,11 @@ impl Component for KeybindsSettingsModel {
             KeybindsSettingsInput::Delete => {
                 if let Mode::Edit(Some(idx)) = self.mode
                     && idx < self.binds.len()
+                    && !self.binds[idx].builtin
                 {
                     self.binds.remove(idx);
                     persist(&self.binds);
+                    self.binds = load_binds();
                     self.migrated = true;
                     self.subtitle = make_subtitle(true, self.binds.len());
                     self.conflict_summary = conflict_summary_text();
@@ -1357,6 +1404,8 @@ impl KeybindsSettingsModel {
             action,
             args: self.args_entry.text().trim().to_string(),
             desc: self.desc_entry.text().trim().to_string(),
+            builtin: false,
+            managed: true,
         })
     }
 }
@@ -1477,6 +1526,19 @@ fn bind_row(b: &Bind) -> gtk::ListBoxRow {
     action_lbl.set_xalign(0.0);
     action_lbl.set_ellipsize(gtk::pango::EllipsizeMode::End);
     text.append(&action_lbl);
+    if b.builtin {
+        let source = gtk::Label::new(Some("Built-in default"));
+        source.add_css_class("keybinds-desc");
+        source.set_halign(gtk::Align::Start);
+        source.set_xalign(0.0);
+        text.append(&source);
+    } else if !b.managed {
+        let source = gtk::Label::new(Some("Additional config"));
+        source.add_css_class("keybinds-desc");
+        source.set_halign(gtk::Align::Start);
+        source.set_xalign(0.0);
+        text.append(&source);
+    }
     if !b.desc.is_empty() {
         let d = gtk::Label::new(Some(&b.desc));
         d.add_css_class("keybinds-desc");
@@ -1516,6 +1578,33 @@ fn action_summary(b: &Bind) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn effective_binds_lists_stock_and_user_overrides_stock_chords() {
+        let mut user = parse_bind_line("bind = super,w,spawn,custom").expect("user bind");
+        user.managed = true;
+        let mut fragment = parse_bind_line("bind = super,e,spawn,extra").expect("fragment bind");
+        fragment.managed = false;
+        let stock = vec![
+            parse_bind_line("bind = super,w,spawn,default").expect("overridden stock bind"),
+            parse_bind_line("bind = super,q,quit").expect("stock bind"),
+        ];
+
+        let binds = effective_binds(vec![user], vec![fragment], stock);
+        assert_eq!(binds.len(), 3);
+        assert!(
+            binds
+                .iter()
+                .any(|bind| bind.args == "custom" && !bind.builtin)
+        );
+        assert!(
+            binds
+                .iter()
+                .any(|bind| bind.args == "extra" && !bind.managed)
+        );
+        assert!(binds.iter().any(|bind| bind.key == "q" && bind.builtin));
+        assert!(!binds.iter().any(|bind| bind.args == "default"));
+    }
 
     #[test]
     fn bind_key_matcher() {
