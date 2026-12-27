@@ -18,20 +18,43 @@
 }
 
 .lockscreen-entry-wrapper {
-  padding: 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
   background-color: var(--surface);
   border: var(--border-width) solid var(--outline);
-  // Capsule entry — pill token, not a fixed 90px.
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
 }
 
 .lockscreen-label {
-  text-shadow: 2px 2px 4px var(--surface);
+  color: var(--on-surface);
+}
+
+.lockscreen-scrim {
+  background-color: var(--surface-container-lowest);
+  opacity: 0.55;
+}
+
+.lockscreen-card {
+  color: var(--on-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  min-width: 380px;
+}
+
+.lockscreen-day {
+  color: var(--on-surface-variant);
+  font-size: var(--font-sm);
+}
+
+.lockscreen-time {
+  color: var(--on-surface);
+  font-size: var(--font-xxxl);
+  font-weight: 300;
+  font-feature-settings: "tnum";
 }
 
 .lockscreen-content {
   opacity: 0;
-  background-color: var(--surface);
+  background-color: transparent;
   transition: opacity var(--motion-slow) var(--ease-standard);
 }
 

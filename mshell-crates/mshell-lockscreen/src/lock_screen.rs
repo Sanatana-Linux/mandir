@@ -118,157 +118,149 @@ impl Component for LockScreenModel {
                 },
 
                 add_overlay = &gtk::Box {
+                    add_css_class: "lockscreen-scrim",
+                    set_hexpand: true,
                     set_vexpand: true,
-                    set_hexpand: false,
-                    set_margin_top: 200,
-                    set_margin_bottom: 200,
-                    set_orientation: gtk::Orientation::Vertical,
+                    set_can_target: false,
+                },
+
+                add_overlay = &gtk::Box {
+                    set_hexpand: true,
+                    set_vexpand: true,
                     set_halign: gtk::Align::Center,
+                    set_valign: gtk::Align::Center,
 
                     gtk::Box {
+                        set_css_classes: &["lockscreen-card", "solid-glass"],
                         set_orientation: gtk::Orientation::Vertical,
+                        set_spacing: 24,
                         set_halign: gtk::Align::Center,
 
                         gtk::Label {
-                            set_css_classes: &[
-                                "label-xxxl-bold",
-                                "lockscreen-label"
-                            ],
+                            add_css_class: "lockscreen-day",
                             #[watch]
                             set_label: &model.day_label,
                         },
 
                         gtk::Label {
-                            set_css_classes: &[
-                                "label-xxl-bold",
-                                "lockscreen-label"
-                            ],
+                            add_css_class: "lockscreen-time",
                             #[watch]
                             set_label: &model.time_label,
                         },
-                    },
 
-                    gtk::Box {
-                        set_vexpand: true,
-                    },
-
-                    gtk::Stack {
-                        set_transition_type: gtk::StackTransitionType::Crossfade,
-                        set_transition_duration: 300,
-                        set_vhomogeneous: true,
-                        #[watch]
-                        set_visible_child_name: match model.stack_state {
-                            StackState::Nothing => "none",
-                            StackState::Fingerprint => "fingerprint",
-                            StackState::Password => "password",
-                            StackState::Authenticating => "authenticating",
-                        },
-
-                        add_named[Some("none")] = &gtk::Box {
-
-                        },
-
-                        add_named[Some("fingerprint")] = &gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_spacing: 20,
-                            set_valign: gtk::Align::Center,
-
-                            gtk::Label {
-                            set_css_classes: &[
-                                    "label-xxl-bold",
-                                    "lockscreen-label"
-                                ],
-                                set_label: "Scan fingerprint",
+                        gtk::Stack {
+                            set_transition_type: gtk::StackTransitionType::Crossfade,
+                            set_transition_duration: 300,
+                            set_vhomogeneous: true,
+                            #[watch]
+                            set_visible_child_name: match model.stack_state {
+                                StackState::Nothing => "none",
+                                StackState::Fingerprint => "fingerprint",
+                                StackState::Password => "password",
+                                StackState::Authenticating => "authenticating",
                             },
 
-                            gtk::Image {
-                                #[watch]
-                                set_css_classes: match model.fingerprint_state {
-                                    FingerprintState::Normal => {
-                                        &["lockscreen-fingerprint-icon"]
-                                    }
-                                    FingerprintState::Scanning => {
-                                        &["lockscreen-fingerprint-icon", "scanning"]
-                                    }
-                                    FingerprintState::Fail => {
-                                        &["lockscreen-fingerprint-icon", "fail"]
-                                    }
-                                    FingerprintState::Success => {
-                                        &["lockscreen-fingerprint-icon", "success"]
-                                    }
-                                },
-                                set_icon_name: Some("fingerprint-symbolic"),
+                            add_named[Some("none")] = &gtk::Box {
+
                             },
 
-                            #[name = "use_password_button"]
-                            gtk::Button {
-                                add_css_class: "unset",
-                                set_hexpand: false,
-                                set_halign: gtk::Align::Center,
-                                connect_clicked[sender] => move |_| {
-                                    sender.input(LockScreenInput::UsePasswordClicked);
-                                },
+                            add_named[Some("fingerprint")] = &gtk::Box {
+                                set_orientation: gtk::Orientation::Vertical,
+                                set_spacing: 20,
+                                set_valign: gtk::Align::Center,
 
                                 gtk::Label {
-                                    set_css_classes: &["label-small", "lockscreen-label"],
-                                    set_label: "Use password instead",
+                                    add_css_class: "lockscreen-label",
+                                    set_label: "Scan fingerprint",
                                 },
-                            },
-                        },
 
-                        add_named[Some("password")] = &gtk::Box {
-                            add_css_class: "lockscreen-entry-wrapper",
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_hexpand: false,
-                            set_vexpand: false,
-                            set_valign: gtk::Align::Center,
-
-                            #[name = "password_entry"]
-                            gtk::Entry {
-                                add_css_class: "lockscreen-entry",
-                                set_width_request: 400,
-                                set_hexpand: false,
-                                #[watch]
-                                set_placeholder_text: Some(model.place_holder_text.as_str()),
-                                #[watch]
-                                set_visibility: model.show_password,
-                                #[watch]
-                                set_icon_from_icon_name: (
-                                    gtk::EntryIconPosition::Secondary,
-                                    Some(
-                                        if model.show_password {
-                                            "eye-symbolic"
-                                        } else {
-                                            "eye-off-symbolic"
+                                gtk::Image {
+                                    #[watch]
+                                    set_css_classes: match model.fingerprint_state {
+                                        FingerprintState::Normal => {
+                                            &["lockscreen-fingerprint-icon"]
                                         }
-                                    )
-                                ),
-                                set_icon_activatable: (gtk::EntryIconPosition::Secondary, true),
-                                connect_icon_press[sender] => move |_, pos| {
-                                    if pos == gtk::EntryIconPosition::Secondary {
-                                        sender.input(LockScreenInput::TogglePasswordVisibility);
-                                    }
+                                        FingerprintState::Scanning => {
+                                            &["lockscreen-fingerprint-icon", "scanning"]
+                                        }
+                                        FingerprintState::Fail => {
+                                            &["lockscreen-fingerprint-icon", "fail"]
+                                        }
+                                        FingerprintState::Success => {
+                                            &["lockscreen-fingerprint-icon", "success"]
+                                        }
+                                    },
+                                    set_icon_name: Some("fingerprint-symbolic"),
                                 },
-                                connect_activate[sender] => move |_| {
-                                    sender.input(LockScreenInput::AttemptLogin);
+
+                                #[name = "use_password_button"]
+                                gtk::Button {
+                                    add_css_class: "unset",
+                                    set_hexpand: false,
+                                    set_halign: gtk::Align::Center,
+                                    connect_clicked[sender] => move |_| {
+                                        sender.input(LockScreenInput::UsePasswordClicked);
+                                    },
+
+                                    gtk::Label {
+                                        set_css_classes: &["label-small", "lockscreen-label"],
+                                        set_label: "Use password instead",
+                                    },
                                 },
                             },
-                        },
 
-                        add_named[Some("authenticating")] = &gtk::Box {
-                            set_valign: gtk::Align::Center,
-                            set_halign: gtk::Align::Center,
+                            add_named[Some("password")] = &gtk::Box {
+                                add_css_class: "lockscreen-entry-wrapper",
+                                set_orientation: gtk::Orientation::Vertical,
+                                set_hexpand: false,
+                                set_vexpand: false,
+                                set_valign: gtk::Align::Center,
 
-                            gtk::Spinner {
-                                add_css_class: "lockscreen-spinner",
-                                set_spinning: true,
-                                set_width_request: 40,
-                                set_height_request: 40,
-                            }
+                                #[name = "password_entry"]
+                                gtk::Entry {
+                                    add_css_class: "lockscreen-entry",
+                                    set_width_request: 400,
+                                    set_hexpand: false,
+                                    #[watch]
+                                    set_placeholder_text: Some(model.place_holder_text.as_str()),
+                                    #[watch]
+                                    set_visibility: model.show_password,
+                                    #[watch]
+                                    set_icon_from_icon_name: (
+                                        gtk::EntryIconPosition::Secondary,
+                                        Some(
+                                            if model.show_password {
+                                                "eye-symbolic"
+                                            } else {
+                                                "eye-off-symbolic"
+                                            }
+                                        )
+                                    ),
+                                    set_icon_activatable: (gtk::EntryIconPosition::Secondary, true),
+                                    connect_icon_press[sender] => move |_, pos| {
+                                        if pos == gtk::EntryIconPosition::Secondary {
+                                            sender.input(LockScreenInput::TogglePasswordVisibility);
+                                        }
+                                    },
+                                    connect_activate[sender] => move |_| {
+                                        sender.input(LockScreenInput::AttemptLogin);
+                                    },
+                                },
+                            },
+
+                            add_named[Some("authenticating")] = &gtk::Box {
+                                set_valign: gtk::Align::Center,
+                                set_halign: gtk::Align::Center,
+
+                                gtk::Spinner {
+                                    add_css_class: "lockscreen-spinner",
+                                    set_spinning: true,
+                                    set_width_request: 40,
+                                    set_height_request: 40,
+                                }
+                            },
                         },
                     },
-
-
                 },
 
                 #[name = "wallpaper"]
