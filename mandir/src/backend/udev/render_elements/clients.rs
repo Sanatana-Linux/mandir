@@ -236,16 +236,16 @@ fn push_titlebar(
     output_scale: f64,
     elements: &mut Vec<MandirRenderElement>,
 ) {
-    let height = state.config.titlebar_height as i32;
-    if height <= 0 {
-        return;
-    }
     let Some((idx, client)) = client else {
         return;
     };
-    // A fullscreen window owns the whole output; a strip across its top
-    // would cover the content (and the app's own fullscreen chrome).
-    if client.is_fullscreen {
+    let height = crate::render::titlebar::effective_height(
+        state.config.titlebar_height as i32,
+        client.is_fullscreen,
+        &client.app_id,
+        &client.title,
+    );
+    if height <= 0 {
         return;
     }
     let Some(layout) =
@@ -416,7 +416,13 @@ fn push_titlebar(
             radius,
             glass_color,
             prog.0.clone(),
-        ),
+        )
+        .with_corner_radii([
+            state.corner_shape()[0] * radius,
+            state.corner_shape()[1] * radius,
+            0.0,
+            0.0,
+        ]),
     ));
     if !client.no_blur && crate::render::blur::shader(renderer).is_some() {
         let strip = layout.strip;
@@ -431,7 +437,12 @@ fn push_titlebar(
                 state.config.blur_params,
                 output_scale.into(),
             )
-            .with_corner_shape(state.corner_shape()),
+            .with_corner_shape([
+                state.corner_shape()[0],
+                state.corner_shape()[1],
+                0.0,
+                0.0,
+            ]),
         ));
     }
 }
@@ -1124,7 +1135,19 @@ pub(super) fn push_client_elements(
                                     radius,
                                     program.clone(),
                                 )
-                                .with_corner_shape(state.corner_shape()),
+                                .with_corner_shape(
+                                    crate::render::titlebar::content_corner_shape(
+                                        state.corner_shape(),
+                                        client.map_or(0, |client| {
+                                            crate::render::titlebar::effective_height(
+                                                state.config.titlebar_height as i32,
+                                                client.is_fullscreen,
+                                                &client.app_id,
+                                                &client.title,
+                                            )
+                                        }),
+                                    ),
+                                ),
                             ));
                             continue;
                         }
@@ -1179,7 +1202,19 @@ pub(super) fn push_client_elements(
                                     state.config.blur_params,
                                     scale,
                                 )
-                                .with_corner_shape(state.corner_shape()),
+                                .with_corner_shape(
+                                    crate::render::titlebar::content_corner_shape(
+                                        state.corner_shape(),
+                                        client.map_or(0, |client| {
+                                            crate::render::titlebar::effective_height(
+                                                state.config.titlebar_height as i32,
+                                                client.is_fullscreen,
+                                                &client.app_id,
+                                                &client.title,
+                                            )
+                                        }),
+                                    ),
+                                ),
                             ));
                         }
                     }

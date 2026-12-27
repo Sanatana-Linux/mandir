@@ -164,10 +164,6 @@ impl MandirState {
     /// `render::titlebar::titlebar_layout` — the same function the renderer
     /// draws from — so what is clickable is exactly what is drawn.
     pub fn click_titlebar(&mut self, px: i32, py: i32) -> bool {
-        let height = self.config.titlebar_height as i32;
-        if height <= 0 {
-            return false;
-        }
         if self.session_locked || self.is_overview_open() || self.is_scroller_overview_open() {
             return false;
         }
@@ -184,6 +180,15 @@ impl MandirState {
                 continue;
             }
             if self.clients[idx].is_fullscreen {
+                return false;
+            }
+            let height = crate::render::titlebar::effective_height(
+                self.config.titlebar_height as i32,
+                self.clients[idx].is_fullscreen,
+                &self.clients[idx].app_id,
+                &self.clients[idx].title,
+            );
+            if height <= 0 {
                 return false;
             }
             let Some(layout) = crate::render::titlebar::titlebar_layout(geom, height) else {

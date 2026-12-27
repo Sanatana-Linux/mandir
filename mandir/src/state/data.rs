@@ -359,11 +359,12 @@ pub struct MandirClient {
 
 impl MandirClient {
     pub(crate) fn content_rect_for(&self, outer: Rect, config: &Config) -> Rect {
-        let height = if self.is_fullscreen {
-            0
-        } else {
-            i32::try_from(config.titlebar_height).unwrap_or(i32::MAX)
-        };
+        let height = crate::render::titlebar::effective_height(
+            i32::try_from(config.titlebar_height).unwrap_or(i32::MAX),
+            self.is_fullscreen,
+            &self.app_id,
+            &self.title,
+        );
         crate::render::titlebar::content_rect(outer, height)
     }
 

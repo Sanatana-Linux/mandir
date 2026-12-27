@@ -24,6 +24,49 @@
 
 use crate::layout::Rect;
 
+/// Resolve whether a client gets compositor chrome. GTK portal file choosers
+/// are separate toplevels, so the compositor must recognize their app id and
+/// request title instead of inheriting the requesting app's decoration.
+pub fn effective_height(configured: i32, fullscreen: bool, app_id: &str, title: &str) -> i32 {
+    if fullscreen || is_file_chooser(app_id, title) {
+        return 0;
+    }
+    configured
+}
+
+fn is_file_chooser(app_id: &str, title: &str) -> bool {
+    let app_id = app_id.to_ascii_lowercase();
+    if app_id.contains("filechooser") || app_id.contains("file-chooser") {
+        return true;
+    }
+
+    let gtk_portal = app_id.contains("portal") && app_id.contains("gtk");
+    let title = title.trim().to_ascii_lowercase();
+    gtk_portal
+        && [
+            "choose ",
+            "select ",
+            "open ",
+            "save ",
+            "import ",
+            "export ",
+            "add a search folder",
+        ]
+        .iter()
+        .any(|prefix| title.starts_with(prefix))
+}
+
+/// The client surface begins below the titlebar, so its top corners are
+/// square. The decoration frame keeps the configured top radii and the
+/// titlebar supplies those outer rounded corners.
+pub fn content_corner_shape(mut shape: [f32; 4], titlebar_height: i32) -> [f32; 4] {
+    if titlebar_height > 0 {
+        shape[0] = 0.0;
+        shape[1] = 0.0;
+    }
+    shape
+}
+
 /// Which control button a laid-out [`TitlebarButton`] is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TitlebarButtonKind {
@@ -237,6 +280,44 @@ mod tests {
         assert!(titlebar_layout(Rect::new(0, 0, 100, 0), 32).is_none());
         assert!(titlebar_layout(Rect::new(0, 0, 100, 100), 0).is_none());
         assert!(titlebar_layout(Rect::new(0, 0, 100, 100), -5).is_none());
+    }
+
+    #[test]
+    fn portal_file_choosers_have_no_compositor_titlebar() {
+        assert_eq!(
+            effective_height(32, false, "org.gtk.portal.desktop", "Choose a picture"),
+            0
+        );
+        assert_eq!(
+            effective_height(
+                32,
+                false,
+                "org.freedesktop.impl.portal.desktop.gtk",
+                "Import VPN Profile"
+            ),
+            0
+        );
+        assert_eq!(
+            effective_height(32, false, "org.gtk.FileChooser", "Files"),
+            0
+        );
+        assert_eq!(
+            effective_height(32, false, "org.gnome.Nautilus", "Files"),
+            32
+        );
+        assert_eq!(effective_height(32, true, "org.gnome.Nautilus", "Files"), 0);
+    }
+
+    #[test]
+    fn titlebar_owns_the_outer_top_corner_radii() {
+        assert_eq!(
+            content_corner_shape([1.0, 1.0, 0.75, 0.5], 32),
+            [0.0, 0.0, 0.75, 0.5]
+        );
+        assert_eq!(
+            content_corner_shape([1.0, 1.0, 0.75, 0.5], 0),
+            [1.0, 1.0, 0.75, 0.5]
+        );
     }
 
     #[test]

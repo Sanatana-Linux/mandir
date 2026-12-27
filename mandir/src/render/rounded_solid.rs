@@ -56,8 +56,9 @@ pub struct RoundedSolidElement {
     id: Id,
     /// Output-local PHYSICAL rect (scale already applied by the caller).
     geometry: Rectangle<i32, Physical>,
-    /// Corner radius in physical px.
-    radius: f32,
+    /// Per-corner radii in physical px, ordered top-left, top-right,
+    /// bottom-right, bottom-left.
+    corner_radii: [f32; 4],
     /// Straight (non-premultiplied) RGBA; premultiplied in the shader.
     color: [f32; 4],
     commit: CommitCounter,
@@ -75,7 +76,7 @@ impl RoundedSolidElement {
         Self {
             id,
             geometry,
-            radius,
+            corner_radii: [radius; 4],
             color,
             commit: CommitCounter::default(),
             program,
@@ -88,6 +89,11 @@ impl RoundedSolidElement {
     /// when — it did.
     pub fn with_commit(mut self, commit: CommitCounter) -> Self {
         self.commit = commit;
+        self
+    }
+
+    pub fn with_corner_radii(mut self, corner_radii: [f32; 4]) -> Self {
+        self.corner_radii = corner_radii;
         self
     }
 }
@@ -154,10 +160,16 @@ impl RenderElement<GlesRenderer> for RoundedSolidElement {
         let phys_w = dst.size.w.max(1) as f32;
         let phys_h = dst.size.h.max(1) as f32;
         // Clamp the radius to half the smaller side so it can't invert.
-        let radius = self.radius.min(phys_w.min(phys_h) * 0.5).max(0.0);
+        let max_radius = phys_w.min(phys_h) * 0.5;
+        let radii = self
+            .corner_radii
+            .map(|radius| radius.min(max_radius).max(0.0));
         let uniforms = [
             Uniform::new("rect_size", (phys_w, phys_h)),
-            Uniform::new("corner_radius", radius),
+            Uniform {
+                name: "corner_radii".into(),
+                value: UniformValue::_4f(radii[0], radii[1], radii[2], radii[3]),
+            },
             Uniform {
                 name: "fill_color".into(),
                 value: UniformValue::_4f(
@@ -196,12 +208,15 @@ const FRAG_SRC: &str = r#"
 precision highp float;
 
 uniform vec2 rect_size;
-uniform float corner_radius;
+uniform vec4 corner_radii;
 uniform vec4 fill_color;
 uniform float alpha;
 varying vec2 v_coords;
 
-float rounded_box_sdf(vec2 p, vec2 b, float r) {
+float rounded_box_sdf(vec2 p, vec2 b, vec4 radii) {
+    float r = p.y > 0.0
+        ? (p.x < 0.0 ? radii.x : radii.y)
+        : (p.x > 0.0 ? radii.z : radii.w);
     vec2 q = abs(p) - b + vec2(r);
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
@@ -209,7 +224,7 @@ float rounded_box_sdf(vec2 p, vec2 b, float r) {
 void main() {
     vec2 p = v_coords * rect_size - rect_size * 0.5;
     vec2 half_size = rect_size * 0.5;
-    float dist = rounded_box_sdf(p, half_size, corner_radius);
+    float dist = rounded_box_sdf(p, half_size, corner_radii);
     // ~1px analytic anti-aliased edge.
     float cov = 1.0 - smoothstep(-0.5, 0.5, dist);
     // Premultiplied output (smithay's blend expects premultiplied alpha).
