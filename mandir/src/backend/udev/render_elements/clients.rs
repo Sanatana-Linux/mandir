@@ -1138,14 +1138,12 @@ pub(super) fn push_client_elements(
                                 .with_corner_shape(
                                     crate::render::titlebar::content_corner_shape(
                                         state.corner_shape(),
-                                        client.map_or(0, |client| {
-                                            crate::render::titlebar::effective_height(
-                                                state.config.titlebar_height as i32,
-                                                client.is_fullscreen,
-                                                &client.app_id,
-                                                &client.title,
-                                            )
-                                        }),
+                                        crate::render::titlebar::effective_height(
+                                            state.config.titlebar_height as i32,
+                                            client.is_fullscreen,
+                                            &client.app_id,
+                                            &client.title,
+                                        ),
                                     ),
                                 ),
                             ));
@@ -1205,14 +1203,12 @@ pub(super) fn push_client_elements(
                                 .with_corner_shape(
                                     crate::render::titlebar::content_corner_shape(
                                         state.corner_shape(),
-                                        client.map_or(0, |client| {
-                                            crate::render::titlebar::effective_height(
-                                                state.config.titlebar_height as i32,
-                                                client.is_fullscreen,
-                                                &client.app_id,
-                                                &client.title,
-                                            )
-                                        }),
+                                        crate::render::titlebar::effective_height(
+                                            state.config.titlebar_height as i32,
+                                            client.is_fullscreen,
+                                            &client.app_id,
+                                            &client.title,
+                                        ),
                                     ),
                                 ),
                             ));
