@@ -22,9 +22,28 @@ theme:
   icons:
     shell_icon_theme: MandirMaterial
     app_icon_theme: MandirMaterial
+    apply_theme_filter: true
   theme: SanatanaLinux
   matugen:
     mode: Dark
+  attributes:
+    font:
+      primary: Operator Nerd Font
+      secondary: Operator Nerd Font Propo
+      tertiary: Operator Pro
+      monospace: Operator Nerd Font
+    sizing:
+      settings_font_scale: 0.9
+      font_scale: 0.9
+      bar_font_scale: 0.9
+menus:
+  settings_menu:
+    position: BottomRight
+audio:
+  default_output_volume: 100
+osd:
+  position: Center
+  distance: 0
 
 # ── Bars ────────────────────────────────────────────────────────────────
 # Both bars auto-hide and reveal on screen-edge hover: a slim media bar on

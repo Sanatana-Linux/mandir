@@ -13,6 +13,7 @@ mod arrange;
 mod client_removal;
 mod data;
 mod debug_dump;
+mod decorations;
 mod directional;
 mod dispatch;
 mod dpms;
@@ -56,6 +57,7 @@ pub(crate) use self::data::{
     WindowRuleReason, clamp_size, logical_output_rect, matches_layer_name, matches_rule_text,
     read_toplevel_identity, read_toplevel_identity_if_changed, read_toplevel_size_hints,
 };
+pub use self::decorations::{DecorationIds, DecorationKind};
 pub use self::focus_target::FocusTarget;
 pub use self::input_timers::InputTimers;
 pub use self::output_pending::OutputPending;
@@ -1156,123 +1158,3 @@ impl ForeignToplevelListHandler for MandirState {
         &mut self.protocols.foreign_toplevel_list
     }
 }
-
-// ── XwmHandler: X11 window management ────────────────────────────────────────
-
-impl MandirState {
-    /// The stable element id of one of a surface's self-drawn
-    /// decorations, created once and reused across frames. See
-    /// [`MandirState::decoration_ids`]. Only the id asked for is cloned
-    /// (the render path asks several times per window per frame).
-    pub fn decoration_element_id(
-        &self,
-        surface: &smithay::reexports::wayland_server::protocol::wl_surface::WlSurface,
-        kind: DecorationKind,
-    ) -> smithay::backend::renderer::element::Id {
-        let mut ids = self.decoration_ids.borrow_mut();
-        let ids = ids.entry(surface.id()).or_insert_with(DecorationIds::new);
-        match kind {
-            DecorationKind::Shadow => ids.shadow.clone(),
-            DecorationKind::Blur => ids.blur.clone(),
-            DecorationKind::Dim => ids.dim.clone(),
-            DecorationKind::GroupChip => ids.group_chip.clone(),
-            DecorationKind::GroupTabIcon => ids.group_tab_icon.clone(),
-            DecorationKind::TitlebarGlass => ids.titlebar_glass.clone(),
-            DecorationKind::TitlebarBlur => ids.titlebar_blur.clone(),
-            DecorationKind::TitlebarIcon => ids.titlebar_icon.clone(),
-            DecorationKind::TitlebarButtonMin => ids.titlebar_button_min.clone(),
-            DecorationKind::TitlebarButtonMax => ids.titlebar_button_max.clone(),
-            DecorationKind::TitlebarButtonClose => ids.titlebar_button_close.clone(),
-        }
-    }
-
-    /// [`Self::decoration_element_id`] for `window`'s surface; a fresh id
-    /// when it has none (an X11 window not yet associated).
-    pub fn window_decoration_id(
-        &self,
-        window: &Window,
-        kind: DecorationKind,
-    ) -> smithay::backend::renderer::element::Id {
-        match window.wl_surface() {
-            Some(s) => self.decoration_element_id(&s, kind),
-            None => smithay::backend::renderer::element::Id::new(),
-        }
-    }
-
-    /// Drop a destroyed surface's decoration ids.
-    pub fn forget_decoration_ids(
-        &self,
-        surface: &smithay::reexports::wayland_server::protocol::wl_surface::WlSurface,
-    ) {
-        self.decoration_ids.borrow_mut().remove(&surface.id());
-    }
-}
-
-/// Which of a surface's decorations [`MandirState::decoration_element_id`]
-/// is asked for.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum DecorationKind {
-    Shadow,
-    Blur,
-    Dim,
-    /// The surface's own chip in its group's tab strip.
-    GroupChip,
-    /// The app icon drawn inside that chip.
-    GroupTabIcon,
-    /// The Solid Glass strip of the per-window titlebar.
-    TitlebarGlass,
-    TitlebarBlur,
-    /// The app icon at the titlebar's left edge.
-    TitlebarIcon,
-    /// The minimize control-button background.
-    TitlebarButtonMin,
-    /// The maximize control-button background.
-    TitlebarButtonMax,
-    /// The close control-button background.
-    TitlebarButtonClose,
-}
-
-/// Per-surface stable render-element ids (see
-/// [`MandirState::decoration_element_id`]).
-pub struct DecorationIds {
-    pub shadow: smithay::backend::renderer::element::Id,
-    pub blur: smithay::backend::renderer::element::Id,
-    pub dim: smithay::backend::renderer::element::Id,
-    /// The surface's own chip in its group's tab strip.
-    pub group_chip: smithay::backend::renderer::element::Id,
-    /// The app icon drawn inside that chip.
-    pub group_tab_icon: smithay::backend::renderer::element::Id,
-    /// The Solid Glass titlebar strip.
-    pub titlebar_glass: smithay::backend::renderer::element::Id,
-    pub titlebar_blur: smithay::backend::renderer::element::Id,
-    /// The titlebar's app icon.
-    pub titlebar_icon: smithay::backend::renderer::element::Id,
-    /// The minimize button background.
-    pub titlebar_button_min: smithay::backend::renderer::element::Id,
-    /// The maximize button background.
-    pub titlebar_button_max: smithay::backend::renderer::element::Id,
-    /// The close button background.
-    pub titlebar_button_close: smithay::backend::renderer::element::Id,
-}
-
-impl DecorationIds {
-    fn new() -> Self {
-        use smithay::backend::renderer::element::Id;
-        Self {
-            shadow: Id::new(),
-            blur: Id::new(),
-            dim: Id::new(),
-            group_chip: Id::new(),
-            group_tab_icon: Id::new(),
-            titlebar_glass: Id::new(),
-            titlebar_blur: Id::new(),
-            titlebar_icon: Id::new(),
-            titlebar_button_min: Id::new(),
-            titlebar_button_max: Id::new(),
-            titlebar_button_close: Id::new(),
-        }
-    }
-}
-
-// XWayland client-lifecycle methods (find/register/remove) live in
-// `state::xwayland`.

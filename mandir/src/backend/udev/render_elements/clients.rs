@@ -284,10 +284,15 @@ fn push_titlebar(
         ))
     };
 
-    // Solid Glass tint over the backdrop blur below.
-    let glass_color = [0.09f32, 0.09, 0.11, 0.72];
-    let button_color = [0.20f32, 0.20, 0.24, 0.55];
-    let ink = [232u8, 232, 238];
+    // The titlebar uses the configured Sanatana base00 (`rootcolor`) and the
+    // GTK theme's 60% headerbar opacity, rather than a second hard-coded
+    // charcoal. Keep the glass alpha separate from that colour so a custom
+    // rootcolor's alpha is respected without making the strip opaque.
+    let [base_r, base_g, base_b, base_alpha] = state.config.rootcolor.0;
+    let glass_color = [base_r, base_g, base_b, base_alpha.clamp(0.0, 1.0) * 0.60];
+    // Match the bar-pill Solid Glass fill (base07 at 12%) and foreground ink.
+    let button_color = [247.0 / 255.0, 241.0 / 255.0, 1.0, 0.12];
+    let ink = [247u8, 241, 255];
     let radius = state.client_radius(idx) * output_scale as f32;
 
     // ── Foreground: pushed first, drawn on top ─────────────────────
@@ -332,16 +337,44 @@ fn push_titlebar(
         }
     }
 
-    // Control glyphs (—, □, ×), centred in each button. Pushed before the
-    // button backgrounds so they sit on top of them.
-    let glyphs = ["—", "□", "×"];
-    for (i, b) in layout.buttons.iter().enumerate() {
+    // Minimize and close use the compositor's loaded sans face at a readable
+    // size. Maximize is geometric: not every configured font contains U+25A1.
+    for b in &layout.buttons {
+        if b.kind == crate::render::titlebar::TitlebarButtonKind::Maximize {
+            if let Some((outer, inner)) = crate::render::titlebar::maximize_glyph_rects(b.rect) {
+                let glyph_color = [247.0 / 255.0, 241.0 / 255.0, 1.0, 0.95];
+                elements.push(MandirRenderElement::RoundedSolid(
+                    crate::render::rounded_solid::RoundedSolidElement::new(
+                        did(DecorationKind::TitlebarGlyphMaxInner),
+                        to_rect(inner),
+                        output_scale as f32 * 0.5,
+                        glass_color,
+                        prog.0.clone(),
+                    ),
+                ));
+                elements.push(MandirRenderElement::RoundedSolid(
+                    crate::render::rounded_solid::RoundedSolidElement::new(
+                        did(DecorationKind::TitlebarGlyphMaxOuter),
+                        to_rect(outer),
+                        output_scale as f32,
+                        glyph_color,
+                        prog.0.clone(),
+                    ),
+                ));
+            }
+            continue;
+        }
+        let glyph = match b.kind {
+            crate::render::titlebar::TitlebarButtonKind::Minimize => "—",
+            crate::render::titlebar::TitlebarButtonKind::Close => "×",
+            crate::render::titlebar::TitlebarButtonKind::Maximize => continue,
+        };
         let max_w = ((b.rect.width as f64) * output_scale).round() as i32;
         if max_w <= 2 {
             continue;
         }
-        let text_h = (max_w as f64 * 0.5).round().max(2.0) as i32;
-        if let Some(w) = crate::render::text::label_width(glyphs[i], text_h, max_w) {
+        let text_h = (max_w as f64 * 0.75).round().max(2.0) as i32;
+        if let Some(w) = crate::render::text::label_width(glyph, text_h, max_w) {
             let bw = b.rect.width as f64 * output_scale;
             let bh = b.rect.height as f64 * output_scale;
             let base = to_loc(b.rect);
@@ -350,7 +383,7 @@ fn push_titlebar(
                 (base.y + (bh - text_h as f64 * 1.2) / 2.0).max(base.y),
             ));
             if let Some(el) =
-                crate::render::text::label_element(renderer, glyphs[i], text_h, max_w, ink, pos)
+                crate::render::text::label_element(renderer, glyph, text_h, max_w, ink, pos)
             {
                 elements.push(MandirRenderElement::Cursor(el));
             }
@@ -369,7 +402,7 @@ fn push_titlebar(
             crate::render::rounded_solid::RoundedSolidElement::new(
                 did(kind),
                 to_rect(b.rect),
-                (b.rect.width as f32 * 0.5) * output_scale as f32,
+                8.0 * output_scale as f32,
                 button_color,
                 prog.0.clone(),
             ),

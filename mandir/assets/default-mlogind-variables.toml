@@ -1,0 +1,13 @@
+# Project default Mandir login-screen colour variables.
+# Runtime theme generation may replace these values when the user changes theme.
+bg           = "#0c0c0c"
+panel_border = "#1c1c1c"
+field_border = "#59575f"
+text         = "#bab6c0"
+subtext      = "#8b888f"
+muted        = "#8b888f"
+accent       = "#8b888f"
+accent_soft  = "#5ad4e6"
+danger       = "#fc618d"
+login_title    = "User"
+password_title = "Password"

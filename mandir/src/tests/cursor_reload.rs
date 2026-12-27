@@ -4,7 +4,7 @@
 //! XSETTINGS mapping is unit-tested in `state/reload/cursor.rs`.
 
 use super::fixture::Fixture;
-use crate::cursor::settings::{self, CursorSettings};
+use crate::cursor::settings::CursorSettings;
 
 fn reload_with(fx: &mut Fixture, dir: &std::path::Path, body: &str) {
     let path = dir.join("config.conf");
@@ -33,10 +33,15 @@ fn reload_applies_cursor_theme_and_size_and_drops_them_again() {
         }
     );
 
-    // Keys removed: back to the launch environment / defaults.
+    // Keys removed: the project stock config's default cursor size applies.
     reload_with(&mut fx, dir.path(), "borderpx = 2\n");
-    let fallback = settings::resolve(None, None, &[], settings::inherited_env());
-    assert_eq!(fx.server.state.cursor_manager.settings(), &fallback);
+    assert_eq!(
+        fx.server.state.cursor_manager.settings(),
+        &CursorSettings {
+            theme: None,
+            size: 32,
+        }
+    );
 }
 
 #[test]
@@ -61,7 +66,7 @@ fn an_env_line_counts_when_the_keys_are_unset() {
     reload_with(
         &mut fx,
         dir.path(),
-        // Stock settings set cursor_size=24; 0 means unset, allowing the
+        // Stock settings set cursor_size=32; 0 means unset, allowing the
         // config env directive to provide the value under test.
         "cursor_size = 0\nenv = XCURSOR_THEME,mandir-test-env-theme\nenv = XCURSOR_SIZE,36\n",
     );

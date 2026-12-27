@@ -66,3 +66,10 @@ Commands below run inside the dev shell when needed: `nix develop --command <cmd
   pin resolve revisions on the remote; a local-only commit forces the next
   rebuild to build from source. A local `post-commit` hook pushes the current
   branch automatically (skipped during rebase/merge/cherry-pick states).
+
+- **Baked-in defaults are authoritative.** User preferences and setup values
+  must live in tracked project defaults, examples, or fixtures—not be read from
+  `/home/tlh/.config/mandir` to guide workspace changes. Never write workspace
+  changes into that user config directory. Touch it only when explicitly asked
+  to migrate or comment existing files; keep those files commented so the
+  project's tracked defaults determine the setup.
