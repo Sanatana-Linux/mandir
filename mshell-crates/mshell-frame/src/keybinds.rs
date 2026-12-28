@@ -589,6 +589,22 @@ mod tests {
         std::fs::write(&config, "bind = super+shift,z,quit #\"User custom quit\"\n").unwrap();
 
         let binds = all_binds(&load_sections_from_with_stock(&config));
+        let empty = dir.path().join("empty.conf");
+        std::fs::write(&empty, "").unwrap();
+        let chvt_count = mandir_config::parse_config(Some(&empty))
+            .unwrap()
+            .key_bindings
+            .len();
+        let effective_count = mandir_config::parse_config_with_defaults(Some(&config))
+            .unwrap()
+            .key_bindings
+            .len()
+            - chvt_count;
+        assert_eq!(
+            binds.len(),
+            effective_count,
+            "cheatsheet should list every configured and compiled global bind",
+        );
         assert!(
             binds.iter().any(|bind| {
                 bind.mods.len() == 1
