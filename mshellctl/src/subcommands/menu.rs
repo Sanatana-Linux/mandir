@@ -67,8 +67,6 @@ pub enum MenuCommands {
     Wallpaper,
     /// Toggle the UFW firewall menu
     Ufw,
-    /// Toggle the Privacy menu (mic / camera / screen-share access log)
-    Privacy,
     /// Toggle the Bluetooth menu (connect/disconnect/scan/pair)
     Bluetooth,
     /// Toggle the CPU Dashboard menu (CPU, temp, RAM, load)
@@ -111,8 +109,6 @@ pub enum MenuCommands {
     /// Toggle the AI assistant chat menu
     /// Toggle the Podman menu
     Podman,
-    /// Toggle the Host Monitor menu (pinged hosts: up / down, latency)
-    HostMonitor,
     /// Toggle the QR code menu (share text / Wi-Fi with a phone)
     Qr,
     /// Toggle the Notes Hub menu
@@ -203,9 +199,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         MenuCommands::Ufw => {
             shell().await?.ufw().await?;
         }
-        MenuCommands::Privacy => {
-            shell().await?.privacy().await?;
-        }
         MenuCommands::Bluetooth => {
             shell().await?.bluetooth().await?;
         }
@@ -268,9 +261,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         }
         MenuCommands::Podman => {
             shell().await?.podman().await?;
-        }
-        MenuCommands::HostMonitor => {
-            shell().await?.host_monitor().await?;
         }
         MenuCommands::Qr => {
             shell().await?.qr_menu().await?;

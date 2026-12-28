@@ -12,7 +12,6 @@ pub(super) const NOTIFICATION_MENU: &str = "notification";
 pub(super) const WALLPAPER_MENU: &str = "wallpaper";
 pub(super) const SCREENSHARE_MENU: &str = "screenshare";
 pub(super) const NUFW_MENU: &str = "ufw";
-pub(super) const PRIVACY_MENU: &str = "privacy";
 pub(super) const BLUETOOTH_MENU: &str = "bluetooth";
 pub(super) const CPU_DASHBOARD_MENU: &str = "cpu_dashboard";
 pub(super) const AUDIO_DASHBOARD_MENU: &str = "audio_dashboard";
@@ -47,7 +46,6 @@ pub(super) const MANDIR_LAYOUT_MENU: &str = "mandir_layout";
 pub(super) const TRANSLATE_MENU: &str = "translate";
 pub(super) const COLOR_PICKER_MENU: &str = "color_picker";
 pub(super) const NQR_MENU: &str = "qr";
-pub(super) const NHOST_MONITOR_MENU: &str = "host_monitor";
 
 /// The menus that share the uniform open path: toggle the menu's reveal,
 /// then re-sync the layer surface's keyboard mode. Each maps to its
@@ -67,7 +65,6 @@ pub enum MenuId {
     AppLauncher,
     Wallpaper,
     Ufw,
-    Privacy,
     Bluetooth,
     CpuDashboard,
     AudioDashboard,
@@ -87,7 +84,6 @@ pub enum MenuId {
     Crashes,
     Dns,
     Podman,
-    HostMonitor,
     Qr,
     Notes,
     Ip,
@@ -106,7 +102,7 @@ pub enum MenuId {
 impl MenuId {
     /// Every id, for tests that must cover each menu.
     #[cfg(test)]
-    pub(super) const ALL: [MenuId; 34] = [
+    pub(super) const ALL: [MenuId; 33] = [
         MenuId::Clock,
         MenuId::Clipboard,
         MenuId::Notification,
@@ -114,7 +110,6 @@ impl MenuId {
         MenuId::AppLauncher,
         MenuId::Wallpaper,
         MenuId::Ufw,
-        MenuId::Privacy,
         MenuId::Bluetooth,
         MenuId::CpuDashboard,
         MenuId::AudioDashboard,
@@ -154,7 +149,6 @@ impl MenuId {
             MenuId::AppLauncher => APP_LAUNCHER_MENU,
             MenuId::Wallpaper => WALLPAPER_MENU,
             MenuId::Ufw => NUFW_MENU,
-            MenuId::Privacy => PRIVACY_MENU,
             MenuId::Bluetooth => BLUETOOTH_MENU,
             MenuId::CpuDashboard => CPU_DASHBOARD_MENU,
             MenuId::AudioDashboard => AUDIO_DASHBOARD_MENU,
@@ -175,7 +169,6 @@ impl MenuId {
             MenuId::Dns => NDNS_MENU,
             MenuId::Podman => NPODMAN_MENU,
             MenuId::Qr => NQR_MENU,
-            MenuId::HostMonitor => NHOST_MONITOR_MENU,
             MenuId::Notes => NNOTES_MENU,
             MenuId::Ip => NIP_MENU,
             MenuId::VpnIndicator => NVPN_INDICATOR_MENU,
@@ -203,7 +196,6 @@ impl MenuId {
             MenuId::AppLauncher => MenuType::AppLauncher,
             MenuId::Wallpaper => MenuType::Wallpaper,
             MenuId::Ufw => MenuType::Ufw,
-            MenuId::Privacy => MenuType::Privacy,
             MenuId::Bluetooth => MenuType::Bluetooth,
             MenuId::CpuDashboard => MenuType::CpuDashboard,
             MenuId::AudioDashboard => MenuType::AudioDashboard,
@@ -224,7 +216,6 @@ impl MenuId {
             MenuId::Dns => MenuType::Dns,
             MenuId::Podman => MenuType::Podman,
             MenuId::Qr => MenuType::Qr,
-            MenuId::HostMonitor => MenuType::HostMonitor,
             MenuId::Notes => MenuType::Notes,
             MenuId::Ip => MenuType::Ip,
             MenuId::VpnIndicator => MenuType::VpnIndicator,

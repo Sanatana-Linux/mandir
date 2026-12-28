@@ -35,7 +35,6 @@ pub(super) enum IPCCommand {
     ScreenRecord(String),
     Wallpaper,
     Ufw,
-    Privacy,
     Bluetooth,
     /// Drive the native auto-connect engine: "toggle" (smart) | "connect" |
     /// "disconnect". Backs `mshellctl bluetooth …` (bind to F10).

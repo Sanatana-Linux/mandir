@@ -188,29 +188,18 @@ pub fn titlebar_layout(geom: Rect, height: i32) -> Option<TitlebarLayout> {
     })
 }
 
-/// The compositor draws the maximize glyph itself instead of relying on a
+/// The compositor draws a solid maximize square instead of relying on a
 /// font's square character, which may be absent from the configured sans face.
-/// The inner rect is painted with the titlebar surface colour to leave a
-/// reliable, centred outline.
-pub fn maximize_glyph_rects(button: Rect) -> Option<(Rect, Rect)> {
+pub fn maximize_glyph_rect(button: Rect) -> Option<Rect> {
     let available = button.width.min(button.height);
     if available <= 6 {
         return None;
     }
 
     let size = (available / 2).max(6);
-    let stroke = (size / 6).max(1);
-    let inner_size = size - 2 * stroke;
-    if inner_size <= 0 {
-        return None;
-    }
-
     let x = button.x + (button.width - size) / 2;
     let y = button.y + (button.height - size) / 2;
-    Some((
-        Rect::new(x, y, size, size),
-        Rect::new(x + stroke, y + stroke, inner_size, inner_size),
-    ))
+    Some(Rect::new(x, y, size, size))
 }
 
 /// Client content below the reserved chrome; disabled/fullscreen callers
@@ -261,17 +250,14 @@ mod tests {
     }
 
     #[test]
-    fn maximize_glyph_is_a_centered_square_outline() {
+    fn maximize_glyph_is_a_centered_solid_square() {
         let button = Rect::new(10, 20, 24, 24);
-        let (outer, inner) = maximize_glyph_rects(button).unwrap();
-
-        assert_eq!(outer, Rect::new(16, 26, 12, 12));
-        assert_eq!(inner, Rect::new(18, 28, 8, 8));
+        assert_eq!(maximize_glyph_rect(button), Some(Rect::new(16, 26, 12, 12)));
     }
 
     #[test]
-    fn maximize_glyph_skips_buttons_too_small_for_a_visible_outline() {
-        assert!(maximize_glyph_rects(Rect::new(0, 0, 6, 6)).is_none());
+    fn maximize_glyph_skips_buttons_too_small_for_a_visible_square() {
+        assert!(maximize_glyph_rect(Rect::new(0, 0, 6, 6)).is_none());
     }
 
     #[test]

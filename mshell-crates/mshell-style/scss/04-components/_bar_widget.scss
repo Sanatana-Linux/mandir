@@ -169,6 +169,10 @@
     margin: 0 2px;
 }
 
+.taskbar-workspace-label {
+    font-family: "Dimitri";
+}
+
 // MandirTags doesn't carry `.ok-bar-widget`, so it stayed bare; give the
 // whole 1–9 strip one island surface to match its neighbours.
 .bar.islands .mandir-tags-bar-widget {
@@ -398,7 +402,7 @@
     background-color: transparent;
 }
 
-// Box-wrapped pills (power, audio, network, cpu, host monitor, ...) put
+// Box-wrapped pills (power, audio, network, cpu, ...) put
 // their click target in a Button that carries only `.ok-button-flat`, which
 // has no primitive of its own. The GTK theme's button styling (fill,
 // gradient, border, hover) therefore painted a second, smaller button inside

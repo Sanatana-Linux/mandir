@@ -368,9 +368,6 @@ impl IPCService {
     async fn ufw(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Ufw)
     }
-    async fn privacy(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Privacy)
-    }
     async fn bluetooth(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Bluetooth)
     }
@@ -564,12 +561,6 @@ impl IPCService {
     }
     async fn podman(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Podman)
-    }
-    async fn host_monitor(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Menu(
-            mshell_frame::frame::MenuId::HostMonitor,
-            false,
-        ))
     }
     async fn qr_menu(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Menu(mshell_frame::frame::MenuId::Qr, false))

@@ -87,7 +87,6 @@ mod osd_settings;
 mod overview_settings;
 mod pomodoro_settings;
 mod power_settings;
-mod privacy_pill_settings;
 mod privacy_settings;
 mod region_settings;
 pub mod reorder_dnd;

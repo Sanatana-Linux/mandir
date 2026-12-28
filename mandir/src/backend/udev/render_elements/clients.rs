@@ -284,14 +284,11 @@ fn push_titlebar(
         ))
     };
 
-    // The titlebar uses the configured Sanatana base00 (`rootcolor`) and the
-    // GTK theme's 60% headerbar opacity, rather than a second hard-coded
-    // charcoal. Keep the glass alpha separate from that colour so a custom
-    // rootcolor's alpha is respected without making the strip opaque.
-    let [base_r, base_g, base_b, base_alpha] = state.config.rootcolor.0;
-    let glass_color = [base_r, base_g, base_b, base_alpha.clamp(0.0, 1.0) * 0.60];
-    // Match the bar-pill Solid Glass fill (base07 at 12%) and foreground ink.
-    let button_color = [247.0 / 255.0, 241.0 / 255.0, 1.0, 0.12];
+    // Keep the titlebar surface stable across themes: translucent near-black
+    // matches the requested window chrome instead of inheriting wallpaper
+    // colour from a theme's rootcolor.
+    let glass_color = [12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.60];
+    let button_color = glass_color;
     let ink = [247u8, 241, 255];
     let radius = state.client_radius(idx) * output_scale as f32;
 
@@ -341,22 +338,13 @@ fn push_titlebar(
     // size. Maximize is geometric: not every configured font contains U+25A1.
     for b in &layout.buttons {
         if b.kind == crate::render::titlebar::TitlebarButtonKind::Maximize {
-            if let Some((outer, inner)) = crate::render::titlebar::maximize_glyph_rects(b.rect) {
-                let glyph_color = [247.0 / 255.0, 241.0 / 255.0, 1.0, 0.95];
+            if let Some(square) = crate::render::titlebar::maximize_glyph_rect(b.rect) {
+                let glyph_color = [247.0 / 255.0, 241.0 / 255.0, 1.0, 1.0];
                 elements.push(MandirRenderElement::RoundedSolid(
                     crate::render::rounded_solid::RoundedSolidElement::new(
-                        did(DecorationKind::TitlebarGlyphMaxInner),
-                        to_rect(inner),
-                        output_scale as f32 * 0.5,
-                        glass_color,
-                        prog.0.clone(),
-                    ),
-                ));
-                elements.push(MandirRenderElement::RoundedSolid(
-                    crate::render::rounded_solid::RoundedSolidElement::new(
-                        did(DecorationKind::TitlebarGlyphMaxOuter),
-                        to_rect(outer),
-                        output_scale as f32,
+                        did(DecorationKind::TitlebarGlyphMax),
+                        to_rect(square),
+                        0.0,
                         glyph_color,
                         prog.0.clone(),
                     ),
@@ -391,7 +379,7 @@ fn push_titlebar(
     }
 
     // ── Backgrounds: pushed last, drawn beneath ────────────────────
-    // The three control buttons (clear-glass panes).
+    // The three control buttons use the same translucent near-black surface.
     let button_kinds = [
         DecorationKind::TitlebarButtonMin,
         DecorationKind::TitlebarButtonMax,

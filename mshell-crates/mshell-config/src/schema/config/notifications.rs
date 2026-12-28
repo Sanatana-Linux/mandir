@@ -88,8 +88,8 @@ pub struct Notifications {
     #[serde(default = "default_true")]
     pub show_progress: bool,
     /// Turn Do-Not-Disturb on automatically while any screencast /
-    /// screen-share is running (the same PipeWire detection the privacy
-    /// pill uses) and restore the previous state when the last one ends.
+    /// screen-share is running (using PipeWire screencast detection) and
+    /// restore the previous state when the last one ends.
     /// If DND was already on when sharing started it is left alone.
     /// Off by default.
     #[serde(default)]

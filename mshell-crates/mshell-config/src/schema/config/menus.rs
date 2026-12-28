@@ -19,10 +19,6 @@ pub struct Menus {
     /// missing so profiles predating it still parse.
     #[serde(default = "default_qr_menu")]
     pub qr_menu: Menu,
-    /// The Host Monitor pill's panel. Default-on-missing so profiles
-    /// predating it still parse.
-    #[serde(default = "default_host_monitor_menu")]
-    pub host_monitor_menu: Menu,
     pub notes_menu: Menu,
     pub ip_menu: Menu,
     pub network_menu: Menu,
@@ -63,8 +59,6 @@ pub struct Menus {
     pub screen_time_menu: Menu,
     #[serde(default = "default_crashes_menu")]
     pub crashes_menu: Menu,
-    #[serde(default = "default_privacy_menu")]
-    pub privacy_menu: Menu,
     /// Generic-VPN detail menu opened by the `vpn_indicator` bar pill.
     /// Default-on-missing so older YAML predating this menu still parses.
     #[serde(default = "default_vpn_indicator_menu")]
@@ -288,15 +282,6 @@ pub(super) fn default_qr_menu() -> Menu {
     }
 }
 
-pub(super) fn default_host_monitor_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::HostMonitor],
-        minimum_width: 380,
-        maximum_height: 0,
-    }
-}
-
 pub(super) fn default_color_picker_menu() -> Menu {
     Menu {
         position: Position::TopRight,
@@ -463,18 +448,6 @@ pub(super) fn default_ssh_menu() -> Menu {
     }
 }
 
-pub(super) fn default_privacy_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::Privacy],
-        // Roomy enough for the "in use now" rows + the access-log list
-        // (icon + app + time + started/stopped); capped so a long log
-        // scrolls instead of overflowing the screen.
-        minimum_width: 380,
-        maximum_height: 560,
-    }
-}
-
 pub(super) fn default_cpu_dashboard_menu() -> Menu {
     Menu {
         position: Position::Top,
@@ -561,7 +534,6 @@ impl Default for Menus {
                 maximum_height: 0,
             },
             qr_menu: default_qr_menu(),
-            host_monitor_menu: default_host_monitor_menu(),
             podman_menu: Menu {
                 position: Position::TopRight,
                 widgets: vec![MenuWidget::Podman],
@@ -609,7 +581,6 @@ impl Default for Menus {
             downloads_menu: default_downloads_menu(),
             screen_time_menu: default_screen_time_menu(),
             crashes_menu: default_crashes_menu(),
-            privacy_menu: default_privacy_menu(),
             vpn_indicator_menu: default_vpn_indicator_menu(),
             translate_menu: default_translate_menu(),
             color_picker_menu: default_color_picker_menu(),

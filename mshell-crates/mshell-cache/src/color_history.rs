@@ -1,6 +1,6 @@
 //! Persisted history of picked colours for the Color Picker menu.
 //!
-//! A small reactive singleton (same shape as [`crate::privacy_history`]):
+//! A small reactive singleton:
 //! the newest colour first, at most [`HISTORY_LIMIT`] entries, each with its
 //! alpha. Every pick the shell starts (bar pill, Control Center tile, quick
 //! action, the menu's eyedropper) lands here, and so does a colour copied

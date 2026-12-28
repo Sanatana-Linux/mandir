@@ -60,8 +60,7 @@ pub(crate) fn list_cap(menu_max_height: i32, default_cap: i32, follows_menu: boo
 pub(crate) fn lists_follow_menu_height(kinds: &[MenuWidget]) -> bool {
     !kinds.is_empty()
         && kinds.iter().all(|k| {
-            matches!(k, |MenuWidget::HostMonitor| MenuWidget::Crashes
-                | MenuWidget::Usb
+            matches!(k, |MenuWidget::Crashes| MenuWidget::Usb
                 | MenuWidget::Shelf
                 | MenuWidget::Storage
                 | MenuWidget::FlatpakBackground
@@ -200,7 +199,6 @@ mod tests {
     fn single_list_menus_follow_their_height() {
         let m = Menus::default();
         for kinds in [
-            &m.host_monitor_menu.widgets,
             &m.crashes_menu.widgets,
             &m.usb_menu.widgets,
             &m.shelf_menu.widgets,

@@ -73,7 +73,6 @@ impl Frame {
                 BarOutput::AppLauncherClicked => FrameInput::ToggleMenu(MenuId::AppLauncher),
                 BarOutput::WallpaperClicked => FrameInput::ToggleMenu(MenuId::Wallpaper),
                 BarOutput::UfwClicked => FrameInput::ToggleMenu(MenuId::Ufw),
-                BarOutput::PrivacyClicked => FrameInput::ToggleMenu(MenuId::Privacy),
                 BarOutput::BluetoothClicked => FrameInput::ToggleMenu(MenuId::Bluetooth),
                 BarOutput::CpuDashboardClicked => FrameInput::ToggleMenu(MenuId::CpuDashboard),
                 BarOutput::AudioDashboardClicked => FrameInput::ToggleMenu(MenuId::AudioDashboard),
@@ -98,7 +97,6 @@ impl Frame {
                 BarOutput::ScreenTimeClicked => FrameInput::ToggleMenu(MenuId::ScreenTime),
                 BarOutput::DnsClicked => FrameInput::ToggleMenu(MenuId::Dns),
                 BarOutput::PodmanClicked => FrameInput::ToggleMenu(MenuId::Podman),
-                BarOutput::HostMonitorClicked => FrameInput::ToggleMenu(MenuId::HostMonitor),
                 BarOutput::NotesClicked => FrameInput::ToggleMenu(MenuId::Notes),
                 BarOutput::CustomMenuClicked {
                     rows,

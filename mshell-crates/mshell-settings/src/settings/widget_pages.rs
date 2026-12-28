@@ -27,7 +27,6 @@ pub(super) enum WidgetEntry {
     Lyrics,
     HiddenBar,
     Catwalk,
-    Privacy,
     Clipboard,
     Dock,
     SystemTray,
@@ -174,7 +173,6 @@ impl WidgetEntry {
             Self::Lyrics => "Lyrics",
             Self::HiddenBar => "Hidden Bar",
             Self::Catwalk => "Catwalk",
-            Self::Privacy => "Privacy",
         }
     }
 
@@ -195,7 +193,6 @@ impl WidgetEntry {
             Self::Lyrics => "lyrics",
             Self::HiddenBar => "hidden_bar",
             Self::Catwalk => "catwalk",
-            Self::Privacy => "privacy",
             Self::Clipboard => "clipboard",
             Self::Dock => "dock",
             Self::SystemTray => "system_tray",
@@ -257,12 +254,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             label: "Notes Hub",
             icon: "notes-symbolic",
             parts: notes_parts,
-        },
-        WidgetEntry::Menu {
-            kind: MenuKind::HostMonitor,
-            stack_name: "host_monitor",
-            label: "Host Monitor",
-            icon: "server-symbolic",
         },
         WidgetEntry::Menu {
             kind: MenuKind::Qr,
@@ -472,7 +463,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             label: "Scroller Ribbon",
             icon: "view-list-symbolic",
         },
-        WidgetEntry::Privacy,
         WidgetEntry::Pill {
             kind: BarPillKind::Reboot,
             stack_name: "pill_reboot",
@@ -888,22 +878,6 @@ pub(super) fn register_widget_entries(
                 widget_registry.borrow_mut().insert(
                     "catwalk".to_string(),
                     page_factory!(CatwalkSettingsModel => CatwalkSettingsInit {}),
-                );
-            }
-            WidgetEntry::Privacy => {
-                let btn = make_sub_btn(
-                    "Privacy",
-                    "security-high-symbolic",
-                    "privacy",
-                    group_anchor.as_ref(),
-                );
-                if group_anchor.is_none() {
-                    group_anchor = Some(btn.clone());
-                }
-                widgets_sub_sidebar_box.append(&btn);
-                widget_registry.borrow_mut().insert(
-                    "privacy".to_string(),
-                    page_factory!(crate::privacy_pill_settings::PrivacyPillSettingsModel => crate::privacy_pill_settings::PrivacyPillSettingsInit {}),
                 );
             }
             WidgetEntry::Clipboard => {

@@ -137,7 +137,7 @@ mandir ships **11 layouts** — 9 partition-style tiling algorithms plus **float
 ### Choosing and cycling
 
 ```ini
-default_layout = scroller          # any tag without a tagrule uses this
+default_layout = tile              # any tag without a tagrule uses this
 # What `switch_layout` cycles through, in order:
 # Unset = every LayoutId::all_tileable() layout; set a subset to restrict
 #circle_layout  = scroller, tile, center_tile, grid, deck, monocle, dwindle
@@ -152,6 +152,12 @@ tagrule = id:9, layout_name:monocle        # pin a layout to a specific tag
 Per-tag layout precedence: **`taglayout` > `tagrule layout_name` > `default_layout`**. A manual `setlayout` sets the tag's live layout and is never clobbered by a reload.
 
 ### Master / stack tuning
+
+The `corner_tl`, `corner_tr`, `corner_bl`, and `corner_br` layouts place the
+`nmaster` master windows in the named corner. Remaining windows fill the
+adjacent column and the band opposite the master, using `mfact` for the
+master region's width and height. `mstab` keeps masters in a left column and
+overlays the stack windows in a single right-hand tabbed pane.
 
 | Key | Default | Meaning |
 | --- | --- | --- |

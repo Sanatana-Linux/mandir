@@ -6,7 +6,7 @@
 //! position effect (which re-fires the restack when a position changes). They
 //! used to be two hand-kept lists, and menus missing from one of them ignored
 //! their configured position (Translate) or only moved after an unrelated
-//! menu was repositioned (Privacy, Translate, the custom menu).
+//! menu was repositioned (Translate, the custom menu).
 
 use super::*;
 
@@ -25,7 +25,6 @@ macro_rules! positioned_menus {
             SCREENSHARE_MENU => screenshare_menu,
             SETTINGS_MENU => settings_menu,
             NUFW_MENU => ufw_menu,
-            PRIVACY_MENU => privacy_menu,
             BLUETOOTH_MENU => bluetooth_menu,
             CPU_DASHBOARD_MENU => cpu_dashboard_menu,
             AUDIO_DASHBOARD_MENU => audio_dashboard_menu,
@@ -53,7 +52,6 @@ macro_rules! positioned_menus {
             MANDIR_LAYOUT_MENU => mandir_layout_menu,
             TRANSLATE_MENU => translate_menu,
             COLOR_PICKER_MENU => color_picker_menu,
-            NHOST_MONITOR_MENU => host_monitor_menu,
             SHELF_MENU => shelf_menu,
             STORAGE_MENU => storage_menu,
             FLATPAK_BG_MENU => flatpak_bg_menu,
@@ -118,15 +116,13 @@ mod tests {
     }
 
     #[test]
-    fn translate_and_privacy_honour_their_configured_position() {
+    fn translate_honours_its_configured_position() {
         let mut menus = Menus::default();
         menus.translate_menu.position = Position::BottomLeft;
-        menus.privacy_menu.position = Position::Left;
         assert_eq!(
             menu_position_in(&menus, TRANSLATE_MENU),
             Some(Position::BottomLeft)
         );
-        assert_eq!(menu_position_in(&menus, PRIVACY_MENU), Some(Position::Left));
     }
 
     /// The position effect pushes one entry per table row; a menu missing

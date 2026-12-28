@@ -25,8 +25,7 @@ impl MandirState {
             DecorationKind::TitlebarButtonMin => ids.titlebar_button_min.clone(),
             DecorationKind::TitlebarButtonMax => ids.titlebar_button_max.clone(),
             DecorationKind::TitlebarButtonClose => ids.titlebar_button_close.clone(),
-            DecorationKind::TitlebarGlyphMaxOuter => ids.titlebar_glyph_max_outer.clone(),
-            DecorationKind::TitlebarGlyphMaxInner => ids.titlebar_glyph_max_inner.clone(),
+            DecorationKind::TitlebarGlyphMax => ids.titlebar_glyph_max.clone(),
         }
     }
 
@@ -72,10 +71,8 @@ pub enum DecorationKind {
     TitlebarButtonMax,
     /// The close control-button background.
     TitlebarButtonClose,
-    /// The maximize glyph's bright outer square.
-    TitlebarGlyphMaxOuter,
-    /// The maximize glyph's cut-out, painted in the titlebar surface colour.
-    TitlebarGlyphMaxInner,
+    /// The maximize glyph's solid square.
+    TitlebarGlyphMax,
 }
 
 /// Stable render-element ids owned by one surface.
@@ -98,10 +95,8 @@ pub struct DecorationIds {
     pub titlebar_button_max: smithay::backend::renderer::element::Id,
     /// The close button background.
     pub titlebar_button_close: smithay::backend::renderer::element::Id,
-    /// The maximize glyph's bright outer square.
-    pub titlebar_glyph_max_outer: smithay::backend::renderer::element::Id,
-    /// The maximize glyph's cut-out.
-    pub titlebar_glyph_max_inner: smithay::backend::renderer::element::Id,
+    /// The maximize glyph's solid square.
+    pub titlebar_glyph_max: smithay::backend::renderer::element::Id,
 }
 
 impl DecorationIds {
@@ -119,8 +114,7 @@ impl DecorationIds {
             titlebar_button_min: Id::new(),
             titlebar_button_max: Id::new(),
             titlebar_button_close: Id::new(),
-            titlebar_glyph_max_outer: Id::new(),
-            titlebar_glyph_max_inner: Id::new(),
+            titlebar_glyph_max: Id::new(),
         }
     }
 }

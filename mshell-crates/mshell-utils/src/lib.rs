@@ -10,7 +10,6 @@ pub mod bt_audio;
 pub mod clear_box;
 pub mod denoise;
 pub mod gtk;
-pub mod host_monitor;
 pub mod hotspot;
 pub mod hotspot_secret;
 pub mod hover_scroll;

@@ -174,9 +174,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::Ufw => {
                     app_sender.emit(ShellInput::ToggleUfwMenu(active_monitor().await));
                 }
-                IPCCommand::Privacy => {
-                    app_sender.emit(ShellInput::TogglePrivacyMenu(active_monitor().await));
-                }
                 IPCCommand::Bluetooth => {
                     app_sender.emit(ShellInput::ToggleBluetoothMenu(active_monitor().await));
                 }

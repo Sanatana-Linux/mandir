@@ -48,9 +48,6 @@ use crate::menus::menu_widgets::downloads::downloads_menu_widget::{
 use crate::menus::menu_widgets::flatpak_bg::flatpak_bg_menu_widget::{
     FlatpakBackgroundMenuWidgetInit, FlatpakBackgroundMenuWidgetModel,
 };
-use crate::menus::menu_widgets::host_monitor::host_monitor_menu_widget::{
-    HostMonitorMenuWidgetInit, HostMonitorMenuWidgetModel,
-};
 use crate::menus::menu_widgets::ip::ip_menu_widget::{IpMenuWidgetInit, IpMenuWidgetModel};
 use crate::menus::menu_widgets::keep_awake::keep_awake_menu_widget::{
     KeepAwakeMenuWidgetInit, KeepAwakeMenuWidgetModel, KeepAwakeMenuWidgetOutput,
@@ -89,9 +86,6 @@ use crate::menus::menu_widgets::podman::podman_menu_widget::{
 };
 use crate::menus::menu_widgets::power::power_menu_widget::{
     PowerMenuWidgetInit, PowerMenuWidgetModel,
-};
-use crate::menus::menu_widgets::privacy::privacy_menu_widget::{
-    PrivacyMenuWidgetInit, PrivacyMenuWidgetModel,
 };
 use crate::menus::menu_widgets::qr::qr_menu_widget::{QrMenuWidgetInit, QrMenuWidgetModel};
 use crate::menus::menu_widgets::quick_action::quick_actions::{
@@ -360,11 +354,6 @@ pub fn build_widget(
                 .launch(PowerMenuWidgetInit {})
                 .detach(),
         ),
-        MenuWidget::Privacy => Box::new(
-            PrivacyMenuWidgetModel::builder()
-                .launch(PrivacyMenuWidgetInit {})
-                .detach(),
-        ),
         MenuWidget::Notifications => Box::new(
             NotificationsModel::builder()
                 .launch(NotificationsInit {})
@@ -378,11 +367,6 @@ pub fn build_widget(
                 .forward(sender.output_sender(), |msg| match msg {
                     SessionMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
                 }),
-        ),
-        MenuWidget::HostMonitor => Box::new(
-            HostMonitorMenuWidgetModel::builder()
-                .launch(HostMonitorMenuWidgetInit {})
-                .detach(),
         ),
         MenuWidget::Qr => Box::new(
             QrMenuWidgetModel::builder()

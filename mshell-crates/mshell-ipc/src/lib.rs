@@ -59,7 +59,6 @@ pub trait Shell {
     fn screen_record(&self, spec: &str) -> zbus::Result<()>;
     fn wallpaper(&self) -> zbus::Result<()>;
     fn ufw(&self) -> zbus::Result<()>;
-    fn privacy(&self) -> zbus::Result<()>;
     fn bluetooth(&self) -> zbus::Result<()>;
     fn bluetooth_ctl(&self, action: &str) -> zbus::Result<()>;
     fn cpu_dashboard(&self) -> zbus::Result<()>;
@@ -106,7 +105,6 @@ pub trait Shell {
     fn translate_menu(&self) -> zbus::Result<()>;
     fn color_picker(&self) -> zbus::Result<()>;
     fn podman(&self) -> zbus::Result<()>;
-    fn host_monitor(&self) -> zbus::Result<()>;
     fn qr_menu(&self) -> zbus::Result<()>;
     fn qr(&self, mode: &str, text: &str) -> zbus::Result<()>;
     fn notes(&self) -> zbus::Result<()>;

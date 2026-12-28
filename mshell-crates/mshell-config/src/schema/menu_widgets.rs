@@ -76,15 +76,9 @@ pub enum MenuWidget {
     Notes,
     Notifications,
     Podman,
-    /// Host Monitor menu — the monitored hosts with up / down and round-trip time, add / remove, check now.
-    HostMonitor,
     /// QR menu — share a text / URL, the current Wi-Fi network or the hotspot as a QR code to scan from a phone (`mshellctl qr`).
     Qr,
     Power,
-    /// `privacy` bar pill's panel — live "in use now" rows (mic /
-    /// camera / screen-share + which apps) plus a clearable access
-    /// log of recent started/stopped events.
-    Privacy,
     /// Dashboard "what's happening now" summary card — pulls
     /// notification count, low-battery state, and CPU thermals
     /// into one glanceable list. Lives at the top of the
@@ -202,10 +196,8 @@ impl MenuWidget {
             MenuWidget::Notes => "Notes Hub",
             MenuWidget::Notifications => "Notifications",
             MenuWidget::Podman => "Podman",
-            MenuWidget::HostMonitor => "Host Monitor",
             MenuWidget::Qr => "QR Code",
             MenuWidget::Power => "Power Profile",
-            MenuWidget::Privacy => "Privacy",
             MenuWidget::OverviewIntel => "Overview Intelligence",
             MenuWidget::Ufw => "UFW Firewall",
             MenuWidget::QuickActions(_) => "Quick Actions",
@@ -277,10 +269,8 @@ impl MenuWidget {
             MenuWidget::Notes,
             MenuWidget::Notifications,
             MenuWidget::Podman,
-            MenuWidget::HostMonitor,
             MenuWidget::Qr,
             MenuWidget::Power,
-            MenuWidget::Privacy,
             MenuWidget::OverviewIntel,
             MenuWidget::Ufw,
             MenuWidget::QuickActions(QuickActionsConfig::default()),

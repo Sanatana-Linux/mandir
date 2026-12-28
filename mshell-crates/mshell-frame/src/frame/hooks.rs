@@ -12,7 +12,7 @@ pub(super) fn push_background_hooks(effects: &mut EffectScope) {
             .auto_dnd_screen_share()
             .get()
         {
-            crate::bars::bar_widgets::privacy::auto_dnd::ensure_started();
+            super::auto_dnd::ensure_started();
         }
     });
 

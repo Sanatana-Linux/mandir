@@ -19,6 +19,7 @@ use crate::menus::menu::MenuInput::ForwardHyprlandScreenshareReply;
 use crate::menus::menu::{MenuInit, MenuInput, MenuModel, MenuOutput, MenuType};
 use mshell_config::schema::config::CustomMenuRow;
 
+mod auto_dnd;
 mod bar_visibility;
 /// Self-less controller/content builders + GTK-stack attach/detach helpers.
 mod build;
@@ -31,6 +32,7 @@ mod layout;
 mod menu_id;
 mod menu_state;
 mod pieces;
+mod screen_watch;
 mod signals;
 mod strips;
 pub use input::*;

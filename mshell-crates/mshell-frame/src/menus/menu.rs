@@ -27,9 +27,6 @@ use crate::menus::menu_widgets::crashes::crashes_menu_widget::{
     CrashesMenuWidgetInput, CrashesMenuWidgetModel,
 };
 use crate::menus::menu_widgets::dns::dns_menu_widget::{DnsMenuWidgetInput, DnsMenuWidgetModel};
-use crate::menus::menu_widgets::host_monitor::host_monitor_menu_widget::{
-    HostMonitorMenuWidgetInput, HostMonitorMenuWidgetModel,
-};
 use crate::menus::menu_widgets::ip::ip_menu_widget::{IpMenuWidgetInput, IpMenuWidgetModel};
 use crate::menus::menu_widgets::keep_awake::keep_awake_menu_widget::{
     KeepAwakeMenuWidgetInput, KeepAwakeMenuWidgetModel,
@@ -106,7 +103,6 @@ pub(crate) enum MenuType {
     Ufw,
     Dns,
     Podman,
-    HostMonitor,
     Qr,
     Notes,
     Ip,
@@ -144,9 +140,6 @@ pub(crate) enum MenuType {
     ScreenTime,
     /// Crash history + this boot's journal errors (`crashes` menu).
     Crashes,
-    /// `privacy` bar pill's panel — live "in use now" rows + a
-    /// clearable mic / camera / screen-share access log.
-    Privacy,
     MediaPlayer,
     /// `lyrics` bar pill's panel — scrolling synced lyrics of the
     /// now-playing track.
@@ -478,12 +471,6 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, dns_menu);
                 effect_max_height!(effects, base_config, sender, dns_menu);
             }
-            MenuType::HostMonitor => {
-                css_class = "host-monitor-menu".to_string();
-                effect_widgets!(effects, base_config, sender, host_monitor_menu);
-                effect_min_width!(effects, base_config, sender, host_monitor_menu);
-                effect_max_height!(effects, base_config, sender, host_monitor_menu);
-            }
             MenuType::Qr => {
                 css_class = "quick-settings-menu qr-menu".to_string();
                 effect_widgets!(effects, base_config, sender, qr_menu);
@@ -633,12 +620,6 @@ impl Component for MenuModel {
                 effect_widgets!(effects, base_config, sender, power_menu);
                 effect_min_width!(effects, base_config, sender, power_menu);
                 effect_max_height!(effects, base_config, sender, power_menu);
-            }
-            MenuType::Privacy => {
-                css_class = "privacy-menu".to_string();
-                effect_widgets!(effects, base_config, sender, privacy_menu);
-                effect_min_width!(effects, base_config, sender, privacy_menu);
-                effect_max_height!(effects, base_config, sender, privacy_menu);
             }
             MenuType::MediaPlayer => {
                 css_class = "media-player-menu".to_string();
@@ -966,14 +947,6 @@ impl Component for MenuModel {
                         controller
                             .sender()
                             .send(UfwMenuWidgetInput::ParentRevealChanged(visible))
-                            .ok();
-                    }
-                    if let Some(controller) =
-                        controller.downcast_ref::<Controller<HostMonitorMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(HostMonitorMenuWidgetInput::ParentRevealChanged(visible))
                             .ok();
                     }
                     if let Some(controller) =

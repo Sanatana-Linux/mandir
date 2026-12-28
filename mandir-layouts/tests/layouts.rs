@@ -197,6 +197,53 @@ fn right_tile_puts_master_right_of_stack() {
 }
 
 #[test]
+fn master_corner_layouts_place_master_in_each_corner() {
+    let gaps = GapConfig {
+        gappih: 0,
+        gappiv: 0,
+        gappoh: 0,
+        gappov: 0,
+    };
+    let tiled = [1usize, 2];
+    let props = props_for(&tiled);
+    let cases = [
+        (LayoutId::CornerTL, true, true),
+        (LayoutId::CornerTR, false, true),
+        (LayoutId::CornerBL, true, false),
+        (LayoutId::CornerBR, false, false),
+    ];
+    for (layout, left, top) in cases {
+        let out = arrange(layout, &ctx(&tiled, &gaps, &props, 1, 0.5));
+        let master = out[0].1;
+        let stack = out[1].1;
+        assert_eq!(
+            master.x == WA.x,
+            left,
+            "{layout:?} master horizontal corner"
+        );
+        assert_eq!(master.y == WA.y, top, "{layout:?} master vertical corner");
+        assert_eq!(out.len(), tiled.len());
+        assert!(
+            master.x + master.width <= stack.x
+                || stack.x + stack.width <= master.x
+                || master.y + master.height <= stack.y
+                || stack.y + stack.height <= master.y
+        );
+    }
+}
+
+#[test]
+fn mstab_keeps_stack_clients_in_the_same_tabbed_pane() {
+    let gaps = GapConfig::default();
+    let tiled = [0usize, 1, 2];
+    let props = props_for(&tiled);
+    let out = arrange(LayoutId::Mstab, &ctx(&tiled, &gaps, &props, 1, 0.5));
+    assert_eq!(out.len(), tiled.len());
+    assert!(out[0].1.x < out[1].1.x);
+    assert_eq!(out[1].1, out[2].1);
+}
+
+#[test]
 fn tile_mfact_controls_master_width() {
     let gaps = GapConfig::default();
     let tiled = [1usize, 2];

@@ -65,7 +65,6 @@ parameter and use YAML tag syntax:
 | `Network` | Network Console | Wi-Fi / wired link state + live throughput, from NetworkManager (no `nmcli` polling). Click opens the network menu (Wi-Fi list, connect/disconnect, rescan, radio toggle, an on-demand speed test — Ookla `speedtest` or `speedtest-cli` — with live gauge, ping/jitter/loss and server/ISP, Wi-Fi hotspot with its connected clients — `network.hotspot_*`, needs `nmcli` + `iw`; a QR button on the hero and on the hotspot row shows a code a phone joins from — see [QR codes](#qr-codes)); right-click flips between speed and icon display. |
 | `VpnIndicator` | VPN Indicator | Lights up while a *generic* VPN tunnel is up — OpenVPN (`tun*`) or WireGuard (`wg*`: wg-quick, NetworkManager). Reads `/sys/class/net` (polled); the whole pill hides while disconnected, and the active interface name shows in the tooltip. Mullvad (`wg0-mullvad`) is excluded. No menu. |
 | `Dns` | DNS | DNS / Blocky panel. Polls DNS/Blocky state; click opens the DNS menu (Blocky toggle, Default, and resolver presets). |
-| `HostMonitor` | Host Monitor | Pings your own list of hosts (a router, a home server, a VPN endpoint) on an interval: the server glyph is green while all answer and red with a count of the down hosts when any does not; a notification when a host goes down and when it is back. Click opens the Host Monitor menu ([details](#host-monitor)); right-click checks now. Needs `ping` (iputils). |
 | `Ip` | Public IP | Public IP from ipinfo.io (polled). Click opens a detail panel (city, ASN, …). |
 | `Bluetooth` | Bluetooth | Adapter state icon; tints when a paired device is connected (a "hooked up to my headphones" cue). Opens the Bluetooth panel. |
 
@@ -96,7 +95,6 @@ parameter and use YAML tag syntax:
 | `LockKeys` | Lock Keys | Caps / Num / Scroll lock capsules (A / N / S) that light when engaged; the whole pill hides when all three are off. Read from `/sys/class/leds`. |
 | `KeyboardLayout` | Keyboard Layout | Active xkb layout (e.g. US, TR). Click cycles to the next configured layout (`cyclekblayout`). |
 | `Keymode` | Keymode | mandir's active keymode (`setkeymode`, e.g. `resize`). Hidden in the default keymode; click returns to it. Settings → Toasts → Keymode (`toasts.keymode`, off by default) adds a toast on every change. |
-| `Privacy` | Privacy | Lights up while the mic, camera, or screen is in use; click shows a per-sensor access log. |
 | `RecordingIndicator` | Recording Indicator | Lights up while a screen recording is in progress; click stops the recording. |
 | `Taskbar` | Taskbar | Awesome-style taskbar, centred in the bar: workspace tabs (1–9) followed by one button per window on the current tag, each with the app icon and its elided title. Click a tag to view it (`viewon` on that output), click a window to focus it (`focuswindowid`). |
 | `Tray` | System Tray | StatusNotifierItem tray icons for apps that publish one. |
@@ -316,28 +314,6 @@ profile and re-activates it. The rollback is a transient systemd user timer
 (`mandir-net-rollback-<uuid>`), armed before anything is written, so it still
 runs if the shell restarts in the meantime. Changes to inactive profiles and
 non-IP settings (autoconnect, metered, Wi-Fi password) apply directly.
-
-## Host monitor
-
-Add the `HostMonitor` pill to a bar, open it and use **+** to add a host:
-an IP (`192.168.1.1`), a host name (`nas.lan`) or a pasted link — scheme,
-user, port and path are dropped and only the host is pinged. A label is
-optional. Each row shows the host's state (up, down with the reason — *No
-reply*, *Unknown host*, *Network unreachable* — or *Checking…*), the
-round-trip time (green under 100 ms, amber under 300 ms, red above) and a
-remove button; **⟳** checks now. The list lives in
-`network.host_monitor.hosts` (`host`, `label`).
-
-One check is three pings 0.2 s apart, so a single lost packet is not an
-outage; a host is down when none of them is answered. Checks run every
-`network.host_monitor.interval_seconds` (30 s, 5–3600) with a
-`timeout_seconds` reply wait (1 s, 1–10), all hosts at once, while the pill
-or the menu is shown. A host that goes down notifies (`notify_down`, on —
-also for one already down when the shell starts) and its recovery replaces
-that notification (`notify_recovery`, on). These four are under **Settings
-→ Widgets → Host Monitor → Checks**; `mshellctl menu host-monitor` toggles
-the menu. Hosts that drop ICMP (some firewalls and cloud hosts) always read
-as down.
 
 ## SSH port forwards (SSH Sessions menu)
 

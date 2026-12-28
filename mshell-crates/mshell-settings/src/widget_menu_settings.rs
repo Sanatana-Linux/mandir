@@ -50,8 +50,6 @@ pub(crate) enum MenuKind {
     Podman,
     /// The `agents_menu`, opened by the AI Agents bar pill.
     /// The `github_menu`, opened by the GitHub bar pill.
-    /// The `host_monitor_menu`, opened by the Host Monitor bar pill.
-    HostMonitor,
     /// The `qr_menu`, opened by `mshellctl qr` / `mshellctl menu qr`.
     Qr,
     Power,
@@ -106,7 +104,6 @@ macro_rules! menu_read {
             MenuKind::Notes => m.notes_menu().$field().$g(),
             MenuKind::Notifications => m.notification_menu().$field().$g(),
             MenuKind::Podman => m.podman_menu().$field().$g(),
-            MenuKind::HostMonitor => m.host_monitor_menu().$field().$g(),
             MenuKind::Qr => m.qr_menu().$field().$g(),
             MenuKind::Wallpaper => m.wallpaper_menu().$field().$g(),
             MenuKind::Power => m.power_menu().$field().$g(),
@@ -151,7 +148,6 @@ macro_rules! menu_write {
             MenuKind::Notes => c.menus.notes_menu.$field = $val,
             MenuKind::Notifications => c.menus.notification_menu.$field = $val,
             MenuKind::Podman => c.menus.podman_menu.$field = $val,
-            MenuKind::HostMonitor => c.menus.host_monitor_menu.$field = $val,
             MenuKind::Qr => c.menus.qr_menu.$field = $val,
             MenuKind::Wallpaper => c.menus.wallpaper_menu.$field = $val,
             MenuKind::Power => c.menus.power_menu.$field = $val,
@@ -200,7 +196,6 @@ impl MenuKind {
             Self::Notes => "Notes Hub",
             Self::Notifications => "Notifications",
             Self::Podman => "Podman",
-            Self::HostMonitor => "Host Monitor",
             Self::Qr => "QR Code",
             Self::Power => "Power Profile",
             Self::Screenshot => "Screenshot",
@@ -258,7 +253,6 @@ impl MenuKind {
             MenuKind::Ufw,
             MenuKind::Dns,
             MenuKind::Podman,
-            MenuKind::HostMonitor,
             MenuKind::Qr,
             MenuKind::Notes,
             MenuKind::Ip,
@@ -348,7 +342,6 @@ pub(crate) struct WidgetMenuSettingsModel {
     _mdash_buttons_controller: Option<Controller<MdashButtonsSettingsModel>>,
     /// Mdash-only: keeps the Tabs section's config mirror.
     _mdash_tabs_effects: Option<EffectScope>,
-    _host_monitor_effects: Option<EffectScope>,
     /// CpuDashboard-only: keeps the drive-health section's config mirror.
     _drive_health_effects: Option<EffectScope>,
     _effects: EffectScope,
@@ -617,9 +610,6 @@ impl Component for WidgetMenuSettingsModel {
         // Mdash-only: the dashboard's tab / card editor.
         let mdash_tabs_section =
             (kind == MenuKind::Mdash).then(crate::mdash_tabs_settings::build_mdash_tabs_section);
-        // Host Monitor-only: interval, timeout and notifications.
-        let host_monitor_section = (kind == MenuKind::HostMonitor)
-            .then(crate::net::host_monitor_settings::build_host_monitor_section);
         // CpuDashboard-only: drive-health alerts, history and thresholds.
         let drive_health_section = (kind == MenuKind::CpuDashboard)
             .then(crate::drive_health_settings::build_drive_health_section);
@@ -633,7 +623,6 @@ impl Component for WidgetMenuSettingsModel {
             _cc_tiles_controller: cc_tiles_controller,
             _mdash_buttons_controller: mdash_buttons_controller,
             _mdash_tabs_effects: None,
-            _host_monitor_effects: None,
             _drive_health_effects: None,
             _effects: effects,
         };
@@ -652,10 +641,6 @@ impl Component for WidgetMenuSettingsModel {
         }
         if let Some(ctrl) = &model._mdash_buttons_controller {
             widgets.page_box.append(ctrl.widget());
-        }
-        if let Some((section, effects)) = host_monitor_section {
-            widgets.page_box.append(&section);
-            model._host_monitor_effects = Some(effects);
         }
         if let Some((section, effects)) = drive_health_section {
             widgets.page_box.append(&section);

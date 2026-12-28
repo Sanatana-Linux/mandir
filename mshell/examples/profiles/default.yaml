@@ -78,7 +78,6 @@ bars:
     - Separator
     - CpuDashboard
     - Separator
-    - HostMonitor
     - Separator
     center_widgets:
     - !Spacer 8

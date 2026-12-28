@@ -1,7 +1,7 @@
 //! Auto Do-Not-Disturb while the screen is being shared.
 //!
-//! Port of the noctalia `sharednd` plugin, natively on top of the privacy
-//! monitor's PipeWire screencast detection (`screen_watch`). When the first
+//! Port of the noctalia `sharednd` plugin, natively on top of PipeWire
+//! screencast detection (`screen_watch`). When the first
 //! screencast starts, DND goes on; when the last one has been gone for
 //! `notifications.auto_dnd_release_ms` (a stop/start pair while switching
 //! the shared window collapses into nothing), the previous state comes back.
@@ -34,7 +34,7 @@ use reactive_graph::prelude::GetUntracked;
 use relm4::gtk::glib;
 use tokio::sync::Notify;
 
-use super::monitor::screen_watch;
+use super::screen_watch;
 
 /// Woken by the screencast watch when its app list changes.
 pub(super) static WAKE: LazyLock<Notify> = LazyLock::new(Notify::new);

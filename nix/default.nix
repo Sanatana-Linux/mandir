@@ -227,12 +227,15 @@ in
 
       # Icons, the MandirMaterial icon theme, wallpapers, shell data.
       install -Dm644 docs/assets/mandir-icon.svg "$out/share/icons/hicolor/scalable/apps/mandir.svg"
-      mkdir -p "$out/share/icons/MandirMaterial" "$out/share/mshell/scss"
+      mkdir -p "$out/share/icons/MandirMaterial" "$out/share/mshell/scss" "$out/share/fonts/truetype/mandir"
       cp -a assets/icons/MandirMaterial/. "$out/share/icons/MandirMaterial/"
       install -Dm644 -t "$out/share/mandir/wallpapers" assets/wallpapers/default.jpg assets/wallpapers/mandir-hero.png
       install -Dm644 -t "$out/share/mandir/mshell/profiles" mshell/examples/profiles/*.yaml
       install -Dm644 -t "$out/share/mshell/sounds" mshell-crates/mshell-sounds/assets/*.ogg
       cp -a mshell-crates/mshell-style/scss/. "$out/share/mshell/scss/"
+      install -Dm644 assets/fonts/Dimitri.ttf "$out/share/fonts/truetype/mandir/Dimitri.ttf"
+      install -Dm644 assets/fonts/DimitriNerdFontPropo-Regular.ttf \
+        "$out/share/fonts/truetype/mandir/DimitriNerdFontPropo-Regular.ttf"
 
       # Man pages, completions, examples, licenses.
       install -Dm644 -t "$out/share/man/man1" man/*.1

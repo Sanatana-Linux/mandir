@@ -1,4 +1,4 @@
-//! Awesome-style taskbar: one button per workspace, the workspace number on
+//! Awesome-style taskbar: one button per workspace, its Mandir letter on
 //! the left and the icons of that workspace's windows on THIS output after
 //! it, centred in the bar. Tags are shared across outputs, windows are not:
 //! a window on tag 1 of eDP-1 is not listed on HDMI's tag 1. Tucked-away
@@ -34,8 +34,9 @@ use reactive_graph::traits::ReadUntracked;
 use relm4::gtk::gio;
 use relm4::{Component, ComponentParts, ComponentSender, gtk, gtk::prelude::*};
 
-/// Tags drawn as workspace tabs (mandir's tag count).
-const TAGS: i64 = 9;
+/// The six Mandir workspaces shown in the combined taskbar.
+const TAGS: i64 = 6;
+const TAG_LABELS: [&str; TAGS as usize] = ["M", "A", "N", "D", "I", "R"];
 pub(crate) struct TaskbarModel {
     monitor: String,
     bar_type: BarType,
@@ -155,8 +156,9 @@ impl TaskbarModel {
                 b.add_css_class("taskbar-tag-urgent");
             }
             let content = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-            let number = gtk::Label::new(Some(&id.to_string()));
-            content.append(&number);
+            let label = gtk::Label::new(Some(TAG_LABELS[(id - 1) as usize]));
+            content.append(&label);
+            label.add_css_class("taskbar-workspace-label");
             for c in clients.iter().filter(|c| {
                 listed_on_tag(
                     c.workspace.get().id,
@@ -177,7 +179,11 @@ impl TaskbarModel {
             b.set_child(Some(&content));
 
             let monitor = self.monitor.clone();
+            let already_active = !workspace_click_dispatches(masks.active_mask, bit);
             b.connect_clicked(move |_| {
+                if already_active {
+                    return;
+                }
                 let mask = bit.to_string();
                 if monitor.trim().is_empty() {
                     mshell_mandir_client::ctl::dispatch_detached("view", &[&mask]);
@@ -264,6 +270,10 @@ fn listed_on_tag(
     client_tag == tag
         && monitor_key.is_none_or(|m| m == client_monitor)
         && !client_id.is_some_and(|id| tucked.contains(&id))
+}
+
+fn workspace_click_dispatches(active_mask: u32, bit: u32) -> bool {
+    active_mask & bit == 0
 }
 
 /// Resolve a client's icon the way the dock does, through the configured
@@ -442,7 +452,15 @@ fn show_client_menu(
 
 #[cfg(test)]
 mod tests {
-    use super::listed_on_tag;
+    use super::{TAG_LABELS, TAGS, listed_on_tag, workspace_click_dispatches};
+
+    #[test]
+    fn workspace_tabs_are_six_lettered_slots_and_active_click_is_noop() {
+        assert_eq!(TAGS, 6);
+        assert_eq!(TAG_LABELS, ["M", "A", "N", "D", "I", "R"]);
+        assert!(!workspace_click_dispatches(0b000001, 0b000001));
+        assert!(workspace_click_dispatches(0b000001, 0b000010));
+    }
 
     #[test]
     fn clients_are_listed_per_output_and_tucked_scratchpads_are_not() {
