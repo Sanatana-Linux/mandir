@@ -50,7 +50,7 @@ zoom-out **overview** mode; each tag remembers its own choice. Set one with
 | `overview` | Overview | zoom-out of all tags — usually via `toggle_overview` |
 
 ```ini
-default_layout = tile              # any tag without a tagrule uses this
+default_layout = mstab             # any tag without a tagrule uses this
 # Unset = every LayoutId::all_tileable() layout; set a subset to restrict
 #circle_layout  = scroller, tile, center_tile, grid, deck, monocle, dwindle
 
