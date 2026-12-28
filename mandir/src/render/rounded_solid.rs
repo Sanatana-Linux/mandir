@@ -19,6 +19,10 @@ use smithay::backend::renderer::utils::{CommitCounter, DamageSet, OpaqueRegions}
 use smithay::utils::user_data::UserDataMap;
 use smithay::utils::{Buffer, Physical, Rectangle, Scale, Transform};
 
+const RECT_SIZE_UNIFORM: &str = "rect_size";
+const CORNER_RADII_UNIFORM: &str = "corner_radii";
+const FILL_COLOR_UNIFORM: &str = "fill_color";
+
 #[derive(Debug, Clone)]
 pub struct RoundedSolidProgram(pub GlesPixelProgram);
 
@@ -27,9 +31,9 @@ impl RoundedSolidProgram {
         let program = renderer.compile_custom_pixel_shader(
             FRAG_SRC,
             &[
-                UniformName::new("rect_size", UniformType::_2f),
-                UniformName::new("corner_radii", UniformType::_4f),
-                UniformName::new("fill_color", UniformType::_4f),
+                UniformName::new(RECT_SIZE_UNIFORM, UniformType::_2f),
+                UniformName::new(CORNER_RADII_UNIFORM, UniformType::_4f),
+                UniformName::new(FILL_COLOR_UNIFORM, UniformType::_4f),
             ],
         )?;
         Ok(RoundedSolidProgram(program))
@@ -165,13 +169,13 @@ impl RenderElement<GlesRenderer> for RoundedSolidElement {
             .corner_radii
             .map(|radius| radius.min(max_radius).max(0.0));
         let uniforms = [
-            Uniform::new("rect_size", (phys_w, phys_h)),
+            Uniform::new(RECT_SIZE_UNIFORM, (phys_w, phys_h)),
             Uniform {
-                name: "corner_radii".into(),
+                name: CORNER_RADII_UNIFORM.into(),
                 value: UniformValue::_4f(radii[0], radii[1], radii[2], radii[3]),
             },
             Uniform {
-                name: "fill_color".into(),
+                name: FILL_COLOR_UNIFORM.into(),
                 value: UniformValue::_4f(
                     self.color[0],
                     self.color[1],
@@ -232,3 +236,22 @@ void main() {
     gl_FragColor = vec4(fill_color.rgb * a, a);
 }
 "#;
+
+#[cfg(test)]
+mod tests {
+    use super::{CORNER_RADII_UNIFORM, FILL_COLOR_UNIFORM, FRAG_SRC, RECT_SIZE_UNIFORM};
+
+    #[test]
+    fn registered_rounded_solid_uniforms_exist_in_the_shader() {
+        for (name, ty) in [
+            (RECT_SIZE_UNIFORM, "vec2"),
+            (CORNER_RADII_UNIFORM, "vec4"),
+            (FILL_COLOR_UNIFORM, "vec4"),
+        ] {
+            assert!(
+                FRAG_SRC.contains(&format!("uniform {ty} {name};")),
+                "registered uniform {name} ({ty}) must be declared in FRAG_SRC",
+            );
+        }
+    }
+}

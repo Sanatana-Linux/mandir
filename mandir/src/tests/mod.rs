@@ -98,6 +98,7 @@ mod titlebar;
 mod touch;
 mod virtual_pointer;
 mod wallpaper_runtime;
+mod window_open_regressions;
 mod window_rules;
 mod window_state_rules;
 mod workspace_restore;

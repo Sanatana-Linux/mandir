@@ -72,6 +72,17 @@ impl Fixture {
         self.add_output_full(name, size, 0);
     }
 
+    /// Add an output whose active tag uses the compositor's configured
+    /// default layout. Most legacy fixture tests select a layout explicitly;
+    /// tests for shipped defaults should use this helper instead.
+    pub fn add_output_with_configured_layout(&mut self, name: &str, size: (i32, i32)) {
+        self.add_output(name, size);
+        let state = &mut self.server.state;
+        let monitor = state.monitors.len() - 1;
+        let tag = state.monitors[monitor].pertag.curtag;
+        state.monitors[monitor].pertag.ltidxs[tag] = state.default_layout();
+    }
+
     /// Synthesize a headless `Output` and the matching
     /// `MandirMonitor` slot. Skips the DRM / GBM / GammaProps
     /// plumbing that the udev backend builds in `setup_connector`

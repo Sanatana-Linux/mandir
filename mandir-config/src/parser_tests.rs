@@ -179,12 +179,25 @@ fn parse_config_str_parses_scalar_keys() {
 
 #[test]
 fn parse_config_str_with_defaults_matches_plain_variant() {
-    // apply_first_party_defaults is currently a no-op, but the
-    // `_with_defaults` entry point must still exist and behave
-    // identically to plain parse_config_str until that changes.
+    // Stock settings affect the fields they define; unrelated explicit
+    // values still parse the same through either entry point.
     let plain = parse_config_str("borderpx = 7.0\n", None).unwrap();
     let defaulted = parse_config_str_with_defaults("borderpx = 7.0\n", None).unwrap();
     assert_eq!(plain.borderpx, defaulted.borderpx);
+}
+
+#[test]
+fn empty_config_uses_the_project_mstab_layout_default() {
+    // This parses embedded stock settings and no user file. The project's
+    // shipped behavior must not depend on an active ~/.config/mandir value.
+    let cfg = parse_config_str_with_defaults("", None).unwrap();
+    assert_eq!(cfg.default_layout, "mstab");
+}
+
+#[test]
+fn explicit_layout_setting_overrides_the_project_default() {
+    let cfg = parse_config_str_with_defaults("default_layout = tile\n", None).unwrap();
+    assert_eq!(cfg.default_layout, "tile");
 }
 
 #[test]
