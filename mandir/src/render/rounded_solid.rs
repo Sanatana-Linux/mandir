@@ -6,7 +6,7 @@
 //! rounded-rect SDF (the same one-pass GLSL approach as `shadow.rs` /
 //! `rounded_border.rs` — no wl_buffer, no framebuffer ping-pong).
 //!
-//! Uniforms: `rect_size` (physical px), `corner_radius` (physical px),
+//! Uniforms: `rect_size` (physical px), `corner_radii` (physical px),
 //! `fill_color` (straight RGBA, premultiplied in the shader).
 
 use crate::render::shader_cache::ShaderSlot;
@@ -28,7 +28,7 @@ impl RoundedSolidProgram {
             FRAG_SRC,
             &[
                 UniformName::new("rect_size", UniformType::_2f),
-                UniformName::new("corner_radius", UniformType::_1f),
+                UniformName::new("corner_radii", UniformType::_4f),
                 UniformName::new("fill_color", UniformType::_4f),
             ],
         )?;
