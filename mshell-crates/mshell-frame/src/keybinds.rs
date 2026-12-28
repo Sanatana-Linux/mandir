@@ -116,13 +116,25 @@ fn read_all_lines(path: &Path, visited: &mut HashSet<PathBuf>, out: &mut Vec<Str
 /// Parse all binds, grouped into ordered sections (empty sections
 /// dropped).
 pub(crate) fn load_sections() -> Vec<Section> {
-    load_sections_from(&config_path())
+    load_sections_from_with_stock(&config_path())
 }
 
 /// [`load_sections`] for the config at `path` (testable seam).
 fn load_sections_from(path: &Path) -> Vec<Section> {
+    load_sections_from_impl(path, false)
+}
+
+/// Parse a user's config and the compiled global bindings in runtime order.
+fn load_sections_from_with_stock(path: &Path) -> Vec<Section> {
+    load_sections_from_impl(path, true)
+}
+
+fn load_sections_from_impl(path: &Path, include_stock: bool) -> Vec<Section> {
     let mut lines = Vec::new();
     read_all_lines(path, &mut HashSet::new(), &mut lines);
+    if include_stock {
+        lines.extend(mandir_config::stock_binds_text().lines().map(str::to_owned));
+    }
 
     let mut by_cat: HashMap<&'static str, Vec<Keybind>> = HashMap::new();
     let mut vars = HashMap::new();
@@ -569,6 +581,44 @@ mod tests {
         let ours = all_binds(&load_sections_from(&dir.path().join("config.conf"))).len();
         assert_eq!(ours, mandir);
     }
+
+    #[test]
+    fn cheatsheet_lists_global_and_user_bindings_together() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = dir.path().join("config.conf");
+        std::fs::write(&config, "bind = super+shift,z,quit #\"User custom quit\"\n").unwrap();
+
+        let binds = all_binds(&load_sections_from_with_stock(&config));
+        assert!(
+            binds.iter().any(|bind| {
+                bind.mods.len() == 1
+                    && bind.mods[0] == "Super"
+                    && bind.key == "F1"
+                    && bind.desc == "Keybindings help (paged)"
+            }),
+            "the global Super+F1 help shortcut must be listed",
+        );
+        assert!(
+            binds.iter().any(|bind| {
+                bind.mods.len() == 1
+                    && bind.mods[0] == "Super"
+                    && bind.key == "Enter"
+                    && bind.desc == "Dropdown terminal"
+            }),
+            "the tracked global dropdown terminal shortcut must be listed",
+        );
+        assert!(
+            binds.iter().any(|bind| {
+                bind.mods.len() == 2
+                    && bind.mods[0] == "Super"
+                    && bind.mods[1] == "Shift"
+                    && bind.key == "Z"
+                    && bind.desc == "User custom quit"
+            }),
+            "a user-configured shortcut must remain listed alongside stock bindings",
+        );
+    }
+
     fn bind(line: &str) -> Keybind {
         parse_bind(line)
             .unwrap_or_else(|| panic!("not a bind: {line}"))

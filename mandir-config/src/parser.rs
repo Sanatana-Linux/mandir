@@ -84,11 +84,18 @@ fn apply_stock_binds(cfg: &mut Config) {
     visited.insert(origin.clone());
     parse_lines(
         cfg,
-        include_str!("stock-binds.conf"),
+        stock_binds_text(),
         &origin,
         &mut visited,
         &mut Vars::new(),
     );
+}
+
+/// The tracked global keybindings that are compiled into every default
+/// configuration. Consumers that display available shortcuts should use this
+/// source rather than copying the bindings into a per-user config file.
+pub fn stock_binds_text() -> &'static str {
+    include_str!("stock-binds.conf")
 }
 
 /// Like [`parse_config`] but also applies mandir's built-in first-party
