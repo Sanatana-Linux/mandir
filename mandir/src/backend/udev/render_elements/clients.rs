@@ -289,7 +289,7 @@ fn push_titlebar(
     let glass_color = [12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.60];
     // Same pale on-surface tint as regular bar-button surfaces; the opacity
     // follows the 12% resting, 17% hover, and 22% pressed fill contract.
-    let button_surface = [247.0 / 255.0, 241.0 / 255.0, 255.0 / 255.0];
+    let button_surface = [247.0 / 255.0, 241.0 / 255.0, 1.0];
     let ink = [247u8, 241, 255];
     let radius = state.client_radius(idx) * output_scale as f32;
 
