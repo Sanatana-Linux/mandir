@@ -62,10 +62,12 @@ Commands below run inside the dev shell when needed: `nix develop --command <cmd
 
 <!-- MANUAL: Add project-specific notes below this line -->
 
-- **Always push after committing.** CI cache builds and the `/etc/nixos` flake
-  pin resolve revisions on the remote; a local-only commit forces the next
-  rebuild to build from source. A local `post-commit` hook pushes the current
-  branch automatically (skipped during rebase/merge/cherry-pick states).
+- **Commit and push all task work when it is done.** Include all related
+  project changes in the completed task commit(s), then push them; do not leave
+  finished task work only in the local working tree. Run the commit and push
+  explicitly; do not rely on auto-commit or post-commit hooks to complete either
+  step. CI cache builds and the `/etc/nixos` flake pin resolve revisions on the
+  remote.
 
 - **Baked-in defaults are authoritative.** User preferences and setup values
   must live in tracked project defaults, examples, or fixtures—not be read from
