@@ -28,8 +28,6 @@ bars:
     catwalk:
       minimum_threshold: 20
       size: 24
-    privacy:
-      hide_inactive: true
 menus:
   clipboard_menu:
     minimum_width: 720
