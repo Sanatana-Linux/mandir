@@ -61,7 +61,8 @@
   background-color: var(--mstyle-surface);
   border: 1px solid var(--mstyle-border);
   border-top-color: var(--outline);
-  box-shadow: 0 1px 0 alpha(var(--on-surface), 0.08), 0 8px 24px alpha(var(--shadow), 0.16);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--on-surface) 8%, transparent),
+    0 8px 24px color-mix(in srgb, var(--shadow) 16%, transparent);
    border-radius: var(--mstyle-card-radius);
    padding: var(--mstyle-space-3);
  }
@@ -70,14 +71,16 @@
   background-color: var(--mstyle-canvas);
   border: 1px solid var(--mstyle-border);
   border-top-color: var(--outline);
-  box-shadow: 0 1px 0 alpha(var(--on-surface), 0.06), 0 4px 14px alpha(var(--shadow), 0.12);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--on-surface) 6%, transparent),
+    0 4px 14px color-mix(in srgb, var(--shadow) 12%, transparent);
 }
 .mstyle-root .mstyle-popover {
   color: var(--mstyle-ink);
   background-color: var(--mstyle-popover);
   border: 1px solid var(--mstyle-border);
   border-top-color: var(--outline);
-  box-shadow: 0 1px 0 alpha(var(--on-surface), 0.1), 0 12px 32px alpha(var(--shadow), 0.2);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--on-surface) 10%, transparent),
+    0 12px 32px color-mix(in srgb, var(--shadow) 20%, transparent);
   border-radius: var(--mstyle-card-radius);
 }
 .mstyle-root .mstyle-field {
