@@ -25,43 +25,46 @@ bins=(mctl mshellctl)
 # in. (man/mctl.1 and man/mshellctl.1 are hand-written; their
 # drift tests live in mctl/src/man_page_tests.rs and mshellctl/tests/.)
 write_all() {
-    local bindir="$1" out="$2" bin sub exe
-    for bin in "${bins[@]}"; do
-        exe="$bindir/$bin"
-        [[ -x "$exe" ]] || { echo "missing $exe (build it first)" >&2; return 1; }
-        sub=completions
-        "$exe" "$sub" bash >"$out/$bin.bash"
-        "$exe" "$sub" zsh  >"$out/_$bin"
-        "$exe" "$sub" fish >"$out/$bin.fish"
-    done
+	local bindir="$1" out="$2" bin sub exe
+	for bin in "${bins[@]}"; do
+		exe="$bindir/$bin"
+		[[ -x "$exe" ]] || {
+			echo "missing $exe (build it first)" >&2; return 1
+		}
+		sub=completions
+		"$exe" "$sub" bash >"$out/$bin.bash"
+		"$exe" "$sub" zsh >"$out/_$bin"
+		"$exe" "$sub" fish >"$out/$bin.fish"
+	done
 }
 
 # checked_in <name> — where a generated file lives in the tree.
 checked_in() {
-    echo "$here/$1"
+	echo "$here/$1"
 }
 
 if [[ "${1:-}" == "--check" ]]; then
-    bindir="${2:-${CARGO_TARGET_DIR:-$root/target}/debug}"
-    tmp="$(mktemp -d)"
-    trap 'rm -rf "$tmp"' EXIT
-    mkdir "$tmp/out"
-    write_all "$bindir" "$tmp/out"
-    drift=0
-    for f in "$tmp"/out/*; do
-        name="$(basename "$f")"
-        dest="$(checked_in "$name")"
-        if ! diff -u "$dest" "$f" >"$tmp/$name.diff"; then
-            echo "drift: ${dest#"$root"/} ($(grep -c '^[-+][^-+]' "$tmp/$name.diff") changed lines)"
-            drift=1
-        fi
-    done
-    if (( drift )); then
-        echo "the checked-in completions are stale: run ./contrib/completions/generate.sh and commit"
-        exit 1
-    fi
-    echo "completions: up to date"
-    exit 0
+	bindir="${2:-${CARGO_TARGET_DIR:-$root/target}/debug}"
+	tmp="$(mktemp -d)"
+	trap 'rm -rf "$tmp"' EXIT
+	mkdir "$tmp/out"
+	write_all "$bindir" "$tmp/out"
+	drift=0
+	for f in "$tmp"/out/*; do
+		name="$(basename "$f")"
+		dest="$(checked_in "$name")"
+		if ! diff -u "$dest" "$f" >"$tmp/$name.diff"; then
+			echo "drift: ${dest#"$root"/} ($(grep -c '^[-+][^-+]' "$tmp/$name.diff") changed lines)"
+			cat "$tmp/$name.diff"
+			drift=1
+		fi
+	done
+	if ((drift)); then
+		echo "the checked-in completions are stale: run ./contrib/completions/generate.sh and commit"
+		exit 1
+	fi
+	echo "completions: up to date"
+	exit 0
 fi
 
 echo "building ${bins[*]} (release)…"
