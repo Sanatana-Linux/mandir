@@ -150,7 +150,7 @@ test, so every action mandir accepts is listed.
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, scroller, grid, monocle, deck, center_tile, right_tile, tgmix, dwindle, floating, mosaic, cascade, cascade_tile, thrizen, equalarea, termfair, mstab, spiral, vstack, hstack, top_tile, centerwork_h. |
+| `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, scroller, grid, monocle, deck, center_tile, right_tile, tgmix, dwindle, floating, mosaic, cascade, cascade_tile, thrizen, equalarea, termfair, mstab, mstab_right, spiral, vstack, hstack, top_tile, centerwork_h. |
 | `switch_layout` |  | Cycle through the `circle_layout` config list (-1 arg = previous). |
 | `setlayoutindex` | `<INDEX>` | Switch the current tag's layout by 0-based index (arg 1). Same index space as `mctl layout <N>` and the `layouts` array in the state snapshot. `setlayout <name>` is more stable across config changes. |
 | `setlayoutindexon`, `setlayout_index_on` | `<MONITOR> <INDEX>` | Switch the named output's current tag layout by 0-based index. Per-monitor `setlayoutindex`: used by each monitor's layout menu so switching a layout on one output leaves the others untouched. |

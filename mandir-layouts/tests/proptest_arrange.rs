@@ -23,74 +23,48 @@
 use mandir_layouts::{ArrangeCtx, GapConfig, LayoutId, Rect, arrange};
 use proptest::prelude::*;
 
-/// Every layout the dispatcher knows about.
-const ALL_LAYOUTS: &[LayoutId] = &[
-    LayoutId::Tile,
-    LayoutId::Scroller,
-    LayoutId::Grid,
-    LayoutId::Monocle,
-    LayoutId::Deck,
-    LayoutId::CenterTile,
-    LayoutId::RightTile,
-    LayoutId::TgMix,
-    LayoutId::Dwindle,
-    LayoutId::Cascade,
-    LayoutId::CascadeTile,
-    LayoutId::Thrizen,
-    LayoutId::EqualArea,
-    LayoutId::Termfair,
-    LayoutId::Mstab,
-    LayoutId::Spiral,
-    LayoutId::VStack,
-    LayoutId::HStack,
-    LayoutId::TopTile,
-    LayoutId::CenterWorkH,
-    LayoutId::Thrizen,
-    LayoutId::EqualArea,
-    LayoutId::Termfair,
-    LayoutId::Spiral,
-    LayoutId::VStack,
-    LayoutId::HStack,
-    LayoutId::TopTile,
-    LayoutId::CenterWorkH,
-    LayoutId::Cascade,
-    LayoutId::CascadeTile,
-    LayoutId::Mstab,
-    LayoutId::Overview,
-];
+fn all_layouts() -> impl Iterator<Item = LayoutId> {
+    LayoutId::all_tileable()
+        .iter()
+        .copied()
+        .chain([LayoutId::Overview])
+}
 
-/// Layouts that must keep every client inside the work area
-/// (scrollers overspill by design).
-const CONTAINED: &[LayoutId] = &[
-    LayoutId::Tile,
-    LayoutId::RightTile,
-    LayoutId::Monocle,
-    LayoutId::Grid,
-    LayoutId::Deck,
-    LayoutId::CenterTile,
-    LayoutId::TgMix,
-    LayoutId::Dwindle,
-    LayoutId::Overview,
-];
+fn contained_layouts() -> impl Iterator<Item = LayoutId> {
+    all_layouts().filter(|layout| {
+        !matches!(
+            layout,
+            LayoutId::Scroller
+                | LayoutId::ScrollerVertical
+                | LayoutId::Floating
+                | LayoutId::Mosaic
+                | LayoutId::MosaicColumns
+        )
+    })
+}
 
-/// Layouts where two clients must never share a pixel
-/// (monocle/deck/overview stack clients by design).
-const NON_OVERLAPPING: &[LayoutId] = &[
-    LayoutId::Tile,
-    LayoutId::RightTile,
-    LayoutId::Grid,
-    LayoutId::CenterTile,
-    LayoutId::TgMix,
-    LayoutId::Dwindle,
-    LayoutId::Thrizen,
-    LayoutId::EqualArea,
-    LayoutId::Termfair,
-    LayoutId::Spiral,
-    LayoutId::VStack,
-    LayoutId::HStack,
-    LayoutId::TopTile,
-    LayoutId::CenterWorkH,
-];
+fn non_overlapping_layouts() -> impl Iterator<Item = LayoutId> {
+    all_layouts().filter(|layout| {
+        !matches!(
+            layout,
+            LayoutId::Scroller
+                | LayoutId::ScrollerVertical
+                | LayoutId::Floating
+                | LayoutId::Mosaic
+                | LayoutId::MosaicColumns
+                | LayoutId::Monocle
+                | LayoutId::Overview
+                | LayoutId::Deck
+                | LayoutId::DeckRight
+                | LayoutId::DeckTop
+                | LayoutId::DeckBottom
+                | LayoutId::Mstab
+                | LayoutId::MstabRight
+                | LayoutId::MstabTop
+                | LayoutId::MstabBottom
+        )
+    })
+}
 
 #[derive(Debug, Clone)]
 struct Params {
@@ -202,12 +176,21 @@ proptest! {
     #[test]
     fn cardinality_and_positive_sizes(p in params()) {
         let tiled: Vec<usize> = (0..p.n).collect();
-        for &layout in ALL_LAYOUTS {
+        for layout in all_layouts() {
             let ctx = ctx_of(&p, &tiled);
             let arranged = arrange(layout, &ctx);
+            let expected = if matches!(
+                layout,
+                LayoutId::Floating | LayoutId::Mosaic | LayoutId::MosaicColumns
+            ) {
+                0
+            } else {
+                p.n
+            };
             prop_assert_eq!(
-                arranged.len(), p.n,
-                "{:?}: {} rects for {} clients ({:?})", layout, arranged.len(), p.n, p
+                arranged.len(), expected,
+                "{:?}: {} rects for {} clients (expected {}, {:?})",
+                layout, arranged.len(), p.n, expected, p
             );
             for (idx, rect) in &arranged {
                 prop_assert!(
@@ -222,7 +205,7 @@ proptest! {
     #[test]
     fn contained_layouts_stay_inside_work_area(p in params()) {
         let tiled: Vec<usize> = (0..p.n).collect();
-        for &layout in CONTAINED {
+        for layout in contained_layouts() {
             let ctx = ctx_of(&p, &tiled);
             for (idx, rect) in arrange(layout, &ctx) {
                 prop_assert!(
@@ -241,7 +224,7 @@ proptest! {
     #[test]
     fn tile_class_layouts_never_overlap(p in params()) {
         let tiled: Vec<usize> = (0..p.n).collect();
-        for &layout in NON_OVERLAPPING {
+        for layout in non_overlapping_layouts() {
             let ctx = ctx_of(&p, &tiled);
             let arranged = arrange(layout, &ctx);
             for i in 0..arranged.len() {
@@ -277,7 +260,7 @@ proptest! {
     #[test]
     fn arrange_is_deterministic(p in params()) {
         let tiled: Vec<usize> = (0..p.n).collect();
-        for &layout in ALL_LAYOUTS {
+        for layout in all_layouts() {
             let ctx = ctx_of(&p, &tiled);
             let a = arrange(layout, &ctx);
             let b = arrange(layout, &ctx);

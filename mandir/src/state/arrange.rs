@@ -260,8 +260,16 @@ impl MandirState {
             return;
         }
         let curtag = mon.pertag.curtag;
-        let is_mosaic_layout =
-            mon.pertag.ltidxs.get(curtag).copied() == Some(crate::layout::LayoutId::Mosaic);
+        let current_layout = mon.pertag.ltidxs.get(curtag).copied();
+        let is_mosaic_columns = current_layout == Some(crate::layout::LayoutId::MosaicColumns);
+        // Both orientations are the same compositor-owned floating layout;
+        // keep one owner identity so drag/swap and floating cleanup paths
+        // recognize clients identically.
+        let mosaic_owner = crate::layout::LayoutId::Mosaic;
+        let is_mosaic_layout = matches!(
+            current_layout,
+            Some(crate::layout::LayoutId::Mosaic | crate::layout::LayoutId::MosaicColumns)
+        );
         let tagset = mon.current_tagset();
         let work_area = mon.work_area;
         let gaps = mon.gaps(self.enable_gaps);
@@ -272,7 +280,7 @@ impl MandirState {
             self.dissolve_groups_of(&governed);
 
             for &i in &governed {
-                self.claim_auto_float(i, crate::layout::LayoutId::Mosaic);
+                self.claim_auto_float(i, mosaic_owner);
             }
 
             // Pack only the clients Mosaic itself owns. A window the user
@@ -288,7 +296,7 @@ impl MandirState {
                 .copied()
                 .filter(|&i| {
                     self.clients[i].floated_by_layout
-                        && self.clients[i].auto_float_owner == Some(crate::layout::LayoutId::Mosaic)
+                        && self.clients[i].auto_float_owner == Some(mosaic_owner)
                         && !self.clients[i].interactive_grab
                         && !self.clients[i].is_mosaic_stacked
                 })
@@ -327,8 +335,11 @@ impl MandirState {
             // out of `packable` for *this* pass, so `mosaic_arrange` below
             // never sees the client that just left normal packing.
             if self.config.mosaic_auto_overflow_tag
-                && let Some(evict_id) =
+                && let Some(evict_id) = if is_mosaic_columns {
+                    crate::layout::mosaic_overflow_client_columns(work_area, &gaps, &packable)
+                } else {
                     crate::layout::mosaic_overflow_client(work_area, &gaps, &packable)
+                }
                 && let Some(evict_idx) = self.clients.iter().position(|c| c.id == evict_id)
             {
                 if self.config.mosaic_overflow_stack {
@@ -370,7 +381,11 @@ impl MandirState {
                 self.clients[i].geom = peek;
             }
 
-            let placed = crate::layout::mosaic_arrange(work_area, &gaps, &packable);
+            let placed = if is_mosaic_columns {
+                crate::layout::mosaic_arrange_columns(work_area, &gaps, &packable)
+            } else {
+                crate::layout::mosaic_arrange(work_area, &gaps, &packable)
+            };
             for (i, rect) in placed {
                 self.clients[i].float_geom = rect;
                 self.clients[i].geom = rect;
@@ -629,12 +644,19 @@ impl MandirState {
             rect.width = rect.width.max(1);
             rect.height = rect.height.max(1);
         }
-        // Deck / mstab stacks share one slot and get a tab strip drawn over
+        // Deck / either mstab orientation shares one stack slot and gets a tab strip over
         // it; reserve its band inside the slot like a tabbed group's.
         if !is_overview
             && matches!(
                 layout,
-                crate::layout::LayoutId::Deck | crate::layout::LayoutId::Mstab
+                crate::layout::LayoutId::Deck
+                    | crate::layout::LayoutId::DeckRight
+                    | crate::layout::LayoutId::DeckTop
+                    | crate::layout::LayoutId::DeckBottom
+                    | crate::layout::LayoutId::Mstab
+                    | crate::layout::LayoutId::MstabRight
+                    | crate::layout::LayoutId::MstabTop
+                    | crate::layout::LayoutId::MstabBottom
             )
         {
             crate::render::group_tabs::reserve_stack_strips(

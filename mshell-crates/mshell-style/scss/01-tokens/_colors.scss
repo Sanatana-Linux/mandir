@@ -53,7 +53,10 @@
 
   -gtk-icon-palette: warning var(--warning), error var(--error), success var(--success);
 
-  --frame-bg: var(--sg-panel);
+  // FrameDrawWidget parses this as a literal RGBA token; color-mix() falls
+  // through to its opaque-black fallback. Keep the darkest palette surface's
+  // built-in glass alpha so the compositor can blur behind both bars.
+  --frame-bg: var(--surface-container-lowest);
   --frame-border: var(--sg-edge);
 
   //overridden by style manager

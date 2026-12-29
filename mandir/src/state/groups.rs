@@ -64,7 +64,7 @@ impl MandirState {
     }
 
     /// True when two clients share one slot as a stack (tabbed group or a
-    /// deck / mstab stack): same monitor, tag set and geometry, both tiled.
+    /// deck / either mstab orientation): same monitor, tag set and geometry, both tiled.
     /// Pointer-driven focus must never flip between them.
     pub fn same_stack(&self, a: usize, b: usize) -> bool {
         let (Some(a), Some(b)) = (self.clients.get(a), self.clients.get(b)) else {
@@ -273,7 +273,7 @@ impl MandirState {
     /// considered, matching what is actually painted.
     /// The windows sharing `idx`'s slot as a tab stack: its group members,
     /// or for an ungrouped window every visible tiled client with the
-    /// identical geometry (deck / mstab style stacking). Empty when there is
+    /// identical geometry (deck / either mstab orientation). Empty when there is
     /// nothing to tab through.
     pub fn stack_tab_members(&self, idx: usize) -> Vec<usize> {
         let Some(c) = self.clients.get(idx) else {
@@ -321,7 +321,7 @@ impl MandirState {
     /// that member and return true. The strip is drawn above the shared slot
     /// by `render::group_tabs`; this maps a click back to the same chip
     /// rectangles (one geometry helper for drawing and input). Covers grouped
-    /// windows and plain stacked layouts (deck / mstab) alike.
+    /// windows and plain stacked layouts (deck / either mstab orientation) alike.
     pub fn click_group_tab(&mut self, px: i32, py: i32) -> bool {
         let bar_h = self.config.group_bar_height as i32;
         if bar_h <= 0 {

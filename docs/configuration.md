@@ -117,7 +117,7 @@ surface a frame callback at once (`mctl dispatch force_send_frame_callbacks`).
 
 ## Layouts
 
-mandir ships **11 layouts** — 9 partition-style tiling algorithms plus **floating** and **mosaic** for non-partition desktops — and a separate zoom-out **overview** mode. Each tag remembers its own layout choice. Set one by name with the `setlayout` action, or cycle with `switch_layout`.
+mandir ships **68 layouts**, including orientation variants, floating, and mosaic desktops, plus a separate zoom-out **overview** mode. Each tag remembers its own layout choice. Set one by name with the `setlayout` action, or cycle with `switch_layout`.
 
 | `setlayout` name | Layout | Description |
 | --- | --- | --- |
@@ -128,6 +128,8 @@ mandir ships **11 layouts** — 9 partition-style tiling algorithms plus **float
 | `deck` | Deck | master + stacked tabs |
 | `center_tile` | Center tile | master centred, stacks to the left + right |
 | `right_tile` | Right tile | master pane on the right |
+| `mstab` | Mstab | one master pane on the left; remaining clients share a tab-selected pane on the right |
+| `mstab_right` | Mstab right | mirrored mstab: tab-selected pane on the left, one master pane on the right |
 | `tgmix` | TG-mix | tile / grid hybrid |
 | `dwindle` | Dwindle | recursive split (Hyprland default) |
 | `floating` | Floating | classic stacking desktop — windows auto-float with a cascade |
@@ -138,7 +140,8 @@ mandir ships **11 layouts** — 9 partition-style tiling algorithms plus **float
 
 ```ini
 default_layout = mstab             # any tag without a tagrule uses this
-# The shipped `switch_layout` order starts with mstab, then visits every layout.
+# The shipped `switch_layout` order starts with mstab, then mstab_right, then
+# visits every other layout.
 # Set a comma-separated list to restrict or reorder that cycle:
 #circle_layout  = scroller, tile, center_tile, grid, deck, monocle, dwindle
 ```
@@ -153,11 +156,17 @@ Per-tag layout precedence: **`taglayout` > `tagrule layout_name` > `default_layo
 
 ### Master / stack tuning
 
+The `mstab` and `mstab_right` layouts place the default single master in one
+full-height pane and show the remaining clients in the opposite full-height
+pane. The stack pane has a tab strip; selecting a tab shows that client in the shared pane.
+`mstab` puts the master left, while `mstab_right` puts it right. Both use
+`default_mfact` for the master width; `default_nmaster` can increase the number
+of master clients.
+
 The `corner_tl`, `corner_tr`, `corner_bl`, and `corner_br` layouts place the
 `nmaster` master windows in the named corner. Remaining windows fill the
 adjacent column and the band opposite the master, using `mfact` for the
-master region's width and height. `mstab` keeps masters in a left column and
-overlays the stack windows in a single right-hand tabbed pane.
+master region's width and height.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
@@ -560,7 +569,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, scroller, grid, monocle, deck, center_tile, right_tile, tgmix, dwindle, floating, mosaic, cascade, cascade_tile, thrizen, equalarea, termfair, mstab, spiral, vstack, hstack, top_tile, centerwork_h. |
+| `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, right_tile, top_tile, bottom_tile, scroller, scroller_vertical, grid, grid_columns, monocle, deck, deck_right, deck_top, deck_bottom, center_tile, centerwork_h, tgmix, tgmix_right, tgmix_top, tgmix_bottom, dwindle, dwindle_r90, dwindle_r180, dwindle_r270, dwindle_mx, dwindle_my, dwindle_md, dwindle_ma, floating, mosaic, mosaic_columns, cascade, cascade_down_left, cascade_up_right, cascade_up_left, cascade_tile, cascade_tile_right, cascade_tile_top, cascade_tile_bottom, thrizen, thrizen_rows, equalarea, equalarea_r90, equalarea_r180, equalarea_r270, equalarea_mx, equalarea_my, equalarea_md, equalarea_ma, termfair, termfair_columns, mstab, mstab_right, mstab_top, mstab_bottom, spiral, spiral_r90, spiral_r180, spiral_r270, spiral_mx, spiral_my, spiral_md, spiral_ma, vstack, hstack, corner_tl, corner_tr, corner_bl, corner_br. |
 | `switch_layout` |  | Cycle through the `circle_layout` config list (-1 arg = previous). |
 | `setlayoutindex` | `<INDEX>` | Switch the current tag's layout by 0-based index (arg 1). Same index space as `mctl layout <N>` and the `layouts` array in the state snapshot. `setlayout <name>` is more stable across config changes. |
 | `setlayoutindexon`, `setlayout_index_on` | `<MONITOR> <INDEX>` | Switch the named output's current tag layout by 0-based index. Per-monitor `setlayoutindex`: used by each monitor's layout menu so switching a layout on one output leaves the others untouched. |

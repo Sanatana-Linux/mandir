@@ -260,19 +260,7 @@ pub(crate) fn read_network_state() -> NetworkState {
         .map(|w| w.connectivity.get() == NetworkStatus::Connected)
         .unwrap_or(false);
 
-    state.active_kind = match net.primary.get() {
-        ConnectionType::Wired => LinkKind::Wired,
-        ConnectionType::Wifi => LinkKind::Wifi,
-        _ => {
-            if wired_connected {
-                LinkKind::Wired
-            } else if wifi_connected {
-                LinkKind::Wifi
-            } else {
-                LinkKind::None
-            }
-        }
-    };
+    state.active_kind = active_link_kind(net.primary.get(), wifi_connected, wired_connected);
 
     match state.active_kind {
         LinkKind::Wifi => {
@@ -314,6 +302,26 @@ pub(crate) fn read_network_state() -> NetworkState {
     }
 
     state
+}
+
+fn active_link_kind(
+    primary: ConnectionType,
+    wifi_connected: bool,
+    wired_connected: bool,
+) -> LinkKind {
+    // The applet represents the available Wi-Fi link when both radios are
+    // connected; NetworkManager's primary route may be Ethernet in that case.
+    if wifi_connected {
+        LinkKind::Wifi
+    } else if wired_connected {
+        LinkKind::Wired
+    } else {
+        match primary {
+            ConnectionType::Wired => LinkKind::Wired,
+            ConnectionType::Wifi => LinkKind::Wifi,
+            _ => LinkKind::None,
+        }
+    }
 }
 
 fn apply_visual(image: &gtk::Image, root: &gtk::Box, s: &NetworkState) {
@@ -378,6 +386,26 @@ fn apply_visual(image: &gtk::Image, root: &gtk::Box, s: &NetworkState) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wifi_icon_wins_when_wifi_and_wired_are_both_connected() {
+        assert_eq!(
+            active_link_kind(ConnectionType::Wired, true, true),
+            LinkKind::Wifi
+        );
+    }
+
+    #[test]
+    fn connected_link_wins_over_a_stale_primary_route() {
+        assert_eq!(
+            active_link_kind(ConnectionType::Wired, true, false),
+            LinkKind::Wifi
+        );
+        assert_eq!(
+            active_link_kind(ConnectionType::Wifi, false, true),
+            LinkKind::Wired
+        );
+    }
 
     #[test]
     fn signal_icon_buckets() {

@@ -196,7 +196,11 @@ fn empty_config_uses_the_project_mstab_layout_default() {
         cfg.circle_layouts.first().map(String::as_str),
         Some("mstab")
     );
-    assert_eq!(cfg.circle_layouts.len(), 27);
+    assert_eq!(
+        cfg.circle_layouts.get(1).map(String::as_str),
+        Some("mstab_right")
+    );
+    assert_eq!(cfg.circle_layouts.len(), 68);
 }
 
 #[test]

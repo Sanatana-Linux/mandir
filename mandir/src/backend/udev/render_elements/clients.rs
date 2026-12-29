@@ -86,7 +86,7 @@ fn push_group_tabs(
         return;
     };
     // One strip per stack (group, or windows sharing one slot in a stacked
-    // layout like deck / mstab), carried by its highlighted member so the
+    // layout like deck / either mstab orientation), carried by its highlighted member so the
     // chips are not drawn once per sibling.
     let members = state.stack_tab_members(idx);
     if members.len() < 2 {
@@ -284,11 +284,12 @@ fn push_titlebar(
         ))
     };
 
-    // Keep the titlebar surface stable across themes: translucent near-black
-    // matches the requested window chrome instead of inheriting wallpaper
-    // colour from a theme's rootcolor.
+    // Titlebar glass is Sanatana base00 (#0C0C0C) at 60% alpha. The blur
+    // element below it supplies the frosted wallpaper behind this tint.
     let glass_color = [12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.60];
-    let button_color = glass_color;
+    // Same pale on-surface tint as regular bar-button surfaces; the opacity
+    // follows the 12% resting, 17% hover, and 22% pressed fill contract.
+    let button_surface = [247.0 / 255.0, 241.0 / 255.0, 255.0 / 255.0];
     let ink = [247u8, 241, 255];
     let radius = state.client_radius(idx) * output_scale as f32;
 
@@ -379,18 +380,32 @@ fn push_titlebar(
     }
 
     // ── Backgrounds: pushed last, drawn beneath ────────────────────
-    // The three control buttons use the same translucent near-black surface.
+    // The controls use the same resting surface and interaction fills as
+    // bar pills, with the shared 8px bar-button radius.
     let button_kinds = [
         DecorationKind::TitlebarButtonMin,
         DecorationKind::TitlebarButtonMax,
         DecorationKind::TitlebarButtonClose,
     ];
+    let pointer = (state.input_pointer.x as i32, state.input_pointer.y as i32);
+    let left_pressed = state.input_pointer.swallowed_buttons.contains(&0x110);
     for (b, kind) in layout.buttons.iter().zip(button_kinds) {
+        let hovered = layout.hit_test(pointer.0, pointer.1)
+            == Some(crate::render::titlebar::TitlebarHit::Button(b.kind));
+        let alpha = crate::render::titlebar::button_state_alpha(hovered, hovered && left_pressed);
+        let button_color = [
+            button_surface[0],
+            button_surface[1],
+            button_surface[2],
+            alpha,
+        ];
+        let button_radius = (8.0 * output_scale as f32)
+            .min((b.rect.width.min(b.rect.height) as f32 * output_scale as f32) / 2.0);
         elements.push(MandirRenderElement::RoundedSolid(
             crate::render::rounded_solid::RoundedSolidElement::new(
                 did(kind),
                 to_rect(b.rect),
-                8.0 * output_scale as f32,
+                button_radius,
                 button_color,
                 prog.0.clone(),
             ),

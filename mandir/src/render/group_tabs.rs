@@ -90,7 +90,7 @@ pub fn chip_rects(
 }
 
 /// Reserve the tab strip's band at the top of every slot that two or more
-/// windows share (a deck / mstab stack), the same way `apply_layout_rect`
+/// windows share (a deck / either mstab orientation), the same way `apply_layout_rect`
 /// does for a tabbed group. Without it `chip_rects` drew a plain stack's
 /// strip at `slot.y - bar_height`: in the outer gap, or under the top bar.
 /// Active group members are skipped because `apply_layout_rect` already

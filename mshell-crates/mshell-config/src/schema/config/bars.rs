@@ -8,11 +8,10 @@ use super::*;
 /// Right bar surfaces were removed because they conflict with the
 /// scroller-default column flow. Both bars auto-hide by default and
 /// reveal on screen-edge hover:
-///   * the top bar is the slim media bar (`MediaPlayer` / `Lyrics` /
-///     (window controls and system monitors now live here);
+///   * the top bar groups session and connectivity controls at left,
+///     system status and notifications at centre, and utility actions at right;
 ///   * the bottom bar is the main system bar: tags + active window on
-///     the left, the open-windows dock centred, the CPU dashboard,
-///     the applet drawer ("...") and the clock pill right-aligned.
+///     the left, the open-windows dock centred, and the clock pill right-aligned.
 pub struct Bars {
     pub frame: Frame,
     pub widgets: BarWidgets,
@@ -42,10 +41,10 @@ impl Default for Bars {
             frame: Frame::default(),
             widgets: BarWidgets::default(),
             // Both bars auto-hide until the pointer reaches the screen edge.
-            // The top bar groups lock/audio/network at left, puts system load
-            // at centre, and keeps the utility drawer and battery at right.
+            // The top bar groups session/connectivity controls at left,
+            // system status in the centre, and utility actions at right.
             // The bottom bar keeps launcher/layout at left, windows centred,
-            // and its remaining utility drawer beside the clock.
+            // and the clock at right.
             top_bar: HorizontalBar {
                 enabled: true,
                 minimum_height: 28,
@@ -57,18 +56,28 @@ impl Default for Bars {
                     BarWidget::AudioDashboard,
                     BarWidget::Separator,
                     BarWidget::Network,
-                ],
-                center_widgets: vec![BarWidget::CpuDashboard],
-                right_widgets: vec![BarWidget::HiddenBar, BarWidget::Separator, BarWidget::Power],
-                hidden_widgets: vec![
-                    BarWidget::ControlCenter,
-                    BarWidget::Notifications,
+                    BarWidget::Separator,
                     BarWidget::Bluetooth,
-                    BarWidget::Clipboard,
+                    BarWidget::Separator,
                     BarWidget::Usb,
-                    BarWidget::Screenshot,
-                    BarWidget::Notes,
                 ],
+                center_widgets: vec![
+                    BarWidget::ControlCenter,
+                    BarWidget::Separator,
+                    BarWidget::Notifications,
+                    BarWidget::Separator,
+                    BarWidget::CpuDashboard,
+                ],
+                right_widgets: vec![
+                    BarWidget::Clipboard,
+                    BarWidget::Separator,
+                    BarWidget::Screenshot,
+                    BarWidget::Separator,
+                    BarWidget::Notes,
+                    BarWidget::Separator,
+                    BarWidget::Power,
+                ],
+                hidden_widgets: Vec::new(),
             },
             bottom_bar: HorizontalBar {
                 enabled: true,
@@ -981,25 +990,54 @@ mod tests {
     }
 
     #[test]
-    fn top_bar_centres_load_and_moves_the_utility_drawer_above() {
+    fn top_bar_distributes_controls_status_and_utilities_without_drawer() {
         let bars = Bars::default();
         assert_eq!(
-            bars.top_bar.center_widgets.as_slice(),
-            &[BarWidget::CpuDashboard]
+            bars.top_bar.left_widgets.as_slice(),
+            &[
+                BarWidget::Lock,
+                BarWidget::Separator,
+                BarWidget::AudioDashboard,
+                BarWidget::Separator,
+                BarWidget::Network,
+                BarWidget::Separator,
+                BarWidget::Bluetooth,
+                BarWidget::Separator,
+                BarWidget::Usb,
+            ]
         );
-        assert_eq!(bars.top_bar.right_widgets.last(), Some(&BarWidget::Power));
-        for widget in [
-            BarWidget::ControlCenter,
-            BarWidget::Notifications,
-            BarWidget::Bluetooth,
-            BarWidget::Clipboard,
-            BarWidget::Usb,
-            BarWidget::Screenshot,
-            BarWidget::Notes,
-        ] {
-            assert!(bars.top_bar.hidden_widgets.contains(&widget));
-            assert!(!bars.bottom_bar.hidden_widgets.contains(&widget));
-        }
+        assert_eq!(
+            bars.top_bar.center_widgets.as_slice(),
+            &[
+                BarWidget::ControlCenter,
+                BarWidget::Separator,
+                BarWidget::Notifications,
+                BarWidget::Separator,
+                BarWidget::CpuDashboard,
+            ]
+        );
+        assert_eq!(
+            bars.top_bar.right_widgets.as_slice(),
+            &[
+                BarWidget::Clipboard,
+                BarWidget::Separator,
+                BarWidget::Screenshot,
+                BarWidget::Separator,
+                BarWidget::Notes,
+                BarWidget::Separator,
+                BarWidget::Power,
+            ]
+        );
+        assert!(bars.top_bar.hidden_widgets.is_empty());
+        assert!(
+            !bars
+                .top_bar
+                .left_widgets
+                .iter()
+                .chain(&bars.top_bar.center_widgets)
+                .chain(&bars.top_bar.right_widgets)
+                .any(|widget| *widget == BarWidget::HiddenBar)
+        );
     }
 
     #[test]

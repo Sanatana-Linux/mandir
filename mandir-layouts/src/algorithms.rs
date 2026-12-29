@@ -733,6 +733,70 @@ pub fn mosaic_overflow_client(
     clients.iter().map(|c| c.id).max()
 }
 
+fn transposed_mosaic_inputs(
+    work_area: Rect,
+    gaps: &GapConfig,
+    clients: &[MosaicClient],
+) -> (Rect, GapConfig, Vec<MosaicClient>) {
+    (
+        Rect::new(work_area.x, work_area.y, work_area.height, work_area.width),
+        GapConfig {
+            gappih: gaps.gappiv,
+            gappiv: gaps.gappih,
+            gappoh: gaps.gappov,
+            gappov: gaps.gappoh,
+        },
+        clients
+            .iter()
+            .map(|client| MosaicClient {
+                ideal: (client.ideal.1, client.ideal.0),
+                min: (client.min.1, client.min.0),
+                max: (client.max.1, client.max.0),
+                ..*client
+            })
+            .collect(),
+    )
+}
+
+/// Column-oriented Mosaic, implemented as a physical 90° rotation of the
+/// row packer so sizing constraints and gaps retain their axis semantics.
+pub fn mosaic_arrange_columns(
+    work_area: Rect,
+    gaps: &GapConfig,
+    clients: &[MosaicClient],
+) -> ArrangeResult {
+    let (transposed_area, transposed_gaps, transposed_clients) =
+        transposed_mosaic_inputs(work_area, gaps, clients);
+    mosaic_arrange(transposed_area, &transposed_gaps, &transposed_clients)
+        .into_iter()
+        .map(|(index, rect)| {
+            let x = rect.x - transposed_area.x;
+            let y = rect.y - transposed_area.y;
+            (
+                index,
+                Rect::new(
+                    work_area.x + work_area.width - y - rect.height,
+                    work_area.y + x,
+                    rect.height,
+                    rect.width,
+                ),
+            )
+        })
+        .collect()
+}
+
+/// Overflow check for column-oriented Mosaic, using the same transposed
+/// constraints and area as [`mosaic_arrange_columns`].
+pub fn mosaic_overflow_client_columns(
+    work_area: Rect,
+    gaps: &GapConfig,
+    clients: &[MosaicClient],
+) -> Option<u64> {
+    let (transposed_area, transposed_gaps, transposed_clients) =
+        transposed_mosaic_inputs(work_area, gaps, clients);
+    mosaic_overflow_client(transposed_area, &transposed_gaps, &transposed_clients)
+}
+
 /// Fixed size (logical px) of a `mosaic_overflow_stack` peek slot — big
 /// enough to read as a distinct little window, small enough that several
 /// can line up without eating the work area.
@@ -1427,6 +1491,15 @@ pub fn cascade_tile(ctx: &ArrangeCtx) -> ArrangeResult {
 }
 
 pub fn mstab(ctx: &ArrangeCtx) -> ArrangeResult {
+    mstab_with_master_side(ctx, false)
+}
+
+/// Mirrored mstab: tabbed stack on the left, master pane on the right.
+pub fn mstab_right(ctx: &ArrangeCtx) -> ArrangeResult {
+    mstab_with_master_side(ctx, true)
+}
+
+fn mstab_with_master_side(ctx: &ArrangeCtx, master_on_right: bool) -> ArrangeResult {
     let n = ctx.tiled.len();
     if n == 0 {
         return vec![];
@@ -1435,9 +1508,6 @@ pub fn mstab(ctx: &ArrangeCtx) -> ArrangeResult {
     let g = ctx.gaps;
     let nm = (ctx.nmaster as usize).min(n);
     let stack_count = n - nm;
-    // Vertical split: master column on the left, tabbed stack column on the
-    // right. It used to put a master row above the stack (a horizontal
-    // split), which is not what mstab is meant to be.
     let master_w = if nm == 0 {
         0
     } else if stack_count > 0 {
@@ -1446,9 +1516,24 @@ pub fn mstab(ctx: &ArrangeCtx) -> ArrangeResult {
         a.width
     };
     let mut out = Vec::with_capacity(n);
+    let split = nm > 0 && stack_count > 0;
+    let split_gap = if split { g.gappih } else { 0 };
+    let stack_w = (a.width - master_w - split_gap).max(1);
+    let master_x = if master_on_right && split {
+        a.x + stack_w + split_gap
+    } else {
+        a.x
+    };
+    let stack_x = if master_on_right && nm > 0 {
+        a.x
+    } else if nm > 0 {
+        a.x + master_w + split_gap
+    } else {
+        a.x
+    };
     stack_evenly(
         &ctx.tiled[..nm],
-        a.x,
+        master_x,
         a.y,
         master_w,
         a.height,
@@ -1456,10 +1541,9 @@ pub fn mstab(ctx: &ArrangeCtx) -> ArrangeResult {
         &mut out,
     );
     if stack_count > 0 {
-        // Tabbed stack: every slave shares the one rect right of the
-        // masters; the tab strip is drawn over it.
-        let offset = if nm > 0 { master_w + g.gappih } else { 0 };
-        let rect = Rect::new(a.x + offset, a.y, (a.width - offset).max(1), a.height);
+        // Tabbed stack: every slave shares one pane opposite the masters;
+        // the tab strip is drawn over it.
+        let rect = Rect::new(stack_x, a.y, stack_w, a.height);
         for &idx in &ctx.tiled[nm..] {
             out.push((idx, rect));
         }
@@ -1522,26 +1606,197 @@ pub fn centerwork_h(ctx: &ArrangeCtx) -> ArrangeResult {
 
 use crate::LayoutId;
 
+#[derive(Clone, Copy)]
+enum Orientation {
+    R90,
+    R180,
+    R270,
+    MirrorX,
+    MirrorY,
+    MirrorDiagonal,
+    MirrorAntiDiagonal,
+}
+
+/// Run an existing layout in a transposed work area where needed, then map
+/// its slots back into the monitor's work area. This preserves physical gap
+/// sizes while making each orientation a true geometric rotation/reflection.
+fn oriented(ctx: &ArrangeCtx, base: LayoutId, orientation: Orientation) -> ArrangeResult {
+    let transposed = matches!(
+        orientation,
+        Orientation::R90
+            | Orientation::R270
+            | Orientation::MirrorDiagonal
+            | Orientation::MirrorAntiDiagonal
+    );
+    let swapped_gaps;
+    let rotated_area;
+    let source_ctx = if transposed {
+        swapped_gaps = GapConfig {
+            gappih: ctx.gaps.gappiv,
+            gappiv: ctx.gaps.gappih,
+            gappoh: ctx.gaps.gappov,
+            gappov: ctx.gaps.gappoh,
+        };
+        rotated_area = Rect::new(
+            ctx.work_area.x,
+            ctx.work_area.y,
+            ctx.work_area.height,
+            ctx.work_area.width,
+        );
+        ArrangeCtx {
+            work_area: rotated_area,
+            tiled: ctx.tiled,
+            nmaster: ctx.nmaster,
+            mfact: ctx.mfact,
+            gaps: &swapped_gaps,
+            scroller_proportions: ctx.scroller_proportions,
+            default_scroller_proportion: ctx.default_scroller_proportion,
+            focused_tiled_pos: ctx.focused_tiled_pos,
+            scroller_structs: ctx.scroller_structs,
+            scroller_focus_center: ctx.scroller_focus_center,
+            scroller_prefer_center: ctx.scroller_prefer_center,
+            scroller_prefer_overspread: ctx.scroller_prefer_overspread,
+            center_master_overspread: ctx.center_master_overspread,
+            center_when_single_stack: ctx.center_when_single_stack,
+        }
+    } else {
+        // The locals are never read in this branch; initialize them so the
+        // borrowed transposed context can share one call site below.
+        swapped_gaps = *ctx.gaps;
+        rotated_area = ctx.work_area;
+        ArrangeCtx {
+            work_area: ctx.work_area,
+            tiled: ctx.tiled,
+            nmaster: ctx.nmaster,
+            mfact: ctx.mfact,
+            gaps: &swapped_gaps,
+            scroller_proportions: ctx.scroller_proportions,
+            default_scroller_proportion: ctx.default_scroller_proportion,
+            focused_tiled_pos: ctx.focused_tiled_pos,
+            scroller_structs: ctx.scroller_structs,
+            scroller_focus_center: ctx.scroller_focus_center,
+            scroller_prefer_center: ctx.scroller_prefer_center,
+            scroller_prefer_overspread: ctx.scroller_prefer_overspread,
+            center_master_overspread: ctx.center_master_overspread,
+            center_when_single_stack: ctx.center_when_single_stack,
+        }
+    };
+
+    let area = ctx.work_area;
+    arrange(base, &source_ctx)
+        .into_iter()
+        .map(|(idx, rect)| {
+            let x = rect.x - rotated_area.x;
+            let y = rect.y - rotated_area.y;
+            let out = match orientation {
+                Orientation::R90 => Rect::new(
+                    area.x + area.width - y - rect.height,
+                    area.y + x,
+                    rect.height,
+                    rect.width,
+                ),
+                Orientation::R180 => Rect::new(
+                    area.x + area.width - x - rect.width,
+                    area.y + area.height - y - rect.height,
+                    rect.width,
+                    rect.height,
+                ),
+                Orientation::R270 => Rect::new(
+                    area.x + y,
+                    area.y + area.height - x - rect.width,
+                    rect.height,
+                    rect.width,
+                ),
+                Orientation::MirrorX => Rect::new(
+                    area.x + area.width - x - rect.width,
+                    area.y + y,
+                    rect.width,
+                    rect.height,
+                ),
+                Orientation::MirrorY => Rect::new(
+                    area.x + x,
+                    area.y + area.height - y - rect.height,
+                    rect.width,
+                    rect.height,
+                ),
+                Orientation::MirrorDiagonal => {
+                    Rect::new(area.x + y, area.y + x, rect.height, rect.width)
+                }
+                Orientation::MirrorAntiDiagonal => Rect::new(
+                    area.x + area.width - y - rect.height,
+                    area.y + area.height - x - rect.width,
+                    rect.height,
+                    rect.width,
+                ),
+            };
+            (idx, out)
+        })
+        .collect()
+}
+
 pub fn arrange(layout: LayoutId, ctx: &ArrangeCtx) -> ArrangeResult {
     match layout {
         LayoutId::Tile => tile(ctx),
         LayoutId::RightTile => right_tile(ctx),
         LayoutId::Monocle => monocle(ctx),
         LayoutId::Grid => grid(ctx),
+        LayoutId::GridColumns => oriented(ctx, LayoutId::Grid, Orientation::R90),
         LayoutId::Deck => deck(ctx),
+        LayoutId::DeckRight => oriented(ctx, LayoutId::Deck, Orientation::MirrorX),
+        LayoutId::DeckTop => oriented(ctx, LayoutId::Deck, Orientation::R90),
+        LayoutId::DeckBottom => oriented(ctx, LayoutId::Deck, Orientation::R270),
         LayoutId::CenterTile => center_tile(ctx),
         LayoutId::Scroller => scroller(ctx),
+        LayoutId::ScrollerVertical => oriented(ctx, LayoutId::Scroller, Orientation::R90),
         LayoutId::TgMix => tgmix(ctx),
+        LayoutId::TgMixRight => oriented(ctx, LayoutId::TgMix, Orientation::MirrorX),
+        LayoutId::TgMixTop => oriented(ctx, LayoutId::TgMix, Orientation::R90),
+        LayoutId::TgMixBottom => oriented(ctx, LayoutId::TgMix, Orientation::R270),
         LayoutId::Dwindle => dwindle(ctx),
+        LayoutId::DwindleR90 => oriented(ctx, LayoutId::Dwindle, Orientation::R90),
+        LayoutId::DwindleR180 => oriented(ctx, LayoutId::Dwindle, Orientation::R180),
+        LayoutId::DwindleR270 => oriented(ctx, LayoutId::Dwindle, Orientation::R270),
+        LayoutId::DwindleMx => oriented(ctx, LayoutId::Dwindle, Orientation::MirrorX),
+        LayoutId::DwindleMy => oriented(ctx, LayoutId::Dwindle, Orientation::MirrorY),
+        LayoutId::DwindleMd => oriented(ctx, LayoutId::Dwindle, Orientation::MirrorDiagonal),
+        LayoutId::DwindleMa => oriented(ctx, LayoutId::Dwindle, Orientation::MirrorAntiDiagonal),
         LayoutId::Floating => floating(ctx),
         LayoutId::Mosaic => mosaic(ctx),
+        LayoutId::MosaicColumns => mosaic(ctx),
         LayoutId::Cascade => cascade(ctx),
+        LayoutId::CascadeDownLeft => oriented(ctx, LayoutId::Cascade, Orientation::MirrorX),
+        LayoutId::CascadeUpRight => oriented(ctx, LayoutId::Cascade, Orientation::MirrorY),
+        LayoutId::CascadeUpLeft => oriented(ctx, LayoutId::Cascade, Orientation::R180),
         LayoutId::CascadeTile => cascade_tile(ctx),
+        LayoutId::CascadeTileRight => oriented(ctx, LayoutId::CascadeTile, Orientation::MirrorX),
+        LayoutId::CascadeTileTop => oriented(ctx, LayoutId::CascadeTile, Orientation::R90),
+        LayoutId::CascadeTileBottom => oriented(ctx, LayoutId::CascadeTile, Orientation::R270),
         LayoutId::Thrizen => thrizen(ctx),
+        LayoutId::ThrizenRows => oriented(ctx, LayoutId::Thrizen, Orientation::R90),
         LayoutId::EqualArea => equalarea(ctx),
+        LayoutId::EqualAreaR90 => oriented(ctx, LayoutId::EqualArea, Orientation::R90),
+        LayoutId::EqualAreaR180 => oriented(ctx, LayoutId::EqualArea, Orientation::R180),
+        LayoutId::EqualAreaR270 => oriented(ctx, LayoutId::EqualArea, Orientation::R270),
+        LayoutId::EqualAreaMx => oriented(ctx, LayoutId::EqualArea, Orientation::MirrorX),
+        LayoutId::EqualAreaMy => oriented(ctx, LayoutId::EqualArea, Orientation::MirrorY),
+        LayoutId::EqualAreaMd => oriented(ctx, LayoutId::EqualArea, Orientation::MirrorDiagonal),
+        LayoutId::EqualAreaMa => {
+            oriented(ctx, LayoutId::EqualArea, Orientation::MirrorAntiDiagonal)
+        }
         LayoutId::Termfair => termfair(ctx),
+        LayoutId::TermfairColumns => oriented(ctx, LayoutId::Termfair, Orientation::R90),
         LayoutId::Mstab => mstab(ctx),
+        LayoutId::MstabRight => mstab_right(ctx),
+        LayoutId::MstabTop => oriented(ctx, LayoutId::Mstab, Orientation::R90),
+        LayoutId::MstabBottom => oriented(ctx, LayoutId::Mstab, Orientation::R270),
         LayoutId::Spiral => spiral(ctx),
+        LayoutId::SpiralR90 => oriented(ctx, LayoutId::Spiral, Orientation::R90),
+        LayoutId::SpiralR180 => oriented(ctx, LayoutId::Spiral, Orientation::R180),
+        LayoutId::SpiralR270 => oriented(ctx, LayoutId::Spiral, Orientation::R270),
+        LayoutId::SpiralMx => oriented(ctx, LayoutId::Spiral, Orientation::MirrorX),
+        LayoutId::SpiralMy => oriented(ctx, LayoutId::Spiral, Orientation::MirrorY),
+        LayoutId::SpiralMd => oriented(ctx, LayoutId::Spiral, Orientation::MirrorDiagonal),
+        LayoutId::SpiralMa => oriented(ctx, LayoutId::Spiral, Orientation::MirrorAntiDiagonal),
         LayoutId::VStack => vstack(ctx),
         LayoutId::HStack => hstack(ctx),
         LayoutId::TopTile => top_tile(ctx),

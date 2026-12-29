@@ -186,6 +186,17 @@ window.background:dir(ltr) {
     }
 
     #[test]
+    fn darkest_glass_surface_resolves_as_translucent_frame_colour() {
+        let vars = CssVars::parse(
+            ":root {\n  --surface-container-lowest: rgba(12, 12, 12, 0.50);\n  --frame-bg: var(--surface-container-lowest);\n}",
+        );
+        assert_eq!(
+            vars.color("--frame-bg"),
+            Some((12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.5))
+        );
+    }
+
+    #[test]
     fn css_colour_forms() {
         assert_eq!(
             parse_css_color("rgb(255, 255, 0)"),

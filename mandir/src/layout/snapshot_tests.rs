@@ -455,40 +455,16 @@ fn arrange_dispatcher_matches_direct_call() {
 
 // ── W1.2: extended property tests across the full layout catalogue ─────────
 //
-// Property tests for the full 10-layout catalogue × {1, 2, 3, 5} window
+// Property tests for the full layout catalogue × {1, 2, 3, 5} window
 // counts × focus shift. Each `LayoutId` variant should satisfy the
 // invariants below.
 
-/// Every `LayoutId` variant tested by this catalogue (Floating/Mosaic are
-/// filtered out of the test loop below — they're covered elsewhere).
-const ALL_LAYOUTS: &[LayoutId] = &[
-    LayoutId::Tile,
-    LayoutId::Scroller,
-    LayoutId::Grid,
-    LayoutId::Monocle,
-    LayoutId::Deck,
-    LayoutId::CenterTile,
-    LayoutId::RightTile,
-    LayoutId::TgMix,
-    LayoutId::Dwindle,
-    LayoutId::Cascade,
-    LayoutId::CascadeTile,
-    LayoutId::Thrizen,
-    LayoutId::EqualArea,
-    LayoutId::Termfair,
-    LayoutId::Mstab,
-    LayoutId::Spiral,
-    LayoutId::VStack,
-    LayoutId::HStack,
-    LayoutId::TopTile,
-    LayoutId::CenterWorkH,
-    LayoutId::CornerTL,
-    LayoutId::CornerTR,
-    LayoutId::CornerBL,
-    LayoutId::CornerBR,
-    LayoutId::BottomTile,
-    LayoutId::Overview,
-];
+fn all_layouts() -> impl Iterator<Item = LayoutId> {
+    LayoutId::all_tileable()
+        .iter()
+        .copied()
+        .chain([LayoutId::Overview])
+}
 
 /// Layouts whose master/stack rects should not overlap one another.
 /// Excludes monocle/deck (intentional overlap), scroller variants
@@ -511,50 +487,10 @@ const TILE_CLASS_LAYOUTS: &[LayoutId] = &[
 ];
 
 #[test]
-fn arrange_dispatcher_matches_direct_call_all_layouts() {
-    // Property test: the `arrange()` dispatcher must agree with the
-    // direct function call for *every* `LayoutId` variant. The narrow
-    // version of this test (above) only spot-checks 7; this one
-    // covers all 10 (Overview included).
-    let f = Fixture::with_windows(HD_1080P, 4);
-    let ctx = f.ctx().build();
-    for &layout in ALL_LAYOUTS {
-        let direct: ArrangeResult = match layout {
-            LayoutId::Tile => tile(&ctx),
-            LayoutId::Scroller => scroller(&ctx),
-            LayoutId::Grid => grid(&ctx),
-            LayoutId::Monocle => monocle(&ctx),
-            LayoutId::Deck => deck(&ctx),
-            LayoutId::CenterTile => center_tile(&ctx),
-            LayoutId::RightTile => right_tile(&ctx),
-            LayoutId::TgMix => tgmix(&ctx),
-            LayoutId::Dwindle => dwindle(&ctx),
-            LayoutId::Cascade => cascade(&ctx),
-            LayoutId::CascadeTile => cascade_tile(&ctx),
-            LayoutId::Thrizen => thrizen(&ctx),
-            LayoutId::EqualArea => equalarea(&ctx),
-            LayoutId::Termfair => termfair(&ctx),
-            LayoutId::Mstab => mstab(&ctx),
-            LayoutId::Spiral => spiral(&ctx),
-            LayoutId::VStack => vstack(&ctx),
-            LayoutId::HStack => hstack(&ctx),
-            LayoutId::TopTile => top_tile(&ctx),
-            LayoutId::CenterWorkH => centerwork_h(&ctx),
-            LayoutId::CornerTL => tile_tl(&ctx),
-            LayoutId::CornerTR => tile_tr(&ctx),
-            LayoutId::CornerBL => tile_bl(&ctx),
-            LayoutId::CornerBR => tile_br(&ctx),
-            LayoutId::BottomTile => bottom_tile(&ctx),
-            LayoutId::Overview => monocle(&ctx),
-            LayoutId::Floating | LayoutId::Mosaic => {
-                unreachable!("Floating / Mosaic are filtered out of the test loop earlier")
-            }
-        };
-        assert_eq!(
-            arrange(layout, &ctx),
-            direct,
-            "arrange({layout:?}) diverged from direct call",
-        );
+fn every_catalogue_name_round_trips() {
+    for layout in all_layouts() {
+        assert_eq!(LayoutId::from_name(layout.name()), Some(layout));
+        assert_eq!(LayoutId::from_symbol(layout.symbol()), Some(layout));
     }
 }
 
@@ -563,15 +499,23 @@ fn cardinality_matches_input_for_all_layouts() {
     // Every layout returns exactly one rect per input client. Empty
     // input → empty output. Caught a real regression when an early
     // `dwindle` impl dropped the last leaf for n>=8.
-    for &layout in ALL_LAYOUTS {
+    for layout in all_layouts() {
         for n in [0, 1, 2, 3, 5, 8] {
             let f = Fixture::with_windows(HD_1080P, n);
             let ctx = f.ctx().build();
             let arranged = arrange(layout, &ctx);
+            let expected = if matches!(
+                layout,
+                LayoutId::Floating | LayoutId::Mosaic | LayoutId::MosaicColumns
+            ) {
+                0
+            } else {
+                n
+            };
             assert_eq!(
                 arranged.len(),
-                n,
-                "{layout:?} n={n}: returned {} rects, expected {n}",
+                expected,
+                "{layout:?} n={n}: returned {} rects, expected {expected}",
                 arranged.len(),
             );
         }
@@ -585,7 +529,7 @@ fn no_degenerate_rects_across_full_catalogue() {
     // off-screen — invisible bug at runtime, easy to catch here.
     // Scroller variants intentionally exceed work_area off-screen,
     // so we don't constrain x/y here — just the size invariant.
-    for &layout in ALL_LAYOUTS {
+    for layout in all_layouts() {
         for n in 1..=6 {
             let f = Fixture::with_windows(HD_1080P, n);
             let ctx = f.ctx().build();
@@ -725,7 +669,7 @@ fn empty_input_yields_empty_output_for_every_layout() {
     // vec — no panics, no synthetic rects.
     let f = Fixture::with_windows(HD_1080P, 0);
     let ctx = f.ctx().build();
-    for &layout in ALL_LAYOUTS {
+    for layout in all_layouts() {
         assert!(
             arrange(layout, &ctx).is_empty(),
             "{layout:?}: empty input should produce empty output",

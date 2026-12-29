@@ -71,20 +71,25 @@ bars:
     - AudioDashboard
     - Separator
     - Network
+    - Separator
+    - Bluetooth
+    - Separator
+    - Usb
     center_widgets:
+    - ControlCenter
+    - Separator
+    - Notifications
+    - Separator
     - CpuDashboard
     right_widgets:
-    - HiddenBar
+    - Clipboard
+    - Separator
+    - Screenshot
+    - Separator
+    - Notes
     - Separator
     - Power
-    hidden_widgets:
-    - ControlCenter
-    - Notifications
-    - Bluetooth
-    - Clipboard
-    - Usb
-    - Screenshot
-    - Notes
+    hidden_widgets: []
   bottom_bar:
     enabled: true
     reveal_by_default: false

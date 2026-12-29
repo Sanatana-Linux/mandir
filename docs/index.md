@@ -87,7 +87,7 @@ and works out of the box.
 ## The compositor
 
 - **Independent workspaces.** Nine workspaces, one viewed per monitor and exactly one home per window: press the current workspace's number to bounce back to the previous one, pin workspaces to a home monitor, or regex-match windows into workspaces at map time.
-- **Layouts that remember.** Twenty-two layouts per workspace — tile, deck (the default), scroller, grid, monocle, dwindle, spiral, cascade, thrizen, equalarea, termfair, mstab, center mirrors, a global overview, a **floating** stacking desktop, and **mosaic**, [GNOME's content-aware self-arranging concept](https://blogs.gnome.org/tbernard/2023/07/26/rethinking-window-management/): windows keep their own size, drag one onto another to swap places, and one that no longer fits moves itself to an empty workspace. Each workspace keeps its own layout.
+- **Layouts that remember.** Sixty-eight layouts per workspace, with the distinct left/right/top/bottom, row/column, and recursive orientations available as separate choices. `mstab` (the default) and its three orientations provide a master pane beside a tab-selected stack; a global overview, **floating** stacking desktop, and **mosaic** are also available. Mosaic follows [GNOME's content-aware self-arranging concept](https://blogs.gnome.org/tbernard/2023/07/26/rethinking-window-management/): windows keep their own size, drag one onto another to swap places, and overflow moves to an empty workspace. Each workspace keeps its own layout.
 - **Animations done right.** Niri-style spring physics with mid-flight retarget for window movement; tuned bezier curves for open / close / tag / focus / layer transitions. Drop shadows, rounded corners, focus-fade opacity, optional rounded screen corners.
 - **Modern protocol stack.** DMA-BUF screencopy, `pointer_constraints` + `relative_pointer` for FPS games, `xdg_activation` with anti-focus-steal, runtime `wlr_output_management` (mode + position apply live), VBlank-accurate `presentation-time`, `wp_color_management_v1` for HDR-aware clients. See the [protocol comparison](protocol-comparison.md).
 - **Window rules with PCRE2.** Float password prompts, pin apps to workspaces, blackout password managers from screencasts, force CSD per-app — all by `app_id` / `title` regex.
@@ -204,7 +204,7 @@ scripts. The whole shell recolours itself from your wallpaper.
 
 <div class="grid" markdown>
 
-![Tiling layouts — 27 layouts, remembered per workspace](assets/layout.webp){ loading=lazy }
+![Tiling layouts — 68 layouts, remembered per workspace](assets/layout.webp){ loading=lazy }
 
 ![System monitor — CPU, memory, and the top processes](assets/cpu.webp){ loading=lazy }
 

@@ -339,10 +339,21 @@ pub const ACTIONS: &[Action] = &[
         args: "<NAME>",
         group: Group::Layout,
         summary: "Switch the current tag's layout by name.",
-        detail: "Names: tile, scroller, grid, monocle, deck, center_tile, \
-                 right_tile, tgmix, dwindle, floating, mosaic, cascade, \
-                 cascade_tile, thrizen, equalarea, termfair, mstab, spiral, \
-                 vstack, hstack, top_tile, centerwork_h.",
+        detail: "Names: tile, right_tile, top_tile, bottom_tile, scroller, \
+                 scroller_vertical, grid, grid_columns, monocle, deck, \
+                 deck_right, deck_top, deck_bottom, center_tile, centerwork_h, \
+                 tgmix, tgmix_right, tgmix_top, tgmix_bottom, dwindle, \
+                 dwindle_r90, dwindle_r180, dwindle_r270, dwindle_mx, \
+                 dwindle_my, dwindle_md, dwindle_ma, floating, mosaic, \
+                 mosaic_columns, cascade, cascade_down_left, cascade_up_right, \
+                 cascade_up_left, cascade_tile, cascade_tile_right, \
+                 cascade_tile_top, cascade_tile_bottom, thrizen, thrizen_rows, \
+                 equalarea, equalarea_r90, equalarea_r180, equalarea_r270, \
+                 equalarea_mx, equalarea_my, equalarea_md, equalarea_ma, \
+                 termfair, termfair_columns, mstab, mstab_right, mstab_top, \
+                 mstab_bottom, spiral, spiral_r90, spiral_r180, spiral_r270, \
+                 spiral_mx, spiral_my, spiral_md, spiral_ma, vstack, hstack, \
+                 corner_tl, corner_tr, corner_bl, corner_br.",
     },
     Action {
         name: "switch_layout",
@@ -1242,27 +1253,73 @@ pub fn all_names() -> Vec<&'static str> {
 /// Static list of layout names accepted by `setlayout`.
 pub const LAYOUT_NAMES: &[&str] = &[
     "tile",
+    "right_tile",
+    "top_tile",
+    "bottom_tile",
     "scroller",
+    "scroller_vertical",
     "grid",
+    "grid_columns",
     "monocle",
     "deck",
+    "deck_right",
+    "deck_top",
+    "deck_bottom",
     "center_tile",
-    "right_tile",
+    "centerwork_h",
     "tgmix",
+    "tgmix_right",
+    "tgmix_top",
+    "tgmix_bottom",
     "dwindle",
+    "dwindle_r90",
+    "dwindle_r180",
+    "dwindle_r270",
+    "dwindle_mx",
+    "dwindle_my",
+    "dwindle_md",
+    "dwindle_ma",
     "floating",
     "mosaic",
+    "mosaic_columns",
     "cascade",
+    "cascade_down_left",
+    "cascade_up_right",
+    "cascade_up_left",
     "cascade_tile",
+    "cascade_tile_right",
+    "cascade_tile_top",
+    "cascade_tile_bottom",
     "thrizen",
+    "thrizen_rows",
     "equalarea",
+    "equalarea_r90",
+    "equalarea_r180",
+    "equalarea_r270",
+    "equalarea_mx",
+    "equalarea_my",
+    "equalarea_md",
+    "equalarea_ma",
     "termfair",
+    "termfair_columns",
     "mstab",
+    "mstab_right",
+    "mstab_top",
+    "mstab_bottom",
     "spiral",
+    "spiral_r90",
+    "spiral_r180",
+    "spiral_r270",
+    "spiral_mx",
+    "spiral_my",
+    "spiral_md",
+    "spiral_ma",
     "vstack",
     "hstack",
-    "top_tile",
-    "centerwork_h",
+    "corner_tl",
+    "corner_tr",
+    "corner_bl",
+    "corner_br",
 ];
 
 #[cfg(test)]

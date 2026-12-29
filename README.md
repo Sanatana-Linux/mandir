@@ -37,7 +37,8 @@ terminal), never by the desktop: mandir ships no package-manager GUI.
   remain as legacy action names that now mean exclusive view/move).
 - **Deck by default.** The default tiling layout is `deck` (master column +
   tabbed stack); the layout catalogue grows from 11 to **22** — cascade,
-  cascade_tile, thrizen, equalarea (BSP), termfair, mstab, spiral (fibonacci),
+  cascade_tile, thrizen, equalarea (BSP), termfair, mstab / mstab_right,
+  spiral (fibonacci),
   vstack, hstack, top_tile and centerwork_h join tile, scroller, grid,
   monocle, center_tile, right_tile, tgmix, dwindle, floating and mosaic.
 - **Sanatana Linux default scheme.** The default colour palette is the

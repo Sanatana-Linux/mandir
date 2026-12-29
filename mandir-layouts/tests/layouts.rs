@@ -42,56 +42,25 @@ fn ctx<'a>(
     }
 }
 
-/// Every layout the dispatcher knows about, including `Overview`.
-const ALL_LAYOUTS: &[LayoutId] = &[
-    LayoutId::Tile,
-    LayoutId::Scroller,
-    LayoutId::Grid,
-    LayoutId::Monocle,
-    LayoutId::Deck,
-    LayoutId::CenterTile,
-    LayoutId::RightTile,
-    LayoutId::TgMix,
-    LayoutId::Dwindle,
-    LayoutId::Floating,
-    LayoutId::Cascade,
-    LayoutId::CascadeTile,
-    LayoutId::Thrizen,
-    LayoutId::EqualArea,
-    LayoutId::Termfair,
-    LayoutId::Mstab,
-    LayoutId::Spiral,
-    LayoutId::VStack,
-    LayoutId::HStack,
-    LayoutId::TopTile,
-    LayoutId::CenterWorkH,
-    LayoutId::Thrizen,
-    LayoutId::EqualArea,
-    LayoutId::Termfair,
-    LayoutId::Spiral,
-    LayoutId::VStack,
-    LayoutId::HStack,
-    LayoutId::TopTile,
-    LayoutId::CenterWorkH,
-    LayoutId::Cascade,
-    LayoutId::CascadeTile,
-    LayoutId::Mstab,
-    LayoutId::Overview,
-];
+fn all_layouts() -> impl Iterator<Item = LayoutId> {
+    LayoutId::all_tileable()
+        .iter()
+        .copied()
+        .chain([LayoutId::Overview])
+}
 
-/// Layouts that fit every client inside the work area. Excludes the
-/// scrollers (which intentionally push clients off-screen).
-const CONTAINED: &[LayoutId] = &[
-    LayoutId::Tile,
-    LayoutId::RightTile,
-    LayoutId::Monocle,
-    LayoutId::Grid,
-    LayoutId::Deck,
-    LayoutId::CenterTile,
-    LayoutId::TgMix,
-    LayoutId::Dwindle,
-    LayoutId::Overview,
-];
+fn contained_layouts() -> impl Iterator<Item = LayoutId> {
+    all_layouts().filter(|layout| {
+        !matches!(
+            layout,
+            LayoutId::Scroller
+                | LayoutId::ScrollerVertical
+                | LayoutId::Floating
+                | LayoutId::Mosaic
+                | LayoutId::MosaicColumns
+        )
+    })
+}
 
 fn props_for(tiled: &[usize]) -> Vec<f32> {
     vec![0.8; tiled.len()]
@@ -102,7 +71,7 @@ fn empty_tiled_yields_no_rects_for_every_layout() {
     let gaps = GapConfig::default();
     let props: [f32; 0] = [];
     let c = ctx(&[], &gaps, &props, 1, 0.55);
-    for &layout in ALL_LAYOUTS {
+    for layout in all_layouts() {
         assert!(
             arrange(layout, &c).is_empty(),
             "{layout:?} produced rects for an empty client list"
@@ -117,10 +86,13 @@ fn each_layout_places_every_client_exactly_once() {
     let props = props_for(&tiled);
     let c = ctx(&tiled, &gaps, &props, 1, 0.55);
 
-    for &layout in ALL_LAYOUTS {
+    for layout in all_layouts() {
         // Floating is the exception — it positions clients outside the
         // arrange path and returns nothing.
-        if layout == LayoutId::Floating {
+        if matches!(
+            layout,
+            LayoutId::Floating | LayoutId::Mosaic | LayoutId::MosaicColumns
+        ) {
             assert!(arrange(layout, &c).is_empty());
             continue;
         }
@@ -139,7 +111,7 @@ fn contained_layouts_keep_every_rect_inside_the_work_area() {
         let tiled: Vec<usize> = (0..n).collect();
         let props = props_for(&tiled);
         let c = ctx(&tiled, &gaps, &props, 1, 0.55);
-        for &layout in CONTAINED {
+        for layout in contained_layouts() {
             for (idx, r) in arrange(layout, &c) {
                 assert!(
                     r.x >= WA.x
@@ -240,6 +212,17 @@ fn mstab_keeps_stack_clients_in_the_same_tabbed_pane() {
     let out = arrange(LayoutId::Mstab, &ctx(&tiled, &gaps, &props, 1, 0.5));
     assert_eq!(out.len(), tiled.len());
     assert!(out[0].1.x < out[1].1.x);
+    assert_eq!(out[1].1, out[2].1);
+}
+
+#[test]
+fn mstab_right_mirrors_master_and_tabbed_stack_sides() {
+    let gaps = GapConfig::default();
+    let tiled = [0usize, 1, 2];
+    let props = props_for(&tiled);
+    let out = arrange(LayoutId::MstabRight, &ctx(&tiled, &gaps, &props, 1, 0.5));
+    assert_eq!(out.len(), tiled.len());
+    assert!(out[0].1.x > out[1].1.x);
     assert_eq!(out[1].1, out[2].1);
 }
 

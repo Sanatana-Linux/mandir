@@ -110,6 +110,18 @@ pub enum TitlebarHit {
     Body,
 }
 
+/// Match the bar-pill surface: 12% at rest, 17% on hover, and 22% while
+/// a pressed pointer remains over the control.
+pub fn button_state_alpha(hovered: bool, pressed: bool) -> f32 {
+    if hovered && pressed {
+        0.22
+    } else if hovered {
+        0.17
+    } else {
+        0.12
+    }
+}
+
 /// Edge padding (and the gap between sections) for a strip of `height`:
 /// one eighth of the height, clamped so a short strip does not swallow
 /// itself and a tall one does not look cramped. Shared by the layout and
@@ -258,6 +270,14 @@ mod tests {
     #[test]
     fn maximize_glyph_skips_buttons_too_small_for_a_visible_square() {
         assert!(maximize_glyph_rect(Rect::new(0, 0, 6, 6)).is_none());
+    }
+
+    #[test]
+    fn titlebar_buttons_match_bar_rest_hover_and_pressed_fills() {
+        assert_eq!(button_state_alpha(false, false), 0.12);
+        assert_eq!(button_state_alpha(false, true), 0.12);
+        assert_eq!(button_state_alpha(true, false), 0.17);
+        assert_eq!(button_state_alpha(true, true), 0.22);
     }
 
     #[test]
