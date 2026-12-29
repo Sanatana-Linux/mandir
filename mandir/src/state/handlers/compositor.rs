@@ -328,7 +328,10 @@ impl CompositorHandler for MandirState {
                             let content = client.content_rect(&self.config);
                             let has_titlebar = content.y > client.geom.y;
                             toplevel.with_pending_state(|state| {
-                                state.size = Some(Size::from((content.width, content.height)));
+                                state.size = Some(smithay::utils::Size::from((
+                                    content.width,
+                                    content.height,
+                                )));
                                 if has_titlebar {
                                     state.states.set(
                                         smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::TiledTop,

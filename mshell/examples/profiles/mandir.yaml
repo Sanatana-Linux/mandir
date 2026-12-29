@@ -42,7 +42,9 @@ bars:
     reveal_by_default: false
     minimum_height: 28
     left_widgets:
-    - Lock
+    - ControlCenter
+    - Separator
+    - Notifications
     - Separator
     - AudioDashboard
     - Separator
@@ -52,17 +54,15 @@ bars:
     - Separator
     - Usb
     center_widgets:
-    - ControlCenter
-    - Separator
-    - Notifications
-    - Separator
     - CpuDashboard
     right_widgets:
+    - Notes
+    - Separator
+    - Lock
+    - Separator
     - Clipboard
     - Separator
     - Screenshot
-    - Separator
-    - Notes
     - Separator
     - Power
     hidden_widgets: []

@@ -41,8 +41,8 @@ impl Default for Bars {
             frame: Frame::default(),
             widgets: BarWidgets::default(),
             // Both bars auto-hide until the pointer reaches the screen edge.
-            // The top bar groups session/connectivity controls at left,
-            // system status in the centre, and utility actions at right.
+            // The top bar groups controls and connectivity at left, CPU
+            // status exactly at centre, and notes / utilities at right.
             // The bottom bar keeps launcher/layout at left, windows centred,
             // and the clock at right.
             top_bar: HorizontalBar {
@@ -51,7 +51,9 @@ impl Default for Bars {
                 reveal_by_default: false,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
                 left_widgets: vec![
-                    BarWidget::Lock,
+                    BarWidget::ControlCenter,
+                    BarWidget::Separator,
+                    BarWidget::Notifications,
                     BarWidget::Separator,
                     BarWidget::AudioDashboard,
                     BarWidget::Separator,
@@ -61,19 +63,15 @@ impl Default for Bars {
                     BarWidget::Separator,
                     BarWidget::Usb,
                 ],
-                center_widgets: vec![
-                    BarWidget::ControlCenter,
-                    BarWidget::Separator,
-                    BarWidget::Notifications,
-                    BarWidget::Separator,
-                    BarWidget::CpuDashboard,
-                ],
+                center_widgets: vec![BarWidget::CpuDashboard],
                 right_widgets: vec![
+                    BarWidget::Notes,
+                    BarWidget::Separator,
+                    BarWidget::Lock,
+                    BarWidget::Separator,
                     BarWidget::Clipboard,
                     BarWidget::Separator,
                     BarWidget::Screenshot,
-                    BarWidget::Separator,
-                    BarWidget::Notes,
                     BarWidget::Separator,
                     BarWidget::Power,
                 ],
@@ -990,12 +988,14 @@ mod tests {
     }
 
     #[test]
-    fn top_bar_distributes_controls_status_and_utilities_without_drawer() {
+    fn top_bar_centres_stats_and_places_controls_notes_and_lock_by_group() {
         let bars = Bars::default();
         assert_eq!(
             bars.top_bar.left_widgets.as_slice(),
             &[
-                BarWidget::Lock,
+                BarWidget::ControlCenter,
+                BarWidget::Separator,
+                BarWidget::Notifications,
                 BarWidget::Separator,
                 BarWidget::AudioDashboard,
                 BarWidget::Separator,
@@ -1008,22 +1008,18 @@ mod tests {
         );
         assert_eq!(
             bars.top_bar.center_widgets.as_slice(),
-            &[
-                BarWidget::ControlCenter,
-                BarWidget::Separator,
-                BarWidget::Notifications,
-                BarWidget::Separator,
-                BarWidget::CpuDashboard,
-            ]
+            &[BarWidget::CpuDashboard]
         );
         assert_eq!(
             bars.top_bar.right_widgets.as_slice(),
             &[
+                BarWidget::Notes,
+                BarWidget::Separator,
+                BarWidget::Lock,
+                BarWidget::Separator,
                 BarWidget::Clipboard,
                 BarWidget::Separator,
                 BarWidget::Screenshot,
-                BarWidget::Separator,
-                BarWidget::Notes,
                 BarWidget::Separator,
                 BarWidget::Power,
             ]
