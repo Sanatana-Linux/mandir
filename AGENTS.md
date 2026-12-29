@@ -71,9 +71,10 @@ Commands below run inside the dev shell when needed: `nix develop --command <cmd
 
 - **After each Mandir push, sync the parent flake and watch remote builds.**
   Update `/etc/nixos`'s `external/mandir` submodule pointer and `flake.lock` to
-  the pushed Mandir revision, then commit and push the parent change. Start a
-  watcher for Mandir CI and Cachix and report their completion or failure;
-  never switch/restart the system unless the user explicitly asks.
+  the pushed Mandir revision, then commit and push the parent change. Watch
+  only the Mandir Cachix build, since its cached closure is what avoids local
+  compilation; do not start a redundant CI watcher. Report Cachix completion or
+  failure, and never switch/restart the system unless the user explicitly asks.
 
 - **Baked-in defaults are authoritative.** User preferences and setup values
   must live in tracked project defaults, examples, or fixtures—not be read from
