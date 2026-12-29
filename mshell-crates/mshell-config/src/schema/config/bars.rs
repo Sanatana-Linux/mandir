@@ -966,16 +966,18 @@ mod tests {
     #[test]
     fn catwalk_is_not_in_the_default_bar() {
         let bars = Bars::default();
-        assert!(!bars
-            .top_bar
-            .left_widgets
-            .iter()
-            .chain(&bars.top_bar.center_widgets)
-            .chain(&bars.top_bar.right_widgets)
-            .chain(&bars.bottom_bar.left_widgets)
-            .chain(&bars.bottom_bar.center_widgets)
-            .chain(&bars.bottom_bar.right_widgets)
-            .any(|widget| *widget == BarWidget::Catwalk));
+        assert!(
+            !bars
+                .top_bar
+                .left_widgets
+                .iter()
+                .chain(&bars.top_bar.center_widgets)
+                .chain(&bars.top_bar.right_widgets)
+                .chain(&bars.bottom_bar.left_widgets)
+                .chain(&bars.bottom_bar.center_widgets)
+                .chain(&bars.bottom_bar.right_widgets)
+                .any(|widget| *widget == BarWidget::Catwalk)
+        );
     }
 
     #[test]
@@ -1029,10 +1031,12 @@ mod tests {
             [BarWidget::Tray, BarWidget::Separator, BarWidget::Mdash]
         );
         assert!(!bars.bottom_bar.hidden_widgets.contains(&BarWidget::Tray));
-        assert!(!bars
-            .bottom_bar
-            .right_widgets
-            .contains(&BarWidget::HiddenBar));
+        assert!(
+            !bars
+                .bottom_bar
+                .right_widgets
+                .contains(&BarWidget::HiddenBar)
+        );
     }
 
     #[test]

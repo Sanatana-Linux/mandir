@@ -375,13 +375,17 @@ impl Component for MandirTagModel {
         match message {
             MandirTagInput::Config(cfg) => self.cfg = cfg,
             MandirTagInput::WorkspaceClicked => {
-                // `dispatch viewon <monitor> <bitmask>` (or plain `view` when
-                // the bar has no monitor identity): tag id 1..=9 maps directly
-                // to bit (id-1). Fire-and-forget: the visible result is
-                // observed via the next state push.
+                // Re-read the monitor's state at click time: the watched
+                // model can lag a just-arrived workspace update. Clicking the
+                // selected workspace is a no-op here, while keyboard `view`
+                // bindings retain their previous-workspace toggle behavior.
                 let id = self.id;
                 if !(1..=32).contains(&id) {
                     warn!(id, "MandirTag: out-of-range tag id, skipping dispatch");
+                    return;
+                }
+                let bit = 1u32 << (id - 1) as u32;
+                if !workspace_click_dispatches(monitor_tag_state(&self.monitor).active_mask, bit) {
                     return;
                 }
                 let mask = (1u32 << (id - 1) as u32).to_string();
@@ -416,6 +420,10 @@ impl Component for MandirTagModel {
         }
         self.update_view(widgets, sender);
     }
+}
+
+fn workspace_click_dispatches(active_mask: u32, bit: u32) -> bool {
+    bit != 0 && active_mask & bit == 0
 }
 
 #[derive(Debug)]
@@ -468,6 +476,13 @@ mod tests {
         assert_eq!(tag_state(false, true, 3), TagState::Urgent);
         assert_eq!(tag_state(false, false, 3), TagState::Occupied);
         assert_eq!(tag_state(false, false, 0), TagState::Empty);
+    }
+
+    #[test]
+    fn clicking_active_workspace_is_noop_but_other_workspace_dispatches() {
+        assert!(!workspace_click_dispatches(0b000001, 0b000001));
+        assert!(workspace_click_dispatches(0b000001, 0b000010));
+        assert!(!workspace_click_dispatches(0b000001, 0));
     }
 
     #[test]
