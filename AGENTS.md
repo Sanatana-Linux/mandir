@@ -8,7 +8,7 @@ Wayland tiling compositor (Rust + Smithay) and the `mshell` GTK4 desktop shell, 
 
 - **Language:** Rust, edition 2024, `rust-version = 1.93` (`rust-toolchain.toml` pins the toolchain)
 - **Compositor:** `mandir` — Smithay, udev + winit backends, custom GLES render elements (borders, shadows, blur, HDR scaffolding), hand-rolled Wayland protocols, Rhai scripting
-- **Shell:** `mshell` — GTK4 + Relm4 + `gtk4-layer-shell` 0.8, style in SCSS compiled by `grass` in `mshell-style/build.rs`
+- **Shell:** `mshell` — GTK4 + Relm4 + `gtk4-layer-shell` 0.8, style in SCSS compiled by `grass` in `mstyle/build.rs`
 - **Workspace tools:** `mctl` (IPC + action catalogue), `mshellctl`, `mlogind`, `mgreet`, `mlock`, `mpower`, `mpicker`, `mwizard`, `start-mandir`
 - **Build/packaging:** Cargo workspace + Nix flake (`flake.nix`, `nix/`), `justfile`, `Cargo.lock` locked builds
 - **Formatting/lint:** `cargo fmt --all`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `alejandra` for Nix, plus repo gates under `scripts/`
@@ -54,7 +54,7 @@ Commands below run inside the dev shell when needed: `nix develop --command <cmd
 - File-size gate: god files listed in `scripts/file-size-limits.txt` have max lines; put new code in the submodule that owns it rather than raising a limit (`FILE-SIZE-RAISE:` trailer needed to raise).
 - `unsafe_op_in_unsafe_fn = "deny"` in the workspace lints: every unsafe op sits in an explicit `unsafe {}` block even inside `unsafe fn`. Don't add `#[allow(clippy::...)]` without a comment explaining why.
 - Test helpers belong in sibling `<module>_tests.rs` declared as `#[path = "<module>_tests.rs"] #[cfg(test)] mod <module>_tests;` (that exact order so `scripts/panic-ratchet.sh` recognises test code).
-- Shell style: edit `mshell-style/scss/**`; the stylesheet is compiled by `build.rs` at build time. Stock settings/binds: edit `mandir-config/src/stock-*.conf`, then regenerate the commented mirrors in `mandir/assets/default-*.conf` — never hand-edit only the generated copy.
+- Shell style: edit `mstyle/scss/**`; the stylesheet is compiled by `mstyle/build.rs` at build time. Stock settings/binds: edit `mandir-config/src/stock-*.conf`, then regenerate the commented mirrors in `mandir/assets/default-*.conf` — never hand-edit only the generated copy.
 - Action docs, completions and man pages are generated and checked for drift: re-bless with `MANDIR_BLESS_DOCS=1 cargo test -q -p mctl --lib actions::tests::docs_embed_the_current_action_reference` and `./contrib/completions/generate.sh --check`.
 - Golden profile fixtures: re-bless with `MSHELL_BLESS_GOLDEN=1 cargo test -p mshell-config real_profile_round_trips_byte_stable`; run the full `mshell-config` tests afterwards.
 - Live UI changes (bars, borders, dock, layer blur) need runtime verification: use the `mandir-live-verify` skill. Never restart/log out of the user's compositor session without explicit confirmation.

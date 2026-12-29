@@ -6,11 +6,6 @@ rust-version.workspace = true
 description = "MShell theming."
 repository.workspace = true
 license.workspace = true
-build = "build.rs"
-
-[build-dependencies]
-grass.workspace = true
-
 [dependencies]
 mstyle = { path = "../../mstyle" }
 mandir-fs.workspace = true

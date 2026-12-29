@@ -15,8 +15,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-scss_styled="mshell-crates/mshell-style/scss/03-primitives mshell-crates/mshell-style/scss/04-components mstyle/scss/_primitives.scss"
-scss_all="mshell-crates/mshell-style/scss mstyle/scss"
+scss_styled="mstyle/scss/03-primitives mstyle/scss/04-components mstyle/scss/_primitives.scss"
+scss_all="mstyle/scss"
 fail=0
 # L10–L12 skip test-only items (cfg(test) modules/fns, #[test] fns) exactly
 # the way panic-ratchet.sh does: just the item's span, never the rest of the file.
@@ -67,7 +67,7 @@ report "L2" "raw px spacing/radius/font ≥4 (use --space-*/--radius-*/--font-*)
 # L3 — --radius-widget / --radius-window only in bar-widget / frame styles.
 # Exceptions: *bar_widget* files (those ARE the .ok-bar-widget rules),
 # _bar.scss / _frame.scss, and comments.
-hits=$(grep -rn 'radius-widget\|radius-window' mshell-crates/mshell-style/scss/04-components 2>/dev/null \
+hits=$(grep -rn 'radius-widget\|radius-window' mstyle/scss/04-components 2>/dev/null \
     | grep -v 'bar_widget' | grep -vE '_(bar|frame)\.scss' \
     | strip_comments | grep -E 'radius-(widget|window)' || true)
 report "L3" "--radius-widget/--radius-window outside bar/frame styles" "$hits"

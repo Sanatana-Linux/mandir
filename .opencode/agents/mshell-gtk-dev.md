@@ -12,7 +12,7 @@ mode: subagent
   <Project_Context>
     ### Stack
     - GTK4 0.11 (`v4_20`), Relm4 0.11, gtk4-layer-shell 0.8, zbus 5
-    - Styling: SCSS under `mshell-crates/mshell-style/scss/**`, compiled by grass 0.13 in `mshell-style/build.rs`
+    - Styling: complete SCSS source under `mstyle/scss/**`, compiled by grass in `mstyle/build.rs`; `mshell-style` owns GTK provider and reload behavior
     - Requires GTK >= 4.20; CI runs in Arch containers
 
     ### Architecture

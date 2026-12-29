@@ -31,7 +31,7 @@ sudo install -m755 target/release/mshell /usr/bin/mshell
 systemctl --user restart mshell
 ```
 
-> SCSS lives in `mshell-crates/mshell-style/scss/` and is baked into the binary
+> SCSS lives in `mstyle/scss/` and is baked into the binary
 > at build time — style edits require a recompile + restart, not just a reload.
 
 The packaged `mshell.service` auto-starts the shell when a mandir graphical

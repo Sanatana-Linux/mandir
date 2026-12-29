@@ -1,3 +1,8 @@
+/*
+ * Edge rim, restrained smoked elevation and shared interaction states are
+ * adapted for GTK from Solid Glass (DeepLethe, MIT):
+ * https://github.com/deeplethe/solid-glass
+ */
 .mstyle-root .mstyle-button {
   color: var(--mstyle-ink);
   background-color: var(--mstyle-surface);
@@ -12,6 +17,38 @@
   color: var(--mstyle-accent-ink);
   background-color: var(--mstyle-accent);
 }
+.mstyle-root .mstyle-button.secondary {
+  background-color: var(--mstyle-raised);
+}
+.mstyle-root .mstyle-button.outline {
+  background-color: transparent;
+  border-color: var(--mstyle-border);
+}
+.mstyle-root .mstyle-button.ghost {
+  background-color: transparent;
+  border-color: transparent;
+}
+.mstyle-root .mstyle-button.destructive {
+  color: var(--mstyle-danger-ink);
+  background-color: var(--mstyle-danger);
+}
+.mstyle-root .mstyle-button.link {
+  color: var(--mstyle-accent);
+  background-color: transparent;
+  border-color: transparent;
+  padding: 0;
+}
+.mstyle-root .mstyle-button.small {
+  padding: var(--space-1) var(--space-2);
+}
+.mstyle-root .mstyle-button.large {
+  padding: var(--space-3) var(--space-5);
+}
+.mstyle-root .mstyle-button.icon {
+  min-width: var(--space-6);
+  min-height: var(--space-6);
+  padding: var(--space-1);
+}
 .mstyle-root .mstyle-button:focus-visible,
 .mstyle-root .mstyle-field:focus-visible {
   outline: 2px solid var(--mstyle-accent);
@@ -23,8 +60,25 @@
   color: var(--mstyle-ink);
   background-color: var(--mstyle-surface);
   border: 1px solid var(--mstyle-border);
+  border-top-color: var(--outline);
+  box-shadow: 0 1px 0 alpha(var(--on-surface), 0.08), 0 8px 24px alpha(var(--shadow), 0.16);
    border-radius: var(--mstyle-card-radius);
    padding: var(--mstyle-space-3);
+ }
+.mstyle-root .mstyle-panel {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-canvas);
+  border: 1px solid var(--mstyle-border);
+  border-top-color: var(--outline);
+  box-shadow: 0 1px 0 alpha(var(--on-surface), 0.06), 0 4px 14px alpha(var(--shadow), 0.12);
+}
+.mstyle-root .mstyle-popover {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-popover);
+  border: 1px solid var(--mstyle-border);
+  border-top-color: var(--outline);
+  box-shadow: 0 1px 0 alpha(var(--on-surface), 0.1), 0 12px 32px alpha(var(--shadow), 0.2);
+  border-radius: var(--mstyle-card-radius);
 }
 .mstyle-root .mstyle-field {
   color: var(--mstyle-ink);
@@ -48,3 +102,60 @@
 }
 .mstyle-root .mstyle-progress trough { background-color: var(--mstyle-surface); border-radius: var(--mstyle-pill-radius); }
 .mstyle-root .mstyle-progress progress { background-color: var(--mstyle-accent); border-radius: var(--mstyle-pill-radius); }
+
+/* Native control families share the same surface and interaction language. */
+.mstyle-root entry,
+.mstyle-root textview,
+.mstyle-root spinbutton,
+.mstyle-root dropdown,
+.mstyle-root combobox {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-canvas);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--mstyle-control-radius);
+}
+.mstyle-root entry:focus,
+.mstyle-root textview:focus,
+.mstyle-root spinbutton:focus,
+.mstyle-root dropdown:focus,
+.mstyle-root combobox:focus {
+  border-color: var(--mstyle-accent);
+}
+.mstyle-root checkbutton check,
+.mstyle-root radiobutton radio {
+  border-color: var(--mstyle-border);
+  border-radius: var(--mstyle-control-radius);
+}
+.mstyle-root checkbutton:checked check,
+.mstyle-root radiobutton:checked radio {
+  color: var(--mstyle-accent-ink);
+  background-color: var(--mstyle-accent);
+}
+.mstyle-root switch {
+  background-color: var(--mstyle-border);
+  border-radius: var(--mstyle-pill-radius);
+}
+.mstyle-root switch:checked { background-color: var(--mstyle-accent); }
+.mstyle-root scale trough {
+  background-color: var(--mstyle-border);
+  border-radius: var(--mstyle-pill-radius);
+}
+.mstyle-root scale highlight { background-color: var(--mstyle-accent); }
+.mstyle-root separator { background-color: var(--mstyle-border); }
+.mstyle-root button:hover,
+.mstyle-root modelbutton:hover,
+.mstyle-root row:hover {
+  background-color: var(--mstyle-raised);
+}
+.mstyle-root button:checked,
+.mstyle-root modelbutton:checked,
+.mstyle-root row:selected {
+  color: var(--mstyle-accent-ink);
+  background-color: var(--mstyle-accent);
+}
+.mstyle-root button:disabled,
+.mstyle-root checkbutton:disabled,
+.mstyle-root radiobutton:disabled,
+.mstyle-root switch:disabled,
+.mstyle-root scale:disabled,
+.mstyle-root row:disabled { opacity: 0.55; }

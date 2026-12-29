@@ -2,7 +2,7 @@
 
 # mshell-style
 
-SCSS source under `scss/` is compiled into the crate by `build.rs`; `main.scss` imports the layered token, primitive, component, surface, and window styles.
+The complete SCSS source lives under `mstyle/scss/` and is compiled by `mstyle/build.rs`. This crate re-exports that compiled stylesheet while owning GTK provider order, theme reloads, and user overrides.
 
 ## Invariants
 - Edit SCSS source, not generated/runtime CSS. Use existing design tokens and component conventions; avoid hard-coded palette values.

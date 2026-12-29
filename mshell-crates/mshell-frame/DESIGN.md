@@ -99,7 +99,7 @@ screenshot.
 
 All colours come from matugen at runtime (`:root` overridden by the
 style manager). The baseline lives in
-`mshell-style/scss/01-tokens/_colors.scss`. **Never hardcode a hex
+`mstyle/scss/01-tokens/_colors.scss`. **Never hardcode a hex
 colour** in a widget's SCSS — reference the variable so the widget
 re-themes with the wallpaper.
 
@@ -730,7 +730,7 @@ unknown verbs / missing files with `InvalidArgs` (never fall back silently) so
 
 ## 11. Build / SCSS / verify loop
 
-- **SCSS is baked at compile time** (`mshell-style/build.rs` →
+- **SCSS is baked at compile time** (`mstyle/build.rs` →
   `include_str!`). Editing `.scss` requires a **recompile + restart**
   of mshell to show — it is *not* hot-loaded.
 - Build & install the shell:

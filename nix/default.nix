@@ -232,7 +232,7 @@ in
       install -Dm644 -t "$out/share/mandir/wallpapers" assets/wallpapers/default.jpg assets/wallpapers/mandir-hero.png
       install -Dm644 -t "$out/share/mandir/mshell/profiles" mshell/examples/profiles/*.yaml
       install -Dm644 -t "$out/share/mshell/sounds" mshell-crates/mshell-sounds/assets/*.ogg
-      cp -a mshell-crates/mshell-style/scss/. "$out/share/mshell/scss/"
+      cp -a mstyle/scss/. "$out/share/mshell/scss/"
       install -Dm644 assets/fonts/Dimitri.ttf "$out/share/fonts/truetype/mandir/Dimitri.ttf"
       install -Dm644 assets/fonts/DimitriNerdFontPropo-Regular.ttf \
         "$out/share/fonts/truetype/mandir/DimitriNerdFontPropo-Regular.ttf"

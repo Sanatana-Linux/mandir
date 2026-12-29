@@ -17,7 +17,7 @@ Project-specific rules for the GTK4/Relm4 shell (`mshell`, `mshell-crates/*`) an
 
 ## SCSS and Styling
 
-- Stylesheet source is `mshell-crates/mshell-style/scss/**`; `mshell-style/build.rs` watches the tree and compiles `main.scss` with `grass` into the binary at build time. Editing SCSS alone requires rebuilding `mshell` to see it.
+- Stylesheet source is `mstyle/scss/**`; `mstyle/build.rs` watches the tree and compiles `main.scss` with `grass` into the binary at build time. `mshell-style` owns GTK provider order, theme reload, and user CSS. Editing SCSS alone requires rebuilding `mshell` to see it.
 - Match existing token variables (`--surface`, `--primary`, `--sg-*`, `--radius-*`) and component files under `01-tokens/`, `04-components/`, `05-surfaces/`, `06-windows/` rather than hardcoding colors.
 - GTK CSS specificity beats source order across equal-priority providers: theme rules such as `.background` or `window.csd` can outrank a bare class. Use selectors scoped to the widget node (e.g. `window.frame-window`) and verify the actual rendered color.
 - Buttons/dock icons should share the standard pill classes (`ok-button-surface`, `ok-bar-widget`, etc.). Do not swap a selected widget to `ok-button-primary` if the bar-pill override leaves dark `on-primary` ink; use a state wash like the rest of the bar.

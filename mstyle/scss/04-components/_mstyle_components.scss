@@ -1,0 +1,330 @@
+// Shared GTK component compositions. These classes describe presentation only;
+// ownership, focus movement, accessibility, and widget behavior stay in GTK.
+.mstyle-root .mstyle-card,
+.mstyle-root .mstyle-dialog,
+.mstyle-root .mstyle-sheet,
+.mstyle-root .mstyle-drawer,
+.mstyle-root .mstyle-command,
+.mstyle-root .mstyle-tooltip {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-popover);
+  border: 1px solid var(--mstyle-border);
+  border-top-color: var(--outline);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 0 alpha(var(--on-surface), 0.08),
+    0 12px 32px alpha(var(--shadow), 0.18);
+}
+
+.mstyle-root .mstyle-card {
+  background-color: var(--mstyle-surface);
+  padding: var(--space-4);
+}
+
+.mstyle-root .mstyle-card-header,
+.mstyle-root .mstyle-card-footer,
+.mstyle-root .mstyle-field-label,
+.mstyle-root .mstyle-field-help {
+  padding: var(--space-2) var(--space-3);
+}
+
+.mstyle-root .mstyle-card-title,
+.mstyle-root .mstyle-dialog-title,
+.mstyle-root .mstyle-alert-title,
+.mstyle-root .mstyle-empty-title {
+  color: var(--mstyle-ink);
+  font-weight: 700;
+}
+
+.mstyle-root .mstyle-muted,
+.mstyle-root .mstyle-field-help,
+.mstyle-root .mstyle-empty-description {
+  color: var(--mstyle-muted);
+}
+
+.mstyle-root .mstyle-alert,
+.mstyle-root .mstyle-empty,
+.mstyle-root .mstyle-item,
+.mstyle-root .mstyle-message,
+.mstyle-root .mstyle-bubble,
+.mstyle-root .mstyle-command-item,
+.mstyle-root .mstyle-menu-item,
+.mstyle-root .mstyle-navigation-item,
+.mstyle-root .mstyle-sidebar-item,
+.mstyle-root .mstyle-attachment,
+.mstyle-root .mstyle-trace-row {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-surface);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.mstyle-root .mstyle-alert.warning {
+  color: var(--mstyle-warning-ink);
+  background-color: var(--mstyle-warning);
+}
+
+.mstyle-root .mstyle-alert.success {
+  color: var(--mstyle-success-ink);
+  background-color: var(--mstyle-success);
+}
+
+.mstyle-root .mstyle-alert.danger,
+.mstyle-root .mstyle-alert.destructive {
+  color: var(--mstyle-danger-ink);
+  background-color: var(--mstyle-danger);
+}
+
+.mstyle-root .mstyle-item:hover,
+.mstyle-root .mstyle-command-item:hover,
+.mstyle-root .mstyle-menu-item:hover,
+.mstyle-root .mstyle-navigation-item:hover,
+.mstyle-root .mstyle-sidebar-item:hover,
+.mstyle-root .mstyle-tab:hover {
+  background-color: var(--mstyle-raised);
+}
+
+.mstyle-root .mstyle-item:selected,
+.mstyle-root .mstyle-command-item:selected,
+.mstyle-root .mstyle-menu-item:checked,
+.mstyle-root .mstyle-navigation-item:checked,
+.mstyle-root .mstyle-sidebar-item:checked,
+.mstyle-root .mstyle-tab:checked {
+  color: var(--mstyle-accent-ink);
+  background-color: var(--mstyle-accent);
+}
+
+.mstyle-root .mstyle-field-group,
+.mstyle-root .mstyle-input-group,
+.mstyle-root .mstyle-button-group,
+.mstyle-root .mstyle-toggle-group,
+.mstyle-root .mstyle-breadcrumb,
+.mstyle-root .mstyle-tabs,
+.mstyle-root .mstyle-menubar,
+.mstyle-root .mstyle-message-scroller,
+.mstyle-root .mstyle-scroll-area,
+.mstyle-root .mstyle-resizable,
+.mstyle-root .mstyle-pagination,
+.mstyle-root .mstyle-questionnaire {
+  border-radius: var(--radius-sm);
+}
+
+.mstyle-root .mstyle-button-group > button,
+.mstyle-root .mstyle-toggle-group > button {
+  border-radius: 0;
+}
+
+.mstyle-root .mstyle-button-group > button:first-child,
+.mstyle-root .mstyle-toggle-group > button:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.mstyle-root .mstyle-button-group > button:last-child,
+.mstyle-root .mstyle-toggle-group > button:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.mstyle-root .mstyle-carousel,
+.mstyle-root .mstyle-aspect-ratio {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.mstyle-root .mstyle-calendar,
+.mstyle-root .mstyle-date-picker {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-surface);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--radius-md);
+}
+
+.mstyle-root .mstyle-date-picker popover,
+.mstyle-root .mstyle-hover-card {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-popover);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px alpha(var(--shadow), 0.18);
+}
+
+.mstyle-root .mstyle-menu,
+.mstyle-root .mstyle-context-menu,
+.mstyle-root .mstyle-dropdown-menu,
+.mstyle-root .mstyle-navigation-menu {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-popover);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--radius-md);
+}
+
+.mstyle-root .mstyle-field-label,
+.mstyle-root .mstyle-label,
+.mstyle-root .mstyle-typography-label {
+  color: var(--mstyle-ink);
+}
+
+.mstyle-root .mstyle-empty,
+.mstyle-root .mstyle-questionnaire,
+.mstyle-root .mstyle-message-scroller {
+  padding: var(--space-4);
+}
+
+.mstyle-root .mstyle-separator,
+.mstyle-root .mstyle-marker {
+  background-color: var(--mstyle-border);
+}
+
+.mstyle-root .mstyle-accordion expander,
+.mstyle-root .mstyle-disclosure expander {
+  border-bottom: 1px solid var(--mstyle-border);
+}
+
+.mstyle-root .mstyle-accordion expander > title,
+.mstyle-root .mstyle-disclosure expander > title {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-surface);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.mstyle-root .mstyle-checkbox,
+.mstyle-root .mstyle-radio {
+  color: var(--mstyle-ink);
+  padding: var(--space-2);
+}
+
+.mstyle-root .mstyle-attachment,
+.mstyle-root .mstyle-table-row,
+.mstyle-root .mstyle-message-header,
+.mstyle-root .mstyle-message-footer {
+  padding: var(--space-2) var(--space-3);
+}
+
+.mstyle-root .mstyle-attachment-progress {
+  min-height: var(--space-1);
+}
+
+.mstyle-root .mstyle-attachment.error {
+  color: var(--mstyle-danger-ink);
+  background-color: var(--mstyle-danger);
+}
+
+.mstyle-root .mstyle-avatar image {
+  border-radius: var(--radius-pill);
+}
+
+.mstyle-root .mstyle-command-search,
+.mstyle-root .mstyle-field-group entry,
+.mstyle-root .mstyle-input-group entry,
+.mstyle-root .mstyle-input-otp entry {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-canvas);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--radius-sm);
+}
+
+.mstyle-root .mstyle-field-group.invalid entry,
+.mstyle-root .mstyle-field-group.invalid textview {
+  border-color: var(--error);
+}
+
+.mstyle-root .mstyle-field-error {
+  color: var(--error);
+}
+
+.mstyle-root .mstyle-tabs {
+  border-bottom: 1px solid var(--mstyle-border);
+}
+
+.mstyle-root .mstyle-tab {
+  color: var(--mstyle-muted);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+.mstyle-root .mstyle-segment,
+.mstyle-root .mstyle-toggle {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-surface);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--radius-sm);
+}
+
+.mstyle-root .mstyle-segment:checked,
+.mstyle-root .mstyle-toggle:checked {
+  color: var(--mstyle-accent-ink);
+  background-color: var(--mstyle-accent);
+}
+
+.mstyle-root .mstyle-breadcrumb-separator,
+.mstyle-root .mstyle-table-separator {
+  color: var(--mstyle-muted);
+}
+
+.mstyle-root .mstyle-table-header {
+  color: var(--mstyle-muted);
+  background-color: var(--mstyle-surface);
+  font-weight: 700;
+}
+
+.mstyle-root .mstyle-table-row:hover {
+  background-color: var(--mstyle-raised);
+}
+
+.mstyle-root .mstyle-table-cell {
+  padding: var(--space-2) var(--space-3);
+}
+
+.mstyle-root .mstyle-code,
+.mstyle-root .mstyle-code-block {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-canvas);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--radius-sm);
+  font-family: monospace;
+}
+
+.mstyle-root .mstyle-kbd {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-raised);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--radius-xs);
+  padding: 1px var(--space-1);
+  font-family: monospace;
+}
+
+.mstyle-root .mstyle-avatar {
+  color: var(--mstyle-accent-ink);
+  background-color: var(--mstyle-accent);
+  border-radius: var(--radius-pill);
+}
+
+.mstyle-root .mstyle-skeleton {
+  color: transparent;
+  background-color: var(--mstyle-raised);
+  border-radius: var(--radius-sm);
+}
+
+.mstyle-root .mstyle-resize-handle {
+  background-color: var(--mstyle-border);
+  border-radius: var(--radius-pill);
+}
+
+.mstyle-root .mstyle-spinner {
+  color: var(--mstyle-accent);
+}
+
+.mstyle-root .mstyle-chart-series-1 { color: var(--primary); }
+.mstyle-root .mstyle-chart-series-2 { color: var(--secondary); }
+.mstyle-root .mstyle-chart-series-3 { color: var(--tertiary); }
+.mstyle-root .mstyle-chart-series-4 { color: var(--error); }
+
+.mstyle-root .mstyle-focus:focus,
+.mstyle-root .mstyle-dialog:focus,
+.mstyle-root .mstyle-sheet:focus,
+.mstyle-root .mstyle-drawer:focus {
+  outline: 2px solid var(--mstyle-accent);
+  outline-offset: 2px;
+}

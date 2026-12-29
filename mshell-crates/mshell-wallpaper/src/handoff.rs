@@ -943,7 +943,7 @@ mod tests {
     fn the_stylesheet_paints_the_window_with_the_variable_mandir_is_given() {
         // `background_from_style` reads `--surface`; if the window's colour
         // comes from anywhere else, mandir would paint the wrong one.
-        let scss = include_str!("../../mshell-style/scss/06-windows/_wallpaper_window.scss");
+        let scss = include_str!("../../../mstyle/scss/06-windows/_wallpaper_window.scss");
         let rule: String = scss.split_whitespace().collect();
         assert_eq!(rule, ".wallpaper-window{background-color:var(--surface);}");
     }

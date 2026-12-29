@@ -45,7 +45,7 @@
 - Formatter: `cargo fmt --all` (rustfmt defaults), `nix fmt` (alejandra). CI gate `cargo fmt --all -- --check`.
 - Clippy: workspace `-D warnings` with documented crate-level allows in `mandir/src/main.rs` and `clippy.toml` interior-mutability allowlist.
 - Comments/docstrings explain *why* and constraints/past bugs, not what; module docs carry architecture rationale.
-- SCSS: edit `mshell-crates/mshell-style/scss/**`; use tokens/functions instead of hardcoded colors/raw spacing/radius/fonts/literal durations (`scripts/design-lint.sh`, DESIGN.md §15). Compiled by grass in `build.rs`; rebuild mshell to see changes.
+- SCSS: edit `mstyle/scss/**`; use tokens/functions instead of hardcoded colors/raw spacing/radius/fonts/literal durations (`scripts/design-lint.sh`, DESIGN.md §15). Compiled by grass in `mstyle/build.rs`; rebuild mshell to see changes.
 - Config defaults: edit `mandir-config/src/stock-*.conf` then regenerate commented mirrors `mandir/assets/default-*.conf`.
 
 ## Git Conventions

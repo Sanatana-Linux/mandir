@@ -411,7 +411,7 @@ MLOGIND_ETC
     [[ -e "$snd" ]] || continue
     install_file 644 "$snd" "/usr/share/mshell/sounds/$(basename "$snd")"
   done
-  install_tree "${REPO_ROOT}/mshell-crates/mshell-style/scss" "/usr/share/mshell/scss"
+  install_tree "${REPO_ROOT}/mstyle/scss" "/usr/share/mshell/scss"
   # Bundled starter profiles.
   local profile
   for profile in "${REPO_ROOT}"/mshell/examples/profiles/*.yaml; do

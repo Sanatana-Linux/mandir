@@ -83,6 +83,7 @@ nav:
   - IPC protocol: ipc.md
   - Manual checklist: manual-checklist.md
   - Design notes:
+      - mstyle component coverage: mstyle-component-coverage.md
       - GTK design system: design-system.md
       - HDR + colour management: hdr-design.md
       - Built-in portal: portal-design.md

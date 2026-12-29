@@ -4403,7 +4403,6 @@ name = "mshell-style"
 version = "5.7.0"
 dependencies = [
  "anyhow",
- "grass",
  "mandir-fs",
  "mshell-cache",
  "mshell-config",

@@ -51,6 +51,6 @@ magick /tmp/opencode/shot.png -crop 1920x40+0+0 +repage -format '%[pixel:p{960,1
 
 - Bars missing on one monitor: check `mctl get layers` for `mshell-frame` on both monitors; `bar reveal-all/hide-all/toggle-all` must act on every monitor's frame.
 - Windows jumping on hover: an auto-hidden bar is still reserving work area (`ReserveHeight` reserve should be 0 unless `revealed`); a spacer layer on the output confirms reserve > 0.
-- Black/gray band at screen edge while bars hidden: check `mshell-frame` strip height (should be 1px hidden), `blur_layer` in config, and window CSS background (`window.frame-window` in `mshell-style/scss/06-windows/_frame.scss`). Probe pixels against the wallpaper file to tell texture from a band.
+- Black/gray band at screen edge while bars hidden: check `mshell-frame` strip height (should be 1px hidden), `blur_layer` in config, and window CSS background (`window.frame-window` in `mstyle/scss/06-windows/_frame.scss`). Probe pixels against the wallpaper file to tell texture from a band.
 - Bottom bar or dock popup closes/stuck: popup hold (`BarInput::SetPopupHeld`) keeps the bar open while the context menu is active; ensure the popup close path releases it.
 - Input region on collapsed strips: hover target is unioned after owned-rect clipping in `surface_input_region` (`frame_draw_widget.rs`); a collapsed strip is 1px at the screen edge.
