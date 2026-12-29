@@ -193,7 +193,9 @@ impl RenderElement<GlesRenderer> for RoundedSolidElement {
             dst,
             size,
             Some(damage),
-            self.alpha(),
+            // fill_color.a already carries the element opacity. Passing
+            // it again as the shader multiplier turns 12% into 1.44%.
+            1.0,
             &uniforms,
         )?;
         Ok(())

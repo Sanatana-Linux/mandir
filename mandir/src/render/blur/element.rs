@@ -159,6 +159,14 @@ pub struct BlurRenderElement {
 }
 
 impl BlurRenderElement {
+    /// A 32px strip shrinks to a single row after five halvings. Keep
+    /// local contrast behind the glass without weakening window blur.
+    pub(crate) fn strip_params(mut params: BlurParams) -> BlurParams {
+        params.num_passes = params.num_passes.min(2);
+        params.radius = params.radius.min(3);
+        params
+    }
+
     pub fn new(
         id: Id,
         rect: Rectangle<i32, Logical>,
@@ -409,6 +417,18 @@ impl RenderElement<GlesRenderer> for BlurRenderElement {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strips_limit_strong_blur_but_respect_lower_settings() {
+        for (passes, radius, expected) in [(6, 8, (2, 3)), (1, 2, (1, 2)), (0, 0, (0, 0))] {
+            let p = BlurRenderElement::strip_params(BlurParams {
+                num_passes: passes,
+                radius,
+                ..Default::default()
+            });
+            assert_eq!((p.num_passes, p.radius), expected);
+        }
+    }
 
     #[test]
     fn corner_radius_follows_the_drawn_size() {

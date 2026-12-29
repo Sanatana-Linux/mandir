@@ -72,7 +72,7 @@ impl SharedState {
         };
         // The overlays unmap asynchronously on the compositor, while the
         // screencopy backend opens its own connection to grab the frame.
-        // Defer the callback briefly so the selector's scrim is gone before
+        // Defer the callback briefly so the selector's outline is gone before
         // the capture is requested — the overlay must never be in the shot.
         glib::timeout_add_local_once(std::time::Duration::from_millis(90), move || {
             done(result);
@@ -173,9 +173,9 @@ fn create_overlay_window(
     let state_draw = Rc::clone(state);
     let da_for_draw = drawing_area.clone();
     let output_for_draw = output.name.clone();
-    drawing_area.set_draw_func(move |_area, cr, width, height| {
+    drawing_area.set_draw_func(move |_area, cr, _, _| {
         let color = da_for_draw.color();
-        draw_overlay(cr, width, height, &state_draw, &color, &output_for_draw);
+        draw_overlay(cr, &state_draw, &color, &output_for_draw);
     });
 
     // ── Drag gesture ──
@@ -188,7 +188,7 @@ fn create_overlay_window(
         // A fresh drag wipes the preview-state selection — the
         // user is starting over.
         *state_begin.selection.borrow_mut() = None;
-        // Redraw all windows so the non-active ones stay dark.
+        // Clear any previous outline on another output.
         for w in state_begin.windows.borrow().iter() {
             if let Some(child) = w.child() {
                 child.queue_draw();
@@ -342,29 +342,10 @@ fn create_overlay_window(
     window
 }
 
-/// Draw the dark overlay with a cutout for the current selection.
-fn draw_overlay(
-    cr: &cairo::Context,
-    width: i32,
-    height: i32,
-    state: &SharedState,
-    outline: &gdk::RGBA,
-    this_output: &str,
-) {
-    // Faint scrim: just enough shadow to quiet the desktop behind the drag
-    // (0.10, not 0.45 — the screen stays readable while choosing an area).
-    cr.set_source_rgba(0.0, 0.0, 0.0, 0.10); // design-lint: allow-colour neutral scrim over arbitrary screen content
-    cr.rectangle(0.0, 0.0, width as f64, height as f64);
-    cr.fill().ok();
-
+/// Leave the desktop untouched except for the outline and dimensions.
+fn draw_overlay(cr: &cairo::Context, state: &SharedState, outline: &gdk::RGBA, this_output: &str) {
     if let Some((sx, sy, sw, sh)) = current_rect_for(state, this_output) {
-        // Cut out the selected area.
-        cr.set_operator(cairo::Operator::Clear);
-        cr.rectangle(sx, sy, sw, sh);
-        cr.fill().ok();
-
         // Border around selection using outline color from CSS.
-        cr.set_operator(cairo::Operator::Over);
         cr.set_source_rgba(
             outline.red() as f64,
             outline.green() as f64,

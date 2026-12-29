@@ -284,12 +284,10 @@ fn push_titlebar(
         ))
     };
 
-    // Titlebar glass is Sanatana base00 (#0C0C0C) at 60% alpha. The blur
-    // element below it supplies the frosted wallpaper behind this tint.
-    let glass_color = [12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.60];
-    // Same pale on-surface tint as regular bar-button surfaces; the opacity
-    // follows the 12% resting, 17% hover, and 22% pressed fill contract.
-    let button_surface = [247.0 / 255.0, 241.0 / 255.0, 1.0];
+    // Stock --frame-bg and --on-surface (Sanatana base00 and base05).
+    // Glyph ink is base07, not the tint used by .bar-pill-std.
+    let glass_color = [12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.50];
+    let button_surface = [186.0 / 255.0, 182.0 / 255.0, 192.0 / 255.0];
     let ink = [247u8, 241, 255];
     let radius = state.client_radius(idx) * output_scale as f32;
 
@@ -408,7 +406,10 @@ fn push_titlebar(
                 button_radius,
                 button_color,
                 prog.0.clone(),
-            ),
+            )
+            .with_commit(smithay::backend::renderer::utils::CommitCounter::from(
+                alpha.to_bits() as usize,
+            )),
         ));
     }
     // The glass strip itself.
@@ -437,7 +438,7 @@ fn push_titlebar(
                     (strip.width, strip.height).into(),
                 ),
                 state.client_radius(idx),
-                state.config.blur_params,
+                crate::render::blur::BlurRenderElement::strip_params(state.config.blur_params),
                 output_scale.into(),
             )
             .with_corner_shape([

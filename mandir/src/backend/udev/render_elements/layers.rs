@@ -147,7 +147,13 @@ pub(super) fn push_layer_elements(
                         blur_id,
                         rect,
                         0.0,
-                        state.config.blur_params,
+                        if namespace == "mshell-frame" {
+                            crate::render::blur::BlurRenderElement::strip_params(
+                                state.config.blur_params,
+                            )
+                        } else {
+                            state.config.blur_params
+                        },
                         scale,
                     ),
                 ));

@@ -44,7 +44,8 @@ impl Default for FrameStyle {
             // border onto the strips whenever the CSS numbers were re-
             // resolved after startup.
             border_radius: 0.0,
-            background_rgba: (0.0, 0.0, 0.0, 1.0),
+            // Match --frame-bg even before GTK resolves the palette.
+            background_rgba: (12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.50),
             border_rgba: (1.0, 1.0, 1.0, 1.0),
             border_width: 0.0,
             left_thickness: 50.0,

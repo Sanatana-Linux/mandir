@@ -10,6 +10,23 @@
 use std::fs;
 use std::path::PathBuf;
 
+#[test]
+fn stock_layer_effects_keep_the_selector_clear_and_the_bars_blurred() {
+    let cfg = mandir_config::parse_config_str_with_defaults(
+        "",
+        Some(std::path::Path::new("config.conf")),
+    )
+    .unwrap();
+    let matches = |name: &str| {
+        cfg.layer_rules
+            .iter()
+            .filter(|rule| crate::state::matches_layer_name(rule, name))
+            .any(|rule| rule.no_blur)
+    };
+    assert!(matches("mshell-screenshot"));
+    assert!(cfg.blur_layer && !matches("mshell-frame"));
+}
+
 /// A fresh, unique temp dir (process id + nanos) so parallel test runs don't
 /// collide on the filesystem.
 fn unique_tmp(tag: &str) -> PathBuf {

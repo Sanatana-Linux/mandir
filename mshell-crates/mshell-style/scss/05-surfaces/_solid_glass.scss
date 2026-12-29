@@ -200,7 +200,7 @@ button.ok-button-error {
 // Frameless mode: bars and menus are standalone panes using the same glass.
 .frame-disabled {
   .bar:not(.islands) {
-    background-color: var(--sg-panel);
+    background-color: color-mix(in srgb, var(--frame-bg) var(--surface-opacity), transparent);
     border: none;
     box-shadow: inset 0 1px 0 var(--sg-rim),
       inset 0 0 0 1px var(--sg-inner),
