@@ -26,7 +26,6 @@ use crate::icons;
 use crate::seat::SeatState;
 
 const DIM_ALPHA: f64 = 0.55;
-const VIGNETTE_ALPHA: f64 = 0.35;
 
 // Palette over the dimmed wallpaper. Read once from the shell's matugen
 // output so the locker is tonally coherent with the rest of the desktop
@@ -35,7 +34,7 @@ const VIGNETTE_ALPHA: f64 = 0.35;
 #[derive(Clone, Copy)]
 pub struct Palette {
     pub bg: (f64, f64, f64),     // surface — solid fallback behind wallpaper
-    pub dim: (f64, f64, f64),    // surface-container-lowest — the wash + vignette
+    pub dim: (f64, f64, f64),    // surface-container-lowest — wallpaper wash
     pub text: (f64, f64, f64),   // on-surface — dominant clock + headings
     pub muted: (f64, f64, f64),  // on-surface-variant — secondary text recedes
     pub accent: (f64, f64, f64), // primary — the single accent (input focus)
@@ -46,14 +45,14 @@ pub struct Palette {
 
 impl Palette {
     const FALLBACK: Self = Self {
-        bg: (0.05, 0.05, 0.10),
-        dim: (0.03, 0.03, 0.06),
-        text: (0.96, 0.97, 0.98),
-        muted: (0.78, 0.80, 0.86),
-        accent: (0.96, 0.97, 0.98),
-        danger: (0.95, 0.45, 0.43),
-        card: (0.12, 0.12, 0.17),
-        field: (0.09, 0.09, 0.14),
+        bg: (12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0),
+        dim: (12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0),
+        text: (186.0 / 255.0, 182.0 / 255.0, 192.0 / 255.0),
+        muted: (139.0 / 255.0, 136.0 / 255.0, 143.0 / 255.0),
+        accent: (139.0 / 255.0, 136.0 / 255.0, 143.0 / 255.0),
+        danger: (252.0 / 255.0, 97.0 / 255.0, 141.0 / 255.0),
+        card: (28.0 / 255.0, 28.0 / 255.0, 28.0 / 255.0),
+        field: (28.0 / 255.0, 28.0 / 255.0, 28.0 / 255.0),
     };
 }
 
@@ -152,6 +151,34 @@ const GAP_ABOVE_STATUS: f64 = 16.0;
 // line, and the power chips. All of it used to float in the screen corners.
 const GAP_STATUS_FOOTER: f64 = 20.0;
 const FOOTER_GAP: f64 = 14.0;
+
+// Keep the lock card on the greeter's 1080p design scale. The same buckets
+// make the larger lock-screen card grow proportionally on high-resolution
+// outputs instead of becoming a small island in the middle of a 4K panel.
+const BASE_HEIGHT: f64 = 1080.0;
+const BASE_CARD_WIDTH: f64 = 452.0;
+const SCALE_PERCENTS: &[u32] = &[
+    70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 220, 250,
+];
+
+fn scale_percent(width: i32, height: i32) -> u32 {
+    let vertical = height.max(1) as f64 / BASE_HEIGHT;
+    let fit = width.max(1) as f64 * 0.9 / BASE_CARD_WIDTH;
+    let raw = vertical.min(fit).clamp(0.70, 2.50);
+    SCALE_PERCENTS
+        .iter()
+        .copied()
+        .min_by(|a, b| {
+            let da = (*a as f64 / 100.0 - raw).abs();
+            let db = (*b as f64 / 100.0 - raw).abs();
+            da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
+        })
+        .unwrap_or(100)
+}
+
+fn scale_factor(width: i32, height: i32) -> f64 {
+    scale_percent(width, height) as f64 / 100.0
+}
 
 // Compact password input — a slim capsule, not the old 720 px slab. Sized
 // to read as a single tidy field whatever the password length.
@@ -326,7 +353,7 @@ pub fn draw_lock_frame(
     let pal = palette();
 
     // The backdrop never changes while locked, but scaling a ~2K wallpaper to
-    // the output, then painting the wash and vignette, ran on every keystroke
+    // the output and painting its wash ran on every keystroke
     // and clock tick. Render it once per surface size and copy it in.
     if backdrop_cache
         .as_ref()
@@ -355,8 +382,12 @@ pub fn draw_lock_frame(
         )?
     };
     let cr = cairo::Context::new(&surface)?;
+    let scale = scale_factor(width, height);
+    cr.scale(scale, scale);
+    let layout_width = width as f64 / scale;
+    let layout_height = height as f64 / scale;
 
-    // 1–3. The backdrop, and — over a photograph only — the wash and vignette
+    // 1–3. The backdrop and — over a photograph only — the same flat wash
     //      that keep the auth column legible against it.
     //
     //      A flat colour gets neither. There is nothing behind a solid fill to
@@ -473,8 +504,8 @@ pub fn draw_lock_frame(
     let card_w = (inner_w + CARD_PAD_X * 2.0).max(CARD_MIN_W);
     let card_h = inner_h + CARD_PAD_Y * 2.0;
 
-    let cx = width as f64 / 2.0;
-    let card_top = ((height as f64 - card_h) / 2.0).max(24.0);
+    let cx = layout_width / 2.0;
+    let card_top = ((layout_height - card_h) / 2.0).max(24.0);
 
     // The shake moves the whole card, not just the field — mgreet shakes the
     // card. `ccx` is the content centre inside the shaken card.
@@ -720,7 +751,7 @@ pub fn draw_lock_frame(
 /// The card's meta line: `layout · weather · notifications · battery`, each
 /// piece gated by its `mlock.conf` toggle and by having something to show. What
 /// used to be four separate corner indicators, folded into one quiet row.
-/// The backdrop layer alone (wallpaper, wash, vignette, or a flat colour),
+/// The backdrop layer alone (wallpaper and wash, or a flat colour),
 /// in the same ARgb32 layout and stride as the shm buffer it is copied into.
 fn render_backdrop(
     width: i32,
@@ -739,7 +770,6 @@ fn render_backdrop(
                 paint_wallpaper_cover(&cr, image, width, height)?;
                 cr.set_source_rgba(pal.dim.0, pal.dim.1, pal.dim.2, DIM_ALPHA);
                 cr.paint().ok();
-                draw_vignette(&cr, width, height, pal.dim);
             }
             Some(crate::wallpaper::Backdrop::Solid(colour)) => {
                 cr.set_source_rgb(colour.0, colour.1, colour.2);
@@ -1060,19 +1090,6 @@ fn rounded_rect(cr: &cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64) {
     cr.close_path();
 }
 
-/// Radial fade that darkens the edges and draws the eye to the centre. Tinted
-/// with the palette's darkest surface, like the wash it sits on.
-fn draw_vignette(cr: &cairo::Context, w: i32, h: i32, tint: (f64, f64, f64)) {
-    let cx = w as f64 / 2.0;
-    let cy = h as f64 / 2.0;
-    let radius = (cx * cx + cy * cy).sqrt();
-    let pat = cairo::RadialGradient::new(cx, cy, radius * 0.5, cx, cy, radius);
-    pat.add_color_stop_rgba(0.0, tint.0, tint.1, tint.2, 0.0);
-    pat.add_color_stop_rgba(1.0, tint.0, tint.1, tint.2, VIGNETTE_ALPHA);
-    cr.set_source(&pat).ok();
-    cr.paint().ok();
-}
-
 fn draw_avatar(
     cr: &cairo::Context,
     cx: f64,
@@ -1167,7 +1184,9 @@ fn paint_wallpaper_cover(
 
 #[cfg(test)]
 mod tests {
-    use super::{Palette, css_token, gtk_font_name, palette_from_css, render_backdrop};
+    use super::{
+        Palette, css_token, gtk_font_name, palette_from_css, render_backdrop, scale_percent,
+    };
 
     /// The shape mshell writes: a `:root` block of Material 3 tokens.
     const CSS: &str = "\
@@ -1237,6 +1256,14 @@ mod tests {
         assert_eq!(pal.bg, rgb(0x1b1e2b));
         assert_eq!(pal.text, Palette::FALLBACK.text);
         assert_eq!(pal.danger, Palette::FALLBACK.danger);
+    }
+
+    #[test]
+    fn layout_scale_uses_the_greeters_resolution_buckets() {
+        assert_eq!(scale_percent(1920, 1080), 100);
+        assert_eq!(scale_percent(2560, 1600), 150);
+        assert_eq!(scale_percent(3840, 2160), 200);
+        assert_eq!(scale_percent(1280, 720), 70);
     }
 
     #[test]
