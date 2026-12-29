@@ -87,15 +87,10 @@ impl Default for Bars {
                 // Workspace indicator + taskbar in one centred row (awesome's
                 // taglist with clients), replacing the dock and the tag pills.
                 center_widgets: vec![BarWidget::Taskbar],
-                // The cat sits on the bottom bar between the "..." drawer
-                // trigger and the clock (Mdash), where it is always visible
-                // and purely decorative (clicks do nothing).
-                right_widgets: vec![
-                    BarWidget::HiddenBar,
-                    BarWidget::Separator,
-                    BarWidget::Catwalk,
-                    BarWidget::Mdash,
-                ],
+                // Keep the bottom bar's right side focused on the applet
+                // drawer and clock; the CPU dashboard above already exposes
+                // load levels directly.
+                right_widgets: vec![BarWidget::HiddenBar, BarWidget::Separator, BarWidget::Mdash],
                 hidden_widgets: vec![
                     BarWidget::Notifications,
                     BarWidget::Bluetooth,
@@ -983,6 +978,23 @@ impl VerticalMenuExpansion {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn catwalk_is_not_in_the_default_bar() {
+        let bars = Bars::default();
+        assert!(
+            !bars
+                .top_bar
+                .left_widgets
+                .iter()
+                .chain(&bars.top_bar.center_widgets)
+                .chain(&bars.top_bar.right_widgets)
+                .chain(&bars.bottom_bar.left_widgets)
+                .chain(&bars.bottom_bar.center_widgets)
+                .chain(&bars.bottom_bar.right_widgets)
+                .any(|widget| *widget == BarWidget::Catwalk)
+        );
+    }
 
     #[test]
     fn wallpaper_pill_defaults_keep_the_old_click() {
