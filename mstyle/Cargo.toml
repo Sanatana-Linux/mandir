@@ -1,0 +1,15 @@
+[package]
+name = "mstyle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Shared GTK-compatible Solid Glass style foundation."
+repository.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[build-dependencies]
+grass.workspace = true
+
+[lints]
+workspace = true

@@ -4408,6 +4408,7 @@ dependencies = [
  "mshell-cache",
  "mshell-config",
  "mshell-theme",
+ "mstyle",
  "notify",
  "reactive_graph",
  "reactive_stores",
@@ -4539,6 +4540,13 @@ dependencies = [
  "anyhow",
  "mshell-ipc",
  "tokio",
+]
+
+[[package]]
+name = "mstyle"
+version = "5.7.0"
+dependencies = [
+ "grass",
 ]
 
 [[package]]

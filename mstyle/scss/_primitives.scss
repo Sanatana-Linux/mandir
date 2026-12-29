@@ -1,0 +1,50 @@
+.mstyle-root .mstyle-button {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-surface);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--mstyle-control-radius);
+  padding: var(--mstyle-space-1) var(--mstyle-space-3);
+}
+.mstyle-root .mstyle-button:hover,
+.mstyle-root .mstyle-field:hover { border-color: var(--mstyle-accent); }
+.mstyle-root .mstyle-button:active { background-color: var(--mstyle-raised); }
+.mstyle-root .mstyle-button.accent {
+  color: var(--mstyle-accent-ink);
+  background-color: var(--mstyle-accent);
+}
+.mstyle-root .mstyle-button:focus-visible,
+.mstyle-root .mstyle-field:focus-visible {
+  outline: 2px solid var(--mstyle-accent);
+  outline-offset: 2px;
+}
+.mstyle-root .mstyle-button:disabled,
+.mstyle-root .mstyle-field:disabled { opacity: 0.55; }
+.mstyle-root .mstyle-surface {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-surface);
+  border: 1px solid var(--mstyle-border);
+   border-radius: var(--mstyle-card-radius);
+   padding: var(--mstyle-space-3);
+}
+.mstyle-root .mstyle-field {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-canvas);
+  border: 1px solid var(--mstyle-border);
+  border-radius: var(--mstyle-control-radius);
+  padding: var(--mstyle-space-1) var(--mstyle-space-2);
+}
+.mstyle-root .mstyle-badge { color: var(--mstyle-ink); background-color: var(--mstyle-raised); border-radius: var(--mstyle-pill-radius); padding: 2px var(--mstyle-space-2); }
+.mstyle-root .mstyle-badge.success {
+  color: var(--mstyle-success-ink);
+  background-color: var(--mstyle-success);
+}
+.mstyle-root .mstyle-badge.warning {
+  color: var(--mstyle-warning-ink);
+  background-color: var(--mstyle-warning);
+}
+.mstyle-root .mstyle-badge.danger {
+  color: var(--mstyle-danger-ink);
+  background-color: var(--mstyle-danger);
+}
+.mstyle-root .mstyle-progress trough { background-color: var(--mstyle-surface); border-radius: var(--mstyle-pill-radius); }
+.mstyle-root .mstyle-progress progress { background-color: var(--mstyle-accent); border-radius: var(--mstyle-pill-radius); }

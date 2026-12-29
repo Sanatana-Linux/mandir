@@ -15,8 +15,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-scss_styled="mshell-crates/mshell-style/scss/03-primitives mshell-crates/mshell-style/scss/04-components"
-scss_all="mshell-crates/mshell-style/scss"
+scss_styled="mshell-crates/mshell-style/scss/03-primitives mshell-crates/mshell-style/scss/04-components mstyle/scss/_primitives.scss"
+scss_all="mshell-crates/mshell-style/scss mstyle/scss"
 fail=0
 # L10–L12 skip test-only items (cfg(test) modules/fns, #[test] fns) exactly
 # the way panic-ratchet.sh does: just the item's span, never the rest of the file.

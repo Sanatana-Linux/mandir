@@ -12,6 +12,7 @@ build = "build.rs"
 grass.workspace = true
 
 [dependencies]
+mstyle = { path = "../../mstyle" }
 mandir-fs.workspace = true
 anyhow.workspace = true
 mshell-cache.workspace = true
