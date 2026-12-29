@@ -116,12 +116,11 @@ fn matching_namespace_with_animations_on_queues_entry() {
 
 #[test]
 fn layer_animations_off_in_config_skips_queueing() {
-    // Default Config has `layer_animations = false`. Even though
-    // a layer surface gets created and mapped, no entry should
-    // land in layer_animations. This pins the condition order so
-    // a future "always animate layer surfaces" change doesn't
-    // sneak past review.
+    // Disabling animations explicitly must skip queueing, independent of
+    // the product default. This pins the condition order so a future
+    // "always animate layer surfaces" change doesn't sneak past review.
     let mut fx = Fixture::new();
+    fx.server.state.config.layer_animations = false;
     fx.add_output("HEADLESS-1", (1920, 1080));
     let id = fx.add_client();
 
@@ -132,7 +131,7 @@ fn layer_animations_off_in_config_skips_queueing() {
 
     assert!(
         fx.server.state.layer_animations.is_empty(),
-        "default config has layer_animations = false; no entry should queue",
+        "layer_animations = false; no entry should queue",
     );
     // But the layer DID still map — animation toggle is orthogonal.
     let output = fx.server.state.monitors[0].output.clone();
