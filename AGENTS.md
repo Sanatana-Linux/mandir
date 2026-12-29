@@ -69,6 +69,12 @@ Commands below run inside the dev shell when needed: `nix develop --command <cmd
   step. CI cache builds and the `/etc/nixos` flake pin resolve revisions on the
   remote.
 
+- **After each Mandir push, sync the parent flake and watch remote builds.**
+  Update `/etc/nixos`'s `external/mandir` submodule pointer and `flake.lock` to
+  the pushed Mandir revision, then commit and push the parent change. Start a
+  watcher for Mandir CI and Cachix and report their completion or failure;
+  never switch/restart the system unless the user explicitly asks.
+
 - **Baked-in defaults are authoritative.** User preferences and setup values
   must live in tracked project defaults, examples, or fixtures—not be read from
   `/home/tlh/.config/mandir` to guide workspace changes. Never write workspace
