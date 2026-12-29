@@ -229,6 +229,7 @@ jobs:
   nix:
     name: Nix package and module checks
     runs-on: ubuntu-latest
+    needs: [check, debian, machete, msrv, deny]
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -239,10 +240,19 @@ jobs:
           echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
           mkdir -p "$HOME/.config/nix"
           printf '%s\n' 'experimental-features = nix-command flakes' > "$HOME/.config/nix/nix.conf"
+      - name: Set up Cachix
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: cachix/cachix-action@v15
+        with:
+          name: sanatana
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - name: Flake checks (including NixOS module)
         run: nix flake check
-      - name: Build the packaged binaries
-        run: nix build
+      - name: Build and cache Mandir
+        run: nix build .#mandir --print-build-logs
+      - name: Push Mandir closure to Cachix
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: cachix push sanatana "$(readlink -f result)"
 
   # install.sh's Debian path on a current Debian: its apt list must carry
   # every -dev package the build needs (pkg-config probes and the -sys build
