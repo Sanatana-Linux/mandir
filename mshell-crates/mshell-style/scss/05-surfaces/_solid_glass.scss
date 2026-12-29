@@ -19,9 +19,9 @@
   // from the active palette (Sanatana by default, Material You only when
   // explicitly chosen); alpha is the Solid Glass material.
   --sg-page:      var(--surface);
-  --sg-panel:     var(--surface-container);
+  --sg-panel:     color-mix(in srgb, var(--surface-container) 86%, transparent);
   --sg-card:      var(--surface-container-high);
-  --sg-popover:   var(--surface);
+  --sg-popover:   color-mix(in srgb, var(--surface) 88%, transparent);
   --sg-sidebar:   var(--surface-container-low);
 
   // Finish

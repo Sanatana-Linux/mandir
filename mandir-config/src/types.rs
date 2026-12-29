@@ -1453,8 +1453,8 @@ impl Default for Config {
             ]),
             shadowscolor: Rgba([0.0, 0.0, 0.0, 1.0]),
 
-            blur: false,
-            blur_layer: false,
+            blur: true,
+            blur_layer: true,
             blur_optimized: false,
             border_radius: 0,
             border_radius_corners: None,

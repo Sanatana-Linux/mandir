@@ -412,7 +412,7 @@ fn push_titlebar(
             0.0,
         ]),
     ));
-    if !client.no_blur && crate::render::blur::shader(renderer).is_some() {
+    if state.config.blur && !client.no_blur && crate::render::blur::shader(renderer).is_some() {
         let strip = layout.strip;
         elements.push(MandirRenderElement::Blur(
             crate::render::blur::BlurRenderElement::new(
