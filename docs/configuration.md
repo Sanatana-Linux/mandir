@@ -138,8 +138,8 @@ mandir ships **11 layouts** — 9 partition-style tiling algorithms plus **float
 
 ```ini
 default_layout = mstab             # any tag without a tagrule uses this
-# What `switch_layout` cycles through, in order:
-# Unset = every LayoutId::all_tileable() layout; set a subset to restrict
+# The shipped `switch_layout` order starts with mstab, then visits every layout.
+# Set a comma-separated list to restrict or reorder that cycle:
 #circle_layout  = scroller, tile, center_tile, grid, deck, monocle, dwindle
 ```
 

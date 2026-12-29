@@ -192,6 +192,11 @@ fn empty_config_uses_the_project_mstab_layout_default() {
     // shipped behavior must not depend on an active ~/.config/mandir value.
     let cfg = parse_config_str_with_defaults("", None).unwrap();
     assert_eq!(cfg.default_layout, "mstab");
+    assert_eq!(
+        cfg.circle_layouts.first().map(String::as_str),
+        Some("mstab")
+    );
+    assert_eq!(cfg.circle_layouts.len(), 27);
 }
 
 #[test]
