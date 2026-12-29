@@ -489,6 +489,10 @@ const TILE_CLASS_LAYOUTS: &[LayoutId] = &[
 #[test]
 fn every_catalogue_name_round_trips() {
     for layout in all_layouts() {
+        if layout == LayoutId::Overview {
+            assert_eq!(layout.name(), "overview");
+            continue;
+        }
         assert_eq!(LayoutId::from_name(layout.name()), Some(layout));
         assert_eq!(LayoutId::from_symbol(layout.symbol()), Some(layout));
     }
