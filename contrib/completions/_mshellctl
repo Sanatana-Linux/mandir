@@ -178,12 +178,6 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
-(privacy)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (bluetooth)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -293,12 +287,6 @@ _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
 (podman)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
-(host-monitor)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
 '--help[Print help]' \
@@ -533,10 +521,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(privacy)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (bluetooth)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -610,10 +594,6 @@ _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
 (podman)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(host-monitor)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -3532,10 +3512,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(privacy)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (bluetooth)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -3609,10 +3585,6 @@ _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
 (podman)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(host-monitor)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -5978,7 +5950,6 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'screenshot:Toggle the screenshot menu' \
 'wallpaper:Toggle the wallpaper menu' \
 'ufw:Toggle the UFW firewall menu' \
-'privacy:Toggle the Privacy menu (mic / camera / screen-share access log)' \
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
@@ -5998,7 +5969,6 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
 'dns:Toggle the DNS menu (Blocky + resolver presets)' \
 'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
-'host-monitor:Toggle the Host Monitor menu (pinged hosts\: up / down, latency)' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
 'ip:Toggle the Public IP menu' \
@@ -6085,11 +6055,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__flatpak-background_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu flatpak-background commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__host-monitor_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__host-monitor_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu host-monitor commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__ip_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__ip_commands() {
     local commands; commands=()
@@ -6174,11 +6139,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__podman_commands() {
 _mshellctl__subcmd__help__subcmd__menu__subcmd__power_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu power commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__privacy_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__privacy_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu privacy commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__qr_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__qr_commands() {
@@ -7197,7 +7157,6 @@ _mshellctl__subcmd__menu_commands() {
 'screenshot:Toggle the screenshot menu' \
 'wallpaper:Toggle the wallpaper menu' \
 'ufw:Toggle the UFW firewall menu' \
-'privacy:Toggle the Privacy menu (mic / camera / screen-share access log)' \
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
@@ -7217,7 +7176,6 @@ _mshellctl__subcmd__menu_commands() {
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
 'dns:Toggle the DNS menu (Blocky + resolver presets)' \
 'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
-'host-monitor:Toggle the Host Monitor menu (pinged hosts\: up / down, latency)' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
 'ip:Toggle the Public IP menu' \
@@ -7315,7 +7273,6 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'screenshot:Toggle the screenshot menu' \
 'wallpaper:Toggle the wallpaper menu' \
 'ufw:Toggle the UFW firewall menu' \
-'privacy:Toggle the Privacy menu (mic / camera / screen-share access log)' \
 'bluetooth:Toggle the Bluetooth menu (connect/disconnect/scan/pair)' \
 'cpu-dashboard:Toggle the CPU Dashboard menu (CPU, temp, RAM, load)' \
 'audio-dashboard:Toggle the Audio Dashboard menu (output + input mixer)' \
@@ -7335,7 +7292,6 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
 'dns:Toggle the DNS menu (Blocky + resolver presets)' \
 'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
-'host-monitor:Toggle the Host Monitor menu (pinged hosts\: up / down, latency)' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
 'ip:Toggle the Public IP menu' \
@@ -7428,11 +7384,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__help_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help help commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__host-monitor_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__host-monitor_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help host-monitor commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__ip_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__ip_commands() {
     local commands; commands=()
@@ -7517,11 +7468,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__podman_commands() {
 _mshellctl__subcmd__menu__subcmd__help__subcmd__power_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help power commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__privacy_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__privacy_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help privacy commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__qr_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__qr_commands() {
@@ -7618,11 +7564,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__wallpaper_commands() {
 _mshellctl__subcmd__menu__subcmd__help__subcmd__weather_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help weather commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__host-monitor_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__host-monitor_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu host-monitor commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__ip_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__ip_commands() {
@@ -7745,11 +7686,6 @@ _mshellctl__subcmd__menu__subcmd__podman_commands() {
 _mshellctl__subcmd__menu__subcmd__power_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu power commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__privacy_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__privacy_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu privacy commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__qr_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__qr_commands() {
