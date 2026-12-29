@@ -120,6 +120,7 @@ pub(crate) fn load_sections() -> Vec<Section> {
 }
 
 /// [`load_sections`] for the config at `path` (testable seam).
+#[cfg(test)]
 fn load_sections_from(path: &Path) -> Vec<Section> {
     load_sections_from_impl(path, false)
 }
