@@ -11,9 +11,39 @@ pub fn set_network_icon(image: &gtk::Image) {
     let Some(network) = network_service() else {
         return;
     };
-    let primary = network.primary.get();
 
-    match primary {
+    let wifi = network.wifi.get();
+    let wired = network.wired.get();
+    let wifi_connected = wifi.as_ref().is_some_and(|wifi| {
+        wifi.enabled.get() && wifi.connectivity.get() == NetworkStatus::Connected
+    });
+    let wired_connected = wired
+        .as_ref()
+        .is_some_and(|wired| wired.connectivity.get() == NetworkStatus::Connected);
+
+    match connected_icon_link(wifi_connected, wired_connected) {
+        Some(ConnectedIconLink::Wifi) => {
+            if let Some(icon) = wifi.as_ref().and_then(|wifi| {
+                if wifi.enabled.get() {
+                    wifi.strength.get().map(get_wifi_icon_for_strength)
+                } else {
+                    None
+                }
+            }) {
+                image.set_icon_name(Some(icon));
+            } else {
+                image.set_icon_name(Some("network-wireless-signal-none-symbolic"));
+            }
+            return;
+        }
+        Some(ConnectedIconLink::Wired) => {
+            image.set_icon_name(Some("network-wired-symbolic"));
+            return;
+        }
+        None => {}
+    }
+
+    match network.primary.get() {
         ConnectionType::Wired => {
             if let Some(icon) = get_wired_icon(&network) {
                 image.set_icon_name(Some(icon));
@@ -37,6 +67,22 @@ pub fn set_network_icon(image: &gtk::Image) {
                 image.set_icon_name(Some("network-wireless-no-route-symbolic"));
             }
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ConnectedIconLink {
+    Wifi,
+    Wired,
+}
+
+fn connected_icon_link(wifi_connected: bool, wired_connected: bool) -> Option<ConnectedIconLink> {
+    if wifi_connected {
+        Some(ConnectedIconLink::Wifi)
+    } else if wired_connected {
+        Some(ConnectedIconLink::Wired)
+    } else {
+        None
     }
 }
 
@@ -342,5 +388,31 @@ pub fn active_network_label() -> Option<String> {
         Some("Wi-Fi".to_string())
     } else {
         Some(format!("Wi-Fi: {ssid}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ConnectedIconLink, connected_icon_link};
+
+    #[test]
+    fn connected_wifi_icon_takes_precedence_over_wired() {
+        assert_eq!(
+            connected_icon_link(true, true),
+            Some(ConnectedIconLink::Wifi)
+        );
+    }
+
+    #[test]
+    fn wired_icon_is_used_when_wifi_is_not_connected() {
+        assert_eq!(
+            connected_icon_link(false, true),
+            Some(ConnectedIconLink::Wired)
+        );
+    }
+
+    #[test]
+    fn no_connected_link_has_no_connected_icon_preference() {
+        assert_eq!(connected_icon_link(false, false), None);
     }
 }

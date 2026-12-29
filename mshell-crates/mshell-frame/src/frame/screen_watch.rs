@@ -1,8 +1,7 @@
 //! PipeWire screencast detection used by the independent auto-DND feature.
 
 use std::collections::BTreeMap;
-use std::sync::LazyLock;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
 use tokio::io::AsyncReadExt;
@@ -119,11 +118,11 @@ pub(super) mod screen_watch {
     static APPS: Mutex<Vec<String>> = Mutex::new(Vec::new());
     const RESTART_DELAY: Duration = Duration::from_secs(5);
 
-    pub(super) fn apps() -> Vec<String> {
+    pub(in crate::frame) fn apps() -> Vec<String> {
         APPS.lock().map(|apps| apps.clone()).unwrap_or_default()
     }
 
-    pub(super) fn set_wanted_by_auto_dnd(wanted: bool) {
+    pub(in crate::frame) fn set_wanted_by_auto_dnd(wanted: bool) {
         if WANTED.swap(wanted, Ordering::SeqCst) != wanted {
             WANTED_CHANGED.notify_one();
         }
