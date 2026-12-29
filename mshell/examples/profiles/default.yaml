@@ -98,12 +98,10 @@ bars:
     center_widgets:
     - MandirDock
     right_widgets:
-    - HiddenBar
+    - Tray
     - Separator
     - Mdash
     hidden_widgets:
-    - Privacy
-    - Tray
     - Countdown
     - RecordingIndicator
 # ── Wallpaper ───────────────────────────────────────────────────────────

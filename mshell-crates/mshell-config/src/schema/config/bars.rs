@@ -83,15 +83,10 @@ impl Default for Bars {
                 // Workspace indicator + taskbar in one centred row (awesome's
                 // taglist with clients), replacing the dock and the tag pills.
                 center_widgets: vec![BarWidget::Taskbar],
-                // Keep the bottom bar's right side focused on the applet
-                // drawer for less frequently used items and the clock.
-                right_widgets: vec![BarWidget::HiddenBar, BarWidget::Separator, BarWidget::Mdash],
-                hidden_widgets: vec![
-                    BarWidget::Privacy,
-                    BarWidget::Tray,
-                    BarWidget::Countdown,
-                    BarWidget::RecordingIndicator,
-                ],
+                // The tray component hides itself while it has no items, so
+                // the clock stays unobstructed unless a legacy tray applet exists.
+                right_widgets: vec![BarWidget::Tray, BarWidget::Separator, BarWidget::Mdash],
+                hidden_widgets: vec![BarWidget::Countdown, BarWidget::RecordingIndicator],
             },
             islands: false,
             slide_duration_ms: default_bar_slide_ms(),
@@ -971,18 +966,16 @@ mod tests {
     #[test]
     fn catwalk_is_not_in_the_default_bar() {
         let bars = Bars::default();
-        assert!(
-            !bars
-                .top_bar
-                .left_widgets
-                .iter()
-                .chain(&bars.top_bar.center_widgets)
-                .chain(&bars.top_bar.right_widgets)
-                .chain(&bars.bottom_bar.left_widgets)
-                .chain(&bars.bottom_bar.center_widgets)
-                .chain(&bars.bottom_bar.right_widgets)
-                .any(|widget| *widget == BarWidget::Catwalk)
-        );
+        assert!(!bars
+            .top_bar
+            .left_widgets
+            .iter()
+            .chain(&bars.top_bar.center_widgets)
+            .chain(&bars.top_bar.right_widgets)
+            .chain(&bars.bottom_bar.left_widgets)
+            .chain(&bars.bottom_bar.center_widgets)
+            .chain(&bars.bottom_bar.right_widgets)
+            .any(|widget| *widget == BarWidget::Catwalk));
     }
 
     #[test]
@@ -1005,6 +998,41 @@ mod tests {
             assert!(bars.top_bar.hidden_widgets.contains(&widget));
             assert!(!bars.bottom_bar.hidden_widgets.contains(&widget));
         }
+    }
+
+    #[test]
+    fn applets_in_each_bar_section_are_separated() {
+        let bars = Bars::default();
+        let sections = [
+            &bars.top_bar.left_widgets,
+            &bars.top_bar.center_widgets,
+            &bars.top_bar.right_widgets,
+            &bars.bottom_bar.left_widgets,
+            &bars.bottom_bar.center_widgets,
+            &bars.bottom_bar.right_widgets,
+        ];
+        for section in sections {
+            assert!(
+                !section.windows(2).any(|pair| {
+                    pair[0] != BarWidget::Separator && pair[1] != BarWidget::Separator
+                }),
+                "every neighboring pair of applets needs a separator: {section:?}",
+            );
+        }
+    }
+
+    #[test]
+    fn bottom_bar_uses_conditional_tray_instead_of_hidden_drawer() {
+        let bars = Bars::default();
+        assert_eq!(
+            bars.bottom_bar.right_widgets,
+            [BarWidget::Tray, BarWidget::Separator, BarWidget::Mdash]
+        );
+        assert!(!bars.bottom_bar.hidden_widgets.contains(&BarWidget::Tray));
+        assert!(!bars
+            .bottom_bar
+            .right_widgets
+            .contains(&BarWidget::HiddenBar));
     }
 
     #[test]

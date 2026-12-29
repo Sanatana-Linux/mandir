@@ -72,12 +72,10 @@ bars:
     center_widgets:
     - Taskbar
     right_widgets:
-    - HiddenBar
+    - Tray
     - Separator
     - Mdash
     hidden_widgets:
-    - Privacy
-    - Tray
     - Countdown
     - RecordingIndicator
 menus:

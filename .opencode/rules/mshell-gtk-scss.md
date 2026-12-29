@@ -12,6 +12,7 @@ Project-specific rules for the GTK4/Relm4 shell (`mshell`, `mshell-crates/*`) an
 - Layer-shell bars are separate top/bottom strip layer surfaces (`mshell-crates/mshell-frame/src/frame/strips.rs`) plus a `frame_spacer` surface that owns the work-area exclusive zone. Auto-hidden bars float over windows and reserve zero space; only bars pinned/always-visible (`revealed`) reserve height (`BarOutput::ReserveHeight { reserve, band, full }`).
 - Hidden bar strips collapse to a 1px edge hover box on purpose. With `blur_layer = 1`, the compositor blurs under every non-opaque layer surface; a full-height transparent strip would paint a blurred band over the wallpaper/windows. Do not restore the constant full-height strip surface.
 - Each monitor has its own frame/bars/tags/layout. "All bars" verbs (`bar reveal-all/hide-all/toggle-all`) must iterate every window group's frame; don't resolve only the focused monitor.
+- In every bar section (`left_widgets`, `center_widgets`, `right_widgets`), place a `Separator` between every pair of applets. Apply this to both bars and all shipped profiles; never leave two applets adjacent in the same section.
 - GPU layer surfaces: changing opacity/visibility of a GTK window changes whether the compositor's layer blur applies. Verify pixel output, not just screenshot eyeballing.
 
 ## SCSS and Styling
