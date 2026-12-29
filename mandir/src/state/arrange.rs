@@ -728,7 +728,7 @@ impl MandirState {
         }
 
         // Collect windows to show/hide (avoid borrow conflict during space ops)
-        let visible: Vec<(Window, Rect, Rect)> = self
+        let visible: Vec<_> = self
             .clients
             .iter()
             .filter(|c| visible_in_pass(c))
@@ -738,10 +738,12 @@ impl MandirState {
                 } else {
                     c.geom
                 };
+                let content = c.content_rect(&self.config);
                 (
                     c.window.clone(),
-                    c.content_rect(&self.config),
+                    content,
                     c.content_rect_for(configure_geom, &self.config),
+                    content.y > c.geom.y,
                 )
             })
             .collect();
@@ -757,10 +759,10 @@ impl MandirState {
             self.space.unmap_elem(&w);
         }
 
-        for (window, geom, configure_geom) in visible {
+        for (window, geom, configure_geom, has_titlebar) in visible {
             self.space
                 .map_element(window.clone(), (geom.x, geom.y), false);
-            configure_arranged_window(&window, geom, configure_geom);
+            configure_arranged_window(&window, geom, configure_geom, has_titlebar);
         }
         Some(repaint_outputs)
     }
@@ -1280,12 +1282,10 @@ impl MandirState {
     /// from `arrange_monitor`'s visible-window loop; only fires once the
     /// initial configure has gone out.
     fn configure_window_size(&mut self, client_idx: usize, geom: Rect) {
-        let geom = self.clients[client_idx].content_rect_for(geom, &self.config);
+        let content = self.clients[client_idx].content_rect_for(geom, &self.config);
         let window = self.clients[client_idx].window.clone();
         if let WindowSurface::Wayland(toplevel) = window.underlying_surface() {
-            toplevel.with_pending_state(|state| {
-                state.size = Some(Size::from((geom.width, geom.height)));
-            });
+            set_content_geometry(toplevel, content, content.y > geom.y);
             let initial_sent = with_states(toplevel.wl_surface(), |states| {
                 states
                     .data_map
@@ -1368,19 +1368,36 @@ impl MandirState {
     }
 }
 
+/// A square clip cannot restore pixels a client rounded away. Tell
+/// GTK browsers the upper edge abuts chrome, even on floating windows.
+fn set_content_geometry(toplevel: &ToplevelSurface, content: Rect, has_titlebar: bool) {
+    use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State;
+    toplevel.with_pending_state(|state| {
+        state.size = Some(Size::from((content.width, content.height)));
+        if has_titlebar {
+            state.states.set(State::TiledTop);
+        } else {
+            state.states.unset(State::TiledTop);
+        }
+    });
+}
+
 /// Tell a just-mapped window its arranged size (Wayland: pending
 /// configure, sent once the initial configure is out) or its absolute
 /// rect (X11, so its popups anchor to where it actually is).
-fn configure_arranged_window(window: &Window, geom: Rect, configure_geom: Rect) {
+fn configure_arranged_window(
+    window: &Window,
+    geom: Rect,
+    configure_geom: Rect,
+    has_titlebar: bool,
+) {
     if let WindowSurface::Wayland(toplevel) = window.underlying_surface() {
         tracing::debug!(
             "arrange: setting toplevel size {}x{}",
             configure_geom.width,
             configure_geom.height
         );
-        toplevel.with_pending_state(|state| {
-            state.size = Some(Size::from((configure_geom.width, configure_geom.height)));
-        });
+        set_content_geometry(toplevel, configure_geom, has_titlebar);
         // Only send the configure if the initial configure has already
         // gone out. The initial configure must be sent during the first
         // commit (see CompositorHandler::commit).

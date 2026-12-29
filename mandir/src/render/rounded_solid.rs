@@ -220,7 +220,8 @@ uniform float alpha;
 varying vec2 v_coords;
 
 float rounded_box_sdf(vec2 p, vec2 b, vec4 radii) {
-    float r = p.y > 0.0
+    // v_coords starts at the top left, as in rounded_border.
+    float r = p.y < 0.0
         ? (p.x < 0.0 ? radii.x : radii.y)
         : (p.x > 0.0 ? radii.z : radii.w);
     vec2 q = abs(p) - b + vec2(r);

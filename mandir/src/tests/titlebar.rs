@@ -28,6 +28,23 @@ fn click_control(fx: &mut Fixture, kind: TitlebarButtonKind) {
 }
 
 #[test]
+fn pyrefox_gets_a_joined_top_edge_only_while_chrome_is_present() {
+    use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State;
+    let mut fx = fixture();
+    let state = &mut fx.server.state;
+    state.clients[0].app_id = "pyrefox".into();
+    for height in [32, 0, 32] {
+        state.config.titlebar_height = height;
+        state.arrange_all();
+        let top = state.clients[0].window.toplevel().unwrap();
+        top.with_pending_state(|s| {
+            assert_eq!(s.states.contains(State::TiledTop), height > 0);
+            assert!(!s.states.contains(State::TiledBottom));
+        });
+    }
+}
+
+#[test]
 fn surface_is_mapped_below_chrome_and_fullscreen_has_no_reservation() {
     let mut fx = fixture();
     let c = &fx.server.state.clients[0];

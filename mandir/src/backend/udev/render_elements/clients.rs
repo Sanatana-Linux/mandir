@@ -695,8 +695,14 @@ pub(super) fn push_client_elements(
         // unmodified, so we want the clip to track `c.geom` too,
         // which is what skipping the intersection during a snapshot
         // achieves.
-        let clip_geometry = client.map(|client| {
-            let content = client.content_rect(&state.config);
+        let content_rect = client.map(|c| c.content_rect(&state.config));
+        let content_corners = crate::render::titlebar::content_corner_shape(
+            state.corner_shape(),
+            client
+                .zip(content_rect)
+                .map_or(0, |(c, rect)| rect.y - c.geom.y),
+        );
+        let clip_geometry = client.zip(content_rect).map(|(client, content)| {
             let actual = client.window.geometry().size;
             // `snapshot_pending` mirrors the same gate used in
             // border::refresh — the clip and the border have to
@@ -982,7 +988,7 @@ pub(super) fn push_client_elements(
                                     radius,
                                     clipped_surface_program.clone(),
                                 )
-                                .with_corner_shape(state.corner_shape())
+                                .with_corner_shape(content_corners)
                                 .with_fade(
                                     state.config.animation_fade_in,
                                     state.config.fadein_begin_opacity,
@@ -1088,7 +1094,7 @@ pub(super) fn push_client_elements(
                             radius,
                             resize_program,
                         )
-                        .with_corner_shape(state.corner_shape()),
+                        .with_corner_shape(content_corners),
                     ));
                     let _ = snapshot.source_size; // for clarity
                     snapshot_active = true;
@@ -1139,19 +1145,7 @@ pub(super) fn push_client_elements(
                                     radius,
                                     program.clone(),
                                 )
-                                .with_corner_shape(
-                                    crate::render::titlebar::content_corner_shape(
-                                        state.corner_shape(),
-                                        client.map_or(0, |client| {
-                                            crate::render::titlebar::effective_height(
-                                                state.config.titlebar_height as i32,
-                                                client.is_fullscreen,
-                                                &client.app_id,
-                                                &client.title,
-                                            )
-                                        }),
-                                    ),
-                                ),
+                                .with_corner_shape(content_corners),
                             ));
                             continue;
                         }
@@ -1206,17 +1200,7 @@ pub(super) fn push_client_elements(
                                     state.config.blur_params,
                                     scale,
                                 )
-                                .with_corner_shape(
-                                    crate::render::titlebar::content_corner_shape(
-                                        state.corner_shape(),
-                                        crate::render::titlebar::effective_height(
-                                            state.config.titlebar_height as i32,
-                                            client.is_fullscreen,
-                                            &client.app_id,
-                                            &client.title,
-                                        ),
-                                    ),
-                                ),
+                                .with_corner_shape(content_corners),
                             ));
                         }
                     }
@@ -1314,7 +1298,7 @@ pub(super) fn push_client_elements(
                                     radius,
                                     program.clone(),
                                 )
-                                .with_corner_shape(state.corner_shape()),
+                                .with_corner_shape(content_corners),
                             ));
                             continue;
                         }

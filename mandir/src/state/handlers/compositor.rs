@@ -319,6 +319,23 @@ impl CompositorHandler for MandirState {
                             .unwrap_or(false)
                     });
                     if !initial_sent {
+                        // First visible buffer may commit before
+                        // arrange_monitor_layout gets a chance to send a
+                        // sized configure. Tell the client now that its top
+                        // edge joins compositor-provided titlebar chrome.
+                        if let Some(idx) = committed_client_idx {
+                            let client = &self.clients[idx];
+                            let content = client.content_rect(&self.config);
+                            let has_titlebar = content.y > client.geom.y;
+                            toplevel.with_pending_state(|state| {
+                                state.size = Some(Size::from((content.width, content.height)));
+                                if has_titlebar {
+                                    state.states.set(
+                                        smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::TiledTop,
+                                    );
+                                }
+                            });
+                        }
                         tracing::debug!("sending initial configure for toplevel");
                         toplevel.send_configure();
                     } else {

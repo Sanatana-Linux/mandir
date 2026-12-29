@@ -362,7 +362,7 @@ mod gpu_tests {
 
     const SIZE: i32 = 64;
 
-    fn draw(renderer: &mut GlesRenderer, element: &RoundedBorderElement) -> Vec<u8> {
+    fn draw(renderer: &mut GlesRenderer, element: &impl RenderElement<GlesRenderer>) -> Vec<u8> {
         let size = Size::<i32, Physical>::from((SIZE, SIZE));
         let mut tex: smithay::backend::renderer::gles::GlesTexture = renderer
             .create_buffer(Fourcc::Abgr8888, (SIZE, SIZE).into())
@@ -512,5 +512,25 @@ mod gpu_tests {
             [top_left],
             "the top-left corner is the round one: {corners:?}"
         );
+
+        // The titlebar uses a separate shader. Its top corners must agree
+        // with the border and both corners at the content seam must be full.
+        use crate::render::rounded_solid::{RoundedSolidElement, RoundedSolidProgram};
+        let strip = RoundedSolidElement::new(
+            Id::new(),
+            Rectangle::from_size((SIZE, SIZE).into()),
+            24.0,
+            [1.0, 0.0, 0.0, 0.5],
+            RoundedSolidProgram::compile(&mut renderer)
+                .expect("strip shader")
+                .0,
+        )
+        .with_corner_radii([24.0, 24.0, 0.0, 0.0]);
+        let px = draw(&mut renderer, &strip);
+        let top = if top_first { 1 } else { SIZE - 2 };
+        for x in [1, SIZE - 2] {
+            assert_eq!(pixel(&px, x, top), [0, 0, 0]);
+            assert!((126..=129).contains(&pixel(&px, x, SIZE - 1 - top)[0]));
+        }
     }
 }
