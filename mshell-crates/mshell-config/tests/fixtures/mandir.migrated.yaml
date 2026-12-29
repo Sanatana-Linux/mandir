@@ -42,27 +42,25 @@ bars:
     reveal_by_default: false
     minimum_height: 28
     left_widgets:
-    - Separator
     - Lock
-    - Separator
-    - Power
     - Separator
     - AudioDashboard
     - Separator
     - Network
-    - Separator
-    - CpuDashboard
-    - Separator
-    - Separator
     center_widgets:
-    - !Spacer 8
-    - ActiveWindow
-    - !Spacer 8
+    - CpuDashboard
     right_widgets:
+    - HiddenBar
     - Separator
-    - !Spacer 8
-    - WindowControls
-    - !Spacer 8
+    - Power
+    hidden_widgets:
+    - ControlCenter
+    - Notifications
+    - Bluetooth
+    - Clipboard
+    - Usb
+    - Screenshot
+    - Notes
   bottom_bar:
     enabled: true
     reveal_by_default: false
@@ -78,15 +76,8 @@ bars:
     - Separator
     - Mdash
     hidden_widgets:
-    - Notifications
-    - Bluetooth
-    - Clipboard
-    - ControlCenter
     - Privacy
     - Tray
-    - Screenshot
-    - Notes
-    - Usb
     - Countdown
     - RecordingIndicator
 menus:

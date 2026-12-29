@@ -41,38 +41,34 @@ impl Default for Bars {
         Self {
             frame: Frame::default(),
             widgets: BarWidgets::default(),
-            // Both bars auto-hide: they stay hidden until the pointer reaches
-            // the screen edge, then slide in. The slim media bar (MediaPlayer /
-            // top bar) sits on top; the main system bar sits at the
-            // bottom with the open-windows dock centred, the CPU dashboard and
-            // applet drawer right-aligned, and the clock pill farthest right.
+            // Both bars auto-hide until the pointer reaches the screen edge.
+            // The top bar groups lock/audio/network at left, puts system load
+            // at centre, and keeps the utility drawer and battery at right.
+            // The bottom bar keeps launcher/layout at left, windows centred,
+            // and its remaining utility drawer beside the clock.
             top_bar: HorizontalBar {
                 enabled: true,
                 minimum_height: 28,
                 reveal_by_default: false,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
                 left_widgets: vec![
-                    BarWidget::Separator,
                     BarWidget::Lock,
-                    BarWidget::Separator,
-                    BarWidget::Power,
                     BarWidget::Separator,
                     BarWidget::AudioDashboard,
                     BarWidget::Separator,
                     BarWidget::Network,
-                    BarWidget::Separator,
-                    BarWidget::CpuDashboard,
-                    BarWidget::Separator,
-                    BarWidget::Separator,
                 ],
-                // The window title and the minimize/maximize/close controls
-                // left the bar: each window now carries its own Solid Glass
-                // titlebar (mandir `titlebar_height`) with the app icon, the
-                // title and those same three controls. The top bar keeps only
-                // the left applets.
-                center_widgets: vec![],
-                right_widgets: vec![],
-                hidden_widgets: Vec::new(),
+                center_widgets: vec![BarWidget::CpuDashboard],
+                right_widgets: vec![BarWidget::HiddenBar, BarWidget::Separator, BarWidget::Power],
+                hidden_widgets: vec![
+                    BarWidget::ControlCenter,
+                    BarWidget::Notifications,
+                    BarWidget::Bluetooth,
+                    BarWidget::Clipboard,
+                    BarWidget::Usb,
+                    BarWidget::Screenshot,
+                    BarWidget::Notes,
+                ],
             },
             bottom_bar: HorizontalBar {
                 enabled: true,
@@ -88,18 +84,11 @@ impl Default for Bars {
                 // taglist with clients), replacing the dock and the tag pills.
                 center_widgets: vec![BarWidget::Taskbar],
                 // Keep the bottom bar's right side focused on the applet
-                // drawer and clock; the CPU dashboard above already exposes
-                // load levels directly.
+                // drawer for less frequently used items and the clock.
                 right_widgets: vec![BarWidget::HiddenBar, BarWidget::Separator, BarWidget::Mdash],
                 hidden_widgets: vec![
-                    BarWidget::Notifications,
-                    BarWidget::Bluetooth,
-                    BarWidget::Clipboard,
-                    BarWidget::ControlCenter,
+                    BarWidget::Privacy,
                     BarWidget::Tray,
-                    BarWidget::Screenshot,
-                    BarWidget::Notes,
-                    BarWidget::Usb,
                     BarWidget::Countdown,
                     BarWidget::RecordingIndicator,
                 ],
@@ -994,6 +983,28 @@ mod tests {
                 .chain(&bars.bottom_bar.right_widgets)
                 .any(|widget| *widget == BarWidget::Catwalk)
         );
+    }
+
+    #[test]
+    fn top_bar_centres_load_and_moves_the_utility_drawer_above() {
+        let bars = Bars::default();
+        assert_eq!(
+            bars.top_bar.center_widgets.as_slice(),
+            &[BarWidget::CpuDashboard]
+        );
+        assert_eq!(bars.top_bar.right_widgets.last(), Some(&BarWidget::Power));
+        for widget in [
+            BarWidget::ControlCenter,
+            BarWidget::Notifications,
+            BarWidget::Bluetooth,
+            BarWidget::Clipboard,
+            BarWidget::Usb,
+            BarWidget::Screenshot,
+            BarWidget::Notes,
+        ] {
+            assert!(bars.top_bar.hidden_widgets.contains(&widget));
+            assert!(!bars.bottom_bar.hidden_widgets.contains(&widget));
+        }
     }
 
     #[test]

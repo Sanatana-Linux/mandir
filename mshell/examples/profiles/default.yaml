@@ -46,10 +46,9 @@ osd:
   distance: 0
 
 # ── Bars ────────────────────────────────────────────────────────────────
-# Both bars auto-hide and reveal on screen-edge hover: a slim media bar on
-# top and the main system bar (tags, open-windows dock, system monitor,
-# applet drawer and clock) at the bottom. Everything is configurable from
-# Settings → Bar.
+# Both bars auto-hide on screen-edge hover. The top bar groups system controls
+# and load around the centre; the bottom bar holds launcher, windows and clock.
+# Everything is configurable from Settings → Bar.
 bars:
   widgets:
     cpu_dashboard:
@@ -67,27 +66,25 @@ bars:
     reveal_by_default: false
     minimum_height: 28
     left_widgets:
-    - Separator
     - Lock
-    - Separator
-    - Power
     - Separator
     - AudioDashboard
     - Separator
     - Network
-    - Separator
-    - CpuDashboard
-    - Separator
-    - Separator
     center_widgets:
-    - !Spacer 8
-    - ActiveWindow
-    - !Spacer 8
+    - CpuDashboard
     right_widgets:
+    - HiddenBar
     - Separator
-    - !Spacer 8
-    - WindowControls
-    - !Spacer 8
+    - Power
+    hidden_widgets:
+    - ControlCenter
+    - Notifications
+    - Bluetooth
+    - Clipboard
+    - Usb
+    - Screenshot
+    - Notes
   bottom_bar:
     enabled: true
     reveal_by_default: false
@@ -105,15 +102,8 @@ bars:
     - Separator
     - Mdash
     hidden_widgets:
-    - Notifications
-    - Bluetooth
-    - Clipboard
-    - ControlCenter
     - Privacy
     - Tray
-    - Screenshot
-    - Notes
-    - Usb
     - Countdown
     - RecordingIndicator
 # ── Wallpaper ───────────────────────────────────────────────────────────
