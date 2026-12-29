@@ -32,13 +32,31 @@ fn all_layouts() -> impl Iterator<Item = LayoutId> {
 
 fn contained_layouts() -> impl Iterator<Item = LayoutId> {
     all_layouts().filter(|layout| {
-        !matches!(
+        matches!(
             layout,
-            LayoutId::Scroller
-                | LayoutId::ScrollerVertical
-                | LayoutId::Floating
-                | LayoutId::Mosaic
-                | LayoutId::MosaicColumns
+            LayoutId::Tile
+                | LayoutId::RightTile
+                | LayoutId::Grid
+                | LayoutId::GridColumns
+                | LayoutId::Monocle
+                | LayoutId::Deck
+                | LayoutId::DeckRight
+                | LayoutId::DeckTop
+                | LayoutId::DeckBottom
+                | LayoutId::CenterTile
+                | LayoutId::TgMix
+                | LayoutId::TgMixRight
+                | LayoutId::TgMixTop
+                | LayoutId::TgMixBottom
+                | LayoutId::Dwindle
+                | LayoutId::DwindleR90
+                | LayoutId::DwindleR180
+                | LayoutId::DwindleR270
+                | LayoutId::DwindleMx
+                | LayoutId::DwindleMy
+                | LayoutId::DwindleMd
+                | LayoutId::DwindleMa
+                | LayoutId::Overview
         )
     })
 }
@@ -62,6 +80,14 @@ fn non_overlapping_layouts() -> impl Iterator<Item = LayoutId> {
                 | LayoutId::MstabRight
                 | LayoutId::MstabTop
                 | LayoutId::MstabBottom
+                | LayoutId::Cascade
+                | LayoutId::CascadeDownLeft
+                | LayoutId::CascadeUpRight
+                | LayoutId::CascadeUpLeft
+                | LayoutId::CascadeTile
+                | LayoutId::CascadeTileRight
+                | LayoutId::CascadeTileTop
+                | LayoutId::CascadeTileBottom
         )
     })
 }
