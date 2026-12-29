@@ -588,7 +588,8 @@ mod tests {
         let config = dir.path().join("config.conf");
         std::fs::write(&config, "bind = super+shift,z,quit #\"User custom quit\"\n").unwrap();
 
-        let binds = all_binds(&load_sections_from_with_stock(&config));
+        let sections = load_sections_from_with_stock(&config);
+        let binds = all_binds(&sections);
         let empty = dir.path().join("empty.conf");
         std::fs::write(&empty, "").unwrap();
         let chvt_count = mandir_config::parse_config(Some(&empty))
