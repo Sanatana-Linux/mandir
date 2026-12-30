@@ -10,8 +10,8 @@ use std::time::{Duration, Instant};
 /// The companion binaries a user would actually run themselves --
 /// excludes `mandir`/`mshell` (not standalone CLI tools), `mandir-portal`/
 /// `mshellshare` (backend daemons, no user-facing CLI), `start-mandir` (a
-/// supervisor process), `mgreet` (a graphical greeter with no desktop
-/// session to run it from), and `mvisual` (an internal debugging helper).
+/// supervisor process), and `mgreet` (a graphical greeter with no desktop
+/// session to run it from).
 pub const TOOLS: &[&str] = &[
     "mctl",
     "mshellctl",

@@ -16,7 +16,6 @@ Mandir ships several binaries that share its workspace:
 | **`mpicker`** | native screen colour picker (frozen overlay + zoom lens) |
 | **`mlock`** | lock screen (PAM + `ext-session-lock-v1`) |
 | **`start-mandir`** | TTY launcher for a mandir session |
-| **`mvisual`** | GTK4 tiling previewer — every layout side by side, independent output/workspace layout rehearsal |
 | **`mandir-portal`** | mandir's own xdg-desktop-portal backend (ScreenCast, Screenshot, GlobalShortcuts) |
 | **`mshellshare`** | window/monitor picker helper for portal screen sharing |
 
@@ -403,15 +402,6 @@ signals, sets `PR_SET_PDEATHSIG` so nothing is orphaned if it dies, and pairs
 with the systemd watchdog + restart backoff so a hung compositor is recovered
 rather than left frozen. This is what a display manager (or `exec start-mandir`
 from a TTY) runs — not `mandir` directly.
-
-## `mvisual`
-
-An interactive GTK4 design tool for the layouts: every layout renders side by
-side at the current parameters; output and workspace selectors keep preview
-state separate, so the same workspace can have a different layout on each
-output. Every tweak (window count, `mfact`, `nmaster`, gaps, focus, scroller
-proportion) re-runs the same `mandir-layouts` arithmetic the compositor uses.
-The preview is local and does not change the running compositor.
 
 ## `mandir-portal` and `mshellshare`
 

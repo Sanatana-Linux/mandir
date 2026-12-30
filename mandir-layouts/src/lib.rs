@@ -3,7 +3,6 @@
 //!
 //! Pure functions — no Wayland, smithay, or wlroots dependencies. The
 //! compositor binary re-exports this crate via `crate::layout::*`; the
-//! `mvisual` design tool consumes the same algorithms to render
 //! interactive previews of every layout × per-tag pinning combination.
 
 mod algorithms;
@@ -435,7 +434,7 @@ impl LayoutId {
     /// All layouts offered in catalogues / pickers (excludes
     /// `Overview`, which is rendered via a separate code path).
     /// "Tileable" is historical — the list includes `Floating`, which
-    /// produces no tiled geometry. Useful for `mvisual` and any
+    /// produces no tiled geometry. Useful for layout catalogue UIs.
     /// catalogue UI.
     pub const fn all_tileable() -> &'static [LayoutId] {
         &[

@@ -3,7 +3,7 @@ name = "mandir-layouts"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Pure layout-arithmetic crate for mandir's 11 tiling algorithms — usable by both the compositor binary and downstream tools (mvisual)."
+description = "Layout-arithmetic crate for mandir's tiling algorithms."
 repository.workspace = true
 
 [dependencies]

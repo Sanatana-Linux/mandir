@@ -101,7 +101,7 @@ See [install-script.md](install-script.md) for the installer design.
 git clone https://github.com/Sanatana-Linux/mandir
 cd mandir && cargo build --release --workspace
 for bin in mandir start-mandir mctl mshell mshellctl mshellshare mlock mlogind mgreet \
-           mpower mrandr mscreenshot mkeys mcal mpicker mvisual; do
+            mpower mrandr mscreenshot mkeys mcal mpicker; do
   sudo install -Dm755 target/release/$bin /usr/bin/$bin
 done
 sudo install -Dm644 mandir.desktop /usr/share/wayland-sessions/mandir.desktop

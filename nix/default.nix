@@ -145,7 +145,7 @@ in
       export MANDIR_ENV_PROGRAM="${coreutils}/bin/env"
       cargo build --frozen --release -j "$NIX_BUILD_CORES" \
         -p mandir -p start-mandir \
-        -p mctl -p mlock -p mrandr -p mscreenshot -p mvisual -p mlogind -p mpower \
+        -p mctl -p mlock -p mrandr -p mscreenshot -p mlogind -p mpower \
         -p mcal
       # mshell runs its root helper by absolute path, and the polkit policy
       # names the same one: point both at the store, not /usr/lib/mshell.
@@ -168,7 +168,7 @@ in
       rel=target/release
       for bin in \
           mandir start-mandir \
-          mctl mlock mrandr mscreenshot mvisual mlogind mgreet mpower \
+          mctl mlock mrandr mscreenshot mlogind mgreet mpower \
           mshell mshellctl mshellshare mpicker mkeys mcal; do
         install -Dm755 "$rel/$bin" "$out/bin/$bin"
       done

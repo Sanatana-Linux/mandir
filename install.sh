@@ -210,7 +210,7 @@ build_all() {
   # faster, smaller installed binary. `just` / CI stay on `release`.
   log "building compositor group (dist)"
   cargo build --locked --profile dist -p mandir -p start-mandir \
-    -p mctl -p mlock -p mrandr -p mscreenshot -p mvisual \
+    -p mctl -p mlock -p mrandr -p mscreenshot \
     -p mlogind -p mpower -p mcal
   log "building shell group"
   cargo build --locked --profile dist \
@@ -258,7 +258,7 @@ install_files() {
 
   # ── binaries ──
   local bin
-  for bin in mandir start-mandir mctl mlock mrandr mscreenshot mvisual \
+  for bin in mandir start-mandir mctl mlock mrandr mscreenshot \
              mlogind mgreet mpower mshell mshellctl mshellshare mpicker mkeys mcal; do
     install_file 755 "${tgt}/${bin}" "/usr/bin/${bin}"
   done
@@ -474,7 +474,7 @@ do_uninstall() {
   if [[ ! -f "$MANIFEST" ]]; then
     warn "no manifest at ${MANIFEST} — removing known fixed paths only"
     local p
-    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mrandr,mscreenshot,mvisual,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mkeys,mcal} \
+    for p in /usr/bin/{mandir,start-mandir,mctl,mlock,mrandr,mscreenshot,mlogind,mgreet,mpower,mshell,mshellctl,mshellshare,mpicker,mkeys,mcal} \
              /usr/bin/mandir-uwsm-session /usr/bin/mandir-session \
              /usr/lib/mandir/mandir-portal \
              /usr/lib/mshell/mshell-privileged \

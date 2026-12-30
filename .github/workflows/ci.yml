@@ -1,7 +1,7 @@
 # Mandir CI — build / test / clippy / config-validate.
 #
 # Runs inside an Arch Linux container (not ubuntu-latest) on purpose:
-# the GTK shell crates (mshell, mpicker, mvisual, …) use gtk4-rs 0.11
+# the GTK shell crates (mshell, mpicker, …) use gtk4-rs 0.11
 # with its `v4_20` feature, which needs GTK >= 4.20 at build time. GitHub's
 # Ubuntu runners ship GTK 4.14, so a `--workspace` build can't link there. Arch always
 # tracks current GTK (4.22+) and is mandir's real target distro
