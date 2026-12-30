@@ -270,15 +270,19 @@ fn stack_evenly(
     if count == 0 {
         return;
     }
-    // Reserve the inter-window gaps up front, then split what's left.
-    // `.max(count)` keeps at least 1px per window even under a
-    // pathological gap config, matching the positive-size floor every
-    // `arrange` caller already relies on.
-    let avail = (total_h - (count as i32 - 1) * iv).max(count as i32);
+    // Keep the requested gap when it fits, but shrink it when a dense stack
+    // would otherwise extend beyond its assigned area and overlap the next
+    // region. One pixel per window remains the minimum positive extent.
+    let gap = if count > 1 {
+        iv.min(((total_h - count as i32) / (count as i32 - 1)).max(0))
+    } else {
+        iv
+    };
+    let avail = (total_h - (count as i32 - 1) * gap).max(count as i32);
     let mut consumed = 0;
     for (i, &idx) in idxs.iter().enumerate() {
         let h = ((avail - consumed) / (count - i) as i32).max(1);
-        out.push((idx, Rect::new(x, y0 + consumed + i as i32 * iv, w, h)));
+        out.push((idx, Rect::new(x, y0 + consumed + i as i32 * gap, w, h)));
         consumed += h;
     }
 }
