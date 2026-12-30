@@ -51,7 +51,7 @@ impl Default for Bars {
                 reveal_by_default: false,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
                 left_widgets: vec![
-                    BarWidget::SessionMenu,
+                    BarWidget::PowerMenu,
                     BarWidget::Separator,
                     BarWidget::ControlCenter,
                     BarWidget::Separator,
@@ -993,7 +993,7 @@ mod tests {
         assert_eq!(
             bars.top_bar.left_widgets.as_slice(),
             &[
-                BarWidget::SessionMenu,
+                BarWidget::PowerMenu,
                 BarWidget::Separator,
                 BarWidget::ControlCenter,
                 BarWidget::Separator,
