@@ -1,11 +1,7 @@
 //! The background watchers and pollers the tile grid starts on its first
-//! reveal. Every poller waits on the shared [`RevealGate`], so a closed
-//! control center neither wakes nor spawns `mctl` / `systemctl` / `podman`.
+//! reveal. Every poller waits on the shared [`RevealGate`] while hidden.
 
-use super::tile_probes::{
-    podman_machines_cached, podman_tile_state, read_disk_usage, read_mirror_tile_state,
-    read_ufw_tile_state,
-};
+use super::tile_probes::{read_disk_usage, read_mirror_tile_state};
 use super::{ControlCenterTilesCommandOutput, ControlCenterTilesModel};
 use crate::menus::reveal_poll::RevealGate;
 use mshell_utils::battery::{spawn_battery_online_watcher, spawn_battery_watcher};
@@ -17,9 +13,6 @@ use relm4::ComponentSender;
 use std::time::Duration;
 
 const POLL_INTERVAL: Duration = Duration::from_secs(5);
-/// Slower cadence for the shell-out probes (UFW / Podman) which change
-/// rarely and cost a subprocess each.
-const SLOW_POLL_INTERVAL: Duration = Duration::from_secs(10);
 const STARTUP_DELAY: Duration = Duration::from_millis(200);
 
 /// Start the tile watchers and pollers (once, on the first reveal).
@@ -56,53 +49,6 @@ pub(super) fn start_watchers(
             let _ = out.send(ControlCenterTilesCommandOutput::MirrorRefreshed(
                 sub, active,
             ));
-        }
-    });
-
-    // Firewall (UFW) poller — runs on the slow cadence and
-    // only while the panel is visible (the `revealed` gate).
-    let revealed = model.revealed.clone();
-    sender.command(move |out, shutdown| async move {
-        let shutdown_fut = shutdown.wait();
-        tokio::pin!(shutdown_fut);
-        let mut first = true;
-        loop {
-            let delay = if first {
-                STARTUP_DELAY
-            } else {
-                SLOW_POLL_INTERVAL
-            };
-            first = false;
-            tokio::select! {
-                () = &mut shutdown_fut => break,
-                () = tile_tick(&revealed, delay) => {}
-            }
-            let (ufw_sub, ufw_active) = read_ufw_tile_state().await;
-            let _ = out.send(ControlCenterTilesCommandOutput::UfwRefreshed(
-                ufw_sub, ufw_active,
-            ));
-        }
-    });
-
-    // Podman tile: follows the shared poll (re-evaluated on
-    // every change it reports), machines cached for a minute.
-    let mut podman_rx = model.podman_poll.receiver();
-    sender.command(move |out, shutdown| async move {
-        let shutdown_fut = shutdown.wait();
-        tokio::pin!(shutdown_fut);
-        loop {
-            let summary = podman_rx.borrow_and_update().clone();
-            if let Some(summary) = summary {
-                let machines = podman_machines_cached().await;
-                let (sub, active) = podman_tile_state(machines.as_deref(), &summary);
-                let _ = out.send(ControlCenterTilesCommandOutput::PodmanRefreshed(
-                    sub, active,
-                ));
-            }
-            tokio::select! {
-                () = &mut shutdown_fut => break,
-                r = podman_rx.changed() => if r.is_err() { break },
-            }
         }
     });
 

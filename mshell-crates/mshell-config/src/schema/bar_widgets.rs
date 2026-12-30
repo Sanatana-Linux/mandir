@@ -137,6 +137,8 @@ pub enum BarWidget {
     /// while shown); click toggles it. Hidden when there are none.
     Scratchpads,
     ColorPicker,
+    /// Power actions menu — lock, log out, suspend, reboot, and shut down.
+    PowerMenu,
     Lock,
     Logout,
     MediaPlayer,
@@ -232,6 +234,7 @@ impl BarWidget {
             BarWidget::ScrollerRibbon => "Scroller Ribbon",
             BarWidget::Scratchpads => "Scratchpads",
             BarWidget::ColorPicker => "ColorPicker",
+            BarWidget::PowerMenu => "Power Menu",
             BarWidget::Lock => "Lock",
             BarWidget::Logout => "Logout",
             BarWidget::MediaPlayer => "Media Player",
@@ -304,6 +307,7 @@ impl BarWidget {
             BarWidget::ScrollerRibbon,
             BarWidget::Scratchpads,
             BarWidget::ColorPicker,
+            BarWidget::PowerMenu,
             BarWidget::Lock,
             BarWidget::Logout,
             BarWidget::MediaPlayer,

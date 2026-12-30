@@ -5,18 +5,13 @@
 //! at the end in canonical order so nothing silently disappears after an
 //! upgrade.
 //!
-//! Wi-Fi, Bluetooth, Audio Out, Mic, Battery,
-//! Keep Awake, Firewall (UFW), and Podman tiles are *expandable*:
+//! Wi-Fi, Bluetooth, Audio Out, Mic, Battery, and Keep Awake tiles are *expandable*:
 //! left-clicking them emits `ControlCenterTilesOutput::ExpandPage` so the
 //! parent `ControlCenterMenuWidgetModel` can switch the Stack to the
-//! matching detail sub-page. Podman shows the running
-//! machine name(s) (or a container summary); Firewall shows Active/Inactive.
+//! matching detail sub-page.
 //!
-//! Bluetooth, Keep Awake, Firewall, and Podman additionally
-//! support a **secondary (right) click** that quick-toggles their state
-//! without leaving the grid (left-click opens the detail page; right-click
-//! flips on/off — UFW enable/disable via pkexec, Podman stops the running
-//! machine(s)).
+//! Bluetooth and Keep Awake additionally support a **secondary (right) click**
+//! that quick-toggles their state without leaving the grid.
 //!
 //! Dark Mode is a full labeled toggle tile. Mirror toggles mandir's output
 //! mirroring (laptop panel onto the external display) and shows the
@@ -48,7 +43,6 @@ mod visuals;
 pub(crate) use grid::{ControlCenterTilesInit, ControlCenterTilesWidgets, TilesLayout};
 pub(crate) use registry::TileId;
 
-use crate::bars::bar_widgets::podman::{PODMAN_POLL, PodmanSummary};
 use crate::menus::reveal_poll::RevealGate;
 use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
@@ -60,17 +54,14 @@ use mshell_services::{
 use mshell_utils::denoise::{self, DenoiseStatus};
 use mshell_utils::hotspot::{self, HotspotStatus};
 use mshell_utils::picker::spawn_color_picker;
-use mshell_utils::shared_poll::PollSubscription;
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk;
 use relm4::gtk::prelude::{GridExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender};
 use std::collections::HashSet;
-use std::time::Duration;
 use tile_probes::{
     BatterySnapshot, DiskUsage, read_airplane_state, read_audio_out_subtitle, read_battery,
-    read_bt_state, read_disk_usage, read_mic_subtitle, read_podman_tile_state, read_ufw_tile_state,
-    read_wifi_state, stop_podman_machines, toggle_mirror_and_probe,
+    read_bt_state, read_disk_usage, read_mic_subtitle, read_wifi_state, toggle_mirror_and_probe,
 };
 use visuals::apply_visuals;
 use wayle_power_profiles::types::profile::PowerProfile;
@@ -103,12 +94,6 @@ pub(crate) struct ControlCenterTilesModel {
     audio_out_subtitle: String,
     // Mic subtitle
     mic_subtitle: String,
-    // UFW firewall subtitle + active (enabled) state
-    ufw_subtitle: String,
-    ufw_active: bool,
-    // Podman subtitle (active machine names / container summary) + active
-    podman_subtitle: String,
-    podman_active: bool,
     // Output mirroring subtitle (`eDP-1 → DP-3` / Off) + active state
     mirror_subtitle: String,
     mirror_active: bool,
@@ -125,15 +110,8 @@ pub(crate) struct ControlCenterTilesModel {
     custom: custom::CustomState,
     // Lazy-start guard — watchers only start on first reveal
     watchers_started: bool,
-    // Shared with the pollers (ufw / podman / disk):
-    // they wait on it with no timer armed while the panel is hidden, so a
-    // closed control center neither wakes nor spawns `mctl` / `systemctl`
-    // / `podman`.
+    // Pollers wait on this gate while the panel is hidden.
     revealed: RevealGate,
-    // The Podman tile reads the shared pill poll (one `podman events`-driven
-    // loop for the whole shell) instead of probing on its own; active while
-    // the panel is revealed.
-    podman_poll: PollSubscription<PodmanSummary>,
     // Edit mode — when true, all tiles visible + per-tile visibility toggles shown
     edit_mode: bool,
     // Current tile order — mirrors config; used to detect changes that need
@@ -153,8 +131,6 @@ pub(crate) enum DetailPage {
     Mic,
     Battery,
     KeepAwake,
-    Ufw,
-    Podman,
 }
 
 // ── Messages ──────────────────────────────────────────────────────────────────
@@ -175,10 +151,6 @@ pub(crate) enum ControlCenterTilesInput {
     /// Secondary-click quick toggles on the expandable tiles (left-click
     /// opens the detail page, right-click flips the state).
     ToggleBluetooth,
-    /// Right-click on the Firewall tile → enable/disable UFW (pkexec).
-    ToggleUfw,
-    /// Right-click on the Podman tile → stop the running machine(s).
-    StopPodman,
     /// Hotspot tile click → start or stop the access point.
     ToggleHotspot,
     /// Noise-suppression tile click → RNNoise virtual source on/off.
@@ -221,10 +193,6 @@ pub(crate) enum ControlCenterTilesCommandOutput {
     BatteryChanged,
     DiskRefreshed(DiskUsage),
     SubtitlesRefreshed,
-    /// Async UFW probe finished — (subtitle, is_active).
-    UfwRefreshed(String, bool),
-    /// Async Podman probe finished — (subtitle, is_active).
-    PodmanRefreshed(String, bool),
     /// Mirror probe finished — (subtitle, is_active).
     MirrorRefreshed(String, bool),
     /// Hotspot probe finished (after a poll or a start/stop).
@@ -336,10 +304,6 @@ impl Component for ControlCenterTilesModel {
             bt_connected,
             audio_out_subtitle: read_audio_out_subtitle(),
             mic_subtitle: read_mic_subtitle(),
-            ufw_subtitle: String::from("…"),
-            ufw_active: false,
-            podman_subtitle: String::from("…"),
-            podman_active: false,
             mirror_subtitle: String::from("…"),
             mirror_active: false,
             hotspot: HotspotStatus::default(),
@@ -349,7 +313,6 @@ impl Component for ControlCenterTilesModel {
             led: led::probe(),
             custom: custom::CustomState::default(),
             revealed: RevealGate::new(false),
-            podman_poll: PODMAN_POLL.subscribe(),
             watchers_started: false,
             edit_mode: false,
             tile_order: initial_tile_order.clone(),
@@ -376,7 +339,6 @@ impl Component for ControlCenterTilesModel {
         match message {
             ControlCenterTilesInput::Reveal(true) => {
                 self.revealed.set(true);
-                self.podman_poll.set_active(true);
                 if !self.watchers_started {
                     self.watchers_started = true;
                     pollers::start_watchers(self, &sender);
@@ -409,7 +371,6 @@ impl Component for ControlCenterTilesModel {
 
             ControlCenterTilesInput::Reveal(false) => {
                 self.revealed.set(false);
-                self.podman_poll.set_active(false);
             }
 
             ControlCenterTilesInput::RefreshSubtitles => {
@@ -484,44 +445,6 @@ impl Component for ControlCenterTilesModel {
                         }
                     });
                 }
-            }
-
-            ControlCenterTilesInput::ToggleUfw => {
-                // Right-click quick toggle: turn UFW on/off through the
-                // audited root helper (one polkit prompt), then re-probe.
-                use mshell_privileged::ufw::{Switch, UfwOp};
-                let op = UfwOp::Switch(if self.ufw_active {
-                    Switch::Off
-                } else {
-                    Switch::On
-                });
-                sender.command(move |out, _shutdown| async move {
-                    if let Err(e) = crate::bars::bar_widgets::ufw::service::run(op).await
-                        && e != "Authorization was cancelled"
-                    {
-                        crate::bars::bar_widgets::ufw::service::report(
-                            "Couldn't switch the firewall",
-                            Err(e),
-                        );
-                    }
-                    let (subtitle, active) = read_ufw_tile_state().await;
-                    let _ = out.send(ControlCenterTilesCommandOutput::UfwRefreshed(
-                        subtitle, active,
-                    ));
-                });
-            }
-
-            ControlCenterTilesInput::StopPodman => {
-                // Right-click quick action: stop any running machine(s),
-                // then re-probe the tile state.
-                sender.command(move |out, _shutdown| async move {
-                    stop_podman_machines().await;
-                    tokio::time::sleep(Duration::from_millis(300)).await;
-                    let (subtitle, active) = read_podman_tile_state().await;
-                    let _ = out.send(ControlCenterTilesCommandOutput::PodmanRefreshed(
-                        subtitle, active,
-                    ));
-                });
             }
 
             ControlCenterTilesInput::ToggleHotspot => {
@@ -608,14 +531,6 @@ impl Component for ControlCenterTilesModel {
             }
             ControlCenterTilesCommandOutput::SubtitlesRefreshed => {
                 sender.input(ControlCenterTilesInput::RefreshSubtitles);
-            }
-            ControlCenterTilesCommandOutput::UfwRefreshed(subtitle, active) => {
-                self.ufw_subtitle = subtitle;
-                self.ufw_active = active;
-            }
-            ControlCenterTilesCommandOutput::PodmanRefreshed(subtitle, active) => {
-                self.podman_subtitle = subtitle;
-                self.podman_active = active;
             }
             ControlCenterTilesCommandOutput::MirrorRefreshed(subtitle, active) => {
                 self.mirror_subtitle = subtitle;

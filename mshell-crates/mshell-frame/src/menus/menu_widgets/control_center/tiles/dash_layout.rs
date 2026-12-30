@@ -24,18 +24,16 @@ pub(crate) enum TileGroup {
     Display,
     Focus,
     Audio,
-    Services,
     Hardware,
     Custom,
 }
 
 impl TileGroup {
-    pub(crate) const ALL: [TileGroup; 7] = [
+    pub(crate) const ALL: [TileGroup; 6] = [
         TileGroup::Connectivity,
         TileGroup::Display,
         TileGroup::Focus,
         TileGroup::Audio,
-        TileGroup::Services,
         TileGroup::Hardware,
         TileGroup::Custom,
     ];
@@ -46,7 +44,6 @@ impl TileGroup {
             TileGroup::Display => "Display",
             TileGroup::Focus => "Focus",
             TileGroup::Audio => "Audio",
-            TileGroup::Services => "Services",
             TileGroup::Hardware => "Hardware",
             TileGroup::Custom => "Custom",
         }
@@ -60,7 +57,6 @@ impl TileGroup {
             TileGroup::Display => &[T::DarkMode, T::Mirror, T::ColorPicker],
             TileGroup::Focus => &[T::Dnd, T::KeepAwake],
             TileGroup::Audio => &[T::AudioOut, T::Mic, T::MicDenoise],
-            TileGroup::Services => &[T::Ufw, T::Podman],
             TileGroup::Hardware => &[T::Battery, T::Disk, T::InternalKeyboard, T::ThinkpadLed],
             TileGroup::Custom => &[T::CustomShortcut],
         }
@@ -168,9 +164,6 @@ pub(crate) fn dash_actions(id: TileId) -> (DashPrimary, Option<MenuId>) {
         TileId::DarkMode => (Input(|| In::ClickDarkMode), None),
         TileId::ColorPicker => (Input(|| In::ClickColorPicker), Some(MenuId::ColorPicker)),
         TileId::Disk => (Open(MenuId::CpuDashboard), None),
-        TileId::Ufw => (Input(|| In::ToggleUfw), Some(MenuId::Ufw)),
-        // Stopping machines is not a toggle: the tile opens the menu.
-        TileId::Podman => (Open(MenuId::Podman), None),
         TileId::Mirror => (Input(|| In::ClickMirror), None),
         TileId::MicDenoise => (Input(|| In::ToggleDenoise), Some(MenuId::AudioDashboard)),
         TileId::Hotspot => (Input(|| In::ToggleHotspot), Some(MenuId::Network)),
@@ -356,9 +349,8 @@ mod tests {
         assert_eq!(tile_rows(&p), [(1, 4), (2, 1)]);
     }
 
-    /// The laptop fixture's set (Connectivity 4 shown, Display 2, Focus 2,
-    /// Audio 2, Services 2, Hardware 2): three full rows of four and a
-    /// two-tile last row.
+    /// The fixture's visible set flows through the same continuous grid with
+    /// full rows except for the final partial row.
     #[test]
     fn sections_flow_into_full_rows() {
         let shown = [
@@ -371,8 +363,6 @@ mod tests {
             TileId::KeepAwake,
             TileId::AudioOut,
             TileId::Mic,
-            TileId::Ufw,
-            TileId::Podman,
             TileId::Battery,
             TileId::Disk,
         ];
@@ -385,11 +375,10 @@ mod tests {
                 (TileGroup::Display, 0, 3, 1),
                 (TileGroup::Focus, 2, 1, 2),
                 (TileGroup::Audio, 2, 3, 1),
-                (TileGroup::Services, 4, 1, 2),
-                (TileGroup::Hardware, 4, 3, 1),
+                (TileGroup::Hardware, 1, 4, 2),
             ]
         );
-        assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 4), (6, 1)]);
+        assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 3)]);
         assert_eq!(tiles_of(&p), shown, "tiles keep section order");
     }
 

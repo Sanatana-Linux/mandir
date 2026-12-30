@@ -1,5 +1,4 @@
-//! UFW Firewall menu widget — the content of `MenuType::Ufw` (and the
-//! Control Center's Firewall page).
+//! UFW Firewall menu widget — the content of `MenuType::Ufw`.
 //!
 //! * Header (§12 `PanelHeader`): status line, refresh, and the on/off
 //!   switch (turning off asks first).

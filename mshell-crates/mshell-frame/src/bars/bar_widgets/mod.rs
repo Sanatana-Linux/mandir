@@ -43,6 +43,7 @@ pub(crate) mod notifications;
 pub(crate) mod podman;
 pub(crate) mod pomodoro;
 pub(crate) mod power;
+pub(crate) mod power_menu;
 pub(crate) mod reboot;
 pub(crate) mod recording_indicator;
 pub(crate) mod scratchpads;

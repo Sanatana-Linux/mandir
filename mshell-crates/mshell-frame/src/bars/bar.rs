@@ -41,6 +41,7 @@ use crate::bars::bar_widgets::notifications::{
 };
 use crate::bars::bar_widgets::podman::{PodmanInit, PodmanModel};
 use crate::bars::bar_widgets::power::{PowerInit, PowerModel};
+use crate::bars::bar_widgets::power_menu::{PowerMenuInit, PowerMenuModel};
 use crate::bars::bar_widgets::reboot::{RebootInit, RebootModel};
 use crate::bars::bar_widgets::recording_indicator::{
     RecordingIndicatorInit, RecordingIndicatorModel,
@@ -271,6 +272,7 @@ pub(crate) enum BarOutput {
     VpnIndicatorClicked,
     NetworkClicked,
     PowerClicked,
+    PowerMenuClicked,
     MediaPlayerClicked,
     TranslateClicked,
     /// ColorPicker pill right click: the colour menu (history + editor).
@@ -1501,6 +1503,15 @@ impl BarModel {
                     }
                 },
             )),
+            BarWidget::PowerMenu => Box::new(
+                PowerMenuModel::builder()
+                    .launch(PowerMenuInit { orientation })
+                    .forward(sender.output_sender(), |msg| match msg {
+                        crate::bars::bar_widgets::power_menu::PowerMenuOutput::Clicked => {
+                            BarOutput::PowerMenuClicked
+                        }
+                    }),
+            ),
             BarWidget::MediaPlayer => Box::new(
                 MediaPlayerModel::builder()
                     .launch(MediaPlayerInit {})

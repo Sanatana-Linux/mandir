@@ -51,6 +51,8 @@ impl Default for Bars {
                 reveal_by_default: false,
                 auto_hide_delay_ms: default_auto_hide_delay_ms(),
                 left_widgets: vec![
+                    BarWidget::SessionMenu,
+                    BarWidget::Separator,
                     BarWidget::ControlCenter,
                     BarWidget::Separator,
                     BarWidget::Notifications,
@@ -66,8 +68,6 @@ impl Default for Bars {
                 center_widgets: vec![BarWidget::CpuDashboard],
                 right_widgets: vec![
                     BarWidget::Notes,
-                    BarWidget::Separator,
-                    BarWidget::Lock,
                     BarWidget::Separator,
                     BarWidget::Clipboard,
                     BarWidget::Separator,
@@ -988,11 +988,13 @@ mod tests {
     }
 
     #[test]
-    fn top_bar_centres_stats_and_places_controls_notes_and_lock_by_group() {
+    fn top_bar_centres_stats_and_places_power_menu_and_controls_by_group() {
         let bars = Bars::default();
         assert_eq!(
             bars.top_bar.left_widgets.as_slice(),
             &[
+                BarWidget::SessionMenu,
+                BarWidget::Separator,
                 BarWidget::ControlCenter,
                 BarWidget::Separator,
                 BarWidget::Notifications,
@@ -1014,8 +1016,6 @@ mod tests {
             bars.top_bar.right_widgets.as_slice(),
             &[
                 BarWidget::Notes,
-                BarWidget::Separator,
-                BarWidget::Lock,
                 BarWidget::Separator,
                 BarWidget::Clipboard,
                 BarWidget::Separator,

@@ -42,6 +42,8 @@ bars:
     reveal_by_default: false
     minimum_height: 28
     left_widgets:
+    - PowerMenu
+    - Separator
     - ControlCenter
     - Separator
     - Notifications
@@ -57,8 +59,6 @@ bars:
     - CpuDashboard
     right_widgets:
     - Notes
-    - Separator
-    - Lock
     - Separator
     - Clipboard
     - Separator
@@ -198,8 +198,6 @@ control_center:
   - battery
   - airplane_mode
   - keep_awake
-  - ufw
-  - podman
   - disk
   - dnd
   - dark_mode

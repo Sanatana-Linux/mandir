@@ -28,8 +28,6 @@ pub(crate) enum TileId {
     DarkMode,
     ColorPicker,
     Disk,
-    Ufw,
-    Podman,
     Mirror,
     MicDenoise,
     Hotspot,
@@ -91,8 +89,8 @@ pub(crate) const TILES: &[TileSpec] = &[
         Expand(DetailPage::Wifi),
         None,
     ),
-    // Bluetooth / Keep Awake / Firewall / Podman: left-click
-    // opens the detail page, right-click quick-toggles.
+    // Bluetooth / Keep Awake: left-click opens the detail page,
+    // right-click quick-toggles.
     spec(
         TileId::Bluetooth,
         "bluetooth-active-symbolic",
@@ -172,22 +170,6 @@ pub(crate) const TILES: &[TileSpec] = &[
         "",
         PrimaryClick::None,
         None,
-    ),
-    spec(
-        TileId::Ufw,
-        "shield-check-symbolic",
-        "Firewall",
-        "…",
-        Expand(DetailPage::Ufw),
-        Some(|| In::ToggleUfw),
-    ),
-    spec(
-        TileId::Podman,
-        "package-symbolic",
-        "Podman",
-        "…",
-        Expand(DetailPage::Podman),
-        Some(|| In::StopPodman),
     ),
     spec(
         TileId::Mirror,
@@ -316,8 +298,6 @@ mod tests {
                 "dark_mode",
                 "color_picker",
                 "disk",
-                "ufw",
-                "podman",
                 "mirror",
                 "mic_denoise",
                 "hotspot",
@@ -334,6 +314,8 @@ mod tests {
             assert_eq!(TileId::from_str(id.as_str()), Some(id));
         }
         assert_eq!(TileId::from_str("bogus"), None);
+        assert_eq!(TileId::from_str("ufw"), None);
+        assert_eq!(TileId::from_str("podman"), None);
     }
 
     #[test]
@@ -354,7 +336,13 @@ mod tests {
 
     #[test]
     fn ordered_tile_ids_ignores_unknown_and_dedupes() {
-        let order = vec!["wifi".to_string(), "bogus".to_string(), "wifi".to_string()];
+        let order = vec![
+            "wifi".to_string(),
+            "ufw".to_string(),
+            "podman".to_string(),
+            "bogus".to_string(),
+            "wifi".to_string(),
+        ];
         let ids = ordered_tile_ids(&order);
         assert_eq!(ids[0], TileId::Wifi);
         assert_eq!(ids.len(), TileId::all().len());

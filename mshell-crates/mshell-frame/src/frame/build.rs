@@ -111,6 +111,7 @@ impl Frame {
                 BarOutput::VpnIndicatorClicked => FrameInput::ToggleMenu(MenuId::VpnIndicator),
                 BarOutput::NetworkClicked => FrameInput::ToggleMenu(MenuId::Network),
                 BarOutput::PowerClicked => FrameInput::ToggleMenu(MenuId::Power),
+                BarOutput::PowerMenuClicked => FrameInput::ToggleMenu(MenuId::Session),
                 BarOutput::MediaPlayerClicked => FrameInput::ToggleMenu(MenuId::MediaPlayer),
                 BarOutput::LyricsClicked => FrameInput::ToggleMenu(MenuId::Lyrics),
                 BarOutput::MandirLayoutClicked => FrameInput::ToggleMenu(MenuId::MandirLayout),

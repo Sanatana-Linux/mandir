@@ -29,10 +29,6 @@ impl TilesFixture {
         m.dnd = false;
         m.airplane_mode = false;
         m.airplane_available = true;
-        m.ufw_subtitle = "Active".into();
-        m.ufw_active = true;
-        m.podman_subtitle = "Stopped".into();
-        m.podman_active = false;
         m.mirror_subtitle = "Off".into();
         m.mirror_active = false;
         m.hotspot = HotspotStatus {

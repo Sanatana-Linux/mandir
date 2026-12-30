@@ -328,8 +328,6 @@ pub struct ControlCenterConfig {
     pub color_picker: bool,
     pub disk: bool,
     pub airplane_mode: bool,
-    pub ufw: bool,
-    pub podman: bool,
     /// Output-mirroring toggle (mandir `toggle_mirror`). Off by default so
     /// an existing grid is unchanged; enable it in edit mode / Settings.
     pub mirror: bool,
@@ -428,8 +426,6 @@ pub(super) fn default_cc_tile_order() -> Vec<String> {
         "dark_mode".to_string(),
         "color_picker".to_string(),
         "disk".to_string(),
-        "ufw".to_string(),
-        "podman".to_string(),
         "mirror".to_string(),
     ]
 }
@@ -448,8 +444,6 @@ impl Default for ControlCenterConfig {
             color_picker: true,
             disk: true,
             airplane_mode: true,
-            ufw: true,
-            podman: true,
             mirror: false,
             hotspot: false,
             mic_denoise: false,

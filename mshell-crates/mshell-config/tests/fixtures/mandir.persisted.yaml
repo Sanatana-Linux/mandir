@@ -139,8 +139,6 @@ control_center:
   - battery
   - airplane_mode
   - keep_awake
-  - ufw
-  - podman
   - disk
   - dnd
   - dark_mode

@@ -52,8 +52,6 @@ cc_tiles! {
     dark_mode => "Dark Mode",
     color_picker => "Color Picker",
     disk => "Disk",
-    ufw => "Firewall (UFW)",
-    podman => "Podman",
     mirror => "Mirror Display",
     mic_denoise => "Noise Suppression",
     hotspot => "Hotspot",
@@ -105,5 +103,7 @@ mod tests {
         }
         assert!(tile("mic_denoise").is_some());
         assert!(tile("bogus").is_none());
+        assert!(tile("ufw").is_none());
+        assert!(tile("podman").is_none());
     }
 }

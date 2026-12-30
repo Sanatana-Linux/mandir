@@ -42,21 +42,6 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
     // Mic
     w.tile(TileId::Mic).set_subtitle(&model.mic_subtitle);
 
-    // Firewall (UFW) — active (accent) when enabled; icon reflects state.
-    let ufw = w.tile(TileId::Ufw);
-    ufw.set_subtitle(&model.ufw_subtitle);
-    ufw.set_active(model.ufw_active);
-    ufw.set_icon(if model.ufw_active {
-        "shield-check-symbolic"
-    } else {
-        "firewall-symbolic"
-    });
-
-    // Podman — active (accent) when a machine is running / containers up.
-    let podman = w.tile(TileId::Podman);
-    podman.set_subtitle(&model.podman_subtitle);
-    podman.set_active(model.podman_active);
-
     // Mirror — active (accent) while an output is being mirrored.
     let mirror = w.tile(TileId::Mirror);
     mirror.set_subtitle(&model.mirror_subtitle);

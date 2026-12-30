@@ -609,8 +609,6 @@ mod tests {
                 "dark_mode",
                 "color_picker",
                 "disk",
-                "ufw",
-                "podman",
                 "mirror",
                 "mic_denoise",
                 "hotspot",

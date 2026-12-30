@@ -1,10 +1,9 @@
 //! Service-state probes for the control-center tiles: the pure/async helpers
-//! that read live system state (battery, disk, UFW, podman, Wi-Fi,
+//! that read live system state (battery, disk, Wi-Fi,
 //! Bluetooth, audio, VPN, airplane) into the `(subtitle, is_active)`
 //! shape the tile widgets render. Kept separate from the widget wiring so these I/O helpers are
 //! independently reviewable; their tests live here too.
 
-use crate::bars::bar_widgets::podman::{PodmanSummary, fetch_podman_summary};
 use mshell_services::{
     audio_service, battery_service, bluetooth_service, line_power_service, network_service,
 };
@@ -153,140 +152,6 @@ pub(super) async fn toggle_mirror_and_probe() -> (String, bool) {
     read_mirror_tile_state().await
 }
 
-// ── Firewall (UFW) helpers ──────────────────────────────────────────────────
-
-/// (subtitle, is_active). Active = the firewall enforces its rules;
-/// the subtitle is its state (`On`, `Off`, `On — not running`, …). Read
-/// without root, like the bar pill.
-pub(super) async fn read_ufw_tile_state() -> (String, bool) {
-    let snap = crate::bars::bar_widgets::ufw::service::read().await;
-    let health = mshell_privileged::ufw::state::classify(&snap);
-    let subtitle = match health.status {
-        mshell_privileged::ufw::state::Status::Missing => "Not installed",
-        mshell_privileged::ufw::state::Status::Unknown => "Unavailable",
-        _ => health.headline,
-    };
-    (subtitle.to_string(), health.enforcing())
-}
-
-// ── Podman helpers ──────────────────────────────────────────────────────────
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct PodmanMachine {
-    pub(super) name: String,
-    pub(super) running: bool,
-}
-
-/// Parse `podman machine list --format json`. `None` when podman is
-/// missing or machines aren't supported on this host.
-async fn podman_machines() -> Option<Vec<PodmanMachine>> {
-    let out = tokio::process::Command::new("podman")
-        .args(["machine", "list", "--format", "json"])
-        .output()
-        .await
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    let v: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
-    let arr = v.as_array()?;
-    Some(
-        arr.iter()
-            .map(|m| PodmanMachine {
-                name: m
-                    .get("Name")
-                    .and_then(|x| x.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
-                running: m.get("Running").and_then(|x| x.as_bool()).unwrap_or(false),
-            })
-            .collect(),
-    )
-}
-
-/// (subtitle, is_active). Prefers podman machine state (the user asked for
-/// the active machine name); falls back to a running-container summary on
-/// hosts with no machines (native rootless podman).
-pub(super) async fn read_podman_tile_state() -> (String, bool) {
-    let machines = podman_machines_cached().await;
-    if let Some(state) = machines_tile_state(machines.as_deref()) {
-        return state;
-    }
-    podman_tile_state(None, &fetch_podman_summary().await)
-}
-
-/// How long `podman machine list` is trusted: machines rarely change, and
-/// the tile follows container changes through the shared poll anyway.
-const MACHINES_TTL: Duration = Duration::from_secs(60);
-
-static MACHINES: std::sync::Mutex<Option<(std::time::Instant, Option<Vec<PodmanMachine>>)>> =
-    std::sync::Mutex::new(None);
-
-/// [`podman_machines`], cached for [`MACHINES_TTL`].
-pub(super) async fn podman_machines_cached() -> Option<Vec<PodmanMachine>> {
-    if let Ok(cache) = MACHINES.lock()
-        && let Some((at, machines)) = cache.as_ref()
-        && at.elapsed() < MACHINES_TTL
-    {
-        return machines.clone();
-    }
-    let machines = podman_machines().await;
-    if let Ok(mut cache) = MACHINES.lock() {
-        *cache = Some((std::time::Instant::now(), machines.clone()));
-    }
-    machines
-}
-
-/// The tile state from machines alone: running ones by name, or
-/// "Stopped"; `None` when there are none (show containers instead).
-fn machines_tile_state(machines: Option<&[PodmanMachine]>) -> Option<(String, bool)> {
-    let machines = machines.filter(|m| !m.is_empty())?;
-    let running: Vec<&str> = machines
-        .iter()
-        .filter(|m| m.running)
-        .map(|m| m.name.as_str())
-        .collect();
-    Some(if running.is_empty() {
-        ("Stopped".to_string(), false)
-    } else {
-        (running.join(", "), true)
-    })
-}
-
-/// Podman tile `(subtitle, active)`: machines first; without any, the
-/// container activity of the shared [`PodmanSummary`].
-pub(super) fn podman_tile_state(
-    machines: Option<&[PodmanMachine]>,
-    s: &PodmanSummary,
-) -> (String, bool) {
-    if let Some(state) = machines_tile_state(machines) {
-        return state;
-    }
-    if s.error.is_some() {
-        ("Unavailable".to_string(), false)
-    } else if s.running_containers > 0 {
-        (format!("{} running", s.running_containers), true)
-    } else {
-        ("Idle".to_string(), false)
-    }
-}
-
-/// Stop every running podman machine (`podman machine stop <name>`).
-pub(super) async fn stop_podman_machines() {
-    // The tile re-reads the machines right after.
-    if let Ok(mut cache) = MACHINES.lock() {
-        *cache = None;
-    }
-    if let Some(machines) = podman_machines().await {
-        for m in machines.iter().filter(|m| m.running) {
-            let _ = tokio::process::Command::new("podman")
-                .args(["machine", "stop", &m.name])
-                .status()
-                .await;
-        }
-    }
-}
-
 // ── Expandable-tile subtitle / state helpers ─────────────────────────────────
 
 /// Returns (subtitle, is_connected). Connected = has an SSID.
@@ -381,49 +246,7 @@ pub(super) fn read_airplane_state() -> (bool, bool) {
 
 #[cfg(test)]
 mod tests {
-    use super::{PodmanMachine, mirror_tile_state, podman_tile_state};
-    use crate::bars::bar_widgets::podman::PodmanSummary;
-
-    /// The Podman tile reads the shared poll's summary: machines win,
-    /// containers otherwise.
-    #[test]
-    fn podman_tile_from_shared_summary() {
-        let busy = PodmanSummary {
-            running_containers: 2,
-            ..Default::default()
-        };
-        assert_eq!(podman_tile_state(None, &busy), ("2 running".into(), true));
-        assert_eq!(
-            podman_tile_state(Some(&[]), &PodmanSummary::default()),
-            ("Idle".into(), false)
-        );
-        let broken = PodmanSummary {
-            error: Some("no podman".into()),
-            ..Default::default()
-        };
-        assert_eq!(
-            podman_tile_state(None, &broken),
-            ("Unavailable".into(), false)
-        );
-        let machines = [
-            PodmanMachine {
-                name: "dev".into(),
-                running: true,
-            },
-            PodmanMachine {
-                name: "old".into(),
-                running: false,
-            },
-        ];
-        assert_eq!(
-            podman_tile_state(Some(&machines), &busy),
-            ("dev".into(), true)
-        );
-        assert_eq!(
-            podman_tile_state(Some(&machines[1..]), &busy),
-            ("Stopped".into(), false)
-        );
-    }
+    use super::mirror_tile_state;
     #[test]
     fn mirror_tile_shows_the_pair_the_refusal_or_off() {
         use mshell_mandir_client::ctl::MirrorStatus;
