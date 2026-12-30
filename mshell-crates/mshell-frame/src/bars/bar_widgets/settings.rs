@@ -59,7 +59,7 @@ impl SimpleComponent for SettingsModel {
     fn init(
         params: Self::Init,
         root: Self::Root,
-        _sender: ComponentSender<Self>,
+        sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let model = SettingsModel {
             orientation: params.orientation,

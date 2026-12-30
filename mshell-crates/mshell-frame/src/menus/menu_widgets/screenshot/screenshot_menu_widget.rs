@@ -448,6 +448,7 @@ impl Component for ScreenshotMenuWidgetModel {
                         OutputTarget::File => "Save to file".to_string(),
                         OutputTarget::Clipboard => "Save to clipboard".to_string(),
                         OutputTarget::EditAndSave(_) => "Edit (satty / swappy) → save".to_string(),
+                        OutputTarget::Pin => "Pin screenshot".to_string(),
                     }));
                 self.save_row
                     .emit(RevealerRowInput::UpdateActionIconName(opt.icon_name));

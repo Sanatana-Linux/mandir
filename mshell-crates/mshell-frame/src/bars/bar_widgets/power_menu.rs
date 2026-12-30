@@ -59,7 +59,7 @@ impl SimpleComponent for PowerMenuModel {
     fn init(
         params: Self::Init,
         root: Self::Root,
-        _sender: ComponentSender<Self>,
+        sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let model = PowerMenuModel {
             orientation: params.orientation,
