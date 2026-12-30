@@ -20,7 +20,7 @@ use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Con
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-#[relm4::widget_template]
+#[relm4::widget_template(pub)]
 impl relm4::WidgetTemplate for ScreenshotActionButton {
     view! {
         gtk::Button {
