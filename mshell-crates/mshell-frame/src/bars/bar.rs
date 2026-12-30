@@ -273,6 +273,7 @@ pub(crate) enum BarOutput {
     NetworkClicked,
     PowerClicked,
     PowerMenuClicked,
+    SettingsClicked,
     MediaPlayerClicked,
     TranslateClicked,
     /// ColorPicker pill right click: the colour menu (history + editor).
@@ -1509,6 +1510,15 @@ impl BarModel {
                     .forward(sender.output_sender(), |msg| match msg {
                         crate::bars::bar_widgets::power_menu::PowerMenuOutput::Clicked => {
                             BarOutput::PowerMenuClicked
+                        }
+                    }),
+            ),
+            BarWidget::Settings => Box::new(
+                crate::bars::bar_widgets::settings::SettingsModel::builder()
+                    .launch(crate::bars::bar_widgets::settings::SettingsInit { orientation })
+                    .forward(sender.output_sender(), |msg| match msg {
+                        crate::bars::bar_widgets::settings::SettingsOutput::Clicked => {
+                            BarOutput::SettingsClicked
                         }
                     }),
             ),

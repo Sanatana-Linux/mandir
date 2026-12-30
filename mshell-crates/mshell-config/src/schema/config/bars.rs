@@ -69,6 +69,8 @@ impl Default for Bars {
                 right_widgets: vec![
                     BarWidget::Notes,
                     BarWidget::Separator,
+                    BarWidget::Settings,
+                    BarWidget::Separator,
                     BarWidget::Clipboard,
                     BarWidget::Separator,
                     BarWidget::Screenshot,
@@ -1016,6 +1018,8 @@ mod tests {
             bars.top_bar.right_widgets.as_slice(),
             &[
                 BarWidget::Notes,
+                BarWidget::Separator,
+                BarWidget::Settings,
                 BarWidget::Separator,
                 BarWidget::Clipboard,
                 BarWidget::Separator,

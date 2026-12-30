@@ -29,7 +29,7 @@ default:
 # on the next Wayland session (re-login / reboot) — see header.
 mandir:
     cargo build --release -p mandir
-    sudo install -m755 target/release/mandir {{bindir}}/mandir
+    sudo install -m755 target/release/mandir {{ bindir }}/mandir
     @echo "installed mandir → re-login or reboot to run the new compositor (mctl reload won't swap the binary)"
 
 # Build + install the shell and restart it live (no logout needed). The
@@ -37,7 +37,7 @@ mandir:
 # with it, so a new pkexec verb never meets an older installed helper.
 shell:
     cargo build --release -p mshell -p mshell-privileged
-    sudo install -m755 target/release/mshell {{bindir}}/mshell
+    sudo install -m755 target/release/mshell {{ bindir }}/mshell
     sudo install -Dm755 target/release/mshell-privileged /usr/lib/mshell/mshell-privileged
     sudo install -Dm644 mshell-crates/mshell-privileged/data/org.mandir.mshell.privileged.policy /usr/share/polkit-1/actions/org.mandir.mshell.privileged.policy
     systemctl --user restart mshell
@@ -46,11 +46,11 @@ shell:
 # Build + install the small CLI / helper binaries.
 cli:
     cargo build --release -p mctl -p mshellctl -p mscreenshot -p mpicker -p mcal
-    sudo install -m755 target/release/mctl {{bindir}}/mctl
-    sudo install -m755 target/release/mshellctl {{bindir}}/mshellctl
-    sudo install -m755 target/release/mscreenshot {{bindir}}/mscreenshot
-    sudo install -m755 target/release/mpicker {{bindir}}/mpicker
-    sudo install -m755 target/release/mcal {{bindir}}/mcal
+    sudo install -m755 target/release/mctl {{ bindir }}/mctl
+    sudo install -m755 target/release/mshellctl {{ bindir }}/mshellctl
+    sudo install -m755 target/release/mscreenshot {{ bindir }}/mscreenshot
+    sudo install -m755 target/release/mpicker {{ bindir }}/mpicker
+    sudo install -m755 target/release/mcal {{ bindir }}/mcal
 
 # Regenerate the checked-in mctl + mshellctl shell completions (bash/zsh/fish)
 # from clap. Run after adding/renaming a subcommand or argument, then commit
@@ -72,7 +72,7 @@ docs-actions:
 helpers:
     cargo build --release -p start-mandir -p mlock -p mrandr -p mvisual -p mlogind -p mpower
     cargo build --release -p mshellshare -p mkeys -p mgreet -p mandir-portal
-    for b in start-mandir mlock mrandr mvisual mlogind mpower mshellshare mkeys mgreet; do sudo install -m755 target/release/$b {{bindir}}/$b; done
+    for b in start-mandir mlock mrandr mvisual mlogind mpower mshellshare mkeys mgreet; do sudo install -m755 target/release/$b {{ bindir }}/$b; done
     sudo install -Dm755 target/release/mandir-portal /usr/lib/mandir/mandir-portal
 
 # Everything the flake ships: compositor, shell, CLI tools, helpers.

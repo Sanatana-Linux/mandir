@@ -35,6 +35,8 @@ pub enum BarWidget {
     /// Control Center pill — system-preferences glyph that opens the
     /// Control Center menu.
     ControlCenter,
+    /// Direct top-bar button for the Settings window.
+    Settings,
     /// Hidden Bar — a collapsible "drawer" pill. Renders the widgets
     /// listed in this bar's `hidden_widgets` inside a slide revealer
     /// behind a trigger: hover (when auto-expand) or left-click to
@@ -203,6 +205,7 @@ impl BarWidget {
             BarWidget::Pomodoro => "Pomodoro",
             BarWidget::EyeCare => "Eye Care",
             BarWidget::ControlCenter => "Control Center",
+            BarWidget::Settings => "Settings",
             BarWidget::HiddenBar => "Hidden Bar",
             BarWidget::HiddenBarNamed(_) => "Hidden Bar",
             BarWidget::Catwalk => "Catwalk (animated cat)",
@@ -277,6 +280,7 @@ impl BarWidget {
             BarWidget::Pomodoro,
             BarWidget::EyeCare,
             BarWidget::ControlCenter,
+            BarWidget::Settings,
             BarWidget::HiddenBar,
             BarWidget::Catwalk,
             BarWidget::AudioDashboard,

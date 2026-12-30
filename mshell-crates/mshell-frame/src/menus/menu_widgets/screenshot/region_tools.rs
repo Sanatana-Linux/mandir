@@ -100,11 +100,12 @@ pub(crate) fn tool_for_key(key: char, tools: &ToolStates) -> Option<RegionTool> 
     tools.enabled(tool).then_some(tool)
 }
 
-/// Launch the tool detached (reaped). The menu has already closed, so the
-/// in-shell area selector `mscreenshot` opens is the next thing on screen.
+/// Launch the tool detached (reaped). The menu has already closed, so slurp
+/// owns region selection without leaving a shell overlay above the capture.
 pub(crate) fn launch(tool: RegionTool) {
     if let Err(e) = Command::new("mscreenshot")
         .arg(tool.mode())
+        .env("MSCREENSHOT_REGION_SELECTOR", "slurp")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

@@ -38,7 +38,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, anyhow, bail};
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 
 #[derive(Parser, Debug)]
 #[command(
@@ -86,8 +86,33 @@ struct Cli {
     output: Option<String>,
 }
 
+#[derive(ValueEnum, Clone, Copy, Debug)]
+enum MenuCaptureSource {
+    All,
+    Monitor,
+    Window,
+    Area,
+}
+
+#[derive(ValueEnum, Clone, Copy, Debug)]
+enum MenuCaptureDelivery {
+    Both,
+    File,
+    Clipboard,
+    Edit,
+}
+
 #[derive(Subcommand, Debug)]
 enum Cmd {
+    /// Capture for the mshell screenshot menu using grim and the selected
+    /// delivery target.
+    #[command(hide = true)]
+    MenuCapture {
+        #[arg(value_enum)]
+        source: MenuCaptureSource,
+        #[arg(value_enum)]
+        delivery: MenuCaptureDelivery,
+    },
     /// Region select → edit → save + clipboard.
     #[command(visible_alias = "region")]
     Rec,
@@ -212,6 +237,8 @@ enum DeliveryMode {
     SaveOnly,
     /// Copy to clipboard; no save, no editor.
     ClipOnly,
+    /// Save to disk and copy to clipboard, without opening an editor.
+    SaveClip,
     /// Edit → save to disk; no clipboard.
     EditSave,
     /// Edit → save → clipboard.
@@ -246,6 +273,9 @@ fn failure_title(cmd: &Cmd) -> &'static str {
 
 fn run(cli: &Cli) -> Result<()> {
     match &cli.cmd {
+        Cmd::MenuCapture { source, delivery } => {
+            return run_menu_capture(cli, *source, *delivery);
+        }
         Cmd::Open => return open_latest(),
         Cmd::Dir => return open_save_dir(),
         Cmd::NotifyHandle { title, body, path } => {
@@ -273,7 +303,10 @@ fn run(cli: &Cli) -> Result<()> {
     };
 
     require_capture_tools(source)?;
-    if matches!(mode, DeliveryMode::ClipOnly | DeliveryMode::EditSaveClip) {
+    if matches!(
+        mode,
+        DeliveryMode::ClipOnly | DeliveryMode::SaveClip | DeliveryMode::EditSaveClip
+    ) {
         require("wl-copy")?;
     }
 
@@ -295,11 +328,69 @@ fn run(cli: &Cli) -> Result<()> {
     deliver(mode, label, &temp)
 }
 
+fn run_menu_capture(
+    cli: &Cli,
+    source: MenuCaptureSource,
+    delivery: MenuCaptureDelivery,
+) -> Result<()> {
+    let (source, mode) = menu_capture_plan(source, delivery);
+    wait_for_menu_close();
+
+    require_capture_tools(source)?;
+    if matches!(
+        mode,
+        DeliveryMode::ClipOnly | DeliveryMode::SaveClip | DeliveryMode::EditSaveClip
+    ) {
+        require("wl-copy")?;
+    }
+
+    let label = match source {
+        CaptureSource::Region => "Region screenshot",
+        CaptureSource::Screen => "Monitor screenshot",
+        CaptureSource::Window => "Window screenshot",
+        CaptureSource::AllOutputs => "Full screenshot",
+    };
+    countdown(cli.delay);
+    let temp = make_temp_png()?;
+    capture(source, &temp, cli.output.as_deref())
+        .with_context(|| format!("capture ({source:?})"))?;
+    deliver(mode, label, &temp)
+}
+
+fn wait_for_menu_close() {
+    if std::env::var("MSCREENSHOT_REGION_SELECTOR").as_deref() == Ok("slurp") {
+        std::thread::sleep(std::time::Duration::from_millis(350));
+    }
+}
+
+fn menu_capture_plan(
+    source: MenuCaptureSource,
+    delivery: MenuCaptureDelivery,
+) -> (CaptureSource, DeliveryMode) {
+    let source = match source {
+        MenuCaptureSource::All => CaptureSource::AllOutputs,
+        MenuCaptureSource::Monitor => CaptureSource::Screen,
+        MenuCaptureSource::Window => CaptureSource::Window,
+        MenuCaptureSource::Area => CaptureSource::Region,
+    };
+    let mode = match delivery {
+        MenuCaptureDelivery::Both => DeliveryMode::SaveClip,
+        MenuCaptureDelivery::File => DeliveryMode::SaveOnly,
+        MenuCaptureDelivery::Clipboard => DeliveryMode::ClipOnly,
+        MenuCaptureDelivery::Edit => DeliveryMode::EditSave,
+    };
+    (source, mode)
+}
+
 /// grim always; slurp for a region unless a geometry source that doesn't
 /// need it is available.
 fn require_capture_tools(source: CaptureSource) -> Result<()> {
     require("grim")?;
     if matches!(source, CaptureSource::Region) {
+        if std::env::var("MSCREENSHOT_REGION_SELECTOR").as_deref() == Ok("slurp") {
+            require("slurp")?;
+            return Ok(());
+        }
         // slurp is only required when MANDIR_REGION_GEOM isn't set —
         // mandir's W2.1 in-compositor selector pre-fills the env so
         // we skip slurp entirely. Outside mandir (or with the env
@@ -339,6 +430,11 @@ fn deliver(mode: DeliveryMode, label: &str, temp: &Path) -> Result<()> {
             notify_clip(label);
             // temp dropped; clipboard worker holds the bytes
             // until the next selection replaces it.
+        }
+        DeliveryMode::SaveClip => {
+            let final_path = save_final(temp)?;
+            copy_to_clipboard(&final_path)?;
+            notify_save_clip(label, &final_path);
         }
         DeliveryMode::EditSave => {
             let final_path = match edit(temp)? {
@@ -383,7 +479,8 @@ fn capture_plan(cmd: &Cmd) -> Option<(CaptureSource, DeliveryMode)> {
         Cmd::All => (CaptureSource::AllOutputs, DeliveryMode::EditSave),
         Cmd::Ac => (CaptureSource::AllOutputs, DeliveryMode::ClipOnly),
         Cmd::Af => (CaptureSource::AllOutputs, DeliveryMode::SaveOnly),
-        Cmd::Ocr { .. }
+        Cmd::MenuCapture { .. }
+        | Cmd::Ocr { .. }
         | Cmd::Measure
         | Cmd::Qr
         | Cmd::Palette { .. }
@@ -410,6 +507,7 @@ impl Drop for ToolCapture {
 
 fn capture_for_tool(cli: &Cli, source: CaptureSource) -> Result<ToolCapture> {
     require_capture_tools(source)?;
+    wait_for_menu_close();
     countdown(cli.delay);
     let shot = ToolCapture(make_temp_png()?);
     capture(source, &shot.0, cli.output.as_deref())
@@ -686,25 +784,31 @@ fn capture_region(dest: &Path) -> Result<()> {
 /// size while dragging (the in-shell selector always does). Errors on
 /// cancel.
 fn select_region_geom(show_size: bool) -> Result<String> {
+    if std::env::var("MSCREENSHOT_REGION_SELECTOR").as_deref() == Ok("slurp") {
+        return run_slurp(show_size);
+    }
     let geom_owned = std::env::var("MANDIR_REGION_GEOM").unwrap_or_default();
     let geom = if !geom_owned.trim().is_empty() {
         geom_owned.trim().to_string()
     } else if let Some(g) = try_mshell_select_region() {
         g
     } else {
-        let mut args = vec![
-            "-b", "00000055", "-c", "f5f5f5ee", "-s", "00000000", "-w", "3",
-        ];
-        if show_size {
-            args.push("-d");
-        }
-        let g = run_capture_stdout("slurp", &args)?;
-        g.trim().to_string()
+        run_slurp(show_size)?
     };
     if geom.is_empty() {
         bail!("region selection cancelled");
     }
     Ok(geom)
+}
+
+fn run_slurp(show_size: bool) -> Result<String> {
+    let mut args = vec![
+        "-b", "00000055", "-c", "f5f5f5ee", "-s", "00000000", "-w", "3",
+    ];
+    if show_size {
+        args.push("-d");
+    }
+    Ok(run_capture_stdout("slurp", &args)?.trim().to_string())
 }
 
 /// Try `mshellctl screenshot select-region`. Returns `Some(geom)`
@@ -1261,6 +1365,25 @@ mod tests {
         for (name, source, mode) in table {
             let cli = parse(&[name]).unwrap_or_else(|e| panic!("{name}: {e}"));
             assert_eq!(capture_plan(&cli.cmd), Some((*source, *mode)), "{name}");
+        }
+    }
+
+    #[test]
+    fn menu_capture_sources_and_deliveries_map_to_the_expected_pipeline() {
+        use CaptureSource::*;
+        use DeliveryMode::*;
+        for (source, delivery, expected) in [
+            ("all", "both", (AllOutputs, SaveClip)),
+            ("monitor", "file", (Screen, SaveOnly)),
+            ("window", "clipboard", (Window, ClipOnly)),
+            ("area", "edit", (Region, EditSave)),
+        ] {
+            let cli = parse(&["menu-capture", source, delivery])
+                .unwrap_or_else(|e| panic!("{source}/{delivery}: {e}"));
+            let Cmd::MenuCapture { source, delivery } = cli.cmd else {
+                panic!("expected menu-capture command");
+            };
+            assert_eq!(menu_capture_plan(source, delivery), expected);
         }
     }
 

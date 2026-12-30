@@ -1,4 +1,3 @@
-use crate::common_widgets::big_button::BigButton;
 use crate::common_widgets::option_list::OptionsListOutput;
 use crate::common_widgets::revealer_row::revealer_row::{
     RevealerRowInit, RevealerRowInput, RevealerRowModel,
@@ -9,6 +8,7 @@ use crate::common_widgets::revealer_row::revealer_row_label::{
 use crate::menus::menu_widgets::screenshot::delay_option::{DelayOption, DelayOptionsList};
 use crate::menus::menu_widgets::screenshot::region_tools::{self, RegionTool};
 use crate::menus::menu_widgets::screenshot::save_option::{SaveOptionRow, SaveOptionsList};
+use mshell_process::SpawnReaped;
 use mshell_screenshot::{
     CaptureArea, OutputTarget, ScreenshotRequest, ScreenshotResult, take_screenshot,
 };
@@ -17,7 +17,32 @@ use mshell_utils::notifications::show_file_saved_notification;
 use notify_rust::Notification;
 use relm4::gtk::prelude::*;
 use relm4::{Component, ComponentController, ComponentParts, ComponentSender, Controller, gtk};
+use std::process::{Command, Stdio};
 use std::time::Duration;
+
+#[relm4::widget_template]
+impl relm4::WidgetTemplate for ScreenshotActionButton {
+    view! {
+        gtk::Button {
+            set_css_classes: &["ok-button-surface", "ok-button-large"],
+
+            gtk::Box {
+                set_orientation: gtk::Orientation::Vertical,
+                set_halign: gtk::Align::Center,
+                set_valign: gtk::Align::Center,
+                set_spacing: 4,
+
+                #[name = "icon"]
+                gtk::Image {},
+
+                #[name = "label"]
+                gtk::Label {
+                    add_css_class: "label-small",
+                }
+            }
+        }
+    }
+}
 
 pub(crate) struct ScreenshotMenuWidgetModel {
     delay: u32,
@@ -101,7 +126,7 @@ impl Component for ScreenshotMenuWidgetModel {
                     set_spacing: 32,
 
                     #[template]
-                    BigButton {
+                    ScreenshotActionButton {
                         connect_clicked[sender] => move |_| {
                             sender.input(ScreenshotMenuWidgetInput::AllClicked);
                         },
@@ -117,7 +142,7 @@ impl Component for ScreenshotMenuWidgetModel {
                     },
 
                     #[template]
-                    BigButton {
+                    ScreenshotActionButton {
                         connect_clicked[sender] => move |_| {
                             sender.input(ScreenshotMenuWidgetInput::MonitorClicked);
                         },
@@ -138,7 +163,7 @@ impl Component for ScreenshotMenuWidgetModel {
                     set_spacing: 32,
 
                     #[template]
-                    BigButton {
+                    ScreenshotActionButton {
                         connect_clicked[sender] => move |_| {
                             sender.input(ScreenshotMenuWidgetInput::WindowClicked);
                         },
@@ -154,7 +179,7 @@ impl Component for ScreenshotMenuWidgetModel {
                     },
 
                     #[template]
-                    BigButton {
+                    ScreenshotActionButton {
                         connect_clicked[sender] => move |_| {
                             sender.input(ScreenshotMenuWidgetInput::AreaClicked);
                         },
@@ -186,7 +211,7 @@ impl Component for ScreenshotMenuWidgetModel {
                 set_spacing: 32,
 
                 #[template]
-                BigButton {
+                ScreenshotActionButton {
                     #[watch]
                     set_sensitive: model.tools.ocr.0,
                     #[watch]
@@ -206,7 +231,7 @@ impl Component for ScreenshotMenuWidgetModel {
                 },
 
                 #[template]
-                BigButton {
+                ScreenshotActionButton {
                     #[watch]
                     set_sensitive: model.tools.qr.0,
                     #[watch]
@@ -226,7 +251,7 @@ impl Component for ScreenshotMenuWidgetModel {
                 },
 
                 #[template]
-                BigButton {
+                ScreenshotActionButton {
                     #[watch]
                     set_sensitive: model.tools.palette.0,
                     #[watch]
@@ -328,10 +353,6 @@ impl Component for ScreenshotMenuWidgetModel {
                     value: OutputTarget::EditAndSave(None),
                     icon_name: "document-edit-symbolic".into(),
                 },
-                SaveOptionRow {
-                    value: OutputTarget::Pin,
-                    icon_name: "view-pin-symbolic".into(),
-                },
             ])
             .forward(sender.input_sender(), |msg| match msg {
                 OptionsListOutput::Selected(opt) => {
@@ -427,7 +448,6 @@ impl Component for ScreenshotMenuWidgetModel {
                         OutputTarget::File => "Save to file".to_string(),
                         OutputTarget::Clipboard => "Save to clipboard".to_string(),
                         OutputTarget::EditAndSave(_) => "Edit (satty / swappy) → save".to_string(),
-                        OutputTarget::Pin => "Pin on screen".to_string(),
                     }));
                 self.save_row
                     .emit(RevealerRowInput::UpdateActionIconName(opt.icon_name));
@@ -435,45 +455,15 @@ impl Component for ScreenshotMenuWidgetModel {
             }
             ScreenshotMenuWidgetInput::AllClicked => {
                 let _ = sender.output(ScreenshotMenuWidgetOutput::CloseMenu);
-                take_screenshot(
-                    ScreenshotRequest {
-                        area: CaptureArea::All,
-                        target: self.save_option.clone(),
-                    },
-                    Duration::from_secs(self.delay as u64).max(Duration::from_millis(500)),
-                    |result| match result {
-                        Ok(r) => complete_screenshot(r),
-                        Err(e) => eprintln!("screenshot failed: {e}"),
-                    },
-                );
+                launch_menu_capture("all", &self.save_option, self.delay);
             }
             ScreenshotMenuWidgetInput::MonitorClicked => {
                 let _ = sender.output(ScreenshotMenuWidgetOutput::CloseMenu);
-                take_screenshot(
-                    ScreenshotRequest {
-                        area: CaptureArea::SelectMonitor,
-                        target: self.save_option.clone(),
-                    },
-                    Duration::from_secs(self.delay as u64),
-                    move |result| match result {
-                        Ok(r) => complete_screenshot(r),
-                        Err(e) => eprintln!("screenshot failed: {e}"),
-                    },
-                );
+                launch_menu_capture("monitor", &self.save_option, self.delay);
             }
             ScreenshotMenuWidgetInput::WindowClicked => {
                 let _ = sender.output(ScreenshotMenuWidgetOutput::CloseMenu);
-                take_screenshot(
-                    ScreenshotRequest {
-                        area: CaptureArea::SelectWindow,
-                        target: self.save_option.clone(),
-                    },
-                    Duration::from_secs(self.delay as u64),
-                    move |result| match result {
-                        Ok(r) => complete_screenshot(r),
-                        Err(e) => eprintln!("screenshot failed: {e}"),
-                    },
-                );
+                launch_menu_capture("window", &self.save_option, self.delay);
             }
             ScreenshotMenuWidgetInput::ToolClicked(tool) => {
                 if self.tools.enabled(tool) {
@@ -494,20 +484,37 @@ impl Component for ScreenshotMenuWidgetModel {
             }
             ScreenshotMenuWidgetInput::AreaClicked => {
                 let _ = sender.output(ScreenshotMenuWidgetOutput::CloseMenu);
-                take_screenshot(
-                    ScreenshotRequest {
-                        area: CaptureArea::SelectRegion,
-                        target: self.save_option.clone(),
-                    },
-                    Duration::from_secs(self.delay as u64),
-                    |result| match result {
-                        Ok(r) => complete_screenshot(r),
-                        Err(e) => eprintln!("screenshot failed: {e}"),
-                    },
-                );
+                launch_menu_capture("area", &self.save_option, self.delay);
             }
         }
         self.update_view(widgets, sender);
+    }
+}
+
+fn launch_menu_capture(source: &str, target: &OutputTarget, delay: u32) {
+    let delivery = match target {
+        OutputTarget::FileAndClipboard => "both",
+        OutputTarget::File => "file",
+        OutputTarget::Clipboard => "clipboard",
+        OutputTarget::EditAndSave(_) => "edit",
+        OutputTarget::Pin => {
+            tracing::warn!("screenshot menu: pin delivery is not supported by grim capture");
+            return;
+        }
+    };
+    if let Err(error) = Command::new("mscreenshot")
+        .arg("--delay")
+        .arg(delay.to_string())
+        .arg("menu-capture")
+        .arg(source)
+        .arg(delivery)
+        .env("MSCREENSHOT_REGION_SELECTOR", "slurp")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn_reaped()
+    {
+        tracing::warn!(%error, "screenshot menu: failed to start mscreenshot");
     }
 }
 
