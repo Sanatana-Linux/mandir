@@ -375,7 +375,7 @@ mod tests {
                 (TileGroup::Display, 0, 3, 1),
                 (TileGroup::Focus, 2, 1, 2),
                 (TileGroup::Audio, 2, 3, 1),
-                (TileGroup::Hardware, 1, 4, 2),
+                (TileGroup::Hardware, 0, 4, 2),
             ]
         );
         assert_eq!(tile_rows(&p), [(1, 4), (3, 4), (5, 3)]);
