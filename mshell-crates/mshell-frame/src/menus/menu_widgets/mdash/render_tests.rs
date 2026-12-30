@@ -6,7 +6,7 @@
 //! and no card is stretched past its content.
 //!
 //! Run (opt-in, under a private display + D-Bus):
-//! `MDASH_RENDER_DIR=… MDASH_RENDER_CSS=…/mshell-style.css \
+//! `MDASH_RENDER_DIR=… MDASH_RENDER_CSS=…/mstyle.css \
 //!  dbus-run-session -- xvfb-run -a cargo test -p mshell-frame --lib \
 //!  mdash::render_tests -- --ignored --test-threads=1 --nocapture`
 

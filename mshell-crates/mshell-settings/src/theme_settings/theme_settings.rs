@@ -7,7 +7,7 @@ use mshell_config::schema::config::{
 };
 use mshell_config::schema::themes::{Themes, WindowOpacity};
 use mshell_config::schema::wallpaper::{ContrastFilterStrength, ThemeFilterStrength};
-use mshell_style::user_css::style_utils::list_available_styles;
+use mstyle::user_css::style_utils::list_available_styles;
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk::glib;
 use relm4::gtk::prelude::{BoxExt, ButtonExt, CastNone, ListModelExt, OrientableExt, WidgetExt};

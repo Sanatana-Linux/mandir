@@ -130,6 +130,13 @@
   color: var(--mstyle-accent-ink);
   background-color: var(--mstyle-accent);
 }
+.mstyle-root .mstyle-check:focus-visible check,
+.mstyle-root .mstyle-radio:focus-visible radio,
+.mstyle-root .mstyle-switch:focus-visible,
+.mstyle-root .mstyle-slider:focus-visible trough > slider {
+  outline: 2px solid var(--mstyle-accent);
+  outline-offset: 2px;
+}
 .mstyle-root .mstyle-switch {
   background-color: var(--mstyle-border);
   border-radius: var(--mstyle-pill-radius);

@@ -6,7 +6,7 @@ Project-specific rules for the GTK4/Relm4 shell (`mshell`, `mshell-crates/*`) an
 
 ## GTK / Relm4 Shell
 
-- `mshell` is a GTK4 desktop shell built with Relm4 and `gtk4-layer-shell` 0.8; its helper crates live under `mshell-crates/` (`mshell-frame` owns bars, menus, widgets; `mshell-config` owns schema/defaults; `mshell-style` owns SCSS; `mshell-core` owns the app/IPC).
+- `mshell` is a GTK4 desktop shell built with Relm4 and `gtk4-layer-shell` 0.8; its helper crates live under `mshell-crates/` (`mshell-frame` owns bars, menus, widgets; `mshell-config` owns schema/defaults; `mstyle` owns SCSS and runtime style management; `mshell-core` owns the app/IPC).
 - The shell is one process for bars/menus/notifications/OSD. A panic or a blocking call on the GTK main thread stalls or kills the bar. Keep slow I/O and polling off the UI thread; the design lint (`scripts/design-lint.sh`, `mshell-frame/DESIGN.md §15`) enforces patterns that must not appear in `mshell-crates/`.
 - `mshell-frame` functions should keep decisions in plain, unit-testable helpers and keep GTK wiring thin. Follow existing Relm4 component/message patterns in the file you are editing.
 - Layer-shell bars are separate top/bottom strip layer surfaces (`mshell-crates/mshell-frame/src/frame/strips.rs`) plus a `frame_spacer` surface that owns the work-area exclusive zone. Auto-hidden bars float over windows and reserve zero space; only bars pinned/always-visible (`revealed`) reserve height (`BarOutput::ReserveHeight { reserve, band, full }`).
@@ -17,7 +17,7 @@ Project-specific rules for the GTK4/Relm4 shell (`mshell`, `mshell-crates/*`) an
 
 ## SCSS and Styling
 
-- Stylesheet source is `mstyle/scss/**`; `mstyle/build.rs` watches the tree and compiles `main.scss` with `grass` into the binary at build time. `mshell-style` owns GTK provider order, theme reload, and user CSS. Editing SCSS alone requires rebuilding `mshell` to see it.
+- Stylesheet source is `mstyle/scss/**`; `mstyle/build.rs` watches the tree and compiles `main.scss` with `grass` into the binary at build time. `mstyle` owns GTK provider order, theme reload, and user CSS. Editing SCSS alone requires rebuilding `mshell` to see it.
 - Match existing token variables (`--surface`, `--primary`, `--sg-*`, `--radius-*`) and component files under `01-tokens/`, `04-components/`, `05-surfaces/`, `06-windows/` rather than hardcoding colors.
 - GTK CSS specificity beats source order across equal-priority providers: theme rules such as `.background` or `window.csd` can outrank a bare class. Use selectors scoped to the widget node (e.g. `window.frame-window`) and verify the actual rendered color.
 - Buttons/dock icons should share the standard pill classes (`ok-button-surface`, `ok-bar-widget`, etc.). Do not swap a selected widget to `ok-button-primary` if the bar-pill override leaves dark `on-primary` ink; use a state wash like the rest of the bar.

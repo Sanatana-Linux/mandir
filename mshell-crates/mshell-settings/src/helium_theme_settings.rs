@@ -8,7 +8,7 @@
 
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{HeliumProfileTarget, HeliumTargetMode, HeliumTheme};
-use mshell_style::app_theme::{
+use mstyle::app_theme::{
     HeliumProfile, apply_helium_from_cache, discover_helium_profiles, expand_home,
 };
 use reactive_graph::traits::ReadUntracked;

@@ -1,6 +1,6 @@
 # GTK design system
 
-`mstyle` is the single source of truth for the complete mshell SCSS tree and the shared GTK design system. It compiles `mstyle/scss/main.scss`; `mshell-style` re-exports that CSS and retains GTK provider order, theme reload, and user CSS. `mgreet` remains independent. The `.mstyle-root` family is additive and opt-in; the moved application stylesheet continues to style the existing shell as before.
+`mstyle` owns the complete mshell SCSS tree, shared GTK design system, runtime provider order, theme reload, and user CSS. It compiles `mstyle/scss/main.scss`; `mshell-core` and `mshell-settings` depend on it directly. `mgreet` also depends on `mstyle` and installs the compiled stylesheet with its own provider order. The `.mstyle-root` family is additive and opt-in; the moved application stylesheet continues to style the existing shell as before.
 
 ## Material and component rules
 
@@ -18,4 +18,4 @@ interaction or composition.
 
 ## Compatibility gates
 
-The existing `mshell-style` provider order remains base (GTK user priority), theme (+1), theme attributes (+2), then user CSS (+3). `mgreet` remains independent with its defaults → matugen → admin precedence. Moving the stylesheet does not establish visual compatibility: live comparison of buttons, system-stats popup, greeter, and lock screens is required before claiming no regression. No local Cargo/Nix build or runtime visual check was performed for the migration.
+The `mstyle` provider order remains base (GTK user priority), theme (+1), theme attributes (+2), then user CSS (+3). `mgreet` remains an independent consumer with its defaults → matugen → admin precedence. Consolidating the runtime style manager in `mstyle` does not establish visual compatibility: live comparison of buttons, system-stats popup, greeter, and lock screens is required before claiming no regression.

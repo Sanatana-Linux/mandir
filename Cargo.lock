@@ -4040,9 +4040,9 @@ dependencies = [
  "mshell-session",
  "mshell-settings",
  "mshell-sounds",
- "mshell-style",
  "mshell-utils",
  "mshell-wallpaper",
+ "mstyle",
  "reactive_graph",
  "relm4",
  "serde",
@@ -4371,10 +4371,10 @@ dependencies = [
  "mshell-process",
  "mshell-services",
  "mshell-sounds",
- "mshell-style",
  "mshell-theme",
  "mshell-translate",
  "mshell-utils",
+ "mstyle",
  "paste",
  "reactive_graph",
  "relm4",
@@ -4396,24 +4396,6 @@ name = "mshell-sounds"
 version = "5.7.0"
 dependencies = [
  "rodio",
- "tracing",
-]
-
-[[package]]
-name = "mshell-style"
-version = "5.7.0"
-dependencies = [
- "anyhow",
- "mandir-fs",
- "mshell-cache",
- "mshell-config",
- "mshell-theme",
- "mstyle",
- "notify",
- "reactive_graph",
- "reactive_stores",
- "relm4",
- "serde_json",
  "tracing",
 ]
 
@@ -4546,7 +4528,18 @@ dependencies = [
 name = "mstyle"
 version = "5.7.0"
 dependencies = [
+ "anyhow",
  "grass",
+ "mandir-fs",
+ "mshell-cache",
+ "mshell-config",
+ "mshell-theme",
+ "notify",
+ "reactive_graph",
+ "reactive_stores",
+ "relm4",
+ "serde_json",
+ "tracing",
 ]
 
 [[package]]

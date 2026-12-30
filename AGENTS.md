@@ -23,7 +23,7 @@ Wayland tiling compositor (Rust + Smithay) and the `mshell` GTK4 desktop shell, 
 | `mandir-layouts/` | Tiling layout algorithms (tile, scroller, grid, monocle, …) |
 | `mctl/` | Compositor IPC client + dispatch/action catalogue |
 | `mshell/` | GTK4 desktop shell (bar, menus, settings, dashboards) |
-| `mshell-crates/` | ~40 shell helper crates (`mshell-frame`, `mshell-config`, `mshell-style`, …) |
+| `mshell-crates/` | ~40 shell helper crates (`mshell-frame`, `mshell-config`, `mstyle`, …) |
 | `scripts/` | Build-group, design-lint, panic-ratchet, file-size, docs-drift, smoke gates |
 | `docs/` | mkdocs site and design notes |
 | `nix/` | Flake package/module definitions |

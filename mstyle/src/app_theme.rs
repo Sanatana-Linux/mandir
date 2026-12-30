@@ -1,5 +1,5 @@
 //! Theme side effects for external apps that can follow mandir's matugen
-//! palette. Kept in `mshell-style` so both the Settings panel ("Apply now")
+//! palette. Kept in `mstyle` so both the Settings panel ("Apply now")
 //! and the style manager's matugen-complete path use the same code.
 
 use mshell_config::schema::config::{HeliumTargetMode, HeliumTheme};

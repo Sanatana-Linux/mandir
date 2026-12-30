@@ -18,7 +18,7 @@ fn compiled_stylesheet_parses_in_gtk4() {
                 .push(format!("{}: {error}", section.to_str()));
         });
     }
-    provider.load_from_string(mshell_style::compiled_css());
+    provider.load_from_string(mstyle::compiled_css());
     let errors = errors.borrow();
     assert!(
         errors.is_empty(),

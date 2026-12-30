@@ -12,14 +12,14 @@ mode: subagent
   <Project_Context>
     ### Stack
     - GTK4 0.11 (`v4_20`), Relm4 0.11, gtk4-layer-shell 0.8, zbus 5
-    - Styling: complete SCSS source under `mstyle/scss/**`, compiled by grass in `mstyle/build.rs`; `mshell-style` owns GTK provider and reload behavior
+    - Styling: complete SCSS source under `mstyle/scss/**`, compiled by grass in `mstyle/build.rs`; `mstyle` owns GTK provider and reload behavior
     - Requires GTK >= 4.20; CI runs in Arch containers
 
     ### Architecture
     - `mshell-frame`: frame layer surfaces (`frame/strips.rs`, `frame/pieces.rs`), bars (`bars/bar.rs`), bar widgets (`bars/bar_widgets/*`), menus, widgets
     - `mshell-config`: schema + defaults (`schema/bar_widgets.rs`, `schema/config/bars.rs`); stock defaults in `mandir-config/src/stock-*.conf` mirrored commented in `mandir/assets/default-*.conf`
     - `mshell-core`: app/IPC (`relm_app.rs`, per-monitor `WindowGroup`s, all-bar verbs iterate every group)
-    - `mshell-style`: SCSS + matugen palette + style manager
+    - `mstyle`: SCSS + matugen palette + style manager
     - Bar surfaces: separate top/bottom strip layer surfaces + `frame_spacer` exclusive zone; `BarOutput::ReserveHeight { reserve, band, full }`; auto-hidden bars float (reserve 0), only `revealed` bars reserve height
     - Hidden strips collapse to 1px edge hover boxes; with `blur_layer = 1` a full-height transparent strip gets blurred into a band over wallpaper/windows — do not restore constant full-height strip surfaces
     - `mshellctl bar reveal-all` pins bars (`SetRevealed(true)`) until `hide-all`; always restore hide-all after tests

@@ -20,7 +20,7 @@ pub type RefreshNotifier = std::sync::Arc<dyn Fn() + Send + Sync>;
 pub trait Provider {
     /// Stable, human-readable name shown next to results and used
     /// for the source-badge column. Should match the i18n key in
-    /// `mshell-style` if/when we localise.
+    /// `mstyle` if/when we localise.
     fn name(&self) -> &str;
 
     /// When `false`, the provider is excluded from regular

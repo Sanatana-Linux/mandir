@@ -2,7 +2,7 @@
 
 # mstyle
 
-Single source of truth for the full GTK-compatible stylesheet and opt-in SCSS primitives. The crate compiles `scss/main.scss` with Grass and exposes the CSS through `compiled_css()`; `mshell-style` owns GTK provider order, theme reloads, and user overrides.
+Single source of truth for the full GTK-compatible stylesheet, opt-in SCSS primitives, and GTK runtime style management. The crate compiles `scss/main.scss` with Grass, exposes the CSS through `compiled_css()`, and owns GTK provider order, theme reloads, and user overrides.
 
 ## Invariants
 

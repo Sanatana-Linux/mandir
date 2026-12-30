@@ -1,7 +1,7 @@
 //! Shared layer-shell placement for the OSD capsules (volume / brightness /
 //! mic / network). The capsule's *chrome* — width, corner radius, border —
 //! is CSS-driven (`--osd-width` / `--osd-radius` / `--osd-border-width`,
-//! injected live by `mshell-style`), so it isn't handled here. This module
+//! injected live by `mstyle`), so it isn't handled here. This module
 //! only owns the bits CSS can't express: which screen edge the layer-shell
 //! window anchors to and its margin from that edge.
 //!

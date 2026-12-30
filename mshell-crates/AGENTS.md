@@ -7,12 +7,12 @@
 35+ helper crates for the GTK4/Relm4 shell.
 
 ## Key Files
-- mshell-crates/mshell-frame, mshell-crates/mshell-config, mshell-crates/mshell-style, mshell-crates/mshell-core
+- mshell-crates/mshell-frame, mshell-crates/mshell-config, mstyle, mshell-crates/mshell-core
 
 ## Subdirectories
 - mshell-crates/mshell-frame/ — frame layer surfaces, strips, bars, bar widgets, menus
 - mshell-crates/mshell-config/ — config schema, defaults, bar widget catalogue
-- mshell-crates/mshell-style/ — GTK provider/theme orchestration; full SCSS source is in mstyle/
+- mstyle/ — complete SCSS source, GTK provider/theme orchestration, and user CSS
 - mshell-crates/mshell-core/ — shell app state, IPC handlers, per-monitor WindowGroup
 - mshell-crates/mshell-services/ and wayle-* wrappers — audio/network/bluetooth/battery/media
 
