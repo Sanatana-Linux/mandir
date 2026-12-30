@@ -10,7 +10,10 @@
   border-radius: var(--mstyle-control-radius);
   padding: var(--mstyle-space-1) var(--mstyle-space-3);
 }
-.mstyle-root .mstyle-button:hover,
+.mstyle-root .mstyle-button:hover {
+  background-color: var(--mstyle-raised);
+  border-color: var(--mstyle-accent);
+}
 .mstyle-root .mstyle-field:hover { border-color: var(--mstyle-accent); }
 .mstyle-root .mstyle-button:active { background-color: var(--mstyle-raised); }
 .mstyle-root .mstyle-button.accent {
@@ -107,58 +110,40 @@
 .mstyle-root .mstyle-progress progress { background-color: var(--mstyle-accent); border-radius: var(--mstyle-pill-radius); }
 
 /* Native control families share the same surface and interaction language. */
-.mstyle-root entry,
-.mstyle-root textview,
-.mstyle-root spinbutton,
-.mstyle-root dropdown,
-.mstyle-root combobox {
+.mstyle-root .mstyle-field {
   color: var(--mstyle-ink);
   background-color: var(--mstyle-canvas);
   border: 1px solid var(--mstyle-border);
   border-radius: var(--mstyle-control-radius);
 }
-.mstyle-root entry:focus,
-.mstyle-root textview:focus,
-.mstyle-root spinbutton:focus,
-.mstyle-root dropdown:focus,
-.mstyle-root combobox:focus {
+.mstyle-root .mstyle-field:focus,
+.mstyle-root .mstyle-field:focus-within {
   border-color: var(--mstyle-accent);
 }
-.mstyle-root checkbutton check,
-.mstyle-root radiobutton radio {
+.mstyle-root .mstyle-check check,
+.mstyle-root .mstyle-radio radio {
   border-color: var(--mstyle-border);
   border-radius: var(--mstyle-control-radius);
 }
-.mstyle-root checkbutton:checked check,
-.mstyle-root radiobutton:checked radio {
+.mstyle-root .mstyle-check:checked check,
+.mstyle-root .mstyle-radio:checked radio {
   color: var(--mstyle-accent-ink);
   background-color: var(--mstyle-accent);
 }
-.mstyle-root switch {
+.mstyle-root .mstyle-switch {
   background-color: var(--mstyle-border);
   border-radius: var(--mstyle-pill-radius);
 }
-.mstyle-root switch:checked { background-color: var(--mstyle-accent); }
-.mstyle-root scale trough {
+.mstyle-root .mstyle-switch:checked { background-color: var(--mstyle-accent); }
+.mstyle-root .mstyle-slider trough {
   background-color: var(--mstyle-border);
   border-radius: var(--mstyle-pill-radius);
 }
-.mstyle-root scale highlight { background-color: var(--mstyle-accent); }
-.mstyle-root separator { background-color: var(--mstyle-border); }
-.mstyle-root button:hover,
-.mstyle-root modelbutton:hover,
-.mstyle-root row:hover {
-  background-color: var(--mstyle-raised);
-}
-.mstyle-root button:checked,
-.mstyle-root modelbutton:checked,
-.mstyle-root row:selected {
-  color: var(--mstyle-accent-ink);
-  background-color: var(--mstyle-accent);
-}
-.mstyle-root button:disabled,
-.mstyle-root checkbutton:disabled,
-.mstyle-root radiobutton:disabled,
-.mstyle-root switch:disabled,
-.mstyle-root scale:disabled,
-.mstyle-root row:disabled { opacity: 0.55; }
+.mstyle-root .mstyle-slider highlight { background-color: var(--mstyle-accent); }
+.mstyle-root .mstyle-separator { background-color: var(--mstyle-border); }
+.mstyle-root .mstyle-button:disabled,
+.mstyle-root .mstyle-field:disabled,
+.mstyle-root .mstyle-check:disabled,
+.mstyle-root .mstyle-radio:disabled,
+.mstyle-root .mstyle-switch:disabled,
+.mstyle-root .mstyle-slider:disabled { opacity: 0.55; }

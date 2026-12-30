@@ -405,37 +405,43 @@ impl Component for LayoutSettingsModel {
                 },
 
                 gtk::Box {
-                    set_orientation: gtk::Orientation::Horizontal,
-                    set_spacing: 8,
-                    set_halign: gtk::Align::Start,
+                    add_css_class: "mstyle-root",
+                    set_orientation: gtk::Orientation::Vertical,
+                    gtk::Box {
+                        add_css_class: "mstyle-card",
+                        set_orientation: gtk::Orientation::Horizontal,
+                        set_spacing: 8,
+                        set_halign: gtk::Align::Start,
 
-                    gtk::Label {
-                        add_css_class: "label-medium",
-                        set_label: "Capture current as:",
-                        set_valign: gtk::Align::Center,
-                    },
-                    #[name = "new_slug_entry"]
-                    gtk::Entry {
-                        set_valign: gtk::Align::Center,
-                        set_width_request: 180,
-                        set_placeholder_text: Some("e.g. meeting"),
-                        #[watch]
-                        #[block_signal(new_slug_handler)]
-                        set_text: &model.new_slug_buf,
-                        connect_changed[sender] => move |e| {
-                            sender.input(LayoutSettingsInput::NewSlugChanged(e.text().to_string()));
-                        } @new_slug_handler,
-                    },
-                    gtk::Button {
-                        add_css_class: "ok-button-surface",
-                        set_label: "Capture",
-                        #[watch]
-                        set_sensitive: is_valid_slug(&model.new_slug_buf),
-                        set_tooltip_text: Some(
-                            "Write the current monitor configuration to layout_<slug>.conf."
-                        ),
-                        connect_clicked[sender] => move |_| {
-                            sender.input(LayoutSettingsInput::NewFromCurrent);
+                        gtk::Label {
+                            add_css_class: "label-medium",
+                            set_label: "Capture current as:",
+                            set_valign: gtk::Align::Center,
+                        },
+                        #[name = "new_slug_entry"]
+                        gtk::Entry {
+                            add_css_class: "mstyle-field",
+                            set_valign: gtk::Align::Center,
+                            set_width_request: 180,
+                            set_placeholder_text: Some("e.g. meeting"),
+                            #[watch]
+                            #[block_signal(new_slug_handler)]
+                            set_text: &model.new_slug_buf,
+                            connect_changed[sender] => move |e| {
+                                sender.input(LayoutSettingsInput::NewSlugChanged(e.text().to_string()));
+                            } @new_slug_handler,
+                        },
+                        gtk::Button {
+                            set_css_classes: &["mstyle-button", "secondary"],
+                            set_label: "Capture",
+                            #[watch]
+                            set_sensitive: is_valid_slug(&model.new_slug_buf),
+                            set_tooltip_text: Some(
+                                "Write the current monitor configuration to layout_<slug>.conf."
+                            ),
+                            connect_clicked[sender] => move |_| {
+                                sender.input(LayoutSettingsInput::NewFromCurrent);
+                            },
                         },
                     },
                 },

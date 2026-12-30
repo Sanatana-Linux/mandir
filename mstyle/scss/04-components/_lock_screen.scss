@@ -34,10 +34,20 @@
 }
 
 .lockscreen-card {
-  color: var(--on-surface);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
   min-width: 380px;
+}
+
+.lockscreen-entry-wrapper.mstyle-field.mstyle-glass-field {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.lockscreen-entry {
+  all: unset;
+  line-height: 1.5;
+  color: var(--on-surface);
 }
 
 .lockscreen-day {

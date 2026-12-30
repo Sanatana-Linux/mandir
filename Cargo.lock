@@ -3705,6 +3705,7 @@ dependencies = [
  "gtk4-layer-shell",
  "libc",
  "mlogind-proto",
+ "mstyle",
  "zeroize",
 ]
 

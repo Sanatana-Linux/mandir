@@ -9,7 +9,7 @@ Single source of truth for the full GTK-compatible stylesheet and opt-in SCSS pr
 - Scope component selectors under `.mstyle-root` so the library cannot restyle existing GTK screens unless a caller opts in.
 - Map semantic roles to the established palette custom properties. Keep palette generation and sidecar persistence in `mshell-theme`.
 - Use GTK CSS selectors/properties and the shared token scales; browser CSS, React markup, and Tailwind utilities are not portable.
-- Preserve the moved shell stylesheet byte-for-byte except deliberate additive design-system work. Do not merge `mgreet` CSS into this crate; `mgreet` retains its separate stylesheet/provider precedence.
+- Preserve the moved shell stylesheet byte-for-byte except deliberate additive design-system work. `mgreet` composes this library with its consumer stylesheet while retaining base → matugen → admin provider precedence; keep greeter-only backdrop, scaling, animation, and login-state behavior consumer-owned.
 - Add reusable pattern styling under `scss/04-components/` and keep Solid Glass's shared material/state rules under `scss/05-surfaces/`. Update `docs/mstyle-component-coverage.md` for every coverage change; do not mark application-only or conditional patterns as shared mstyle components.
 - The shadcn Base catalog is the component inventory, not a source implementation target. Preserve GTK-native widget behavior and cite/license any adapted source; Solid Glass's MIT license is retained as `SOLID-GLASS-LICENSE`.
 

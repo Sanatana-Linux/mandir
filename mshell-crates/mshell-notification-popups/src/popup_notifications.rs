@@ -71,6 +71,7 @@ impl Component for PopupNotificationsModel {
 
             #[name = "content_box"]
             gtk::Box {
+                add_css_class: "mstyle-root",
                 set_orientation: gtk::Orientation::Vertical,
                 // Initial width; live changes arrive via WidthChanged.
                 set_width_request: model.popup_width,

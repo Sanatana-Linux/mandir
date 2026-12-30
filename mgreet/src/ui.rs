@@ -248,6 +248,7 @@ pub fn build_window(
 ) -> WindowWidgets {
     let window = gtk::Window::new();
     window.add_css_class("mgreet-root");
+    window.add_css_class("mstyle-root");
     app.add_window(&window);
 
     // Fullscreen layer-shell surface on THIS monitor.
@@ -606,6 +607,8 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
     let card = gtk::Box::new(gtk::Orientation::Vertical, 14);
     let mut scaled_boxes: Vec<(gtk::Box, i32)> = vec![(card.clone(), 14)];
     card.add_css_class("mgreet-card");
+    card.add_css_class("mstyle-card");
+    card.add_css_class("mstyle-glass-card");
     card.set_halign(gtk::Align::Center);
     card.set_valign(gtk::Align::Center);
 
@@ -645,6 +648,8 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
     // still exposed to assistive tech, which can't read a placeholder.
     let username = gtk::Entry::with_buffer(&state.username);
     username.add_css_class("mgreet-field");
+    username.add_css_class("mstyle-field");
+    username.add_css_class("mstyle-glass-field");
     username.set_placeholder_text(Some("Username"));
     username.set_hexpand(true);
     username.update_property(&[gtk::accessible::Property::Label("Username")]);
@@ -653,6 +658,8 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
     // ── Password ──
     let password = gtk::Entry::with_buffer(&state.password);
     password.add_css_class("mgreet-field");
+    password.add_css_class("mstyle-field");
+    password.add_css_class("mstyle-glass-field");
     password.set_placeholder_text(Some("Password"));
     password.set_visibility(false);
     password.set_input_purpose(gtk::InputPurpose::Password);
@@ -737,6 +744,8 @@ fn build_card(state: &Rc<State>) -> CardWidgets {
     // while PAM is thinking instead of the button silently doing nothing.
     let login = gtk::Button::new();
     login.add_css_class("mgreet-login");
+    login.add_css_class("mstyle-button");
+    login.add_css_class("mstyle-ink-button");
     let login_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     scaled_boxes.push((login_content.clone(), 8));
     login_content.set_halign(gtk::Align::Center);

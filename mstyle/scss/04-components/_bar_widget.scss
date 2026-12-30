@@ -231,17 +231,6 @@
     // to fit that content instead of clipping it.
     padding: 0 var(--space-3);
     border-radius: var(--bar-button-radius);
-    // Resting pane: one raised Solid Glass surface on the pill root itself —
-    // the SAME element and corner the hover/active wash uses. A lighter fill
-    // than the old 7% wash plus the control rim / edge ring / contact shadow
-    // is what makes it read as a button against the bar at a glance. The
-    // background fills the full border box inside that ring.
-    background-color: color-mix(in srgb, var(--on-surface) 12%, transparent);
-    box-shadow: inset 0 1px 0 var(--sg-control-rim),
-        0 0 0 1px var(--sg-edge),
-        0 1px 2px var(--sg-contact);
-    transition: background-color var(--motion-fast) var(--ease-standard),
-        box-shadow var(--motion-fast) var(--ease-standard);
 }
 
 // Containers whose children are the buttons (dock, workspace tags) carry no
@@ -311,22 +300,6 @@
 .bar .mandir-dock-item button.ok-bar-widget:active {
     background-color: color-mix(in srgb, var(--on-surface) 22%, transparent);
     box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
-}
-
-// Hover / active stay on the same pill root, with the SAME corner radius and
-// a lighter fill: `:not(.islands)` outranks the generic hover rules in
-// _solid_glass.scss (imported after this file) so the pill's hover shadow can
-// no longer land on an inner button or round differently from the rest.
-.bar:not(.islands) .bar-pill-std:hover {
-    background-color: color-mix(in srgb, var(--on-surface) 17%, transparent);
-    box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
-    border-radius: var(--bar-button-radius);
-}
-
-.bar:not(.islands) .bar-pill-std:active {
-    background-color: color-mix(in srgb, var(--on-surface) 22%, transparent);
-    box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
-    border-radius: var(--bar-button-radius);
 }
 
 // Inner buttons / surfaces inside a pill paint nothing at all — the root is

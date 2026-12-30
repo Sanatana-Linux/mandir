@@ -120,6 +120,8 @@ impl Component for NotificationModel {
         #[root]
         gtk::Box {
             add_css_class: "notification",
+            add_css_class: "mstyle-root",
+            add_css_class: "mstyle-notification-card",
             set_orientation: gtk::Orientation::Vertical,
             set_hexpand: true,
             set_spacing: 8,

@@ -17,7 +17,9 @@ const STYLE_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/style.css"));
 /// `:root { --primary: #…; … }` — though the admin file may restyle anything.
 pub fn install(display: &Display, matugen_css: Option<&str>, admin_css: Option<&str>) {
     let base = CssProvider::new();
-    base.load_from_string(STYLE_CSS);
+    // Shared components are deliberately loaded before the greeter's own
+    // selectors, which retain ownership of backdrop, scale, and login states.
+    base.load_from_string(&format!("{}\n{STYLE_CSS}", mstyle::compiled_css()));
     gtk4::style_context_add_provider_for_display(
         display,
         &base,

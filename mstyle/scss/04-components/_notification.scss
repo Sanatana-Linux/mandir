@@ -27,9 +27,6 @@
 // on every card meant hundreds of blur passes on scroll/hover and a
 // sluggish menu. Flat (like the clipboard rows) keeps it responsive.
 .notification {
-  background-color: var(--surface-container-high);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
 

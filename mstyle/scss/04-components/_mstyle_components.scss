@@ -20,6 +20,120 @@
   padding: var(--space-4);
 }
 
+// Named Solid Glass variants carry surface paint and interaction states;
+// consumers own allocation, padding, and monitor-specific geometry.
+.mstyle-root .mstyle-card.mstyle-glass-card {
+  color: var(--on-surface);
+  background-color: var(--sg-card);
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-rim),
+    inset 0 0 0 1px var(--sg-inner),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact),
+    0 12px 32px -14px var(--sg-shade);
+}
+
+.mstyle-root .mstyle-field.mstyle-glass-field {
+  color: var(--on-surface);
+  background-color: var(--sg-control);
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-control-rim),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact);
+}
+
+.mstyle-root .mstyle-field.mstyle-glass-field:focus-within {
+  background-color: var(--sg-card);
+  box-shadow: inset 0 1px 0 var(--sg-control-rim),
+    0 0 0 1px color-mix(in srgb, var(--on-surface) 40%, transparent);
+}
+
+.mstyle-root .mstyle-button.mstyle-ink-button {
+  color: var(--sg-ink-fg);
+  background-color: color-mix(in srgb, var(--sg-ink) 86%, transparent);
+  background-image: none;
+  border: none;
+  box-shadow: inset 0 1px 0 var(--sg-ink-rim),
+    inset 0 -1px 0 var(--sg-ink-under),
+    inset 0 0 0 1px var(--sg-ink-inner),
+    0 1px 2px var(--sg-contact),
+    0 8px 18px -9px var(--sg-shade);
+}
+
+.mstyle-root .mstyle-button.mstyle-ink-button:hover {
+  background-color: color-mix(in srgb, var(--sg-ink) 76%, transparent);
+  background-image: none;
+}
+
+.mstyle-root .mstyle-button.mstyle-ink-button:active {
+  background-color: color-mix(in srgb, var(--sg-ink) 72%, transparent);
+  background-image: none;
+  box-shadow: inset 0 1px 0 var(--sg-ink-rim),
+    inset 0 -1px 0 var(--sg-ink-under),
+    inset 0 0 0 1px var(--sg-ink-inner),
+    0 1px 1px var(--sg-contact);
+}
+
+.mstyle-root .mstyle-button.mstyle-glass-button {
+  color: var(--on-surface);
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+.mstyle-root .mstyle-button.mstyle-glass-button:hover {
+  background-color: var(--sg-control);
+  box-shadow: inset 0 1px 0 var(--sg-control-rim),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact);
+}
+
+.mstyle-root .mstyle-button.mstyle-glass-button:active {
+  background-color: var(--sg-state);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim),
+    0 0 0 1px var(--sg-state-edge);
+}
+
+.mstyle-root .mstyle-notification-card,
+.mstyle-root.mstyle-notification-card,
+.mstyle-root .mstyle-status-pill {
+  color: var(--mstyle-ink);
+  background-color: var(--mstyle-surface);
+  border-radius: var(--mstyle-card-radius);
+  padding: var(--space-4);
+}
+
+.mstyle-root .mstyle-notification-card,
+.mstyle-root.mstyle-notification-card {
+  background-color: var(--surface-container-high);
+  border: none;
+  border-radius: var(--radius-md);
+}
+
+.mstyle-root .mstyle-bar-pill,
+.mstyle-root.mstyle-bar-pill {
+  color: var(--mstyle-ink);
+  background-color: color-mix(in srgb, var(--on-surface) 12%, transparent);
+  border-radius: var(--bar-button-radius);
+  box-shadow: inset 0 1px 0 var(--sg-control-rim), 0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact);
+  transition: background-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.mstyle-root .mstyle-bar-pill:hover,
+.mstyle-root.mstyle-bar-pill:hover {
+  background-color: color-mix(in srgb, var(--on-surface) 17%, transparent);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+}
+
+.mstyle-root .mstyle-bar-pill:active,
+.mstyle-root.mstyle-bar-pill:active {
+  background-color: color-mix(in srgb, var(--on-surface) 22%, transparent);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+}
+
 .mstyle-root .mstyle-card-header,
 .mstyle-root .mstyle-card-footer,
 .mstyle-root .mstyle-field-label,

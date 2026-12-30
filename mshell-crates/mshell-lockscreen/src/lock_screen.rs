@@ -105,6 +105,7 @@ impl Component for LockScreenModel {
         #[name = "root"]
         gtk::Window {
             add_css_class: "lock-screen-window",
+            add_css_class: "mstyle-root",
             set_decorated: false,
             set_visible: false,
 
@@ -131,7 +132,11 @@ impl Component for LockScreenModel {
                     set_valign: gtk::Align::Center,
 
                     gtk::Box {
-                        set_css_classes: &["lockscreen-card", "solid-glass"],
+                        set_css_classes: &[
+                            "lockscreen-card",
+                            "mstyle-card",
+                            "mstyle-glass-card",
+                        ],
                         set_orientation: gtk::Orientation::Vertical,
                         set_spacing: 24,
                         set_halign: gtk::Align::Center,
@@ -195,7 +200,12 @@ impl Component for LockScreenModel {
 
                                 #[name = "use_password_button"]
                                 gtk::Button {
-                                    add_css_class: "unset",
+                                    set_css_classes: &[
+                                        "unset",
+                                        "mstyle-button",
+                                        "mstyle-glass-button",
+                                        "small",
+                                    ],
                                     set_hexpand: false,
                                     set_halign: gtk::Align::Center,
                                     connect_clicked[sender] => move |_| {
@@ -210,7 +220,11 @@ impl Component for LockScreenModel {
                             },
 
                             add_named[Some("password")] = &gtk::Box {
-                                add_css_class: "lockscreen-entry-wrapper",
+                                set_css_classes: &[
+                                    "lockscreen-entry-wrapper",
+                                    "mstyle-field",
+                                    "mstyle-glass-field",
+                                ],
                                 set_orientation: gtk::Orientation::Vertical,
                                 set_hexpand: false,
                                 set_vexpand: false,

@@ -1634,6 +1634,8 @@ impl BarModel {
         if !matches!(widget, BarWidget::Spacer(_) | BarWidget::Separator) {
             let root = controller.root_widget();
             root.add_css_class("bar-pill-std");
+            root.add_css_class("mstyle-root");
+            root.add_css_class("mstyle-bar-pill");
             root.set_halign(gtk::Align::Center);
             root.set_valign(gtk::Align::Center);
             // Most pills are icon-only: name them for screen readers (and

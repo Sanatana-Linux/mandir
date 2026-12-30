@@ -1,8 +1,9 @@
 # mvisual
 
-A **renderer visual debugger** for mandir — a helper for inspecting what the
-compositor's scene graph / render path is doing. Development tooling, not a
-user-facing daily-driver binary.
+A GTK4 tiling-layout previewer for Mandir. It compares the available layouts
+and lets you rehearse independent layout parameters for each preview output
+and workspace. It is a local design tool, not a controller for the running
+compositor.
 
 ## Usage
 
@@ -10,9 +11,9 @@ user-facing daily-driver binary.
 mvisual --help
 ```
 
-It overlays/visualises renderer state to make damage tracking, scene
-composition, and layout geometry observable while hacking on mandir's render
-code.
+The output selector and workspace rail keep separate layout state. Selecting
+the same workspace on two preview outputs can therefore show two different
+layouts. Geometry is rendered with the shared `mandir-layouts` implementation.
 
 ## Build
 

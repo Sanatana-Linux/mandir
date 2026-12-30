@@ -1,5 +1,5 @@
-//! mvisual — interactive GTK4 design tool for mandir's 11 tiling
-//! layouts × per-tag layout pinning.
+//! mvisual — interactive GTK4 design tool for mandir's tiling layouts
+//! × per-output, per-workspace layout pinning.
 //!
 //! niri ships `niri-visual-tests` to inspect a single layout under a
 //! single configuration. mvisual goes wider:
@@ -8,11 +8,11 @@
 //!    by side at the current parameters — pick one and the big
 //!    preview switches to it. Direct visual comparison, not click-
 //!    cycle inspection.
-//! 2. **Per-tag pinning preview.** A 1‒9 tag rail at the bottom acts
-//!    like mandir's `Pertag` — switch tags, the active layout +
-//!    parameters snap to whatever you pinned on that tag. Mirrors the
-//!    real compositor's per-tag layout state so you can rehearse a
-//!    workflow before committing to a config.
+//! 2. **Per-output workspace preview.** Output and workspace selectors
+//!    address separate layout/parameter slots. Two outputs can therefore
+//!    show the same workspace with different tiling layouts, matching the
+//!    compositor's output-local layout ownership. This is a local preview;
+//!    mvisual does not dispatch changes to the running compositor.
 //! 3. **Live geometry.** Every tweak (window count / mfact / nmaster
 //!    / gaps / focused index / scroller proportion) re-runs the same
 //!    `arrange()` the compositor calls. The arithmetic is the
@@ -31,9 +31,10 @@ use gtk::{
 };
 use gtk4 as gtk;
 
-use mandir_layouts::{ArrangeCtx, GapConfig, LayoutId, MAX_TAGS, Rect, arrange};
+use mandir_layouts::{ArrangeCtx, GapConfig, LayoutId, MAX_TAGS as MAX_WORKSPACES, Rect, arrange};
 
 const APP_ID: &str = "dev.mandir.visual";
+const PREVIEW_OUTPUTS: usize = 2;
 
 // ── State ────────────────────────────────────────────────────────────────────
 
@@ -65,31 +66,36 @@ impl Default for LayoutParams {
 }
 
 struct AppState {
-    pertag: Vec<LayoutParams>, // index 0 unused; 1..=MAX_TAGS
-    current_tag: usize,
+    per_output: Vec<Vec<LayoutParams>>, // workspace 0 unused on each output
+    current_output: usize,
+    current_workspace: usize,
 }
 
 impl AppState {
     fn new() -> Self {
-        let mut pertag = vec![LayoutParams::default(); MAX_TAGS + 1];
-        // Seed each tag with a different layout so the rail is
-        // immediately illustrative on first launch.
         let seeds = LayoutId::all_tileable();
-        for i in 1..=MAX_TAGS {
-            pertag[i].layout = seeds[(i - 1) % seeds.len()];
+        let mut per_output =
+            vec![vec![LayoutParams::default(); MAX_WORKSPACES + 1]; PREVIEW_OUTPUTS];
+        for (output, workspaces) in per_output.iter_mut().enumerate() {
+            for workspace in 1..=MAX_WORKSPACES {
+                // Offset the demo layouts per output so the same workspace
+                // visibly starts with independent layouts on each monitor.
+                workspaces[workspace].layout = seeds[(workspace - 1 + output) % seeds.len()];
+            }
         }
         Self {
-            pertag,
-            current_tag: 1,
+            per_output,
+            current_output: 0,
+            current_workspace: 1,
         }
     }
 
     fn current(&self) -> &LayoutParams {
-        &self.pertag[self.current_tag]
+        &self.per_output[self.current_output][self.current_workspace]
     }
 
     fn current_mut(&mut self) -> &mut LayoutParams {
-        &mut self.pertag[self.current_tag]
+        &mut self.per_output[self.current_output][self.current_workspace]
     }
 }
 
@@ -221,7 +227,7 @@ struct Ui {
     thumbs: Vec<DrawingArea>,
     big: DrawingArea,
     selected_label: Label,
-    pertag_label: Label,
+    layout_summary_label: Label,
     n_windows_spin: SpinButton,
     mfact_scale: Scale,
     nmaster_spin: SpinButton,
@@ -229,7 +235,8 @@ struct Ui {
     outer_gap_spin: SpinButton,
     focus_spin: SpinButton,
     scroller_scale: Scale,
-    tag_toggles: Vec<ToggleButton>,
+    output_toggles: Vec<ToggleButton>,
+    workspace_toggles: Vec<ToggleButton>,
 }
 
 fn redraw_all(ui: &Ui) {
@@ -239,15 +246,25 @@ fn redraw_all(ui: &Ui) {
     ui.big.queue_draw();
 }
 
-fn refresh_pertag_label(ui: &Ui, state: &AppState) {
-    let mut parts = Vec::with_capacity(MAX_TAGS);
-    for t in 1..=MAX_TAGS {
-        let l = state.pertag[t].layout;
-        let mark = if t == state.current_tag { "•" } else { " " };
-        parts.push(format!("{mark}{t}={}", l.symbol()));
-    }
-    ui.pertag_label
-        .set_text(&format!("pinned: {}", parts.join("  ")));
+fn refresh_layout_summary(ui: &Ui, state: &AppState) {
+    let same_workspace = state
+        .per_output
+        .iter()
+        .enumerate()
+        .map(|(output, workspaces)| {
+            format!(
+                "Output {}: {}",
+                output + 1,
+                workspaces[state.current_workspace].layout.name()
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(" · ");
+    ui.layout_summary_label.set_text(&format!(
+        "Output {} · Workspace {}  |  Same workspace: {same_workspace}",
+        state.current_output + 1,
+        state.current_workspace
+    ));
 }
 
 fn refresh_controls_from_state(ui: &Ui, state: &AppState, suppress: &Cell<bool>) {
@@ -269,11 +286,13 @@ fn refresh_controls_from_state(ui: &Ui, state: &AppState, suppress: &Cell<bool>)
     ui.focus_spin.set_value(p.focus as f64);
     ui.scroller_scale.set_value(p.scroller_prop as f64);
 
-    for (i, b) in ui.tag_toggles.iter().enumerate() {
-        b.set_active(i + 1 == state.current_tag);
+    for (i, b) in ui.output_toggles.iter().enumerate() {
+        b.set_active(i == state.current_output);
     }
-
-    refresh_pertag_label(ui, state);
+    for (i, b) in ui.workspace_toggles.iter().enumerate() {
+        b.set_active(i + 1 == state.current_workspace);
+    }
+    refresh_layout_summary(ui, state);
     suppress.set(false);
 }
 
@@ -298,7 +317,7 @@ fn build_thumbnail(
         render_layout(cr, w, h, &p, false);
     });
 
-    // Click → set current tag's layout to this one.
+    // Click → set the selected output/workspace's layout to this one.
     let gesture = gtk::GestureClick::new();
     let click_state = state.clone();
     let click_ui = ui_cell.clone();
@@ -311,7 +330,7 @@ fn build_thumbnail(
                 layout.name(),
                 layout.symbol()
             ));
-            refresh_pertag_label(ui, &click_state.borrow());
+            refresh_layout_summary(ui, &click_state.borrow());
             redraw_all(ui);
         }
     });
@@ -369,7 +388,7 @@ struct ParamsPanel {
     focus_spin: SpinButton,
     scroller_scale: Scale,
     selected_label: Label,
-    pertag_label: Label,
+    layout_summary_label: Label,
 }
 
 fn build_params_panel(
@@ -388,11 +407,11 @@ fn build_params_panel(
     selected_label.add_css_class("title-3");
     outer.append(&selected_label);
 
-    let pertag_label = Label::new(None);
-    pertag_label.set_xalign(0.0);
-    pertag_label.add_css_class("dim-label");
-    pertag_label.set_use_markup(false);
-    outer.append(&pertag_label);
+    let layout_summary_label = Label::new(None);
+    layout_summary_label.set_xalign(0.0);
+    layout_summary_label.add_css_class("dim-label");
+    layout_summary_label.set_use_markup(false);
+    outer.append(&layout_summary_label);
 
     let big = DrawingArea::builder()
         .content_width(640)
@@ -560,11 +579,11 @@ fn build_params_panel(
         focus_spin,
         scroller_scale,
         selected_label,
-        pertag_label,
+        layout_summary_label,
     }
 }
 
-fn build_tag_rail(
+fn build_workspace_rail(
     state: Rc<RefCell<AppState>>,
     suppress: Rc<Cell<bool>>,
     ui_cell: Rc<RefCell<Option<Rc<Ui>>>>,
@@ -576,15 +595,15 @@ fn build_tag_rail(
     bar.set_margin_bottom(8);
     bar.set_halign(gtk::Align::Center);
 
-    let label = Label::new(Some("Tag pinning  "));
+    let label = Label::new(Some("Workspace  "));
     label.add_css_class("dim-label");
     bar.append(&label);
 
-    let mut toggles = Vec::with_capacity(MAX_TAGS);
-    for t in 1..=MAX_TAGS {
-        let b = ToggleButton::with_label(&format!("{t}"));
+    let mut toggles = Vec::with_capacity(MAX_WORKSPACES);
+    for workspace in 1..=MAX_WORKSPACES {
+        let b = ToggleButton::with_label(&format!("{workspace}"));
         b.set_size_request(40, 32);
-        if t == 1 {
+        if workspace == 1 {
             b.set_active(true);
         }
         let s = state.clone();
@@ -595,13 +614,60 @@ fn build_tag_rail(
                 return;
             }
             if !btn.is_active() {
-                // Don't allow deselecting the active tag; force it back on.
+                // Don't allow deselecting the active workspace; force it back on.
                 sup.set(true);
                 btn.set_active(true);
                 sup.set(false);
                 return;
             }
-            s.borrow_mut().current_tag = t;
+            s.borrow_mut().current_workspace = workspace;
+            if let Some(ui) = uic.borrow().as_ref() {
+                refresh_controls_from_state(ui, &s.borrow(), &sup);
+                redraw_all(ui);
+            }
+        });
+        bar.append(&b);
+        toggles.push(b);
+    }
+
+    (bar, toggles)
+}
+
+fn build_output_rail(
+    state: Rc<RefCell<AppState>>,
+    suppress: Rc<Cell<bool>>,
+    ui_cell: Rc<RefCell<Option<Rc<Ui>>>>,
+) -> (GtkBox, Vec<ToggleButton>) {
+    let bar = GtkBox::new(Orientation::Horizontal, 4);
+    bar.set_margin_start(12);
+    bar.set_margin_end(12);
+    bar.set_margin_top(8);
+    bar.set_halign(gtk::Align::Center);
+
+    let label = Label::new(Some("Preview output  "));
+    label.add_css_class("dim-label");
+    bar.append(&label);
+
+    let mut toggles = Vec::with_capacity(PREVIEW_OUTPUTS);
+    for output in 0..PREVIEW_OUTPUTS {
+        let b = ToggleButton::with_label(&format!("Output {}", output + 1));
+        b.set_size_request(96, 32);
+        b.set_active(output == 0);
+
+        let s = state.clone();
+        let sup = suppress.clone();
+        let uic = ui_cell.clone();
+        b.connect_toggled(move |btn| {
+            if sup.get() {
+                return;
+            }
+            if !btn.is_active() {
+                sup.set(true);
+                btn.set_active(true);
+                sup.set(false);
+                return;
+            }
+            s.borrow_mut().current_output = output;
             if let Some(ui) = uic.borrow().as_ref() {
                 refresh_controls_from_state(ui, &s.borrow(), &sup);
                 redraw_all(ui);
@@ -646,17 +712,21 @@ fn build_ui(app: &Application) {
     body.append(&catalogue);
     body.append(&panel.root);
 
-    let (tag_rail, tag_toggles) = build_tag_rail(state.clone(), suppress.clone(), ui_cell.clone());
+    let (output_rail, output_toggles) =
+        build_output_rail(state.clone(), suppress.clone(), ui_cell.clone());
+    let (workspace_rail, workspace_toggles) =
+        build_workspace_rail(state.clone(), suppress.clone(), ui_cell.clone());
 
     outer.append(&body);
-    outer.append(&tag_rail);
+    outer.append(&output_rail);
+    outer.append(&workspace_rail);
     window.set_child(Some(&outer));
 
     let ui = Rc::new(Ui {
         thumbs: thumb_areas,
         big: panel.big,
         selected_label: panel.selected_label,
-        pertag_label: panel.pertag_label,
+        layout_summary_label: panel.layout_summary_label,
         n_windows_spin: panel.n_windows_spin,
         mfact_scale: panel.mfact_scale,
         nmaster_spin: panel.nmaster_spin,
@@ -664,7 +734,8 @@ fn build_ui(app: &Application) {
         outer_gap_spin: panel.outer_gap_spin,
         focus_spin: panel.focus_spin,
         scroller_scale: panel.scroller_scale,
-        tag_toggles,
+        output_toggles,
+        workspace_toggles,
     });
     *ui_cell.borrow_mut() = Some(ui.clone());
 
@@ -694,27 +765,49 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pertag_seeds_walk_the_layout_catalogue() {
-        // Each tag is seeded with a different default layout so the
-        // tag rail is illustrative on first launch.
+    fn each_output_and_workspace_is_seeded_for_preview() {
         let s = AppState::new();
         let seeds = LayoutId::all_tileable();
-        for tag in 1..=MAX_TAGS {
-            assert_eq!(s.pertag[tag].layout, seeds[(tag - 1) % seeds.len()]);
+        for (output, workspaces) in s.per_output.iter().enumerate() {
+            for workspace in 1..=MAX_WORKSPACES {
+                assert_eq!(
+                    workspaces[workspace].layout,
+                    seeds[(workspace - 1 + output) % seeds.len()]
+                );
+            }
         }
     }
 
     #[test]
-    fn current_tag_round_trips_layout_changes() {
+    fn same_workspace_keeps_independent_layouts_per_output() {
         let mut s = AppState::new();
-        s.current_tag = 4;
+        s.current_workspace = 4;
+        s.current_output = 0;
         s.current_mut().layout = LayoutId::Dwindle;
         s.current_mut().mfact = 0.42;
-        // Other tags untouched.
-        assert_eq!(s.pertag[3].layout, LayoutId::all_tileable()[2]);
-        // Switch away and back — pinned values survive.
-        s.current_tag = 1;
-        s.current_tag = 4;
+        s.current_output = 1;
+        s.current_mut().layout = LayoutId::Grid;
+
+        assert_eq!(s.current().layout, LayoutId::Grid);
+        s.current_output = 0;
+        assert_eq!(s.current().layout, LayoutId::Dwindle);
+        assert_eq!(s.current().mfact, 0.42);
+    }
+
+    #[test]
+    fn workspace_layouts_survive_switches_independently_on_each_output() {
+        let mut s = AppState::new();
+        s.current_output = 0;
+        s.current_workspace = 4;
+        s.current_mut().layout = LayoutId::Dwindle;
+        s.current_output = 1;
+        s.current_workspace = 4;
+        s.current_mut().layout = LayoutId::Grid;
+
+        s.current_workspace = 1;
+        s.current_workspace = 4;
+        assert_eq!(s.current().layout, LayoutId::Grid);
+        s.current_output = 0;
         assert_eq!(s.current().layout, LayoutId::Dwindle);
         assert_eq!(s.current().mfact, 0.42);
     }

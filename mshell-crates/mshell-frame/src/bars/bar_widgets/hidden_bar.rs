@@ -184,8 +184,12 @@ impl Component for HiddenBarModel {
         // separate recessed background.
         for child in &init.children {
             child.remove_css_class("bar-pill-std");
+            child.remove_css_class("mstyle-root");
+            child.remove_css_class("mstyle-bar-pill");
             let pill = gtk::Box::new(gtk::Orientation::Horizontal, 0);
             pill.add_css_class("bar-pill-std");
+            pill.add_css_class("mstyle-root");
+            pill.add_css_class("mstyle-bar-pill");
             pill.set_halign(gtk::Align::Center);
             pill.set_valign(gtk::Align::Center);
             pill.set_hexpand(false);

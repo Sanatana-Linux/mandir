@@ -190,20 +190,10 @@ window.mgreet-root {
 }
 
 // ── The login card ────────────────────────────────────────────────
-.mgreet-card {
+.mgreet-card.mstyle-card {
   animation: mgreet-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  // Solid Glass pane (sharabha/mshell): base01 @ 55%, top rim, inner
-  // hairline, outer edge ring, contact shadow and a long soft shade.
-  background-color: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
-  color: var(--on-surface);
   border-radius: calc(var(--radius-lg) * var(--greet-scale));
   padding: calc(32px * var(--greet-scale)) calc(36px * var(--greet-scale));
-  border: none;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 16%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--on-surface) 4%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--on-surface) 6%, transparent),
-    0 1px 2px rgba(#000, 0.10),
-    0 12px 32px -14px rgba(#000, 0.60);
   min-width: calc(380px * var(--greet-scale));
 }
 
@@ -216,7 +206,7 @@ window.mgreet-root {
 // While PAM is thinking the whole card is insensitive. GTK dims what it disables,
 // which is the signal we want — but the button also carries the spinner, so it
 // must not fade so far that the spinner disappears with it.
-.mgreet-login:disabled {
+.mgreet-login.mstyle-button:disabled {
   opacity: 0.7;
 }
 
@@ -291,22 +281,11 @@ window.mgreet-root {
 }
 
 // Text entries (username, password).
-.mgreet-field {
-  // Clear-glass field: faint Sanatana tint, top rim and inner hairline.
-  background-color: color-mix(in srgb, var(--surface-container) 45%, transparent);
-  color: var(--on-surface);
+.mgreet-field.mstyle-field {
   border-radius: calc(var(--radius-md) * var(--greet-scale));
-  border: none;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 15%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--on-surface) 8%, transparent);
   padding: calc(10px * var(--greet-scale)) calc(14px * var(--greet-scale));
   min-height: calc(22px * var(--greet-scale));
   caret-color: var(--primary);
-}
-.mgreet-field:focus-within {
-  background-color: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 15%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--on-surface) 40%, transparent);
 }
 // The inner GtkText node must not paint a background of its own — otherwise the
 // stock GTK theme draws a box around the typed text that differs from the field.
@@ -324,42 +303,12 @@ window.mgreet-root {
   opacity: 0.7;
 }
 
-// Primary login button.
-//
-// The stock theme paints `button { background-image: <grey gradient> }`, and
-// again on :active and :disabled. A background-image sits ON TOP of a
-// background-color, so without an explicit `none` the accent is buried under
-// grey and the label reads as dark-on-grey. Neutralise the paint in the base
-// rule — our provider outranks the theme's per property, so one `none` covers
-// every state we don't override ourselves.
-.mgreet-login {
-  // A pane of ink (Solid Glass): base07 @ 86%, lit on top, shaded at the
-  // foot, hairline all round — never a brand-hue fill.
-  background-color: color-mix(in srgb, var(--on-surface) 86%, transparent);
-  background-image: none;
-  color: var(--surface-container-lowest);
-  border: none;
-  box-shadow: inset 0 1px 0 var(--on-surface),
-    inset 0 -1px 0 color-mix(in srgb, var(--surface-container-lowest) 22%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--surface-container-lowest) 7%, transparent),
-    0 1px 2px rgba(#000, 0.10),
-    0 8px 18px -9px rgba(#000, 0.60);
-  text-shadow: none;
+// Primary login button geometry and label weight; Solid Glass surface and
+// hover/active treatment come from the shared mstyle ink-button variant.
+.mgreet-login.mstyle-button {
   border-radius: var(--radius-pill);
   padding: calc(12px * var(--greet-scale)) calc(18px * var(--greet-scale));
   font-weight: 700;
-}
-.mgreet-login:hover {
-  background-color: color-mix(in srgb, var(--on-surface) 76%, transparent);
-  background-image: none;
-}
-.mgreet-login:active {
-  background-color: color-mix(in srgb, var(--on-surface) 72%, transparent);
-  background-image: none;
-  box-shadow: inset 0 1px 0 var(--on-surface),
-    inset 0 -1px 0 color-mix(in srgb, var(--surface-container-lowest) 22%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--surface-container-lowest) 7%, transparent),
-    0 1px 1px rgba(#000, 0.10);
 }
 
 // Session picker (GtkDropDown of wayland/x sessions).
@@ -479,6 +428,9 @@ window.mgreet-root {
   outline: calc(1px * var(--greet-scale)) solid
     color-mix(in srgb, var(--on-surface) 40%, transparent);
   outline-offset: calc(2px * var(--greet-scale));
+}
+.mgreet-field.mstyle-field:focus-visible {
+  outline: none;
 }
 
 // Inline error / status line under the fields.

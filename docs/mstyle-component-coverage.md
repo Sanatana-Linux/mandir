@@ -88,9 +88,34 @@ pattern only when a real shell surface needs it.
 | Trace | Structured diagnostic rows | Conditional `.mstyle-trace-row` |
 | Typography | GTK labels/Pango | Shared semantic label roles plus existing tokens |
 
+The reusable notification card and bar pill classes are
+`.mstyle-notification-card` and `.mstyle-bar-pill`;
+they are only active under an opted-in `.mstyle-root`. Native control rules
+also require explicit markers (`.mstyle-field`, `.mstyle-check`,
+`.mstyle-radio`, `.mstyle-switch`, `.mstyle-slider`, `.mstyle-separator`), so opting in a window
+does not restyle every native descendant. Standard bar-pills keep their
+layout, island mode, and hidden-drawer geometry in the bar stylesheet.
+
+The shared Solid Glass variants are `.mstyle-glass-card`,
+`.mstyle-glass-field`, `.mstyle-ink-button`, and `.mstyle-glass-button`.
+Both mgreet and the lock screen select the glass-card and glass-field variants;
+mgreet's submit control uses the ink-button variant and the lock screen's
+password-mode toggle uses glass-button. Those variants own surface fills,
+borders, shadows, and interaction states. Consumers keep scale-aware sizing,
+layout, animations, text-node handling, and authentication states.
+
 This is a visual mapping, not a claim that GTK has a widget equivalent for
 every web composition. Missing behavior remains in application code; new
 visual patterns should be added as shared component families under
 `mstyle/scss/04-components/`, not as isolated per-screen overrides. Verify
 GTK parsing in remote CI and rendered behavior in a live shell before claiming
 runtime compatibility.
+
+The “Capture current as” layout row in `mshell-settings` opts into `.mstyle-root`,
+`.mstyle-field`, `.mstyle-button`, and `.mstyle-card`. `mgreet` composes the
+compiled library before its own stylesheet and selects `.mstyle-glass-card`,
+`.mstyle-glass-field`, and `.mstyle-ink-button`. The lock screen selects the same
+card/field variants plus `.mstyle-glass-button` for its password-mode toggle.
+The lock-screen entry wrapper remains consumer-specific because it hosts the
+GTK entry and eye icon together. Wallpaper, monitor scale, animations, and
+authentication/fingerprint states remain consumer-owned.

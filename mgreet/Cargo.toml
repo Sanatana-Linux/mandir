@@ -23,6 +23,7 @@ libc.workspace = true
 # The greeter ⇄ session-runner protocol. mgreet runs no PAM of its own, so the
 # `pam` dependency is gone: the runner asks, we answer.
 mlogind-proto = { path = "../mlogind-proto" }
+mstyle = { path = "../mstyle" }
 
 [build-dependencies]
 grass.workspace = true
