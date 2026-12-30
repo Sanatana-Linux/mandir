@@ -310,9 +310,6 @@ install_files() {
   install_tree "${REPO_ROOT}/contrib/sessions" "/usr/share/doc/${DOCNAME}/sessions"
 
   # ── icons ──
-  install_file 644 "${REPO_ROOT}/docs/assets/mandir-icon.svg" \
-    "/usr/share/icons/hicolor/scalable/apps/mandir.svg"
-  install_file 644 "${REPO_ROOT}/docs/assets/mandir-icon.svg" "/usr/share/pixmaps/mandir.svg"
   install_tree "${REPO_ROOT}/assets/icons/MandirMaterial" "/usr/share/icons/MandirMaterial"
 
   # ── example config + layouts ──

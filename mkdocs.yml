@@ -36,8 +36,6 @@ validation:
 
 theme:
   name: material
-  logo: assets/mandir-icon.svg
-  favicon: assets/mandir-icon.svg
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default

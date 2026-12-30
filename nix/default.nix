@@ -226,7 +226,6 @@ in
       usr "$out/share/dbus-1/services/org.freedesktop.impl.portal.desktop.mandir.service"
 
       # Icons, the MandirMaterial icon theme, wallpapers, shell data.
-      install -Dm644 docs/assets/mandir-icon.svg "$out/share/icons/hicolor/scalable/apps/mandir.svg"
       mkdir -p "$out/share/icons/MandirMaterial" "$out/share/mshell/scss" "$out/share/fonts/truetype/mandir"
       cp -a assets/icons/MandirMaterial/. "$out/share/icons/MandirMaterial/"
       install -Dm644 -t "$out/share/mandir/wallpapers" assets/wallpapers/default.jpg assets/wallpapers/mandir-hero.png
