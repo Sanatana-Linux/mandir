@@ -59,8 +59,7 @@ impl MandirState {
         self.monitors[mon_idx].prev_selected = self.monitors[mon_idx].selected;
         self.monitors[mon_idx].selected = Some(new_idx);
         let window = self.clients[new_idx].window.clone();
-        self.focus_surface(Some(FocusTarget::Window(window)));
-        self.arrange_monitor(mon_idx);
+        self.focus_surface_without_raise(Some(FocusTarget::Window(window)));
     }
 
     /// The client indices in the master area of `mon_idx`'s current

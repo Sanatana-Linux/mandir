@@ -1,10 +1,82 @@
-//! Per-window dispatch actions: sticky, floating, fullscreen (and the
-//! exclusive-fullscreen query), move/resize of floating windows and zoom.
+//! Per-window dispatch actions: sticky, floating, snapping, fullscreen (and
+//! the exclusive-fullscreen query), move/resize of floating windows and zoom.
 
 use smithay::desktop::WindowSurface;
 
 use super::{MAX_FLOAT_COORD, MIN_FLOAT_SIZE, osd_toast};
 use crate::state::{FullscreenMode, MandirState};
+
+#[derive(Clone, Copy)]
+enum SnapPosition {
+    TopLeft,
+    Top,
+    TopRight,
+    Left,
+    Center,
+    Right,
+    BottomLeft,
+    Bottom,
+    BottomRight,
+}
+
+impl SnapPosition {
+    fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "7" | "top-left" | "topleft" => Some(Self::TopLeft),
+            "8" | "top" => Some(Self::Top),
+            "9" | "top-right" | "topright" => Some(Self::TopRight),
+            "4" | "left" => Some(Self::Left),
+            "5" | "center" => Some(Self::Center),
+            "6" | "right" => Some(Self::Right),
+            "1" | "bottom-left" | "bottomleft" => Some(Self::BottomLeft),
+            "2" | "bottom" => Some(Self::Bottom),
+            "3" | "bottom-right" | "bottomright" => Some(Self::BottomRight),
+            _ => None,
+        }
+    }
+}
+
+fn snap_geometry(
+    area: crate::layout::Rect,
+    current: crate::layout::Rect,
+    position: SnapPosition,
+) -> crate::layout::Rect {
+    let width = area.width.max(1);
+    let height = area.height.max(1);
+    let left_width = width / 2;
+    let right_width = width - left_width;
+    let top_height = height / 2;
+    let bottom_height = height - top_height;
+    let right_x = area.x.saturating_add(left_width);
+    let bottom_y = area.y.saturating_add(top_height);
+
+    match position {
+        SnapPosition::TopLeft => crate::layout::Rect::new(area.x, area.y, left_width, top_height),
+        SnapPosition::Top => crate::layout::Rect::new(area.x, area.y, width, top_height),
+        SnapPosition::TopRight => {
+            crate::layout::Rect::new(right_x, area.y, right_width, top_height)
+        }
+        SnapPosition::Left => crate::layout::Rect::new(area.x, area.y, left_width, height),
+        SnapPosition::Center => {
+            let window_width = current.width.clamp(1, width);
+            let window_height = current.height.clamp(1, height);
+            crate::layout::Rect::new(
+                area.x.saturating_add((width - window_width) / 2),
+                area.y.saturating_add((height - window_height) / 2),
+                window_width,
+                window_height,
+            )
+        }
+        SnapPosition::Right => crate::layout::Rect::new(right_x, area.y, right_width, height),
+        SnapPosition::BottomLeft => {
+            crate::layout::Rect::new(area.x, bottom_y, left_width, bottom_height)
+        }
+        SnapPosition::Bottom => crate::layout::Rect::new(area.x, bottom_y, width, bottom_height),
+        SnapPosition::BottomRight => {
+            crate::layout::Rect::new(right_x, bottom_y, right_width, bottom_height)
+        }
+    }
+}
 
 impl MandirState {
     /// Refresh `clients[idx].float_geom` from its current (tiled) `geom`
@@ -112,6 +184,46 @@ impl MandirState {
             appid
         };
         osd_toast(title, "view-pin-symbolic", &body);
+    }
+
+    /// Raise the focused window in the scene without changing its workspace
+    /// tags or making it visible on other workspaces.
+    pub fn raise_focused_window(&mut self) {
+        let Some(idx) = self.focused_client_idx() else {
+            return;
+        };
+        let window = self.clients[idx].window.clone();
+        self.space.raise_element(&window, false);
+        self.request_repaint();
+    }
+
+    /// Snap the focused window into the keypad-mapped part of its monitor's
+    /// work area. A tiled client first becomes floating, seeded from its
+    /// current arranged rectangle so no stale remembered size leaks in.
+    pub fn snap_focused_window(&mut self, requested: Option<&str>) {
+        let Some(position) = requested.and_then(SnapPosition::parse) else {
+            tracing::warn!(
+                requested = requested.unwrap_or("<missing>"),
+                "snap_window needs a numpad position from 1 through 9"
+            );
+            return;
+        };
+        let Some(idx) = self.focused_client_idx() else {
+            return;
+        };
+        let monitor_idx = self.clients[idx].monitor;
+        let Some(monitor) = self.monitors.get(monitor_idx) else {
+            return;
+        };
+        let area = monitor.work_area;
+
+        self.reseed_float_geom_if_stale(idx);
+        self.clients[idx].is_floating = true;
+        let snapped = snap_geometry(area, self.clients[idx].float_geom, position);
+        self.clients[idx].float_geom = snapped;
+        self.clients[idx].animation.running = false;
+        self.arrange_monitor(monitor_idx);
+        self.mark_state_dirty();
     }
 
     pub fn toggle_floating(&mut self) {

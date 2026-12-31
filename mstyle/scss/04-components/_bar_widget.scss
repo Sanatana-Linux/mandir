@@ -34,24 +34,13 @@
     }
 }
 
-// Unify all bar pills against the mandir-tag visual language:
-// a transparent surface that lets the bar's own background read
-// through, with a faint primary-tinted wash on hover. This drops
-// the "every widget is its own raised pill" look and makes the
-// bar read as one continuous strip where individual widgets
-// announce themselves only when hovered or in an active state.
-//
-// The override is scoped to `.ok-bar-widget` so non-bar uses of
-// `.ok-button-surface` (Settings cards, menu rows, etc.) keep
-// the filled surface they were designed for.
+// Bar pills are transparent by default and announce themselves on hover. A
+// few compound controls opt into a resting surface in Solid Glass below.
 .ok-bar-widget,
 .ok-bar-widget.ok-button-surface,
 .ok-bar-widget > button.ok-button-flat,
 .ok-bar-widget > button.ok-button-surface {
     background-color: transparent;
-    // Drop the outline / inset shadow some widgets paint via
-    // their `.ok-button-surface` rule so the pill blends into
-    // the bar surface instead of stamping a chip outline.
     box-shadow: none;
     border-radius: var(--radius-widget);
     // Calm motion (DESIGN.md §1 Motion): the hover/active state-layer
@@ -116,10 +105,8 @@
 }
 
 // ── "Islands" mode (bars.islands) ───────────────────────────────────────
-// Opt-in inversion of the continuous-strip look: the bar goes transparent
-// and each pill floats as its own opaque rounded surface (the marker class
-// `.islands` is added to the bar root in islands mode). Higher specificity
-// than the base transparent-pill rules, so it wins.
+// Islands mode keeps the bar transparent and gives every pill its own
+// visible resting surface.
 .bar.islands {
     background-color: transparent;
 }
@@ -216,14 +203,8 @@
 }
 
 // ── Central pill standard (.bar-pill-std) ───────────────────────────────────
-// `bar.rs` adds `.bar-pill-std` to EVERY pill's root when it appends it (native
-// widgets AND plugin pills). The surface, hover wash, and geometry therefore
-// come from ONE place, so pills can no longer drift into different hover
-// sizes/shapes — the "every pill should look the same" requirement. The hover
-// is a matugen `--primary` wash at `--bar-hover-strength` (Settings → Bar);
-// islands mode swaps the transparent base for an opaque `--surface-container`
-// surface. Inner per-widget washes are neutralised below so the colour change
-// is ONE uniform rounded rectangle spanning the whole pill.
+// `bar.rs` adds `.bar-pill-std` to every native and plugin pill root, keeping
+// hover feedback and geometry consistent.
 .bar .bar-pill-std {
     min-height: 28px;
     // Rounded rectangle, not a circle: every bar button keeps horizontal

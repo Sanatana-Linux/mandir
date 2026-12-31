@@ -385,9 +385,19 @@ fn push_titlebar(
         DecorationKind::TitlebarButtonMax,
         DecorationKind::TitlebarButtonClose,
     ];
+    let button_shadow_kinds = [
+        DecorationKind::TitlebarButtonMinShadow,
+        DecorationKind::TitlebarButtonMaxShadow,
+        DecorationKind::TitlebarButtonCloseShadow,
+    ];
+    let button_rim_kinds = [
+        DecorationKind::TitlebarButtonMinRim,
+        DecorationKind::TitlebarButtonMaxRim,
+        DecorationKind::TitlebarButtonCloseRim,
+    ];
     let pointer = (state.input_pointer.x as i32, state.input_pointer.y as i32);
     let left_pressed = state.input_pointer.swallowed_buttons.contains(&0x110);
-    for (b, kind) in layout.buttons.iter().zip(button_kinds) {
+    for (index, (b, kind)) in layout.buttons.iter().zip(button_kinds).enumerate() {
         let hovered = layout.hit_test(pointer.0, pointer.1)
             == Some(crate::render::titlebar::TitlebarHit::Button(b.kind));
         let alpha = crate::render::titlebar::button_state_alpha(hovered, hovered && left_pressed);
@@ -399,6 +409,21 @@ fn push_titlebar(
         ];
         let button_radius = (8.0 * output_scale as f32)
             .min((b.rect.width.min(b.rect.height) as f32 * output_scale as f32) / 2.0);
+
+        // Push the bevel rim first and its contact shadow last: compositor
+        // elements are drawn back-to-front, leaving the rim above the fill and
+        // the shadow beneath it.
+        let rim_rect =
+            crate::layout::Rect::new(b.rect.x + 2, b.rect.y + 1, (b.rect.width - 4).max(0), 1);
+        elements.push(MandirRenderElement::RoundedSolid(
+            crate::render::rounded_solid::RoundedSolidElement::new(
+                did(button_rim_kinds[index]),
+                to_rect(rim_rect),
+                0.0,
+                [247.0 / 255.0, 241.0 / 255.0, 1.0, 0.11],
+                prog.0.clone(),
+            ),
+        ));
         elements.push(MandirRenderElement::RoundedSolid(
             crate::render::rounded_solid::RoundedSolidElement::new(
                 did(kind),
@@ -410,6 +435,21 @@ fn push_titlebar(
             .with_commit(smithay::backend::renderer::utils::CommitCounter::from(
                 alpha.to_bits() as usize,
             )),
+        ));
+        let shadow_rect = crate::layout::Rect::new(
+            b.rect.x - 1,
+            b.rect.y + 1,
+            b.rect.width + 2,
+            b.rect.height + 2,
+        );
+        elements.push(MandirRenderElement::RoundedSolid(
+            crate::render::rounded_solid::RoundedSolidElement::new(
+                did(button_shadow_kinds[index]),
+                to_rect(shadow_rect),
+                button_radius + output_scale as f32,
+                [0.0, 0.0, 0.0, 0.28],
+                prog.0.clone(),
+            ),
         ));
     }
     // The glass strip itself.

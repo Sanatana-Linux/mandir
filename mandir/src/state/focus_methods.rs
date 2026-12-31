@@ -10,6 +10,16 @@ use super::*;
 
 impl MandirState {
     pub fn focus_surface(&mut self, target: Option<FocusTarget>) {
+        self.focus_surface_with_raise(target, true);
+    }
+
+    /// Update keyboard focus without changing scene stacking. Focus-cycle
+    /// bindings use this so selecting a client doesn't implicitly raise it.
+    pub(crate) fn focus_surface_without_raise(&mut self, target: Option<FocusTarget>) {
+        self.focus_surface_with_raise(target, false);
+    }
+
+    fn focus_surface_with_raise(&mut self, target: Option<FocusTarget>, raise: bool) {
         let _span = tracy_client::span!("focus_surface");
         // Once ext-session-lock has been accepted, only its own surfaces may
         // acquire focus. This central guard covers new toplevels, popup grabs,
@@ -199,10 +209,12 @@ impl MandirState {
             // Raise the newly-focused window in the scene z-order (dwl's
             // `focusclient` does the same). Invisible for non-overlapping
             // layouts; for `deck` it's what actually brings the focused
-            // stack card to the front. `focus_stack` re-arranges anyway,
-            // but `exchange_stack`, `focuswindow` over IPC and pointer
-            // focus don't — so do it here, where every focus change lands.
-            self.enforce_z_order();
+            // stack card to the front. Focus-cycle actions can opt out;
+            // `exchange_stack`, `focuswindow` over IPC and pointer focus
+            // keep the normal raise behavior.
+            if raise {
+                self.enforce_z_order();
+            }
             self.recompute_idle_inhibit();
             self.mark_state_dirty();
             // Phase 3 scripting: invoke any `on_focus_change`

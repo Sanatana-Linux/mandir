@@ -545,6 +545,18 @@ mod tests {
     }
 
     #[test]
+    fn keypad_snap_keysyms_resolve_with_or_without_numlock() {
+        for name in [
+            "KP_1", "KP_2", "KP_3", "KP_4", "KP_5", "KP_6", "KP_7", "KP_8", "KP_9", "KP_End",
+            "KP_Down", "KP_Next", "KP_Left", "KP_Begin", "KP_Right", "KP_Home", "KP_Up",
+            "KP_Prior",
+        ] {
+            let key = parse_key(name, false).unwrap_or_else(|e| panic!("{name}: {e}"));
+            assert_ne!(key.keysym, 0, "{name} resolved to NoSymbol");
+        }
+    }
+
+    #[test]
     fn parses_source_and_unsigned_bind_args() {
         let dir = std::env::temp_dir().join(format!("mandir-config-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();

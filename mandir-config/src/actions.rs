@@ -522,6 +522,26 @@ pub const ACTIONS: &[Action] = &[
         detail: "Window covers the entire output (`monitor_area`) and the render path suppresses every layer-shell surface for that monitor — the bar literally disappears while exclusive fullscreen is active. Right behaviour for mpv / browser fullscreen movie / fullscreen games. `on` / `off` set the state instead of flipping it.",
     },
     Action {
+        name: "raise_window",
+        aliases: &[],
+        args: "",
+        group: Group::Window,
+        summary: "Raise the focused window above the other windows on its current workspace.",
+        detail: "Changes scene stacking only; the window keeps its existing workspace \
+                 membership and is not made sticky.",
+    },
+    Action {
+        name: "snap_window",
+        aliases: &["snapwindow"],
+        args: "<POSITION>",
+        group: Group::Window,
+        summary: "Float and snap the focused window to a numpad position on its monitor.",
+        detail: "Positions `7`/`8`/`9` map to top-left/top/top-right, `4`/`5`/`6` \
+                 to left/center/right, and `1`/`2`/`3` to bottom-left/bottom/\
+                 bottom-right. Edge positions fill half the work area; corners \
+                 fill a quarter. Center keeps the current floating size.",
+    },
+    Action {
         name: "sticky_window",
         aliases: &["togglesticky", "toggle_sticky", "sticky"],
         args: "",

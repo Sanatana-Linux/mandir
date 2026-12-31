@@ -496,6 +496,8 @@ fn categorise(action: &str, args: &str) -> &'static str {
         | "summon"
         | "unscratchpad"
         | "minimize"
+        | "raise_window"
+        | "snap_window"
         | "sticky_window"
         | "movewin"
         | "resizewin"

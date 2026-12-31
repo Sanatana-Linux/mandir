@@ -646,6 +646,8 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         // niri-float-sticky equivalent — pin the focused client to
         // every tag on its monitor. Toggle via the same action;
         // second press restores the previous tag set.
+        "raise_window" => state.raise_focused_window(),
+        "snap_window" | "snapwindow" => state.snap_focused_window(arg.v.as_deref()),
         "sticky_window" | "togglesticky" | "toggle_sticky" | "sticky" => state.toggle_sticky(),
         // Mango-style named scratchpad. Three args (mapped from the
         // bind line):

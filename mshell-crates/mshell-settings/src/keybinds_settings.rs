@@ -666,7 +666,8 @@ fn categorise(action: &str, args: &str) -> &'static str {
         | "focusstack"
         | "focuswindow"
         | "exchange_client"
-        | "sticky_window" => "Windows",
+        | "sticky_window"
+        | "raise_window" => "Windows",
         "screenshot" | "screenshot-window" | "screenshot-region" | "screenshot-output"
         | "theme" => "Shell",
         "reload" | "quit" | "force_unlock" | "session_save" | "session_load" | "setkeymode"

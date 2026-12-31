@@ -25,6 +25,12 @@ impl MandirState {
             DecorationKind::TitlebarButtonMin => ids.titlebar_button_min.clone(),
             DecorationKind::TitlebarButtonMax => ids.titlebar_button_max.clone(),
             DecorationKind::TitlebarButtonClose => ids.titlebar_button_close.clone(),
+            DecorationKind::TitlebarButtonMinShadow => ids.titlebar_button_min_shadow.clone(),
+            DecorationKind::TitlebarButtonMaxShadow => ids.titlebar_button_max_shadow.clone(),
+            DecorationKind::TitlebarButtonCloseShadow => ids.titlebar_button_close_shadow.clone(),
+            DecorationKind::TitlebarButtonMinRim => ids.titlebar_button_min_rim.clone(),
+            DecorationKind::TitlebarButtonMaxRim => ids.titlebar_button_max_rim.clone(),
+            DecorationKind::TitlebarButtonCloseRim => ids.titlebar_button_close_rim.clone(),
             DecorationKind::TitlebarGlyphMax => ids.titlebar_glyph_max.clone(),
         }
     }
@@ -71,6 +77,13 @@ pub enum DecorationKind {
     TitlebarButtonMax,
     /// The close control-button background.
     TitlebarButtonClose,
+    /// Contact shadows and light rims for the titlebar controls.
+    TitlebarButtonMinShadow,
+    TitlebarButtonMaxShadow,
+    TitlebarButtonCloseShadow,
+    TitlebarButtonMinRim,
+    TitlebarButtonMaxRim,
+    TitlebarButtonCloseRim,
     /// The maximize glyph's solid square.
     TitlebarGlyphMax,
 }
@@ -95,6 +108,12 @@ pub struct DecorationIds {
     pub titlebar_button_max: smithay::backend::renderer::element::Id,
     /// The close button background.
     pub titlebar_button_close: smithay::backend::renderer::element::Id,
+    pub titlebar_button_min_shadow: smithay::backend::renderer::element::Id,
+    pub titlebar_button_max_shadow: smithay::backend::renderer::element::Id,
+    pub titlebar_button_close_shadow: smithay::backend::renderer::element::Id,
+    pub titlebar_button_min_rim: smithay::backend::renderer::element::Id,
+    pub titlebar_button_max_rim: smithay::backend::renderer::element::Id,
+    pub titlebar_button_close_rim: smithay::backend::renderer::element::Id,
     /// The maximize glyph's solid square.
     pub titlebar_glyph_max: smithay::backend::renderer::element::Id,
 }
@@ -114,6 +133,12 @@ impl DecorationIds {
             titlebar_button_min: Id::new(),
             titlebar_button_max: Id::new(),
             titlebar_button_close: Id::new(),
+            titlebar_button_min_shadow: Id::new(),
+            titlebar_button_max_shadow: Id::new(),
+            titlebar_button_close_shadow: Id::new(),
+            titlebar_button_min_rim: Id::new(),
+            titlebar_button_max_rim: Id::new(),
+            titlebar_button_close_rim: Id::new(),
             titlebar_glyph_max: Id::new(),
         }
     }

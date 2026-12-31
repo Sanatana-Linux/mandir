@@ -215,6 +215,31 @@ fn deck_raises_the_focused_stack_card_to_the_front() {
 }
 
 #[test]
+fn raise_focused_window_changes_order_without_changing_workspace_membership() {
+    let (mut fx, _) = two_clients();
+    let raised = fx.server.state.clients[0].window.clone();
+    let other = fx.server.state.clients[1].window.clone();
+    fx.server
+        .state
+        .focus_surface(Some(FocusTarget::Window(raised.clone())));
+    // Put the other window on top first so the action has observable work.
+    fx.server.state.space.raise_element(&other, false);
+    let tags_before = fx.server.state.clients[0].tags;
+
+    fx.server.state.raise_focused_window();
+
+    let elements: Vec<_> = fx.server.state.space.elements().collect();
+    let raised_pos = elements.iter().position(|&element| *element == raised);
+    let other_pos = elements.iter().position(|&element| *element == other);
+    assert!(
+        raised_pos > other_pos && raised_pos.is_some(),
+        "focused window should be raised (raised={raised_pos:?}, other={other_pos:?})"
+    );
+    assert_eq!(fx.server.state.clients[0].tags, tags_before);
+    assert!(!fx.server.state.clients[0].is_global);
+}
+
+#[test]
 fn focus_last_toggles_between_the_two_most_recent_windows() {
     // `focuslast` (dwl): jump back to the window focused before the
     // current one; press again to return.

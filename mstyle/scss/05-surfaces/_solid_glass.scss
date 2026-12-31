@@ -249,6 +249,36 @@ button.ok-button-error {
     0 1px 2px var(--sg-contact);
 }
 
+// These compound pills have a Box root around a flat click target. Keep the
+// resting Solid Glass button surface on the outer widget itself; otherwise
+// their only visible state is the hover wash.
+.bar .bar-pill-std.audio-dashboard-bar-widget,
+.bar .bar-pill-std.network-bar-widget,
+.bar .bar-pill-std.bluetooth-bar-widget,
+.bar .bar-pill-std.usb-bar-widget {
+  background-color: var(--sg-control);
+  border-radius: var(--radius-widget);
+  box-shadow: inset 0 1px 0 var(--sg-control-rim),
+    0 0 0 1px var(--sg-edge),
+    0 1px 2px var(--sg-contact);
+}
+
+.bar .bar-pill-std.audio-dashboard-bar-widget:hover,
+.bar .bar-pill-std.network-bar-widget:hover,
+.bar .bar-pill-std.bluetooth-bar-widget:hover,
+.bar .bar-pill-std.usb-bar-widget:hover {
+  background-color: var(--sg-hover);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+}
+
+.bar .bar-pill-std.audio-dashboard-bar-widget:active,
+.bar .bar-pill-std.network-bar-widget:active,
+.bar .bar-pill-std.bluetooth-bar-widget:active,
+.bar .bar-pill-std.usb-bar-widget:active {
+  background-color: var(--sg-state);
+  box-shadow: inset 0 1px 0 var(--sg-state-rim), 0 0 0 1px var(--sg-state-edge);
+}
+
 .ok-bar-widget.ok-button-surface:hover,
 .ok-bar-widget.ok-button-flat:hover,
 .ok-bar-widget > button.ok-button-flat:hover,

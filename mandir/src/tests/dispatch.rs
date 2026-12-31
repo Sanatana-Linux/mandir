@@ -264,6 +264,92 @@ fn toggle_floating_reseeds_a_stale_float_geom_from_the_tiled_slot() {
 }
 
 #[test]
+fn snap_window_floats_tiled_client_and_uses_keypad_positions() {
+    let mut fx = tiled_two_window_fixture();
+    let area = fx.server.state.monitors[0].work_area;
+    let left_width = area.width / 2;
+    let right_width = area.width - left_width;
+    let top_height = area.height / 2;
+    let bottom_height = area.height - top_height;
+    let right_x = area.x + left_width;
+    let bottom_y = area.y + top_height;
+    let cases = [
+        (
+            "7",
+            crate::layout::Rect::new(area.x, area.y, left_width, top_height),
+        ),
+        (
+            "8",
+            crate::layout::Rect::new(area.x, area.y, area.width, top_height),
+        ),
+        (
+            "9",
+            crate::layout::Rect::new(right_x, area.y, right_width, top_height),
+        ),
+        (
+            "4",
+            crate::layout::Rect::new(area.x, area.y, left_width, area.height),
+        ),
+        (
+            "6",
+            crate::layout::Rect::new(right_x, area.y, right_width, area.height),
+        ),
+        (
+            "1",
+            crate::layout::Rect::new(area.x, bottom_y, left_width, bottom_height),
+        ),
+        (
+            "2",
+            crate::layout::Rect::new(area.x, bottom_y, area.width, bottom_height),
+        ),
+        (
+            "3",
+            crate::layout::Rect::new(right_x, bottom_y, right_width, bottom_height),
+        ),
+    ];
+
+    for (position, expected) in cases {
+        assert_eq!(
+            dispatch_action(
+                &mut fx.server.state,
+                "snap_window",
+                &Arg {
+                    v: Some(position.to_string()),
+                    ..Default::default()
+                },
+            ),
+            DispatchOutcome::Handled
+        );
+        assert!(fx.server.state.clients[0].is_floating);
+        assert_eq!(
+            fx.server.state.clients[0].geom, expected,
+            "numpad {position}"
+        );
+    }
+
+    let centered_size = (600, 400);
+    fx.server.state.clients[0].float_geom.width = centered_size.0;
+    fx.server.state.clients[0].float_geom.height = centered_size.1;
+    dispatch_action(
+        &mut fx.server.state,
+        "snap_window",
+        &Arg {
+            v: Some("5".to_string()),
+            ..Default::default()
+        },
+    );
+    assert_eq!(
+        fx.server.state.clients[0].geom,
+        crate::layout::Rect::new(
+            area.x + (area.width - centered_size.0) / 2,
+            area.y + (area.height - centered_size.1) / 2,
+            centered_size.0,
+            centered_size.1,
+        )
+    );
+}
+
+#[test]
 fn move_focused_preserves_an_already_floating_windows_real_geometry() {
     // No-regression: a window the user deliberately floated and placed
     // (not a stale/degenerate leftover) must not get snapped back to its
