@@ -13,8 +13,8 @@ use super::{ControlCenterTilesInput, DetailPage};
 use mshell_config::control_center_tiles::{CONTROL_CENTER_TILES, CcTile};
 use std::collections::HashSet;
 
-/// Identifies a tile. Declared in canonical order: `TileId as usize` is
-/// the tile's index in [`TILES`] and `CONTROL_CENTER_TILES`.
+/// Identifies a tile. The full set includes dashboard-only controls; the
+/// Control Center settings registry is a subset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TileId {
     Wifi,
@@ -31,7 +31,6 @@ pub(crate) enum TileId {
     Mirror,
     MicDenoise,
     Hotspot,
-    ThinkpadLed,
     CustomShortcut,
     InternalKeyboard,
 }
@@ -136,7 +135,7 @@ pub(crate) const TILES: &[TileSpec] = &[
         "notification-symbolic",
         "Do Not Disturb",
         "All notifications",
-        Input(|| In::ClickDnd),
+        PrimaryClick::None,
         None,
     ),
     spec(
@@ -144,7 +143,7 @@ pub(crate) const TILES: &[TileSpec] = &[
         "airplane-mode-symbolic",
         "Airplane Mode",
         "Off",
-        Input(|| In::ClickAirplaneMode),
+        PrimaryClick::None,
         None,
     ),
     spec(
@@ -176,7 +175,7 @@ pub(crate) const TILES: &[TileSpec] = &[
         "video-display-symbolic",
         "Mirror",
         "Off",
-        Input(|| In::ClickMirror),
+        PrimaryClick::None,
         None,
     ),
     spec(
@@ -192,16 +191,7 @@ pub(crate) const TILES: &[TileSpec] = &[
         "network-wireless-hotspot-symbolic",
         "Hotspot",
         "Off",
-        Input(|| In::ToggleHotspot),
-        None,
-    ),
-    // The lid logo's red dot; shown only on ThinkPads that have it.
-    spec(
-        TileId::ThinkpadLed,
-        "media-record-symbolic",
-        "Logo LED",
-        "…",
-        Input(|| In::ToggleLed),
+        PrimaryClick::None,
         None,
     ),
     // The user's own tile: label, icon and command from config.
@@ -225,14 +215,34 @@ pub(crate) const TILES: &[TileSpec] = &[
 ];
 
 impl TileId {
-    /// The tile's config row (id string, visibility accessors).
-    pub(crate) fn config(self) -> &'static CcTile {
-        &CONTROL_CENTER_TILES[self as usize]
+    /// The tile's config row (id string, visibility accessors), when this
+    /// tile is part of the user-configurable Control Center grid.
+    pub(crate) fn config(self) -> Option<&'static CcTile> {
+        CONTROL_CENTER_TILES
+            .iter()
+            .find(|tile| tile.id == self.as_str())
     }
 
     /// Canonical string id used in `tile_order` config.
     pub(crate) fn as_str(self) -> &'static str {
-        self.config().id
+        match self {
+            Self::Wifi => "wifi",
+            Self::Bluetooth => "bluetooth",
+            Self::AudioOut => "audio_out",
+            Self::Mic => "mic",
+            Self::Battery => "battery",
+            Self::KeepAwake => "keep_awake",
+            Self::Dnd => "dnd",
+            Self::AirplaneMode => "airplane_mode",
+            Self::DarkMode => "dark_mode",
+            Self::ColorPicker => "color_picker",
+            Self::Disk => "disk",
+            Self::Mirror => "mirror",
+            Self::MicDenoise => "mic_denoise",
+            Self::Hotspot => "hotspot",
+            Self::CustomShortcut => "custom_shortcut",
+            Self::InternalKeyboard => "internal_keyboard",
+        }
     }
 
     /// Parse a tile-id string back to a `TileId`. Unknown strings → `None`.
@@ -257,6 +267,7 @@ pub(super) fn ordered_tile_ids(tile_order: &[String]) -> Vec<TileId> {
 
     for s in tile_order {
         if let Some(id) = TileId::from_str(s)
+            && id.config().is_some()
             && seen.insert(id.as_str())
         {
             result.push(id);
@@ -264,7 +275,7 @@ pub(super) fn ordered_tile_ids(tile_order: &[String]) -> Vec<TileId> {
     }
     // Append any canonical ids not yet covered.
     for id in TileId::all() {
-        if seen.insert(id.as_str()) {
+        if id.config().is_some() && seen.insert(id.as_str()) {
             result.push(id);
         }
     }
@@ -275,15 +286,14 @@ pub(super) fn ordered_tile_ids(tile_order: &[String]) -> Vec<TileId> {
 mod tests {
     use super::*;
 
-    /// `TileId as usize` indexes both tables: each row sits at its id's
-    /// position and the frame and config registries list the same tiles.
+    /// Tile ids keep their index in the frame registry; only supported
+    /// Control Center tiles have a config row.
     #[test]
-    fn registry_rows_line_up_with_their_ids_and_the_config() {
-        assert_eq!(TILES.len(), CONTROL_CENTER_TILES.len());
+    fn registry_rows_line_up_with_their_ids_and_config_subset() {
         for (i, t) in TILES.iter().enumerate() {
             assert_eq!(t.id as usize, i, "{:?} is out of place", t.id);
         }
-        let keys: Vec<&str> = TileId::all().map(TileId::as_str).collect();
+        let keys: Vec<&str> = CONTROL_CENTER_TILES.iter().map(|tile| tile.id).collect();
         assert_eq!(
             keys,
             [
@@ -293,15 +303,10 @@ mod tests {
                 "mic",
                 "battery",
                 "keep_awake",
-                "dnd",
-                "airplane_mode",
                 "dark_mode",
                 "color_picker",
                 "disk",
-                "mirror",
                 "mic_denoise",
-                "hotspot",
-                "thinkpad_led",
                 "custom_shortcut",
                 "internal_keyboard",
             ]
@@ -316,6 +321,11 @@ mod tests {
         assert_eq!(TileId::from_str("bogus"), None);
         assert_eq!(TileId::from_str("ufw"), None);
         assert_eq!(TileId::from_str("podman"), None);
+        assert!(TileId::Dnd.config().is_none());
+        assert!(TileId::AirplaneMode.config().is_none());
+        assert!(TileId::Mirror.config().is_none());
+        assert!(TileId::Hotspot.config().is_none());
+        assert!(TileId::Dnd.as_str() == "dnd");
     }
 
     #[test]
@@ -331,7 +341,7 @@ mod tests {
         assert_eq!(ids[0], TileId::Bluetooth);
         assert_eq!(ids[1], TileId::Wifi);
         // Every canonical id present exactly once — none lost, none duplicated.
-        assert_eq!(ids.len(), TileId::all().len());
+        assert_eq!(ids.len(), CONTROL_CENTER_TILES.len());
     }
 
     #[test]
@@ -345,7 +355,7 @@ mod tests {
         ];
         let ids = ordered_tile_ids(&order);
         assert_eq!(ids[0], TileId::Wifi);
-        assert_eq!(ids.len(), TileId::all().len());
+        assert_eq!(ids.len(), CONTROL_CENTER_TILES.len());
         assert_eq!(ids.iter().filter(|&&i| i == TileId::Wifi).count(), 1);
     }
 }

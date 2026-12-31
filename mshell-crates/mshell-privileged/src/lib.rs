@@ -3,7 +3,7 @@
 //! Every privileged action the shell offers (signalling another
 //! user's process, a SMART
 //! read, a ThinkPad fan level, the battery charge limit, the logind
-//! power-key/lid drop-in, the one-shot UEFI `BootNext`, a ThinkPad LED,
+//! power-key/lid drop-in, the one-shot UEFI `BootNext`,
 //! a SMART self-test, the UFW firewall's switch, rules and unit)
 //! is one fixed subcommand of this binary,
 //! with its own polkit action (`org.mandir.mshell.privileged.<sub>`,
@@ -49,7 +49,7 @@ pub fn installed() -> bool {
 }
 
 /// Every subcommand, in policy order.
-pub const SUBCOMMANDS: [&str; 13] = [
+pub const SUBCOMMANDS: [&str; 12] = [
     "kill",
     "smart-read",
     "smart-selftest",
@@ -57,7 +57,6 @@ pub const SUBCOMMANDS: [&str; 13] = [
     "charge-limit",
     "logind-dropin",
     "boot-next",
-    "led-set",
     "ufw-status",
     "ufw-switch",
     "ufw-add",
@@ -121,9 +120,6 @@ pub enum Request {
     /// `efibootmgr --bootnext <entry>` for an entry efibootmgr lists, or
     /// `--delete-bootnext` (only when one is pending).
     BootNext { target: BootTarget },
-    /// Write `value` to `/sys/class/leds/<name>/brightness` for a
-    /// thinkpad_acpi LED (`tpacpi::…`), at most its `max_brightness`.
-    LedSet { name: String, value: u8 },
     /// Start a SMART self-test (`smartctl -t short|long`) on one drive,
     /// then print a `smartctl -a` document every poll (compact JSON, one
     /// per line) so the caller can follow its progress; stops when the
@@ -145,7 +141,6 @@ impl Request {
             Request::ChargeLimit { .. } => "charge-limit",
             Request::LogindDropin => "logind-dropin",
             Request::BootNext { .. } => "boot-next",
-            Request::LedSet { .. } => "led-set",
             Request::SmartSelfTest { .. } => "smart-selftest",
             Request::Ufw(op) => op.subcommand(),
         }
@@ -168,7 +163,6 @@ impl Request {
             Request::ChargeLimit { limit } => vec![limit.to_string().into()],
             Request::LogindDropin => Vec::new(),
             Request::BootNext { target } => vec![target.keyword().into()],
-            Request::LedSet { name, value } => vec![name.into(), value.to_string().into()],
             Request::SmartSelfTest { device, test } => {
                 vec![device.into(), test.keyword().into()]
             }
@@ -246,13 +240,6 @@ impl Request {
             "logind-dropin" => {
                 arity(0)?;
                 Request::LogindDropin
-            }
-            "led-set" => {
-                arity(2)?;
-                Request::LedSet {
-                    name: validate::led_name(a(0))?,
-                    value: validate::led_value(a(1))?,
-                }
             }
             "smart-selftest" => {
                 arity(2)?;
@@ -355,10 +342,6 @@ mod tests {
         round_trip(Request::BootNext {
             target: BootTarget::Clear,
         });
-        round_trip(Request::LedSet {
-            name: "tpacpi::lid_logo_dot".into(),
-            value: 255,
-        });
         round_trip(Request::SmartSelfTest {
             device: "/dev/nvme0".into(),
             test: SelfTest::Short,
@@ -444,23 +427,18 @@ mod tests {
 
     #[test]
     fn the_shell_step_quotes_every_word() {
-        let cmd = Request::LedSet {
-            name: "tpacpi::power".into(),
-            value: 1,
+        let cmd = Request::BootNext {
+            target: BootTarget::Entry(0x1F),
         }
         .pkexec_command();
-        assert_eq!(
-            cmd,
-            format!("pkexec '{HELPER}' 'led-set' 'tpacpi::power' '1'")
-        );
+        assert_eq!(cmd, format!("pkexec '{HELPER}' 'boot-next' '001F'"));
         let out = std::process::Command::new("sh")
             .args([
                 "-c",
                 &format!(
                     "set -- {}; printf '%s|' \"$@\"",
-                    Request::LedSet {
-                        name: "tpacpi::power".into(),
-                        value: 1,
+                    Request::BootNext {
+                        target: BootTarget::Entry(0x1F),
                     }
                     .pkexec_command()
                 ),
@@ -469,7 +447,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             String::from_utf8_lossy(&out.stdout),
-            format!("pkexec|{HELPER}|led-set|tpacpi::power|1|")
+            format!("pkexec|{HELPER}|boot-next|001F|")
         );
     }
 
@@ -485,11 +463,6 @@ mod tests {
         assert_eq!(p(&["boot-next"]).unwrap_err().code(), 2);
         assert_eq!(p(&["boot-next", "0001", "0002"]).unwrap_err().code(), 2);
         assert_eq!(p(&["boot-next", "-N"]).unwrap_err().code(), 2);
-        assert_eq!(p(&["led-set", "tpacpi::power"]).unwrap_err().code(), 2);
-        assert_eq!(
-            p(&["led-set", "input3::capslock", "1"]).unwrap_err().code(),
-            2
-        );
         for bad in [
             &["smart-selftest", "/dev/nvme0"][..],
             &["smart-selftest", "/dev/nvme0", "short", "x"],
@@ -508,14 +481,6 @@ mod tests {
         let mut v = vec!["smart-read"];
         v.extend(many.iter().map(String::as_str));
         assert_eq!(p(&v).unwrap_err().code(), 2);
-        assert!(
-            Request::LedSet {
-                name: "not a led".into(),
-                value: 1,
-            }
-            .validated()
-            .is_err()
-        );
     }
 
     #[test]

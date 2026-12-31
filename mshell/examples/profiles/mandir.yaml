@@ -186,10 +186,7 @@ audio:
   default_output_volume: 30
   default_input_volume: 5
 control_center:
-  mirror: true
-  hotspot: true
   mic_denoise: true
-  thinkpad_led: true
   custom_shortcut: true
   internal_keyboard: true
   tile_order:
@@ -198,15 +195,11 @@ control_center:
   - audio_out
   - mic
   - battery
-  - airplane_mode
   - keep_awake
   - disk
-  - dnd
   - dark_mode
   - color_picker
   - mic_denoise
-  - mirror
-  - hotspot
 toasts:
   position: TopLeft
 config_version: 4

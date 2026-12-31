@@ -308,7 +308,7 @@ impl Default for AudioConfig {
 /// Control Center tile visibility and order.
 ///
 /// All tiles are shown by default (`true`) except the opt-in ones
-/// (`mirror`, `hotspot`, `mic_denoise`, `thinkpad_led`, `custom_shortcut`, `internal_keyboard`), which default to `false`. Set a tile to `false` via the
+/// (`mic_denoise`, `custom_shortcut`, `internal_keyboard`), which default to `false`. Set a tile to `false` via the
 /// Control Center's edit mode (the pencil icon in the header) to hide it
 /// from the normal grid view. `tile_order` controls the order tiles appear in
 /// the grid (first entry = top-left, reading left-to-right). Tiles not present
@@ -323,21 +323,11 @@ pub struct ControlCenterConfig {
     pub mic: bool,
     pub battery: bool,
     pub keep_awake: bool,
-    pub dnd: bool,
     pub dark_mode: bool,
     pub color_picker: bool,
     pub disk: bool,
-    pub airplane_mode: bool,
-    /// Output-mirroring toggle (mandir `toggle_mirror`). Off by default so
-    /// an existing grid is unchanged; enable it in edit mode / Settings.
-    pub mirror: bool,
-    /// Wi-Fi hotspot toggle tile. Off by default (opt in via edit mode).
-    pub hotspot: bool,
     /// Mic noise-suppression (RNNoise) toggle tile. Off by default.
     pub mic_denoise: bool,
-    /// ThinkPad lid logo LED (`tpacpi::lid_logo_dot`) on/off tile. Off by
-    /// default; hidden on machines without the LED.
-    pub thinkpad_led: bool,
     /// Your own tile (label, icon, command; see `custom_shortcut_tile`).
     /// Off by default.
     pub custom_shortcut: bool,
@@ -358,10 +348,6 @@ pub struct ControlCenterConfig {
     /// the machine has no battery.
     #[serde(default = "default_true")]
     pub show_battery_chip: bool,
-    /// Power-profile segmented control (Saver / Balanced / Performance)
-    /// above the sliders. On by default.
-    #[serde(default = "default_true")]
-    pub show_power_profile: bool,
     /// Compact media player (title + transport) above the tile grid,
     /// shown only while a player is active. On by default.
     #[serde(default = "default_true")]
@@ -369,28 +355,6 @@ pub struct ControlCenterConfig {
     /// What the `custom_shortcut` tile shows and runs.
     #[serde(default)]
     pub custom_shortcut_tile: CustomShortcutTile,
-    /// Automatic ThinkPad logo LED behaviour (needs a writable LED).
-    #[serde(default)]
-    pub logo_led: LogoLedAutomation,
-}
-
-/// Automatic behaviour for the ThinkPad lid logo LED
-/// (`tpacpi::lid_logo_dot`). It only runs when the user can write the
-/// LED's `brightness` (a udev rule, see docs/widgets.md): a password
-/// prompt per lock or notification would be absurd, so without that it
-/// stays inert. All off by default.
-#[derive(
-    Debug, Clone, PartialEq, Eq, Default, Deserialize, Serialize, Store, Patch, JsonSchema,
-)]
-#[serde(default)]
-pub struct LogoLedAutomation {
-    /// Turn the LED off while the screen is locked; restore it on unlock.
-    pub off_while_locked: bool,
-    /// Turn the LED off while Do Not Disturb is on; restore it after.
-    pub off_while_dnd: bool,
-    /// Blink the LED when a notification arrives (not during Do Not
-    /// Disturb or while locked).
-    pub blink_on_notification: bool,
 }
 
 /// The user-defined Control Center tile. Blank `label` / `icon` fall back
@@ -421,12 +385,9 @@ pub(super) fn default_cc_tile_order() -> Vec<String> {
         "mic".to_string(),
         "battery".to_string(),
         "keep_awake".to_string(),
-        "dnd".to_string(),
-        "airplane_mode".to_string(),
         "dark_mode".to_string(),
         "color_picker".to_string(),
         "disk".to_string(),
-        "mirror".to_string(),
     ]
 }
 
@@ -439,24 +400,17 @@ impl Default for ControlCenterConfig {
             mic: true,
             battery: true,
             keep_awake: true,
-            dnd: true,
             dark_mode: true,
             color_picker: true,
             disk: true,
-            airplane_mode: true,
-            mirror: false,
-            hotspot: false,
             mic_denoise: false,
-            thinkpad_led: false,
             custom_shortcut: false,
             internal_keyboard: false,
             tile_order: default_cc_tile_order(),
             wide_tiles: Vec::new(),
             show_battery_chip: true,
-            show_power_profile: true,
             show_media: true,
             custom_shortcut_tile: CustomShortcutTile::default(),
-            logo_led: LogoLedAutomation::default(),
         }
     }
 }

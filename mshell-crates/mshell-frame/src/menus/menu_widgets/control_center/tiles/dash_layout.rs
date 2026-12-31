@@ -57,7 +57,7 @@ impl TileGroup {
             TileGroup::Display => &[T::DarkMode, T::Mirror, T::ColorPicker],
             TileGroup::Focus => &[T::Dnd, T::KeepAwake],
             TileGroup::Audio => &[T::AudioOut, T::Mic, T::MicDenoise],
-            TileGroup::Hardware => &[T::Battery, T::Disk, T::InternalKeyboard, T::ThinkpadLed],
+            TileGroup::Hardware => &[T::Battery, T::Disk, T::InternalKeyboard],
             TileGroup::Custom => &[T::CustomShortcut],
         }
     }
@@ -167,7 +167,6 @@ pub(crate) fn dash_actions(id: TileId) -> (DashPrimary, Option<MenuId>) {
         TileId::Mirror => (Input(|| In::ClickMirror), None),
         TileId::MicDenoise => (Input(|| In::ToggleDenoise), Some(MenuId::AudioDashboard)),
         TileId::Hotspot => (Input(|| In::ToggleHotspot), Some(MenuId::Network)),
-        TileId::ThinkpadLed => (Input(|| In::ToggleLed), None),
         TileId::CustomShortcut => (Input(|| In::ClickCustom), None),
         TileId::InternalKeyboard => (Own, None),
     }
@@ -266,8 +265,8 @@ mod tests {
 
     #[test]
     fn hidden_tiles_leave_no_holes_and_empty_groups_vanish() {
-        // A desktop: no battery, no ThinkPad LED, no custom tile.
-        let hidden = [TileId::Battery, TileId::ThinkpadLed, TileId::CustomShortcut];
+        // A desktop: no battery or custom tile.
+        let hidden = [TileId::Battery, TileId::CustomShortcut];
         let p = pack(|t| !hidden.contains(&t));
         assert_equal_cells(&p);
         let tiles = tiles_of(&p);

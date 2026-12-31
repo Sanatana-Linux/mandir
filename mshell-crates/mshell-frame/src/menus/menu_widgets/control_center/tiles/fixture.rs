@@ -13,8 +13,6 @@ use wayle_battery::types::DeviceState;
 pub(crate) struct TilesFixture {
     /// Battery present (laptop) or absent (desktop).
     pub(crate) battery: bool,
-    /// ThinkPad lid LED present.
-    pub(crate) led: bool,
 }
 
 impl TilesFixture {
@@ -44,9 +42,6 @@ impl TilesFixture {
             mic: None,
         };
         m.denoise_busy = false;
-        m.led.available = self.led;
-        m.led.on = false;
-        m.led.busy = false;
         m.disk = DiskUsage {
             used_bytes: 182 << 30,
             total_bytes: 476 << 30,

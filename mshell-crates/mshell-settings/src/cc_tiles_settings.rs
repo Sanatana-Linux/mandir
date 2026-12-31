@@ -387,27 +387,11 @@ impl Component for CcTilesSettingsModel {
                 config_manager().update_config(move |c| c.control_center.show_battery_chip = v);
             },
         ));
-        root.append(&build_section_toggle(
-            "Power profile",
-            "Show the Saver / Balanced / Performance switcher above the sliders.",
-            config_manager()
-                .config()
-                .control_center()
-                .show_power_profile()
-                .get_untracked(),
-            |v| {
-                config_manager().update_config(move |c| c.control_center.show_power_profile = v);
-            },
-        ));
-
         // Section header
         let separator = gtk::Separator::new(gtk::Orientation::Horizontal);
         root.append(&separator);
 
         root.append(&build_custom_tile_section());
-        root.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-        root.append(&crate::logo_led_settings::build_logo_led_section());
-        root.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
         let header_box = gtk::Box::new(gtk::Orientation::Vertical, 4);
         let header_label = gtk::Label::new(Some("Tiles"));
@@ -604,15 +588,10 @@ mod tests {
                 "mic",
                 "battery",
                 "keep_awake",
-                "dnd",
-                "airplane_mode",
                 "dark_mode",
                 "color_picker",
                 "disk",
-                "mirror",
                 "mic_denoise",
-                "hotspot",
-                "thinkpad_led",
                 "custom_shortcut",
                 "internal_keyboard",
             ]

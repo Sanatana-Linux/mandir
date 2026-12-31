@@ -360,7 +360,6 @@ pub fn execute(root: &Sysroot, req: Request, stdin: &mut dyn std::io::Read) -> R
             fsops::logind_dropin(root, &body)
         }
         Request::BootNext { target } => boot_next(root, *target),
-        Request::LedSet { name, value } => fsops::led_set(root, name, *value),
         Request::SmartSelfTest { device, test } => smart_selftest(root, device, *test),
         Request::Ufw(op) => ufw_op(root, op),
     }

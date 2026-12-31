@@ -33,8 +33,6 @@ pub(crate) mod dash_layout;
 #[cfg(test)]
 pub(crate) mod fixture;
 mod grid;
-mod led;
-pub(crate) mod led_auto;
 mod pollers;
 mod registry;
 pub(crate) mod tile_probes;
@@ -69,6 +67,7 @@ use wayle_power_profiles::types::profile::PowerProfile;
 // ── Model ─────────────────────────────────────────────────────────────────────
 
 pub(crate) struct ControlCenterTilesModel {
+    layout: TilesLayout,
     // Keep Awake
     keep_awake: bool,
     // DND
@@ -104,8 +103,6 @@ pub(crate) struct ControlCenterTilesModel {
     // Mic noise suppression (RNNoise filter-chain) + in-flight flag.
     denoise: DenoiseStatus,
     denoise_busy: bool,
-    // ThinkPad lid logo LED (tpacpi::lid_logo_dot) + its in-flight write.
-    led: led::LedState,
     // The user-defined tile (label / icon / state from config + command).
     custom: custom::CustomState,
     // Lazy-start guard — watchers only start on first reveal
@@ -155,8 +152,6 @@ pub(crate) enum ControlCenterTilesInput {
     ToggleHotspot,
     /// Noise-suppression tile click → RNNoise virtual source on/off.
     ToggleDenoise,
-    /// ThinkPad LED tile click → lid logo LED on/off.
-    ToggleLed,
     /// Custom tile click → run its command.
     ClickCustom,
 
@@ -199,8 +194,6 @@ pub(crate) enum ControlCenterTilesCommandOutput {
     HotspotRefreshed(HotspotStatus),
     /// Noise-suppression probe finished (poll or after a toggle).
     DenoiseRefreshed(DenoiseStatus),
-    /// ThinkPad LED re-read after a toggle (with its error, if any).
-    LedRefreshed(led::LedState),
     /// Custom tile re-read (config + state command).
     CustomRefreshed(custom::CustomState),
 }
@@ -249,7 +242,9 @@ impl Component for ControlCenterTilesModel {
                 // subscribe to their changes.
                 let cm = config_manager();
                 for id in TileId::all() {
-                    let _ = (id.config().track_visible)();
+                    if let Some(tile) = id.config() {
+                        let _ = (tile.track_visible)();
+                    }
                 }
 
                 let order = cm.config().control_center().tile_order().get();
@@ -290,6 +285,7 @@ impl Component for ControlCenterTilesModel {
             .collect();
 
         let model = ControlCenterTilesModel {
+            layout: params.layout,
             keep_awake,
             dnd,
             dark,
@@ -310,7 +306,6 @@ impl Component for ControlCenterTilesModel {
             hotspot_busy: false,
             denoise: DenoiseStatus::default(),
             denoise_busy: false,
-            led: led::probe(),
             custom: custom::CustomState::default(),
             revealed: RevealGate::new(false),
             watchers_started: false,
@@ -363,9 +358,6 @@ impl Component for ControlCenterTilesModel {
                 self.audio_out_subtitle = read_audio_out_subtitle();
                 self.mic_subtitle = read_mic_subtitle();
                 (self.airplane_mode, self.airplane_available) = read_airplane_state();
-                if !self.led.busy {
-                    self.led = led::probe();
-                }
                 custom::refresh(&sender, false);
             }
 
@@ -478,7 +470,6 @@ impl Component for ControlCenterTilesModel {
                 });
             }
 
-            ControlCenterTilesInput::ToggleLed => led::toggle(self, &sender),
             ControlCenterTilesInput::ClickCustom => custom::click(&sender),
 
             ControlCenterTilesInput::SetEditMode(on) => {
@@ -486,7 +477,10 @@ impl Component for ControlCenterTilesModel {
             }
 
             ControlCenterTilesInput::EditTileVisibility(tile, visible) => {
-                let set_visible = tile.config().set_visible;
+                let Some(config) = tile.config() else {
+                    return;
+                };
+                let set_visible = config.set_visible;
                 config_manager().update_config(|c| set_visible(&mut c.control_center, visible));
 
                 // The RebuildGrid effect will fire automatically from the config
@@ -544,7 +538,6 @@ impl Component for ControlCenterTilesModel {
                 self.denoise = status;
                 self.denoise_busy = false;
             }
-            ControlCenterTilesCommandOutput::LedRefreshed(state) => self.led = state,
             ControlCenterTilesCommandOutput::CustomRefreshed(state) => self.custom = state,
         }
 

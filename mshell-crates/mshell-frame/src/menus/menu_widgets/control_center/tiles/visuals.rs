@@ -15,13 +15,16 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
     // A tile's overlay is always visible in edit mode; in normal mode only
     // enabled tiles show, and the Battery tile additionally needs a battery.
     for id in TileId::all() {
-        let enabled = (id.config().visible)();
+        let config = id.config();
+        let enabled = config
+            .map(|tile| (tile.visible)())
+            .unwrap_or(model.layout == super::TilesLayout::Dashboard);
+        let edit_mode = model.edit_mode && config.is_some();
         let available = match id {
             TileId::Battery => model.battery.present,
-            TileId::ThinkpadLed => model.led.available,
             _ => true,
         };
-        w.update_visibility(id, model.edit_mode, enabled, available);
+        w.update_visibility(id, edit_mode, enabled, available);
     }
     w.repack_dashboard();
 
@@ -110,13 +113,6 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
     denoise
         .button
         .set_sensitive(model.denoise.available() && !model.denoise_busy);
-
-    // ThinkPad lid logo LED — active (accent) while lit.
-    let led = w.tile(TileId::ThinkpadLed);
-    led.set_active(model.led.on);
-    led.set_subtitle(&model.led.subtitle());
-    led.button
-        .set_sensitive(model.led.available && !model.led.busy);
 
     // Custom shortcut — the user's label / icon; active per its state command.
     let custom = w.tile(TileId::CustomShortcut);

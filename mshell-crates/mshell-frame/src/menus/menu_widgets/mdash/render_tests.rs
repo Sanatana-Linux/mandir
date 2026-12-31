@@ -237,7 +237,6 @@ impl DashboardFixture {
             c.tiles
                 .emit(ControlCenterTilesInput::Fixture(Box::new(TilesFixture {
                     battery: self.battery,
-                    led: self.battery,
                 })));
         }
         if let Some(s) = system {

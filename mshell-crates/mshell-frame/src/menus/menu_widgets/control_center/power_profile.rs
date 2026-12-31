@@ -6,8 +6,8 @@
 //!
 //! Reads the live profile from `PowerProfilesService` and sets it
 //! (async, off the UI thread via `spawn_future_local`) on click. The
-//! whole row is hidden by the parent when the user disables it in
-//! Settings → Widgets → Control Center.
+//! It is mounted in mdash's System tab; the Control Center no longer embeds
+//! this component.
 
 use mshell_services::power_profile_service;
 use relm4::gtk::glib;
