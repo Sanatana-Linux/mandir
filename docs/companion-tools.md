@@ -31,9 +31,9 @@ socket — see [the IPC protocol](ipc.md).
 ### Inspection (no compositor side-effects)
 
 ```bash
-mctl status                              # per-output: focused / tags / layout
+mctl status                              # per-output: focused / workspaces / layout
 mctl status --json                       # stable schema, version: 1
-mctl clients --tag 2                     # every window on tag 2 (table)
+mctl clients --workspace 2               # every window assigned to workspace 2
 mctl clients --json | jq '.[].app_id'
 mctl outputs --json | jq '.[].name'
 mctl outputs --scales                    # scales each output can use unblurred
@@ -56,7 +56,7 @@ Anything bindable from `config.conf` is also dispatchable from the shell. Argume
 
 ```bash
 mctl dispatch togglefullscreen
-mctl dispatch view 4                     # tag bitmask 4 = tag 3
+mctl dispatch workspace_view 4           # workspace mask 4 = workspace 3, globally
 mctl dispatch togglefloating
 mctl dispatch focus_next
 mctl dispatch killclient
@@ -78,7 +78,7 @@ mctl migrate --from sway     ~/.config/sway/config         > ~/.config/mandir/co
 mctl migrate ~/.config/sway/config                         > out.conf  # auto-detect
 ```
 
-Translates the high-value subset (keybinds, spawn lines, workspace → tag bitmask, modifier names, key aliases). Window rules / animations / monitor topology stay manual — auto-translating them would invent semantics the source compositor doesn't actually mean. Niri's KDL is intentionally out-of-scope (workspaces+scrolling don't map onto tag-based without inventing wrong semantics). Unconvertible source lines emit warnings to stderr with line numbers; every translatable line still gets written.
+Translates the high-value subset (keybinds, spawn lines, workspace masks, modifier names, key aliases). Window rules / animations / monitor topology stay manual — auto-translating them would invent semantics the source compositor doesn't actually mean. Niri's KDL is intentionally out-of-scope (workspaces+scrolling don't map onto Mandir's fixed exclusive workspaces without inventing wrong semantics). Unconvertible source lines emit warnings to stderr with line numbers; every translatable line still gets written.
 
 ## `mrandr`
 
@@ -255,8 +255,8 @@ mshellctl play queue [URL]      # append to the playlist (same window; starts mp
 mshellctl play forget ID|--all  # drop a YouTube video's history entry + resume point
 mshellctl play download [URL]   # yt-dlp → ~/Downloads
 mshellctl play snap             # cycle the floating mpv window across corners
-mshellctl play pin              # pin to all tags (sticky)
-mshellctl play focus            # focus the mpv window (hops monitor/tag)
+mshellctl play pin              # keep visible across workspaces (sticky)
+mshellctl play focus            # focus the mpv window (hops monitor/workspace)
 mshellctl play stop             # quit mpv
 
 # Native video wallpaper (wlr-layer-shell + EGL + direct libmpv render-API FFI)

@@ -129,7 +129,8 @@ pub enum BarWidget {
     Keyboard,
     MandirDock,
     MandirLayoutSwitcher,
-    MandirTags,
+    #[serde(alias = "MandirTags")]
+    WorkspaceSwitcher,
     /// Scroller ribbon — a slim strip of the focused output's scroller
     /// columns: lit inside the viewport, dim off either edge, with hidden
     /// counts per side. Click a column to focus it, scroll to move focus.
@@ -171,8 +172,8 @@ pub enum BarWidget {
     Screenshot,
     Shutdown,
     Tray,
-    /// Awesome-style taskbar: workspace tabs + one button per window on the
-    /// current tag, centred. Click a tag to view it, a window to focus it.
+    /// Workspace taskbar: workspace tabs + one button per window on the
+    /// current workspace, centred. Click a workspace to view it, a window to focus it.
     Taskbar,
     VpnIndicator,
     Wallpaper,
@@ -233,7 +234,7 @@ impl BarWidget {
             BarWidget::Keyboard => "On-Screen Keyboard",
             BarWidget::MandirDock => "Mandir Dock",
             BarWidget::MandirLayoutSwitcher => "Mandir Layout Switcher",
-            BarWidget::MandirTags => "Mandir Tags",
+            BarWidget::WorkspaceSwitcher => "Workspaces",
             BarWidget::ScrollerRibbon => "Scroller Ribbon",
             BarWidget::Scratchpads => "Scratchpads",
             BarWidget::ColorPicker => "ColorPicker",
@@ -307,7 +308,7 @@ impl BarWidget {
             BarWidget::Keyboard,
             BarWidget::MandirDock,
             BarWidget::MandirLayoutSwitcher,
-            BarWidget::MandirTags,
+            BarWidget::WorkspaceSwitcher,
             BarWidget::ScrollerRibbon,
             BarWidget::Scratchpads,
             BarWidget::ColorPicker,

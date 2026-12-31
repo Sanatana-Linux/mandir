@@ -31,7 +31,7 @@ file — both removed.
 | `client` | `<id>` | one client object, or `{"error":…}` |
 | `monitors` | — | `{"monitors":[…]}` |
 | `monitor` | `<name>` | one monitor object |
-| `tags` | `<monitor>` | active/occupied tag masks + layout idx |
+| `workspace` | `<monitor>` | globally active workspace mask, per-monitor occupied workspace mask + layout idx (`tags` remains an alias) |
 | `focused` | — | `{"focused":{…}|null}` |
 | `layouts` | — | `{"layouts":[…]}` |
 | `keyboard-layout` | — | `{"keyboard_layout":"…"}` |
@@ -51,6 +51,9 @@ Each `clients[]` entry carries `scratchpad` (in the scratchpad set),
 (an X11 client running through XWayland). `minimized` is true for a hidden
 scratchpad and for a minimized window; a minimized (non-scratchpad) window
 also has `minimized_order` > 0, larger = minimized later.
+Each client has a canonical `workspace` mask (one bit); `tags` is emitted as a
+legacy alias. Each output has `active_workspace_mask` and
+`occupied_workspace_mask`, with legacy `*_tag_mask` aliases.
 
 The top-level `internal_keyboard` object is the built-in keyboard toggle:
 `name` (the matched device, `null` when none is found), `disabled`,
@@ -109,8 +112,8 @@ printf 'get state\n' | socat - "UNIX-CONNECT:$MANDIR_SOCKET"
 
 # via the reference client
 mctl get clients
-mctl watch tags eDP-1          # streams until Ctrl-C
-mctl dispatch view 4           # switch to tag 3
+mctl watch workspace eDP-1     # streams until Ctrl-C
+mctl dispatch workspace_view 4 # switch both monitors to workspace 3
 ```
 
 The desktop shell (`mshell`) consumes `watch state` and mirrors each

@@ -1,11 +1,13 @@
-use crate::bars::bar_widgets::mandir_tag::MandirTagModel;
-use crate::bars::bar_widgets::mandir_tag_windows::{MandirTagWindowsInit, MandirTagWindowsModel};
+use crate::bars::bar_widgets::workspace_pill::WorkspacePillModel;
+use crate::bars::bar_widgets::workspace_pill_windows::{
+    WorkspacePillWindowsInit, WorkspacePillWindowsModel,
+};
 use futures::StreamExt;
 use mshell_common::dynamic_box::dynamic_box::{
     DynamicBoxFactory, DynamicBoxInit, DynamicBoxInput, DynamicBoxModel,
 };
 use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetController;
-use mshell_config::schema::config::MandirTagsDisplay;
+use mshell_config::schema::config::WorkspaceSwitcherDisplay;
 use mshell_mandir_client::indicators::{MonitorTags, TagMasks};
 use mshell_mandir_client::{MandirEvent, Workspace, WorkspaceId, WorkspaceInfo};
 use mshell_services::mandir_service;
@@ -27,27 +29,27 @@ pub enum WsRowKey {
     Workspace(WorkspaceId),
 }
 
-pub(crate) struct MandirTagsModel {
+pub(crate) struct WorkspaceSwitcherModel {
     dynamic_box: Controller<DynamicBoxModel<WsRow, WsRowKey>>,
-    /// The active tag's window icons (`bars.widgets.mandir_tags.window_icons`;
+    /// The active tag's window icons (`bars.widgets.workspace_switcher.window_icons`;
     /// hides itself while the option is off).
-    tag_windows: Controller<MandirTagWindowsModel>,
+    tag_windows: Controller<WorkspacePillWindowsModel>,
     orientation: Orientation,
 }
 
 #[derive(Debug)]
-pub(crate) enum MandirTagsInput {}
+pub(crate) enum WorkspaceSwitcherInput {}
 
 #[derive(Debug)]
-pub(crate) enum MandirTagsOutput {}
+pub(crate) enum WorkspaceSwitcherOutput {}
 
-pub(crate) struct MandirTagsInit {
+pub(crate) struct WorkspaceSwitcherInit {
     pub(crate) orientation: Orientation,
     /// Connector name of the output whose bar owns this tag row.
     pub(crate) monitor: String,
 }
 
-/// The live tag state for one output's tag row. Falls back to the focused
+/// The live workspace occupancy state for one output's workspace row. Falls back to the focused
 /// output when the widget wasn't given a connector name (standalone use).
 pub(crate) fn monitor_tag_state(monitor: &str) -> MonitorTags {
     let service = mandir_service();
@@ -65,7 +67,7 @@ pub(crate) fn monitor_tag_state(monitor: &str) -> MonitorTags {
         if let Some((_, state)) = map.iter().next() {
             return state.clone();
         }
-        let active = crate::bars::bar_widgets::mandir_tags::active_mask(
+        let active = crate::bars::bar_widgets::workspace_switcher::active_mask(
             &mshell_utils::mandir::get_active_workspaces(),
         );
         return MonitorTags {
@@ -77,22 +79,23 @@ pub(crate) fn monitor_tag_state(monitor: &str) -> MonitorTags {
 }
 
 #[derive(Debug)]
-pub(crate) enum MandirTagsCommandOutput {
+pub(crate) enum WorkspaceSwitcherCommandOutput {
     WorkspacesChanged,
 }
 
 #[relm4::component(pub)]
-impl Component for MandirTagsModel {
-    type CommandOutput = MandirTagsCommandOutput;
-    type Input = MandirTagsInput;
-    type Output = MandirTagsOutput;
-    type Init = MandirTagsInit;
+impl Component for WorkspaceSwitcherModel {
+    type CommandOutput = WorkspaceSwitcherCommandOutput;
+    type Input = WorkspaceSwitcherInput;
+    type Output = WorkspaceSwitcherOutput;
+    type Init = WorkspaceSwitcherInit;
 
     view! {
         #[root]
         #[name = "workspace_box"]
         gtk::Box {
             add_css_class: "mandir-tags-bar-widget",
+            add_css_class: "workspace-switcher-bar-widget",
             set_hexpand: model.orientation == Orientation::Vertical,
             set_vexpand: model.orientation == Orientation::Horizontal,
             set_halign: gtk::Align::Center,
@@ -116,8 +119,8 @@ impl Component for MandirTagsModel {
             }),
             create: Box::new(move |item| match item {
                 WsRow::Workspace(workspace) => {
-                    let controller: Controller<MandirTagModel> = MandirTagModel::builder()
-                        .launch(super::mandir_tag::MandirTagInit {
+                    let controller: Controller<WorkspacePillModel> = WorkspacePillModel::builder()
+                        .launch(super::workspace_pill::WorkspacePillInit {
                             monitor: monitor_for_factory.clone(),
                             id: workspace.id.get(),
                         })
@@ -145,7 +148,7 @@ impl Component for MandirTagsModel {
                 // a GtkRevealer transition, and a transition started
                 // before its child has been styled + measured (which
                 // is exactly the case on the bar's first paint)
-                // animates open to a 0-size child — the tag row then
+                // animates open to a 0-size child — the workspace row then
                 // stays collapsed until some later re-render. mandir's
                 // tag set is fixed at 9, so there's no meaningful
                 // enter/exit animation to lose here anyway.
@@ -156,14 +159,14 @@ impl Component for MandirTagsModel {
             })
             .detach();
 
-        let tag_windows = MandirTagWindowsModel::builder()
-            .launch(MandirTagWindowsInit {
+        let tag_windows = WorkspacePillWindowsModel::builder()
+            .launch(WorkspacePillWindowsInit {
                 orientation: params.orientation,
                 monitor: params.monitor.clone(),
             })
             .detach();
 
-        let model = MandirTagsModel {
+        let model = WorkspaceSwitcherModel {
             dynamic_box: dynamic,
             tag_windows,
             orientation: params.orientation,
@@ -190,8 +193,8 @@ impl Component for MandirTagsModel {
             if dy == 0.0 {
                 return;
             }
-            // Scroll the tag row on *this* monitor, not whichever output
-            // currently holds keyboard focus.
+            // The bar identifies which output's previous-workspace history
+            // to use; the selected workspace itself is global.
             let state = monitor_tag_state(&scroll_monitor);
             let count = state.tags.len() as u32;
             if count == 0 {
@@ -207,9 +210,12 @@ impl Component for MandirTagsModel {
             let mask = 1u32 << next;
             let mask = mask.to_string();
             if scroll_monitor.trim().is_empty() {
-                mshell_mandir_client::ctl::dispatch_detached("view", &[&mask]);
+                mshell_mandir_client::ctl::dispatch_detached("workspace_view", &[&mask]);
             } else {
-                mshell_mandir_client::ctl::dispatch_detached("viewon", &[&scroll_monitor, &mask]);
+                mshell_mandir_client::ctl::dispatch_detached(
+                    "workspace_view_on",
+                    &[&scroll_monitor, &mask],
+                );
             }
         });
 
@@ -233,7 +239,7 @@ impl Component for MandirTagsModel {
         _root: &Self::Root,
     ) {
         match message {
-            MandirTagsCommandOutput::WorkspacesChanged => {
+            WorkspaceSwitcherCommandOutput::WorkspacesChanged => {
                 let hyprland = mandir_service();
                 let workspaces = hyprland.workspaces.get();
 
@@ -248,7 +254,7 @@ impl Component for MandirTagsModel {
     }
 }
 
-impl MandirTagsModel {
+impl WorkspaceSwitcherModel {
     fn spawn_main_watcher(sender: &ComponentSender<Self>) {
         sender.command(move |out, shutdown| async move {
             let hyprland = mandir_service();
@@ -268,7 +274,7 @@ impl MandirTagsModel {
                             | MandirEvent::RenameWorkspace { .. }
                             | MandirEvent::MonitorAddedV2 { .. }
                             | MandirEvent::MonitorRemovedV2 { .. } => {
-                                let _ = out.send(MandirTagsCommandOutput::WorkspacesChanged);
+                                let _ = out.send(WorkspaceSwitcherCommandOutput::WorkspacesChanged);
                             }
                             _ => {}
                         }
@@ -289,7 +295,7 @@ impl MandirTagsModel {
     /// `tag_count` is fixed at 9) — drive later updates. The
     /// per-tag inner state (windows count, occupied/active flags)
     /// flows through each `Workspace`'s own Reactive fields, watched
-    /// by the child `MandirTagModel` widgets.
+    /// by the child `WorkspacePillModel` widgets.
     fn spawn_workspace_list_watcher(sender: &ComponentSender<Self>) {
         sender.command(move |out, shutdown| async move {
             let mut stream = mandir_service().workspaces.watch();
@@ -300,7 +306,7 @@ impl MandirTagsModel {
                     () = &mut shutdown_fut => return,
                     next = stream.next() => match next {
                         Some(_) => {
-                            let _ = out.send(MandirTagsCommandOutput::WorkspacesChanged);
+                            let _ = out.send(WorkspaceSwitcherCommandOutput::WorkspacesChanged);
                         }
                         None => return,
                     },
@@ -347,7 +353,12 @@ pub(crate) fn active_mask(infos: &[WorkspaceInfo]) -> u32 {
 /// * `ActiveOccupied` — occupied, focused and urgent tags;
 /// * `OccupiedPlusNext` — those, plus the first unoccupied tag after the
 ///   highest occupied one (there is always a pill to open a new tag on).
-pub(crate) fn shown_tags(mode: MandirTagsDisplay, masks: TagMasks, active: u32, count: u32) -> u32 {
+pub(crate) fn shown_tags(
+    mode: WorkspaceSwitcherDisplay,
+    masks: TagMasks,
+    active: u32,
+    count: u32,
+) -> u32 {
     let all = match count {
         0 => return 0,
         32.. => u32::MAX,
@@ -355,9 +366,9 @@ pub(crate) fn shown_tags(mode: MandirTagsDisplay, masks: TagMasks, active: u32, 
     };
     let base = (masks.occupied | masks.urgent | active) & all;
     match mode {
-        MandirTagsDisplay::All => all,
-        MandirTagsDisplay::ActiveOccupied => base,
-        MandirTagsDisplay::OccupiedPlusNext => {
+        WorkspaceSwitcherDisplay::All => all,
+        WorkspaceSwitcherDisplay::ActiveOccupied => base,
+        WorkspaceSwitcherDisplay::OccupiedPlusNext => {
             let occupied = masks.occupied & all;
             let after_last = u32::BITS - occupied.leading_zeros();
             let next = (after_last < count.min(32)).then(|| 1u32 << after_last);
@@ -377,14 +388,17 @@ mod tests {
     #[test]
     fn all_shows_every_tag() {
         assert_eq!(
-            shown_tags(MandirTagsDisplay::All, masks(0, 0), 0, 9),
+            shown_tags(WorkspaceSwitcherDisplay::All, masks(0, 0), 0, 9),
             0b1_1111_1111
         );
         assert_eq!(
-            shown_tags(MandirTagsDisplay::All, masks(0, 0), 0, 32),
+            shown_tags(WorkspaceSwitcherDisplay::All, masks(0, 0), 0, 32),
             u32::MAX
         );
-        assert_eq!(shown_tags(MandirTagsDisplay::All, masks(0, 0), 0, 0), 0);
+        assert_eq!(
+            shown_tags(WorkspaceSwitcherDisplay::All, masks(0, 0), 0, 0),
+            0
+        );
     }
 
     #[test]
@@ -392,7 +406,7 @@ mod tests {
         // Tags 1, 3 occupied; 6 focused but empty; 8 urgent.
         let m = masks(0b101, 0b1000_0000);
         assert_eq!(
-            shown_tags(MandirTagsDisplay::ActiveOccupied, m, 0b10_0000, 9),
+            shown_tags(WorkspaceSwitcherDisplay::ActiveOccupied, m, 0b10_0000, 9),
             0b1010_0101
         );
     }
@@ -402,24 +416,29 @@ mod tests {
         // Tags 1-6 occupied (the owner's DP-3), tag 2 focused: 1-7.
         let m = masks(0b11_1111, 0);
         assert_eq!(
-            shown_tags(MandirTagsDisplay::OccupiedPlusNext, m, 0b10, 9),
+            shown_tags(WorkspaceSwitcherDisplay::OccupiedPlusNext, m, 0b10, 9),
             0b111_1111
         );
         // A gap is not the "next" slot: 1 and 4 occupied -> 1, 4, 5.
         let m = masks(0b1001, 0);
         assert_eq!(
-            shown_tags(MandirTagsDisplay::OccupiedPlusNext, m, 0b1, 9),
+            shown_tags(WorkspaceSwitcherDisplay::OccupiedPlusNext, m, 0b1, 9),
             0b1_1001
         );
         // Nothing open: the first tag (and the focused one).
         assert_eq!(
-            shown_tags(MandirTagsDisplay::OccupiedPlusNext, masks(0, 0), 0b100, 9),
+            shown_tags(
+                WorkspaceSwitcherDisplay::OccupiedPlusNext,
+                masks(0, 0),
+                0b100,
+                9
+            ),
             0b101
         );
         // The last tag occupied: no slot past the end.
         let m = masks(1 << 8, 0);
         assert_eq!(
-            shown_tags(MandirTagsDisplay::OccupiedPlusNext, m, 1 << 8, 9),
+            shown_tags(WorkspaceSwitcherDisplay::OccupiedPlusNext, m, 1 << 8, 9),
             1 << 8
         );
     }

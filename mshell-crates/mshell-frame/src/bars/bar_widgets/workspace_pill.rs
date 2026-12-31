@@ -1,38 +1,38 @@
-//! Per-tag pill button for the bar's MandirTags row.
+//! Per-workspace pill button for the bar's workspace switcher row.
 //!
-//! Each pill is a `gtk::Button` showing the tag's 1-indexed number
+//! Each pill is a `gtk::Button` showing the workspace's 1-indexed number
 //! ("1".."9"), the configured glyph for its state
-//! (`bars.widgets.mandir_tags.glyph_*`), or — with `minimap` on and windows
-//! on the tag — a tiny proportional map of those windows. The tag is in
+//! (`bars.widgets.workspace_switcher.glyph_*`), or — with `minimap` on and windows
+//! on the workspace — a tiny proportional map of those windows. The workspace is in
 //! exactly one [`TagState`] (focused > urgent > occupied > empty), carried
 //! as CSS classes:
 //!
-//!   * `.tag-active`        — the focused tag: a filled capsule.
-//!   * `.tag-urgent`        — a visible window on the tag wants attention:
+//!   * `.workspace-active`        — the active workspace: a filled capsule.
+//!   * `.workspace-urgent`        — a visible window on the workspace wants attention:
 //!     a filled capsule (unless focused).
-//!   * `.tag-has-windows`   — at least one window: the digit is tinted.
-//!   * `.tag-accent-<role>` — the theme role of the current state
+//!   * `.workspace-has-windows`   — at least one window: the digit is tinted.
+//!   * `.workspace-accent-<role>` — the theme role of the current state
 //!     (`accent_*`; primary / error / primary by default), so the
 //!     stylesheet picks the matugen var and the pill never hard-codes a
 //!     colour.
 //!
-//! An empty, unfocused tag has no state class: a dim digit.
+//! An empty, inactive workspace has no state class: a dim digit.
 //!
 //! The pill hides itself when the display mode (`display`) leaves its tag
-//! out ([`super::mandir_tags::shown_tags`]). Everything is reactive: the
+//! out ([`super::workspace_switcher::shown_tags`]). Everything is reactive: the
 //! tag's window count, urgency and minimap, the service's tag masks, and
 //! the config store.
 //!
-//! Click sends `dispatch viewon <monitor> <bitmask>` (or `view` when the
-//! bar has no monitor identity) directly on mandir's IPC socket
+//! Click sends a global workspace switch directly on mandir's IPC socket;
+//! the owning monitor selects which previous-workspace history applies.
 //! (`mshell_mandir_client::ctl`), so each monitor's bar switches its own
 //! output's tagset.
 
-use crate::bars::bar_widgets::mandir_tags::{monitor_tag_state, shown_tags};
+use crate::bars::bar_widgets::workspace_switcher::{monitor_tag_state, shown_tags};
 use futures::StreamExt;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
-    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, MandirTagsConfig,
+    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, WorkspaceSwitcherConfig,
 };
 use mshell_mandir_client::indicators::{MonitorTag, MonitorTags, TagMasks};
 use mshell_mandir_client::minimap::TagMinimap;
@@ -49,7 +49,7 @@ const MINIMAP_HEIGHT: f32 = 14.0;
 const MINIMAP_MIN_WIDTH: f32 = 14.0;
 const MINIMAP_MAX_WIDTH: f32 = 44.0;
 
-/// The one state a tag pill shows, by precedence.
+/// The one state a workspace pill shows, by precedence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TagState {
     Focused,
@@ -70,8 +70,8 @@ pub(crate) fn tag_state(is_active: bool, urgent: bool, windows: u16) -> TagState
     }
 }
 
-/// The pill's text: the state's glyph, or the tag number when it has none.
-pub(crate) fn tag_label(cfg: &MandirTagsConfig, state: TagState, id: i64) -> String {
+/// The pill's text: the state's glyph, or the workspace number when it has none.
+pub(crate) fn tag_label(cfg: &WorkspaceSwitcherConfig, state: TagState, id: i64) -> String {
     let glyph = match state {
         TagState::Focused => &cfg.glyph_focused,
         TagState::Urgent => &cfg.glyph_urgent,
@@ -88,41 +88,41 @@ pub(crate) fn tag_label(cfg: &MandirTagsConfig, state: TagState, id: i64) -> Str
 
 /// Compose the CSS class list for the pill button. Each `Vec` slot is
 /// **one** class name: GTK4's `set_css_classes(&[&str])` adds each entry
-/// verbatim, so a space-joined `"mandir-tag tag-active"` would become a
+/// verbatim, so a space-joined `"workspace-pill workspace-active"` would become a
 /// single bogus token and silently match nothing.
 pub(crate) fn tag_classes(
-    cfg: &MandirTagsConfig,
+    cfg: &WorkspaceSwitcherConfig,
     state: TagState,
     windows: u16,
     minimap: bool,
 ) -> Vec<&'static str> {
-    let mut classes = vec!["mandir-tag"];
+    let mut classes = vec!["workspace-pill"];
     let accent = match state {
         TagState::Focused => {
-            classes.push("tag-active");
+            classes.push("workspace-active");
             Some(cfg.accent_focused)
         }
         TagState::Urgent => {
-            classes.push("tag-urgent");
+            classes.push("workspace-urgent");
             Some(cfg.accent_urgent)
         }
         TagState::Occupied => Some(cfg.accent_occupied),
         TagState::Empty => None,
     };
     if windows > 0 {
-        classes.push("tag-has-windows");
+        classes.push("workspace-has-windows");
     }
     if let Some(accent) = accent {
         classes.push(accent.css_class());
     }
     if minimap {
-        classes.push("tag-minimap");
+        classes.push("workspace-minimap");
     }
     classes
 }
 
 /// Whether the pill draws its minimap instead of the label.
-fn minimap_shown(cfg: &MandirTagsConfig, map: &TagMinimap) -> bool {
+fn minimap_shown(cfg: &WorkspaceSwitcherConfig, map: &TagMinimap) -> bool {
     cfg.minimap && !map.windows.is_empty()
 }
 
@@ -153,7 +153,7 @@ pub(crate) fn minimap_rect(
 }
 
 #[derive(Debug)]
-pub(crate) struct MandirTagInit {
+pub(crate) struct WorkspacePillInit {
     /// Connector name of the output this bar lives on.
     pub(crate) monitor: String,
     /// 1-based tag id (1..=32).
@@ -161,7 +161,7 @@ pub(crate) struct MandirTagInit {
 }
 
 #[derive(Debug)]
-pub(crate) struct MandirTagModel {
+pub(crate) struct WorkspacePillModel {
     monitor: String,
     id: i64,
     is_active: bool,
@@ -171,11 +171,11 @@ pub(crate) struct MandirTagModel {
     masks: TagMasks,
     /// Mask of this monitor's active tag(s), for the display mode.
     active: u32,
-    cfg: MandirTagsConfig,
+    cfg: WorkspaceSwitcherConfig,
     _effects: mshell_common::scoped_effects::EffectScope,
 }
 
-impl MandirTagModel {
+impl WorkspacePillModel {
     fn state(&self) -> TagState {
         tag_state(self.is_active, self.urgent, self.windows)
     }
@@ -232,21 +232,21 @@ impl MandirTagModel {
 }
 
 #[derive(Debug)]
-pub(crate) enum MandirTagInput {
+pub(crate) enum WorkspacePillInput {
     WorkspaceClicked,
-    /// `bars.widgets.mandir_tags` changed.
-    Config(MandirTagsConfig),
+    /// `bars.widgets.workspace_switcher` changed.
+    Config(WorkspaceSwitcherConfig),
 }
 
 #[derive(Debug)]
-pub(crate) enum MandirTagOutput {}
+pub(crate) enum WorkspacePillOutput {}
 
 #[relm4::component(pub)]
-impl Component for MandirTagModel {
-    type CommandOutput = MandirTagCommandOutput;
-    type Input = MandirTagInput;
-    type Output = MandirTagOutput;
-    type Init = MandirTagInit;
+impl Component for WorkspacePillModel {
+    type CommandOutput = WorkspacePillCommandOutput;
+    type Input = WorkspacePillInput;
+    type Output = WorkspacePillOutput;
+    type Init = WorkspacePillInit;
 
     view! {
         #[root]
@@ -263,7 +263,7 @@ impl Component for MandirTagModel {
                 set_hexpand: false,
                 set_vexpand: false,
                 connect_clicked[sender] => move |_| {
-                    sender.input(MandirTagInput::WorkspaceClicked);
+                    sender.input(WorkspacePillInput::WorkspaceClicked);
                 },
 
                 gtk::Box {
@@ -271,7 +271,7 @@ impl Component for MandirTagModel {
                     set_valign: gtk::Align::Center,
 
                     gtk::Label {
-                        add_css_class: "mandir-tag-label",
+                        add_css_class: "workspace-pill-label",
                         set_halign: gtk::Align::Center,
                         set_valign: gtk::Align::Center,
                         #[watch]
@@ -282,7 +282,7 @@ impl Component for MandirTagModel {
 
                     #[name = "minimap"]
                     gtk::Fixed {
-                        add_css_class: "mandir-tag-minimap",
+                        add_css_class: "workspace-pill-minimap",
                         set_halign: gtk::Align::Center,
                         set_valign: gtk::Align::Center,
                         set_can_target: false,
@@ -316,7 +316,7 @@ impl Component for MandirTagModel {
                             .get(&watch_monitor)
                             .cloned()
                             .unwrap_or_default();
-                        MandirTagCommandOutput::State(state)
+                        WorkspacePillCommandOutput::State(state)
                     }
                     else => break,
                 };
@@ -333,14 +333,14 @@ impl Component for MandirTagModel {
                     .config()
                     .bars()
                     .widgets()
-                    .mandir_tags()
+                    .workspace_switcher()
                     .get();
-                s.input(MandirTagInput::Config(cfg));
+                s.input(WorkspacePillInput::Config(cfg));
             });
         }
 
         let initial = monitor_tag_state(&params.monitor);
-        let mut model = MandirTagModel {
+        let mut model = WorkspacePillModel {
             monitor: params.monitor,
             id: params.id,
             is_active: false,
@@ -353,7 +353,7 @@ impl Component for MandirTagModel {
                 .config()
                 .bars()
                 .widgets()
-                .mandir_tags()
+                .workspace_switcher()
                 .get_untracked(),
             _effects: effects,
         };
@@ -373,15 +373,18 @@ impl Component for MandirTagModel {
         _root: &Self::Root,
     ) {
         match message {
-            MandirTagInput::Config(cfg) => self.cfg = cfg,
-            MandirTagInput::WorkspaceClicked => {
-                // Re-read the monitor's state at click time: the watched
+            WorkspacePillInput::Config(cfg) => self.cfg = cfg,
+            WorkspacePillInput::WorkspaceClicked => {
+                // Re-read global workspace state at click time: the watched
                 // model can lag a just-arrived workspace update. Clicking the
                 // selected workspace is a no-op here, while keyboard `view`
                 // bindings retain their previous-workspace toggle behavior.
                 let id = self.id;
                 if !(1..=32).contains(&id) {
-                    warn!(id, "MandirTag: out-of-range tag id, skipping dispatch");
+                    warn!(
+                        id,
+                        "WorkspacePill: out-of-range workspace id, skipping dispatch"
+                    );
                     return;
                 }
                 let bit = 1u32 << (id - 1) as u32;
@@ -390,9 +393,12 @@ impl Component for MandirTagModel {
                 }
                 let mask = (1u32 << (id - 1) as u32).to_string();
                 if self.monitor.trim().is_empty() {
-                    mshell_mandir_client::ctl::dispatch_detached("view", &[&mask]);
+                    mshell_mandir_client::ctl::dispatch_detached("workspace_view", &[&mask]);
                 } else {
-                    mshell_mandir_client::ctl::dispatch_detached("viewon", &[&self.monitor, &mask]);
+                    mshell_mandir_client::ctl::dispatch_detached(
+                        "workspace_view_on",
+                        &[&self.monitor, &mask],
+                    );
                 }
             }
         }
@@ -410,7 +416,7 @@ impl Component for MandirTagModel {
         _root: &Self::Root,
     ) {
         match message {
-            MandirTagCommandOutput::State(state) => {
+            WorkspacePillCommandOutput::State(state) => {
                 let old_minimap = self.minimap.clone();
                 self.apply_state(&state);
                 if self.minimap != old_minimap {
@@ -427,13 +433,13 @@ fn workspace_click_dispatches(active_mask: u32, bit: u32) -> bool {
 }
 
 #[derive(Debug)]
-pub(crate) enum MandirTagCommandOutput {
+pub(crate) enum WorkspacePillCommandOutput {
     State(MonitorTags),
 }
 
 /// Rebuild the minimap: one box per window (tiled first, floating on top),
 /// then the screen outline when windows run past it. Colours come from the
-/// `.mandir-tag-mini-*` classes in `_mandir_tag_bar_widget.scss`.
+/// `.workspace-pill-mini-*` classes in `_workspace_pill_bar_widget.scss`.
 fn render_minimap(fixed: &gtk::Fixed, map: &TagMinimap) {
     while let Some(child) = fixed.first_child() {
         fixed.remove(&child);
@@ -443,7 +449,7 @@ fn render_minimap(fixed: &gtk::Fixed, map: &TagMinimap) {
     for w in &map.windows {
         let (x, y, width, height) = minimap_rect((w.x, w.y, w.w, w.h), size);
         let tile = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        tile.add_css_class("mandir-tag-mini-win");
+        tile.add_css_class("workspace-pill-mini-win");
         if w.floating {
             tile.add_css_class("floating");
         }
@@ -459,7 +465,7 @@ fn render_minimap(fixed: &gtk::Fixed, map: &TagMinimap) {
     if let Some(viewport) = map.viewport {
         let (x, y, width, height) = minimap_rect(viewport, size);
         let outline = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        outline.add_css_class("mandir-tag-mini-viewport");
+        outline.add_css_class("workspace-pill-mini-viewport");
         outline.set_size_request(width + 1, height + 1);
         fixed.put(&outline, x, y);
     }
@@ -487,28 +493,35 @@ mod tests {
 
     #[test]
     fn default_config_keeps_todays_classes_and_digits() {
-        let cfg = MandirTagsConfig::default();
+        let cfg = WorkspaceSwitcherConfig::default();
         assert_eq!(
             tag_classes(&cfg, TagState::Focused, 2, false),
             [
-                "mandir-tag",
-                "tag-active",
-                "tag-has-windows",
-                "tag-accent-primary"
+                "workspace-pill",
+                "workspace-active",
+                "workspace-has-windows",
+                "workspace-accent-primary"
             ]
         );
         assert_eq!(
             tag_classes(&cfg, TagState::Occupied, 1, false),
-            ["mandir-tag", "tag-has-windows", "tag-accent-primary"]
+            [
+                "workspace-pill",
+                "workspace-has-windows",
+                "workspace-accent-primary"
+            ]
         );
-        assert_eq!(tag_classes(&cfg, TagState::Empty, 0, false), ["mandir-tag"]);
+        assert_eq!(
+            tag_classes(&cfg, TagState::Empty, 0, false),
+            ["workspace-pill"]
+        );
         assert_eq!(
             tag_classes(&cfg, TagState::Urgent, 1, false),
             [
-                "mandir-tag",
-                "tag-urgent",
-                "tag-has-windows",
-                "tag-accent-error"
+                "workspace-pill",
+                "workspace-urgent",
+                "workspace-has-windows",
+                "workspace-accent-error"
             ]
         );
         for state in [
@@ -523,7 +536,7 @@ mod tests {
 
     #[test]
     fn per_state_glyphs_and_accents() {
-        let cfg = MandirTagsConfig {
+        let cfg = WorkspaceSwitcherConfig {
             glyph_focused: "🌕".into(),
             glyph_urgent: "🌟".into(),
             glyph_occupied: "🌗".into(),
@@ -536,10 +549,12 @@ mod tests {
         assert_eq!(tag_label(&cfg, TagState::Urgent, 1), "🌟");
         assert_eq!(tag_label(&cfg, TagState::Occupied, 1), "🌗");
         assert_eq!(tag_label(&cfg, TagState::Empty, 7), "7", "blank = number");
-        assert!(tag_classes(&cfg, TagState::Occupied, 1, false).contains(&"tag-accent-tertiary"));
+        assert!(
+            tag_classes(&cfg, TagState::Occupied, 1, false).contains(&"workspace-accent-tertiary")
+        );
         let focused = tag_classes(&cfg, TagState::Focused, 1, true);
-        assert!(focused.contains(&"tag-accent-secondary"));
-        assert!(focused.contains(&"tag-minimap"));
+        assert!(focused.contains(&"workspace-accent-secondary"));
+        assert!(focused.contains(&"workspace-minimap"));
     }
 
     #[test]

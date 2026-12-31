@@ -99,7 +99,7 @@ bars:
     left_widgets:
     - AppLauncher
     - Separator
-    - MandirTags
+    - WorkspaceSwitcher
     - Separator
     - MandirLayoutSwitcher
     center_widgets:

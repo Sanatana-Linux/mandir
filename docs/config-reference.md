@@ -13,7 +13,7 @@ blank entries fall back to the compiled-in value.
 !!! tip "How to use this page"
     The example mixes **declarative settings** (look, animations,
     input, layout) with **rule-based matchers** (window rules, layer
-    rules, tag rules) and **bindings** (keyboard, mouse, gesture).
+    rules, workspace rules) and **bindings** (keyboard, mouse, gesture).
     The first half covers settings; the second half is keys + rules.
     Every section header below maps 1:1 to a `# ── ... ──` divider in
     the source file, so `Ctrl+F` from either side hits the same spot.

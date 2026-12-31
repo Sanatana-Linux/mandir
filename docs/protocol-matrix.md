@@ -180,7 +180,7 @@ landed (2026-06-01); the remainder are the live backlog:
 1. ~~**tag move across outputs** (`tagmon`) — highest-risk because it mutates
    per-output state in one step.~~ ✅ `tag_mon.rs` (4 tests).
 2. ~~**multi-monitor output assignment** (placement + per-output pertag +
-   per-output tag rules).~~ ✅ `output_assignment.rs` (4) + `focus_mon.rs` (4).
+   per-output workspace rules).~~ ✅ `output_assignment.rs` (4) + `focus_mon.rs` (4).
 3. **layer-shell popup / menu** grab + dismiss — fixture has the surface, not the
    popup-grab path.
 4. **focus restore after unmap / lock** — `session_lock.rs` covers lock, not the

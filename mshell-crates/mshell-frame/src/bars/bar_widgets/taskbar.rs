@@ -130,7 +130,7 @@ impl TaskbarModel {
             self.row.remove(&child);
         }
 
-        let masks = crate::bars::bar_widgets::mandir_tags::monitor_tag_state(&self.monitor);
+        let masks = crate::bars::bar_widgets::workspace_switcher::monitor_tag_state(&self.monitor);
         // One button per workspace: the workspace number, then the icons of
         // its clients on this output (awesome's taglist with clients).
         let clients = mandir_service().clients.get();
@@ -186,9 +186,12 @@ impl TaskbarModel {
                 }
                 let mask = bit.to_string();
                 if monitor.trim().is_empty() {
-                    mshell_mandir_client::ctl::dispatch_detached("view", &[&mask]);
+                    mshell_mandir_client::ctl::dispatch_detached("workspace_view", &[&mask]);
                 } else {
-                    mshell_mandir_client::ctl::dispatch_detached("viewon", &[&monitor, &mask]);
+                    mshell_mandir_client::ctl::dispatch_detached(
+                        "workspace_view_on",
+                        &[&monitor, &mask],
+                    );
                 }
             });
             self.row.append(&b);

@@ -1,10 +1,10 @@
-//! App icons of the active tag's windows, shown after the tag pills when
-//! `bars.widgets.mandir_tags.window_icons` is on (port of the
+//! App icons of the active workspace's windows, shown after its pills when
+//! `bars.widgets.workspace_switcher.window_icons` is on (port of the
 //! niri-workspace-stack plugin's window icons onto mandir tags).
 //!
-//! One icon button per visible window on the focused output's active tag,
+//! One icon button per visible window on the focused output's active workspace,
 //! in mandir's client order; the keyboard-focused one carries a quiet
-//! selection tint (the active tag pill keeps the accent). Click focuses
+//! selection tint (the active workspace pill keeps the accent). Click focuses
 //! that window (`focuswindowid`). Source:
 //! `mandir_service().active_tag_windows`, change-only, so a title edit on
 //! another tag does not rebuild the icons.
@@ -12,8 +12,8 @@
 use futures::StreamExt;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
-    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, IconsStoreFields,
-    MandirTagsConfigStoreFields, ThemeStoreFields,
+    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, IconsStoreFields, ThemeStoreFields,
+    WorkspaceSwitcherConfigStoreFields,
 };
 use mshell_mandir_client::indicators::TagWindow;
 use mshell_services::mandir_service;
@@ -24,7 +24,7 @@ use relm4::gtk::Orientation;
 use relm4::gtk::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
-pub(crate) struct MandirTagWindowsModel {
+pub(crate) struct WorkspacePillWindowsModel {
     windows: Vec<TagWindow>,
     enabled: bool,
     orientation: Orientation,
@@ -32,38 +32,38 @@ pub(crate) struct MandirTagWindowsModel {
 }
 
 #[derive(Debug)]
-pub(crate) enum MandirTagWindowsInput {
-    /// `bars.widgets.mandir_tags.window_icons` changed.
+pub(crate) enum WorkspacePillWindowsInput {
+    /// `bars.widgets.workspace_switcher.window_icons` changed.
     Enabled(bool),
 }
 
 #[derive(Debug)]
-pub(crate) enum MandirTagWindowsOutput {}
+pub(crate) enum WorkspacePillWindowsOutput {}
 
-pub(crate) struct MandirTagWindowsInit {
+pub(crate) struct WorkspacePillWindowsInit {
     pub(crate) orientation: Orientation,
     /// Connector name of the output this bar lives on; the icon row follows
-    /// that output's own active tag.
+    /// that output's own active workspace.
     pub(crate) monitor: String,
 }
 
 #[derive(Debug)]
-pub(crate) enum MandirTagWindowsCommandOutput {
+pub(crate) enum WorkspacePillWindowsCommandOutput {
     Windows(Vec<TagWindow>),
 }
 
 #[relm4::component(pub)]
-impl Component for MandirTagWindowsModel {
-    type CommandOutput = MandirTagWindowsCommandOutput;
-    type Input = MandirTagWindowsInput;
-    type Output = MandirTagWindowsOutput;
-    type Init = MandirTagWindowsInit;
+impl Component for WorkspacePillWindowsModel {
+    type CommandOutput = WorkspacePillWindowsCommandOutput;
+    type Input = WorkspacePillWindowsInput;
+    type Output = WorkspacePillWindowsOutput;
+    type Init = WorkspacePillWindowsInit;
 
     view! {
         #[root]
         #[name = "root"]
         gtk::Box {
-            add_css_class: "mandir-tag-windows",
+            add_css_class: "workspace-pill-windows",
             set_orientation: model.orientation,
             set_halign: gtk::Align::Center,
             set_valign: gtk::Align::Center,
@@ -90,7 +90,7 @@ impl Component for MandirTagWindowsModel {
                                 .get(&watch_monitor)
                                 .map(|m| m.active_windows.clone())
                                 .unwrap_or_default();
-                            let _ = out.send(MandirTagWindowsCommandOutput::Windows(w));
+                            let _ = out.send(WorkspacePillWindowsCommandOutput::Windows(w));
                         }
                         None => break,
                     },
@@ -108,21 +108,21 @@ impl Component for MandirTagWindowsModel {
                     .config()
                     .bars()
                     .widgets()
-                    .mandir_tags()
+                    .workspace_switcher()
                     .window_icons()
                     .get();
-                s.input(MandirTagWindowsInput::Enabled(on));
+                s.input(WorkspacePillWindowsInput::Enabled(on));
             });
         }
 
-        let windows = super::mandir_tags::monitor_tag_state(&monitor).active_windows;
-        let model = MandirTagWindowsModel {
+        let windows = super::workspace_switcher::monitor_tag_state(&monitor).active_windows;
+        let model = WorkspacePillWindowsModel {
             windows,
             enabled: config_manager()
                 .config()
                 .bars()
                 .widgets()
-                .mandir_tags()
+                .workspace_switcher()
                 .window_icons()
                 .get_untracked(),
             orientation: params.orientation,
@@ -141,7 +141,7 @@ impl Component for MandirTagWindowsModel {
         _root: &Self::Root,
     ) {
         match message {
-            MandirTagWindowsInput::Enabled(on) => {
+            WorkspacePillWindowsInput::Enabled(on) => {
                 if on != self.enabled {
                     self.enabled = on;
                     render(&widgets.root, self);
@@ -158,7 +158,7 @@ impl Component for MandirTagWindowsModel {
         _root: &Self::Root,
     ) {
         match message {
-            MandirTagWindowsCommandOutput::Windows(w) => {
+            WorkspacePillWindowsCommandOutput::Windows(w) => {
                 if w != self.windows {
                     self.windows = w;
                     if self.enabled {
@@ -171,7 +171,7 @@ impl Component for MandirTagWindowsModel {
 }
 
 /// Rebuild the icon row (a tag holds a handful of windows).
-fn render(root: &gtk::Box, model: &MandirTagWindowsModel) {
+fn render(root: &gtk::Box, model: &WorkspacePillWindowsModel) {
     while let Some(child) = root.first_child() {
         root.remove(&child);
     }
@@ -190,7 +190,7 @@ fn render(root: &gtk::Box, model: &MandirTagWindowsModel) {
     let contrast_strength = icons().contrast_strength().get_untracked().get();
     for w in &model.windows {
         let image = gtk::Image::new();
-        image.add_css_class("mandir-tag-window-icon");
+        image.add_css_class("workspace-pill-window-icon");
         set_icon(
             &find_app_info(&w.app_id),
             &Some(w.app_id.clone()),
@@ -202,7 +202,7 @@ fn render(root: &gtk::Box, model: &MandirTagWindowsModel) {
             monochrome_strength,
             contrast_strength,
         );
-        let mut classes = vec!["mandir-tag", "mandir-tag-window"];
+        let mut classes = vec!["workspace-pill", "workspace-pill-window"];
         if w.focused {
             classes.push("focused");
         }

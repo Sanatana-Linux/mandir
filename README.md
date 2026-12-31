@@ -31,10 +31,11 @@ terminal), never by the desktop: mandir ships no package-manager GUI.
 
 ## What's different from margo
 
-- **Independent workspaces.** The dwm-style multi-select tag bitmask is gone:
-  a monitor views exactly one workspace, and each window has exactly one home
-  workspace. No union views, no multi-home windows (`toggleview`/`toggletag`
-  remain as legacy action names that now mean exclusive view/move).
+- **Global workspaces.** Both monitors always show the same selected workspace;
+  each window stays owned by its monitor and has exactly one home workspace.
+  No union views or multi-home windows. Legacy `tag*` action names remain
+  accepted for existing configs and scripts; new configs should use workspace
+  action names.
 - **Deck by default.** The default tiling layout is `deck` (master column +
   tabbed stack); the layout catalogue grows from 11 to **22** — cascade,
   cascade_tile, thrizen, equalarea (BSP), termfair, mstab / mstab_right,
@@ -100,7 +101,7 @@ default_layout = deck
 default_mfact  = 0.55
 bind = super,j,focusstack,1
 bindn = super,1,view,1
-bindn = super+shift,1,tag,1
+bindn = super+shift,1,move_to_workspace,1
 ```
 
 ## Binaries
@@ -125,7 +126,7 @@ see the [companion tools guide](docs/companion-tools.md).
 
 Historical design documents under `docs/superpowers/` and the roadmaps are
 preserved as the upstream record; where they describe removed features
-(multi-tag views, the system updater, Arch packaging), the changelog and the
+(multi-workspace views, the system updater, Arch packaging), the changelog and the
 fork checklist say what replaced them.
 
 ## License

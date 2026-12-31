@@ -445,8 +445,8 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         "killclient" => state.kill_focused(),
         "smartkillclient" => state.smart_kill_client(),
         // Focus a specific window by its `state snapshot` client index, jumping
-        // to its tag first if hidden. Lets the shell dock focus the exact
-        // window a user clicks (mandir is tag-based and otherwise has no
+        // to its workspace first if hidden. Lets the shell dock focus the exact
+        // window a user clicks (mandir uses exclusive workspaces and otherwise has no
         // focus-by-window dispatch). The index arrives as the first dispatch
         // arg → `arg.i` (the socket dispatch maps arg1→i, not v); reading
         // `arg.v` here is why the first cut silently did nothing.
@@ -506,11 +506,11 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
             state.move_client(direction4(arg));
             state.warp_cursor_to_focus(false);
         }
-        "view" => state.view_tag(tag_arg(arg)),
-        // `viewon <MONITOR> <MASK>`: switch the named output's tagset without
-        // requiring it to hold keyboard focus (the shell's per-monitor tag
-        // rows). Both args are strings: `arg.v` = output name, `arg.v2` = mask.
-        "viewon" | "view_on" | "view-on" => {
+        "workspace_view" | "view" => state.view_tag(tag_arg(arg)),
+        // `viewon <MONITOR> <MASK>`: switch every output to the named
+        // workspace; the monitor identifies which previous-workspace history
+        // is used if the selected workspace is already active.
+        "workspace_view_on" | "viewon" | "view_on" | "view-on" => {
             let mask = crate::single_workspace_mask(
                 arg.v2
                     .as_deref()
@@ -526,24 +526,27 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
             }
         }
         "toggleview" => state.toggle_view_tag(tag_arg(arg)),
-        "tag" | "tagsilent" => state.tag_focused(tag_arg(arg)),
+        "move_to_workspace" | "tag" | "tagsilent" => state.tag_focused(tag_arg(arg)),
         // `tagview` = move the focused window to <tag> AND switch the
         // current monitor to that tag, so you follow the window. This
         // is the behaviour the user usually wants when they think
         // "send this window to tag N and take me there." Plain `tag`
         // stays dwm-/dwl-style: window goes, user stays put.
-        "tagview" | "tag_view" | "tag-view" | "movetagview" => state.tag_view(tag_arg(arg)),
-        "toggletag" => state.toggle_client_tag(tag_arg(arg)),
-        "tagall" => state.view_tag(crate::TAGMASK),
-        "viewtoleft" | "viewtoleft_have_client" => state.view_relative(-1),
-        "viewtoright" | "viewtoright_have_client" => state.view_relative(1),
+        "move_to_workspace_and_view" | "tagview" | "tag_view" | "tag-view" | "movetagview" => {
+            state.tag_view(tag_arg(arg))
+        }
+        "toggle_client_workspace" | "toggletag" => state.toggle_client_tag(tag_arg(arg)),
+        // Workspaces are exclusive; there is no all-workspaces view.
+        "workspace_all" | "tagall" => {}
+        "workspace_previous" | "viewtoleft" | "viewtoleft_have_client" => state.view_relative(-1),
+        "workspace_next" | "viewtoright" | "viewtoright_have_client" => state.view_relative(1),
         // mango 0.16.1: view the adjacent tag if empty, else insert a
         // fresh empty tag before/after the current one and switch to it.
         // `arg.v` = "prev" | "next" (anything else defaults to "prev",
         // matching mango's own `strcmp(..., "next") == 0 ? NEXT : PREV`).
-        "view_insert" => state.view_insert(arg.v.as_deref() == Some("next")),
-        "tagtoleft" => state.tag_relative(-1),
-        "tagtoright" => state.tag_relative(1),
+        "workspace_insert" | "view_insert" => state.view_insert(arg.v.as_deref() == Some("next")),
+        "move_workspace_previous" | "tagtoleft" => state.tag_relative(-1),
+        "move_workspace_next" | "tagtoright" => state.tag_relative(1),
         "setlayout" => {
             if let Some(name) = &arg.v {
                 state.set_layout(name);
@@ -557,7 +560,7 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         }
         // `viewback`: go back to the previously viewed workspace
         // (awesome's Mod4+Escape / tag history restore).
-        "viewback" => state.view_back(),
+        "workspace_back" | "viewback" => state.view_back(),
         // ── IPC-only setters (ports of the old dwl-ipc protocol ops so
         //    mctl's `tags` / `client-tags` / `layout <index>` keep
         //    working over the socket). Applied to the focused monitor. ──
@@ -565,7 +568,7 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         //   arg.i = workspace mask (normalised to one independent
         //   workspace; an all-workspaces/empty mask is rejected),
         //   arg.i2 != 0 → write the *inactive* slot.
-        "settagset" => {
+        "set_workspace" | "settagset" => {
             let idx = state.focused_monitor();
             let mask = crate::single_workspace_mask(arg.i as u32);
             if idx < state.monitors.len() && mask != 0 {
@@ -585,7 +588,7 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         }
         // `setclienttags`: mutate the focused client's tags as
         //   `(current & arg.i) ^ arg.i2` (and-mask / xor-mask).
-        "setclienttags" => {
+        "set_client_workspace" | "setclienttags" => {
             let idx = state.focused_monitor();
             if let Some(cidx) = state.focused_client_idx()
                 && state.clients[cidx].monitor == idx
@@ -643,9 +646,8 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
             let req = Request::parse(arg.v.as_deref()).unwrap_or(Request::Toggle);
             state.fullscreen_request(mode, req);
         }
-        // niri-float-sticky equivalent — pin the focused client to
-        // every tag on its monitor. Toggle via the same action;
-        // second press restores the previous tag set.
+        // niri-float-sticky equivalent — show the focused client on every
+        // workspace of its monitor without changing its home workspace.
         "raise_window" => state.raise_focused_window(),
         "snap_window" | "snapwindow" => state.snap_focused_window(arg.v.as_deref()),
         "sticky_window" | "togglesticky" | "toggle_sticky" | "sticky" => state.toggle_sticky(),
@@ -707,7 +709,7 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
                 state.restore_minimized_id(arg.i as u64);
             }
         }
-        // mango-here equivalent — bring a window to the current tag,
+        // mango-here equivalent — bring a window to the current workspace,
         // launch it if it isn't running. Three args mirror
         // toggle_named_scratchpad:
         //   v  → app_id regex

@@ -108,29 +108,8 @@ impl MandirState {
         }
     }
 
-    /// Toggle the focused client's "sticky" / global state — visible
-    /// on every tag of its current monitor instead of only the tag
-    /// it was tagged with. Equivalent to niri-float-sticky's
-    /// per-window sticky toggle, but built into the compositor so
-    /// no external daemon is needed.
-    ///
-    /// Implementation: when sticking, save the current tag mask onto
-    /// `old_tags` and overwrite `tags = u32::MAX`. Every
-    /// `is_visible_on(mon, tagset)` check walks `(tags & tagset)
-    /// != 0`, and `u32::MAX & anything` is `anything` (non-zero
-    /// for any active tagset), so the window shows up wherever the
-    /// monitor goes.
-    ///
-    /// When unsticking, restore from `old_tags`. If `old_tags` is
-    /// 0 (rule never saved one — a freshly-created sticky-by-rule
-    /// client) fall back to whichever tag is currently visible on
-    /// the monitor so the window doesn't vanish.
-    ///
-    /// Cross-monitor sticky (window visible on multiple monitors at
-    /// once) is a separate, much-bigger change — would need scene-
-    /// graph mapping per output. Skipped for now; this covers the
-    /// niri-float-sticky single-monitor "appears on every tag of
-    /// this output" case which is the 95% use.
+    /// Toggle whether this window is visible on every workspace of its
+    /// owning monitor. Its single workspace assignment is unchanged.
     pub fn toggle_sticky(&mut self) {
         let Some(idx) = self.focused_client_idx() else {
             return;
@@ -145,28 +124,7 @@ impl MandirState {
         let was_sticky = self.clients[idx].is_global;
         let mon_idx = self.clients[idx].monitor;
         let appid = self.clients[idx].app_id.clone();
-
-        if was_sticky {
-            // Restore previous tag mask. Fall back to the monitor's
-            // currently-visible tag if old_tags wasn't populated
-            // (rule-driven sticky-from-spawn never went through
-            // toggle).
-            let restored = if self.clients[idx].old_tags != 0 {
-                self.clients[idx].old_tags
-            } else {
-                self.monitors
-                    .get(mon_idx)
-                    .map(|m| m.current_tagset())
-                    .filter(|m| *m != 0)
-                    .unwrap_or(1)
-            };
-            self.clients[idx].tags = restored;
-            self.clients[idx].is_global = false;
-        } else {
-            self.clients[idx].old_tags = self.clients[idx].tags;
-            self.clients[idx].tags = u32::MAX;
-            self.clients[idx].is_global = true;
-        }
+        self.clients[idx].is_global = !was_sticky;
 
         self.arrange_monitor(mon_idx);
         self.mark_state_dirty();

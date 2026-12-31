@@ -25,14 +25,14 @@ hide:
 
 <blockquote align="center">
   <p><em>Mandir is Sanatana Linux's desktop — a fork of margo, reshaped around
-  independent workspaces, a 22-layout catalogue, awesome-style keybindings and
+  globally synchronized workspaces, a 22-layout catalogue, awesome-style keybindings and
   a Nix-first install. One integrated Rust stack: compositor, shell, login,
   portals and tools.</em></p>
 </blockquote>
 
 **mandir** is a Wayland compositor in the dwl/dwm tradition — Rust + [Smithay],
-independent workspaces instead of multi-select tags, and a 22-layout tiling
-catalogue (deck by default). But mandir ships
+exclusive workspaces (the same workspace on every monitor, one home workspace
+per window), and a 22-layout tiling catalogue (deck by default). But mandir ships
 something the others don't: **[mshell](#the-shell-mshell)**, a complete GTK4
 desktop shell — bars, 50-plus widgets, an app launcher, a dashboard,
 quick-settings, notifications, OSD, a lock screen, and a settings app — all

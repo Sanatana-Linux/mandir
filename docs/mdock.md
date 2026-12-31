@@ -57,7 +57,7 @@ mshellctl dock activate N  # focus the Nth pinned app (1-based, dock order),
                            # or launch it if it isn't running
 ```
 
-`dock activate N` is handy on a keybind. `Super+1..9` usually switches tags on a
+`dock activate N` is handy on a keybind. `Super+1..9` usually switches workspaces on a
 tiling setup, so bind it to a free chord — e.g. in `binds.conf`:
 
 ```ini

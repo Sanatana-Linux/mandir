@@ -29,7 +29,6 @@ use crate::bars::bar_widgets::mandir_dock::{MandirDockInit, MandirDockModel, Man
 use crate::bars::bar_widgets::mandir_layout::{
     MandirLayoutInit, MandirLayoutModel, MandirLayoutOutput,
 };
-use crate::bars::bar_widgets::mandir_tags::{MandirTagsInit, MandirTagsModel};
 use crate::bars::bar_widgets::mdash::{MdashInit, MdashModel, MdashOutput};
 use crate::bars::bar_widgets::media_player::{
     MediaPlayerInit, MediaPlayerModel, MediaPlayerOutput,
@@ -62,6 +61,7 @@ use crate::bars::bar_widgets::vpn_indicator::{VpnIndicatorInit, VpnIndicatorMode
 use crate::bars::bar_widgets::wallpaper::{WallpaperInit, WallpaperModel, WallpaperOutput};
 use crate::bars::bar_widgets::weather::{WeatherInit, WeatherModel, WeatherOutput};
 use crate::bars::bar_widgets::window_controls::{WindowControlsInit, WindowControlsModel};
+use crate::bars::bar_widgets::workspace_switcher::{WorkspaceSwitcherInit, WorkspaceSwitcherModel};
 use crate::bars::custom_defs;
 use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetController;
 use mshell_common::dynamic_box::simple_widget_controller::SimpleWidgetController;
@@ -106,7 +106,7 @@ pub(crate) struct BarModel {
     orientation: Orientation,
     bar_type: BarType,
     /// Connector name of the output this bar belongs to (e.g. `eDP-1`), so
-    /// monitor-scoped widgets such as `MandirTags` read/switch this output's
+    /// monitor-scoped widgets such as `WorkspaceSwitcher` read/switch this output's
     /// own tagset instead of the focused output's.
     monitor: String,
     start_widgets: Vec<Box<dyn GenericWidgetController>>,
@@ -1421,9 +1421,9 @@ impl BarModel {
                         MandirLayoutOutput::Clicked => BarOutput::MandirLayoutClicked,
                     }),
             ),
-            BarWidget::MandirTags => Box::new(
-                MandirTagsModel::builder()
-                    .launch(MandirTagsInit {
+            BarWidget::WorkspaceSwitcher => Box::new(
+                WorkspaceSwitcherModel::builder()
+                    .launch(WorkspaceSwitcherInit {
                         orientation,
                         monitor: monitor.to_string(),
                     })

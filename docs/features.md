@@ -6,23 +6,25 @@ is the map; each section links to the detailed guide.
 
 ## Compositor
 
-The [Smithay](https://github.com/Smithay/smithay)-based tiling compositor, in
-the dwl/mango tradition — **tags instead of workspaces**, driven by `mctl`.
+The [Smithay](https://github.com/Smithay/smithay)-based tiling compositor uses
+exclusive workspaces: exactly one workspace is selected globally, and both
+monitors show that same workspace. Windows remain attached to their monitor
+and have exactly one home workspace.
 
 - **9 tiling layouts** — tile, scroller (PaperWM-style, the default), grid,
-  monocle, deck, dwindle, and more; each tag remembers its own. Set with
+  monocle, deck, dwindle, and more; each workspace remembers its own. Set with
   `setlayout <name>`, cycle with `switch_layout`. See
   [Configuration → Layouts](configuration.md#layouts).
-- **Floating layout** — `setlayout floating` (or `taglayout` / `default_layout`)
-  gives a classic stacking desktop: the tag's windows auto-float with a cascade
+- **Floating layout** — `setlayout floating` (or `workspacelayout` / `default_layout`)
+  gives a classic stacking desktop: the workspace's windows auto-float with a cascade
   and re-tile when you switch back to a tiling layout.
 - **Mosaic layout** — `setlayout mosaic`, [GNOME's content-aware self-arranging
   concept](https://blogs.gnome.org/tbernard/2023/07/26/rethinking-window-management/):
   windows keep their own size (honouring each app's real min/max hints) instead
   of a fixed grid, reflowing automatically as you open and close them. Drag one
   window onto another to swap places (`drag_tile_to_tile`); a window that no
-  longer fits even at its own minimum size moves itself to the first empty tag
-  (`mosaic_auto_overflow_tag`), or, if you'd rather it stay put, shrinks to a
+  longer fits even at its own minimum size moves itself to the first empty workspace
+  (`mosaic_auto_overflow_tag`, a legacy config key), or, if you'd rather it stay put, shrinks to a
   small always-visible "peek" in the corner instead (`mosaic_overflow_stack`).
 - **Dispatch actions** — the full keybind/IPC verb catalogue (focus, move,
   resize, scratchpad, overview, summon/focusapp, …). Always-current list:
@@ -33,8 +35,9 @@ the dwl/mango tradition — **tags instead of workspaces**, driven by `mctl`.
 - **HDR + colour management** — see [HDR + colour management](hdr-design.md).
 - **XWayland**, output hotplug, and a [Wayland protocol matrix](protocol-matrix.md)
   / [comparison](protocol-comparison.md) against the other compositors.
-- **Window / tag / layer rules** — PCRE2-style regex matching to place, float,
-  size, or tag clients. See [Configuration → rules](configuration.md#window-rules).
+- **Window / workspace / layer rules** — PCRE2-style regex matching to place,
+  float, size, or assign clients to a workspace. See
+  [Configuration → rules](configuration.md#window-rules).
 - **Scripting engine** — Rhai scripting hooks. See
   [Scripting](scripting.md) and the [design notes](scripting-design.md).
 

@@ -347,14 +347,9 @@ impl MandirState {
                 continue;
             }
             if place && rule.tags != 0 {
-                // Independent workspaces: a rule assigns exactly one
-                // home workspace (lowest bit of its mask wins).
-                // `u32::MAX` keeps its sticky meaning untouched.
-                client.tags = if rule.tags == u32::MAX {
-                    u32::MAX
-                } else {
-                    crate::single_workspace_mask(rule.tags)
-                };
+                // A rule assigns exactly one home workspace (lowest bit wins).
+                // `is_global` controls cross-workspace visibility separately.
+                client.tags = crate::single_workspace_mask(rule.tags);
                 if client.tags != 0 {
                     placed = true;
                 }

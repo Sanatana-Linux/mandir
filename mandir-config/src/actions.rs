@@ -40,7 +40,7 @@ pub struct Action {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Group {
-    Tag,
+    Workspace,
     Focus,
     Layout,
     Scroller,
@@ -53,7 +53,7 @@ pub enum Group {
 impl Group {
     pub const fn label(self) -> &'static str {
         match self {
-            Group::Tag => "Workspaces",
+            Group::Workspace => "Workspaces",
             Group::Focus => "Focus",
             Group::Layout => "Layout",
             Group::Scroller => "Scroller",
@@ -68,137 +68,136 @@ impl Group {
 pub const ACTIONS: &[Action] = &[
     // ── Workspaces ──────────────────────────────────────────────────
     Action {
-        name: "view",
-        aliases: &[],
+        name: "workspace_view",
+        aliases: &["view"],
         args: "<MASK>",
-        group: Group::Tag,
-        summary: "Switch to a workspace by bitmask (single workspace).",
-        detail: "Pressing the same tag twice toggles to the previously \
-                 active tag when `view_current_to_back = 1` (dwl/mango \
-                 alt-tab-for-tags pattern). Mask is 1<<(tag-1) → tag 1=1, tag 8=128.",
+        group: Group::Workspace,
+        summary: "Switch both monitors to one workspace by bitmask.",
+        detail: "Pressing the same workspace twice toggles to the previously \
+                 active workspace when `view_current_to_back = 1`. Mask is \
+                 1<<(workspace-1).",
     },
     Action {
         name: "toggleview",
         aliases: &[],
         args: "<MASK>",
-        group: Group::Tag,
-        summary: "Legacy alias of `view`: workspaces are independent, there is no union view.",
-        detail: "Pressing the currently-viewed workspace bounces back to the previous one.",
+        group: Group::Workspace,
+        summary: "Legacy alias of `workspace_view`: there is no union view.",
+        detail: "Pressing the currently viewed workspace returns to the previous one.",
     },
     Action {
-        name: "viewon",
-        aliases: &["view_on", "view-on"],
+        name: "workspace_view_on",
+        aliases: &["viewon", "view_on", "view-on"],
         args: "<MONITOR> <MASK>",
-        group: Group::Tag,
-        summary: "Switch the named output's workspace by bitmask.",
-        detail: "Per-monitor `view`: sets the tagset slot on the named output \
-                 (e.g. `viewon eDP-1 4`) without focusing it first. Used by \
-                 the shell's per-monitor tag rows.",
+        group: Group::Workspace,
+        summary: "Switch every monitor to the selected workspace.",
+        detail: "The monitor argument selects which monitor's previous-workspace \
+                 history is used when the current workspace is requested again.",
     },
     Action {
-        name: "tag",
-        aliases: &["tagsilent"],
+        name: "move_to_workspace",
+        aliases: &["tag", "tagsilent"],
         args: "<MASK>",
-        group: Group::Tag,
+        group: Group::Workspace,
         summary: "Move the focused window to a workspace; user stays on the current workspace.",
-        detail: "dwm/dwl style. Use `tagview` to follow the window to its new tag.",
+        detail: "Moves only the focused window. Use `move_to_workspace_and_view` \
+                 to follow it to the destination.",
     },
     Action {
-        name: "tagview",
-        aliases: &["tag_view", "tag-view", "movetagview"],
+        name: "move_to_workspace_and_view",
+        aliases: &["tagview", "tag_view", "tag-view", "movetagview"],
         args: "<MASK>",
-        group: Group::Tag,
+        group: Group::Workspace,
         summary: "Move the focused window AND switch to its workspace (Hyprland follow).",
         detail: "",
     },
     Action {
-        name: "toggletag",
-        aliases: &[],
+        name: "toggle_client_workspace",
+        aliases: &["toggletag"],
         args: "<MASK>",
-        group: Group::Tag,
-        summary: "Legacy alias of `tag`: a window has exactly one home workspace.",
+        group: Group::Workspace,
+        summary: "Legacy alias of `move_to_workspace`: a window has one home workspace.",
         detail: "",
     },
     Action {
-        name: "tagall",
-        aliases: &[],
+        name: "workspace_all",
+        aliases: &["tagall"],
         args: "",
-        group: Group::Tag,
-        summary: "No-op: independent workspaces have no all-workspaces view.",
+        group: Group::Workspace,
+        summary: "No-op: the compositor shows exactly one workspace at a time.",
         detail: "",
     },
     Action {
-        name: "viewtoleft",
-        aliases: &["viewtoleft_have_client"],
+        name: "workspace_previous",
+        aliases: &["viewtoleft", "viewtoleft_have_client"],
         args: "",
-        group: Group::Tag,
-        summary: "Cycle view to the previous occupied tag on the focused monitor.",
+        group: Group::Workspace,
+        summary: "Switch every monitor to the previous occupied workspace.",
         detail: "",
     },
     Action {
-        name: "viewtoright",
-        aliases: &["viewtoright_have_client"],
+        name: "workspace_next",
+        aliases: &["viewtoright", "viewtoright_have_client"],
         args: "",
-        group: Group::Tag,
-        summary: "Cycle view to the next occupied tag on the focused monitor.",
+        group: Group::Workspace,
+        summary: "Switch every monitor to the next occupied workspace.",
         detail: "",
     },
     Action {
-        name: "viewback",
-        aliases: &[],
+        name: "workspace_back",
+        aliases: &["viewback"],
         args: "",
-        group: Group::Tag,
+        group: Group::Workspace,
         summary: "Go back to the previously viewed workspace.",
-        detail: "awesome's tag-history restore (Mod4+Escape). Equivalent to \
+        detail: "Restores global workspace history. Equivalent to \
                  pressing the current workspace's own `view` bind again.",
     },
     Action {
-        name: "view_insert",
-        aliases: &[],
+        name: "workspace_insert",
+        aliases: &["view_insert"],
         args: "<prev|next>",
-        group: Group::Tag,
-        summary: "View the adjacent tag if empty, else insert a fresh empty tag and switch to it.",
-        detail: "Ported from mango 0.16.1. If the neighbouring tag already has \
-                 windows, a new empty tag is inserted before (`prev`) or after \
-                 (`next`) the current one — every later tag's clients and \
-                 per-tag layout state shift up by one — and you land on it. \
-                 No-op if the current view isn't a single tag, or there's no \
-                 room to shift into (the last tag is already occupied).",
+        group: Group::Workspace,
+        summary: "Switch to the adjacent workspace or insert an empty workspace.",
+        detail: "Ported from mango 0.16.1. If the neighbouring workspace already has \
+                 windows, a new empty workspace is inserted before (`prev`) or after \
+                 (`next`) the current one — every later workspace's clients \
+                 and layout state shift up by one — and you land on it. \
+                 No-op if there is no room to shift into.",
     },
     Action {
-        name: "tagtoleft",
-        aliases: &[],
+        name: "move_workspace_previous",
+        aliases: &["tagtoleft"],
         args: "",
-        group: Group::Tag,
-        summary: "Move the focused window to the previous tag.",
+        group: Group::Workspace,
+        summary: "Move the focused window to the previous workspace.",
         detail: "",
     },
     Action {
-        name: "tagtoright",
-        aliases: &[],
+        name: "move_workspace_next",
+        aliases: &["tagtoright"],
         args: "",
-        group: Group::Tag,
-        summary: "Move the focused window to the next tag.",
+        group: Group::Workspace,
+        summary: "Move the focused window to the next workspace.",
         detail: "",
     },
     Action {
-        name: "settagset",
-        aliases: &[],
+        name: "set_workspace",
+        aliases: &["settagset"],
         args: "<MASK>",
-        group: Group::Tag,
-        summary: "Set the focused monitor's active tagset to a raw bitmask (arg 1).",
-        detail: "Tag N is bit `1 << (N-1)`. Arg 2 nonzero writes the \
-                 *inactive* tagset slot instead. Low-level — `view` / \
-                 `toggleview` are the usual verbs.",
+        group: Group::Workspace,
+        summary: "Set the globally active workspace by bitmask.",
+        detail: "Workspace N is bit `1 << (N-1)`. Arg 2 nonzero writes the \
+                 inactive history slot on every monitor. Low-level — `view` \
+                 is the usual verb.",
     },
     Action {
-        name: "setclienttags",
-        aliases: &[],
+        name: "set_client_workspace",
+        aliases: &["setclienttags"],
         args: "<AND-MASK> <XOR-MASK>",
-        group: Group::Tag,
-        summary: "Rewrite the focused window's tags as `(tags & arg1) ^ arg2`.",
-        detail: "Low-level bit surgery behind `tag` / `toggletag`. No-op if \
-                 the result would be 0 (a window on no tag).",
+        group: Group::Workspace,
+        summary: "Rewrite the focused window's workspace assignment.",
+        detail: "Low-level bit operation behind workspace assignment. Exactly \
+                 one workspace is retained; zero or multiple bits are rejected.",
     },
     // ── Focus ───────────────────────────────────────────────────────
     Action {
@@ -233,7 +232,7 @@ pub const ACTIONS: &[Action] = &[
         summary: "Toggle focus back to the previously-focused window on this monitor.",
         detail: "dwl's `focuslast`: jumps to the window you were on before \
                  the current one; press again to return. No-op when there is \
-                 no prior window, or it has since closed or left the tag.",
+                 no prior window, or it has since closed or left the workspace.",
     },
     Action {
         name: "focus_window_or_workspace",
@@ -246,7 +245,7 @@ pub const ACTIONS: &[Action] = &[
                  focused one it gains focus; otherwise the compositor views \
                  the previous tag (left/up) or next tag (right/down). Unlike \
                  `focusdir` (which cycles the stack and never runs out), this \
-                 uses true geometry so it can fall through at a tag edge.",
+                 uses true geometry so it can fall through at a workspace edge.",
     },
     Action {
         name: "exchange_client",
@@ -338,7 +337,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "<NAME>",
         group: Group::Layout,
-        summary: "Switch the current tag's layout by name.",
+        summary: "Switch the current workspace's layout on the focused monitor.",
         detail: "Names: tile, right_tile, top_tile, bottom_tile, scroller, \
                  scroller_vertical, grid, grid_columns, monocle, deck, \
                  deck_right, deck_top, deck_bottom, center_tile, centerwork_h, \
@@ -368,7 +367,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "<INDEX>",
         group: Group::Layout,
-        summary: "Switch the current tag's layout by 0-based index (arg 1).",
+        summary: "Switch the current workspace's layout by 0-based index (arg 1).",
         detail: "Same index space as `mctl layout <N>` and the `layouts` \
                  array in the state snapshot. `setlayout <name>` is more \
                  stable across config changes.",
@@ -378,7 +377,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &["setlayout_index_on"],
         args: "<MONITOR> <INDEX>",
         group: Group::Layout,
-        summary: "Switch the named output's current tag layout by 0-based index.",
+        summary: "Switch the named output's current workspace layout by 0-based index.",
         detail: "Per-monitor `setlayoutindex`: used by each monitor's layout \
                  menu so switching a layout on one output leaves the others \
                  untouched.",
@@ -388,7 +387,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "<DELTA>",
         group: Group::Layout,
-        summary: "Change the master-slot count (+1 / -1) for the current tag.",
+        summary: "Change the master-slot count (+1 / -1) for the current workspace.",
         detail: "",
     },
     Action {
@@ -396,7 +395,7 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "<DELTA>",
         group: Group::Layout,
-        summary: "Adjust the master factor for the current tag (e.g. 0.05 / -0.05).",
+        summary: "Adjust the master factor for the current workspace (e.g. 0.05 / -0.05).",
         detail: "Floating-point delta — clamped to [0.05, 0.95].",
     },
     Action {
@@ -404,8 +403,8 @@ pub const ACTIONS: &[Action] = &[
         aliases: &["reset_mfact", "resetsplit", "reset_split"],
         args: "[MONITOR]",
         group: Group::Layout,
-        summary: "Reset the current tag's master factor (split ratio) to its configured value.",
-        detail: "Restores the tag rule's `mfact` for this tag, else `default_mfact`. \
+        summary: "Reset the current workspace's master factor (split ratio) to its configured value.",
+        detail: "Restores the workspace rule's `mfact` for this workspace, else `default_mfact`. \
                  An optional output name targets that monitor instead of the \
                  focused one (what the shell's layout menu sends).",
     },
@@ -546,10 +545,10 @@ pub const ACTIONS: &[Action] = &[
         aliases: &["togglesticky", "toggle_sticky", "sticky"],
         args: "",
         group: Group::Window,
-        summary: "Pin the focused window to every tag on its monitor.",
-        detail: "Saves the current tag mask, then sets tags = u32::MAX so the \
-                 window appears across every tag of its current monitor. \
-                 A second press restores the saved tag set. Equivalent to \
+        summary: "Make the focused window visible on every workspace of its monitor.",
+        detail: "Keeps the window's single workspace assignment unchanged while \
+                 showing it across every workspace of its current monitor. \
+                 A second press restores ordinary workspace visibility. Equivalent to \
                  niri-float-sticky's per-window sticky, built into the \
                  compositor — no external daemon needed. Skipped silently \
                  for windows currently in scratchpad state.",
@@ -567,14 +566,8 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "",
         group: Group::Window,
-        summary: "Remove the focused window from the current tag(s) if it's on \
-                   more than one tag; otherwise close it.",
-        detail: "A window pinned across several tags (e.g. `sticky_window`, or \
-                  manually tagged onto more than one) disappears from just the \
-                  tag(s) you're viewing instead of closing outright — it's still \
-                  open on its other tags. Falls back to a normal `killclient` \
-                  when it's on a single tag, or when removing the viewed tag(s) \
-                  would leave it on none.",
+        summary: "Compatibility action; close the focused window like `killclient`.",
+        detail: "Exclusive workspaces leave no multi-workspace membership to trim.",
     },
     Action {
         name: "movewin",
@@ -697,7 +690,7 @@ pub const ACTIONS: &[Action] = &[
         args: "[ID]",
         group: Group::Scratchpad,
         summary: "Minimize the focused window, or the window with stable id ID.",
-        detail: "The window leaves every tag until restored (`restore_last`, \
+        detail: "The window leaves its workspace until restored (`restore_last`, \
                  `restore_all`, `restore_window`, a click in the Scratchpads \
                  pill or a dock, or any activation). A shown scratchpad is \
                  tucked away instead. Apps' own minimize buttons and taskbars \
@@ -709,7 +702,7 @@ pub const ACTIONS: &[Action] = &[
         args: "",
         group: Group::Scratchpad,
         summary: "Restore the most recently minimized window.",
-        detail: "Onto the focused monitor's current tag, or back to its own tag \
+        detail: "Onto the focused monitor's current workspace, or back to its own workspace \
                  with `minimize_restore_in_place = 1`. No-op when nothing is \
                  minimized.",
     },
@@ -736,10 +729,10 @@ pub const ACTIONS: &[Action] = &[
         aliases: &["taghere", "tag_here", "tag-here", "bring_here", "bringhere"],
         args: "<APPID> <TITLE|none> <SPAWN> [OP]",
         group: Group::Scratchpad,
-        summary: "Bring an app to the current tag, or launch it if not running.",
-        detail: "mango-here equivalent. Searches every monitor/tag for a window \
+        summary: "Bring an app to the current workspace, or launch it if not running.",
+        detail: "mango-here equivalent. Searches every monitor/workspace for a window \
                  matching the appid (and optional title) regex. If found, moves \
-                 it to the focused monitor's active tag and focuses it. If not, \
+                 it to the focused monitor's active workspace and focuses it. If not, \
                  spawns the SPAWN command. When several windows match, repeated \
                  presses cycle through them (run-or-raise style). The optional \
                  4th field OP combines appid+title: `and` (default), `or`, or \
@@ -752,10 +745,10 @@ pub const ACTIONS: &[Action] = &[
         aliases: &["raiseapp", "runorraise", "run_or_raise", "focus_app"],
         args: "<APPID> <TITLE|none> <SPAWN> [OP]",
         group: Group::Scratchpad,
-        summary: "Focus an app where it is (switch to its tag), or launch it.",
+        summary: "Focus an app where it is (switch to its workspace), or launch it.",
         detail: "Run-or-raise: the counterpart to `summon`. Instead of bringing \
-                 the window to the current tag, it goes TO the window — switches \
-                 to the window's tag/monitor and focuses it. Same matching as \
+                 the window to the current workspace, it goes TO the window — switches \
+                 to the window's workspace/monitor and focuses it. Same matching as \
                  `summon` (appid/title regex, cycling on repeat, optional OP \
                  operator); spawns SPAWN if no instance is running. Bind: \
                  `bind = super,b,focusapp,^firefox$,none,firefox`.",
@@ -784,8 +777,8 @@ pub const ACTIONS: &[Action] = &[
         aliases: &[],
         args: "",
         group: Group::Overview,
-        summary: "Enter / leave the zoom-out overview of all tags.",
-        detail: "Geometric Grid arrangement of every visible client across all tags inside the zoomed work area (`overview_zoom`, default 0.5). Each window keeps a deterministic spot — Mango/Hypr-style spatial continuity. Trigger via keybind, hot corner (`hot_corner_top_left = toggle_overview`), or 4-finger touchpad swipe up (`gesture = swipe, 4, up, toggle_overview`). Pair with `overview_focus_next/_prev` for niri-style alt+Tab keyboard MRU cycling.",
+        summary: "Enter / leave the zoom-out overview of workspace windows.",
+        detail: "Geometric Grid arrangement of visible clients from the active workspace inside the zoomed work area (`overview_zoom`, default 0.5). Each window keeps a deterministic spot — Mango/Hypr-style spatial continuity. Trigger via keybind, hot corner (`hot_corner_top_left = toggle_overview`), or 4-finger touchpad swipe up (`gesture = swipe, 4, up, toggle_overview`). Pair with `overview_focus_next/_prev` for niri-style alt+Tab keyboard MRU cycling.",
     },
     Action {
         name: "togglejump",
@@ -795,7 +788,7 @@ pub const ACTIONS: &[Action] = &[
         summary: "Open the overview with a jump hint on each window, or close it.",
         detail: "Press a window's character to focus it and leave the overview; \
                  Escape leaves without a choice. `1` gives hints only to the \
-                 windows on each monitor's current tags. Hints come from \
+                 windows on each monitor's current workspace. Hints come from \
                  `jump_labels` (mango's jump mode).",
     },
     Action {
@@ -820,7 +813,7 @@ pub const ACTIONS: &[Action] = &[
         args: "",
         group: Group::Overview,
         summary: "Close overview keeping the currently-selected thumbnail focused.",
-        detail: "Bind to Enter (or Esc) to commit the keyboard-cycle's selection. Without a hover/focus target, falls through to `close_overview(None)` and restores the pre-overview tag.",
+        detail: "Bind to Enter (or Esc) to commit the keyboard-cycle's selection. Without a hover/focus target, falls through to `close_overview(None)` and restores the pre-overview workspace.",
     },
     Action {
         name: "toggle_grid_overview",
@@ -1108,16 +1101,16 @@ pub const ACTIONS: &[Action] = &[
         aliases: &["save_session"],
         args: "",
         group: Group::System,
-        summary: "Save per-monitor tag/layout state and per-tag app lists to disk.",
-        detail: "Writes a JSON snapshot to `$XDG_STATE_HOME/mandir/session.json` (defaults to `~/.local/state/mandir/session.json`). Captures every monitor's seltags, tagset, and per-tag layout/mfact/nmaster, plus every open window's app id, output, tags and launch command (`/proc/<pid>/cmdline`) — the app lists `session_restore_windows` restores.",
+        summary: "Save per-monitor workspace/layout state and per-workspace app lists to disk.",
+        detail: "Writes a JSON snapshot to `$XDG_STATE_HOME/mandir/session.json` (defaults to `~/.local/state/mandir/session.json`). Captures global workspace selection and per-monitor workspace history/layout/mfact/nmaster, plus every open window's app id, output, workspace and launch command (`/proc/<pid>/cmdline`) — the app lists `session_restore_windows` restores.",
     },
     Action {
         name: "session_load",
         aliases: &["load_session"],
         args: "",
         group: Group::System,
-        summary: "Restore per-monitor tag/layout state from disk.",
-        detail: "Reads `$XDG_STATE_HOME/mandir/session.json` and re-applies it to whatever monitors are present today (matched by output name). Snapshot entries for monitors that aren't connected get skipped (logged, not an error). Triggers an arrange + repaint so the new state is visible on the next frame. With `session_restore_windows = 1` it also moves open windows back to their saved output and tag and relaunches saved apps that aren't open (each window they open lands on its saved tag). Never closes windows. `session_restore_at_login = 1` runs this at startup.",
+        summary: "Restore global workspace and per-monitor layout state from disk.",
+        detail: "Reads `$XDG_STATE_HOME/mandir/session.json` and re-applies it to whatever monitors are present today (matched by output name). Snapshot entries for monitors that aren't connected get skipped (logged, not an error). Triggers an arrange + repaint so the new state is visible on the next frame. With `session_restore_windows = 1` it also moves open windows back to their saved output and workspace and relaunches saved apps that aren't open (each window they open lands on its saved tag). Never closes windows. `session_restore_at_login = 1` runs this at startup.",
     },
     Action {
         name: "session_end",
@@ -1433,7 +1426,7 @@ mod tests {
     #[test]
     fn every_group_has_actions_and_a_label() {
         for g in [
-            Group::Tag,
+            Group::Workspace,
             Group::Focus,
             Group::Layout,
             Group::Scroller,

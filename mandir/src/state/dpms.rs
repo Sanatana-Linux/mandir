@@ -150,7 +150,6 @@ impl MandirState {
             );
             return false;
         };
-        let target_tagset = self.monitors[target].current_tagset();
         let target_name = self.monitors[target].name.clone();
         let src_name = self.monitors[mon_idx].name.clone();
         // Only when keyboard focus is on this output does it move (to the
@@ -161,11 +160,6 @@ impl MandirState {
         for c in self.clients.iter_mut() {
             if c.monitor == mon_idx {
                 c.monitor = target;
-                // Pull onto an active tag of the new home so the
-                // client doesn't vanish into a hidden tagset.
-                if c.tags & target_tagset == 0 {
-                    c.tags = target_tagset;
-                }
             }
         }
         // Its clients live on `target` now: its own focus memory goes.

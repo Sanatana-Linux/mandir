@@ -537,7 +537,7 @@ impl MandirClient {
         if self.is_hidden_group_member() {
             return false;
         }
-        self.monitor == mon && (self.tags & tagset) != 0
+        self.monitor == mon && (self.is_global || (self.tags & tagset) != 0)
     }
 
     /// Pixels of clearance kept inside the border for

@@ -8,28 +8,26 @@
 // init.rhai); `mctl plugin list / enable / disable` see + toggle it.
 //
 // What it DOES: when one of the listed apps opens, move its window to a
-// fixed "home" tag — so your media / chat windows always land in the same
+// fixed "home" workspace — so your media / chat windows always land in the same
 // place without you dragging them. The window moves there but you stay on
-// your current tag (it's waiting on its home tag when you switch to it).
+// your current workspace (it waits on its home workspace until you switch).
 //
 // Find an app's id with:  mctl clients
-// Edit the table below to taste. Set a tag to 0 to leave an app where it is.
+// Edit the table below to taste. Set a workspace to 0 to leave an app where it is.
 
-fn home_tag(app) {
-    if app == "Spotify"  { return 8; }   // music → tag 8
-    if app == "ferdium"  { return 9; }   // messengers → tag 9
-    if app == "webcord"  { return 5; }   // Discord → tag 5
+fn home_workspace(app) {
+    if app == "Spotify"  { return 8; }   // music → workspace 8
+    if app == "ferdium"  { return 9; }   // messengers → workspace 9
+    if app == "webcord"  { return 5; }   // Discord → workspace 5
     return 0;                            // everything else: don't move
 }
 
 on_window_open(|| {
     let app = focused_appid();
-    let t = home_tag(app);
-    if t > 0 {
-        // `tag` moves the focused (just-opened) window to tag `t`. Uncomment
-        // the `view` line if you'd rather FOLLOW the window to its home tag.
-        dispatch("tag", [tag(t)]);
-        // dispatch("view", [tag(t)]);
+    let workspace_id = home_workspace(app);
+    if workspace_id > 0 {
+        // Move the new window to its home workspace without switching.
+        dispatch("move_to_workspace", [workspace(workspace_id)]);
     }
 });
 

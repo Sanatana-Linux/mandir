@@ -1,4 +1,4 @@
-//! A tag drawn as a tiny proportional map of its windows (the MandirTags
+//! A tag drawn as a tiny proportional map of its windows (the WorkspaceSwitcher
 //! `minimap` option, port of the niri-workspace-preview plugin's idea onto
 //! mandir tags). Pure, so the geometry is unit-tested against a real state
 //! frame; the bar pill only paints the result.
@@ -51,7 +51,7 @@ pub fn tag_minimap(state: &StateJson, output: &RawOutput, bit: u32) -> TagMinima
     let mut wins: Vec<_> = state
         .clients
         .iter()
-        .filter(|c| c.monitor == output.name && c.tags & bit != 0)
+        .filter(|c| c.monitor == output.name && c.workspace_mask() & bit != 0)
         .filter(|c| !c.minimized && (!c.scratchpad || c.scratchpad_shown))
         .filter(|c| c.width > 0 && c.height > 0)
         .collect();

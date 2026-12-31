@@ -113,21 +113,21 @@ test, so every action mandir accepts is listed.
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `view` | `<MASK>` | Switch to a workspace by bitmask (single workspace). Pressing the same tag twice toggles to the previously active tag when `view_current_to_back = 1` (dwl/mango alt-tab-for-tags pattern). Mask is 1&lt;&lt;(tag-1) → tag 1=1, tag 8=128. |
+| `workspace_view`, `view` | `<MASK>` | Switch both monitors to a workspace by bitmask. Pressing the current workspace again toggles to the previous one when `view_current_to_back = 1`. Mask is 1&lt;&lt;(workspace-1). |
 | `toggleview` | `<MASK>` | Legacy alias of `view`: workspaces are independent, there is no union view. Pressing the currently-viewed workspace bounces back to the previous one. |
-| `viewon`, `view_on`, `view-on` | `<MONITOR> <MASK>` | Switch the named output's workspace by bitmask. Per-monitor `view`: sets the tagset slot on the named output (e.g. `viewon eDP-1 4`) without focusing it first. Used by the shell's per-monitor tag rows. |
-| `tag`, `tagsilent` | `<MASK>` | Move the focused window to a workspace; user stays on the current workspace. dwm/dwl style. Use `tagview` to follow the window to its new tag. |
-| `tagview`, `tag_view`, `tag-view`, `movetagview` | `<MASK>` | Move the focused window AND switch to its workspace (Hyprland follow). |
-| `toggletag` | `<MASK>` | Legacy alias of `tag`: a window has exactly one home workspace. |
-| `tagall` |  | No-op: independent workspaces have no all-workspaces view. |
-| `viewtoleft`, `viewtoleft_have_client` |  | Cycle view to the previous occupied tag on the focused monitor. |
-| `viewtoright`, `viewtoright_have_client` |  | Cycle view to the next occupied tag on the focused monitor. |
-| `viewback` |  | Go back to the previously viewed workspace. awesome's tag-history restore (Mod4+Escape). Equivalent to pressing the current workspace's own `view` bind again. |
-| `view_insert` | <code>&lt;prev&#124;next&gt;</code> | View the adjacent tag if empty, else insert a fresh empty tag and switch to it. Ported from mango 0.16.1. If the neighbouring tag already has windows, a new empty tag is inserted before (`prev`) or after (`next`) the current one — every later tag's clients and per-tag layout state shift up by one — and you land on it. No-op if the current view isn't a single tag, or there's no room to shift into (the last tag is already occupied). |
-| `tagtoleft` |  | Move the focused window to the previous tag. |
-| `tagtoright` |  | Move the focused window to the next tag. |
-| `settagset` | `<MASK>` | Set the focused monitor's active tagset to a raw bitmask (arg 1). Tag N is bit `1 << (N-1)`. Arg 2 nonzero writes the *inactive* tagset slot instead. Low-level — `view` / `toggleview` are the usual verbs. |
-| `setclienttags` | `<AND-MASK> <XOR-MASK>` | Rewrite the focused window's tags as `(tags & arg1) ^ arg2`. Low-level bit surgery behind `tag` / `toggletag`. No-op if the result would be 0 (a window on no tag). |
+| `workspace_view_on`, `viewon`, `view_on`, `view-on` | `<MONITOR> <MASK>` | Switch both monitors to the selected workspace. The monitor argument chooses which monitor's workspace history is used for a repeat selection. |
+| `move_to_workspace`, `tag`, `tagsilent` | `<MASK>` | Move the focused window to one workspace; user stays on the current workspace. |
+| `move_to_workspace_and_view`, `tagview`, `tag_view`, `tag-view`, `movetagview` | `<MASK>` | Move the focused window and switch both monitors to its workspace. |
+| `toggle_client_workspace`, `toggletag` | `<MASK>` | Legacy workspace-assignment toggle; a window still has exactly one home workspace. |
+| `workspace_all`, `tagall` |  | No-op: the compositor shows one workspace at a time. |
+| `workspace_previous`, `viewtoleft`, `viewtoleft_have_client` |  | Switch both monitors to the previous occupied workspace. |
+| `workspace_next`, `viewtoright`, `viewtoright_have_client` |  | Switch both monitors to the next occupied workspace. |
+| `workspace_back`, `viewback` |  | Restore the previously viewed workspace globally. Equivalent to pressing the current workspace's own `view` bind again. |
+| `workspace_insert`, `view_insert` | <code>&lt;prev&#124;next&gt;</code> | Switch to the adjacent workspace or insert an empty workspace. If the neighboring workspace is occupied, a new empty one is inserted and later workspace assignments and layout state shift up by one. |
+| `move_workspace_previous`, `tagtoleft` |  | Move the focused window to the previous workspace. |
+| `move_workspace_next`, `tagtoright` |  | Move the focused window to the next workspace. |
+| `set_workspace`, `settagset` | `<MASK>` | Set the globally active workspace by bitmask. Workspace N is bit `1 << (N-1)`; multiple bits never create a union view. Arg 2 nonzero writes the inactive history slot on every monitor. |
+| `set_client_workspace`, `setclienttags` | `<AND-MASK> <XOR-MASK>` | Rewrite the focused window's workspace assignment; the result is normalized to one workspace. |
 
 ### Focus
 

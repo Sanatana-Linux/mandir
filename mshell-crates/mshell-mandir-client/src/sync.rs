@@ -266,7 +266,7 @@ fn apply(service: &MandirService, state: &StateJson) {
     }
 
     // Mirror the active tag's window list (change-only — a title edit on
-    // another tag must not repaint the tag row's icons).
+    // another tag must not repaint the workspace row's icons).
     let tag_windows = crate::indicators::active_tag_windows(state);
     if service.active_tag_windows.get() != tag_windows {
         service.active_tag_windows.set(tag_windows);
@@ -298,7 +298,7 @@ fn apply(service: &MandirService, state: &StateJson) {
     // Tags are bits of a u32 mask, so at most 32 exist. Clamping keeps a
     // malformed frame from overflowing `1 << (tag - 1)` or allocating a
     // per-tag table sized by an arbitrary number.
-    let tag_count_u32 = state.tag_count.min(u32::BITS);
+    let tag_count_u32 = state.effective_workspace_count().min(u32::BITS);
     let current_ws = service.workspaces.get();
     let mut next_ws: Vec<Arc<Workspace>> = Vec::with_capacity(tag_count_u32 as usize);
     let mut workspace_by_id: HashMap<i64, Arc<Workspace>> = HashMap::new();
@@ -317,7 +317,7 @@ fn apply(service: &MandirService, state: &StateJson) {
     let mut fullscreen_per_tag = vec![false; tag_count + 1];
     let mut urgent_per_tag = vec![false; tag_count + 1];
     for c in &state.clients {
-        let mut bits = c.tags & tag_mask;
+        let mut bits = c.workspace_mask() & tag_mask;
         while bits != 0 {
             let idx = (bits.trailing_zeros() + 1) as usize;
             bits &= bits - 1;
@@ -337,7 +337,10 @@ fn apply(service: &MandirService, state: &StateJson) {
         let owner = state
             .outputs
             .iter()
-            .find(|o| (o.active_tag_mask | o.occupied_tag_mask) & bit != 0)
+            .find(|o| {
+                let (active, occupied) = o.workspace_masks();
+                (active | occupied) & bit != 0
+            })
             .map(|o| (o.name.clone(), monitor_id(&o.name)))
             .unwrap_or_else(|| {
                 (
@@ -431,7 +434,7 @@ fn apply(service: &MandirService, state: &StateJson) {
         service.tag_masks.set(masks);
     }
 
-    // Per-output tag state for the per-monitor bar tag rows: each output's
+    // Per-output tag state for the per-monitor bar workspace rows: each output's
     // own active/occupied/urgent masks, per-tag window counts + minimaps,
     // and the windows on its active tag. Computed from the same snapshot so
     // a monitor's bar never shows another monitor's tag state.
@@ -445,7 +448,7 @@ fn apply(service: &MandirService, state: &StateJson) {
                 if c.monitor != o.name {
                     continue;
                 }
-                let mut bits = c.tags & tag_mask;
+                let mut bits = c.workspace_mask() & tag_mask;
                 while bits != 0 {
                     let idx = bits.trailing_zeros() as usize;
                     bits &= bits - 1;
@@ -474,12 +477,12 @@ fn apply(service: &MandirService, state: &StateJson) {
                         if tag.urgent { m | (1u32 << idx) } else { m }
                     },
                 );
-            let active_mask = o.active_tag_mask;
+            let active_mask = o.workspace_masks().0;
             let active_windows: Vec<TagWindow> = state
                 .clients
                 .iter()
                 .enumerate()
-                .filter(|(_, c)| c.monitor == o.name && c.tags & active_mask != 0)
+                .filter(|(_, c)| c.monitor == o.name && c.workspace_mask() & active_mask != 0)
                 .filter(|(_, c)| !c.minimized && (!c.scratchpad || c.scratchpad_shown))
                 .map(|(idx, c)| TagWindow {
                     id: c.id,
@@ -555,7 +558,7 @@ fn apply(service: &MandirService, state: &StateJson) {
     let mut next_mons: Vec<Arc<Monitor>> = Vec::with_capacity(state.outputs.len());
     for o in &state.outputs {
         let mid = monitor_id(&o.name);
-        let active_tag = lowest_tag(o.active_tag_mask);
+        let active_tag = lowest_tag(o.workspace_masks().0);
         let ws_info = WorkspaceInfo {
             id: active_tag as i64,
             name: if active_tag == 0 {
@@ -664,7 +667,7 @@ fn apply(service: &MandirService, state: &StateJson) {
         service.monitors.set(next_mons);
     }
 
-    // Active workspace change — emit `WorkspaceV2` so MandirTags
+    // Active workspace change — emit `WorkspaceV2` so WorkspaceSwitcher
     // ActiveWorkspaceChanged arm fires when the user tag-switches.
     let new_focused_tag: Option<i64> = service
         .monitors
@@ -806,7 +809,7 @@ fn update_client_in_place(client: &Client, c: &RawClient, state: &StateJson) {
     if client.size.get() != size {
         client.size.set(size);
     }
-    let ws_id = lowest_tag(c.tags) as i64;
+    let ws_id = lowest_tag(c.workspace_mask()) as i64;
     let ws_info = WorkspaceInfo {
         id: ws_id,
         name: if ws_id == 0 {
@@ -888,7 +891,7 @@ fn build_client(
     state: &StateJson,
     workspace_by_id: &HashMap<i64, Arc<Workspace>>,
 ) -> Arc<Client> {
-    let ws_id = lowest_tag(c.tags) as i64;
+    let ws_id = lowest_tag(c.workspace_mask()) as i64;
     let ws_info = WorkspaceInfo {
         id: ws_id,
         name: if ws_id == 0 {
@@ -965,14 +968,14 @@ fn most_recent_client_on_tag<'a>(
             state
                 .clients
                 .iter()
-                .find(|client| client.id == entry.id && client.tags & tag_bit != 0)
+                .find(|client| client.id == entry.id && client.workspace_mask() & tag_bit != 0)
         })
     } else {
         output.focus_history.iter().find_map(|app_id| {
             state
                 .clients
                 .iter()
-                .find(|client| client.app_id == *app_id && client.tags & tag_bit != 0)
+                .find(|client| client.app_id == *app_id && client.workspace_mask() & tag_bit != 0)
         })
     }
 }
@@ -1091,8 +1094,10 @@ mod tests {
         RawOutput {
             name: "DP-1".into(),
             active: true,
-            active_tag_mask: 1,
-            occupied_tag_mask: 1,
+            active_workspace_mask: 1,
+            occupied_workspace_mask: 1,
+            legacy_active_tag_mask: None,
+            legacy_occupied_tag_mask: None,
             focus_history,
             focus_history_v2,
             layout_idx: 0,
@@ -1119,7 +1124,8 @@ mod tests {
             circle_layouts: Vec::new(),
             outputs: vec![output],
             clients,
-            tag_count: 9,
+            workspace_count: 9,
+            legacy_tag_count: None,
             keyboard_layout: String::new(),
             session_locked: None,
             lock_keys: None,
@@ -1188,13 +1194,13 @@ mod tests {
         let first = RawClient {
             id: 11,
             app_id: "same.app".into(),
-            tags: 1,
+            workspace: 1,
             ..Default::default()
         };
         let second = RawClient {
             id: 12,
             app_id: "same.app".into(),
-            tags: 1,
+            workspace: 1,
             ..Default::default()
         };
 
@@ -1213,12 +1219,12 @@ mod tests {
         let output = test_output(vec!["beta".into(), "alpha".into()], Vec::new());
         let alpha = RawClient {
             app_id: "alpha".into(),
-            tags: 1,
+            workspace: 1,
             ..Default::default()
         };
         let beta = RawClient {
             app_id: "beta".into(),
-            tags: 1,
+            workspace: 1,
             ..Default::default()
         };
         let state = test_state(output.clone(), vec![alpha.clone(), beta.clone()]);
@@ -1276,8 +1282,10 @@ mod apply_tests {
         RawOutput {
             name: name.into(),
             active,
-            active_tag_mask: tag_mask,
-            occupied_tag_mask: 0,
+            active_workspace_mask: tag_mask,
+            occupied_workspace_mask: 0,
+            legacy_active_tag_mask: None,
+            legacy_occupied_tag_mask: None,
             focus_history: Vec::new(),
             focus_history_v2: history
                 .iter()
@@ -1302,13 +1310,13 @@ mod apply_tests {
         }
     }
 
-    fn client(id: u64, app: &str, monitor: &str, tags: u32) -> RawClient {
+    fn client(id: u64, app: &str, monitor: &str, workspace: u32) -> RawClient {
         RawClient {
             id,
             app_id: app.into(),
             title: format!("{app} window"),
             monitor: monitor.into(),
-            tags,
+            workspace,
             width: 800,
             height: 600,
             ..Default::default()
@@ -1319,9 +1327,9 @@ mod apply_tests {
     /// (tag 2: mpv). kitty (id 1) is focused.
     fn frame() -> StateJson {
         let mut dp1 = output("DP-1", true, 0b1, &[1, 2]);
-        dp1.occupied_tag_mask = 0b1;
+        dp1.occupied_workspace_mask = 0b1;
         let mut hdmi = output("HDMI-A-1", false, 0b10, &[3]);
-        hdmi.occupied_tag_mask = 0b10;
+        hdmi.occupied_workspace_mask = 0b10;
         hdmi.x = 1920;
         StateJson {
             active_output: "DP-1".into(),
@@ -1334,7 +1342,8 @@ mod apply_tests {
                 client(2, "firefox", "DP-1", 0b1),
                 client(3, "mpv", "HDMI-A-1", 0b10),
             ],
-            tag_count: 9,
+            workspace_count: 9,
+            legacy_tag_count: None,
             keyboard_layout: "English (US)".into(),
             session_locked: None,
             lock_keys: None,
@@ -1526,17 +1535,18 @@ mod apply_tests {
     }
 
     #[test]
-    fn urgent_follows_visible_urgent_windows_and_the_minimap_its_tag() {
+    fn urgent_follows_visible_urgent_windows_and_the_minimap_workspace() {
         let svc = service();
         let mut f = frame();
         f.clients[1].urgent = true;
         apply(&svc, &f);
-        let tag = |c: &crate::state_json::RawClient| c.tags.trailing_zeros() as i64 + 1;
-        let urgent_tag = tag(&f.clients[1]);
-        assert!(ws(&svc, urgent_tag).urgent.get());
+        let workspace_id =
+            |c: &crate::state_json::RawClient| c.workspace_mask().trailing_zeros() as i64 + 1;
+        let urgent_workspace = workspace_id(&f.clients[1]);
+        assert!(ws(&svc, urgent_workspace).urgent.get());
         assert_eq!(
-            ws(&svc, urgent_tag).minimap.get().windows.len() as u16,
-            ws(&svc, urgent_tag).windows.get()
+            ws(&svc, urgent_workspace).minimap.get().windows.len() as u16,
+            ws(&svc, urgent_workspace).windows.get()
         );
         let bit = 1u32 << (urgent_tag - 1);
         assert_eq!(svc.tag_masks.get().urgent, bit);
@@ -1552,7 +1562,7 @@ mod apply_tests {
     fn global_window_counts_on_every_tag_it_carries() {
         let svc = service();
         let mut f = frame();
-        f.clients[2].tags = 0b111;
+        f.clients[2].workspace = 0b111;
         apply(&svc, &f);
         assert_eq!(ws(&svc, 1).windows.get(), 3);
         assert_eq!(ws(&svc, 2).windows.get(), 1);
@@ -1566,7 +1576,7 @@ mod apply_tests {
         apply(&svc, &frame());
         let mut rx = svc.event_tx.subscribe();
         let mut next = frame();
-        next.outputs[0].active_tag_mask = 0b100;
+        next.outputs[0].active_workspace_mask = 0b100;
         apply(&svc, &next);
         let events = drain(&mut rx);
         assert!(
@@ -1662,11 +1672,11 @@ mod apply_tests {
         // the per-tag tables by the raw number.
         let svc = service();
         let mut f = frame();
-        f.tag_count = 40;
+        f.workspace_count = 40;
         apply(&svc, &f);
         assert_eq!(svc.workspaces.get().len(), 32);
         assert_eq!(ws(&svc, 1).windows.get(), 2);
-        f.tag_count = u32::MAX;
+        f.workspace_count = u32::MAX;
         apply(&svc, &f);
         assert_eq!(svc.workspaces.get().len(), 32);
     }
@@ -1688,7 +1698,7 @@ mod apply_tests {
         apply(&svc, &frame());
         let mut rx = svc.event_tx.subscribe();
         let mut f = frame();
-        f.tag_count = 4;
+        f.workspace_count = 4;
         apply(&svc, &f);
         assert_eq!(svc.workspaces.get().len(), 4);
         let destroyed = drain(&mut rx)

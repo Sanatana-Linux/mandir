@@ -2,10 +2,10 @@
 //
 // Material-3 "active indicator" idiom, digit-only (no dot). State
 // classes (one per pill, see mandir_tag.rs):
-//   .tag-active       → filled capsule            (you are here)
-//   .tag-urgent       → filled capsule            (wants attention)
-//   .tag-has-windows  → the digit is tinted       (has content)
-// plus `.tag-accent-<role>` naming the state's theme colour (primary /
+//   .workspace-active       → filled capsule            (you are here)
+//   .workspace-urgent       → filled capsule            (wants attention)
+//   .workspace-has-windows  → the digit is tinted       (has content)
+// plus `.workspace-accent-<role>` naming the state's theme colour (primary /
 // error / primary by default): a focused tag is the filled capsule with
 // an on-<role> digit; an occupied-but-unfocused tag a tinted digit; an
 // empty unfocused tag stays dim.
@@ -17,15 +17,15 @@
 // State changes cross-fade (--motion-medium) so focus switches feel
 // like a native compositor component, not a repaint.
 
-// `min-width` / `min-height` live on the *base* `.mandir-tag` rule,
-// NOT a `.bar-top .mandir-tag` descendant selector: relm4 builds the
+// `min-width` / `min-height` live on the *base* `.workspace-pill` rule,
+// NOT a `.bar-top .workspace-pill` descendant selector: relm4 builds the
 // pill in `view_output!()` *before* it's parented under the bar, so
 // a descendant selector wouldn't match yet and `all: unset` would
 // leave the button at a 0×0 request — the enclosing GtkRevealer then
 // animates open to nothing and the tag never appears until some
 // later re-render. A single-class rule always matches, so the pill
 // has a real size from frame 1.
-.mandir-tag {
+.workspace-pill {
   all: unset;
   min-width: 0;
   min-height: 20px;
@@ -48,26 +48,26 @@
 // Bar-level override: `_bar_widget.scss` zeroes vertical sizing on every
 // descendant of `.bar-pill-std`; keep the tag buttons' own rounded-rectangle
 // height + horizontal padding intact.
-.bar .bar-pill-std .mandir-tag {
+.bar .bar-pill-std .workspace-pill {
   min-width: 0;
   min-height: 20px;
   padding: 4px var(--space-3);
   border-radius: var(--radius-widget);
 }
 
-.bar .bar-pill-std .mandir-tag > * {
+.bar .bar-pill-std .workspace-pill > * {
   padding: 0;
 }
 
 // Vertical bars want a wider pill.
-.bar-left  .mandir-tag,
-.bar-right .mandir-tag {
+.bar-left  .workspace-pill,
+.bar-right .workspace-pill {
   min-width: 30px;
   min-height: 24px;
 }
 
 // ── Digit ───────────────────────────────────────────────────
-.mandir-tag-label {
+.workspace-pill-label {
   font-size: 0.8em;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -78,89 +78,89 @@
 }
 
 // ── State colours ───────────────────────────────────────────
-// The pill carries one `.tag-accent-<role>` class for its current state
-// (bars.widgets.mandir_tags.accent_*; primary / error / primary by
+// The pill carries one `.workspace-accent-<role>` class for its current state
+// (bars.widgets.workspace_switcher.accent_*; primary / error / primary by
 // default), so every colour is a matugen token:
 //   occupied → the digit / glyph tints --<role>
 //   focused  → filled --<role> capsule, --on-<role> digit
 //   urgent   → the same filled capsule (a window wants attention)
-$tag-accent-roles: primary, secondary, tertiary, error;
+$workspace-accent-roles: primary, secondary, tertiary, error;
 
-@each $role in $tag-accent-roles {
-  .mandir-tag.tag-has-windows.tag-accent-#{$role}:not(.tag-active):not(.tag-urgent) .mandir-tag-label {
+@each $role in $workspace-accent-roles {
+  .workspace-pill.workspace-has-windows.workspace-accent-#{$role}:not(.workspace-active):not(.workspace-urgent) .workspace-pill-label {
     color: var(--#{$role});
     opacity: 1;
   }
 
-  .mandir-tag.tag-active.tag-accent-#{$role},
-  .mandir-tag.tag-urgent.tag-accent-#{$role} {
+  .workspace-pill.workspace-active.workspace-accent-#{$role},
+  .workspace-pill.workspace-urgent.workspace-accent-#{$role} {
     background-color: var(--#{$role});
   }
 
   // Already filled, so the state layer lightens with --on-<role> instead
   // of doubling the accent (state-layer-selected).
-  .mandir-tag.tag-active.tag-accent-#{$role}:hover,
-  .mandir-tag.tag-urgent.tag-accent-#{$role}:hover {
+  .workspace-pill.workspace-active.workspace-accent-#{$role}:hover,
+  .workspace-pill.workspace-urgent.workspace-accent-#{$role}:hover {
     background-color: unquote("color-mix(in srgb, var(--on-#{$role}) 10%, var(--#{$role}))");
   }
 
   // The on-<role> digit wins over the occupied tint (the capsule already
   // says "here", so the digit must read against the fill).
-  .mandir-tag.tag-active.tag-accent-#{$role} .mandir-tag-label,
-  .mandir-tag.tag-urgent.tag-accent-#{$role} .mandir-tag-label {
+  .workspace-pill.workspace-active.workspace-accent-#{$role} .workspace-pill-label,
+  .workspace-pill.workspace-urgent.workspace-accent-#{$role} .workspace-pill-label {
     color: var(--on-#{$role});
     opacity: 1;
   }
 
-  .mandir-tag.tag-active.tag-accent-#{$role} .mandir-tag-mini-win,
-  .mandir-tag.tag-urgent.tag-accent-#{$role} .mandir-tag-mini-win {
+  .workspace-pill.workspace-active.workspace-accent-#{$role} .workspace-pill-mini-win,
+  .workspace-pill.workspace-urgent.workspace-accent-#{$role} .workspace-pill-mini-win {
     background-color: unquote("color-mix(in srgb, var(--on-#{$role}) 45%, transparent)");
   }
 
-  .mandir-tag.tag-active.tag-accent-#{$role} .mandir-tag-mini-win.focused {
+  .workspace-pill.workspace-active.workspace-accent-#{$role} .workspace-pill-mini-win.focused {
     background-color: var(--on-#{$role});
   }
 }
 
-.mandir-tag.tag-active .mandir-tag-label {
+.workspace-pill.workspace-active .workspace-pill-label {
   font-weight: 700;
 }
 
 // ── rest (unfilled tags): the same resting fill every other bar button has ─
-.mandir-tag:not(.tag-active):not(.tag-urgent) {
+.workspace-pill:not(.workspace-active):not(.workspace-urgent) {
   background-color: color-mix(in srgb, var(--on-surface) 7%, transparent);
 }
 
 // ── hover (unfilled pills): the canonical primary state-layer ─
 // Same 14 % primary wash every bar pill and menu row uses, so the
 // workspace tags hover with one shared identity (DESIGN.md §7).
-.mandir-tag:not(.tag-active):not(.tag-urgent):hover {
+.workspace-pill:not(.workspace-active):not(.workspace-urgent):hover {
   background-color: unquote("color-mix(in srgb, var(--primary) var(--bar-hover-strength), transparent)");
 }
 
-// ── Minimap (bars.widgets.mandir_tags.minimap) ───────────────
+// ── Minimap (bars.widgets.workspace_switcher.minimap) ───────────────
 // A tag drawn as a tiny map of its windows; the sizes are set in
 // mandir_tag.rs from the tag's aspect ratio. Tiles are on-surface at low
 // alpha, the focused window --primary, an urgent one --error, floating
 // windows --tertiary; the screen outline appears when a scroller strip
 // runs past the screen.
-.mandir-tag.tag-minimap > * {
+.workspace-pill.workspace-minimap > * {
   padding: 0;
 }
 
-.mandir-tag-minimap {
+.workspace-pill-minimap {
   min-width: 0;
   min-height: 0;
 }
 
-.mandir-tag-mini-win,
-.mandir-tag-mini-viewport {
+.workspace-pill-mini-win,
+.workspace-pill-mini-viewport {
   min-width: 0;
   min-height: 0;
   border-radius: 1px;
 }
 
-.mandir-tag-mini-win {
+.workspace-pill-mini-win {
   background-color: unquote("color-mix(in srgb, var(--on-surface) 40%, transparent)");
 
   &.floating {
@@ -176,6 +176,6 @@ $tag-accent-roles: primary, secondary, tertiary, error;
   }
 }
 
-.mandir-tag-mini-viewport {
+.workspace-pill-mini-viewport {
   border: 1px solid unquote("color-mix(in srgb, var(--on-surface) 70%, transparent)");
 }

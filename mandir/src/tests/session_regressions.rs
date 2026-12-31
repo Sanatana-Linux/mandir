@@ -1,4 +1,4 @@
-//! Regression coverage for focus-restore on tag return, `smartkillclient`
+//! Regression coverage for focus-restore on workspace return, `smartkillclient`
 //! and the `confine_pointer` clamp box.
 
 use super::client::ClientId;
@@ -31,10 +31,10 @@ fn focused_id(fx: &Fixture) -> Option<u64> {
     Some(fx.server.state.clients[idx].id)
 }
 
-/// Returning to a tag must focus the window that was last focused there,
+/// Returning to a workspace must focus the window that was last focused there,
 /// not the oldest one (the old `focus_first_visible_or_clear`).
 #[test]
-fn returning_to_a_tag_focuses_its_most_recent_window() {
+fn returning_to_a_workspace_focuses_its_most_recent_window() {
     let mut fx = Fixture::new();
     windows(&mut fx, 3);
     focus(&mut fx, 2);
@@ -49,29 +49,43 @@ fn returning_to_a_tag_focuses_its_most_recent_window() {
 }
 
 #[test]
-fn smartkill_on_a_multi_tag_window_only_drops_the_viewed_tag() {
+fn smartkill_compatibility_action_closes_a_window() {
     let mut fx = Fixture::new();
     let ids = windows(&mut fx, 1);
-    let home = fx.server.state.monitors[0].current_tagset();
-    fx.server.state.clients[0].tags = home | (home << 1);
     focus(&mut fx, 0);
 
     fx.server.state.smart_kill_client();
     fx.roundtrip(ids[0]);
 
-    assert_eq!(fx.server.state.clients[0].tags, home << 1);
     assert!(
-        !fx.client(ids[0])
+        fx.client(ids[0])
             .state
             .toplevels
             .values()
             .any(|t| t.close_requested),
-        "a window still on another tag must not be closed"
+        "the compatibility action must close the focused window"
     );
 }
 
 #[test]
-fn smartkill_on_a_single_tag_window_closes_it() {
+fn sticky_visibility_does_not_change_workspace_assignment() {
+    let mut fx = Fixture::new();
+    windows(&mut fx, 1);
+    focus(&mut fx, 0);
+    let home = fx.server.state.clients[0].tags;
+    let other = home << 1;
+
+    fx.server.state.toggle_sticky();
+    assert_eq!(fx.server.state.clients[0].tags, home);
+    assert!(fx.server.state.clients[0].is_visible_on(0, other));
+
+    fx.server.state.toggle_sticky();
+    assert_eq!(fx.server.state.clients[0].tags, home);
+    assert!(!fx.server.state.clients[0].is_visible_on(0, other));
+}
+
+#[test]
+fn smartkill_on_a_single_workspace_window_closes_it() {
     let mut fx = Fixture::new();
     let ids = windows(&mut fx, 1);
     focus(&mut fx, 0);

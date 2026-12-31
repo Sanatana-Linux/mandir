@@ -352,7 +352,7 @@ pub fn focus() -> Result<()> {
         && (mpv.tags & active.active_tag_mask) == 0
     {
         let lowest = mpv.tags & mpv.tags.wrapping_neg();
-        let _ = mandir::dispatch("view", &[&lowest.to_string()]);
+        let _ = mandir::dispatch("workspace_view", &[&lowest.to_string()]);
         sleep(Duration::from_millis(40));
     }
 

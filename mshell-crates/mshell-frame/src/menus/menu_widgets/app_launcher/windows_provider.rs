@@ -14,7 +14,7 @@
 //! drives `dispatch focuswindowid <id>` — the same race-free,
 //! cross-monitor dispatch the dock uses to focus an exact window
 //! (`mandir_dock_item.rs`). It focuses + raises the window and jumps
-//! to its tag on any output in one step.
+//! to its workspace on any output in one step.
 //!
 //! Falls back to `mctl tags <mask>` (view-jump only, no guaranteed
 //! focus) when `id == 0` — a client snapshotted from a mandir build

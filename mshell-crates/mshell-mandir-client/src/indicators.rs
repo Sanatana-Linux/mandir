@@ -215,13 +215,13 @@ pub fn active_tag_windows(state: &crate::state_json::StateJson) -> Vec<TagWindow
     let Some(output) = state.outputs.iter().find(|o| o.name == state.active_output) else {
         return Vec::new();
     };
-    let mask = output.active_tag_mask;
+    let mask = output.workspace_masks().0;
     let focused_idx = state.focused_idx.and_then(|i| usize::try_from(i).ok());
     state
         .clients
         .iter()
         .enumerate()
-        .filter(|(_, c)| c.monitor == output.name && c.tags & mask != 0)
+        .filter(|(_, c)| c.monitor == output.name && c.workspace_mask() & mask != 0)
         .filter(|(_, c)| !c.minimized && (!c.scratchpad || c.scratchpad_shown))
         .map(|(i, c)| TagWindow {
             id: c.id,
@@ -484,8 +484,10 @@ mod tests {
         let out = |name: &str, mask: u32| RawOutput {
             name: name.into(),
             active: false,
-            active_tag_mask: mask,
-            occupied_tag_mask: mask,
+            active_workspace_mask: mask,
+            occupied_workspace_mask: mask,
+            legacy_active_tag_mask: None,
+            legacy_occupied_tag_mask: None,
             focus_history: Vec::new(),
             focus_history_v2: Vec::new(),
             layout_idx: 0,
@@ -502,11 +504,11 @@ mod tests {
             wallpapers_by_tag: Vec::new(),
             scroller: None,
         };
-        let win = |id: u64, mon: &str, tags: u32| crate::state_json::RawClient {
+        let win = |id: u64, mon: &str, workspace: u32| crate::state_json::RawClient {
             id,
             app_id: format!("app{id}"),
             monitor: mon.into(),
-            tags,
+            workspace,
             ..Default::default()
         };
         let mut minimized = win(4, "DP-1", 0b1);
@@ -531,7 +533,8 @@ mod tests {
                 hidden_pad,
                 shown_pad,
             ],
-            tag_count: 9,
+            workspace_count: 9,
+            legacy_tag_count: None,
             keyboard_layout: String::new(),
             session_locked: None,
             lock_keys: None,

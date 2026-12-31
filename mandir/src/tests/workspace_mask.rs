@@ -9,7 +9,7 @@ use crate::dispatch::dispatch_action;
 use mandir_config::Arg;
 
 #[test]
-fn single_workspace_mask_normalises_to_one_workspace() {
+fn workspace_mask_normalises_to_one_workspace() {
     use crate::single_workspace_mask;
     // Already-single masks pass through; multi-bit masks collapse
     // to their lowest workspace; empty/all-workspaces mean "none".

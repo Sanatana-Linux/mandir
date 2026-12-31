@@ -56,7 +56,7 @@ fn mirror_status_line(m: &serde_json::Value) -> String {
 }
 
 /// Render `mctl status` from the richer state snapshot snapshot —
-/// per-output blocks with proper connector names + tag client
+/// per-output blocks with proper connector names + workspace client
 /// counts. Used when the file exists (post-r143 mandir).
 pub(super) fn print_status_rich(state: &serde_json::Value, output_filter: Option<&str>) {
     use std::io::IsTerminal;
@@ -85,7 +85,10 @@ pub(super) fn print_status_rich(state: &serde_json::Value, output_filter: Option
                 .collect()
         })
         .unwrap_or_default();
-    let tag_count = state["tag_count"].as_u64().unwrap_or(9) as usize;
+    let workspace_count = state["workspace_count"]
+        .as_u64()
+        .or_else(|| state["tag_count"].as_u64())
+        .unwrap_or(9) as usize;
 
     let mut printed_any = false;
     for out in outputs {
@@ -146,16 +149,22 @@ pub(super) fn print_status_rich(state: &serde_json::Value, output_filter: Option
             println!("    {dim}focused{reset}: (none)");
         }
 
-        // Tag row: count clients per tag on this output.
-        let active_tag = out["active_tag_mask"].as_u64().unwrap_or(0) as u32;
-        let mut counts = vec![0u32; tag_count];
+        // Workspace row: count windows per workspace on this output.
+        let active_workspace = out["active_workspace_mask"]
+            .as_u64()
+            .or_else(|| out["active_tag_mask"].as_u64())
+            .unwrap_or(0) as u32;
+        let mut counts = vec![0u32; workspace_count];
         for c in clients {
             if c["monitor"].as_str() != Some(name) {
                 continue;
             }
-            let tags = c["tags"].as_u64().unwrap_or(0) as u32;
+            let workspace = c["workspace"]
+                .as_u64()
+                .or_else(|| c["tags"].as_u64())
+                .unwrap_or(0) as u32;
             for (i, slot) in counts.iter_mut().enumerate() {
-                if tags & (1 << i) != 0 {
+                if workspace & (1 << i) != 0 {
                     *slot += 1;
                 }
             }
@@ -163,13 +172,18 @@ pub(super) fn print_status_rich(state: &serde_json::Value, output_filter: Option
         let mut row = String::new();
         for (i, count) in counts.iter().enumerate() {
             let n = i + 1;
-            let on = active_tag & (1 << i) != 0;
+            let on = active_workspace & (1 << i) != 0;
             let label = format!("{n}·{}", count);
             let cell = if on {
                 let any_focused_here = clients.iter().any(|c| {
                     c["focused"].as_bool() == Some(true)
                         && c["monitor"].as_str() == Some(name)
-                        && (c["tags"].as_u64().unwrap_or(0) as u32 & (1 << i)) != 0
+                        && (c["workspace"]
+                            .as_u64()
+                            .or_else(|| c["tags"].as_u64())
+                            .unwrap_or(0) as u32
+                            & (1 << i))
+                            != 0
                 });
                 if any_focused_here {
                     format!("{green}[{label}]●{reset}")
@@ -219,7 +233,7 @@ pub(super) fn read_state_file() -> Result<serde_json::Value> {
 
 pub(super) fn cmd_clients(
     json_out: bool,
-    tag_filter: Option<u32>,
+    workspace_filter: Option<u32>,
     monitor_filter: Option<&str>,
     appid_filter: Option<&str>,
     wide: bool,
@@ -230,14 +244,17 @@ pub(super) fn cmd_clients(
         .as_array()
         .ok_or_else(|| anyhow::anyhow!("state file missing `clients` array"))?;
 
-    let want_tag_mask = tag_filter.map(|n| 1u32 << (n.saturating_sub(1).min(31)));
+    let want_workspace_mask = workspace_filter.map(|n| 1u32 << (n.saturating_sub(1).min(31)));
 
     let filtered: Vec<&serde_json::Value> = clients
         .iter()
         .filter(|c| {
-            if let Some(mask) = want_tag_mask {
-                let tags = c["tags"].as_u64().unwrap_or(0) as u32;
-                if tags & mask == 0 {
+            if let Some(mask) = want_workspace_mask {
+                let workspace = c["workspace"]
+                    .as_u64()
+                    .or_else(|| c["tags"].as_u64())
+                    .unwrap_or(0) as u32;
+                if workspace & mask == 0 {
                     return false;
                 }
             }
@@ -276,8 +293,8 @@ pub(super) fn cmd_clients(
     let red = if tty { "\x1b[31m" } else { "" };
     let reset = if tty { "\x1b[0m" } else { "" };
 
-    // Decode tag bitmask → comma list of tag numbers.
-    let decode_tags = |mask: u32| -> String {
+    // Decode workspace bitmask → comma list of workspace numbers.
+    let decode_workspaces = |mask: u32| -> String {
         let mut v = Vec::new();
         for i in 0..9 {
             if mask & (1 << i) != 0 {
@@ -292,9 +309,15 @@ pub(super) fn cmd_clients(
     };
 
     // Compute column widths.
-    let max_tag = filtered
+    let max_workspace = filtered
         .iter()
-        .map(|c| decode_tags(c["tags"].as_u64().unwrap_or(0) as u32).len())
+        .map(|c| {
+            let mask = c["workspace"]
+                .as_u64()
+                .or_else(|| c["tags"].as_u64())
+                .unwrap_or(0) as u32;
+            decode_workspaces(mask).len()
+        })
         .max()
         .unwrap_or(3)
         .max(3);
@@ -314,29 +337,34 @@ pub(super) fn cmd_clients(
     // Header.
     if wide {
         println!(
-            "{bold}{:<w_tag$}  {:<w_mon$}  {:<w_app$}  {:<22}  TITLE{reset}",
-            "TAG",
+            "{bold}{:<w_workspace$}  {:<w_mon$}  {:<w_app$}  {:<22}  TITLE{reset}",
+            "WORKSPACE",
             "MON",
             "APP-ID",
             "GEOMETRY",
-            w_tag = max_tag,
+            w_workspace = max_workspace,
             w_mon = max_mon,
             w_app = max_app,
         );
     } else {
         println!(
-            "{bold}{:<w_tag$}  {:<w_mon$}  {:<w_app$}  TITLE{reset}",
-            "TAG",
+            "{bold}{:<w_workspace$}  {:<w_mon$}  {:<w_app$}  TITLE{reset}",
+            "WORKSPACE",
             "MON",
             "APP-ID",
-            w_tag = max_tag,
+            w_workspace = max_workspace,
             w_mon = max_mon,
             w_app = max_app,
         );
     }
 
     for c in &filtered {
-        let tags = decode_tags(c["tags"].as_u64().unwrap_or(0) as u32);
+        let workspace = decode_workspaces(
+            c["workspace"]
+                .as_u64()
+                .or_else(|| c["tags"].as_u64())
+                .unwrap_or(0) as u32,
+        );
         let mon = c["monitor"].as_str().unwrap_or("");
         let app = c["app_id"].as_str().unwrap_or("");
         let title = c["title"].as_str().unwrap_or("");
@@ -377,22 +405,22 @@ pub(super) fn cmd_clients(
         };
         if wide {
             println!(
-                "{:<w_tag$}  {:<w_mon$}  {:<w_app$}  {:<22}  {markers}{title}",
-                tags,
+                "{:<w_workspace$}  {:<w_mon$}  {:<w_app$}  {:<22}  {markers}{title}",
+                workspace,
                 mon,
                 app_disp,
                 geom,
-                w_tag = max_tag,
+                w_workspace = max_workspace,
                 w_mon = max_mon,
                 w_app = max_app,
             );
         } else {
             println!(
-                "{:<w_tag$}  {:<w_mon$}  {:<w_app$}  {markers}{title}",
-                tags,
+                "{:<w_workspace$}  {:<w_mon$}  {:<w_app$}  {markers}{title}",
+                workspace,
                 mon,
                 app_disp,
-                w_tag = max_tag,
+                w_workspace = max_workspace,
                 w_mon = max_mon,
                 w_app = max_app,
             );
@@ -463,7 +491,7 @@ pub(super) fn cmd_outputs(json_out: bool, show_scales: bool) -> Result<()> {
     let reset = if tty { "\x1b[0m" } else { "" };
 
     println!(
-        "{bold}{:<10}  {:<11}  {:<6}  {:<10}  ACTIVE-TAGS{reset}",
+        "{bold}{:<10}  {:<11}  {:<6}  {:<10}  ACTIVE-WORKSPACE{reset}",
         "NAME", "POSITION", "SCALE", "MODE",
     );
     for o in outputs {
@@ -484,20 +512,23 @@ pub(super) fn cmd_outputs(json_out: bool, show_scales: bool) -> Result<()> {
         } else {
             "  ".to_string()
         };
-        let active_tag = o["active_tag_mask"].as_u64().unwrap_or(0) as u32;
-        let mut tags = Vec::new();
+        let active_workspace = o["active_workspace_mask"]
+            .as_u64()
+            .or_else(|| o["active_tag_mask"].as_u64())
+            .unwrap_or(0) as u32;
+        let mut workspaces = Vec::new();
         for i in 0..9 {
-            if active_tag & (1 << i) != 0 {
-                tags.push(format!("{}", i + 1));
+            if active_workspace & (1 << i) != 0 {
+                workspaces.push(format!("{}", i + 1));
             }
         }
-        let tag_str = if tags.is_empty() {
+        let workspace_str = if workspaces.is_empty() {
             "—".to_string()
         } else {
-            tags.join(",")
+            workspaces.join(",")
         };
         println!(
-            "{active_mark}{bold}{name:<8}{reset}  {dim}{x:>4},{y:<4}{reset}  {dim}{scale:<6.2}{reset}  {cyan}{mode:<10}{reset}  {tag_str} {dim}({w}×{h} logical){reset}",
+            "{active_mark}{bold}{name:<8}{reset}  {dim}{x:>4},{y:<4}{reset}  {dim}{scale:<6.2}{reset}  {cyan}{mode:<10}{reset}  {workspace_str} {dim}({w}×{h} logical){reset}",
         );
         if show_scales {
             println!(

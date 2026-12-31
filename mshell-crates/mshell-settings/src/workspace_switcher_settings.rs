@@ -1,7 +1,7 @@
-//! Settings → Bar pills → Mandir Tags: the tag row's presentation options
-//! (`bars.widgets.mandir_tags`): which tags show, a glyph and accent per
+//! Settings → Bar pills → Workspaces: the workspace row's presentation options
+//! (`bars.widgets.workspace_switcher`): which tags show, a glyph and accent per
 //! state, and the per-tag minimap. Ports of the lunar-workspaces and
-//! niri-workspace-preview plugins' options onto MandirTags.
+//! niri-workspace-preview plugins' options onto WorkspaceSwitcher.
 //!
 //! Entries are seeded once and own their text (a reactive `set_text`
 //! round-trip would reset the cursor on every keystroke, as in
@@ -10,15 +10,15 @@
 
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
-    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, MandirTagsConfig, MandirTagsDisplay,
-    TagAccent,
+    BarWidgetsStoreFields, BarsStoreFields, ConfigStoreFields, TagAccent, WorkspaceSwitcherConfig,
+    WorkspaceSwitcherDisplay,
 };
 use reactive_graph::prelude::GetUntracked;
 use relm4::gtk::prelude::*;
 use relm4::{ComponentParts, ComponentSender, SimpleComponent, gtk};
 
 /// The four tag states, in row order: (label, config-writer).
-const GLYPH_STATES: [(&str, fn(&mut MandirTagsConfig) -> &mut String); 4] = [
+const GLYPH_STATES: [(&str, fn(&mut WorkspaceSwitcherConfig) -> &mut String); 4] = [
     ("Focused", |c| &mut c.glyph_focused),
     ("Urgent", |c| &mut c.glyph_urgent),
     ("Occupied", |c| &mut c.glyph_occupied),
@@ -26,16 +26,16 @@ const GLYPH_STATES: [(&str, fn(&mut MandirTagsConfig) -> &mut String); 4] = [
 ];
 
 /// The states with an accent choice (an empty tag stays dim).
-const ACCENT_STATES: [(&str, fn(&mut MandirTagsConfig) -> &mut TagAccent); 3] = [
+const ACCENT_STATES: [(&str, fn(&mut WorkspaceSwitcherConfig) -> &mut TagAccent); 3] = [
     ("Focused", |c| &mut c.accent_focused),
     ("Urgent", |c| &mut c.accent_urgent),
     ("Occupied", |c| &mut c.accent_occupied),
 ];
 
-pub(crate) struct MandirTagsSettingsModel;
+pub(crate) struct WorkspaceSwitcherSettingsModel;
 
 #[derive(Debug)]
-pub(crate) enum MandirTagsSettingsInput {
+pub(crate) enum WorkspaceSwitcherSettingsInput {
     Display(u32),
     Glyph(usize, String),
     Accent(usize, u32),
@@ -73,8 +73,8 @@ fn dropdown(labels: &[&str], selected: u32) -> gtk::DropDown {
     dd
 }
 
-impl SimpleComponent for MandirTagsSettingsModel {
-    type Input = MandirTagsSettingsInput;
+impl SimpleComponent for WorkspaceSwitcherSettingsModel {
+    type Input = WorkspaceSwitcherSettingsInput;
     type Output = ();
     type Init = ();
     type Root = gtk::Box;
@@ -95,19 +95,19 @@ impl SimpleComponent for MandirTagsSettingsModel {
             .config()
             .bars()
             .widgets()
-            .mandir_tags()
+            .workspace_switcher()
             .get_untracked();
 
         let display = dropdown(
-            &MandirTagsDisplay::ALL.map(MandirTagsDisplay::label),
+            &WorkspaceSwitcherDisplay::ALL.map(WorkspaceSwitcherDisplay::label),
             cfg.display.index(),
         );
         let s = sender.clone();
         display.connect_selected_notify(move |d| {
-            s.input(MandirTagsSettingsInput::Display(d.selected()))
+            s.input(WorkspaceSwitcherSettingsInput::Display(d.selected()))
         });
         root.append(&row(
-            "setting:/bars/widgets/mandir_tags/display",
+            "setting:/bars/widgets/workspace_switcher/display",
             "Show",
             "All workspaces, or only the focused and occupied ones (optionally with the next empty workspace to open a new one).",
             &display,
@@ -117,10 +117,10 @@ impl SimpleComponent for MandirTagsSettingsModel {
         minimap.set_active(cfg.minimap);
         let s = sender.clone();
         minimap.connect_active_notify(move |w| {
-            s.input(MandirTagsSettingsInput::Minimap(w.is_active()))
+            s.input(WorkspaceSwitcherSettingsInput::Minimap(w.is_active()))
         });
         root.append(&row(
-            "setting:/bars/widgets/mandir_tags/minimap",
+            "setting:/bars/widgets/workspace_switcher/minimap",
             "Minimap",
             "Draw each workspace as a tiny map of its windows' layout (focused, urgent and floating windows tinted; the visible area outlined when the scroller strip runs wider than the screen) instead of its number.",
             &minimap,
@@ -134,10 +134,13 @@ impl SimpleComponent for MandirTagsSettingsModel {
             entry.set_max_width_chars(8);
             let s = sender.clone();
             entry.connect_changed(move |e| {
-                s.input(MandirTagsSettingsInput::Glyph(i, e.text().to_string()));
+                s.input(WorkspaceSwitcherSettingsInput::Glyph(
+                    i,
+                    e.text().to_string(),
+                ));
             });
             root.append(&row(
-                &format!("setting:/bars/widgets/mandir_tags/glyph_{}", state.to_lowercase()),
+                &format!("setting:/bars/widgets/workspace_switcher/glyph_{}", state.to_lowercase()),
                 &format!("{state} glyph"),
                 "Text or emoji shown for a workspace in this state (e.g. 🌕). Empty shows the workspace number.",
                 &entry,
@@ -149,10 +152,10 @@ impl SimpleComponent for MandirTagsSettingsModel {
             let dd = dropdown(&accent_labels, field(&mut current).index());
             let s = sender.clone();
             dd.connect_selected_notify(move |d| {
-                s.input(MandirTagsSettingsInput::Accent(i, d.selected()))
+                s.input(WorkspaceSwitcherSettingsInput::Accent(i, d.selected()))
             });
             root.append(&row(
-                &format!("setting:/bars/widgets/mandir_tags/accent_{}", state.to_lowercase()),
+                &format!("setting:/bars/widgets/workspace_switcher/accent_{}", state.to_lowercase()),
                 &format!("{state} colour"),
                 "Theme colour for this state: the capsule fill on a focused / urgent workspace, the glyph tint on an occupied one. Default keeps the standard look.",
                 &dd,
@@ -160,29 +163,31 @@ impl SimpleComponent for MandirTagsSettingsModel {
         }
 
         ComponentParts {
-            model: MandirTagsSettingsModel,
+            model: WorkspaceSwitcherSettingsModel,
             widgets: (),
         }
     }
 
     fn update(&mut self, message: Self::Input, _sender: ComponentSender<Self>) {
         match message {
-            MandirTagsSettingsInput::Display(i) => {
-                let v = MandirTagsDisplay::from_index(i);
-                config_manager().update_config(|c| c.bars.widgets.mandir_tags.display = v);
+            WorkspaceSwitcherSettingsInput::Display(i) => {
+                let v = WorkspaceSwitcherDisplay::from_index(i);
+                config_manager().update_config(|c| c.bars.widgets.workspace_switcher.display = v);
             }
-            MandirTagsSettingsInput::Minimap(v) => {
-                config_manager().update_config(|c| c.bars.widgets.mandir_tags.minimap = v);
+            WorkspaceSwitcherSettingsInput::Minimap(v) => {
+                config_manager().update_config(|c| c.bars.widgets.workspace_switcher.minimap = v);
             }
-            MandirTagsSettingsInput::Glyph(i, text) => {
+            WorkspaceSwitcherSettingsInput::Glyph(i, text) => {
                 let field = GLYPH_STATES[i].1;
                 let text = text.trim().to_string();
-                config_manager().update_config(|c| *field(&mut c.bars.widgets.mandir_tags) = text);
+                config_manager()
+                    .update_config(|c| *field(&mut c.bars.widgets.workspace_switcher) = text);
             }
-            MandirTagsSettingsInput::Accent(i, idx) => {
+            WorkspaceSwitcherSettingsInput::Accent(i, idx) => {
                 let field = ACCENT_STATES[i].1;
                 let v = TagAccent::from_index(idx);
-                config_manager().update_config(|c| *field(&mut c.bars.widgets.mandir_tags) = v);
+                config_manager()
+                    .update_config(|c| *field(&mut c.bars.widgets.workspace_switcher) = v);
             }
         }
     }

@@ -1,18 +1,17 @@
-//! Settings → Tags.
+//! Settings → Workspaces.
 //!
-//! Friendly front-ends for the two tag-related keybind families:
+//! Friendly front-ends for workspace assignment and summon keybinds:
 //!
-//!   * **Summon apps** — `summon`: bring an app to the current tag, or
+//!   * **Summon apps** — `summon`: bring an app to the current workspace, or
 //!     launch it if it isn't open (the in-compositor port of mango-here).
 //!     `bind = <mods>,<key>,summon,<app-id>,<title|none>,<command>`.
-//!   * **Move window to a tag** — `tag` / `toggletag`: send (or toggle) the
-//!     focused window onto a tag. `bind = <mods>,<key>,tag,<mask>`.
+//!   * **Move window to a workspace** — `move_to_workspace`: assign the
+//!     focused window to exactly one workspace.
 //!
 //! Both are ordinary keybinds, so this page shares the keybinds editor's
 //! storage: on save it reloads the full bind set, swaps in just the lines
-//! it manages (summon + single-tag `tag`/`toggletag`), and rewrites
-//! `binds.conf`. Anything in Settings → Keybinds — including multi-tag
-//! masks like `tag,6` this page leaves alone — is preserved. `mctl reload`
+//! it manages (summon + single-workspace moves), and rewrites
+//! `binds.conf`. Other binds are preserved. `mctl reload`
 //! applies it live (debounced).
 
 use std::cell::RefCell;
@@ -24,8 +23,7 @@ use relm4::{Component, ComponentParts, ComponentSender, gtk};
 
 use crate::keybinds_settings::{Bind, load_binds, persist};
 
-const TAG_CHOICES: [&str; 10] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "All"];
-const ACTION_CHOICES: [&str; 2] = ["Move here", "Toggle"];
+const WORKSPACE_CHOICES: [&str; 9] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 /// Summon row widgets, read back at save time.
 #[derive(Clone)]
@@ -38,21 +36,20 @@ struct Row {
     container: gtk::Box,
 }
 
-/// Move-to-tag row widgets.
+/// Move-to-workspace row widgets.
 #[derive(Clone)]
-struct TagRow {
+struct WorkspaceRow {
     mods: gtk::Entry,
     key: gtk::Entry,
-    action: gtk::DropDown,
-    tag: gtk::DropDown,
+    workspace: gtk::DropDown,
     container: gtk::Box,
 }
 
 pub(crate) struct SummonSettingsModel {
     rows: Rc<RefCell<Vec<Row>>>,
     list: gtk::Box,
-    tag_rows: Rc<RefCell<Vec<TagRow>>>,
-    tag_list: gtk::Box,
+    workspace_rows: Rc<RefCell<Vec<WorkspaceRow>>>,
+    workspace_list: gtk::Box,
     /// Debounce guard — coalesces a burst of field edits into one write.
     armed: bool,
 }
@@ -60,7 +57,7 @@ pub(crate) struct SummonSettingsModel {
 #[derive(Debug)]
 pub(crate) enum SummonSettingsInput {
     AddSummon,
-    AddTag,
+    AddWorkspace,
     RequestPersist,
     DoPersist,
 }
@@ -157,7 +154,7 @@ impl Component for SummonSettingsModel {
 
                 gtk::Separator { set_margin_top: 8 },
 
-                // ── Move window to a tag ───────────────────────────
+                // ── Move window to a workspace ──────────────────────
                 gtk::Label {
                     add_css_class: "label-large-bold",
                     set_label: "Move window to a workspace",
@@ -165,7 +162,7 @@ impl Component for SummonSettingsModel {
                 },
                 gtk::Label {
                     add_css_class: "label-small",
-                    set_label: "Bind a key to send the focused window to a workspace (“Move here”) or add/remove it from a workspace (“Toggle” — a window can live on several workspaces at once).",
+                    set_label: "Bind a key to move the focused window to one workspace. Workspace selection is global; windows remain on their owning monitor.",
                     set_halign: gtk::Align::Start,
                     set_xalign: 0.0,
                     set_wrap: true,
@@ -176,11 +173,10 @@ impl Component for SummonSettingsModel {
                     set_spacing: 8,
                     gtk::Label { set_label: "Mod", set_width_request: 110, set_xalign: 0.0, add_css_class: "label-small" },
                     gtk::Label { set_label: "Key", set_width_request: 60, set_xalign: 0.0, add_css_class: "label-small" },
-                    gtk::Label { set_label: "Action", set_hexpand: true, set_xalign: 0.0, add_css_class: "label-small" },
                     gtk::Label { set_label: "Workspace", set_hexpand: true, set_xalign: 0.0, add_css_class: "label-small" },
                     gtk::Label { set_label: "", set_width_request: 36 },
                 },
-                #[name = "tag_list"]
+                #[name = "workspace_list"]
                 gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
                     set_spacing: 8,
@@ -189,7 +185,7 @@ impl Component for SummonSettingsModel {
                     set_halign: gtk::Align::Start,
                     add_css_class: "ok-button-surface",
                     set_label: "＋ Add workspace key",
-                    connect_clicked => SummonSettingsInput::AddTag,
+                    connect_clicked => SummonSettingsInput::AddWorkspace,
                 },
             },
         }
@@ -202,7 +198,7 @@ impl Component for SummonSettingsModel {
     ) -> ComponentParts<Self> {
         let widgets = view_output!();
         let rows: Rc<RefCell<Vec<Row>>> = Rc::new(RefCell::new(Vec::new()));
-        let tag_rows: Rc<RefCell<Vec<TagRow>>> = Rc::new(RefCell::new(Vec::new()));
+        let workspace_rows: Rc<RefCell<Vec<WorkspaceRow>>> = Rc::new(RefCell::new(Vec::new()));
 
         let binds = load_binds();
 
@@ -222,25 +218,24 @@ impl Component for SummonSettingsModel {
             rows.borrow_mut().push(row);
         }
 
-        for b in binds.iter().filter(|b| b.is_simple_tag_key()) {
-            let row = build_tag_row(
-                &widgets.tag_list,
-                &tag_rows,
+        for b in binds.iter().filter(|b| b.is_simple_workspace_key()) {
+            let row = build_workspace_row(
+                &widgets.workspace_list,
+                &workspace_rows,
                 &sender,
                 &b.mods(),
                 b.key_name(),
-                b.action_str(),
-                b.tag_mask(),
+                b.workspace_mask(),
             );
-            widgets.tag_list.append(&row.container);
-            tag_rows.borrow_mut().push(row);
+            widgets.workspace_list.append(&row.container);
+            workspace_rows.borrow_mut().push(row);
         }
 
         let model = SummonSettingsModel {
             rows,
             list: widgets.list.clone(),
-            tag_rows,
-            tag_list: widgets.tag_list.clone(),
+            workspace_rows,
+            workspace_list: widgets.workspace_list.clone(),
             armed: false,
         };
         ComponentParts { model, widgets }
@@ -253,18 +248,17 @@ impl Component for SummonSettingsModel {
                 self.list.append(&row.container);
                 self.rows.borrow_mut().push(row);
             }
-            SummonSettingsInput::AddTag => {
-                let row = build_tag_row(
-                    &self.tag_list,
-                    &self.tag_rows,
+            SummonSettingsInput::AddWorkspace => {
+                let row = build_workspace_row(
+                    &self.workspace_list,
+                    &self.workspace_rows,
                     &sender,
                     "super+shift",
                     "",
-                    "tag",
                     1,
                 );
-                self.tag_list.append(&row.container);
-                self.tag_rows.borrow_mut().push(row);
+                self.workspace_list.append(&row.container);
+                self.workspace_rows.borrow_mut().push(row);
             }
             SummonSettingsInput::RequestPersist => {
                 if !self.armed {
@@ -286,9 +280,8 @@ impl Component for SummonSettingsModel {
 }
 
 impl SummonSettingsModel {
-    /// Reload the full bind set, replace just the lines this page manages
-    /// (summon + single-tag `tag`/`toggletag`), and rewrite. Empty rows are
-    /// skipped; multi-tag masks and all other binds are preserved.
+    /// Reload the full bind set, replace just the lines this page manages,
+    /// and preserve all unrelated binds.
     fn write(&self) {
         let summons: Vec<Bind> = self
             .rows
@@ -311,8 +304,8 @@ impl SummonSettingsModel {
             })
             .collect();
 
-        let tags: Vec<Bind> = self
-            .tag_rows
+        let workspaces: Vec<Bind> = self
+            .workspace_rows
             .borrow()
             .iter()
             .filter_map(|r| {
@@ -326,41 +319,16 @@ impl SummonSettingsModel {
                 } else {
                     mods.trim()
                 };
-                let action = index_to_action(r.action.selected());
-                let mask = tag_index_to_mask(r.tag.selected());
-                Some(Bind::new_tag(mods, &key, action, mask))
+                let workspace = r.workspace.selected().saturating_add(1);
+                Some(Bind::new_workspace(mods, &key, workspace))
             })
             .collect();
 
         let mut all = load_binds();
-        all.retain(|b| !b.is_summon() && !b.is_simple_tag_key());
+        all.retain(|b| !b.is_summon() && !b.is_simple_workspace_key());
         all.extend(summons);
-        all.extend(tags);
+        all.extend(workspaces);
         persist(&all);
-    }
-}
-
-// ── Conversions between the friendly Tag dropdown and the raw mask ──────────
-fn tag_index_to_mask(i: u32) -> u32 {
-    if i >= 9 { u32::MAX } else { 1 << i }
-}
-fn mask_to_tag_index(mask: u32) -> u32 {
-    if mask == u32::MAX {
-        9
-    } else if mask != 0 && mask.is_power_of_two() {
-        mask.trailing_zeros().min(8)
-    } else {
-        0
-    }
-}
-fn index_to_action(i: u32) -> &'static str {
-    if i == 1 { "toggletag" } else { "tag" }
-}
-fn action_to_index(a: &str) -> u32 {
-    if a.eq_ignore_ascii_case("toggletag") {
-        1
-    } else {
-        0
     }
 }
 
@@ -452,42 +420,31 @@ fn build_row(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn build_tag_row(
+fn build_workspace_row(
     list: &gtk::Box,
-    rows: &Rc<RefCell<Vec<TagRow>>>,
+    rows: &Rc<RefCell<Vec<WorkspaceRow>>>,
     sender: &ComponentSender<SummonSettingsModel>,
     mods: &str,
     key: &str,
-    action: &str,
     mask: u32,
-) -> TagRow {
+) -> WorkspaceRow {
     let container = gtk::Box::new(gtk::Orientation::Horizontal, 8);
 
     let mods_e = persisting_entry(mods, "super+shift", 110, false, sender);
     let key_e = persisting_entry(key, "1", 60, false, sender);
 
-    let action_dd = gtk::DropDown::from_strings(&ACTION_CHOICES);
-    action_dd.set_selected(action_to_index(action));
-    action_dd.set_hexpand(true);
-    action_dd.set_valign(gtk::Align::Center);
+    let workspace_dd = gtk::DropDown::from_strings(&WORKSPACE_CHOICES);
+    workspace_dd.set_selected(workspace_mask_to_index(mask));
+    workspace_dd.set_hexpand(true);
+    workspace_dd.set_valign(gtk::Align::Center);
     {
         let s = sender.clone();
-        action_dd.connect_selected_notify(move |_| s.input(SummonSettingsInput::RequestPersist));
-    }
-
-    let tag_dd = gtk::DropDown::from_strings(&TAG_CHOICES);
-    tag_dd.set_selected(mask_to_tag_index(mask));
-    tag_dd.set_hexpand(true);
-    tag_dd.set_valign(gtk::Align::Center);
-    {
-        let s = sender.clone();
-        tag_dd.connect_selected_notify(move |_| s.input(SummonSettingsInput::RequestPersist));
+        workspace_dd.connect_selected_notify(move |_| s.input(SummonSettingsInput::RequestPersist));
     }
 
     container.append(&mods_e);
     container.append(&key_e);
-    container.append(&action_dd);
-    container.append(&tag_dd);
+    container.append(&workspace_dd);
 
     let rows_c = rows.clone();
     let container_c = container.clone();
@@ -496,11 +453,18 @@ fn build_tag_row(
     });
     container.append(&del);
 
-    TagRow {
+    WorkspaceRow {
         mods: mods_e,
         key: key_e,
-        action: action_dd,
-        tag: tag_dd,
+        workspace: workspace_dd,
         container,
+    }
+}
+
+fn workspace_mask_to_index(mask: u32) -> u32 {
+    if mask != 0 && mask.is_power_of_two() {
+        mask.trailing_zeros().min(8)
+    } else {
+        0
     }
 }

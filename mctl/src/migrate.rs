@@ -3,10 +3,9 @@
 //! `mctl migrate` reads a Hyprland or Sway/i3 config file and
 //! emits an equivalent mandir `config.conf` to stdout (or
 //! `--output PATH`). Niri's KDL config is intentionally
-//! out-of-scope: niri's design (workspaces + scrolling columns,
-//! no tags, no per-tag layouts) doesn't map cleanly onto
-//! mandir's tag-based model — a translator would invent a
-//! semantics niri users wouldn't expect.
+//! out-of-scope: niri's scrolling workspaces don't map cleanly
+//! onto mandir's fixed exclusive-workspace model — a translator
+//! would invent semantics niri users wouldn't expect.
 //!
 //! Scope is deliberately narrow: **keybinds + spawn lines**.
 //! The most valuable part of any compositor config to carry
@@ -358,8 +357,8 @@ fn map_action(
     // sway `workspace N` / `workspace number N`.
     if action == "workspace" {
         let num = arg.trim_start_matches("number").trim();
-        if let Some(mask) = workspace_to_tag_mask(num) {
-            return Some(("view".to_string(), mask.to_string()));
+        if let Some(mask) = workspace_to_mask(num) {
+            return Some(("workspace_view".to_string(), mask.to_string()));
         }
     }
     // Move container/window to workspace.
@@ -374,9 +373,9 @@ fn map_action(
         // chain when the format has optional words like
         // "number" between the verb and the digit.
         if let Some(last) = arg.split_whitespace().last()
-            && let Some(mask) = workspace_to_tag_mask(last)
+            && let Some(mask) = workspace_to_mask(last)
         {
-            return Some(("tag".to_string(), mask.to_string()));
+            return Some(("move_to_workspace".to_string(), mask.to_string()));
         }
     }
     if action == "togglesplit" || action == "toggle-split" {
@@ -406,7 +405,7 @@ fn focus_direction(arg: &str) -> Option<&'static str> {
     }
 }
 
-fn workspace_to_tag_mask(s: &str) -> Option<u32> {
+fn workspace_to_mask(s: &str) -> Option<u32> {
     let s = s.trim();
     let n: u32 = s.parse().ok()?;
     if !(1..=32).contains(&n) {
@@ -479,7 +478,11 @@ mod tests {
             "{}",
             r.output
         );
-        assert!(r.output.contains("bind = super,1,view,1"), "{}", r.output);
+        assert!(
+            r.output.contains("bind = super,1,workspace_view,1"),
+            "{}",
+            r.output
+        );
         assert!(
             r.warnings.is_empty(),
             "unexpected warnings: {:?}",
@@ -488,12 +491,13 @@ mod tests {
     }
 
     #[test]
-    fn hyprland_movetoworkspace_becomes_tag() {
+    fn hyprland_movetoworkspace_becomes_workspace_move() {
         let src = "bind = SUPER+SHIFT, 5, movetoworkspace, 5\n";
         let r = migrate_str(SourceFormat::Hyprland, src);
         // workspace 5 → 1 << 4 = 16.
         assert!(
-            r.output.contains("bind = super+shift,5,tag,16"),
+            r.output
+                .contains("bind = super+shift,5,move_to_workspace,16"),
             "{}",
             r.output
         );
@@ -551,7 +555,11 @@ mod tests {
             "{}",
             r.output
         );
-        assert!(r.output.contains("bind = super,1,view,1"), "{}", r.output);
+        assert!(
+            r.output.contains("bind = super,1,workspace_view,1"),
+            "{}",
+            r.output
+        );
     }
 
     #[test]
@@ -560,7 +568,8 @@ mod tests {
         let r = migrate_str(SourceFormat::Sway, src);
         // workspace 3 → 1 << 2 = 4.
         assert!(
-            r.output.contains("bind = super+shift,3,tag,4"),
+            r.output
+                .contains("bind = super+shift,3,move_to_workspace,4"),
             "{}",
             r.output
         );
@@ -600,10 +609,10 @@ mod tests {
 
     #[test]
     fn workspace_mask_arithmetic() {
-        assert_eq!(workspace_to_tag_mask("1"), Some(1));
-        assert_eq!(workspace_to_tag_mask("9"), Some(256));
-        assert_eq!(workspace_to_tag_mask("0"), None);
-        assert_eq!(workspace_to_tag_mask("33"), None);
-        assert_eq!(workspace_to_tag_mask("abc"), None);
+        assert_eq!(workspace_to_mask("1"), Some(1));
+        assert_eq!(workspace_to_mask("9"), Some(256));
+        assert_eq!(workspace_to_mask("0"), None);
+        assert_eq!(workspace_to_mask("33"), None);
+        assert_eq!(workspace_to_mask("abc"), None);
     }
 }

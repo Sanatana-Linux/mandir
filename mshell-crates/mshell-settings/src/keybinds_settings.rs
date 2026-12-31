@@ -272,41 +272,37 @@ impl Bind {
         true
     }
 
-    // ── Tag-key helpers (move / toggle the focused window's tags) ─────
+    // ── Workspace assignment helpers ──────────────────────────────────
     pub(crate) fn action_str(&self) -> &str {
         self.action.trim()
     }
 
-    /// `tag` / `toggletag` — moves or toggles the focused window's tag set.
-    pub(crate) fn is_tag_key(&self) -> bool {
-        let a = self.action.to_ascii_lowercase();
-        a == "tag" || a == "toggletag"
+    pub(crate) fn is_workspace_key(&self) -> bool {
+        matches!(
+            self.action.to_ascii_lowercase().as_str(),
+            "move_to_workspace" | "tag" | "toggletag"
+        )
     }
 
-    /// The raw tag bitmask argument (`tag,16` → 16). Binds carry a raw
-    /// mask, not a 1-based index.
-    pub(crate) fn tag_mask(&self) -> u32 {
+    /// The raw workspace mask argument (`move_to_workspace,16` → 16).
+    pub(crate) fn workspace_mask(&self) -> u32 {
         self.args.trim().parse().unwrap_or(0)
     }
 
-    /// A tag-key the friendly Tags page can represent: a single tag bit or
-    /// the all-tags mask. Multi-bit masks (e.g. `tag,6`) are left to the
-    /// raw keybinds editor and preserved untouched.
-    pub(crate) fn is_simple_tag_key(&self) -> bool {
-        if !self.is_tag_key() {
+    /// A workspace move the friendly page can represent.
+    pub(crate) fn is_simple_workspace_key(&self) -> bool {
+        if !self.is_workspace_key() {
             return false;
         }
-        let m = self.tag_mask();
-        m == u32::MAX || (m != 0 && m.is_power_of_two())
+        let m = self.workspace_mask();
+        m != 0 && m.is_power_of_two()
     }
 
-    /// Build a `tag` / `toggletag` bind. `action` is `"tag"` or
-    /// `"toggletag"`; `mask` is the raw tag bitmask.
-    pub(crate) fn new_tag(mods: &str, key: &str, action: &str, mask: u32) -> Bind {
+    pub(crate) fn new_workspace(mods: &str, key: &str, workspace: u32) -> Bind {
         let mut b = Bind {
             key: key.trim().to_string(),
-            action: action.trim().to_string(),
-            args: mask.to_string(),
+            action: "move_to_workspace".to_string(),
+            args: (1u32 << workspace.saturating_sub(1).min(31)).to_string(),
             ..Default::default()
         };
         b.set_mods(mods);
@@ -1790,25 +1786,29 @@ env = FOO,bar
     }
 
     #[test]
-    fn tag_key_helpers() {
-        let mv = Bind::new_tag("super+shift", "5", "tag", 16);
-        assert!(mv.is_tag_key() && mv.is_simple_tag_key());
-        assert_eq!(mv.action_str(), "tag");
-        assert_eq!(mv.tag_mask(), 16);
+    fn workspace_key_helpers() {
+        let mv = Bind::new_workspace("super+shift", "5", 5);
+        assert!(mv.is_workspace_key() && mv.is_simple_workspace_key());
+        assert_eq!(mv.action_str(), "move_to_workspace");
+        assert_eq!(mv.workspace_mask(), 16);
         assert!(mv.m_super && mv.m_shift);
-        assert!(mv.to_line().contains("super+shift,5,tag,16"));
+        assert!(mv.to_line().contains("super+shift,5,move_to_workspace,16"));
 
-        // The all-tags mask is still "simple".
-        let all = Bind::new_tag("super", "0", "tag", u32::MAX);
-        assert!(all.is_simple_tag_key());
-
-        // A multi-bit mask (tags 2+3) is a tag key but NOT simple — the Tags
-        // page leaves it to the raw editor, untouched.
+        let all = Bind {
+            action: "move_to_workspace".into(),
+            args: u32::MAX.to_string(),
+            ..Default::default()
+        };
+        assert!(!all.is_simple_workspace_key());
         let multi = parse_bind_line("bind = super,x,tag,6").unwrap();
-        assert!(multi.is_tag_key() && !multi.is_simple_tag_key());
+        assert!(multi.is_workspace_key() && !multi.is_simple_workspace_key());
 
-        let tog = Bind::new_tag("super", "1", "toggletag", 1);
-        assert!(tog.is_tag_key() && tog.is_simple_tag_key());
+        let tog = Bind {
+            action: "toggletag".into(),
+            args: "1".into(),
+            ..Default::default()
+        };
+        assert!(tog.is_workspace_key() && tog.is_simple_workspace_key());
         assert_eq!(tog.action_str(), "toggletag");
     }
 

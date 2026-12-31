@@ -11,7 +11,7 @@ pub use mandir_config::actions::*;
 
 /// Every group, in the order `mctl actions` and the docs list them.
 pub const GROUPS: [Group; 8] = [
-    Group::Tag,
+    Group::Workspace,
     Group::Focus,
     Group::Layout,
     Group::Scroller,

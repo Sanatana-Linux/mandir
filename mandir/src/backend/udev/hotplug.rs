@@ -476,7 +476,6 @@ fn migrate_clients_off_output(state: &mut MandirState, removed: &Output) {
         return;
     };
 
-    let target_tagset = state.monitors[target_idx].current_tagset();
     let target_name = state.monitors[target_idx].name.clone();
 
     let target_after = if target_idx > removed_idx {
@@ -489,9 +488,6 @@ fn migrate_clients_off_output(state: &mut MandirState, removed: &Output) {
     for client in state.clients.iter_mut() {
         if client.monitor == removed_idx {
             client.monitor = target_after;
-            if client.tags & target_tagset == 0 {
-                client.tags |= target_tagset;
-            }
             migrated += 1;
         } else if client.monitor > removed_idx {
             client.monitor -= 1;

@@ -116,7 +116,7 @@ impl<T: Clone + Send + Sync + 'static> Reactive<T> {
     /// any widget that spawns after the sync poll's first apply would
     /// never see a notification and would render empty until some
     /// later membership change — which doesn't happen — so the user
-    /// would see an empty tag row until they opened a window
+    /// would see an empty workspace row until they opened a window
     /// (the first window mapping eventually flips workspace `windows`
     /// counts, but only via per-tag Reactive sets, not the outer
     /// `workspaces` vec). Snapshot-on-subscribe makes that race
@@ -310,7 +310,7 @@ pub struct Workspace {
     pub tiled_layout: Reactive<String>,
     /// A visible (not minimized) window on the tag asks for attention.
     pub urgent: Reactive<bool>,
-    /// The tag's windows as a proportional map (MandirTags `minimap`).
+    /// The tag's windows as a proportional map (WorkspaceSwitcher `minimap`).
     pub minimap: Reactive<crate::minimap::TagMinimap>,
 }
 
@@ -526,14 +526,14 @@ pub struct MandirService {
     /// them as restore chips.
     pub minimized: Reactive<Vec<crate::indicators::MinimizedChip>>,
     /// The windows on the focused output's active tag (visible ones, in
-    /// client order). The tag row's optional app icons read this.
+    /// client order). The workspace row's optional app icons read this.
     pub active_tag_windows: Reactive<Vec<crate::indicators::TagWindow>>,
     /// Which tags hold visible windows / an urgent one, as bit masks (bit
-    /// `n - 1` = tag `n`), change-only: the MandirTags display modes.
+    /// `n - 1` = tag `n`), change-only: the WorkspaceSwitcher display modes.
     pub tag_masks: Reactive<crate::indicators::TagMasks>,
     /// Per-output tag state (active / occupied / urgent masks, per-tag
     /// window counts + minimaps, active-tag windows), keyed by output name.
-    /// Each monitor's bar tag row reads its own entry so every monitor
+    /// Each monitor's bar workspace row reads its own entry so every monitor
     /// shows and switches its own tagset independently.
     pub monitor_tags: Reactive<std::collections::BTreeMap<String, crate::indicators::MonitorTags>>,
     /// The focused output's tiling layout. `None` until the first
@@ -558,7 +558,7 @@ pub struct MandirService {
     /// pattern (`hyprland.events()` consumers). `sync::apply`
     /// computes the diff between two state.json snapshots and
     /// pushes synthetic Hyprland-shaped events here so the
-    /// mandir_dock / mandir_tags / mandir_layout watchers light up
+    /// mandir_dock / workspace_switcher / mandir_layout watchers light up
     /// the same way they do on Hyprland (where wayle-hyprland
     /// surfaces real IPC events). Without this channel the
     /// widgets sit on `events.next().await` forever — the bar
@@ -700,7 +700,7 @@ impl MandirService {
     /// Resolves the active monitor via [`active_monitor_name`]
     /// (which prefers the focused client's monitor over the
     /// top-level `active_output` field) and then looks up the
-    /// workspace whose `active_tag_mask` is currently set on that
+    /// workspace whose active-workspace mask is currently set on that
     /// output.
     pub async fn active_workspace(&self) -> Option<Arc<Workspace>> {
         let name = self.active_monitor_name().await?;
@@ -725,7 +725,7 @@ impl MandirService {
         let ws_id = {
             let state = state_json::read()?;
             let out = state.outputs.iter().find(|o| o.name == name)?;
-            state_json::lowest_tag(out.active_tag_mask) as i64
+            state_json::lowest_tag(out.workspace_masks().0) as i64
         };
         self.workspaces
             .get()

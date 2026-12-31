@@ -232,6 +232,9 @@ impl MandirState {
                         "refresh_mhz": refresh,
                     },
                     "layout_idx": mon.pertag.ltidxs[mon.pertag.curtag] as u32,
+                    "active_workspace_mask": active_tag,
+                    "occupied_workspace_mask": occupied_mask[i],
+                    // Legacy field names remain for clients during the wire-schema transition.
                     "active_tag_mask": active_tag,
                     "prev_tag_mask": prev_tag,
                     "occupied_tag_mask": occupied_mask[i],
@@ -295,6 +298,8 @@ impl MandirState {
                     "idx": idx,
                     "monitor": mon_name,
                     "monitor_idx": c.monitor,
+                    "workspace": c.tags,
+                    // Legacy state-file key retained for rolling-upgrade compatibility.
                     "tags": c.tags,
                     "app_id": c.app_id,
                     "title": c.title,
@@ -392,6 +397,13 @@ impl MandirState {
             // re-logged into it yet". Absent on mandir builds predating
             // this field → doctor degrades to a soft warning.
             "mandir_version": env!("CARGO_PKG_VERSION"),
+            "workspace_count": MAX_TAGS,
+            "active_workspace_mask": self
+                .monitors
+                .first()
+                .map(|mon| mon.current_tagset())
+                .unwrap_or(1),
+            // Legacy state-file key retained for rolling-upgrade compatibility.
             "tag_count": MAX_TAGS,
             "active_output": active_output,
             "focused_idx": focused_idx,

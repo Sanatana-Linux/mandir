@@ -160,21 +160,21 @@ Touch all four or the knob silently no-ops / fails validation:
 
 ## 6. Precedence & live-apply rules
 
-- **Per-tag tiling layout precedence: `taglayout` > `tagrule layout_name` >
-  `default_layout`.** Enforced in `apply_tag_rules_to_monitor` (skip a tag's
+- **Per-workspace tiling layout precedence: `taglayout` > `workspacerule layout_name` >
+  `default_layout`.** Enforced in `apply_tag_rules_to_monitor` (skip a workspace's
   rule layout when it has a `taglayout`) + `reload_config` (seed taglayouts,
-  then apply `default_layout` to tags with neither an override nor a live
+  then apply `default_layout` to workspaces with neither an override nor a live
   user-picked layout). A manual `setlayout` sets `user_picked_layout` and is
   never clobbered. `floating` is a valid value for `taglayout` /
-  `tagrule layout_name` / `default_layout` — it routes through
+  `workspacerule layout_name` / `default_layout` — it routes through
   `LayoutId::from_name` like any other, but bypasses the tiler entirely: the
-  compositor auto-floats the tag's windows and cascades their placement, and
-  re-tiles them when the tag switches back to a tiling layout (issue #1).
+  compositor auto-floats the workspace's windows and cascades their placement, and
+  re-tiles them when the workspace switches back to a tiling layout (issue #1).
 - **If a setting should take effect on `mctl reload`, re-apply it in
   `reload_config`** — seeding only at output/Pertag creation means it lands at
   the next start, not on reload (the bug behind "Apply does nothing").
 - **Before adding a knob, check for an existing mechanism on the same axis.**
-  Two ways to set one thing (e.g. `tagrule layout_name` vs `taglayout`, or the
+  Two ways to set one thing (e.g. `workspacerule layout_name` vs legacy `taglayout`, or the
   reverted menu min/max vs auto) need an explicit
   precedence or they fight. Define it up front.
 
@@ -214,7 +214,7 @@ Rules:
   blocks, managed fragments). Live state (`game_mode.active`) too.
 - **Tag each row with the setting it edits** so it can be highlighted:
   `set_widget_name: "setting:/toasts/battery"` (shell) or
-  `"setting:conf:borderpx"` (compositor). A test checks every tag against
+  `"setting:conf:borderpx"` (compositor). A test checks every workspace against
   the page's generated scope.
 - Defaults on a compositor key **comments the line out** in `config.conf`
   (never deletes it — §2, it may be a dotfiles symlink) and runs

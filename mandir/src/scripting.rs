@@ -175,6 +175,7 @@ fn build_engine() -> Engine {
         }
     });
 
+    engine.register_fn("workspace", tag_mask_for);
     engine.register_fn("tag", tag_mask_for);
 
     // ── Read-only state introspection ───────────────────────────────────
@@ -195,8 +196,35 @@ fn build_engine() -> Engine {
         })
         .unwrap_or(0)
     });
+    engine.register_fn("current_workspace", || -> rhai::INT {
+        with_state(|state| {
+            let mon = state.focused_monitor();
+            let mask = state
+                .monitors
+                .get(mon)
+                .map(|m| m.current_tagset())
+                .unwrap_or(0);
+            if mask == 0 {
+                0
+            } else {
+                (mask.trailing_zeros() as rhai::INT) + 1
+            }
+        })
+        .unwrap_or(0)
+    });
 
     engine.register_fn("current_tagmask", || -> rhai::INT {
+        with_state(|state| {
+            let mon = state.focused_monitor();
+            state
+                .monitors
+                .get(mon)
+                .map(|m| m.current_tagset() as rhai::INT)
+                .unwrap_or(0)
+        })
+        .unwrap_or(0)
+    });
+    engine.register_fn("current_workspacemask", || -> rhai::INT {
         with_state(|state| {
             let mon = state.focused_monitor();
             state
@@ -271,6 +299,9 @@ fn build_engine() -> Engine {
     engine.register_fn("on_tag_switch", |handler: FnPtr| {
         register_hook(HookKind::TagSwitch, handler);
     });
+    engine.register_fn("on_workspace_switch", |handler: FnPtr| {
+        register_hook(HookKind::TagSwitch, handler);
+    });
     engine.register_fn("on_window_open", |handler: FnPtr| {
         register_hook(HookKind::WindowOpen, handler);
     });
@@ -284,8 +315,8 @@ fn build_engine() -> Engine {
     engine
 }
 
-/// Rhai `tag(n)`: the mask for 1-based tag `n`, or 0 (with a warning) when
-/// `n` isn't one of mandir's `MAX_TAGS` tags. Tag actions ignore a 0 mask.
+/// Rhai `workspace(n)` (and legacy `tag(n)`): the mask for 1-based workspace
+/// `n`, or 0 (with a warning) when it isn't in range. Workspace actions ignore 0.
 fn tag_mask_for(n: rhai::INT) -> rhai::INT {
     if (1..=crate::MAX_TAGS as rhai::INT).contains(&n) {
         1 << (n - 1)

@@ -76,12 +76,18 @@ fn main() -> Result<()> {
         // They read whatever mandir last wrote out.
         Command::Clients {
             json,
-            tag,
+            workspace,
             monitor,
             app_id,
             wide,
         } => {
-            return cmd_clients(*json, *tag, monitor.as_deref(), app_id.as_deref(), *wide);
+            return cmd_clients(
+                *json,
+                *workspace,
+                monitor.as_deref(),
+                app_id.as_deref(),
+                *wide,
+            );
         }
         Command::Outputs { json, scales } => {
             return cmd_outputs(*json, *scales);
@@ -237,15 +243,15 @@ fn main() -> Result<()> {
             // Skip the IPC roundtrip — this command is offline.
             return Ok(());
         }
-        Command::Tags { mask, toggle } => {
+        Command::Workspace { mask, toggle } => {
             send_dispatch(
-                "settagset",
+                "set_workspace",
                 &[&mask.to_string(), if toggle != 0 { "1" } else { "0" }],
             )?;
         }
-        Command::ClientTags { and_mask, xor_mask } => {
+        Command::ClientWorkspace { and_mask, xor_mask } => {
             send_dispatch(
-                "setclienttags",
+                "set_client_workspace",
                 &[&and_mask.to_string(), &xor_mask.to_string()],
             )?;
         }

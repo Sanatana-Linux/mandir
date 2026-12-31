@@ -144,12 +144,12 @@ fn render(root: &gtk::Box, chips: &[ScratchpadChip], minimized: &[MinimizedChip]
         // The tag pill's classes, so a chip reads exactly like a tag:
         // occupied tint always (a scratchpad is never empty), the filled
         // accent capsule while it is on screen.
-        let mut classes = vec!["mandir-tag", "tag-has-windows", "scratchpad-chip"];
+        let mut classes = vec!["workspace-pill", "workspace-has-windows", "scratchpad-chip"];
         if chip.shown {
-            classes.push("tag-active");
+            classes.push("workspace-active");
         }
         let label = gtk::Label::new(Some(&chip_label(&chip.app_id, &chip.title)));
-        label.add_css_class("mandir-tag-label");
+        label.add_css_class("workspace-pill-label");
         label.set_halign(gtk::Align::Center);
         label.set_valign(gtk::Align::Center);
         let button = gtk::Button::new();
@@ -182,11 +182,11 @@ fn render_minimized(root: &gtk::Box, minimized: &[MinimizedChip]) {
     for window in minimized {
         // The empty-tag tier (dim label, no accent): hidden, not gone.
         let label = gtk::Label::new(Some(&chip_label(&window.app_id, &window.title)));
-        label.add_css_class("mandir-tag-label");
+        label.add_css_class("workspace-pill-label");
         label.set_halign(gtk::Align::Center);
         label.set_valign(gtk::Align::Center);
         let button = gtk::Button::new();
-        button.set_css_classes(&["mandir-tag", "minimized-chip"]);
+        button.set_css_classes(&["workspace-pill", "minimized-chip"]);
         button.set_child(Some(&label));
         let what = if window.app_id.is_empty() {
             window.title.as_str()
@@ -206,9 +206,9 @@ fn render_minimized(root: &gtk::Box, minimized: &[MinimizedChip]) {
     }
     if minimized.len() >= 2 {
         let icon = gtk::Image::from_icon_name("view-restore-symbolic");
-        icon.add_css_class("mandir-tag-window-icon");
+        icon.add_css_class("workspace-pill-window-icon");
         let button = gtk::Button::new();
-        button.set_css_classes(&["mandir-tag", "minimized-restore-all"]);
+        button.set_css_classes(&["workspace-pill", "minimized-restore-all"]);
         button.set_child(Some(&icon));
         button.set_tooltip_text(Some(&format!(
             "{} minimized windows\n\nClick: restore all",

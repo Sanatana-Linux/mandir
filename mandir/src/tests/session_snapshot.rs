@@ -122,6 +122,33 @@ fn an_active_tagset_with_no_real_tag_keeps_the_live_one() {
 }
 
 #[test]
+fn restore_normalizes_different_saved_workspace_selections_globally() {
+    let mut fx = fixture();
+    fx.add_output("DP-2", (1920, 1080));
+    let mut second = monitor(0, [1 << 4, 1 << 2], 5, 3);
+    second.name = "DP-2".into();
+    let snap = SessionSnapshot {
+        version: CURRENT_VERSION,
+        captured_at: "x".into(),
+        monitors: vec![monitor(0, [1 << 1, 1 << 3], 2, 4), second],
+        scratchpads: vec![],
+        windows: vec![],
+    };
+
+    apply_to_state(&mut fx.server.state, &snap);
+
+    let selected = fx.server.state.monitors[fx.server.state.focused_monitor()].current_tagset();
+    assert_ne!(selected, 0);
+    assert!(
+        fx.server
+            .state
+            .monitors
+            .iter()
+            .all(|monitor| monitor.current_tagset() == selected)
+    );
+}
+
+#[test]
 fn non_finite_and_out_of_range_mfacts_are_sanitised() {
     let mut fx = fixture();
     let live = fx.server.state.monitors[0].pertag.mfacts.clone();

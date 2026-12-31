@@ -7,16 +7,16 @@ For the design rationale (why Rhai over Lua, the recursion-guard pattern, phase 
 ## Init script
 
 ```rhai
-// Auto-tag Spotify into tag 8
+// Assign Spotify to workspace 8
 on_window_open(|| {
     if focused_appid() == "spotify" {
-        dispatch("tagview", [tag(8)]);
+        dispatch("move_to_workspace_and_view", [workspace(8)]);
     }
 });
 
-// Tell the bar when entering tag 9
-on_tag_switch(|| {
-    if current_tag() == 9 {
+// Tell the bar when entering workspace 9
+on_workspace_switch(|| {
+    if current_workspace() == 9 {
         spawn("pkill -SIGUSR1 waybar");
     }
 });
@@ -38,7 +38,7 @@ dispatch("action_name");                    // zero-arg
 dispatch("action_name", [arg1, arg2]);      // with args (mirrors `bind = ...`)
 
 spawn("kitty");                             // shell-style spawn helper
-tag(n);                                     // tag bitmask helper — tag(3) == 4; 0 outside 1..=9
+workspace(n);                               // workspace mask helper — workspace(3) == 4
 ```
 
 Anything in `mctl actions` is callable. `mctl actions --verbose` enumerates every action with example arg shapes.
@@ -46,8 +46,8 @@ Anything in `mctl actions` is callable. `mctl actions --verbose` enumerates ever
 ### Read-only state
 
 ```rhai
-current_tag()              // active tag index (1..=9 for typical configs)
-current_tagmask()          // bitmask form
+current_workspace()        // globally active workspace index (1..=9 for typical configs)
+current_workspacemask()    // bitmask form
 focused_appid()            // String, "" if nothing focused
 focused_title()
 focused_monitor_name()
@@ -63,7 +63,7 @@ Each hook fires from a well-defined event site; the body runs synchronously on t
 | Hook | Fires from | Args |
 |---|---|---|
 | `on_focus_change(fn())` | `focus_surface`, post-IPC-broadcast, gated on `prev != new` | none |
-| `on_tag_switch(fn())` | `view_tag`, after arrange + IPC | none |
+| `on_workspace_switch(fn())` | global workspace switch, after arrange + IPC (`on_tag_switch` is a compatibility alias) | none |
 | `on_window_open(fn())` | `finalize_initial_map`, after window-rules + focus | none |
 | `on_window_close(fn())` | after the client is gone, focus has shifted, arrange has run | `(app_id: String, title: String)` |
 
@@ -97,7 +97,7 @@ Each plugin's `init.rhai` runs against the same engine `init.rhai` uses — so p
 ```toml
 name        = "auto-monocle"
 version     = "0.1.0"
-description = "Switch to monocle layout when only one window is on the focused tag."
+description = "Switch to monocle layout when only one window is on the focused workspace."
 enabled     = true
 ```
 
@@ -114,33 +114,31 @@ mctl plugin enable  auto-monocle
 ### Example: `app-workspaces`
 
 A complete, copy-pasteable plugin — when a chosen app opens, move its window
-to a fixed "home" tag, so your media / chat windows always land in the same
+to a fixed "home" workspace, so your media / chat windows always land in the same
 place. Two files in `~/.config/mandir/plugins/app-workspaces/`:
 
 ```toml title="plugin.toml"
 name        = "app-workspaces"
 version     = "1.0.0"
-description = "Send chosen apps to their home tag when they open"
+description = "Send chosen apps to their home workspace when they open"
 enabled     = true
 ```
 
 ```rhai title="init.rhai"
-// Edit the table (app-id → tag). Find an app's id with `mctl clients`.
-// Set a tag to 0 to leave that app where it is.
-fn home_tag(app) {
-    if app == "Spotify"  { return 8; }   // music   → tag 8
-    if app == "ferdium"  { return 9; }   // chats   → tag 9
-    if app == "webcord"  { return 5; }   // Discord → tag 5
+// Edit the table (app-id → workspace). Find an app's id with `mctl clients`.
+// Set a workspace to 0 to leave that app where it is.
+fn home_workspace(app) {
+    if app == "Spotify"  { return 8; }   // music   → workspace 8
+    if app == "ferdium"  { return 9; }   // chats   → workspace 9
+    if app == "webcord"  { return 5; }   // Discord → workspace 5
     return 0;
 }
 
 on_window_open(|| {
-    let t = home_tag(focused_appid());
-    if t > 0 {
-        // Moves the just-opened window to tag `t` (you stay put). Add the
-        // `view` line if you'd rather FOLLOW it to its home tag.
-        dispatch("tag", [tag(t)]);
-        // dispatch("view", [tag(t)]);
+    let ws = home_workspace(focused_appid());
+    if ws > 0 {
+        // Moves the just-opened window to workspace `ws` (you stay put).
+        dispatch("move_to_workspace", [workspace(ws)]);
     }
 });
 ```

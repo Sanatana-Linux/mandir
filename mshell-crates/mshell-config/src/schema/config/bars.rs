@@ -90,7 +90,7 @@ impl Default for Bars {
                     BarWidget::MandirLayoutSwitcher,
                 ],
                 // Workspace indicator + taskbar in one centred row (awesome's
-                // taglist with clients), replacing the dock and the tag pills.
+                // workspace list with clients), replacing the dock and workspace pills.
                 center_widgets: vec![BarWidget::Taskbar],
                 // The tray component hides itself while it has no items, so
                 // the clock stays unobstructed unless a legacy tray applet exists.
@@ -129,9 +129,11 @@ pub struct BarWidgets {
     pub hidden_bars: Vec<HiddenBarConfig>,
     /// Catwalk — the CPU-reactive animated cat pill.
     pub catwalk: CatwalkConfig,
-    /// Mandir Tags — the tag row's optional extras.
+    /// Workspace switcher presentation. `mandir_tags` remains a deserialization
+    /// alias for existing user profiles.
     #[serde(default)]
-    pub mandir_tags: MandirTagsConfig,
+    #[serde(alias = "mandir_tags")]
+    pub workspace_switcher: WorkspaceSwitcherConfig,
     /// Wallpaper pill — what each mouse button does.
     #[serde(default)]
     pub wallpaper: WallpaperBarWidget,
@@ -304,40 +306,40 @@ pub struct UfwBarWidget {
     pub show_count: bool,
 }
 
-/// Settings for the [`crate::schema::bar_widgets::BarWidget::MandirTags`]
-/// tag row. The display mode, glyphs and accents port the lunar-workspaces
+/// Settings for the [`crate::schema::bar_widgets::BarWidget::WorkspaceSwitcher`]
+/// workspace row. The display mode, glyphs and accents port the lunar-workspaces
 /// plugin's options, `minimap` the niri-workspace-preview plugin's map.
 /// Every default keeps the plain 1–9 digit row.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, Patch, JsonSchema)]
 #[serde(default)]
-pub struct MandirTagsConfig {
-    /// Show the active tag's windows as clickable app icons after the tag
+pub struct WorkspaceSwitcherConfig {
+    /// Show the active workspace's windows as clickable app icons after the workspace
     /// pills (click focuses that window). Off by default: the row stays
-    /// the plain 1–9 tags.
+    /// the plain 1–9 workspace row.
     pub window_icons: bool,
-    /// Which tags get a pill.
-    pub display: MandirTagsDisplay,
-    /// Text / emoji for a tag in each state (e.g. 🌕 🌟 🌗 🌙). Empty
-    /// shows the tag number.
+    /// Which workspaces get a pill.
+    pub display: WorkspaceSwitcherDisplay,
+    /// Text / emoji for a workspace in each state (e.g. 🌕 🌟 🌗 🌙). Empty
+    /// shows the workspace number.
     pub glyph_focused: String,
     pub glyph_urgent: String,
     pub glyph_occupied: String,
     pub glyph_empty: String,
     /// Theme colour of each state: the capsule fill of a focused / urgent
-    /// tag, the digit (glyph) tint of an occupied one.
+    /// workspace, the digit (glyph) tint of an occupied one.
     pub accent_focused: TagAccent,
     pub accent_urgent: TagAccent,
     pub accent_occupied: TagAccent,
-    /// Draw each occupied tag as a tiny proportional map of its windows
+    /// Draw each occupied workspace as a tiny proportional map of its windows
     /// instead of its number / glyph.
     pub minimap: bool,
 }
 
-impl Default for MandirTagsConfig {
+impl Default for WorkspaceSwitcherConfig {
     fn default() -> Self {
         Self {
             window_icons: false,
-            display: MandirTagsDisplay::All,
+            display: WorkspaceSwitcherDisplay::All,
             glyph_focused: String::new(),
             glyph_urgent: String::new(),
             glyph_occupied: String::new(),
@@ -350,25 +352,25 @@ impl Default for MandirTagsConfig {
     }
 }
 
-/// Which tags the MandirTags row shows.
+/// Which workspaces the workspace switcher row shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize, Store, JsonSchema)]
-pub enum MandirTagsDisplay {
-    /// Every tag (today's row).
+pub enum WorkspaceSwitcherDisplay {
+    /// Every workspace.
     #[default]
     All,
-    /// Only the focused, occupied and urgent tags.
+    /// Only the focused, occupied and urgent workspaces.
     ActiveOccupied,
-    /// As `ActiveOccupied`, plus the first empty tag after the last
-    /// occupied one, so there is always a pill to open a new tag on.
+    /// As `ActiveOccupied`, plus the first empty workspace after the last
+    /// occupied one, so there is always a pill to switch to.
     OccupiedPlusNext,
 }
 
-impl MandirTagsDisplay {
+impl WorkspaceSwitcherDisplay {
     pub const ALL: [Self; 3] = [Self::All, Self::ActiveOccupied, Self::OccupiedPlusNext];
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::All => "All tags",
+            Self::All => "All workspaces",
             Self::ActiveOccupied => "Focused and occupied",
             Self::OccupiedPlusNext => "Occupied + next empty",
         }
@@ -385,7 +387,7 @@ impl MandirTagsDisplay {
     }
 }
 
-impl PatchField for MandirTagsDisplay {
+impl PatchField for WorkspaceSwitcherDisplay {
     fn patch_field(
         &mut self,
         new: Self,
@@ -400,8 +402,8 @@ impl PatchField for MandirTagsDisplay {
     }
 }
 
-/// A theme colour role for one MandirTags state. Maps to a matugen CSS var
-/// through a `tag-accent-*` class on the pill (`_mandir_tag_bar_widget.scss`).
+/// A theme colour role for one WorkspaceSwitcher state. Maps to a matugen CSS var
+/// through a `tag-accent-*` class on the pill (`_workspace_pill_bar_widget.scss`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, Store, JsonSchema)]
 pub enum TagAccent {
     Primary,
@@ -1153,22 +1155,22 @@ mod agents_config_tests {
 }
 
 #[cfg(test)]
-mod mandir_tags_tests {
+mod workspace_switcher_tests {
     use super::*;
 
     #[test]
-    fn an_old_mandir_tags_block_keeps_todays_row() {
-        let cfg: MandirTagsConfig = yaml_serde::from_str("window_icons: true\n").unwrap();
+    fn an_old_workspace_switcher_block_keeps_todays_row() {
+        let cfg: WorkspaceSwitcherConfig = yaml_serde::from_str("window_icons: true\n").unwrap();
         assert!(cfg.window_icons);
         assert_eq!(
-            MandirTagsConfig {
+            WorkspaceSwitcherConfig {
                 window_icons: false,
                 ..cfg
             },
-            MandirTagsConfig::default()
+            WorkspaceSwitcherConfig::default()
         );
-        let d = MandirTagsConfig::default();
-        assert_eq!(d.display, MandirTagsDisplay::All);
+        let d = WorkspaceSwitcherConfig::default();
+        assert_eq!(d.display, WorkspaceSwitcherDisplay::All);
         assert!(!d.minimap);
         assert!(d.glyph_focused.is_empty() && d.glyph_empty.is_empty());
         assert_eq!(
@@ -1180,25 +1182,28 @@ mod mandir_tags_tests {
     #[test]
     fn the_new_keys_round_trip() {
         let yaml = "display: OccupiedPlusNext\nglyph_focused: \"🌕\"\naccent_urgent: Tertiary\nminimap: true\n";
-        let cfg: MandirTagsConfig = yaml_serde::from_str(yaml).unwrap();
-        assert_eq!(cfg.display, MandirTagsDisplay::OccupiedPlusNext);
+        let cfg: WorkspaceSwitcherConfig = yaml_serde::from_str(yaml).unwrap();
+        assert_eq!(cfg.display, WorkspaceSwitcherDisplay::OccupiedPlusNext);
         assert_eq!(cfg.glyph_focused, "🌕");
         assert_eq!(cfg.accent_urgent, TagAccent::Tertiary);
         assert!(cfg.minimap);
-        let back: MandirTagsConfig =
+        let back: WorkspaceSwitcherConfig =
             yaml_serde::from_str(&yaml_serde::to_string(&cfg).unwrap()).unwrap();
         assert_eq!(back, cfg);
     }
 
     #[test]
     fn dropdown_indices_round_trip() {
-        for m in MandirTagsDisplay::ALL {
-            assert_eq!(MandirTagsDisplay::from_index(m.index()), m);
+        for m in WorkspaceSwitcherDisplay::ALL {
+            assert_eq!(WorkspaceSwitcherDisplay::from_index(m.index()), m);
         }
         for a in TagAccent::ALL {
             assert_eq!(TagAccent::from_index(a.index()), a);
         }
-        assert_eq!(MandirTagsDisplay::from_index(99), MandirTagsDisplay::All);
+        assert_eq!(
+            WorkspaceSwitcherDisplay::from_index(99),
+            WorkspaceSwitcherDisplay::All
+        );
         assert_eq!(TagAccent::from_index(99), TagAccent::Primary);
     }
 }

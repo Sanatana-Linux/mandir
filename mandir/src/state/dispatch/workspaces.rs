@@ -1,5 +1,5 @@
-//! Tag dispatch actions: view/toggle/move tags, relative and carousel
-//! steps, `view_insert`, the edge-scroller pointer focus and the tag
+//! Workspace dispatch actions: select/move workspaces, relative and carousel
+//! steps, `view_insert`, the edge-scroller pointer focus and workspace
 //! departure animation, plus the pure carousel / edge-scroller decision
 //! helpers they share (unit-tested without a compositor).
 

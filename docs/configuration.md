@@ -15,12 +15,12 @@ gappiv            = 12
 focused_opacity   = 1.0
 unfocused_opacity = 0.9
 
-# Tags 1–6 home on DP-3, 7–9 home on eDP-1
-tagrule = id:1, layout_name:scroller, monitor_name:DP-3
-tagrule = id:7, layout_name:scroller, monitor_name:eDP-1
+# Workspaces 1–6 are assigned to DP-3, 7–9 to eDP-1
+workspacerule = id:1, layout_name:scroller, monitor_name:DP-3
+workspacerule = id:7, layout_name:scroller, monitor_name:eDP-1
 
-# Pin Helium to tag 1; float password prompts
-windowrule = tags:1, appid:^Kenp$
+# Assign Helium to workspace 1; float password prompts
+windowrule = workspace:1, appid:^Kenp$
 windowrule = isfloating:1, width:640, height:260, title:^(Authentication Required|Unlock Keyring)$
 
 # Animations — niri-style
@@ -91,14 +91,14 @@ Each value comes from the first of: the key; an `env = XCURSOR_THEME,…` /
 `env = XCURSOR_SIZE,…` line; the `XCURSOR_*` mandir was started with; no theme
 (libXcursor's `default`) and 24 px. A key left empty counts as unset.
 
-## Startup apps on background tags
+## Startup apps on background workspaces
 
-Windows on hidden tags normally receive no frame callbacks until their tag is
+Windows on hidden workspaces normally receive no frame callbacks until their workspace is
 visited. That is intentional compositor throttling, but Electron / CEF apps
 launched from session start scripts can treat this as "backgrounded" and stall
 half-drawn until you switch to their tag.
 
-`warmup_hidden_ms` keeps sending frame callbacks to a freshly mapped hidden-tag
+`warmup_hidden_ms` keeps sending frame callbacks to a freshly mapped hidden-workspace
 window for a short startup window, then returns to strict visible-window
 throttling:
 
@@ -108,7 +108,7 @@ throttling:
 warmup_hidden_ms = 10000
 ```
 
-A window out of sight for 3 seconds (another tag, a hidden scratchpad,
+A window out of sight for 3 seconds (another workspace, a hidden scratchpad,
 minimized, screens off or locked) is told it is *suspended* (xdg_toplevel
 v6), so browsers and players can stop drawing; it is told it is visible again
 as soon as it is shown. Nothing to configure, as in Mutter and niri. If an
@@ -134,12 +134,12 @@ mandir ships **68 layouts**, including orientation variants, floating, and mosai
 | `dwindle` | Dwindle | recursive split (Hyprland default) |
 | `floating` | Floating | classic stacking desktop — windows auto-float with a cascade |
 | `mosaic` | Mosaic | [GNOME's content-aware self-arranging concept](https://blogs.gnome.org/tbernard/2023/07/26/rethinking-window-management/) — windows keep their own size, drag one onto another to swap, overflow moves to an empty tag (or stacks in the corner, see below) |
-| `overview` | Overview | zoom-out of every tag — usually entered via `toggle_overview`, not set directly |
+| `overview` | Overview | zoom-out of visible workspace windows — usually entered via `toggle_overview`, not set directly |
 
 ### Choosing and cycling
 
 ```ini
-default_layout = mstab             # any tag without a tagrule uses this
+default_layout = mstab             # any workspace without a workspacerule uses this
 # The shipped `switch_layout` order starts with mstab, then mstab_right, then
 # visits every other layout.
 # Set a comma-separated list to restrict or reorder that cycle:
@@ -147,12 +147,12 @@ default_layout = mstab             # any tag without a tagrule uses this
 ```
 
 ```ini
-bind = super,       t, setlayout, tile     # set the current tag's layout by name
+bind = super,       t, setlayout, tile     # set the current workspace's layout by name
 bind = super,       e, switch_layout       # cycle through circle_layout
-tagrule = id:9, layout_name:monocle        # pin a layout to a specific tag
+workspacerule = id:9, layout_name:monocle        # pin a layout to a specific workspace
 ```
 
-Per-tag layout precedence: **`taglayout` > `tagrule layout_name` > `default_layout`**. A manual `setlayout` sets the tag's live layout and is never clobbered by a reload.
+Per-tag layout precedence: **`taglayout` > `workspacerule layout_name` > `default_layout`**. A manual `setlayout` sets the workspace's live layout and is never clobbered by a reload.
 
 ### Master / stack tuning
 
@@ -267,8 +267,8 @@ windowrule = isfloating:1, appid:^pavucontrol$
 windowrule = isfloating:1, width:800, height:560, appid:^org\.keepassxc\.KeePassXC$
 
 # Pin browsers to tag 1, audio apps to tag 8
-windowrule = tags:1,   appid:^firefox$
-windowrule = tags:8,   appid:^spotify$     # tags:N is the tag number, not a bitmask
+windowrule = workspace:1, appid:^firefox$
+windowrule = workspace:8, appid:^spotify$  # workspace:N is the workspace number, not a bitmask
 
 # CSD only for one app, server-side everywhere else (default)
 windowrule = allow_csd:1, appid:^firefox$
@@ -288,19 +288,19 @@ windowrule = isnoborder:1, csd:1
 
 `mctl rules --appid X --title Y --verbose` — debug rules **without** running mandir. Match / Reject(reason) per rule.
 
-## Tag rules
+## Workspace rules
 
 ```ini
-# Layout per tag
-tagrule = id:1, layout_name:scroller
-tagrule = id:9, layout_name:monocle
+# Layout per workspace
+workspacerule = id:1, layout_name:scroller
+workspacerule = id:9, layout_name:monocle
 
-# Pin tag to a specific monitor — view N → focus warps to that output
-tagrule = id:1, monitor_name:DP-3
-tagrule = id:7, monitor_name:eDP-1
+# Prefer a monitor for a workspace — window ownership remains unchanged
+workspacerule = id:1, monitor_name:DP-3
+workspacerule = id:7, monitor_name:eDP-1
 
-# Per-tag wallpaper hint (exposed in the IPC `state` topic; the shell reads it on tag-switch)
-tagrule = id:5, wallpaper:/home/kenan/wall/lake.jpg
+# Per-tag wallpaper hint (exposed in the IPC `state` topic; the shell reads it on workspace-switch)
+workspacerule = id:5, wallpaper:/home/kenan/wall/lake.jpg
 ```
 
 ## Layer rules
@@ -465,7 +465,7 @@ gesturebind = MODIFIERS, MOTION, FINGERS, ACTION[, ARG[, ARG…]]
   are its args. Swipes shorter than `swipe_min_threshold` px are ignored.
 
 A typical Niri/Mango-style set — 3 fingers to move *within* a monitor, 4 fingers
-to move *between* tags and monitors:
+to move between workspaces and monitors:
 
 ```ini
 # 3 fingers — horizontal: focus windows; vertical: browser-tab cycle (native
@@ -532,21 +532,21 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `view` | `<MASK>` | Switch to a workspace by bitmask (single workspace). Pressing the same tag twice toggles to the previously active tag when `view_current_to_back = 1` (dwl/mango alt-tab-for-tags pattern). Mask is 1&lt;&lt;(tag-1) → tag 1=1, tag 8=128. |
+| `workspace_view`, `view` | `<MASK>` | Switch both monitors to a workspace by bitmask. Pressing the current workspace again toggles to the previous one when `view_current_to_back = 1`. Mask is 1&lt;&lt;(workspace-1). |
 | `toggleview` | `<MASK>` | Legacy alias of `view`: workspaces are independent, there is no union view. Pressing the currently-viewed workspace bounces back to the previous one. |
-| `viewon`, `view_on`, `view-on` | `<MONITOR> <MASK>` | Switch the named output's workspace by bitmask. Per-monitor `view`: sets the tagset slot on the named output (e.g. `viewon eDP-1 4`) without focusing it first. Used by the shell's per-monitor tag rows. |
-| `tag`, `tagsilent` | `<MASK>` | Move the focused window to a workspace; user stays on the current workspace. dwm/dwl style. Use `tagview` to follow the window to its new tag. |
-| `tagview`, `tag_view`, `tag-view`, `movetagview` | `<MASK>` | Move the focused window AND switch to its workspace (Hyprland follow). |
-| `toggletag` | `<MASK>` | Legacy alias of `tag`: a window has exactly one home workspace. |
-| `tagall` |  | No-op: independent workspaces have no all-workspaces view. |
-| `viewtoleft`, `viewtoleft_have_client` |  | Cycle view to the previous occupied tag on the focused monitor. |
-| `viewtoright`, `viewtoright_have_client` |  | Cycle view to the next occupied tag on the focused monitor. |
-| `viewback` |  | Go back to the previously viewed workspace. awesome's tag-history restore (Mod4+Escape). Equivalent to pressing the current workspace's own `view` bind again. |
-| `view_insert` | <code>&lt;prev&#124;next&gt;</code> | View the adjacent tag if empty, else insert a fresh empty tag and switch to it. Ported from mango 0.16.1. If the neighbouring tag already has windows, a new empty tag is inserted before (`prev`) or after (`next`) the current one — every later tag's clients and per-tag layout state shift up by one — and you land on it. No-op if the current view isn't a single tag, or there's no room to shift into (the last tag is already occupied). |
-| `tagtoleft` |  | Move the focused window to the previous tag. |
-| `tagtoright` |  | Move the focused window to the next tag. |
-| `settagset` | `<MASK>` | Set the focused monitor's active tagset to a raw bitmask (arg 1). Tag N is bit `1 << (N-1)`. Arg 2 nonzero writes the *inactive* tagset slot instead. Low-level — `view` / `toggleview` are the usual verbs. |
-| `setclienttags` | `<AND-MASK> <XOR-MASK>` | Rewrite the focused window's tags as `(tags & arg1) ^ arg2`. Low-level bit surgery behind `tag` / `toggletag`. No-op if the result would be 0 (a window on no tag). |
+| `workspace_view_on`, `viewon`, `view_on`, `view-on` | `<MONITOR> <MASK>` | Switch both monitors to the selected workspace. The monitor argument chooses which monitor's workspace history is used for a repeat selection. |
+| `move_to_workspace`, `tag`, `tagsilent` | `<MASK>` | Move the focused window to one workspace; user stays on the current workspace. |
+| `move_to_workspace_and_view`, `tagview`, `tag_view`, `tag-view`, `movetagview` | `<MASK>` | Move the focused window and switch both monitors to its workspace. |
+| `toggle_client_workspace`, `toggletag` | `<MASK>` | Legacy workspace-assignment toggle; a window still has exactly one home workspace. |
+| `workspace_all`, `tagall` |  | No-op: the compositor shows one workspace at a time. |
+| `workspace_previous`, `viewtoleft`, `viewtoleft_have_client` |  | Switch both monitors to the previous occupied workspace. |
+| `workspace_next`, `viewtoright`, `viewtoright_have_client` |  | Switch both monitors to the next occupied workspace. |
+| `workspace_back`, `viewback` |  | Restore the previously viewed workspace globally. Equivalent to pressing the current workspace's own `view` bind again. |
+| `workspace_insert`, `view_insert` | <code>&lt;prev&#124;next&gt;</code> | Switch to the adjacent workspace or insert an empty workspace. If the neighboring workspace is occupied, a new empty one is inserted and later workspace assignments and layout state shift up by one. |
+| `move_workspace_previous`, `tagtoleft` |  | Move the focused window to the previous workspace. |
+| `move_workspace_next`, `tagtoright` |  | Move the focused window to the next workspace. |
+| `set_workspace`, `settagset` | `<MASK>` | Set the globally active workspace by bitmask. Workspace N is bit `1 << (N-1)`; multiple bits never create a union view. Arg 2 nonzero writes the inactive history slot on every monitor. |
+| `set_client_workspace`, `setclienttags` | `<AND-MASK> <XOR-MASK>` | Rewrite the focused window's workspace assignment; the result is normalized to one workspace. |
 
 ### Focus
 
@@ -569,13 +569,13 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `setlayout` | `<NAME>` | Switch the current tag's layout by name. Names: tile, right_tile, top_tile, bottom_tile, scroller, scroller_vertical, grid, grid_columns, monocle, deck, deck_right, deck_top, deck_bottom, center_tile, centerwork_h, tgmix, tgmix_right, tgmix_top, tgmix_bottom, dwindle, dwindle_r90, dwindle_r180, dwindle_r270, dwindle_mx, dwindle_my, dwindle_md, dwindle_ma, floating, mosaic, mosaic_columns, cascade, cascade_down_left, cascade_up_right, cascade_up_left, cascade_tile, cascade_tile_right, cascade_tile_top, cascade_tile_bottom, thrizen, thrizen_rows, equalarea, equalarea_r90, equalarea_r180, equalarea_r270, equalarea_mx, equalarea_my, equalarea_md, equalarea_ma, termfair, termfair_columns, mstab, mstab_right, mstab_top, mstab_bottom, spiral, spiral_r90, spiral_r180, spiral_r270, spiral_mx, spiral_my, spiral_md, spiral_ma, vstack, hstack, corner_tl, corner_tr, corner_bl, corner_br. |
+| `setlayout` | `<NAME>` | Switch the current workspace's layout by name. Layout state remains per-monitor and per-workspace. Names: tile, right_tile, top_tile, bottom_tile, scroller, scroller_vertical, grid, grid_columns, monocle, deck, deck_right, deck_top, deck_bottom, center_tile, centerwork_h, tgmix, tgmix_right, tgmix_top, tgmix_bottom, dwindle, dwindle_r90, dwindle_r180, dwindle_r270, dwindle_mx, dwindle_my, dwindle_md, dwindle_ma, floating, mosaic, mosaic_columns, cascade, cascade_down_left, cascade_up_right, cascade_up_left, cascade_tile, cascade_tile_right, cascade_tile_top, cascade_tile_bottom, thrizen, thrizen_rows, equalarea, equalarea_r90, equalarea_r180, equalarea_r270, equalarea_mx, equalarea_my, equalarea_md, equalarea_ma, termfair, termfair_columns, mstab, mstab_right, mstab_top, mstab_bottom, spiral, spiral_r90, spiral_r180, spiral_r270, spiral_mx, spiral_my, spiral_md, spiral_ma, vstack, hstack, corner_tl, corner_tr, corner_bl, corner_br. |
 | `switch_layout` |  | Cycle through the `circle_layout` config list (-1 arg = previous). |
-| `setlayoutindex` | `<INDEX>` | Switch the current tag's layout by 0-based index (arg 1). Same index space as `mctl layout <N>` and the `layouts` array in the state snapshot. `setlayout <name>` is more stable across config changes. |
-| `setlayoutindexon`, `setlayout_index_on` | `<MONITOR> <INDEX>` | Switch the named output's current tag layout by 0-based index. Per-monitor `setlayoutindex`: used by each monitor's layout menu so switching a layout on one output leaves the others untouched. |
-| `incnmaster` | `<DELTA>` | Change the master-slot count (+1 / -1) for the current tag. |
-| `setmfact` | `<DELTA>` | Adjust the master factor for the current tag (e.g. 0.05 / -0.05). Floating-point delta — clamped to [0.05, 0.95]. |
-| `resetmfact`, `reset_mfact`, `resetsplit`, `reset_split` | `[MONITOR]` | Reset the current tag's master factor (split ratio) to its configured value. Restores the tag rule's `mfact` for this tag, else `default_mfact`. An optional output name targets that monitor instead of the focused one (what the shell's layout menu sends). |
+| `setlayoutindex` | `<INDEX>` | Switch the current workspace's layout by 0-based index (arg 1). Same index space as `mctl layout <N>` and the `layouts` array in the state snapshot. `setlayout <name>` is more stable across config changes. |
+| `setlayoutindexon`, `setlayout_index_on` | `<MONITOR> <INDEX>` | Switch the named output's current workspace layout by 0-based index. Layout state remains per-monitor even though workspace selection is global. |
+| `incnmaster` | `<DELTA>` | Change the master-slot count (+1 / -1) for the current workspace on the focused monitor. |
+| `setmfact` | `<DELTA>` | Adjust the master factor for the current workspace on the focused monitor (e.g. 0.05 / -0.05). Floating-point delta — clamped to [0.05, 0.95]. |
+| `resetmfact`, `reset_mfact`, `resetsplit`, `reset_split` | `[MONITOR]` | Reset the current workspace's master factor (split ratio) to its configured value. Restores the workspace rule's `mfact` for this workspace, else `default_mfact`. An optional output name targets that monitor instead of the focused one (what the shell's layout menu sends). |
 | `togglegaps` |  | Toggle layout gaps on/off. |
 | `incgaps` | `<DELTA>` | Resize gaps by `delta` pixels (positive widens, negative tightens). |
 
@@ -600,9 +600,9 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | `togglefullscreen_exclusive`, `togglefullscreen-exclusive`, `togglefullscreenexclusive` | <code>[on&#124;off&#124;toggle]</code> | Toggle exclusive fullscreen (bar hidden, full panel). Window covers the entire output (`monitor_area`) and the render path suppresses every layer-shell surface for that monitor — the bar literally disappears while exclusive fullscreen is active. Right behaviour for mpv / browser fullscreen movie / fullscreen games. `on` / `off` set the state instead of flipping it. |
 | `raise_window` |  | Raise the focused window above the other windows on its current workspace. Changes scene stacking only; the window keeps its existing workspace membership and is not made sticky. |
 | `snap_window`, `snapwindow` | `<POSITION>` | Float and snap the focused window to a numpad position on its monitor. Positions `7`/`8`/`9` map to top-left/top/top-right, `4`/`5`/`6` to left/center/right, and `1`/`2`/`3` to bottom-left/bottom/bottom-right. Edge positions fill half the work area; corners fill a quarter. Center keeps the current floating size. |
-| `sticky_window`, `togglesticky`, `toggle_sticky`, `sticky` |  | Pin the focused window to every tag on its monitor. Saves the current tag mask, then sets tags = u32::MAX so the window appears across every tag of its current monitor. A second press restores the saved tag set. Equivalent to niri-float-sticky's per-window sticky, built into the compositor — no external daemon needed. Skipped silently for windows currently in scratchpad state. |
+| `sticky_window`, `togglesticky`, `toggle_sticky`, `sticky` |  | Toggle visibility on every workspace of the owning monitor without changing the window's single workspace assignment. Skipped silently for windows currently in scratchpad state. |
 | `killclient` |  | Close the focused window (xdg `close` / X11 `WM_DELETE_WINDOW`). |
-| `smartkillclient` |  | Remove the focused window from the current tag(s) if it's on more than one tag; otherwise close it. A window pinned across several tags (e.g. `sticky_window`, or manually tagged onto more than one) disappears from just the tag(s) you're viewing instead of closing outright — it's still open on its other tags. Falls back to a normal `killclient` when it's on a single tag, or when removing the viewed tag(s) would leave it on none. |
+| `smartkillclient` |  | Compatibility action; with one workspace per window it closes the focused window like `killclient`. |
 | `movewin` | `<DX> <DY>` | Move the focused window by `dx` × `dy` pixels. Forces the window to floating. Bind multiple binds to step around (e.g. super+ctrl+h/j/k/l, ±40 px). |
 | `resizewin` | `<DW> <DH>` | Resize the focused window by `dw` × `dh` pixels. Forces the window to floating; min size 50 × 50. |
 | `moveresize` | <code>&lt;curmove&#124;curresize&gt;</code> | Start an interactive pointer grab to move (`curmove`) or resize (`curresize`). Intended for `mousebind` lines. Example: `mousebind = super,lmb,moveresize,curmove`. |
@@ -620,12 +620,12 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | --- | --- | --- |
 | `toggle_named_scratchpad`, `togglenamedscratchpad`, `toggle-named-scratchpad` | <code>&lt;APPID&gt; &lt;TITLE&#124;none&gt; &lt;SPAWN&gt;</code> | Show / hide a named scratchpad (mango pattern); spawn if absent. First press launches the spawn-cmd if no client matches the appid+title regex; subsequent presses toggle hide/show. Works with windowrule `isnamedscratchpad:1`. |
 | `togglescratchpadid`, `toggle_scratchpad_id` | `<ID>` | Show / hide one scratchpad window by its stable id (arg 1). What the shell's scratchpad chips send. Only acts on a window that is already a scratchpad; honours `single_scratchpad`. |
-| `minimize`, `minimize_window`, `minimizewindow` | `[ID]` | Minimize the focused window, or the window with stable id ID. The window leaves every tag until restored (`restore_last`, `restore_all`, `restore_window`, a click in the Scratchpads pill or a dock, or any activation). A shown scratchpad is tucked away instead. Apps' own minimize buttons and taskbars (wlr-foreign-toplevel) do the same. |
-| `restore_last`, `restorelast`, `restore-last`, `unminimize` |  | Restore the most recently minimized window. Onto the focused monitor's current tag, or back to its own tag with `minimize_restore_in_place = 1`. No-op when nothing is minimized. |
+| `minimize`, `minimize_window`, `minimizewindow` | `[ID]` | Minimize the focused window, or the window with stable id ID. The window leaves its workspace until restored (`restore_last`, `restore_all`, `restore_window`, a click in the Scratchpads pill or a dock, or any activation). A shown scratchpad is tucked away instead. Apps' own minimize buttons and taskbars (wlr-foreign-toplevel) do the same. |
+| `restore_last`, `restorelast`, `restore-last`, `unminimize` |  | Restore the most recently minimized window. Onto the focused monitor's current workspace, or back to its own tag with `minimize_restore_in_place = 1`. No-op when nothing is minimized. |
 | `restore_all`, `restoreall`, `restore-all` |  | Restore every minimized window. Oldest first, so the most recently minimized one ends up focused. |
 | `restore_window`, `restorewindow`, `restore-window` | `<ID>` | Restore one minimized window by its stable id (arg 1). What the shell's Scratchpads pill sends. No-op unless that window is minimized. |
-| `summon`, `taghere`, `tag_here`, `tag-here`, `bring_here`, `bringhere` | <code>&lt;APPID&gt; &lt;TITLE&#124;none&gt; &lt;SPAWN&gt; [OP]</code> | Bring an app to the current tag, or launch it if not running. mango-here equivalent. Searches every monitor/tag for a window matching the appid (and optional title) regex. If found, moves it to the focused monitor's active tag and focuses it. If not, spawns the SPAWN command. When several windows match, repeated presses cycle through them (run-or-raise style). The optional 4th field OP combines appid+title: `and` (default), `or`, or `difference` (appid but not title). Hidden scratchpads are skipped — use `toggle_named_scratchpad` for those. Bind: `bind = alt,1,summon,^firefox$,none,firefox`. |
-| `focusapp`, `raiseapp`, `runorraise`, `run_or_raise`, `focus_app` | <code>&lt;APPID&gt; &lt;TITLE&#124;none&gt; &lt;SPAWN&gt; [OP]</code> | Focus an app where it is (switch to its tag), or launch it. Run-or-raise: the counterpart to `summon`. Instead of bringing the window to the current tag, it goes TO the window — switches to the window's tag/monitor and focuses it. Same matching as `summon` (appid/title regex, cycling on repeat, optional OP operator); spawns SPAWN if no instance is running. Bind: `bind = super,b,focusapp,^firefox$,none,firefox`. |
+| `summon`, `taghere`, `tag_here`, `tag-here`, `bring_here`, `bringhere` | <code>&lt;APPID&gt; &lt;TITLE&#124;none&gt; &lt;SPAWN&gt; [OP]</code> | Bring an app to the current workspace, or launch it if not running. mango-here equivalent. Searches every monitor for a matching window. If found, moves it to the active workspace and focuses it; if not, spawns the command. When several windows match, repeated presses cycle through them (run-or-raise style). The optional 4th field OP combines appid+title: `and` (default), `or`, or `difference` (appid but not title). Hidden scratchpads are skipped — use `toggle_named_scratchpad` for those. Bind: `bind = alt,1,summon,^firefox$,none,firefox`. |
+| `focusapp`, `raiseapp`, `runorraise`, `run_or_raise`, `focus_app` | <code>&lt;APPID&gt; &lt;TITLE&#124;none&gt; &lt;SPAWN&gt; [OP]</code> | Focus an app where it is (switch to its tag), or launch it. Run-or-raise: the counterpart to `summon`. Instead of bringing the window to the current workspace, it goes TO the window — switches to the window's tag/monitor and focuses it. Same matching as `summon` (appid/title regex, cycling on repeat, optional OP operator); spawns SPAWN if no instance is running. Bind: `bind = super,b,focusapp,^firefox$,none,firefox`. |
 | `toggle_scratchpad`, `togglescratchpad` |  | Toggle every anonymous scratchpad on the focused monitor. |
 | `unscratchpad`, `unscratchpad_focused`, `exit_scratchpad` |  | Reset the focused window's scratchpad / floating / fullscreen state. Emergency recovery — clears in_scratchpad, scratchpad_show, named_scratchpad, minimized, floating, fullscreen, maximized_screen so the next arrange treats it as a normal tile. |
 
@@ -633,11 +633,11 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `toggle_overview` |  | Enter / leave the zoom-out overview of all tags. Geometric Grid arrangement of every visible client across all tags inside the zoomed work area (`overview_zoom`, default 0.5). Each window keeps a deterministic spot — Mango/Hypr-style spatial continuity. Trigger via keybind, hot corner (`hot_corner_top_left = toggle_overview`), or 4-finger touchpad swipe up (`gesture = swipe, 4, up, toggle_overview`). Pair with `overview_focus_next/_prev` for niri-style alt+Tab keyboard MRU cycling. |
-| `togglejump`, `toggle_jump` | `[1]` | Open the overview with a jump hint on each window, or close it. Press a window's character to focus it and leave the overview; Escape leaves without a choice. `1` gives hints only to the windows on each monitor's current tags. Hints come from `jump_labels` (mango's jump mode). |
+| `toggle_overview` |  | Enter / leave the zoom-out overview of all workspaces. Geometric Grid arrangement of every visible client across all workspaces inside the zoomed work area (`overview_zoom`, default 0.5). Each window keeps a deterministic spot — Mango/Hypr-style spatial continuity. Trigger via keybind, hot corner (`hot_corner_top_left = toggle_overview`), or 4-finger touchpad swipe up (`gesture = swipe, 4, up, toggle_overview`). Pair with `overview_focus_next/_prev` for niri-style alt+Tab keyboard MRU cycling. |
+| `togglejump`, `toggle_jump` | `[1]` | Open the overview with a jump hint on each window, or close it. Press a window's character to focus it and leave the overview; Escape leaves without a choice. `1` gives hints only to the windows on each monitor's current workspaces. Hints come from `jump_labels` (mango's jump mode). |
 | `overview_focus_next` |  | alt+Tab next thumbnail (opens overview if closed). Cycles forward through visible thumbnails. If overview is closed, opens it first and lands on the first thumbnail. Each step calls `focus_surface` so the border + smithay keyboard focus track the selection — overview stays open until `overview_activate` (or close keybind) commits the choice. |
 | `overview_focus_prev` |  | alt+shift+Tab previous thumbnail (opens overview if closed). Reverse direction of `overview_focus_next`. Same auto-open behaviour and same focus-follows-cycle semantics. |
-| `overview_activate` |  | Close overview keeping the currently-selected thumbnail focused. Bind to Enter (or Esc) to commit the keyboard-cycle's selection. Without a hover/focus target, falls through to `close_overview(None)` and restores the pre-overview tag. |
+| `overview_activate` |  | Close overview keeping the currently-selected thumbnail focused. Bind to Enter (or Esc) to commit the keyboard-cycle's selection. Without a hover/focus target, falls through to `close_overview(None)` and restores the pre-overview workspace. |
 | `toggle_grid_overview` |  | Enter / leave the grid overview specifically (ignores `overview_style`). `toggle_overview` picks grid or scroller per the config; this always drives the grid one. The `grid_overview_*` navigation verbs pair with it. |
 | `open_grid_overview` |  | Open the grid overview (no-op if already open). |
 | `close_grid_overview` |  | Close the grid overview (no-op if already closed). |
@@ -673,8 +673,8 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 | `screenshot-palette`, `screenshot_palette` |  | Drag a region → extract its dominant colours → copy. Spawns `mscreenshot palette`: 8 colours by median cut, copied as hex codes (one per line) with a swatch strip in the notification. |
 | `reload`, `reload_config` | `[force]` | Reload `~/.config/mandir/config.conf`. Re-reads keybinds, animation params, window rules, layer rules. Also invalidates the runtime theme baseline so `theme default` resets to the freshly-parsed values. A config with errors (`mctl check-config`) is refused and the running one kept; `force` applies it anyway (not saved as the last-good generation, banner stays up). A file that can't be read is always refused. |
 | `theme`, `set_theme` | `<preset>` | Live-swap the visual theme preset (no config reload). Built-in presets: `default` (restore the values from config.conf), `minimal` (no shadows/blur, thin square borders), `gaudy` (chunky rounded borders, deep drop shadows). Borders, shadows, blur all re-render on the next frame. |
-| `session_save`, `save_session` |  | Save per-monitor tag/layout state and per-tag app lists to disk. Writes a JSON snapshot to `$XDG_STATE_HOME/mandir/session.json` (defaults to `~/.local/state/mandir/session.json`). Captures every monitor's seltags, tagset, and per-tag layout/mfact/nmaster, plus every open window's app id, output, tags and launch command (`/proc/<pid>/cmdline`) — the app lists `session_restore_windows` restores. |
-| `session_load`, `load_session` |  | Restore per-monitor tag/layout state from disk. Reads `$XDG_STATE_HOME/mandir/session.json` and re-applies it to whatever monitors are present today (matched by output name). Snapshot entries for monitors that aren't connected get skipped (logged, not an error). Triggers an arrange + repaint so the new state is visible on the next frame. With `session_restore_windows = 1` it also moves open windows back to their saved output and tag and relaunches saved apps that aren't open (each window they open lands on its saved tag). Never closes windows. `session_restore_at_login = 1` runs this at startup. |
+| `session_save`, `save_session` |  | Save global workspace selection, per-monitor workspace/layout state and per-workspace app lists to disk. Writes a JSON snapshot to `$XDG_STATE_HOME/mandir/session.json` (defaults to `~/.local/state/mandir/session.json`). Captures every monitor's workspace history and per-workspace layout/mfact/nmaster, plus every open window's app id, output, workspace and launch command (`/proc/<pid>/cmdline`) — the app lists `session_restore_windows` restores. |
+| `session_load`, `load_session` |  | Restore per-monitor workspace/layout state from disk. Reads `$XDG_STATE_HOME/mandir/session.json` and re-applies it to whatever monitors are present today (matched by output name). Snapshot entries for monitors that aren't connected get skipped (logged, not an error). Triggers an arrange + repaint so the new state is visible on the next frame. With `session_restore_windows = 1` it also moves open windows back to their saved output and workspace and relaunches saved apps that aren't open (each window they open lands on its saved workspace). Never closes windows. `session_restore_at_login = 1` runs this at startup. |
 | `session_end` | <code>&lt;reboot&#124;poweroff&#124;logout&#124;cancel&gt;</code> | Close every window gracefully, then reboot / power off / log out. Windows get a normal close request so browsers exit cleanly. Windows still open after `session_end_grace_ms` get a notification with a Cancel button; the action runs after `session_end_countdown_ms` or as soon as they close. `cancel` aborts a pending one. |
 | `quit` |  | Exit the compositor cleanly. |
 | `setkeymode` | `<MODE>` | Switch keymode (per-mode bind sets, like vim's modes). |

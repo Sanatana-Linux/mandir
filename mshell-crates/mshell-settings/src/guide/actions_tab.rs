@@ -6,7 +6,7 @@ use relm4::gtk::prelude::*;
 use relm4::gtk::{self, gio, glib};
 
 const GROUP_ORDER: &[Group] = &[
-    Group::Tag,
+    Group::Workspace,
     Group::Focus,
     Group::Layout,
     Group::Scroller,

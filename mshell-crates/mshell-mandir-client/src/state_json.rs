@@ -35,7 +35,10 @@ pub struct StateJson {
     pub circle_layouts: Vec<String>,
     pub outputs: Vec<RawOutput>,
     pub clients: Vec<RawClient>,
-    pub tag_count: u32,
+    #[serde(default)]
+    pub workspace_count: u32,
+    #[serde(default, rename = "tag_count")]
+    pub legacy_tag_count: Option<u32>,
     /// Human-readable name of the active xkb keyboard layout (e.g.
     /// "English (US)", "Turkish"). Empty until the compositor has
     /// observed a key event. `#[serde(default)]` for forward-compat
@@ -68,6 +71,16 @@ pub struct StateJson {
     /// builds that don't emit the field.
     #[serde(default)]
     pub touchpad: Option<RawTouchpad>,
+}
+
+impl StateJson {
+    pub fn effective_workspace_count(&self) -> u32 {
+        if self.workspace_count != 0 {
+            self.workspace_count
+        } else {
+            self.legacy_tag_count.unwrap_or_default()
+        }
+    }
 }
 
 /// mandir's `touchpad` object.
@@ -140,8 +153,14 @@ where
 pub struct RawOutput {
     pub name: String,
     pub active: bool,
-    pub active_tag_mask: u32,
-    pub occupied_tag_mask: u32,
+    #[serde(default)]
+    pub active_workspace_mask: u32,
+    #[serde(default)]
+    pub occupied_workspace_mask: u32,
+    #[serde(default, rename = "active_tag_mask")]
+    pub legacy_active_tag_mask: Option<u32>,
+    #[serde(default, rename = "occupied_tag_mask")]
+    pub legacy_occupied_tag_mask: Option<u32>,
     #[serde(default)]
     pub focus_history: Vec<String>,
     /// Stable per-window MRU projection. Kept alongside the legacy app-id
@@ -202,6 +221,21 @@ pub struct RawScrollerColumn {
 }
 
 impl RawOutput {
+    pub fn workspace_masks(&self) -> (u32, u32) {
+        (
+            if self.active_workspace_mask != 0 {
+                self.active_workspace_mask
+            } else {
+                self.legacy_active_tag_mask.unwrap_or_default()
+            },
+            if self.occupied_workspace_mask != 0 {
+                self.occupied_workspace_mask
+            } else {
+                self.legacy_occupied_tag_mask.unwrap_or_default()
+            },
+        )
+    }
+
     /// Size in layout (logical) coordinates — the space `x`/`y` live in.
     /// mandir reports it directly; for an older mandir it is derived from
     /// the mode size and scale (rotation can't be accounted for then, as
@@ -272,7 +306,10 @@ pub struct RawClient {
     /// later; 0 when not minimized or on a mandir that predates the field.
     #[serde(default)]
     pub minimized_order: u64,
-    pub tags: u32,
+    #[serde(default)]
+    pub workspace: u32,
+    #[serde(default, rename = "tags")]
+    pub legacy_tags: Option<u32>,
     pub monitor: String,
     pub monitor_idx: i32,
     pub idx: i32,
@@ -280,6 +317,16 @@ pub struct RawClient {
     pub y: i32,
     pub width: i32,
     pub height: i32,
+}
+
+impl RawClient {
+    pub fn workspace_mask(&self) -> u32 {
+        if self.workspace != 0 {
+            self.workspace
+        } else {
+            self.legacy_tags.unwrap_or_default()
+        }
+    }
 }
 
 /// Resolve mandir's IPC socket: `$MANDIR_SOCKET` if set, else
@@ -446,7 +493,55 @@ mod tests {
             s.circle_layouts.is_empty(),
             "absent circle_layouts defaults empty"
         );
-        assert_eq!(s.tag_count, 9);
+        assert_eq!(s.effective_workspace_count(), 9);
+    }
+
+    #[test]
+    fn canonical_and_legacy_workspace_fields_can_coexist() {
+        let state: StateJson = serde_json::from_str(
+            r#"{"active_output":"DP-1","layouts":[],"outputs":[],"clients":[],
+                "workspace_count":9,"tag_count":9}"#,
+        )
+        .expect("dual-version state parses");
+        assert_eq!(state.effective_workspace_count(), 9);
+
+        let output: RawOutput = serde_json::from_value(serde_json::json!({
+            "name": "DP-1",
+            "active": true,
+            "active_workspace_mask": 4,
+            "active_tag_mask": 4,
+            "occupied_workspace_mask": 12,
+            "occupied_tag_mask": 12,
+            "layout_idx": 0,
+            "width": 1920,
+            "height": 1080,
+            "x": 0,
+            "y": 0,
+            "scale": 1.0
+        }))
+        .expect("dual-version output parses");
+        assert_eq!(output.workspace_masks(), (4, 12));
+
+        let client: RawClient = serde_json::from_value(serde_json::json!({
+            "app_id": "term",
+            "title": "terminal",
+            "pid": 7,
+            "focused": true,
+            "floating": false,
+            "fullscreen": false,
+            "minimized": false,
+            "workspace": 4,
+            "tags": 4,
+            "monitor": "DP-1",
+            "monitor_idx": 0,
+            "idx": 0,
+            "x": 0,
+            "y": 0,
+            "width": 800,
+            "height": 600
+        }))
+        .expect("dual-version client parses");
+        assert_eq!(client.workspace_mask(), 4);
     }
 
     #[test]

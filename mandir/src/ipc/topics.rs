@@ -210,6 +210,7 @@ pub const TOPICS: &[&str] = &[
     "focused",
     "client",
     "monitor",
+    "workspace",
     "tags",
     "shortcuts",
     "perf",
@@ -256,20 +257,22 @@ pub fn project_topic(snap: &Value, kb_layout: &str, topic: &str, args: &[String]
                 .unwrap_or_else(|| json!({ "error": "no such monitor" })),
             None => json!({ "error": "usage: get monitor <name>" }),
         },
-        "tags" => match args.first() {
+        "workspace" | "tags" => match args.first() {
             Some(name) => snap["outputs"]
                 .as_array()
                 .and_then(|ms| ms.iter().find(|m| m["name"] == json!(name)))
                 .map(|m| {
                     json!({
                         "monitor": name,
+                        "active_workspace_mask": m["active_workspace_mask"].clone(),
+                        "occupied_workspace_mask": m["occupied_workspace_mask"].clone(),
                         "active_tag_mask": m["active_tag_mask"].clone(),
                         "occupied_tag_mask": m["occupied_tag_mask"].clone(),
                         "layout_idx": m["layout_idx"].clone(),
                     })
                 })
                 .unwrap_or_else(|| json!({ "error": "no such monitor" })),
-            None => json!({ "error": "usage: get tags <monitor>" }),
+            None => json!({ "error": "usage: get workspace <monitor>" }),
         },
         other => json!({ "error": format!("unknown topic: {other}") }),
     }
@@ -298,6 +301,8 @@ mod tests {
             "outputs": [
                 {
                     "name": "DP-1",
+                    "active_workspace_mask": 1,
+                    "occupied_workspace_mask": 3,
                     "active_tag_mask": 1,
                     "occupied_tag_mask": 3,
                     "layout_idx": 2
@@ -383,20 +388,27 @@ mod tests {
     }
 
     #[test]
-    fn tags_projection_and_errors() {
+    fn workspace_projection_keeps_the_legacy_topic_alias() {
         let s = snap();
-        let t = project_topic(&s, "tr", "tags", &args(&["DP-1"]));
+        let t = project_topic(&s, "tr", "workspace", &args(&["DP-1"]));
         assert_eq!(t["monitor"], json!("DP-1"));
+        assert_eq!(t["active_workspace_mask"], json!(1));
+        assert_eq!(t["occupied_workspace_mask"], json!(3));
         assert_eq!(t["active_tag_mask"], json!(1));
         assert_eq!(t["occupied_tag_mask"], json!(3));
         assert_eq!(t["layout_idx"], json!(2));
         assert_eq!(
-            project_topic(&s, "tr", "tags", &args(&["nope"])),
+            project_topic(&s, "tr", "tags", &args(&["DP-1"])),
+            t,
+            "the legacy topic must retain identical payload compatibility"
+        );
+        assert_eq!(
+            project_topic(&s, "tr", "workspace", &args(&["nope"])),
             json!({ "error": "no such monitor" })
         );
         assert_eq!(
             project_topic(&s, "tr", "tags", &[]),
-            json!({ "error": "usage: get tags <monitor>" })
+            json!({ "error": "usage: get workspace <monitor>" })
         );
     }
 

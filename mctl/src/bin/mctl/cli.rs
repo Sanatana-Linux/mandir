@@ -15,12 +15,12 @@ use clap_complete::Shell;
                   \n\
                   EXAMPLES:\n  \
                     mctl doctor                         # one-shot health check (config, socket, GPU, services)\n  \
-                    mctl status                         # current focused-client / tag state\n  \
+                    mctl status                         # current focused-client / workspace state\n  \
                     mctl watch                          # stream state updates (Ctrl-C to stop)\n  \
-                    mctl tags 128                       # switch active tagset to tag 8 (1<<7)\n  \
+                    mctl workspace 128                 # switch both monitors to workspace 8\n  \
                     mctl layout 1                       # switch to layout #1 (scroller)\n  \
                     mctl dispatch togglefloating        # toggle focused window's float state\n  \
-                    mctl dispatch view 4                # switch to tag 3 (1<<2)\n  \
+                    mctl dispatch workspace_view 4      # switch both monitors to workspace 3\n  \
                     mctl dispatch spawn 'kitty -e htop' # run shell command\n  \
                     mctl actions                        # list every dispatch action\n  \
                     mctl completions bash               # emit bash completion script\n  \
@@ -28,11 +28,11 @@ use clap_complete::Shell;
                   Bind-line equivalent in `~/.config/mandir/config.conf`:\n  \
                     bind = super+ctrl,Escape,unscratchpad\n  \
                     bind = super,Return,spawn,kitty\n  \
-                    bind = super,1,view,1\n  \
+                    bind = super,1,workspace_view,1\n  \
                   \n\
-                  Tag bitmask convention: tag N corresponds to `1 << (N - 1)`.\n  \
-                  Tag 1 = 1, tag 2 = 2, tag 3 = 4, tag 4 = 8, … tag 8 = 128, tag 9 = 256.\n  \
-                  Use `mctl actions --group Tag` for the full tag-action reference."
+                   Workspace N corresponds to `1 << (N - 1)`. Exactly one workspace is active globally; \
+                   both monitors show it, and a window belongs to one workspace.\n  \
+                   Use `mctl actions --group Workspace` for the workspace action reference."
 )]
 pub(super) struct Args {
     /// Output to target (default: focused, falls back to first)
@@ -68,8 +68,8 @@ pub(super) enum Command {
                         mctl dispatch killclient                       # close focused window\n  \
                         mctl dispatch togglefullscreen\n  \
                         mctl dispatch focusdir right                   # focus next window to the right\n  \
-                        mctl dispatch view 128                         # arg.i = 128 → tag 8\n  \
-                        mctl dispatch tagview 4                        # arg.i = 4 → tag 3 + follow\n  \
+                         mctl dispatch workspace_view 128               # arg.i = 128 → workspace 8\n  \
+                         mctl dispatch move_to_workspace_and_view 4      # move to workspace 3 + follow\n  \
                         mctl dispatch setlayout 2                      # arg.i = 2 (layout index)\n  \
                         mctl dispatch movewin 40 0                     # arg.i = 40, arg.i2 = 0\n  \
                         mctl dispatch spawn '' '' '' 'firefox …'       # string in slot 4 (arg.v)\n  \
@@ -163,8 +163,8 @@ pub(super) enum Command {
                       Override with `--from hyprland|sway`.\n\
                       \n\
                       Niri's KDL config is intentionally out-of-scope: niri's \
-                      workspaces+scrolling model doesn't map cleanly onto \
-                      mandir's tag-based one — auto-translating it would \
+                       workspaces+scrolling model doesn't map cleanly onto \
+                       mandir's fixed exclusive-workspace model — auto-translating it would \
                       invent semantics niri users wouldn't expect.\n\
                       \n\
                       EXAMPLES:\n  \
@@ -183,42 +183,42 @@ pub(super) enum Command {
         output: Option<std::path::PathBuf>,
     },
 
-    /// Set the active tagset on an output (raw tag bitmask)
+    /// Select one workspace globally (bitmask-compatible syntax)
     #[command(
+        name = "workspace",
+        alias = "tags",
         display_order = 21,
-        long_about = "Set the active tagset on an output (raw tag bitmask).\n\
+        long_about = "Select one workspace globally. Both monitors show the same selection; each window has one home workspace.\n\
                       \n\
-                      Bitmask is 1-indexed: tag 1 = 1, tag 2 = 2, tag 3 = 4, tag N = 1 << (N - 1). \
-                      To view multiple tags simultaneously, OR the bits (`5` = tags 1+3).\n\
+                      Workspace N is encoded as `1 << (N - 1)` for compatibility with the IPC protocol. \
+                      A multi-bit mask is normalized to one workspace; it never creates a union view.\n\
                       \n\
                       EXAMPLES:\n  \
-                        mctl tags 1            # show tag 1 only\n  \
-                        mctl tags 128          # show tag 8 only (Spotify in the user's setup)\n  \
-                        mctl tags 5            # show tags 1 + 3 simultaneously\n  \
-                        mctl tags 128 1        # toggle tag 8 in the active set (don't replace)\n  \
-                        mctl -o eDP-1 tags 64  # change tagset on a specific output"
+                        mctl workspace 1            # show workspace 1 on both monitors\n  \
+                        mctl workspace 128          # show workspace 8 on both monitors\n  \
+                        mctl workspace 5            # normalize to workspace 1; not a union view\n  \
+                        mctl -o eDP-1 workspace 64  # select workspace 7 using eDP-1 history"
     )]
-    Tags {
-        /// Tag bitmask. Tag N → `1 << (N - 1)`.
+    Workspace {
+        /// Workspace mask. Workspace N → `1 << (N - 1)`.
         mask: u32,
-        /// 1 = toggle tag in the active set, 0 = replace active set entirely.
+        /// 1 = write the workspace into every monitor's previous-workspace slot.
         #[arg(default_value = "0")]
         toggle: u32,
     },
 
-    /// Mutate the focused client's tag bitmask (advanced)
+    /// Mutate the focused client's workspace assignment (advanced)
     #[command(
+        name = "client-workspace",
+        alias = "client-tags",
         display_order = 23,
-        long_about = "Mutate the focused client's tag bitmask.\n\
+        long_about = "Mutate the focused client's workspace assignment.\n\
                       \n\
-                      Applies `(tags & AND_MASK) ^ XOR_MASK`. Almost no one calls this \
-                      directly — `mctl dispatch tag <MASK>` (replace) and \
-                      `mctl dispatch toggletag <MASK>` (toggle one bit) cover the user-side \
-                      cases. This raw form exists so external clients (status bars) can \
-                      build their own tag-manipulation UI without going through dispatch."
+                      Applies `(workspace & AND_MASK) ^ XOR_MASK`; the compositor normalizes the result to one workspace. \
+                      Prefer `mctl dispatch move_to_workspace <MASK>` for normal use."
     )]
-    ClientTags {
-        /// Bitmask AND'd with the client's current tags.
+    ClientWorkspace {
+        /// Bitmask AND'd with the client's current workspace.
         and_mask: u32,
         /// Bitmask XOR'd with the result.
         xor_mask: u32,
@@ -227,7 +227,7 @@ pub(super) enum Command {
     /// Set layout by index (0-based, matches the compositor's layout list)
     #[command(
         display_order = 22,
-        long_about = "Set the layout for the focused tag by 0-based index.\n\
+        long_about = "Set the focused monitor's current workspace layout by 0-based index.\n\
                       \n\
                       The index ordering matches the list announced by the compositor at \
                       registry-bind time — see the `layouts:` line in `mctl status`. \
@@ -271,18 +271,18 @@ pub(super) enum Command {
         preset: String,
     },
 
-    /// Save per-monitor tag/layout state to session.json
+    /// Save global workspace and per-monitor layout state to session.json
     ///
     /// Writes to `$XDG_STATE_HOME/mandir/session.json` (defaults to
     /// `~/.local/state/mandir/session.json`). Captures every
-    /// monitor's seltags, tagset, per-tag layout/mfact/nmaster, and
+    /// global workspace selection, per-monitor workspace history/layout/mfact/nmaster, and
     /// currently-parked scratchpad entries. Open windows are not
     /// captured — clients are bound to processes, the spawn line
     /// lives in user-space.
     #[command(name = "session-save", display_order = 33, alias = "session_save")]
     SessionSave,
 
-    /// Restore per-monitor tag/layout state from session.json
+    /// Restore global workspace and per-monitor layout state from session.json
     ///
     /// Matches monitors by output name; entries for absent
     /// monitors get logged + skipped. Scratchpad presence is
@@ -296,15 +296,15 @@ pub(super) enum Command {
         long_about = "Send a `get <topic> [args…]` request over mandir's IPC socket and \
                       pretty-print the single JSON reply.\n\n\
                       TOPICS: state | clients | client <id> | monitors | monitor <name> | \
-                      tags <monitor> | focused | layouts | keyboard-layout | \
+                       workspace <monitor> | tags <monitor> (legacy) | focused | layouts | keyboard-layout | \
                       config-errors | layers\n\n\
                       EXAMPLES:\n  \
                         mctl get state\n  \
                         mctl get clients\n  \
-                        mctl get tags DP-3"
+                         mctl get workspace DP-3"
     )]
     Get {
-        /// Topic and any args (e.g. `state`, `client 3`, `tags DP-3`).
+        /// Topic and any args (e.g. `state`, `client 3`, `workspace DP-3`).
         #[arg(required = true, num_args = 1..)]
         topic: Vec<String>,
     },
@@ -318,7 +318,7 @@ pub(super) enum Command {
                       a topic it prints raw JSON frames.\n\n\
                       EXAMPLES:\n  \
                         mctl watch                 # live status (state)\n  \
-                        mctl watch tags DP-3       # raw tag frames for one monitor\n  \
+                         mctl watch workspace DP-3  # workspace frame for one monitor\n  \
                         mctl watch focused"
     )]
     Watch {
@@ -332,9 +332,9 @@ pub(super) enum Command {
         display_order = 1,
         long_about = "Print the focused output's current state once and exit.\n\
                       \n\
-                      Default output is the human-readable `output= … tag[N] …` block.\n\
+                       Default output is the human-readable `output= … workspace[N] …` block.\n\
                       `--json` emits a machine-readable JSON document with every output, \
-                      every tag, the announced layout list and the per-output focused-client \
+                       every workspace, the announced layout list and the per-output focused-client \
                       details — designed for status-bar widgets and `jq` pipelines that don't \
                       want to scrape the text format.\n\
                       \n\
@@ -344,10 +344,10 @@ pub(super) enum Command {
                         mctl status --json | jq '.outputs[] | select(.active) | .focused.appid'"
     )]
     Status {
-        /// Emit JSON instead of the default `output=… tag[N]=…` text
+        /// Emit JSON instead of the default `output=… workspace[N]=…` text
         /// format. Schema is stable: `{ outputs: [{ name, active,
         /// layout, layout_idx, focused: { appid, title, fullscreen,
-        /// floating, x, y, width, height }, tags: [{ index, state,
+        /// floating, x, y, width, height }, workspaces: [{ index, state,
         /// clients, focused }] }], layouts: [..] }`.
         #[arg(long)]
         json: bool,
@@ -371,7 +371,7 @@ pub(super) enum Command {
         /// Print the optional `detail` block under each action.
         #[arg(short, long)]
         verbose: bool,
-        /// Filter to a single group (Tag, Focus, Layout, Scroller, Window, Scratchpad, Overview, System).
+        /// Filter to a single group (Workspace, Focus, Layout, Scroller, Window, Scratchpad, Overview, System).
         #[arg(short, long)]
         group: Option<String>,
         /// Flat newline list of every accepted spelling (canonical + aliases).
@@ -432,7 +432,7 @@ pub(super) enum Command {
                       \n\
                       Catches:\n  \
                         * Unknown top-level keys (not in the documented schema).\n  \
-                        * Unknown windowrule / layerrule / monitorrule / tagrule fields.\n  \
+                        * Unknown windowrule / layerrule / monitorrule / workspacerule fields.\n  \
                         * Invalid regex patterns in `appid:`, `title:`, `exclude_*:`, `layer_name:` slots.\n  \
                         * Duplicate `bind = MODS,KEY,…` lines in the same keymode (the first one wins).\n  \
                         * Unresolvable `source = …` / `include = …` includes.\n  \
@@ -538,7 +538,7 @@ pub(super) enum Command {
     )]
     Doctor,
 
-    /// List every open window with tag, monitor, app_id, title.
+    /// List every open window with workspace, monitor, app_id, title.
     ///
     /// Reads `the mandir IPC socket` (mandir refreshes
     /// it on every arrange/focus/output-change event). Same data
@@ -547,7 +547,7 @@ pub(super) enum Command {
     #[command(
         alias = "client",
         display_order = 3,
-        long_about = "List every open window the compositor knows about — tag, \
+        long_about = "List every open window the compositor knows about — workspace, \
                       monitor, app_id, title, geometry, focus, floating/fullscreen \
                       state. Reads the compositor state snapshot over the IPC socket which mandir \
                       refreshes on every relevant event.\n\
@@ -555,12 +555,12 @@ pub(super) enum Command {
                       EXAMPLES:\n  \
                         mctl clients                        # all windows, table\n  \
                         mctl clients --json                 # full JSON\n  \
-                        mctl clients --tag 2                # only tag 2 windows\n  \
+                         mctl clients --workspace 2           # only workspace 2 windows\n  \
                         mctl clients --monitor DP-3         # only DP-3 windows\n  \
                         mctl clients --app-id helium        # match app_id substring\n  \
                         mctl clients --json | jq '.[] | .app_id'\n  \
                       \n\
-                      Output columns: TAG  MON  APP-ID  TITLE  (+ markers for \
+                       Output columns: WORKSPACE  MON  APP-ID  TITLE  (+ markers for \
                       focused/floating/fullscreen). Pass `--wide` for the \
                       full geometry column."
     )]
@@ -568,9 +568,9 @@ pub(super) enum Command {
         /// JSON dump of the full client list.
         #[arg(long)]
         json: bool,
-        /// Filter by tag number (1-based; e.g. `--tag 2`).
-        #[arg(long)]
-        tag: Option<u32>,
+        /// Filter by workspace number (1-based; `--tag` is a compatibility alias).
+        #[arg(long, visible_alias = "tag")]
+        workspace: Option<u32>,
         /// Filter by monitor connector name (e.g. `--monitor DP-3`).
         #[arg(long)]
         monitor: Option<String>,
@@ -588,7 +588,7 @@ pub(super) enum Command {
         display_order = 4,
         long_about = "List every connected output: connector name, position in \
                       the global compositor coordinate space, mode, scale, \
-                      transform, current layout, active-tag mask. Reads the \
+                       transform, current layout, active workspace. Reads the \
                       same state file as `mctl clients`.\n\
                       \n\
                       EXAMPLES:\n  \

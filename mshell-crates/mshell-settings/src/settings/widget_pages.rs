@@ -446,8 +446,8 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
         },
         WidgetEntry::Dock,
         WidgetEntry::Pill {
-            kind: BarPillKind::MandirTags,
-            stack_name: "pill_mandir_tags",
+            kind: BarPillKind::WorkspaceSwitcher,
+            stack_name: "pill_workspace_switcher",
             label: "Mandir Workspaces",
             icon: "square-symbolic",
         },

@@ -70,7 +70,6 @@ mod logging_settings;
 mod login_settings;
 mod logo_led_settings;
 mod lyrics_settings;
-mod mandir_tags_settings;
 mod mdash_buttons_settings;
 mod mdash_tabs_settings;
 mod media_player_settings;
@@ -118,6 +117,7 @@ mod weather_settings;
 mod widget_menu_settings;
 mod window_rules_settings;
 mod window_switcher_settings;
+mod workspace_switcher_settings;
 mod world_clock_settings;
 
 pub use settings::{
