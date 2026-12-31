@@ -6,7 +6,7 @@
 //!
 //! Clicking the number dispatches `viewon <monitor> <mask>`; clicking a
 //! window icon toggles between focus/restore and minimize, and right-clicking
-//! it opens the dock's client context menu.
+//! it opens a client-window context menu.
 //! That menu is parented to the taskbar root, not the icon: as a child of
 //! the icon, the icon's own click gesture claimed the menu-item clicks (so
 //! no item ever activated) and every rebuild destroyed the open menu.
@@ -21,7 +21,6 @@ use crate::bars::bar_widgets::mandir_dock_item::{
 };
 use futures::StreamExt;
 use gio_unix::DesktopAppInfo;
-use mshell_cache::pinned_apps::{PinnedApp, pin_app, pinned_apps_store, unpin_app};
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{ConfigStoreFields, IconsStoreFields, ThemeStoreFields};
 use mshell_mandir_client::{Address, Client};
@@ -376,8 +375,8 @@ fn apply_client_icon(image: &gtk::Image, class: &str, is_term: bool) {
     }
 }
 
-/// Pop up the same context menu the dock item builds for an app class,
-/// anchored to the clicked task icon.
+/// Pop up window controls for this client, with app actions kept separate
+/// from dock pinning because the taskbar item represents a window, not an app.
 fn show_client_menu(
     anchor: &gtk::Image,
     root: &gtk::Box,
@@ -398,14 +397,33 @@ fn show_client_menu(
     menu.append_section(menu_title.as_deref(), &details);
 
     let clients = mandir_service().clients.get();
-    if let Some(focused) = clients
+    if let Some(client) = clients
         .iter()
         .find(|c| c.class.get() == class && c.address.get() == *address)
     {
-        let focused_section = gio::Menu::new();
-        add_move_focused_client_to_menu(&focused_section, &action_group, focused);
-        add_close_focused_to_menu(&focused_section, &action_group, focused);
-        menu.append_section(None, &focused_section);
+        let window_section = gio::Menu::new();
+        let id = client.address.get().mandir_id().map(|id| id.to_string());
+        if let Some(id) = id {
+            add_client_window_action(&window_section, &action_group, "Minimize", "minimize", &id);
+            add_client_window_action(
+                &window_section,
+                &action_group,
+                "Fullscreen / Restore",
+                "togglefullscreen",
+                &id,
+            );
+            add_client_window_action(
+                &window_section,
+                &action_group,
+                "Sticky / Unsticky",
+                "sticky_window",
+                &id,
+            );
+            add_client_window_action(&window_section, &action_group, "Raise", "raise_window", &id);
+        }
+        add_move_focused_client_to_menu(&window_section, &action_group, client);
+        add_close_focused_to_menu(&window_section, &action_group, client);
+        menu.append_section(None, &window_section);
     }
 
     if let Some(app) = &app_info {
@@ -417,35 +435,6 @@ fn show_client_menu(
     let general = gio::Menu::new();
     if let Some(app) = &app_info {
         add_launch_to_menu(&general, &action_group, app);
-    }
-    let desktop_id = app_info
-        .as_ref()
-        .and_then(|a| a.id())
-        .map(|id| id.to_string())
-        .filter(|id| !id.is_empty())
-        .unwrap_or_else(|| class.to_string());
-    let pinned = pinned_apps_store()
-        .read_untracked()
-        .apps
-        .iter()
-        .any(|a| a.desktop_id == desktop_id);
-    if pinned {
-        let action = gio::SimpleAction::new("unpin", None);
-        let key = desktop_id.clone();
-        action.connect_activate(move |_, _| unpin_app(&key));
-        action_group.add_action(&action);
-        general.append(Some("Unpin"), Some("main.unpin"));
-    } else {
-        let action = gio::SimpleAction::new("pin", None);
-        let (key, app_id) = (desktop_id.clone(), class.to_string());
-        action.connect_activate(move |_, _| {
-            pin_app(PinnedApp {
-                desktop_id: key.clone(),
-                app_id: app_id.clone(),
-            });
-        });
-        action_group.add_action(&action);
-        general.append(Some("Pin to dock"), Some("main.pin"));
     }
     add_quit_to_menu(&general, &action_group, class);
     menu.append_section(None, &general);
@@ -478,6 +467,27 @@ fn show_client_menu(
         popover.connect_closed(gtk::PopoverMenu::unparent);
     }
     popover.popup();
+}
+
+fn add_client_window_action(
+    menu: &gio::Menu,
+    action_group: &gio::SimpleActionGroup,
+    label: &str,
+    dispatch: &'static str,
+    client_id: &str,
+) {
+    let action = gio::SimpleAction::new(dispatch, None);
+    let client_id = client_id.to_string();
+    action.connect_activate(move |_, _| {
+        if dispatch == "minimize" {
+            mshell_mandir_client::ctl::dispatch_detached(dispatch, &[&client_id]);
+        } else {
+            mshell_mandir_client::ctl::dispatch_detached("focuswindowid", &[&client_id]);
+            mshell_mandir_client::ctl::dispatch_detached(dispatch, &[]);
+        }
+    });
+    action_group.add_action(&action);
+    menu.append(Some(label), Some(&format!("main.{dispatch}")));
 }
 
 #[cfg(test)]
