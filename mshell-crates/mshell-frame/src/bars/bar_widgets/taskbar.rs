@@ -5,8 +5,8 @@
 //! scratchpads are left out; they pop up over everything when toggled.
 //!
 //! Clicking the number dispatches `viewon <monitor> <mask>`; clicking a
-//! window icon dispatches `focuswindowid <id>`, the same race-free path the
-//! dock uses, and right-clicking it opens the dock's client context menu.
+//! window icon toggles between focus/restore and minimize, and right-clicking
+//! it opens the dock's client context menu.
 //! That menu is parented to the taskbar root, not the icon: as a child of
 //! the icon, the icon's own click gesture claimed the menu-item clicks (so
 //! no item ever activated) and every rebuild destroyed the open menu.
@@ -200,9 +200,9 @@ impl TaskbarModel {
 }
 
 /// One client inside its workspace button: just its app icon. A click
-/// focuses that window (switching workspace / restoring it if needed) and is
-/// claimed so the workspace button underneath does not also fire; a right
-/// click opens the dock's client context menu.
+/// focuses/restores it or minimizes it if already focused, and is claimed so
+/// the workspace button underneath does not also fire; right-click opens the
+/// dock's client context menu.
 fn client_icon(
     client: &Client,
     bar_type: BarType,
@@ -220,6 +220,8 @@ fn client_icon(
     image.set_tooltip_text(Some(&title));
 
     let id = client.address.get().mandir_id();
+    let mapped = client.mapped.clone();
+    let address = client.address.get();
     let left = gtk::GestureClick::new();
     left.set_button(gtk::gdk::BUTTON_PRIMARY);
     left.connect_pressed(|g, _, _, _| {
@@ -231,8 +233,19 @@ fn client_icon(
     left.connect_released(move |g, _, _, _| {
         g.set_state(gtk::EventSequenceState::Claimed);
         if let Some(id) = id {
+            let focused = mandir_service()
+                .focused_client
+                .get()
+                .is_some_and(|focused| focused.address.get() == address);
             let id = id.to_string();
-            mshell_mandir_client::ctl::dispatch_detached("focuswindowid", &[&id]);
+            match taskbar_client_click_action(mapped.get(), focused) {
+                TaskbarClientClick::Activate => {
+                    mshell_mandir_client::ctl::dispatch_detached("focuswindowid", &[&id]);
+                }
+                TaskbarClientClick::Minimize => {
+                    mshell_mandir_client::ctl::dispatch_detached("minimize", &[&id]);
+                }
+            }
         }
     });
     image.add_controller(left);
@@ -277,6 +290,20 @@ fn listed_on_tag(
 
 fn workspace_click_dispatches(active_mask: u32, bit: u32) -> bool {
     active_mask & bit == 0
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TaskbarClientClick {
+    Activate,
+    Minimize,
+}
+
+fn taskbar_client_click_action(mapped: bool, focused: bool) -> TaskbarClientClick {
+    if mapped && focused {
+        TaskbarClientClick::Minimize
+    } else {
+        TaskbarClientClick::Activate
+    }
 }
 
 /// Resolve a client's icon the way the dock does, through the configured
@@ -455,7 +482,10 @@ fn show_client_menu(
 
 #[cfg(test)]
 mod tests {
-    use super::{TAG_LABELS, TAGS, listed_on_tag, workspace_click_dispatches};
+    use super::{
+        TAG_LABELS, TAGS, TaskbarClientClick, listed_on_tag, taskbar_client_click_action,
+        workspace_click_dispatches,
+    };
 
     #[test]
     fn workspace_tabs_are_six_lettered_slots_and_active_click_is_noop() {
@@ -463,6 +493,23 @@ mod tests {
         assert_eq!(TAG_LABELS, ["M", "A", "N", "D", "I", "R"]);
         assert!(!workspace_click_dispatches(0b000001, 0b000001));
         assert!(workspace_click_dispatches(0b000001, 0b000010));
+    }
+
+    #[test]
+    fn taskbar_click_restores_or_focuses_unfocused_windows_and_minimizes_focused_ones() {
+        assert_eq!(
+            taskbar_client_click_action(false, true),
+            TaskbarClientClick::Activate,
+            "a minimized window must restore even if focus state is stale"
+        );
+        assert_eq!(
+            taskbar_client_click_action(true, false),
+            TaskbarClientClick::Activate
+        );
+        assert_eq!(
+            taskbar_client_click_action(true, true),
+            TaskbarClientClick::Minimize
+        );
     }
 
     #[test]
