@@ -78,7 +78,7 @@ impl WindowsProvider {
         state
             .clients
             .iter()
-            .filter(|c| !c.scratchpad && !c.minimized && c.tags != 0)
+            .filter(|c| !c.scratchpad && !c.minimized && c.workspace_mask() != 0)
             .map(|c| {
                 let title = if c.title.is_empty() {
                     "(untitled)".to_string()
@@ -90,7 +90,7 @@ impl WindowsProvider {
                 } else {
                     format!("{} · {}", c.app_id, title)
                 };
-                let tag_num = first_tag_index(c.tags);
+                let tag_num = first_tag_index(c.workspace_mask());
                 let description = format!(
                     "{}{} · workspace {}",
                     c.monitor,
@@ -101,7 +101,7 @@ impl WindowsProvider {
                     label,
                     description,
                     client_id: c.id,
-                    tag_mask: c.tags,
+                    tag_mask: c.workspace_mask(),
                     id: format!("windows:{}:{}", c.monitor, c.idx),
                     focused: c.focused,
                 }

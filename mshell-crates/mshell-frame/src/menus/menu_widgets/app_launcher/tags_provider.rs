@@ -51,10 +51,11 @@ fn snapshot() -> Option<TagSnapshot> {
     let state = read_state_json()?;
     let active = state.active_output.clone();
     let out = state.outputs.iter().find(|o| o.name == active)?;
+    let (active_mask, occupied_mask) = out.workspace_masks();
     Some(TagSnapshot {
         monitor: out.name.clone(),
-        active_mask: out.active_tag_mask,
-        occupied_mask: out.occupied_tag_mask,
+        active_mask,
+        occupied_mask,
     })
 }
 

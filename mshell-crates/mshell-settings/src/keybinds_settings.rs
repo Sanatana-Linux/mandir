@@ -273,10 +273,6 @@ impl Bind {
     }
 
     // ── Workspace assignment helpers ──────────────────────────────────
-    pub(crate) fn action_str(&self) -> &str {
-        self.action.trim()
-    }
-
     pub(crate) fn is_workspace_key(&self) -> bool {
         matches!(
             self.action.to_ascii_lowercase().as_str(),
@@ -1789,7 +1785,7 @@ env = FOO,bar
     fn workspace_key_helpers() {
         let mv = Bind::new_workspace("super+shift", "5", 5);
         assert!(mv.is_workspace_key() && mv.is_simple_workspace_key());
-        assert_eq!(mv.action_str(), "move_to_workspace");
+        assert_eq!(mv.action.trim(), "move_to_workspace");
         assert_eq!(mv.workspace_mask(), 16);
         assert!(mv.m_super && mv.m_shift);
         assert!(mv.to_line().contains("super+shift,5,move_to_workspace,16"));
@@ -1809,7 +1805,7 @@ env = FOO,bar
             ..Default::default()
         };
         assert!(tog.is_workspace_key() && tog.is_simple_workspace_key());
-        assert_eq!(tog.action_str(), "toggletag");
+        assert_eq!(tog.action.trim(), "toggletag");
     }
 
     #[test]
