@@ -36,11 +36,8 @@ pub(crate) enum MenuKind {
     /// The lyrics menu (`lyrics_menu`), opened by the Lyrics bar pill /
     /// `mshellctl menu lyrics`.
     Lyrics,
-    /// The standalone DNS menu (`dns_menu`), opened by `mshellctl menu dns`.
     /// No bar pill — its config is only useful for that terminal verb.
-    Dns,
     /// The AI assistant chat menu (`ai_menu`), opened by the AI bar pill.
-    Ip,
     /// The generic-VPN detail menu (`vpn_indicator_menu`), opened by the
     /// VPN Indicator bar pill / `mshellctl menu vpn-indicator`.
     VpnIndicator,
@@ -57,7 +54,6 @@ pub(crate) enum MenuKind {
     Weather,
     KeepAwake,
     Keybinds,
-    AlarmClock,
     ControlCenter,
     SshSessions,
     Usb,
@@ -74,9 +70,7 @@ pub(crate) enum MenuKind {
     Crashes,
     Ufw,
     Wallpaper,
-    /// The Translate menu (`translate_menu`), opened by the Translate
     /// bar pill / `mshellctl menu translate`.
-    Translate,
     /// The Color Picker menu (`color_picker_menu`), opened by a right click
     /// on the ColorPicker pill / `mshellctl menu color-picker`.
     ColorPicker,
@@ -97,8 +91,6 @@ macro_rules! menu_read {
             MenuKind::Mdash => m.mdash_menu().$field().$g(),
             MenuKind::MediaPlayer => m.media_player_menu().$field().$g(),
             MenuKind::Lyrics => m.lyrics_menu().$field().$g(),
-            MenuKind::Dns => m.dns_menu().$field().$g(),
-            MenuKind::Ip => m.ip_menu().$field().$g(),
             MenuKind::VpnIndicator => m.vpn_indicator_menu().$field().$g(),
             MenuKind::Network => m.network_menu().$field().$g(),
             MenuKind::Notes => m.notes_menu().$field().$g(),
@@ -115,7 +107,6 @@ macro_rules! menu_read {
             MenuKind::Weather => m.weather_menu().$field().$g(),
             MenuKind::KeepAwake => m.keep_awake_menu().$field().$g(),
             MenuKind::Keybinds => m.keybinds_menu().$field().$g(),
-            MenuKind::AlarmClock => m.alarmclock_menu().$field().$g(),
             MenuKind::ControlCenter => m.control_center_menu().$field().$g(),
             MenuKind::SshSessions => m.ssh_menu().$field().$g(),
             MenuKind::Usb => m.usb_menu().$field().$g(),
@@ -126,7 +117,6 @@ macro_rules! menu_read {
             MenuKind::ScreenTime => m.screen_time_menu().$field().$g(),
             MenuKind::Crashes => m.crashes_menu().$field().$g(),
             MenuKind::MandirLayout => m.mandir_layout_menu().$field().$g(),
-            MenuKind::Translate => m.translate_menu().$field().$g(),
             MenuKind::ColorPicker => m.color_picker_menu().$field().$g(),
         }
     }};
@@ -141,8 +131,6 @@ macro_rules! menu_write {
             MenuKind::Mdash => c.menus.mdash_menu.$field = $val,
             MenuKind::MediaPlayer => c.menus.media_player_menu.$field = $val,
             MenuKind::Lyrics => c.menus.lyrics_menu.$field = $val,
-            MenuKind::Dns => c.menus.dns_menu.$field = $val,
-            MenuKind::Ip => c.menus.ip_menu.$field = $val,
             MenuKind::VpnIndicator => c.menus.vpn_indicator_menu.$field = $val,
             MenuKind::Network => c.menus.network_menu.$field = $val,
             MenuKind::Notes => c.menus.notes_menu.$field = $val,
@@ -159,7 +147,6 @@ macro_rules! menu_write {
             MenuKind::Weather => c.menus.weather_menu.$field = $val,
             MenuKind::KeepAwake => c.menus.keep_awake_menu.$field = $val,
             MenuKind::Keybinds => c.menus.keybinds_menu.$field = $val,
-            MenuKind::AlarmClock => c.menus.alarmclock_menu.$field = $val,
             MenuKind::ControlCenter => c.menus.control_center_menu.$field = $val,
             MenuKind::SshSessions => c.menus.ssh_menu.$field = $val,
             MenuKind::Usb => c.menus.usb_menu.$field = $val,
@@ -170,7 +157,6 @@ macro_rules! menu_write {
             MenuKind::ScreenTime => c.menus.screen_time_menu.$field = $val,
             MenuKind::Crashes => c.menus.crashes_menu.$field = $val,
             MenuKind::MandirLayout => c.menus.mandir_layout_menu.$field = $val,
-            MenuKind::Translate => c.menus.translate_menu.$field = $val,
             MenuKind::ColorPicker => c.menus.color_picker_menu.$field = $val,
         });
     };
@@ -189,8 +175,6 @@ impl MenuKind {
             Self::MandirLayout => "Mandir Layout",
             Self::MediaPlayer => "Media Player",
             Self::Lyrics => "Lyrics",
-            Self::Dns => "DNS",
-            Self::Ip => "Public IP",
             Self::VpnIndicator => "VPN Indicator",
             Self::Network => "Network Console",
             Self::Notes => "Notes Hub",
@@ -202,7 +186,6 @@ impl MenuKind {
             Self::Weather => "Weather",
             Self::KeepAwake => "Keep Awake",
             Self::Keybinds => "Keyboard Shortcuts",
-            Self::AlarmClock => "Alarm Clock",
             Self::ControlCenter => "Control Center",
             Self::SshSessions => "SSH Sessions",
             Self::Usb => "USB Drives",
@@ -214,7 +197,6 @@ impl MenuKind {
             Self::Crashes => "Crashes",
             Self::Ufw => "UFW Firewall",
             Self::Wallpaper => "Wallpaper",
-            Self::Translate => "Translate",
             Self::ColorPicker => "Color Picker",
         }
     }
@@ -240,7 +222,6 @@ impl MenuKind {
             MenuKind::Weather,
             MenuKind::KeepAwake,
             MenuKind::Keybinds,
-            MenuKind::AlarmClock,
             MenuKind::ControlCenter,
             MenuKind::SshSessions,
             MenuKind::Usb,
@@ -251,15 +232,12 @@ impl MenuKind {
             MenuKind::ScreenTime,
             MenuKind::Crashes,
             MenuKind::Ufw,
-            MenuKind::Dns,
             MenuKind::Podman,
             MenuKind::Qr,
             MenuKind::Notes,
-            MenuKind::Ip,
             MenuKind::VpnIndicator,
             MenuKind::Network,
             MenuKind::MandirLayout,
-            MenuKind::Translate,
             MenuKind::ColorPicker,
         ]
     }
@@ -340,8 +318,6 @@ pub(crate) struct WidgetMenuSettingsModel {
     /// Mdash-only: the quick-action buttons add/remove/reorder editor.
     /// `None` for every other menu kind.
     _mdash_buttons_controller: Option<Controller<MdashButtonsSettingsModel>>,
-    /// Mdash-only: keeps the Tabs section's config mirror.
-    _mdash_tabs_effects: Option<EffectScope>,
     /// CpuDashboard-only: keeps the drive-health section's config mirror.
     _drive_health_effects: Option<EffectScope>,
     _effects: EffectScope,
@@ -607,9 +583,6 @@ impl Component for WidgetMenuSettingsModel {
             None
         };
 
-        // Mdash-only: the dashboard's tab / card editor.
-        let mdash_tabs_section =
-            (kind == MenuKind::Mdash).then(crate::mdash_tabs_settings::build_mdash_tabs_section);
         // CpuDashboard-only: drive-health alerts, history and thresholds.
         let drive_health_section = (kind == MenuKind::CpuDashboard)
             .then(crate::drive_health_settings::build_drive_health_section);
@@ -622,7 +595,6 @@ impl Component for WidgetMenuSettingsModel {
             position_model,
             _cc_tiles_controller: cc_tiles_controller,
             _mdash_buttons_controller: mdash_buttons_controller,
-            _mdash_tabs_effects: None,
             _drive_health_effects: None,
             _effects: effects,
         };
@@ -634,11 +606,7 @@ impl Component for WidgetMenuSettingsModel {
             widgets.page_box.append(ctrl.widget());
         }
         let mut model = model;
-        // Mdash: the Tabs section, then the (layout-dependent) Buttons one.
-        if let Some((section, effects)) = mdash_tabs_section {
-            widgets.page_box.append(&section);
-            model._mdash_tabs_effects = Some(effects);
-        }
+        // Mdash keeps its independent quick-action Buttons editor.
         if let Some(ctrl) = &model._mdash_buttons_controller {
             widgets.page_box.append(ctrl.widget());
         }

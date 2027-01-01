@@ -329,15 +329,6 @@ impl Component for StyleManagerModel {
                     // failures are logged at warn but don't affect
                     // the current session.
                     write_cached_theme(&css);
-                    let helium = config_manager()
-                        .config()
-                        .read_untracked()
-                        .theme
-                        .apps
-                        .helium
-                        .clone();
-                    crate::app_theme::apply_helium_from_cache_async(helium);
-
                     let _ = sender.output(QueueFrameRedraw);
                 }
                 Err(e) => {

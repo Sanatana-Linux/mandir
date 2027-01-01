@@ -6,51 +6,36 @@
 //! scroller (marked with `list_fit`) so a too-small screen or a configured
 //! `maximum_height` scrolls inside the tab, never the header.
 //!
-//! Live data only flows while it is visible: the clock / strip tick runs
-//! while the menu is open, the media and calendar feeds while Today is
-//! shown, the system streams + limits poll while System is shown, and the
-//! tile watchers while Controls is shown.
+//! The clock and status strip update while the menu is open. Today contains
+//! only the calendar and weather; Tools contains menu launchers.
 
 use super::card::GAP;
-use super::controls::ControlsTab;
 use super::header::{Header, HeaderEvent, datetime_line};
 use super::strip::{Strip, StripState};
-use super::system::SystemTab;
 use super::tab_state::{self, TabRequest};
 use super::today::TodayTab;
-use super::today::media::{Idle, MediaEvent, MediaView, NowPlaying, pick_player};
-use super::today::timers::{alarm_line, next_alarm};
-use super::today::today_card::{NoteLine, TodayEvent, note_time};
 use super::tools::{ToolTarget, ToolsTab};
 use crate::common_widgets::segmented::{Segmented, SegmentedStyle};
 use crate::frame::MenuId;
 use crate::menus::list_fit::mark_menu_list;
-use crate::menus::menu_widgets::calendar_data;
 use crate::menus::menu_widgets::panel_header::greeting_text;
-use crate::menus::reveal_poll::RevealGate;
 use chrono::{Local, NaiveDateTime};
-use futures::StreamExt;
 use mshell_config::config_manager::config_manager;
-use mshell_config::schema::config::{
-    AlarmConfigStoreFields, ConfigStoreFields, GeneralStoreFields,
-};
+use mshell_config::schema::config::{ConfigStoreFields, GeneralStoreFields};
 use mshell_config::schema::dashboard::{DashboardConfig, DashboardTab};
 use mshell_utils::session::run_session_action;
 use reactive_graph::traits::GetUntracked;
 use relm4::gtk::glib;
 use relm4::gtk::prelude::{BoxExt, WidgetExt};
-use relm4::{Component, ComponentController, ComponentParts, ComponentSender, gtk};
-use std::sync::Arc;
+use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::time::Duration;
-use wayle_media::core::player::Player;
-use wayle_media::types::PlaybackState;
 
 /// The tab switch: crossfade + height interpolation (`--motion-medium`).
 const TAB_TRANSITION_MS: u32 = 200;
 
 pub(crate) struct DashboardInit {
     pub(crate) config: DashboardConfig,
-    /// `false` only in render fixtures: no service is touched.
+    /// Tests can construct the page without starting service watchers.
     pub(crate) live: bool,
 }
 
@@ -68,12 +53,7 @@ pub(crate) enum DashboardInput {
     /// The 1 s clock tick while open.
     Tick,
     Header(HeaderEvent),
-    Media(MediaEvent),
-    /// A click on the Today card (more events / notifications, mark read).
-    Today(TodayEvent),
     OpenMenu(MenuId),
-    #[cfg(test)]
-    Fixture(Box<super::render_tests::DashboardFixture>),
 }
 
 #[derive(Debug)]
@@ -86,13 +66,7 @@ pub(crate) enum DashboardOutput {
 
 #[derive(Debug)]
 pub(crate) enum DashboardCommand {
-    Events(Vec<mcal::Event>),
     WeatherChanged,
-    Media(MediaView, Option<Arc<Player>>),
-    Cpu(f64, Option<u64>, Option<f64>),
-    Memory(u64, u64, f64),
-    Net(u64, u64),
-    Disk(String, u64, u64),
 }
 
 pub(crate) struct DashboardModel {
@@ -106,53 +80,22 @@ pub(crate) struct DashboardModel {
     strip: Strip,
     strip_state: StripState,
     today: Option<TodayTab>,
-    controls: Option<ControlsTab>,
-    system: Option<SystemTab>,
     /// Kept alive with the page it built.
     _tools: Option<ToolsTab>,
     clock: Option<glib::SourceId>,
     ticks: u32,
-    /// Open and on Today / on System.
-    today_gate: RevealGate,
-    system_gate: RevealGate,
-    /// The player the media card shows (transport target).
-    player: Option<Arc<Player>>,
-    /// A player picked with the switch buttons (by bus name).
-    picked_player: Arc<std::sync::Mutex<Option<String>>>,
-    /// Render fixtures freeze the clock.
-    frozen_now: Option<NaiveDateTime>,
 }
 
 impl DashboardModel {
     fn now(&self) -> NaiveDateTime {
-        self.frozen_now
-            .unwrap_or_else(|| Local::now().naive_local())
+        Local::now().naive_local()
     }
 
     fn current_tab(&self) -> DashboardTab {
         self.tabs[self.current]
     }
 
-    /// Re-gate the per-tab feeds after a reveal or tab change.
-    fn sync_gates(&mut self) {
-        let tab = self.current_tab();
-        let open = self.revealed;
-        self.today_gate.set(open && tab == DashboardTab::Today);
-        self.system_gate.set(open && tab == DashboardTab::System);
-        if let Some(controls) = &self.controls {
-            controls.set_visible(open && tab == DashboardTab::Controls);
-        }
-        if open
-            && tab == DashboardTab::System
-            && let Some(system) = &self.system
-        {
-            system.power_profile.emit(
-                crate::menus::menu_widgets::control_center::power_profile::ControlCenterPowerProfileInput::Refresh,
-            );
-        }
-    }
-
-    fn select(&mut self, i: usize, sender: &ComponentSender<Self>) {
+    fn select(&mut self, i: usize) {
         if i >= self.tabs.len() {
             return;
         }
@@ -162,10 +105,6 @@ impl DashboardModel {
         self.stack.set_visible_child_name(self.tabs[i].token());
         if changed && self.live {
             tab_state::remember(self.tabs[i]);
-        }
-        self.sync_gates();
-        if self.revealed && self.tabs[i] == DashboardTab::Today {
-            self.refresh_today(sender);
         }
     }
 
@@ -180,52 +119,20 @@ impl DashboardModel {
         } else {
             true
         };
-        let greeting = if self.frozen_now.is_some() {
-            crate::menus::menu_widgets::panel_header::greeting_for(
-                chrono::Timelike::hour(&now) as u8,
-                Some("kenan"),
-            )
-        } else {
-            greeting_text()
-        };
-        self.header.set_time(&greeting, &datetime_line(now, h24));
+        self.header
+            .set_time(&greeting_text(), &datetime_line(now, h24));
     }
 
-    fn refresh_timers(&self) {
-        let Some(today) = &self.today else {
-            return;
-        };
-        let now = self.now();
-        let alarms = if self.live {
-            config_manager().config().alarm().alarms().get_untracked()
-        } else {
-            Vec::new()
-        };
-        let line = alarm_line(next_alarm(&alarms, now).as_ref(), now);
-        let unix = if self.frozen_now.is_some() {
-            now.and_utc().timestamp()
-        } else {
-            crate::timers::now_unix()
-        };
-        today.timers.apply(&crate::timers::list(), unix, &line);
-    }
-
-    /// Today on screen: reload events + weather and follow the date.
-    fn refresh_today(&self, sender: &ComponentSender<Self>) {
+    /// Update the calendar date and refresh current weather.
+    fn refresh_today(&self) {
         let Some(today) = &self.today else {
             return;
         };
         today.calendar.follow_today(self.now().date());
-        self.refresh_timers();
         if !self.live {
             return;
         }
         apply_weather(today, self.now());
-        let config = calendar_data::shell_calendar_config();
-        let window = calendar_data::load_window();
-        sender.oneshot_command(async move {
-            DashboardCommand::Events(calendar_data::fetch(config, window).await)
-        });
     }
 
     fn refresh_strip(&mut self) {
@@ -268,24 +175,6 @@ impl DashboardModel {
             .map(|w| weather_chip(&w));
         s.unread = crate::notification_unread::unread();
         self.strip.apply(&self.strip_state);
-        if let Some(today) = &self.today {
-            let (unread, earlier) = notes(self.strip_state.unread);
-            today.calendar.set_notes(unread, earlier);
-        }
-        if let Some(system) = &self.system {
-            let label = battery_state_label(battery.state);
-            let charging = matches!(battery.state, wayle_battery::types::DeviceState::Charging);
-            let (to_empty, to_full) = mshell_services::battery_service()
-                .map(|b| (b.device.time_to_empty.get(), b.device.time_to_full.get()))
-                .unwrap_or_default();
-            system.apply_battery(battery.present.then(|| {
-                (
-                    battery.percentage.round().clamp(0.0, 100.0) as u8,
-                    label,
-                    super::system::battery_time_line(charging, to_empty, to_full),
-                )
-            }));
-        }
     }
 
     fn start_clock(&mut self, sender: &ComponentSender<Self>) {
@@ -314,32 +203,6 @@ fn is_text_entry(w: &gtk::Widget) -> bool {
         || w.downcast_ref::<gtk::Entry>().is_some()
 }
 
-/// The Today card's notification rows: the `unread` newest (the service
-/// keeps the history newest first) and, as filler, the read ones before
-/// them (a dozen at most — the card shows whole rows only).
-fn notes(unread: usize) -> (Vec<NoteLine>, Vec<NoteLine>) {
-    let Some(service) = mshell_services::notification_service() else {
-        return (Vec::new(), Vec::new());
-    };
-    let h24 = config_manager()
-        .config()
-        .general()
-        .clock_format_24_h()
-        .get_untracked();
-    let now = Local::now();
-    let line = |n: &Arc<wayle_notification::core::notification::Notification>| NoteLine {
-        id: n.id,
-        icon: n.app_icon.get(),
-        app: n.app_name.get().unwrap_or_default(),
-        summary: n.summary.get(),
-        time: note_time(n.timestamp.get().with_timezone(&Local), now, h24),
-    };
-    let history = service.notifications.get();
-    let unread_rows = history.iter().take(unread).map(line).collect();
-    let earlier = history.iter().skip(unread).take(12).map(line).collect();
-    (unread_rows, earlier)
-}
-
 fn weather_chip(w: &wayle_weather::Weather) -> (String, &'static str) {
     let unit = wayle_weather::TemperatureUnit::from(
         config_manager()
@@ -352,18 +215,6 @@ fn weather_chip(w: &wayle_weather::Weather) -> (String, &'static str) {
         super::today::weather::degrees(&w.current.temperature, &unit),
         mshell_utils::weather::get_weather_icon_name(&w.current.condition, w.current.is_day),
     )
-}
-
-fn battery_state_label(state: wayle_battery::types::DeviceState) -> &'static str {
-    use wayle_battery::types::DeviceState as S;
-    match state {
-        S::Charging => "Charging",
-        S::Discharging => "On battery",
-        S::FullyCharged => "Fully charged",
-        S::Empty => "Empty",
-        S::PendingCharge | S::PendingDischarge => "Not charging",
-        S::Unknown => "",
-    }
 }
 
 fn apply_weather(today: &TodayTab, now: NaiveDateTime) {
@@ -380,64 +231,6 @@ fn apply_weather(today: &TodayTab, now: NaiveDateTime) {
     today.weather.apply(weather.as_ref(), &unit, h24, now);
 }
 
-/// One pass over the MPRIS players (off the GTK thread): what the media
-/// card shows and the player its buttons drive.
-async fn media_snapshot(picked: Option<String>) -> (MediaView, Option<Arc<Player>>) {
-    let players = mshell_services::media_service()
-        .map(|m| (m.players(), m.active_player.get()))
-        .unwrap_or_default();
-    let (players, active) = players;
-    let playing: Vec<bool> = players
-        .iter()
-        .map(|p| p.playback_state.get() == PlaybackState::Playing)
-        .collect();
-    let stopped: Vec<bool> = players
-        .iter()
-        .map(|p| p.playback_state.get() == PlaybackState::Stopped)
-        .collect();
-    let picked_index = picked
-        .as_deref()
-        .and_then(|id| players.iter().position(|p| p.id.bus_name() == id))
-        .filter(|i| !stopped[*i]);
-    let active_index = active
-        .as_ref()
-        .and_then(|a| players.iter().position(|p| p.id == a.id));
-    let index = picked_index.or_else(|| pick_player(&playing, &stopped, active_index));
-    let Some(i) = index else {
-        return (MediaView::Idle(idle_offers()), None);
-    };
-    let p = players[i].clone();
-    let meta = &p.metadata;
-    let art = meta
-        .cover_art
-        .get()
-        .or_else(|| meta.art_url.get())
-        .map(|a| a.strip_prefix("file://").map(str::to_string).unwrap_or(a));
-    let position = p.position().await.unwrap_or_else(|_| p.position.get());
-    let view = NowPlaying {
-        player: p.identity.get(),
-        title: meta.title.get(),
-        artist: meta.artist.get(),
-        art,
-        position,
-        length: meta.length.get(),
-        playing: playing[i],
-        can_prev: p.can_go_previous.get(),
-        can_next: p.can_go_next.get(),
-        players: stopped.iter().filter(|s| !**s).count(),
-    };
-    (MediaView::Playing(view), Some(p))
-}
-
-/// Nothing plays: no resume / radio offers remain, only the media menu.
-fn idle_offers() -> Idle {
-    Idle {
-        resume: None,
-        stations: Vec::new(),
-    }
-}
-
-/// The Claude / Codex / Antigravity windows worth a glance: session +
 /// Wrap a tab page in its own scroller: the page scrolls inside the tab
 /// when the screen (or `maximum_height`) is too small.
 fn page(child: &impl gtk::prelude::IsA<gtk::Widget>) -> gtk::ScrolledWindow {
@@ -521,32 +314,21 @@ impl Component for DashboardModel {
             let s = sender.clone();
             move |id: MenuId| s.input(DashboardInput::OpenMenu(id))
         };
-        let (mut today, mut controls, mut system, mut tools) = (None, None, None, None);
+        let (mut today, mut tools) = (None, None);
+        if live {
+            mshell_utils::weather::spawn_weather_watcher(&sender, || {
+                DashboardCommand::WeatherChanged
+            });
+        }
         for cfg in &shown {
             let widget: gtk::Widget = match cfg.tab {
                 DashboardTab::Today => {
-                    let (s, s2) = (sender.clone(), sender.clone());
-                    let t = TodayTab::new(
-                        cfg,
-                        move |e| s.input(DashboardInput::Media(e)),
-                        move |e| s2.input(DashboardInput::Today(e)),
-                    );
+                    let t = TodayTab::new(cfg);
                     let w = t.root.clone().into();
                     today = Some(t);
                     w
                 }
-                DashboardTab::Controls => {
-                    let t = ControlsTab::new(cfg, live, open.clone());
-                    let w = t.root.clone().into();
-                    controls = Some(t);
-                    w
-                }
-                DashboardTab::System => {
-                    let t = SystemTab::new(cfg, open.clone());
-                    let w = t.root.clone().into();
-                    system = Some(t);
-                    w
-                }
+                DashboardTab::Controls | DashboardTab::System => continue,
                 DashboardTab::Tools => {
                     let s = sender.clone();
                     let t = ToolsTab::new(move |target| match target {
@@ -573,7 +355,11 @@ impl Component for DashboardModel {
         );
         let s = sender.clone();
         let dash = root.clone();
+        let has_multiple_tabs = tabs.len() > 1;
         keys.connect_key_pressed(move |_, key, _, state| {
+            if !has_multiple_tabs {
+                return glib::Propagation::Proceed;
+            }
             let Some(window) = dash.root() else {
                 return glib::Propagation::Proceed;
             };
@@ -596,13 +382,6 @@ impl Component for DashboardModel {
         });
         root.add_controller(keys);
 
-        let today_gate = RevealGate::new(false);
-        let system_gate = RevealGate::new(false);
-        let picked_player: Arc<std::sync::Mutex<Option<String>>> = Arc::default();
-        if live {
-            spawn_live_feeds(&sender, &today_gate, &system_gate, &picked_player);
-        }
-
         let model = DashboardModel {
             tabs,
             current,
@@ -614,19 +393,11 @@ impl Component for DashboardModel {
             strip,
             strip_state: StripState::default(),
             today,
-            controls,
-            system,
             _tools: tools,
             clock: None,
             ticks: 0,
-            today_gate,
-            system_gate,
-            player: None,
-            picked_player,
-            frozen_now: None,
         };
         model.refresh_header();
-        model.refresh_timers();
         ComponentParts { model, widgets: () }
     }
 
@@ -639,22 +410,21 @@ impl Component for DashboardModel {
                     self.refresh_header();
                     self.refresh_strip();
                     if self.current_tab() == DashboardTab::Today {
-                        self.refresh_today(&sender);
+                        self.refresh_today();
                     }
                 } else {
                     self.stop_clock();
                 }
-                self.sync_gates();
             }
-            DashboardInput::Select(i) => self.select(i, &sender),
+            DashboardInput::Select(i) => self.select(i),
             DashboardInput::Key(k) => {
                 if let Some(i) = tab_state::apply_key(k, self.tabs.len(), self.current) {
-                    self.select(i, &sender);
+                    self.select(i);
                 }
             }
             DashboardInput::Request { tab, was_open } => {
                 match tab_state::request(&self.tabs, self.current, tab, was_open) {
-                    TabRequest::Show(i) => self.select(i, &sender),
+                    TabRequest::Show(i) => self.select(i),
                     TabRequest::Close => {
                         let _ = sender.output(DashboardOutput::CloseMenu);
                     }
@@ -665,7 +435,9 @@ impl Component for DashboardModel {
                 self.ticks = self.ticks.wrapping_add(1);
                 self.refresh_header();
                 if self.current_tab() == DashboardTab::Today {
-                    self.refresh_timers();
+                    if let Some(today) = &self.today {
+                        today.calendar.follow_today(self.now().date());
+                    }
                 }
                 if self.ticks.is_multiple_of(5) {
                     self.refresh_strip();
@@ -683,21 +455,6 @@ impl Component for DashboardModel {
             DashboardInput::OpenMenu(id) => {
                 let _ = sender.output(DashboardOutput::OpenMenu(id));
             }
-            DashboardInput::Media(event) => self.media_event(event, &sender),
-            DashboardInput::Today(TodayEvent::OpenCalendar) => {
-                let _ = sender.output(DashboardOutput::OpenMenu(MenuId::Clock));
-            }
-            DashboardInput::Today(TodayEvent::OpenNotifications) => {
-                let _ = sender.output(DashboardOutput::OpenMenu(MenuId::Notification));
-            }
-            DashboardInput::Today(TodayEvent::MarkAllRead) => {
-                if self.live {
-                    crate::notification_unread::mark_all_read();
-                    self.refresh_strip();
-                }
-            }
-            #[cfg(test)]
-            DashboardInput::Fixture(f) => f.apply(self),
         }
     }
 
@@ -708,11 +465,6 @@ impl Component for DashboardModel {
         _root: &Self::Root,
     ) {
         match message {
-            DashboardCommand::Events(events) => {
-                if let Some(today) = &self.today {
-                    today.calendar.set_events(events);
-                }
-            }
             DashboardCommand::WeatherChanged => {
                 if let Some(today) = &self.today
                     && self.revealed
@@ -720,203 +472,8 @@ impl Component for DashboardModel {
                     apply_weather(today, self.now());
                 }
             }
-            DashboardCommand::Media(view, player) => {
-                self.player = player;
-                if let Some(today) = &self.today {
-                    today.apply_media(&view);
-                }
-            }
-            DashboardCommand::Cpu(pct, freq, temp) => {
-                if let Some(system) = &self.system {
-                    system.apply_cpu(pct, freq);
-                    system.apply_temp(temp);
-                }
-            }
-            DashboardCommand::Memory(used, total, pct) => {
-                if let Some(system) = &self.system {
-                    system.apply_memory(used, total, pct);
-                }
-            }
-            DashboardCommand::Net(rx, tx) => {
-                if let Some(system) = &self.system {
-                    system.apply_net(rx, tx);
-                }
-            }
-            DashboardCommand::Disk(mount, used, total) => {
-                if let Some(system) = &self.system {
-                    system.apply_disk(&mount, used, total);
-                }
-            }
         }
     }
-}
-
-impl DashboardModel {
-    fn media_event(&mut self, event: MediaEvent, sender: &ComponentSender<Self>) {
-        if !self.live {
-            return;
-        }
-        let player = self.player.clone();
-        match event {
-            MediaEvent::PlayPause | MediaEvent::Next | MediaEvent::Previous => {
-                if let Some(p) = player {
-                    mshell_services::tokio_rt_spawn(async move {
-                        let _ = match event {
-                            MediaEvent::Next => p.next().await,
-                            MediaEvent::Previous => p.previous().await,
-                            _ => p.play_pause().await,
-                        };
-                    });
-                }
-            }
-            MediaEvent::SwitchPlayer(forward) => {
-                let ids: Vec<String> = mshell_services::media_service()
-                    .map(|m| {
-                        m.players()
-                            .into_iter()
-                            .filter(|p| p.playback_state.get() != PlaybackState::Stopped)
-                            .map(|p| p.id.bus_name().to_string())
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                let current = self.player.as_ref().map(|p| p.id.bus_name().to_string());
-                let at = current
-                    .and_then(|c| ids.iter().position(|i| *i == c))
-                    .unwrap_or(0);
-                if !ids.is_empty() {
-                    let next = tab_state::cycle(ids.len(), at, forward);
-                    if let Ok(mut picked) = self.picked_player.lock() {
-                        *picked = Some(ids[next].clone());
-                    }
-                }
-            }
-            MediaEvent::Resume => {}
-            MediaEvent::PlayStation(_) => {}
-            MediaEvent::OpenMusic => {
-                let _ = sender.output(DashboardOutput::OpenMenu(MenuId::MediaPlayer));
-            }
-        }
-    }
-}
-
-/// The feeds that run only while their tab is on screen.
-fn spawn_live_feeds(
-    sender: &ComponentSender<DashboardModel>,
-    today_gate: &RevealGate,
-    system_gate: &RevealGate,
-    picked: &Arc<std::sync::Mutex<Option<String>>>,
-) {
-    mshell_utils::weather::spawn_weather_watcher(sender, || DashboardCommand::WeatherChanged);
-
-    // Media: a 1 s pass while Today is on screen (position, track, state).
-    let (gate, picked) = (today_gate.clone(), picked.clone());
-    sender.command(move |out, shutdown| {
-        shutdown
-            .register(async move {
-                loop {
-                    gate.until_revealed().await;
-                    let pick = picked.lock().ok().and_then(|p| p.clone());
-                    let (view, player) = media_snapshot(pick).await;
-                    if out.send(DashboardCommand::Media(view, player)).is_err() {
-                        break;
-                    }
-                    gate.tick(Duration::from_secs(1)).await;
-                }
-            })
-            .drop_on_shutdown()
-    });
-
-    // System: the shared sysinfo streams, subscribed only while System is
-    // on screen (wayle polls only with a subscriber).
-    let sensor = crate::bars::bar_widgets::sysstat::find_cpu_temp_sensor_pub();
-    let gate = system_gate.clone();
-    sender.command(move |out, shutdown| {
-        shutdown
-            .register(async move {
-                gate.stream_while_revealed(
-                    || mshell_services::sys_info_service().cpu.watch().boxed(),
-                    |cpu| {
-                        let temp = cpu.temperature_celsius.map(f64::from).or_else(|| {
-                            sensor
-                                .as_ref()
-                                .and_then(crate::bars::bar_widgets::sysstat::read_temp_millideg_pub)
-                                .map(|m| f64::from(m) / 1000.0)
-                        });
-                        let _ = out.send(DashboardCommand::Cpu(
-                            f64::from(cpu.usage_percent),
-                            Some(cpu.avg_frequency_mhz),
-                            temp,
-                        ));
-                    },
-                )
-                .await;
-            })
-            .drop_on_shutdown()
-    });
-    let gate = system_gate.clone();
-    sender.command(move |out, shutdown| {
-        shutdown
-            .register(async move {
-                gate.stream_while_revealed(
-                    || mshell_services::sys_info_service().memory.watch().boxed(),
-                    |m| {
-                        let _ = out.send(DashboardCommand::Memory(
-                            m.used_bytes,
-                            m.total_bytes,
-                            f64::from(m.usage_percent),
-                        ));
-                    },
-                )
-                .await;
-            })
-            .drop_on_shutdown()
-    });
-    let gate = system_gate.clone();
-    sender.command(move |out, shutdown| {
-        shutdown
-            .register(async move {
-                gate.stream_while_revealed(
-                    || mshell_services::sys_info_service().network.watch().boxed(),
-                    |ifaces| {
-                        // Physical links only: a tunnel's bytes also cross
-                        // the link that carries it.
-                        let (rx, tx) = ifaces
-                            .iter()
-                            .filter(|i| !mshell_utils::netstat::is_virtual(&i.interface))
-                            .fold((0, 0), |(rx, tx), i| {
-                                (rx + i.rx_bytes_per_sec, tx + i.tx_bytes_per_sec)
-                            });
-                        let _ = out.send(DashboardCommand::Net(rx, tx));
-                    },
-                )
-                .await;
-            })
-            .drop_on_shutdown()
-    });
-    let gate = system_gate.clone();
-    sender.command(move |out, shutdown| {
-        shutdown
-            .register(async move {
-                gate.stream_while_revealed(
-                    || mshell_services::sys_info_service().disks.watch().boxed(),
-                    |disks| {
-                        let root = disks
-                            .iter()
-                            .find(|d| d.mount_point == std::path::Path::new("/"))
-                            .or_else(|| disks.iter().max_by_key(|d| d.total_bytes));
-                        if let Some(d) = root {
-                            let _ = out.send(DashboardCommand::Disk(
-                                d.mount_point.display().to_string(),
-                                d.used_bytes,
-                                d.total_bytes,
-                            ));
-                        }
-                    },
-                )
-                .await;
-            })
-            .drop_on_shutdown()
-    });
 }
 
 impl Drop for DashboardModel {
@@ -931,39 +488,5 @@ impl std::fmt::Debug for DashboardModel {
             .field("tabs", &self.tabs)
             .field("current", &self.current)
             .finish()
-    }
-}
-
-/// Test access for the render fixture.
-#[cfg(test)]
-impl DashboardModel {
-    pub(crate) fn fixture_parts(
-        &mut self,
-    ) -> (
-        Option<&TodayTab>,
-        Option<&ControlsTab>,
-        Option<&SystemTab>,
-        &Strip,
-        &mut StripState,
-        &mut Option<NaiveDateTime>,
-    ) {
-        (
-            self.today.as_ref(),
-            self.controls.as_ref(),
-            self.system.as_ref(),
-            &self.strip,
-            &mut self.strip_state,
-            &mut self.frozen_now,
-        )
-    }
-
-    pub(crate) fn fixture_refresh(&mut self) {
-        self.refresh_header();
-        self.refresh_timers();
-        self.strip.apply(&self.strip_state);
-    }
-
-    pub(crate) fn stack(&self) -> &gtk::Stack {
-        &self.stack
     }
 }

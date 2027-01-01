@@ -24,7 +24,5 @@ pub mod session;
 pub mod settings;
 pub mod sleep_timer;
 pub mod theme;
-pub mod timer;
-pub mod translate;
 pub mod ufw;
 pub mod wallpaper;

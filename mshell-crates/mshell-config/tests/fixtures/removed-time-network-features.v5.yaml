@@ -1,0 +1,28 @@
+config_version: 5
+theme:
+  apps:
+    helium:
+      enabled: true
+      isolated_root: ~/.helium/isolated
+alarm:
+  alarms: []
+  countdowns: []
+  show_timer_on_pill: true
+pomodoro:
+  work_minutes: 25
+menus:
+  dns_menu:
+    widgets: [Dns, Network]
+  ip_menu:
+    widgets: [Ip]
+  alarmclock_menu:
+    widgets: [AlarmClock]
+  translate_menu:
+    widgets: [Translate]
+  mdash_menu:
+    widgets:
+      - !QuickActions
+        widgets: [Dns, Ip, AlarmClock, Network]
+bars:
+  top_bar:
+    left_widgets: [Dns, Ip, AlarmClock, Countdown, Pomodoro, Translate, Network]

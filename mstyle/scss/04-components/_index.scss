@@ -44,7 +44,6 @@
 @use "bluetooth_widget";
 @use "bluetooth_settings";
 @use "ufw";
-@use "dns";
 @use "ai";
 @use "mdock";
 @use "podman";
@@ -52,7 +51,6 @@
 @use "github";
 @use "qr";
 @use "notes";
-@use "ip";
 @use "vpn_indicator";
 @use "network";
 @use "network_settings";
@@ -67,10 +65,7 @@
 @use "system_update";
 @use "keep_awake";
 @use "keyboard_layout";
-@use "translate";
 @use "keybinds";
-@use "alarm_clock";
-@use "countdown";
 @use "ssh_sessions";
 @use "shelf";
 @use "storage";

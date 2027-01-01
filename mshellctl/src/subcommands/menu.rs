@@ -83,8 +83,6 @@ pub enum MenuCommands {
     Weather,
     /// Toggle the keybind cheatsheet menu (searchable shortcut list)
     Keybinds,
-    /// Toggle the Alarm Clock menu (alarms list + add/edit + stopwatch)
-    AlarmClock,
     /// Toggle the Control Center menu (system preferences + quick controls)
     #[command(name = "control-center")]
     ControlCenter,
@@ -104,8 +102,6 @@ pub enum MenuCommands {
     ScreenTime,
     /// Toggle the Crashes menu (your core dumps + this boot's journal errors)
     Crashes,
-    /// Toggle the DNS menu (Blocky + resolver presets)
-    Dns,
     /// Toggle the AI assistant chat menu
     /// Toggle the Podman menu
     Podman,
@@ -113,8 +109,6 @@ pub enum MenuCommands {
     Qr,
     /// Toggle the Notes Hub menu
     Notes,
-    /// Toggle the Public IP menu
-    Ip,
     /// Toggle the generic-VPN detail menu (active OpenVPN / WireGuard tunnels)
     VpnIndicator,
     /// Toggle the Network Console menu
@@ -130,19 +124,12 @@ pub enum MenuCommands {
         #[command(subcommand)]
         action: Option<SessionAction>,
     },
-    /// Toggle the mdash dashboard — greeting header, status strip and the
-    /// Today / Controls / System / Tools tabs. With a tab, open mdash on
-    /// that tab (switch to it when mdash is open on another one; close
-    /// mdash when it already shows it).
+    /// Toggle the mdash dashboard — greeting header, status strip, Today and Tools.
     Mdash {
         /// The tab to show.
         #[arg(value_enum)]
         tab: Option<MdashTab>,
     },
-    /// Toggle the Translate menu (manual language lookup; the
-    /// select-or-copy + keybind flow is headless — see `mshellctl
-    /// translate`)
-    Translate,
     /// Toggle the Color Picker menu (recent colours + HEX / RGB / HSL
     /// editor)
     ColorPicker,
@@ -220,9 +207,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         MenuCommands::Keybinds => {
             shell().await?.keybinds().await?;
         }
-        MenuCommands::AlarmClock => {
-            shell().await?.alarm_clock().await?;
-        }
         MenuCommands::ControlCenter => {
             shell().await?.control_center().await?;
         }
@@ -250,12 +234,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         MenuCommands::ScreenTime => {
             shell().await?.screen_time().await?;
         }
-        MenuCommands::Dns => {
-            shell().await?.dns().await?;
-        }
-        MenuCommands::Translate => {
-            shell().await?.translate_menu().await?;
-        }
         MenuCommands::ColorPicker => {
             shell().await?.color_picker().await?;
         }
@@ -267,9 +245,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
         }
         MenuCommands::Notes => {
             shell().await?.notes().await?;
-        }
-        MenuCommands::Ip => {
-            shell().await?.ip().await?;
         }
         MenuCommands::VpnIndicator => {
             shell().await?.vpn_indicator().await?;
@@ -324,8 +299,6 @@ pub async fn execute(command: MenuCommands) -> anyhow::Result<()> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
 pub enum MdashTab {
     Today,
-    Controls,
-    System,
     Tools,
 }
 
@@ -333,8 +306,6 @@ impl MdashTab {
     fn token(self) -> &'static str {
         match self {
             MdashTab::Today => "today",
-            MdashTab::Controls => "controls",
-            MdashTab::System => "system",
             MdashTab::Tools => "tools",
         }
     }
@@ -364,13 +335,8 @@ mod mdash_tab_tests {
     }
 
     #[test]
-    fn every_tab_parses_to_its_token() {
-        for (arg, token) in [
-            ("today", "today"),
-            ("controls", "controls"),
-            ("system", "system"),
-            ("tools", "tools"),
-        ] {
+    fn supported_tabs_parse_to_their_tokens() {
+        for (arg, token) in [("today", "today"), ("tools", "tools")] {
             match parse(&["mdash", arg]) {
                 Ok(MenuCommands::Mdash { tab: Some(tab) }) => assert_eq!(tab.token(), token),
                 _ => panic!("{arg} did not parse"),
@@ -381,5 +347,7 @@ mod mdash_tab_tests {
     #[test]
     fn an_unknown_tab_is_rejected() {
         assert!(parse(&["mdash", "music"]).is_err());
+        assert!(parse(&["mdash", "system"]).is_err());
+        assert!(parse(&["mdash", "controls"]).is_err());
     }
 }

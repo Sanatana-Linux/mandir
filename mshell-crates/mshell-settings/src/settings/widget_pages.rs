@@ -31,8 +31,7 @@ pub(super) enum WidgetEntry {
     Dock,
     SystemTray,
     /// A page stacked from several settings components (each scrolls as
-    /// part of one outer page) — e.g. Alarm Clock = Pomodoro rules + the
-    /// generic menu geometry page.
+    /// part of one outer page).
     Composite {
         stack_name: &'static str,
         label: &'static str,
@@ -74,16 +73,6 @@ fn stack_parts(parts: Vec<PagePart>) -> (gtk::Widget, Vec<Box<dyn std::any::Any>
         .child(&inner)
         .build();
     (outer.into(), alive)
-}
-
-/// Alarm Clock: the Pomodoro rules and how timers ring, above the menu
-/// geometry.
-fn alarm_clock_parts() -> Vec<PagePart> {
-    vec![
-        page_part!(crate::pomodoro_settings::PomodoroSettingsModel => crate::pomodoro_settings::PomodoroSettingsInit {}),
-        page_part!(crate::timer_settings::TimerSettingsModel => crate::timer_settings::TimerSettingsInit {}),
-        page_part!(WidgetMenuSettingsModel => WidgetMenuSettingsInit { kind: MenuKind::AlarmClock }),
-    ]
 }
 
 /// Clock: the world-clock options above the menu geometry.
@@ -221,18 +210,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             icon: "view-grid-symbolic",
         },
         WidgetEntry::Menu {
-            kind: MenuKind::Dns,
-            stack_name: "dns",
-            label: "DNS",
-            icon: "network-server-symbolic",
-        },
-        WidgetEntry::Menu {
-            kind: MenuKind::Translate,
-            stack_name: "translate",
-            label: "Translate",
-            icon: "preferences-desktop-locale-symbolic",
-        },
-        WidgetEntry::Menu {
             kind: MenuKind::ColorPicker,
             stack_name: "color_picker",
             label: "Color Picker",
@@ -272,12 +249,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             stack_name: "power",
             label: "Power Profile",
             icon: "power-profile-balanced-symbolic",
-        },
-        WidgetEntry::Menu {
-            kind: MenuKind::Ip,
-            stack_name: "ip",
-            label: "Public IP",
-            icon: "network-wired-symbolic",
         },
         WidgetEntry::Menu {
             kind: MenuKind::Screenshot,
@@ -327,13 +298,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             stack_name: "keybinds",
             label: "Keyboard Shortcuts",
             icon: "input-keyboard-symbolic",
-        },
-        // Alarm Clock = Pomodoro rules + the menu geometry.
-        WidgetEntry::Composite {
-            stack_name: "alarmclock",
-            label: "Alarm Clock",
-            icon: "alarm-symbolic",
-            parts: alarm_clock_parts,
         },
         WidgetEntry::Menu {
             kind: MenuKind::ControlCenter,
@@ -407,12 +371,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             stack_name: "pill_audio_visualizer",
             label: "Audio Visualizer",
             icon: "audio-volume-high-symbolic",
-        },
-        WidgetEntry::Pill {
-            kind: BarPillKind::Countdown,
-            stack_name: "pill_countdown",
-            label: "Countdown",
-            icon: "alarm-symbolic",
         },
         WidgetEntry::Composite {
             stack_name: "eyecare",

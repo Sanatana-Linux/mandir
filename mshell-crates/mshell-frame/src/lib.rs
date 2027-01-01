@@ -1,7 +1,6 @@
 pub mod audio_inhibit;
 mod bars;
 mod common_widgets;
-mod countdown;
 mod crashes;
 mod custom_cmd;
 mod downloads;
@@ -17,7 +16,6 @@ mod lyrics;
 pub mod mdock_surface;
 mod menus;
 mod notification_unread;
-pub mod pomodoro;
 mod removable_drives;
 pub mod screen_corners;
 mod screen_time;
@@ -62,6 +60,3 @@ pub fn screen_record(
         _ => r::record_start(area, audio, backend, webcam), // "start"
     }
 }
-
-mod stopwatch;
-pub mod timers;

@@ -1,5 +1,4 @@
 use crate::bars::bar_widgets::active_window::{ActiveWindowInit, ActiveWindowModel};
-use crate::bars::bar_widgets::alarm_clock::{AlarmClockInit, AlarmClockModel};
 use crate::bars::bar_widgets::audio_visualizer::{AudioVisualizerInit, AudioVisualizerModel};
 use crate::bars::bar_widgets::bluetooth::{BluetoothInit, BluetoothModel};
 use crate::bars::bar_widgets::clipboard::{ClipboardInit, ClipboardModel, ClipboardOutput};
@@ -15,7 +14,6 @@ use crate::bars::bar_widgets::downloads::{DownloadsInit, DownloadsModel, Downloa
 use crate::bars::bar_widgets::flatpak_bg::{
     FlatpakBackgroundInit, FlatpakBackgroundModel, FlatpakBackgroundOutput,
 };
-use crate::bars::bar_widgets::ip::{IpInit, IpModel};
 use crate::bars::bar_widgets::keep_awake::{KeepAwakeInit, KeepAwakeModel};
 use crate::bars::bar_widgets::keybinds::{KeybindsInit, KeybindsModel};
 use crate::bars::bar_widgets::keyboard::{KeyboardInit, KeyboardModel, KeyboardOutput};
@@ -54,7 +52,6 @@ use crate::bars::bar_widgets::shutdown::{ShutdownInit, ShutdownModel};
 use crate::bars::bar_widgets::ssh_sessions::{SshSessionsInit, SshSessionsModel};
 use crate::bars::bar_widgets::storage::{StorageInit, StorageModel, StorageOutput};
 use crate::bars::bar_widgets::system_tray::{SystemTrayInit, SystemTrayModel};
-use crate::bars::bar_widgets::translate::{TranslateInit, TranslateModel, TranslateOutput};
 use crate::bars::bar_widgets::ufw::{UfwInit, UfwModel};
 use crate::bars::bar_widgets::usb::{UsbInit, UsbModel};
 use crate::bars::bar_widgets::vpn_indicator::{VpnIndicatorInit, VpnIndicatorModel};
@@ -253,9 +250,6 @@ pub(crate) enum BarOutput {
     WeatherClicked,
     KeepAwakeClicked,
     KeybindsClicked,
-    AlarmClockClicked,
-    CountdownClicked,
-    PomodoroClicked,
     ControlCenterClicked,
     SshSessionsClicked,
     UsbClicked,
@@ -265,17 +259,14 @@ pub(crate) enum BarOutput {
     DownloadsClicked,
     ScreenTimeClicked,
     AudioDashboardClicked,
-    DnsClicked,
     PodmanClicked,
     NotesClicked,
-    IpClicked,
     VpnIndicatorClicked,
     NetworkClicked,
     PowerClicked,
     PowerMenuClicked,
     SettingsClicked,
     MediaPlayerClicked,
-    TranslateClicked,
     /// ColorPicker pill right click: the colour menu (history + editor).
     ColorPickerClicked,
     LyricsClicked,
@@ -1216,13 +1207,6 @@ impl BarModel {
                         ClipboardOutput::Clicked => BarOutput::ClipboardClicked,
                     }),
             ),
-            BarWidget::Translate => Box::new(
-                TranslateModel::builder()
-                    .launch(TranslateInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        TranslateOutput::Clicked => BarOutput::TranslateClicked,
-                    }),
-            ),
             BarWidget::Clock => Box::new(
                 ClockModel::builder()
                     .launch(ClockInit { orientation })
@@ -1301,37 +1285,10 @@ impl BarModel {
                         }
                     }),
             ),
-            BarWidget::AlarmClock => Box::new(
-                AlarmClockModel::builder()
-                    .launch(AlarmClockInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::alarm_clock::AlarmClockOutput::Clicked => {
-                            BarOutput::AlarmClockClicked
-                        }
-                    }),
-            ),
-            BarWidget::Countdown => Box::new(
-                crate::bars::bar_widgets::countdown::CountdownModel::builder()
-                    .launch(crate::bars::bar_widgets::countdown::CountdownInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::countdown::CountdownOutput::Clicked => {
-                            BarOutput::CountdownClicked
-                        }
-                    }),
-            ),
             BarWidget::EyeCare => Box::new(
                 crate::bars::bar_widgets::eyecare::EyeCareModel::builder()
                     .launch(crate::bars::bar_widgets::eyecare::EyeCareInit { orientation })
                     .detach(),
-            ),
-            BarWidget::Pomodoro => Box::new(
-                crate::bars::bar_widgets::pomodoro::PomodoroModel::builder()
-                    .launch(crate::bars::bar_widgets::pomodoro::PomodoroInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::pomodoro::PomodoroOutput::Clicked => {
-                            BarOutput::PomodoroClicked
-                        }
-                    }),
             ),
             BarWidget::ControlCenter => Box::new(
                 ControlCenterModel::builder()
@@ -1458,20 +1415,6 @@ impl BarModel {
                     .launch(LogoutInit { orientation })
                     .detach(),
             ),
-            // DNS pill — opens the standalone DNS menu (`mshellctl menu dns`).
-            BarWidget::Dns => Box::new(
-                crate::bars::bar_widgets::dns::DnsModel::builder()
-                    .launch(crate::bars::bar_widgets::dns::DnsInit {})
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::dns::DnsOutput::Clicked => BarOutput::DnsClicked,
-                    }),
-            ),
-            BarWidget::Ip => Box::new(IpModel::builder().launch(IpInit {}).forward(
-                sender.output_sender(),
-                |msg| match msg {
-                    crate::bars::bar_widgets::ip::IpOutput::Clicked => BarOutput::IpClicked,
-                },
-            )),
             BarWidget::Network => Box::new(NetworkModel::builder().launch(NetworkInit {}).forward(
                 sender.output_sender(),
                 |msg| match msg {

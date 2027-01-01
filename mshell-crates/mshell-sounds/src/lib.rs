@@ -1,5 +1,4 @@
 use std::io::Cursor;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 const CAMERA_SHUTTER_SOUND: &[u8] = include_bytes!("../assets/camera-shutter.ogg");
@@ -7,111 +6,18 @@ const AUDIO_VOLUME_CHANGED_SOUND: &[u8] = include_bytes!("../assets/audio-volume
 const BATTERY_LOW_SOUND: &[u8] = include_bytes!("../assets/battery-low.ogg");
 const POWER_PLUG_SOUND: &[u8] = include_bytes!("../assets/power-plug.ogg");
 const POWER_UNPLUG_SOUND: &[u8] = include_bytes!("../assets/power-unplug.ogg");
-/// Alarm tone (converted from the DMS alarmClock plugin's `alarm.wav` to ogg
-/// so it decodes with rodio's vorbis feature).
-const ALARM_SOUND: &[u8] = include_bytes!("../assets/alarm.ogg");
 /// Default notification chime (gentle two-tone, synthesized in-tree).
 /// OGG/Vorbis, not WAV: rodio is built with `default-features = false,
 /// features = ["vorbis", "playback"]`, so it has **no WAV decoder** — a `.wav`
 /// here never decodes (symphonia probes to EOF, logs `probe reach EOF`, and the
-/// chime is silent). Every shipped sound is OGG for this reason (see the alarm
-/// note above). Keep notification sounds OGG.
+/// chime is silent). Every shipped sound is OGG for this reason. Keep
+/// notification sounds OGG.
 const NOTIFICATION_SOUND: &[u8] = include_bytes!("../assets/notification.ogg");
 /// Critical-urgency notification tone (three rising tones, brighter). OGG, per
 /// the note above — rodio decodes vorbis only.
 const NOTIFICATION_CRITICAL_SOUND: &[u8] = include_bytes!("../assets/notification-critical.ogg");
-/// One-shot "timer finished" chime (Pomodoro phase end, eye-care break).
+/// One-shot chime for the eye-care break reminder.
 const TIMER_SOUND: &[u8] = include_bytes!("../assets/timer.ogg");
-
-/// Whether the looping alarm tone is currently ringing. Drives both the loop
-/// thread and `alarm_is_ringing()`.
-static ALARM_PLAYING: AtomicBool = AtomicBool::new(false);
-
-/// Called (from any thread) whenever [`alarm_is_ringing`] flips, so a UI can
-/// react instead of polling the flag.
-static ALARM_LISTENER: std::sync::Mutex<Option<fn()>> = std::sync::Mutex::new(None);
-
-/// Register the callback run whenever the ringing state changes. One
-/// listener; a later call replaces it. It may run on the alarm thread.
-pub fn set_alarm_state_listener(listener: fn()) {
-    if let Ok(mut slot) = ALARM_LISTENER.lock() {
-        *slot = Some(listener);
-    }
-}
-
-fn alarm_state_changed() {
-    let listener = ALARM_LISTENER.lock().ok().and_then(|slot| *slot);
-    if let Some(listener) = listener {
-        listener();
-    }
-}
-
-/// Clear the ringing flag, telling the listener if it was set.
-fn clear_ringing() {
-    if ALARM_PLAYING.swap(false, Ordering::SeqCst) {
-        alarm_state_changed();
-    }
-}
-
-/// Start the alarm tone, looping until [`stop_alarm`]. No-op if already ringing.
-pub fn play_alarm_loop() {
-    play_loop(ALARM_SOUND, Duration::ZERO);
-}
-
-/// Ring a finished one-shot timer: the timer chime, looping until
-/// [`stop_alarm`]. It shares the alarm's ringing state, so every Stop
-/// (notification, menu banner, bar pill right-click) silences it. No-op if
-/// anything is already ringing.
-pub fn play_timer_loop() {
-    // The chime is short: a pause between repeats keeps it a chime.
-    play_loop(TIMER_SOUND, TIMER_LOOP_GAP);
-}
-
-/// Silence between two timer chimes while a timer rings.
-const TIMER_LOOP_GAP: Duration = Duration::from_millis(1200);
-
-/// Loop `clip`, with `gap` between repeats, until [`stop_alarm`]; one
-/// ringing tone at a time.
-fn play_loop(clip: &'static [u8], gap: Duration) {
-    if ALARM_PLAYING.swap(true, Ordering::SeqCst) {
-        return; // already ringing
-    }
-    alarm_state_changed();
-    std::thread::spawn(move || {
-        let Ok(mut handle) = rodio::DeviceSinkBuilder::open_default_sink() else {
-            clear_ringing();
-            return;
-        };
-        handle.log_on_drop(false);
-        // Replay the clip until stopped; poll the flag so Stop is responsive
-        // (≤120 ms) even mid-clip rather than waiting for the clip to end.
-        while ALARM_PLAYING.load(Ordering::SeqCst) {
-            let Ok(player) = rodio::play(handle.mixer(), Cursor::new(clip)) else {
-                break;
-            };
-            while ALARM_PLAYING.load(Ordering::SeqCst) && !player.empty() {
-                std::thread::sleep(Duration::from_millis(120));
-            }
-            player.stop();
-            let mut paused = Duration::ZERO;
-            while ALARM_PLAYING.load(Ordering::SeqCst) && paused < gap {
-                std::thread::sleep(Duration::from_millis(120));
-                paused += Duration::from_millis(120);
-            }
-        }
-        clear_ringing();
-    });
-}
-
-/// Stop the looping alarm tone.
-pub fn stop_alarm() {
-    clear_ringing();
-}
-
-/// Whether the alarm tone is currently ringing.
-pub fn alarm_is_ringing() -> bool {
-    ALARM_PLAYING.load(Ordering::SeqCst)
-}
 
 /// Play the default notification chime (normal urgency).
 pub fn play_notification() {
@@ -289,8 +195,7 @@ fn play_embedded_padded(bytes: &'static [u8], before: Duration, after: Duration)
     });
 }
 
-/// Play the "timer finished" chime once (Pomodoro phase end, eye-care break
-/// start). Unlike [`play_alarm_loop`] it never loops and needs no stop.
+/// Play the one-shot eye-care break chime.
 pub fn play_timer() {
     play_embedded(TIMER_SOUND);
 }
@@ -325,26 +230,6 @@ pub fn play_power_unplug_sound() {
 mod tests {
     use super::*;
 
-    static LISTENER_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    fn count_call() {
-        LISTENER_CALLS.fetch_add(1, Ordering::SeqCst);
-    }
-
-    /// The listener fires on a ringing → silent edge only, so a UI can wait
-    /// on it instead of polling `alarm_is_ringing`. (`play_alarm_loop` is not
-    /// driven here: it opens an audio device.)
-    #[test]
-    fn stopping_the_alarm_notifies_the_listener_once() {
-        set_alarm_state_listener(count_call);
-        ALARM_PLAYING.store(true, Ordering::SeqCst);
-        let before = LISTENER_CALLS.load(Ordering::SeqCst);
-        stop_alarm();
-        assert!(!alarm_is_ringing());
-        assert_eq!(LISTENER_CALLS.load(Ordering::SeqCst), before + 1);
-        stop_alarm(); // already silent: no edge, no call
-        assert_eq!(LISTENER_CALLS.load(Ordering::SeqCst), before + 1);
-    }
-
     /// Every embedded clip MUST decode with rodio's configured feature set
     /// (`vorbis` only — no WAV decoder). A `.wav` asset slips silently past a
     /// plain build but fails to decode at runtime (symphonia logs
@@ -359,7 +244,6 @@ mod tests {
             ("battery-low", BATTERY_LOW_SOUND),
             ("power-plug", POWER_PLUG_SOUND),
             ("power-unplug", POWER_UNPLUG_SOUND),
-            ("alarm", ALARM_SOUND),
             ("notification", NOTIFICATION_SOUND),
             ("notification-critical", NOTIFICATION_CRITICAL_SOUND),
             ("timer", TIMER_SOUND),

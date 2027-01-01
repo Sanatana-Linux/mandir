@@ -196,9 +196,6 @@ impl QuickActionsModel {
                 "input-keyboard-symbolic",
                 "Keybinds",
             ),
-            QuickActionWidget::Dns => {
-                Self::menu_btn(sender, MenuId::Dns, "network-server-symbolic", "DNS")
-            }
             QuickActionWidget::Power => {
                 Self::menu_btn(sender, MenuId::Power, "battery-symbolic", "Power")
             }
@@ -208,12 +205,6 @@ impl QuickActionsModel {
                 "system-shutdown-symbolic",
                 "Session",
             ),
-            QuickActionWidget::Ip => {
-                Self::menu_btn(sender, MenuId::Ip, "network-wired-symbolic", "IP")
-            }
-            QuickActionWidget::AlarmClock => {
-                Self::menu_btn(sender, MenuId::AlarmClock, "alarm-symbolic", "Alarm clock")
-            }
         }
     }
 

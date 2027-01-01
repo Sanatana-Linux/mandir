@@ -1,8 +1,5 @@
 use crate::menus::builder::build_widget;
 use crate::menus::list_fit::{MenuLists, lists_follow_menu_height};
-use crate::menus::menu_widgets::alarm_clock::alarm_clock_menu_widget::{
-    AlarmClockMenuWidgetInput, AlarmClockMenuWidgetModel,
-};
 use crate::menus::menu_widgets::app_launcher::app_launcher::{AppLauncherInput, AppLauncherModel};
 use crate::menus::menu_widgets::audio_in::audio_in_menu_widget::{
     AudioInMenuWidgetInput, AudioInMenuWidgetModel,
@@ -26,8 +23,6 @@ use crate::menus::menu_widgets::cpu_dashboard::cpu_dashboard_menu_widget::{
 use crate::menus::menu_widgets::crashes::crashes_menu_widget::{
     CrashesMenuWidgetInput, CrashesMenuWidgetModel,
 };
-use crate::menus::menu_widgets::dns::dns_menu_widget::{DnsMenuWidgetInput, DnsMenuWidgetModel};
-use crate::menus::menu_widgets::ip::ip_menu_widget::{IpMenuWidgetInput, IpMenuWidgetModel};
 use crate::menus::menu_widgets::keep_awake::keep_awake_menu_widget::{
     KeepAwakeMenuWidgetInput, KeepAwakeMenuWidgetModel,
 };
@@ -92,7 +87,6 @@ use std::fmt::Debug;
 
 pub(crate) enum MenuType {
     Clipboard,
-    Translate,
     ColorPicker,
     Clock,
     Notifications,
@@ -101,11 +95,9 @@ pub(crate) enum MenuType {
     Wallpaper,
     HyprlandScreenshare,
     Ufw,
-    Dns,
     Podman,
     Qr,
     Notes,
-    Ip,
     VpnIndicator,
     Network,
     Power,
@@ -120,8 +112,6 @@ pub(crate) enum MenuType {
     /// `keybinds` bar pill's panel — searchable cheatsheet of every
     /// shortcut parsed live from mandir's `config.conf`.
     Keybinds,
-    /// `alarm_clock` bar pill's panel — tabbed Alarms + Stopwatch.
-    AlarmClock,
     /// mdock as a bar-attached menu (the "layer-shell" mdock style) —
     /// the pinned/running app strip opened inside the frame.
     Dock,
@@ -420,12 +410,6 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, color_picker_menu);
                 effect_max_height!(effects, base_config, sender, color_picker_menu);
             }
-            MenuType::Translate => {
-                css_class = "translate-menu".to_string();
-                effect_widgets!(effects, base_config, sender, translate_menu);
-                effect_min_width!(effects, base_config, sender, translate_menu);
-                effect_max_height!(effects, base_config, sender, translate_menu);
-            }
             MenuType::Notifications => {
                 css_class = "notifications-menu".to_string();
                 effect_widgets!(effects, base_config, sender, notification_menu);
@@ -465,12 +449,6 @@ impl Component for MenuModel {
                 effect_min_width!(effects, base_config, sender, ufw_menu);
                 effect_max_height!(effects, base_config, sender, ufw_menu);
             }
-            MenuType::Dns => {
-                css_class = "dns-menu".to_string();
-                effect_widgets!(effects, base_config, sender, dns_menu);
-                effect_min_width!(effects, base_config, sender, dns_menu);
-                effect_max_height!(effects, base_config, sender, dns_menu);
-            }
             MenuType::Qr => {
                 css_class = "quick-settings-menu qr-menu".to_string();
                 effect_widgets!(effects, base_config, sender, qr_menu);
@@ -488,12 +466,6 @@ impl Component for MenuModel {
                 effect_widgets!(effects, base_config, sender, notes_menu);
                 effect_min_width!(effects, base_config, sender, notes_menu);
                 effect_max_height!(effects, base_config, sender, notes_menu);
-            }
-            MenuType::Ip => {
-                css_class = "ip-menu".to_string();
-                effect_widgets!(effects, base_config, sender, ip_menu);
-                effect_min_width!(effects, base_config, sender, ip_menu);
-                effect_max_height!(effects, base_config, sender, ip_menu);
             }
             MenuType::VpnIndicator => {
                 css_class = "vpn-indicator-menu".to_string();
@@ -548,12 +520,6 @@ impl Component for MenuModel {
                 effect_widgets!(effects, base_config, sender, keybinds_menu);
                 effect_min_width!(effects, base_config, sender, keybinds_menu);
                 effect_max_height!(effects, base_config, sender, keybinds_menu);
-            }
-            MenuType::AlarmClock => {
-                css_class = "alarm-clock-menu".to_string();
-                effect_widgets!(effects, base_config, sender, alarmclock_menu);
-                effect_min_width!(effects, base_config, sender, alarmclock_menu);
-                effect_max_height!(effects, base_config, sender, alarmclock_menu);
             }
             MenuType::Dock => {
                 css_class = "mdock-menu".to_string();
@@ -691,7 +657,7 @@ impl Component for MenuModel {
             // Settings → Widgets size knobs actually resize these menus.
             fixed_height: matches!(
                 params.menu_type,
-                MenuType::CustomMenu | MenuType::AppLauncher | MenuType::Translate
+                MenuType::CustomMenu | MenuType::AppLauncher
             ),
             _effects: effects,
         };
@@ -795,14 +761,6 @@ impl Component for MenuModel {
                                     visible,
                                 ),
                             )
-                            .ok();
-                    }
-                    if let Some(controller) =
-                        controller.downcast_ref::<Controller<AlarmClockMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(AlarmClockMenuWidgetInput::ParentRevealChanged(visible))
                             .ok();
                     }
                     if let Some(controller) =

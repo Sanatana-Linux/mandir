@@ -22,7 +22,6 @@ use crate::subcommands::session::SessionCommands;
 use crate::subcommands::settings::SettingsCommands;
 use crate::subcommands::sleep_timer::SleepTimerCommands;
 use crate::subcommands::theme::ThemeCommands;
-use crate::subcommands::timer::TimerCommands;
 use crate::subcommands::ufw::UfwCommands;
 use crate::subcommands::wallpaper::WallpaperCommands;
 use mshell_cli_style;
@@ -72,8 +71,6 @@ SESSION & NOTIFICATIONS
   gamemode        Game Mode — on / off / toggle / status
 
 FOCUS & BREAKS
-  pomodoro        Pomodoro timer — toggle / start / pause / skip / reset / status
-  timer           One-line timers & reminders — add / list / cancel / clear
   sleep-timer     Sleep timer — start / add / stop / status / action
   eyecare         20-20-20 eye breaks — break / skip / reset / on / off / status
 
@@ -81,7 +78,6 @@ CAPTURE
   screenshot      Region / window / output / full → file + clipboard
   screenrecord    Screen recording — start / stop / toggle
   clipboard       History — list / copy / pin / delete / clear
-  translate       Translate the selection / clipboard, copy + toast it
   qr              Show a QR code — text / clipboard / Wi-Fi / hotspot
 
 COMPANION TOOLS
@@ -252,13 +248,6 @@ pub enum Commands {
         #[command(subcommand)]
         command: crate::subcommands::clipboard::ClipboardCommands,
     },
-    /// Headless translate: select or copy text, run this (bind it to a
-    /// keybind/gesture), get the result copied + toasted back. No menu
-    /// panel involved — use `mshellctl menu translate` for manual entry.
-    Translate {
-        #[command(subcommand)]
-        command: crate::subcommands::translate::TranslateCommands,
-    },
     /// Show a QR code to scan from a phone in the QR menu: a text / URL
     /// (`-` = stdin), the clipboard, the Wi-Fi network this machine is on,
     /// or its hotspot (`mshellctl menu qr` just toggles the menu).
@@ -287,25 +276,6 @@ pub enum Commands {
         /// on | off | toggle | status (default: toggle).
         #[arg(value_enum, default_value = "toggle")]
         action: GameModeAction,
-    },
-    /// Pomodoro timer — work / short-break / long-break cycle. Prints the
-    /// status line after the action (`phase=work state=running
-    /// remaining=24:13 session=1/4 completed=0`). Lengths and auto-start
-    /// live in Settings → Widgets → Alarm Clock.
-    Pomodoro {
-        /// toggle | start | pause | skip | reset | reset-all | status
-        /// (default: status).
-        #[arg(value_enum, default_value = "status")]
-        action: PomodoroAction,
-    },
-    /// One-shot timers and reminders from one line of text: `timer add 10m
-    /// tea`, `timer add "14:30 meeting"`, `timer add tomorrow 9am`, `timer
-    /// add "10 dk sonra çay"`. They ring with the Alarm Clock's tone and a
-    /// Stop / Snooze notification, survive a shell restart, and show in the
-    /// Alarm Clock menu's Timers tab. Bare `timer` lists them.
-    Timer {
-        #[command(subcommand)]
-        command: Option<TimerCommands>,
     },
     /// Sleep timer: pause every media player after N minutes, then the end
     /// action (nothing / suspend / power off; `sleep_timer.end_action`).
@@ -373,32 +343,6 @@ pub enum Commands {
         #[arg(value_enum)]
         shell: Shell,
     },
-}
-
-#[derive(Clone, Copy, Debug, clap::ValueEnum)]
-pub enum PomodoroAction {
-    Toggle,
-    Start,
-    Pause,
-    Skip,
-    Reset,
-    ResetAll,
-    Status,
-}
-
-impl PomodoroAction {
-    /// The bus verb (`mshell_frame::pomodoro::Command::parse`).
-    pub fn verb(self) -> &'static str {
-        match self {
-            Self::Toggle => "toggle",
-            Self::Start => "start",
-            Self::Pause => "pause",
-            Self::Skip => "skip",
-            Self::Reset => "reset",
-            Self::ResetAll => "reset-all",
-            Self::Status => "status",
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]

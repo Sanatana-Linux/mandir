@@ -654,7 +654,7 @@ impl MandirState {
                     | crate::layout::LayoutId::DeckTop
                     | crate::layout::LayoutId::DeckBottom
                     | crate::layout::LayoutId::Mstab
-                    | crate::layout::LayoutId::MstabRight
+                    | crate::layout::LayoutId::MstabInverse
                     | crate::layout::LayoutId::MstabTop
                     | crate::layout::LayoutId::MstabBottom
             )

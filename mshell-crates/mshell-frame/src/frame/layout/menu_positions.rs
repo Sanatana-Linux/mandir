@@ -31,17 +31,14 @@ macro_rules! positioned_menus {
             WEATHER_MENU => weather_menu,
             KEEP_AWAKE_MENU => keep_awake_menu,
             KEYBINDS_MENU => keybinds_menu,
-            ALARMCLOCK_MENU => alarmclock_menu,
             DOCK_MENU => dock_menu,
             CONTROL_CENTER_MENU => control_center_menu,
             SSH_MENU => ssh_menu,
             USB_MENU => usb_menu,
             CRASHES_MENU => crashes_menu,
-            NDNS_MENU => dns_menu,
             NPODMAN_MENU => podman_menu,
             NQR_MENU => qr_menu,
             NNOTES_MENU => notes_menu,
-            NIP_MENU => ip_menu,
             NVPN_INDICATOR_MENU => vpn_indicator_menu,
             NNETWORK_MENU => network_menu,
             NPOWER_MENU => power_menu,
@@ -50,7 +47,6 @@ macro_rules! positioned_menus {
             SESSION_MENU => session_menu,
             MDASH_MENU => mdash_menu,
             MANDIR_LAYOUT_MENU => mandir_layout_menu,
-            TRANSLATE_MENU => translate_menu,
             COLOR_PICKER_MENU => color_picker_menu,
             SHELF_MENU => shelf_menu,
             STORAGE_MENU => storage_menu,
@@ -112,16 +108,6 @@ mod tests {
         assert!(
             missing.is_empty(),
             "menus without a position arm: {missing:?}"
-        );
-    }
-
-    #[test]
-    fn translate_honours_its_configured_position() {
-        let mut menus = Menus::default();
-        menus.translate_menu.position = Position::BottomLeft;
-        assert_eq!(
-            menu_position_in(&menus, TRANSLATE_MENU),
-            Some(Position::BottomLeft)
         );
     }
 

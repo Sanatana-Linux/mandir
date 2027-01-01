@@ -211,19 +211,35 @@ fn mstab_keeps_stack_clients_in_the_same_tabbed_pane() {
     let props = props_for(&tiled);
     let out = arrange(LayoutId::Mstab, &ctx(&tiled, &gaps, &props, 1, 0.5));
     assert_eq!(out.len(), tiled.len());
-    assert!(out[0].1.x < out[1].1.x);
+    assert!(
+        out[0].1.x < out[1].1.x,
+        "mstab puts the master left of the tabbed stack"
+    );
     assert_eq!(out[1].1, out[2].1);
 }
 
 #[test]
-fn mstab_right_mirrors_master_and_tabbed_stack_sides() {
+fn mstab_inverse_mirrors_master_and_tabbed_stack_sides() {
     let gaps = GapConfig::default();
     let tiled = [0usize, 1, 2];
     let props = props_for(&tiled);
-    let out = arrange(LayoutId::MstabRight, &ctx(&tiled, &gaps, &props, 1, 0.5));
+    let out = arrange(LayoutId::MstabInverse, &ctx(&tiled, &gaps, &props, 1, 0.5));
     assert_eq!(out.len(), tiled.len());
-    assert!(out[0].1.x > out[1].1.x);
+    assert!(
+        out[0].1.x > out[1].1.x,
+        "mstab_inverse puts the master right of the tabbed stack"
+    );
     assert_eq!(out[1].1, out[2].1);
+}
+
+#[test]
+fn mstab_names_match_their_stack_sides_without_aliases() {
+    assert_eq!(LayoutId::from_name("mstab"), Some(LayoutId::Mstab));
+    assert_eq!(
+        LayoutId::from_name("mstab_inverse"),
+        Some(LayoutId::MstabInverse)
+    );
+    assert_eq!(LayoutId::from_name("unknown_layout"), None);
 }
 
 #[test]

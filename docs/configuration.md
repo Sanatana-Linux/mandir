@@ -34,9 +34,6 @@ bind = super,       q,      killclient
 bind = super,       space,  spawn, mshellctl menu app-launcher
 bind = super+ctrl,  s,      sticky_window
 bind = super+ctrl,  r,      reload_config
-# One-line timers / reminders (Alarm Clock tone + Stop / Snooze)
-bind = super+shift, t,      spawn, mshellctl timer add 25m focus
-
 # Screenshots — one front door through the shell's capture engine.
 bind = NONE,Print,spawn,mshellctl screenshot region   # region → file + clip
 bind = alt, Print,spawn,mshellctl screenshot window
@@ -128,8 +125,8 @@ mandir ships **68 layouts**, including orientation variants, floating, and mosai
 | `deck` | Deck | master + stacked tabs |
 | `center_tile` | Center tile | master centred, stacks to the left + right |
 | `right_tile` | Right tile | master pane on the right |
-| `mstab` | Mstab | one master pane on the left; remaining clients share a tab-selected pane on the right |
-| `mstab_right` | Mstab right | mirrored mstab: tab-selected pane on the left, one master pane on the right |
+| `mstab` | Mstab | one master pane on the left; tab-selected stack on the right |
+| `mstab_inverse` | Mstab inverse | tab-selected stack on the left; one master pane on the right |
 | `tgmix` | TG-mix | tile / grid hybrid |
 | `dwindle` | Dwindle | recursive split (Hyprland default) |
 | `floating` | Floating | classic stacking desktop — windows auto-float with a cascade |
@@ -140,8 +137,8 @@ mandir ships **68 layouts**, including orientation variants, floating, and mosai
 
 ```ini
 default_layout = mstab             # any workspace without a workspacerule uses this
-# The shipped `switch_layout` order starts with mstab, then mstab_right, then
-# visits every other layout.
+# The shipped `switch_layout` order starts with mstab, mstab_inverse, then
+# scroller, followed by the remaining layouts.
 # Set a comma-separated list to restrict or reorder that cycle:
 #circle_layout  = scroller, tile, center_tile, grid, deck, monocle, dwindle
 ```
@@ -156,10 +153,11 @@ Per-tag layout precedence: **`taglayout` > `workspacerule layout_name` > `defaul
 
 ### Master / stack tuning
 
-The `mstab` and `mstab_right` layouts place the default single master in one
+The `mstab` and `mstab_inverse` layouts place the default single master in one
 full-height pane and show the remaining clients in the opposite full-height
 pane. The stack pane has a tab strip; selecting a tab shows that client in the shared pane.
-`mstab` puts the master left, while `mstab_right` puts it right. Both use
+`mstab` puts the master left and tabbed stack right, while `mstab_inverse`
+puts the tabbed stack left and master right. Both use
 `default_mfact` for the master width; `default_nmaster` can increase the number
 of master clients.
 
@@ -569,7 +567,7 @@ Every action below can be bound to a key (`bind`), a mouse button (`mousebind`),
 
 | Action | Arg | Description |
 | --- | --- | --- |
-| `setlayout` | `<NAME>` | Switch the current workspace's layout by name. Layout state remains per-monitor and per-workspace. Names: tile, right_tile, top_tile, bottom_tile, scroller, scroller_vertical, grid, grid_columns, monocle, deck, deck_right, deck_top, deck_bottom, center_tile, centerwork_h, tgmix, tgmix_right, tgmix_top, tgmix_bottom, dwindle, dwindle_r90, dwindle_r180, dwindle_r270, dwindle_mx, dwindle_my, dwindle_md, dwindle_ma, floating, mosaic, mosaic_columns, cascade, cascade_down_left, cascade_up_right, cascade_up_left, cascade_tile, cascade_tile_right, cascade_tile_top, cascade_tile_bottom, thrizen, thrizen_rows, equalarea, equalarea_r90, equalarea_r180, equalarea_r270, equalarea_mx, equalarea_my, equalarea_md, equalarea_ma, termfair, termfair_columns, mstab, mstab_right, mstab_top, mstab_bottom, spiral, spiral_r90, spiral_r180, spiral_r270, spiral_mx, spiral_my, spiral_md, spiral_ma, vstack, hstack, corner_tl, corner_tr, corner_bl, corner_br. |
+| `setlayout` | `<NAME>` | Switch the current workspace's layout by name. Layout state remains per-monitor and per-workspace. Names: tile, right_tile, top_tile, bottom_tile, scroller, scroller_vertical, grid, grid_columns, monocle, deck, deck_right, deck_top, deck_bottom, center_tile, centerwork_h, tgmix, tgmix_right, tgmix_top, tgmix_bottom, dwindle, dwindle_r90, dwindle_r180, dwindle_r270, dwindle_mx, dwindle_my, dwindle_md, dwindle_ma, floating, mosaic, mosaic_columns, cascade, cascade_down_left, cascade_up_right, cascade_up_left, cascade_tile, cascade_tile_right, cascade_tile_top, cascade_tile_bottom, thrizen, thrizen_rows, equalarea, equalarea_r90, equalarea_r180, equalarea_r270, equalarea_mx, equalarea_my, equalarea_md, equalarea_ma, termfair, termfair_columns, mstab, mstab_inverse, mstab_top, mstab_bottom, spiral, spiral_r90, spiral_r180, spiral_r270, spiral_mx, spiral_my, spiral_md, spiral_ma, vstack, hstack, corner_tl, corner_tr, corner_bl, corner_br. |
 | `switch_layout` |  | Cycle through the `circle_layout` config list (-1 arg = previous). |
 | `setlayoutindex` | `<INDEX>` | Switch the current workspace's layout by 0-based index (arg 1). Same index space as `mctl layout <N>` and the `layouts` array in the state snapshot. `setlayout <name>` is more stable across config changes. |
 | `setlayoutindexon`, `setlayout_index_on` | `<MONITOR> <INDEX>` | Switch the named output's current workspace layout by 0-based index. Layout state remains per-monitor even though workspace selection is global. |
@@ -748,32 +746,23 @@ menus:
   mdash_menu:
     position: Top
     minimum_width: 960       # the panel; the dashboard inside is 920 px
-    maximum_height: 0        # 0 = up to the screen; a taller tab scrolls
+    maximum_height: 0        # 0 = up to the screen
     widgets:
       - !Dashboard
         tabs:
-          - tab: Today       # Calendar, Agenda (the Today card), Weather,
-                             # Media, Timers
-          - tab: Controls    # Sliders, Tiles
-          - tab: System      # Cpu, Memory, Temperature, Disk, Battery,
-                             # Network, Updates, AiUsage
+          - tab: Today       # Calendar and Weather
           - tab: Tools       # Launchers
 ```
 
-Each tab entry takes `visible: false` (hide the tab, keep its place) and
-`hidden_cards: [Media, Timers]` (leave cards out; the rest close up — on
-Today the other column takes the width when a whole column is hidden). The
-order of `tabs` is the order of the segments and of the <kbd>1</kbd>–<kbd>4</kbd>
-keys. Settings → Widgets → Mdash → Tabs edits the same list.
+Older profiles may retain `Controls` and `System` entries; those are ignored.
+The Settings tab/card editor has been removed.
 
 A profile with its own `mdash_menu.widgets` (the pre-tabs `Container` +
 `QuickActions` layout, or anything else) keeps it unchanged; a profile that
-merely saved the old default is read as the new tabbed default.
+merely saved the old default is read as the current dashboard default.
 
-`mshellctl menu mdash` toggles the dashboard; `mshellctl menu mdash <tab>`
-(`today`, `controls`, `system`, `tools`) opens it on that tab, or closes it
-when it is already showing that tab. The last tab used is remembered in
-`$XDG_STATE_HOME/mandir/mdash-tab` (state, not config).
+`mshellctl menu mdash` toggles the dashboard. `mshellctl menu mdash today`
+and `mshellctl menu mdash tools` open their respective pages.
 
 ## See also
 

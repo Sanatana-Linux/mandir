@@ -77,7 +77,7 @@ fn non_overlapping_layouts() -> impl Iterator<Item = LayoutId> {
                 | LayoutId::DeckTop
                 | LayoutId::DeckBottom
                 | LayoutId::Mstab
-                | LayoutId::MstabRight
+                | LayoutId::MstabInverse
                 | LayoutId::MstabTop
                 | LayoutId::MstabBottom
                 | LayoutId::Cascade

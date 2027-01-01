@@ -40,7 +40,7 @@ where practical.
       pacnew verbs and their polkit actions deleted, launcher Arch
       provider and storage pacman/AUR items deleted.
 - [x] 11. Eleven new tiling layouts (22 tileable total): cascade,
-      cascade_tile, thrizen, equalarea, termfair, mstab, mstab_right, spiral,
+      cascade_tile, thrizen, equalarea, termfair, mstab, mstab_inverse, spiral,
       vstack, hstack, top_tile, centerwork_h — from awesomewm's
       custom layouts plus fibonacci-spiral/BSP exotics. Wired into
       the dispatcher, settings picker, layout menus and IPC state.

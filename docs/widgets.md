@@ -2,7 +2,7 @@
 
 The mshell bar is a row of **widgets** ("pills"). Some are *indicators*
 (render-only — a clock, a CPU chip, a Wi-Fi glyph); others are *openers* that
-toggle a layer-shell menu (the dashboard, the network panel, the DNS controls);
+toggle a layer-shell menu (the dashboard and the network panel);
 a few are *actions* (lock, screenshot, dark-mode toggle).
 
 Every bar has three slots — **start / center / end** — and each holds an ordered
@@ -15,7 +15,7 @@ list of widgets. You almost never edit these by hand:
 
 Under the hood each slot is a list in the shell profile
 (`bars.widgets.{top,bottom}.{start,center,end}`). In that list a widget is its
-**token** — the unit name (`Clock`, `Network`, `Dns`, …). Three widgets take a
+**token** — the unit name (`Clock`, `Network`, …). Three widgets take a
 parameter and use YAML tag syntax:
 
 ```yaml
@@ -35,7 +35,7 @@ parameter and use YAML tag syntax:
 | Token | Widget | What it does |
 | --- | --- | --- |
 | `Clock` | Clock | Date/time pill. Cycles through a list of strftime formats (`[tempo]`) on right-click; left-click opens the clock/calendar menu. **World clocks:** Settings → Widgets → Clock → "Show world clocks in the Clock menu" adds a World Clocks section (`MenuWidget::WorldClocks`) to the Clock menu: the device row, then one row per city in `tempo.world_clocks` with its time, "3h ahead · Tomorrow morning · Outside working hours" and an hour strip (−2…+9 h, now highlighted, the working day `tempo.work_day_start`–`work_day_end`, 9–17, shaded). Add cities with the + search (bundled IANA database, no network), move up, remove, or pin one as the device timezone (`timedatectl set-timezone`, asks polkit). `tempo.world_clocks_in_bar` (0–3, default 0) puts the first cities next to the bar time (`New York 07:05`); the tooltip lists them all. |
-| `Mdash` | Mdash | The dashboard opener — same clock label as `Clock`, but a click opens **mdash**, the tabbed dashboard: a header (greeting, date and time, Settings, one power button), a status strip and four tabs — **Today**, **Controls**, **System**, **Tools**. See [mdash dashboard](#mdash-dashboard). |
+| `Mdash` | Mdash | The dashboard opener — same clock label as `Clock`, but a click opens **mdash**, with a header (greeting, date and time, Settings, one power button), a status strip, Today, and the Tools launcher. See [mdash dashboard](#mdash-dashboard). |
 | `ControlCenter` | Control Center | System-preferences glyph that opens the Control Center menu (header + sliders + a grid of quick toggles). Hotspot activation remains in the Network menu, and mirror/hotspot controls remain available in mdash's Controls tab. The optional **Internal Keyboard** tile (also off by default) turns the laptop's built-in keyboard off and on (mandir `internal_keyboard`); it is highlighted while the keyboard is off, and mandir refuses to turn it off while it is the only keyboard. The optional **Custom Shortcut** tile (off by default) is your own: label, icon and a command run on click (`sh -c`), set under Settings → Widgets → Control Center → Custom tile (`control_center.custom_shortcut_tile`); with a *state command* it becomes a toggle — exit status 0 lights the tile and its first output line is the subtitle (re-read when the Control Center opens and after each click). |
 
 ## System monitors
@@ -64,8 +64,6 @@ parameter and use YAML tag syntax:
 | --- | --- | --- |
 | `Network` | Network Console | Wi-Fi / wired link state + live throughput, from NetworkManager (no `nmcli` polling). Click opens the network menu (Wi-Fi list, connect/disconnect, rescan, radio toggle, an on-demand speed test — Ookla `speedtest` or `speedtest-cli` — with live gauge, ping/jitter/loss and server/ISP, Wi-Fi hotspot with its connected clients — `network.hotspot_*`, needs `nmcli` + `iw`; a QR button on the hero and on the hotspot row shows a code a phone joins from — see [QR codes](#qr-codes)); right-click flips between speed and icon display. |
 | `VpnIndicator` | VPN Indicator | Lights up while a *generic* VPN tunnel is up — OpenVPN (`tun*`) or WireGuard (`wg*`: wg-quick, NetworkManager). Reads `/sys/class/net` (polled); the whole pill hides while disconnected, and the active interface name shows in the tooltip. Mullvad (`wg0-mullvad`) is excluded. No menu. |
-| `Dns` | DNS | DNS / Blocky panel. Polls DNS/Blocky state; click opens the DNS menu (Blocky toggle, Default, and resolver presets). |
-| `Ip` | Public IP | Public IP from ipinfo.io (polled). Click opens a detail panel (city, ASN, …). |
 | `Bluetooth` | Bluetooth | Adapter state icon; tints when a paired device is connected (a "hooked up to my headphones" cue). Opens the Bluetooth panel. |
 
 ## Media
@@ -112,13 +110,9 @@ parameter and use YAML tag syntax:
 | `Screenshot` | Screenshot | Uses `mscreenshot` with `grim`/`slurp`: All captures the full output layout, Monitor captures the focused output, Window captures the focused window, and Area opens the Wayland region selector. Results can be saved, copied, or edited; canceling region selection leaves the desktop unchanged. |
 | `Wallpaper` | Wallpaper | Opens the wallpaper picker. Each mouse button is configurable in Settings → Theme → Wallpaper → Bar pill (`bars.widgets.wallpaper.left_click` / `middle_click` / `right_click`: `OpenPicker`, `Next`, `Previous`, `Random` or `None`; default: left opens the picker, the others do nothing), and `scroll: true` makes scrolling up / down over the pill switch to the next / previous wallpaper (off by default). The tooltip names the current wallpaper. When the wallpaper is today's daily image (Settings → Theme → Wallpaper → Daily Wallpaper), the picker shows its caption — Bing's headline, description and photo credit, or NASA's caption — with a **Learn more** button that opens Bing's page about the place or NASA's image article. In the picker, ↓ moves from the search into the thumbnails, the arrows browse, Enter applies, Space applies a random wallpaper, and Enter in the search applies the first match. While a theme bundle is active (Settings → Theme → Bundles, `theme.bundles` / `theme.active_bundle`), Next / Previous / Random, scrolling and the automatic rotation step through that bundle's wallpapers only. A **Brightness** slider under the picker's header (also Settings → Theme → Wallpaper; `wallpaper.brightness_percent`, 20–150, default 100) dims or brightens the wallpaper: it multiplies the displayed pixels when the image is decoded, for the shell's windows, mandir's compositor-drawn copy, the lock screen and the greeter alike, keeps across wallpaper changes and rotation, and never rewrites the image files. |
 | `Clipboard` | Clipboard | Clipboard history (wl-clipboard); click opens the searchable history menu. |
-| `Notes` | Notes Hub | Scratchpad + notes + todos with counts; click opens the Notes menu. Note cards take a colour (palette button — theme roles, so they re-tint with the wallpaper), pin to the top (star), carry a checklist under the body (with a done/total count), and are archived instead of deleted (the **Archive** toggle lists them read-only with Restore / Delete for good). Todos live on named pages (picker, new / rename / delete — a deleted page's todos move to **General**), each with optional details (chevron), drag-to-reorder by the grip (or Alt+↑/↓ in the text), a show/hide-completed toggle, and copy (Markdown / plain text) or save-to-`~/Documents` export. The **Files** tab works on a folder of Markdown notes (Settings → Widgets → Notes Hub → *Notes folder*; blank = off): search titles and text, capture a todo line to `Inbox.md`, create and edit notes inline (autosaved), open one in the default editor, and — through the AI provider set in Settings → AI — **Summarize** or **Rewrite** the open note (reviewed before it replaces the text) and **Ask your notes** (the best-matching notes are sent as context and cited). Optional *Git history* commits the folder after edits (never pushes); *AI capture* tidies captures into one todo line. |
-| `AlarmClock` | Alarm Clock | Alarm-bell pill that opens the Alarm Clock menu (alarms, timers, stopwatch, countdowns, Pomodoro). Shows a running stopwatch inline and pulses while a tone rings. **Timers**: one-shot timers and reminders typed as one line — `10m tea`, `1h 30m`, `45s`, `14:30 meeting`, `11am standup`, `tomorrow 09:00 - coffee`, `in 10m tea`, `after 5m - stretch`, `25 Pomodoro` (a bare number is minutes), and Turkish `10dk`, `30 sn`, `1 saat 30 dakika`, `yarım saat`, `10 dk sonra çay`, `yarın 09:00 kahve`, `saat 15:30 toplantı`. A clock time already past today rings tomorrow (`today 09:00` after nine is an error instead); `at 3` is the next 3 o'clock, morning or afternoon; the label is the rest of the line or what follows ` - `. Set them from the menu's **Timers** tab (quick-entry field with a live “Rings at 14:35 (in 10 min) — tea” preview, `+5m` `+10m` `+15m` `+25m` `+1h` presets — text in the field becomes the preset's label —, countdown rows with progress and cancel), the launcher (`timer 10m tea`, or `t 10m tea`; bare `timer` lists them and Enter cancels one) or `mshellctl timer add "10m tea"` / `list` / `cancel <id>` / `clear`. A timer rings with the looping timer chime and the Alarm Clock's Stop / Snooze notification (the label is its title); Snooze brings it back after `alarm.snooze_minutes`. Timers are saved to `$XDG_STATE_HOME/mandir/timers.json` (not the config) and survive a shell restart; one that came due while the machine slept or the shell was off fires once as “missed at HH:MM” (one chime, no loop). While a timer is pending the pill shows the soonest one's time left (`09:59`, `1h 05m`; a running stopwatch keeps precedence) and a click opens the Timers tab — `alarm.show_timer_on_pill`, on by default (with no timer pending the pill is unchanged). Ringing options live in Settings → Widgets → Alarm Clock → Timers & ringing. |
-| `Countdown` | Countdown | Shows the soonest enabled Alarm Clock countdown (hourglass glyph + remaining time). Click opens the Alarm Clock menu on its Countdown tab. Hidden when no enabled, parseable target remains. |
-| `Pomodoro` | Pomodoro | The Pomodoro timer: phase glyph + time left (`24:13`; minutes on a vertical bar), primary-tinted while a focus session runs, green on a break. Click opens the Alarm Clock menu on its Pomodoro tab (Start/Pause · Skip · Reset, progress, sessions done); right-click starts / pauses. Cycle rules (`pomodoro.work_minutes` 25, `short_break_minutes` 5, `long_break_minutes` 15, `sessions_before_long_break` 4, `auto_start_breaks` / `auto_start_work` off, `notifications` / `sound` on) live in Settings → Widgets → Alarm Clock. A phase end pops a notification and plays the timer chime. Scriptable: `mshellctl pomodoro toggle\|start\|pause\|skip\|reset\|reset-all\|status`. Only one timer wakes per phase; nothing ticks while it's paused. |
+| `Notes` | Notes Hub | Scratchpad + notes + todos with counts; click opens the Notes menu. Note cards take a colour (palette button — theme roles, so they re-tint with the wallpaper), pin to the top (star), carry a checklist under the body (with a done/total count), and are archived instead of deleted (the **Archive** toggle lists them read-only with Restore / Delete for good). Todos live on named pages (picker, new / rename / delete — a deleted page's todos move to **General**), each with optional details (chevron), drag-to-reorder by the grip (or Alt+↑/↓ in the text), a show/hide-completed toggle, and copy (Markdown / plain text) or save-to-`~/Documents` export. The **Files** tab works on a folder of Markdown notes (Settings → Widgets → Notes Hub → *Notes folder*; blank = off): search titles and text, capture a todo line to `Inbox.md`, create and edit notes inline (autosaved), open one in the default editor, and **Summarize** or **Rewrite** the open note (reviewed before it replaces the text) and **Ask your notes** (the best-matching notes are sent as context and cited). Optional *Git history* commits the folder after edits (never pushes); *AI capture* tidies captures into one todo line. |
 | `EyeCare` | Eye Care | The 20-20-20 break reminder: every 20 minutes of screen time, look about 6 m (20 ft) away for 20 seconds. Shows the minutes until the next break, a seconds countdown (primary tint) during one, a dim eye while you're away. Only time at the keyboard counts: `eyecare.away_seconds` (120) without input is a natural break and resets the count; a playing video keeps you present (it holds the idle inhibitor). Click takes a break now / ends a running one; right-click restarts the count. Off by default (`eyecare.enabled`; the pill's click, Settings → Widgets → Eye Care, or `mshellctl eyecare on` turns it on). A break start / end pops a notification and chimes (no chime under Do Not Disturb). `mshellctl eyecare break\|skip\|reset\|on\|off\|toggle\|status`. |
-| `Ai` | AI | Opens the native streaming-chat menu. Provider / model / key live in Settings → AI. |
-| `Translate` | Translate | Opens the Translate menu: translate the selection or clipboard (Google Translate by default, optional DeepL). For a keybind without the menu use `mshellctl translate selection`. |
+| `Ai` | AI | Opens the native streaming-chat menu. |
 | `Keybinds` | Keyboard Shortcuts | Opens a searchable cheatsheet of every shortcut, parsed live from `config.conf`. |
 | `Ufw` | UFW Firewall | The UFW firewall's state, read without root or a prompt (`/etc/ufw/ufw.conf`, the rule files `/etc/ufw/user.rules` / `user6.rules`, `systemctl show ufw.service`; re-read every 15 s while shown and right after every change): a green shield when ufw is on and its service runs and starts at boot, red when it is off, **amber** when it is on but its service failed / isn't running (rules may not be enforced) or doesn't start at boot (not enforced after a reboot) — the tooltip says which and names the fix —, muted when ufw is missing or unreadable. `bars.widgets.ufw.show_count` (Settings → Widgets → UFW Firewall → *Show the rule count*, off by default) adds the number of incoming allow / limit rules next to the shield while the firewall is on. Click opens the firewall menu: an on/off switch (turning off asks first; on also starts `ufw.service` when it isn't running), a banner with one-click fixes (**Start ufw**, **Start at boot**, and **Load rules** where the rule files are root-only), a *Start at boot* switch (`systemctl enable/disable ufw.service`), the default policies and logging level, and the rule list (target, action, source, interface, comment); each rule ufw can delete exactly from here has a remove button behind an inline confirm (route, app-profile and source-port rules are left to `sudo ufw delete`). **+** opens the add form: Allow / Deny / Reject / Limit, a port, range (`8000:8100`) or list (`80,443`), TCP / UDP / Both (Both over a range adds a TCP and a UDP rule), an optional source address or network and comment, validated live (the field at fault is named; a rule already listed is caught), plus presets for SSH, HTTP, HTTPS, KDE Connect / Valent (1714:1764), LocalSend (53317) and mDNS. Every change is one polkit prompt through the root helper's `ufw-*` actions (`mshell-privileged`: ufw / systemctl run with an argv it builds from validated fields, never a shell); failures show as toasts. Also `mshellctl menu ufw`, and from a terminal `mshellctl ufw status\|enable\|disable\|allow\|deny\|reject\|limit\|delete`. |
 
@@ -200,7 +194,8 @@ tooltip saying so.
 ## mdash dashboard
 
 `mshellctl menu mdash` (or the `Mdash` pill) opens the dashboard at the top
-centre. The default is the tabbed dashboard (`MenuWidget::Dashboard`):
+centre. The dashboard (`MenuWidget::Dashboard`) keeps its greeting, status
+strip, Today, and Tools:
 
 - **Header** — "Good evening, Kenan", the date and time, a Settings button
   and ONE power button whose popover holds Lock, Suspend, Log out, Reboot and
@@ -209,56 +204,21 @@ centre. The default is the tabbed dashboard (`MenuWidget::Dashboard`):
 - **Status strip** — small chips for battery, network (SSID / VPN), volume,
   weather, unread notifications and pending updates; each opens its menu and
   hides when it doesn't apply (no battery on a desktop, nothing unread).
-- **Today** — two columns that end level: Calendar over Weather (now, the
-  next hours, three days) on the left; the **Today** card, Now playing and
-  Timers on the right. The Today card shows the selected day's events, then
-  the next seven days' grouped under day headings, then the newest unread
-  notifications (app icon, summary, time — a click opens the notification
-  centre; *Mark all read* clears the count). It takes the height the left
-  column leaves and shows whole rows only: what doesn't fit folds into a
-  "+N more" line (events → the calendar menu, notifications → the
-  notification centre). Empty states are one line ("No events this week",
-  "No new notifications"); leftover room goes to more saved-station rows on
-  the idle media card, then to the *Earlier* (already read) notifications.
-  When nothing plays the media card offers the saved stations or
-  start a saved station. Timers shows the next alarm, the running timers
-  (cancel in place) and one row with the quick entry (`10m tea`,
-  `14:30 call`) and +5m / +10m / +25m / +1h — the same store as the Alarm
-  Clock menu and `mshellctl timer`.
-- **Controls** — output volume, microphone and brightness sliders, then
-  every quick setting as a labelled tile in four equal columns, flowing in
-  full rows through Connectivity, Display, Focus, Audio, Hardware
-  and Custom (a section can start mid-row under its own caption).
-  These are the Control Center's own tiles (same state, same probes; a
-  toggle here and there always agree, and tiles the hardware lacks are
-  hidden the same way). A click toggles; the chevron or a right click opens
-  the related menu.
-- **System** — CPU, memory, temperature and disk with small sparklines;
-  battery (time left) with the power-profile switch; network throughput;
-  pending updates with *Review & update*; Claude / Codex / Antigravity usage limits. Each
-  card opens its detailed menu. These poll only while the tab is on screen.
-- **Tools** — a grid of every menu worth launching (Screenshot, Color Picker,
-  Clipboard, Notes, Translate, Keybinds, Monitor, Network, Podman, SSH,
+- **Today** — a bare month calendar and Weather, side by side. Scheduled
+  events, the old agenda/notifications card, and media playback are no longer
+  shown here.
+- **Tools** — a grid of menu launchers (Screenshot, Color Picker, Clipboard,
+  Notes, Keybinds, Monitor, Network, SSH,
   USB, Theme, …). Opening one closes mdash.
 
-The panel is 960 px wide (`minimum_width`) so its text reads at body size
-(14 px; card titles 16, the greeting 18; only timestamps and captions at
-12 px, never bold); its height follows the tab on screen and eases on a
-switch. A tab taller than the screen (or than the
-menu's `maximum_height`) scrolls inside the tab area.
+The panel is 960 px wide (`minimum_width`) so its text reads at body size.
+The Tools grid scrolls inside the menu when it exceeds the screen or its
+configured `maximum_height`.
 
-Keys: <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> cycle the tabs
-(wrapping), as do <kbd>Ctrl</kbd>+<kbd>Tab</kbd> /
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd>; <kbd>1</kbd>–<kbd>4</kbd> pick
-a tab. The arrow keys move keyboard focus inside a tab. While a text field
-has focus (the timer entry) <kbd>Tab</kbd> and the digits keep their normal
-meaning; <kbd>Esc</kbd> leaves the field and Tab cycles tabs again
-(<kbd>Ctrl</kbd>+<kbd>Tab</kbd> works from inside the field too). The last tab is
-remembered (`$XDG_STATE_HOME/mandir/mdash-tab`) and the next open starts there.
-`mshellctl menu mdash today|controls|system|tools` opens on that tab (the same
-tab again closes it). Tab order, visibility and the cards of each tab are set
-under **Settings → Widgets → Mdash → Tabs** (YAML: see
-[Configuration](configuration.md#shell-dashboard-mdash)).
+`mshellctl menu mdash today|tools` opens on a page. Old Controls and System
+profile entries are ignored, and the Settings tab/card editor has been
+removed. The standalone Calendar, Control Center, Monitor, and other
+dedicated menus remain available from their own launchers.
 
 ## Crashes menu
 

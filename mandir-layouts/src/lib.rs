@@ -171,11 +171,10 @@ pub enum LayoutId {
     /// Fair terminal grid: balanced row counts, last row stretched
     /// full-width (awesomewm `termfair`).
     Termfair,
-    /// Master column on the left + tabbed stack column on the right
-    /// (vertical split, tab strip over the stack).
+    /// Tabbed stack on the right + master column on the left.
     Mstab,
-    /// Tabbed stack column on the left + master column on the right.
-    MstabRight,
+    /// Mirrored mstab: master on the right + tabbed stack on the left.
+    MstabInverse,
     MstabTop,
     MstabBottom,
     DeckRight,
@@ -251,7 +250,7 @@ impl LayoutId {
                 | LayoutId::TgMix
                 | LayoutId::CascadeTile
                 | LayoutId::Mstab
-                | LayoutId::MstabRight
+                | LayoutId::MstabInverse
                 | LayoutId::MstabTop
                 | LayoutId::MstabBottom
                 | LayoutId::DeckRight
@@ -291,7 +290,7 @@ impl LayoutId {
             LayoutId::EqualArea => "EA",
             LayoutId::Termfair => "TF",
             LayoutId::Mstab => "MS",
-            LayoutId::MstabRight => "MSR",
+            LayoutId::MstabInverse => "MSI",
             LayoutId::MstabTop => "MST",
             LayoutId::MstabBottom => "MSB",
             LayoutId::DeckRight => "DKR",
@@ -365,7 +364,7 @@ impl LayoutId {
             LayoutId::EqualArea => "equalarea",
             LayoutId::Termfair => "termfair",
             LayoutId::Mstab => "mstab",
-            LayoutId::MstabRight => "mstab_right",
+            LayoutId::MstabInverse => "mstab_inverse",
             LayoutId::MstabTop => "mstab_top",
             LayoutId::MstabBottom => "mstab_bottom",
             LayoutId::DeckRight => "deck_right",
@@ -428,7 +427,10 @@ impl LayoutId {
     }
 
     pub fn from_name(s: &str) -> Option<Self> {
-        Self::all_tileable().iter().find(|l| l.name() == s).copied()
+        match s {
+            // Historical spelling for the right-master arrangement.
+            _ => Self::all_tileable().iter().find(|l| l.name() == s).copied(),
+        }
     }
 
     /// All layouts offered in catalogues / pickers (excludes
@@ -455,7 +457,7 @@ impl LayoutId {
             LayoutId::EqualArea,
             LayoutId::Termfair,
             LayoutId::Mstab,
-            LayoutId::MstabRight,
+            LayoutId::MstabInverse,
             LayoutId::MstabTop,
             LayoutId::MstabBottom,
             LayoutId::DeckRight,

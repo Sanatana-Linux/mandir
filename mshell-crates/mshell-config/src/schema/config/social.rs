@@ -17,7 +17,7 @@ pub struct NotesConfig {
     /// Commit the folder with `git` after edits (runs `git init` once if it
     /// is not a repository yet; never pushes). Refused for `$HOME` itself.
     pub git_history: bool,
-    /// Let the AI provider (Settings → AI) tidy a capture into one todo line
+    /// Let the configured AI provider tidy a capture into one todo line
     /// before it is appended to `Inbox.md`. Off = the raw text is appended.
     pub ai_capture: bool,
     /// How many of the best-matching notes a question sends as context.

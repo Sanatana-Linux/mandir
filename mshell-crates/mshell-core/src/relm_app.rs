@@ -195,13 +195,10 @@ pub(crate) enum ShellInput {
     ToggleMandirLayoutMenu(Option<String>),
     ToggleWeatherMenu(Option<String>),
     ToggleKeybindsMenu(Option<String>),
-    ToggleAlarmClockMenu(Option<String>),
     ToggleControlCenterMenu(Option<String>),
     ToggleSshSessionsMenu(Option<String>),
     ToggleUsbMenu(Option<String>),
     ToggleCrashesMenu(Option<String>),
-    ToggleDnsMenu(Option<String>),
-    ToggleTranslateMenu(Option<String>),
     TogglePodmanMenu(Option<String>),
     /// Toggle any uniform menu by id on a monitor (the generic form newer
     /// menus use instead of a dedicated `Toggle*Menu` variant each).
@@ -211,7 +208,6 @@ pub(crate) enum ShellInput {
     ToggleNotesMenu(Option<String>),
     /// Toggle an installed plugin's panel/menu by key (monitor, key). Generic
     /// — the frame resolves the key to the plugin's derived widget.
-    ToggleIpMenu(Option<String>),
     ToggleVpnIndicatorMenu(Option<String>),
     ToggleNetworkMenu(Option<String>),
     TogglePowerMenu(Option<String>),
@@ -858,11 +854,6 @@ impl Component for Shell {
                     frame.emit(FrameInput::ToggleMenu(MenuId::Keybinds));
                 }
             }
-            ShellInput::ToggleAlarmClockMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::AlarmClock));
-                }
-            }
             ShellInput::ToggleControlCenterMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::ControlCenter));
@@ -883,16 +874,6 @@ impl Component for Shell {
                     frame.emit(FrameInput::ToggleMenu(MenuId::Usb));
                 }
             }
-            ShellInput::ToggleDnsMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Dns));
-                }
-            }
-            ShellInput::ToggleTranslateMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Translate));
-                }
-            }
             ShellInput::ToggleMenu(id, monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(id));
@@ -911,11 +892,6 @@ impl Component for Shell {
             ShellInput::ToggleNotesMenu(monitor_name) => {
                 if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
                     frame.emit(FrameInput::ToggleMenu(MenuId::Notes));
-                }
-            }
-            ShellInput::ToggleIpMenu(monitor_name) => {
-                if let Some(frame) = resolve_frame(&self.window_groups, &monitor_name) {
-                    frame.emit(FrameInput::ToggleMenu(MenuId::Ip));
                 }
             }
             ShellInput::ToggleVpnIndicatorMenu(monitor_name) => {

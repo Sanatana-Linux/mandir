@@ -204,27 +204,28 @@ mod tests {
     use super::*;
     use DashboardTab::*;
 
-    const ALL: [DashboardTab; 4] = [Today, Controls, System, Tools];
+    const ALL: [DashboardTab; 2] = [Today, Tools];
 
     #[test]
     fn the_remembered_tab_survives_a_restart() {
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("mandir/mdash-tab");
         assert_eq!(read_remembered(&path), None, "never written");
-        write_remembered(&path, System).expect("write");
-        assert_eq!(read_remembered(&path), Some(System));
+        write_remembered(&path, Today).expect("write");
+        assert_eq!(read_remembered(&path), Some(Today));
         write_remembered(&path, Tools).expect("overwrite");
         assert_eq!(read_remembered(&path), Some(Tools));
         std::fs::write(&path, "garbage").expect("corrupt");
+        assert_eq!(read_remembered(&path), None);
+        std::fs::write(&path, "system").expect("removed token");
         assert_eq!(read_remembered(&path), None);
     }
 
     #[test]
     fn start_on_the_remembered_tab_when_it_is_shown() {
-        assert_eq!(initial_index(&ALL, Some(System)), 2);
+        assert_eq!(initial_index(&ALL, Some(Tools)), 1);
         assert_eq!(initial_index(&ALL, None), 0);
-        // Remembered tab hidden since: the first shown tab.
-        assert_eq!(initial_index(&[Today, Tools], Some(System)), 0);
+        assert_eq!(initial_index(&ALL, Some(System)), 0);
     }
 
     #[test]
@@ -322,16 +323,8 @@ mod tests {
 
     #[test]
     fn mshellctl_tab_requests() {
-        // Closed → open on the tab.
-        assert_eq!(request(&ALL, 0, System, false), TabRequest::Show(2));
-        // Open on another tab → switch.
-        assert_eq!(request(&ALL, 0, System, true), TabRequest::Show(2));
-        // Open on that very tab → toggle shut.
-        assert_eq!(request(&ALL, 2, System, true), TabRequest::Close);
-        // A hidden tab → just open.
-        assert_eq!(
-            request(&[Today, Tools], 0, System, false),
-            TabRequest::Ignore
-        );
+        assert_eq!(request(&ALL, 0, Tools, false), TabRequest::Show(1));
+        assert_eq!(request(&ALL, 1, Tools, true), TabRequest::Close);
+        assert_eq!(request(&ALL, 0, System, false), TabRequest::Ignore);
     }
 }

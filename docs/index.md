@@ -87,7 +87,7 @@ and works out of the box.
 ## The compositor
 
 - **Independent workspaces.** Nine workspaces, one viewed per monitor and exactly one home per window: press the current workspace's number to bounce back to the previous one, pin workspaces to a home monitor, or regex-match windows into workspaces at map time.
-- **Layouts that remember.** Sixty-eight layouts per workspace, with the distinct left/right/top/bottom, row/column, and recursive orientations available as separate choices. `mstab` (the default) and its three orientations provide a master pane beside a tab-selected stack; a global overview, **floating** stacking desktop, and **mosaic** are also available. Mosaic follows [GNOME's content-aware self-arranging concept](https://blogs.gnome.org/tbernard/2023/07/26/rethinking-window-management/): windows keep their own size, drag one onto another to swap places, and overflow moves to an empty workspace. Each workspace keeps its own layout.
+- **Layouts that remember.** Sixty-eight layouts per workspace, with the distinct left/right/top/bottom, row/column, and recursive orientations available as separate choices. `mstab` (the default; master left, tabs right) and `mstab_inverse` (tabs left, master right) provide a master pane beside a tab-selected stack; a global overview, **floating** stacking desktop, and **mosaic** are also available. Mosaic follows [GNOME's content-aware self-arranging concept](https://blogs.gnome.org/tbernard/2023/07/26/rethinking-window-management/): windows keep their own size, drag one onto another to swap places, and overflow moves to an empty workspace. Each workspace keeps its own layout.
 - **Animations done right.** Niri-style spring physics with mid-flight retarget for window movement; tuned bezier curves for open / close / tag / focus / layer transitions. Drop shadows, rounded corners, focus-fade opacity, optional rounded screen corners.
 - **Modern protocol stack.** DMA-BUF screencopy, `pointer_constraints` + `relative_pointer` for FPS games, `xdg_activation` with anti-focus-steal, runtime `wlr_output_management` (mode + position apply live), VBlank-accurate `presentation-time`, `wp_color_management_v1` for HDR-aware clients. See the [protocol comparison](protocol-comparison.md).
 - **Window rules with PCRE2.** Float password prompts, pin apps to workspaces, blackout password managers from screencasts, force CSD per-app — all by `app_id` / `title` regex.
@@ -101,7 +101,7 @@ A GTK4 + relm4 desktop shell that subscribes to mandir's IPC socket (`watch stat
 its state live. Everything below is configured from a single YAML profile — no
 scripting glue.
 
-- **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a DNS / Blocky pill, a native **AI** assistant (multi-provider streaming chat with live model discovery), clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, IP, notes, tray — arrange any of them in any slot.
+- **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a native **AI** assistant (multi-provider streaming chat with live model discovery), clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, notes, tray — arrange any of them in any slot.
 - **App launcher with ~15 providers.** Apps (fuzzy + frecency), calculator, window switcher, SSH, clipboard, emoji, symbols, web search, audio devices, Bluetooth, power actions, scripts, settings deep-links — with Tab provider cycling, pin/unpin, exact-match toggle, and quick-activate keys.
 - **Dashboard + quick-settings.** A hero clock, calendar + weather, an at-a-glance "overview intelligence" card, connectivity, audio, system status, media — plus a quick-action grid (airplane, color picker, lock, logout, reboot, shutdown).
 - **Material You theming.** matugen extracts a palette from your wallpaper and recolours the whole shell. Wallpaper rotation, dark/light, and a live theme picker are built in.
@@ -209,8 +209,6 @@ scripts. The whole shell recolours itself from your wallpaper.
 ![System monitor — CPU, memory, and the top processes](assets/cpu.webp){ loading=lazy }
 
 ![Ambient sounds — focus soundscapes](assets/ambient_sound.webp){ loading=lazy }
-
-![DNS — one-tap switching between Blocky and resolver presets](assets/dnsvpn.webp){ loading=lazy }
 
 ![Lyrics — synced, scrolling lyrics for the current track](assets/lyrics.webp){ loading=lazy }
 

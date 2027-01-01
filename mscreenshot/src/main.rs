@@ -32,7 +32,6 @@ mod measure;
 mod ocr;
 mod palette;
 mod scan;
-mod translate;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -65,8 +64,7 @@ use clap::{Parser, Subcommand, ValueEnum};
                   OPTIONAL TOOLS:\n  \
                     tesseract + tesseract-data-<lang> (ocr)\n  \
                     zbar (qr)\n\
-                  palette and measure need nothing extra; ocr --translate\n\
-                  uses Settings → Translate (network)."
+                  palette and measure need nothing extra."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -170,13 +168,6 @@ enum Cmd {
         /// OCR the focused output instead of a selected region.
         #[arg(long)]
         screen: bool,
-        /// Translate the recognised text (Settings → Translate's provider
-        /// and target) and copy the translation instead.
-        #[arg(long, short = 't')]
-        translate: bool,
-        /// Target language for `--translate` (e.g. `en`); implies it.
-        #[arg(long, value_name = "LANG")]
-        to: Option<String>,
     },
 
     /// Region select → measure: copy the size (`WxH`, device pixels) and
@@ -284,15 +275,8 @@ fn run(cli: &Cli) -> Result<()> {
         Cmd::NotifyUrl { title, body, url } => return run_notify_url(title, body, url),
         Cmd::Qr => return run_qr(cli),
         Cmd::Palette { count } => return run_palette(cli, count.as_deref()),
-        Cmd::Ocr {
-            lang,
-            psm,
-            screen,
-            translate,
-            to,
-        } => {
-            let translate = (*translate || to.is_some()).then_some(to.as_deref());
-            return run_ocr(cli, lang.as_deref(), psm.as_deref(), *screen, translate);
+        Cmd::Ocr { lang, psm, screen } => {
+            return run_ocr(cli, lang.as_deref(), psm.as_deref(), *screen);
         }
         Cmd::Measure => return run_measure(),
         _ => {}
@@ -515,15 +499,7 @@ fn capture_for_tool(cli: &Cli, source: CaptureSource) -> Result<ToolCapture> {
     Ok(shot)
 }
 
-/// `translate`: `None` = plain OCR; `Some(to)` = translate, `to` the
-/// optional target override.
-fn run_ocr(
-    cli: &Cli,
-    lang: Option<&str>,
-    psm: Option<&str>,
-    screen: bool,
-    translate: Option<Option<&str>>,
-) -> Result<()> {
+fn run_ocr(cli: &Cli, lang: Option<&str>, psm: Option<&str>, screen: bool) -> Result<()> {
     if !mandir_fs::path::on_path("tesseract") {
         bail!("OCR needs `tesseract` (nix profile install nixpkgs#tesseract)");
     }
@@ -569,15 +545,6 @@ fn run_ocr(
     let text = ocr::clean_text(&String::from_utf8_lossy(&out.stdout));
     if text.is_empty() {
         notify_tool("Text recognition", "No text recognised in the selection");
-        return Ok(());
-    }
-    if let Some(to) = translate {
-        let outcome = translate::run(&text, to);
-        copy_text_to_clipboard(outcome.clipboard(&text))?;
-        notify_tool(
-            &outcome.title(),
-            &ocr::escape_markup(&ocr::preview(outcome.clipboard(&text), ocr::PREVIEW_CHARS)),
-        );
         return Ok(());
     }
     copy_text_to_clipboard(&text)?;

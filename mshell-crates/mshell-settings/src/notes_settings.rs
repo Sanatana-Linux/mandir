@@ -140,7 +140,7 @@ impl Component for NotesSettingsModel {
                         set_spacing: 20,
                         append: &row_text(
                             "AI capture",
-                            "Let the AI provider (Settings → AI) tidy a capture into one todo line before it lands in Inbox.md. If the AI fails, the raw text is kept.",
+                            "Use AI to tidy a capture into one todo line before it lands in Inbox.md. If the AI fails, the raw text is kept.",
                         ),
                         gtk::Switch {
                             set_valign: gtk::Align::Center,

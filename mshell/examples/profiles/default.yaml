@@ -109,7 +109,6 @@ bars:
     - Separator
     - Mdash
     hidden_widgets:
-    - Countdown
     - RecordingIndicator
 # ── Wallpaper ───────────────────────────────────────────────────────────
 # Set your wallpaper folder from Settings → Wallpaper.

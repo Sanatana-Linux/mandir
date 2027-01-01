@@ -175,25 +175,6 @@ impl IPCService {
         self.send(IPCCommand::Local(LocalCommand::GameModeStatus(tx)))?;
         rx.await.map_err(|_| no_reply())
     }
-    /// `mshellctl pomodoro toggle|start|pause|skip|reset|reset-all|status` —
-    /// drive the Pomodoro timer; returns the status line after the action.
-    async fn pomodoro(&self, action: String) -> fdo::Result<String> {
-        let cmd =
-            mshell_frame::pomodoro::Command::parse(&action).map_err(fdo::Error::InvalidArgs)?;
-        let (tx, rx) = tokio::sync::oneshot::channel();
-        self.send(IPCCommand::Local(LocalCommand::Pomodoro(cmd, tx)))?;
-        rx.await.map_err(|_| no_reply())
-    }
-    /// `mshellctl timer add "<text>" | list | cancel <id> | clear` — one-shot
-    /// timers and reminders from one line ("10m tea", "14:30 meeting",
-    /// "10 dk sonra çay"). Returns the text to print; a line that doesn't
-    /// parse is an `InvalidArgs` error carrying the reason. The timer store
-    /// is thread-safe, so this needs no GTK round trip.
-    async fn timer(&self, action: String, arg: String) -> fdo::Result<String> {
-        let cmd =
-            mshell_frame::timers::Command::parse(&action, &arg).map_err(fdo::Error::InvalidArgs)?;
-        mshell_frame::timers::run(cmd).map_err(fdo::Error::InvalidArgs)
-    }
     /// `mshellctl sleep-timer start <minutes> | add <±minutes> | stop |
     /// status | action <nothing|suspend|poweroff>` — the sleep timer of the
     /// Keep Awake menu; returns the status line after the action.
@@ -482,9 +463,6 @@ impl IPCService {
     async fn keybinds(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Keybinds)
     }
-    async fn alarm_clock(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::AlarmClock)
-    }
     async fn control_center(&self) -> fdo::Result<()> {
         self.send(IPCCommand::ControlCenter)
     }
@@ -547,12 +525,6 @@ impl IPCService {
             false,
         ))
     }
-    async fn dns(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Dns)
-    }
-    async fn translate_menu(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Translate)
-    }
     async fn color_picker(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Menu(
             mshell_frame::frame::MenuId::ColorPicker,
@@ -576,9 +548,6 @@ impl IPCService {
     async fn notes(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Notes)
     }
-    async fn ip(&self) -> fdo::Result<()> {
-        self.send(IPCCommand::Ip)
-    }
     async fn vpn_indicator(&self) -> fdo::Result<()> {
         self.send(IPCCommand::VpnIndicator)
     }
@@ -600,7 +569,7 @@ impl IPCService {
     async fn mdash(&self) -> fdo::Result<()> {
         self.send(IPCCommand::Mdash)
     }
-    /// Open mdash on a tab (`today|controls|system|tools`, any case); the
+    /// Open mdash on Today or Tools (`today|tools`, any case); the
     /// same tab again closes it. An unknown name is rejected.
     async fn mdash_tab(&self, tab: String) -> fdo::Result<()> {
         let tab = parse_mdash_tab(&tab).map_err(fdo::Error::InvalidArgs)?;
@@ -743,11 +712,11 @@ mod tests {
 
     #[test]
     fn mdash_tab_is_parsed_case_insensitively_or_rejected() {
-        assert_eq!(parse_mdash_tab("today"), Ok(DashboardTab::Today));
-        assert_eq!(parse_mdash_tab(" Controls "), Ok(DashboardTab::Controls));
-        assert_eq!(parse_mdash_tab("SYSTEM"), Ok(DashboardTab::System));
         assert_eq!(parse_mdash_tab("tools"), Ok(DashboardTab::Tools));
+        assert_eq!(parse_mdash_tab("today"), Ok(DashboardTab::Today));
+        assert!(parse_mdash_tab("controls").is_err());
+        assert!(parse_mdash_tab("SYSTEM").is_err());
         let err = parse_mdash_tab("music").unwrap_err();
-        assert!(err.contains("today|controls|system|tools"), "{err}");
+        assert!(err.contains("tools"), "{err}");
     }
 }

@@ -416,7 +416,8 @@ fn ordered_layouts(layouts: &[String], circle: &[String]) -> Vec<(String, usize)
 fn default_layout_names() -> Vec<String> {
     [
         "mstab",
-        "mstab_right",
+        "mstab_inverse",
+        "scroller",
         "mstab_top",
         "mstab_bottom",
         "tile",
@@ -433,7 +434,6 @@ fn default_layout_names() -> Vec<String> {
         "tgmix_right",
         "tgmix_top",
         "tgmix_bottom",
-        "scroller",
         "scroller_vertical",
         "grid",
         "grid_columns",

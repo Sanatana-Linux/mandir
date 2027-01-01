@@ -29,16 +29,17 @@
 //! `tiles/tile_probes.rs` reads the live system state.
 
 mod custom;
-pub(crate) mod dash_layout;
 #[cfg(test)]
 pub(crate) mod fixture;
 mod grid;
 mod pollers;
+#[cfg(test)]
+pub(crate) mod quick_action_tiles;
 mod registry;
 pub(crate) mod tile_probes;
 mod visuals;
 
-pub(crate) use grid::{ControlCenterTilesInit, ControlCenterTilesWidgets, TilesLayout};
+pub(crate) use grid::{ControlCenterTilesInit, ControlCenterTilesWidgets};
 pub(crate) use registry::TileId;
 
 use crate::menus::reveal_poll::RevealGate;
@@ -67,7 +68,6 @@ use wayle_power_profiles::types::profile::PowerProfile;
 // ── Model ─────────────────────────────────────────────────────────────────────
 
 pub(crate) struct ControlCenterTilesModel {
-    layout: TilesLayout,
     // Keep Awake
     keep_awake: bool,
     // DND
@@ -177,8 +177,6 @@ pub(crate) enum ControlCenterTilesInput {
 pub(crate) enum ControlCenterTilesOutput {
     /// User clicked an expandable tile; switch to this detail page.
     ExpandPage(DetailPage),
-    /// mdash: open this menu (closes the dashboard).
-    OpenMenu(crate::frame::MenuId),
 }
 
 #[derive(Debug)]
@@ -227,7 +225,7 @@ impl Component for ControlCenterTilesModel {
         // Build every tile from the registry and wire its clicks + its
         // edit-mode overlay. Wide tile CSS is applied by rebuild_grid from
         // the `wide_tiles` config.
-        let widgets = ControlCenterTilesWidgets::build(&sender, params.layout, &root, params.live);
+        let widgets = ControlCenterTilesWidgets::build(&sender, params.live);
 
         let mut effects = EffectScope::new();
 
@@ -285,7 +283,6 @@ impl Component for ControlCenterTilesModel {
             .collect();
 
         let model = ControlCenterTilesModel {
-            layout: params.layout,
             keep_awake,
             dnd,
             dark,

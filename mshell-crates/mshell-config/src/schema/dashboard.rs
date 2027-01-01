@@ -2,14 +2,12 @@
 //!
 //! The default `mdash_menu` is a single `Dashboard` widget: a header
 //! (greeting, time, Settings + one power button), a status strip of small
-//! chips, and four tabs — **Today**, **Controls**, **System**, **Tools** —
-//! that share one panel size. The tab list (order + visibility) and the
-//! cards shown on each tab are configurable here; the arrangement of the
-//! cards inside a tab is fixed by the shell so every tab stays balanced
-//! (a hidden card hands its room to its neighbour, never leaves a hole).
+//! chips, and the **Today** and **Tools** pages that share one panel size.
+//! Only those two pages are exposed; old profile entries for other tabs are
+//! ignored.
 //!
-//! `hidden_cards` (not a "shown" list) keeps the shape forward compatible:
-//! a card added in a later release shows up without touching the profile.
+//! Legacy card settings remain readable in old profiles, but they no longer
+//! expose controls for removed dashboard content.
 //! Old custom `mdash_menu` layouts (Containers, QuickActions, …) are
 //! untouched — they simply don't contain a `Dashboard`.
 
@@ -17,10 +15,11 @@ use reactive_stores::Store;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// One dashboard tab.
+/// Dashboard page token. The removed variants remain readable in old profile
+/// data but are not included in [`DashboardTab::ALL`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize, Store, JsonSchema)]
 pub enum DashboardTab {
-    /// Calendar + agenda, weather, media and timers.
+    /// Calendar month view and weather.
     Today,
     /// Volume / mic / brightness sliders and every quick-settings tile.
     Controls,
@@ -32,15 +31,10 @@ pub enum DashboardTab {
 }
 
 impl DashboardTab {
-    /// Every tab, in the default order.
-    pub const ALL: [DashboardTab; 4] = [
-        DashboardTab::Today,
-        DashboardTab::Controls,
-        DashboardTab::System,
-        DashboardTab::Tools,
-    ];
+    /// The two supported dashboard pages.
+    pub const ALL: [DashboardTab; 2] = [DashboardTab::Today, DashboardTab::Tools];
 
-    /// The tab's label (segmented control, Settings, `mshellctl`).
+    /// The tab's label (segmented control and `mshellctl`).
     pub fn label(self) -> &'static str {
         match self {
             DashboardTab::Today => "Today",
@@ -73,7 +67,7 @@ impl DashboardTab {
     pub fn cards(self) -> &'static [DashboardCard] {
         use DashboardCard as C;
         match self {
-            DashboardTab::Today => &[C::Calendar, C::Agenda, C::Weather, C::Media, C::Timers],
+            DashboardTab::Today => &[C::Calendar, C::Weather],
             DashboardTab::Controls => &[C::Sliders, C::Tiles],
             DashboardTab::System => &[
                 C::Cpu,
@@ -97,7 +91,6 @@ pub enum DashboardCard {
     Agenda,
     Weather,
     Media,
-    Timers,
     // ── Controls ──
     Sliders,
     Tiles,
@@ -121,7 +114,6 @@ impl DashboardCard {
             DashboardCard::Agenda => "Today (events, notifications)",
             DashboardCard::Weather => "Weather",
             DashboardCard::Media => "Media",
-            DashboardCard::Timers => "Timers & alarms",
             DashboardCard::Sliders => "Sliders",
             DashboardCard::Tiles => "Quick settings",
             DashboardCard::Cpu => "CPU",
@@ -176,11 +168,12 @@ impl DashboardTabConfig {
     }
 }
 
-/// `MenuWidget::Dashboard` configuration.
+/// Compatibility configuration for `MenuWidget::Dashboard`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, JsonSchema)]
 #[serde(default)]
 pub struct DashboardConfig {
-    /// Tab order + visibility + per-tab hidden cards.
+    /// Legacy tab order, visibility, and card settings; only Today and Tools
+    /// are displayed.
     pub tabs: Vec<DashboardTabConfig>,
 }
 
@@ -196,14 +189,14 @@ impl Default for DashboardConfig {
 }
 
 impl DashboardConfig {
-    /// The visible tabs in their configured order: each tab once (first
-    /// entry wins), tabs missing from the list appended in default order
-    /// (so a tab added in a later release appears), and never empty — with
-    /// every tab hidden, Today still shows.
+    /// Ignore removed tabs in old configs and expose the supported pages.
     pub fn visible_tabs(&self) -> Vec<DashboardTabConfig> {
         let mut seen: Vec<DashboardTab> = Vec::new();
         let mut out = Vec::new();
         for entry in &self.tabs {
+            if !DashboardTab::ALL.contains(&entry.tab) {
+                continue;
+            }
             if seen.contains(&entry.tab) {
                 continue;
             }
@@ -219,6 +212,7 @@ impl DashboardConfig {
         }
         if out.is_empty() {
             out.push(DashboardTabConfig::new(DashboardTab::Today));
+            out.push(DashboardTabConfig::new(DashboardTab::Tools));
         }
         out
     }
@@ -233,14 +227,15 @@ impl DashboardConfig {
     }
 }
 
-/// Settings edits. Each first normalises the list (every tab exactly
-/// once, configured order kept, missing tabs appended) so the editor
-/// always works on all four tabs.
+/// Legacy config normalization. Removed tabs are discarded.
 impl DashboardConfig {
     /// Every tab once, in the configured order.
     pub fn normalised(&self) -> Vec<DashboardTabConfig> {
         let mut out: Vec<DashboardTabConfig> = Vec::new();
         for entry in &self.tabs {
+            if !DashboardTab::ALL.contains(&entry.tab) {
+                continue;
+            }
             if !out.iter().any(|e| e.tab == entry.tab) {
                 out.push(entry.clone());
             }
@@ -305,10 +300,7 @@ mod tests {
                 Some(tab)
             );
         }
-        assert_eq!(
-            DashboardTab::from_token("  system "),
-            Some(DashboardTab::System)
-        );
+        assert_eq!(DashboardTab::from_token("  system "), None);
         assert_eq!(DashboardTab::from_token("media"), None);
         assert_eq!(DashboardTab::from_token(""), None);
     }
@@ -323,11 +315,11 @@ mod tests {
                 all.push(*card);
             }
         }
-        assert_eq!(all.len(), 15);
+        assert_eq!(all.len(), 3);
     }
 
     #[test]
-    fn visible_tabs_keep_order_drop_hidden_and_append_missing() {
+    fn removed_tabs_are_ignored_and_tools_remains_visible() {
         let cfg = DashboardConfig {
             tabs: vec![
                 DashboardTabConfig::new(DashboardTab::Tools),
@@ -340,18 +332,11 @@ mod tests {
             ],
         };
         let tabs: Vec<DashboardTab> = cfg.visible_tabs().into_iter().map(|t| t.tab).collect();
-        assert_eq!(
-            tabs,
-            [
-                DashboardTab::Tools,
-                DashboardTab::Today,
-                DashboardTab::System
-            ]
-        );
+        assert_eq!(tabs, [DashboardTab::Tools, DashboardTab::Today]);
     }
 
     #[test]
-    fn all_hidden_still_shows_today() {
+    fn all_hidden_still_shows_tools() {
         let cfg = DashboardConfig {
             tabs: DashboardTab::ALL
                 .into_iter()
@@ -362,7 +347,7 @@ mod tests {
                 .collect(),
         };
         let tabs: Vec<DashboardTab> = cfg.visible_tabs().into_iter().map(|t| t.tab).collect();
-        assert_eq!(tabs, [DashboardTab::Today]);
+        assert_eq!(tabs, [DashboardTab::Today, DashboardTab::Tools]);
     }
 
     #[test]
@@ -391,60 +376,30 @@ mod tests {
     }
 
     #[test]
-    fn moving_a_tab_swaps_neighbours_and_stops_at_the_ends() {
+    fn moving_a_supported_tab_swaps_its_neighbour() {
         let mut cfg = DashboardConfig::default();
-        cfg.move_tab(DashboardTab::System, -1);
+        cfg.move_tab(DashboardTab::Tools, -1);
         let order: Vec<DashboardTab> = cfg.tabs.iter().map(|e| e.tab).collect();
-        assert_eq!(
-            order,
-            [
-                DashboardTab::Today,
-                DashboardTab::System,
-                DashboardTab::Controls,
-                DashboardTab::Tools
-            ]
-        );
-        let before = cfg.clone();
-        cfg.move_tab(DashboardTab::Today, -1);
-        cfg.move_tab(DashboardTab::Tools, 1);
-        assert_eq!(cfg, before);
+        assert_eq!(order, [DashboardTab::Tools, DashboardTab::Today]);
     }
 
     #[test]
-    fn edits_normalise_a_sparse_list() {
+    fn edits_keep_the_supported_tab_and_ignore_removed_cards() {
         let mut cfg = DashboardConfig {
             tabs: vec![DashboardTabConfig::new(DashboardTab::Tools)],
         };
         cfg.set_card_shown(DashboardCard::Media, false);
         let order: Vec<DashboardTab> = cfg.tabs.iter().map(|e| e.tab).collect();
-        assert_eq!(
-            order,
-            [
-                DashboardTab::Tools,
-                DashboardTab::Today,
-                DashboardTab::Controls,
-                DashboardTab::System
-            ]
-        );
-        assert!(!cfg.tab(DashboardTab::Today).shows(DashboardCard::Media));
-        cfg.set_card_shown(DashboardCard::Media, true);
-        cfg.set_card_shown(DashboardCard::Media, true);
-        assert!(cfg.tab(DashboardTab::Today).hidden_cards.is_empty());
+        assert_eq!(order, [DashboardTab::Tools, DashboardTab::Today]);
+        assert!(cfg.tab(DashboardTab::Tools).shows(DashboardCard::Launchers));
     }
 
     #[test]
     fn the_last_shown_tab_cannot_be_hidden() {
         let mut cfg = DashboardConfig::default();
-        for tab in [
-            DashboardTab::Today,
-            DashboardTab::Controls,
-            DashboardTab::System,
-        ] {
-            assert!(cfg.set_tab_visible(tab, false));
-        }
-        assert!(!cfg.set_tab_visible(DashboardTab::Tools, false));
-        assert!(cfg.tab(DashboardTab::Tools).visible);
-        assert!(cfg.set_tab_visible(DashboardTab::Today, true));
         assert!(cfg.set_tab_visible(DashboardTab::Tools, false));
+        assert!(!cfg.set_tab_visible(DashboardTab::Today, false));
+        assert!(cfg.tab(DashboardTab::Today).visible);
+        assert!(cfg.set_tab_visible(DashboardTab::Tools, true));
     }
 }

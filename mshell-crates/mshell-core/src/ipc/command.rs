@@ -45,27 +45,23 @@ pub(super) enum IPCCommand {
     /// (`mshellctl audio route-next` — bind to a key).
     AudioRouteCycle,
     KeepAwake,
-    /// Game Mode / Pomodoro / … — answered by `local::dispatch` with no UI
-    /// round-trip.
+    /// Game Mode and similar service commands, answered by `local::dispatch`
+    /// with no UI round-trip.
     Local(LocalCommand),
     MandirLayoutMenu,
     Weather,
     Keybinds,
-    AlarmClock,
     ControlCenter,
     HiddenBar(mshell_common::hidden_bar::HiddenBarVerb, Option<String>),
     SshSessions,
     Usb,
     Crashes,
-    Dns,
-    Translate,
     Podman,
     /// A uniform menu by id (the generic form newer menus use instead of a
     /// variant each): toggle it, or with `true` open it — re-shown when it
     /// is already open, so a request queued for it (`mshellctl qr`) lands.
     Menu(mshell_frame::frame::MenuId, bool),
     Notes,
-    Ip,
     VpnIndicator,
     Network,
     Power,
@@ -150,12 +146,6 @@ pub(super) enum LocalCommand {
     GameMode(Option<bool>),
     /// `mshellctl gamemode status` — reply "on" / "off".
     GameModeStatus(tokio::sync::oneshot::Sender<String>),
-    /// `mshellctl pomodoro <verb>` — drive the Pomodoro timer; reply with
-    /// the resulting status line.
-    Pomodoro(
-        mshell_frame::pomodoro::Command,
-        tokio::sync::oneshot::Sender<String>,
-    ),
     /// `mshellctl eyecare <verb>` — drive the 20-20-20 reminder; reply with
     /// the resulting status line.
     EyeCare(

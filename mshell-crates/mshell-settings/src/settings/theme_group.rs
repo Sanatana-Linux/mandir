@@ -1,10 +1,8 @@
 //! The Theme group: the Theme container page (scheme, fonts, wallpaper,
-//! bundles, cursor, icons, app themes) with its own sub-sidebar; sub-pages are built on first
+//! and bundles) with its own sub-sidebar; sub-pages are built on first
 //! navigation.
 
 use super::*;
-use crate::cursor_settings::{CursorSettingsInit, CursorSettingsModel};
-use crate::icon_settings::{IconSettingsInit, IconSettingsModel};
 use crate::theme_bundle_settings::{ThemeBundleSettingsInit, ThemeBundleSettingsModel};
 
 /// Build the Theme container (sub-sidebar + lazily filled sub-stack), seed
@@ -18,9 +16,8 @@ pub(super) fn add_theme_group(
     search_index: &Rc<RefCell<Vec<(String, String)>>>,
     search_titles: &Rc<RefCell<HashMap<String, String>>>,
 ) {
-    // Theme owns related pages (scheme, fonts, wallpaper, app themes)
-    // under one top-level sidebar entry. This keeps the main nav compact
-    // and makes external-app theming feel like part of the matugen chain.
+    // Theme owns related pages under one top-level sidebar entry. This keeps
+    // the main navigation compact.
     let theme_page = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .hexpand(true)
@@ -141,28 +138,13 @@ pub(super) fn add_theme_group(
             "bundles".to_string(),
             page_factory!(ThemeBundleSettingsModel => ThemeBundleSettingsInit {}),
         ),
-        (
-            "cursor".to_string(),
-            page_factory!(CursorSettingsModel => CursorSettingsInit {}),
-        ),
-        (
-            "icons".to_string(),
-            page_factory!(IconSettingsModel => IconSettingsInit {}),
-        ),
-        (
-            "apps".to_string(),
-            page_factory!(HeliumThemeSettingsModel => HeliumThemeSettingsInit {}),
-        ),
     ]);
 
-    let theme_entries: [(&str, &str, &'static str); 7] = [
+    let theme_entries: [(&str, &str, &'static str); 4] = [
         ("Scheme", "palette-symbolic", "scheme"),
         ("Fonts", "xsi-font-symbolic", "fonts"),
         ("Wallpaper", "wallpaper-symbolic", "wallpaper"),
         ("Bundles", "view-grid-symbolic", "bundles"),
-        ("Cursor", "input-mouse-symbolic", "cursor"),
-        ("Icons", "folder-pictures-symbolic", "icons"),
-        ("Apps", "web-browser-symbolic", "apps"),
     ];
     let mut theme_anchor: Option<gtk::ToggleButton> = None;
     for (label, icon, stack_name) in theme_entries {

@@ -43,14 +43,8 @@ pub(crate) const TOOLS: &[Tool] = &[
     tool("edit-paste-symbolic", "Clipboard", MenuId::Clipboard),
     tool("notes-symbolic", "Notes", MenuId::Notes),
     tool("folder-download-symbolic", "Shelf", MenuId::Shelf),
-    tool(
-        "preferences-desktop-locale-symbolic",
-        "Translate",
-        MenuId::Translate,
-    ),
     tool("system-search-symbolic", "Launcher", MenuId::AppLauncher),
     tool("input-keyboard-symbolic", "Keybinds", MenuId::Keybinds),
-    tool("alarm-symbolic", "Alarm Clock", MenuId::AlarmClock),
     tool("x-office-calendar-symbolic", "Clock", MenuId::Clock),
     Tool {
         icon: "settings-symbolic",
@@ -66,9 +60,6 @@ pub(crate) const TOOLS: &[Tool] = &[
     tool("dialog-warning-symbolic", "Crashes", MenuId::Crashes),
     tool("network-wireless-symbolic", "Network", MenuId::Network),
     tool("bluetooth-active-symbolic", "Bluetooth", MenuId::Bluetooth),
-    tool("globe-symbolic", "DNS", MenuId::Dns),
-    tool("network-server-symbolic", "Public IP", MenuId::Ip),
-    tool("package-symbolic", "Podman", MenuId::Podman),
     tool("utilities-terminal-symbolic", "SSH", MenuId::SshSessions),
     tool("drive-removable-media-symbolic", "USB", MenuId::Usb),
     tool("wallpaper-symbolic", "Theme", MenuId::Wallpaper),
@@ -122,7 +113,7 @@ impl ToolsTab {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::menus::menu_widgets::control_center::tiles::dash_layout::tile_for_quick_action;
+    use crate::menus::menu_widgets::control_center::tiles::quick_action_tiles::tile_for_quick_action;
     use mshell_config::schema::menu_widgets::QuickActionWidget;
     use std::collections::HashSet;
 
@@ -151,9 +142,6 @@ mod tests {
                 Q::Bluetooth => in_tools(MenuId::Bluetooth),
                 Q::CpuDashboard => in_tools(MenuId::CpuDashboard),
                 Q::AudioDashboard => in_tools(MenuId::AudioDashboard),
-                Q::Dns => in_tools(MenuId::Dns),
-                Q::Ip => in_tools(MenuId::Ip),
-                Q::AlarmClock => in_tools(MenuId::AlarmClock),
                 Q::Keybinds => in_tools(MenuId::Keybinds),
                 // Power: the battery
                 // chip and card; Control Center: its tiles ARE the

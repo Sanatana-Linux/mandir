@@ -46,7 +46,7 @@ pub struct Notice {
     pub replace_tag: Option<String>,
     pub category: Option<String>,
     /// Ask the server not to play its own sound (`suppress-sound`), for a
-    /// caller that plays a dedicated cue itself (Pomodoro, eye care).
+    /// caller that plays a dedicated cue itself (eye care).
     pub silent: bool,
     /// Action buttons, `(id, label)`; [`ask`] returns the chosen id.
     pub actions: Vec<(String, String)>,
@@ -244,7 +244,7 @@ mod tests {
 
     #[test]
     fn actions_become_notification_buttons_in_order() {
-        let n = Notice::new("Alarm Clock", "tea", "10 min timer is up.")
+        let n = Notice::new("mshell", "Task complete", "The task finished.")
             .action("stop", "Stop")
             .action("snooze", "Snooze")
             .to_notification();

@@ -5978,7 +5978,7 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'media-player:Toggle the Media Player menu' \
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
-'mdash:Toggle the mdash dashboard — greeting header, status strip and the Today / Controls / System / Tools tabs. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
+'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools pages. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
 'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \
@@ -7185,7 +7185,7 @@ _mshellctl__subcmd__menu_commands() {
 'media-player:Toggle the Media Player menu' \
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
-'mdash:Toggle the mdash dashboard — greeting header, status strip and the Today / Controls / System / Tools tabs. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
+'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools pages. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
 'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \
@@ -7301,7 +7301,7 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'media-player:Toggle the Media Player menu' \
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
-'mdash:Toggle the mdash dashboard — greeting header, status strip and the Today / Controls / System / Tools tabs. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
+'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools pages. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
 'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \

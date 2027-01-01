@@ -1494,13 +1494,14 @@ pub fn cascade_tile(ctx: &ArrangeCtx) -> ArrangeResult {
     out
 }
 
-pub fn mstab(ctx: &ArrangeCtx) -> ArrangeResult {
-    mstab_with_master_side(ctx, false)
+/// Tabbed stack on the left and master on the right.
+pub fn mstab_inverse(ctx: &ArrangeCtx) -> ArrangeResult {
+    mstab_with_master_side(ctx, true)
 }
 
-/// Mirrored mstab: tabbed stack on the left, master pane on the right.
-pub fn mstab_right(ctx: &ArrangeCtx) -> ArrangeResult {
-    mstab_with_master_side(ctx, true)
+/// Master on the left and tabbed stack on the right.
+pub fn mstab(ctx: &ArrangeCtx) -> ArrangeResult {
+    mstab_with_master_side(ctx, false)
 }
 
 fn mstab_with_master_side(ctx: &ArrangeCtx, master_on_right: bool) -> ArrangeResult {
@@ -1790,7 +1791,7 @@ pub fn arrange(layout: LayoutId, ctx: &ArrangeCtx) -> ArrangeResult {
         LayoutId::Termfair => termfair(ctx),
         LayoutId::TermfairColumns => oriented(ctx, LayoutId::Termfair, Orientation::R90),
         LayoutId::Mstab => mstab(ctx),
-        LayoutId::MstabRight => mstab_right(ctx),
+        LayoutId::MstabInverse => mstab_inverse(ctx),
         LayoutId::MstabTop => oriented(ctx, LayoutId::Mstab, Orientation::R90),
         LayoutId::MstabBottom => oriented(ctx, LayoutId::Mstab, Orientation::R270),
         LayoutId::Spiral => spiral(ctx),

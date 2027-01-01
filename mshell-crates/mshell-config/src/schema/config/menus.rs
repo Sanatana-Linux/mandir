@@ -13,14 +13,12 @@ pub struct Menus {
     pub wallpaper_menu: Menu,
     pub screenshare_menu: ScreenshareMenu,
     pub ufw_menu: Menu,
-    pub dns_menu: Menu,
     pub podman_menu: Menu,
     /// The QR menu (`mshellctl qr`, the Network menu's share). Default-on-
     /// missing so profiles predating it still parse.
     #[serde(default = "default_qr_menu")]
     pub qr_menu: Menu,
     pub notes_menu: Menu,
-    pub ip_menu: Menu,
     pub network_menu: Menu,
     pub power_menu: Menu,
     // Default-on-missing so older user YAML predating these menu
@@ -37,8 +35,6 @@ pub struct Menus {
     pub weather_menu: Menu,
     #[serde(default = "default_keybinds_menu")]
     pub keybinds_menu: Menu,
-    #[serde(default = "default_alarmclock_menu")]
-    pub alarmclock_menu: Menu,
     #[serde(default = "default_dock_menu")]
     pub dock_menu: Menu,
     #[serde(default = "default_control_center_menu")]
@@ -63,10 +59,6 @@ pub struct Menus {
     /// Default-on-missing so older YAML predating this menu still parses.
     #[serde(default = "default_vpn_indicator_menu")]
     pub vpn_indicator_menu: Menu,
-    /// `translate` bar pill's panel. Default-on-missing so profiles
-    /// predating it still parse.
-    #[serde(default = "default_translate_menu")]
-    pub translate_menu: Menu,
     /// ColorPicker pill's panel (right click). Default-on-missing so
     /// profiles predating it still parse.
     #[serde(default = "default_color_picker_menu")]
@@ -144,11 +136,9 @@ where
 }
 
 /// The code default of `mdash_menu`: the tabbed dashboard (header +
-/// status strip + Today / Controls / System / Tools), at the top centre.
-/// 960 px (the pre-tabs dashboard's width) = a 920 px dashboard inside the
-/// menu's 20 px margins — what the four-column tiles and the six-column
-/// tools need at body-size type (--font-sm) in a monospace UI font without
-/// cutting a tile title, a tool label or a default subtitle.
+/// status strip + Today and Tools pages), at the top centre.
+/// 960 px leaves a 920 px dashboard inside the menu's 20 px margins, keeping
+/// the six-column Tools grid readable without cutting a tool label.
 pub(super) fn default_mdash_menu() -> Menu {
     Menu {
         position: Position::Top,
@@ -247,11 +237,8 @@ pub(super) fn legacy_mdash_menu() -> Menu {
             MenuWidget::QuickActions(QuickActionsConfig {
                 widgets: vec![
                     QuickActionWidget::Keybinds,
-                    QuickActionWidget::Dns,
                     QuickActionWidget::Power,
                     QuickActionWidget::Session,
-                    QuickActionWidget::Ip,
-                    QuickActionWidget::AlarmClock,
                     QuickActionWidget::Logout,
                     QuickActionWidget::Lock,
                     QuickActionWidget::Reboot,
@@ -287,15 +274,6 @@ pub(super) fn default_color_picker_menu() -> Menu {
         position: Position::TopRight,
         widgets: vec![MenuWidget::ColorPicker],
         minimum_width: 400,
-        maximum_height: 0,
-    }
-}
-
-pub(super) fn default_translate_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::Translate],
-        minimum_width: 420,
         maximum_height: 0,
     }
 }
@@ -336,18 +314,6 @@ pub(super) fn default_keybinds_menu() -> Menu {
         // shortcut list scrolls instead of overflowing the screen.
         minimum_width: 720,
         maximum_height: 720,
-    }
-}
-
-pub(super) fn default_alarmclock_menu() -> Menu {
-    Menu {
-        position: Position::TopRight,
-        widgets: vec![MenuWidget::AlarmClock],
-        // Roomy enough for the alarm rows (time + repeat-day chips +
-        // delete) and the stopwatch hero; capped height so a long
-        // alarm list scrolls instead of overflowing the screen.
-        minimum_width: 420,
-        maximum_height: 640,
     }
 }
 
@@ -527,12 +493,6 @@ impl Default for Menus {
                 minimum_width: 410,
                 maximum_height: 0,
             },
-            dns_menu: Menu {
-                position: Position::TopRight,
-                widgets: vec![MenuWidget::Dns],
-                minimum_width: 420,
-                maximum_height: 0,
-            },
             qr_menu: default_qr_menu(),
             podman_menu: Menu {
                 position: Position::TopRight,
@@ -544,12 +504,6 @@ impl Default for Menus {
                 position: Position::TopRight,
                 widgets: vec![MenuWidget::Notes],
                 minimum_width: 480,
-                maximum_height: 0,
-            },
-            ip_menu: Menu {
-                position: Position::TopRight,
-                widgets: vec![MenuWidget::Ip],
-                minimum_width: 380,
                 maximum_height: 0,
             },
             network_menu: Menu {
@@ -570,7 +524,6 @@ impl Default for Menus {
             keep_awake_menu: default_keep_awake_menu(),
             weather_menu: default_weather_menu(),
             keybinds_menu: default_keybinds_menu(),
-            alarmclock_menu: default_alarmclock_menu(),
             dock_menu: default_dock_menu(),
             control_center_menu: default_control_center_menu(),
             ssh_menu: default_ssh_menu(),
@@ -582,7 +535,6 @@ impl Default for Menus {
             screen_time_menu: default_screen_time_menu(),
             crashes_menu: default_crashes_menu(),
             vpn_indicator_menu: default_vpn_indicator_menu(),
-            translate_menu: default_translate_menu(),
             color_picker_menu: default_color_picker_menu(),
             custom_menu: default_custom_menu(),
             media_player_menu: Menu {

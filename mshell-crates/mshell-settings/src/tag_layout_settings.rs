@@ -20,7 +20,8 @@ use std::path::PathBuf;
 /// them by their own requested size instead of just cascading).
 const LAYOUTS: &[&str] = &[
     "mstab",
-    "mstab_right",
+    "mstab_inverse",
+    "scroller",
     "mstab_top",
     "mstab_bottom",
     "tile",
@@ -37,7 +38,6 @@ const LAYOUTS: &[&str] = &[
     "tgmix_right",
     "tgmix_top",
     "tgmix_bottom",
-    "scroller",
     "scroller_vertical",
     "grid",
     "grid_columns",

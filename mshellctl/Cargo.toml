@@ -22,7 +22,6 @@ mctl = { path = "../mctl" }
 mshell-cli-style.workspace = true
 mshell-ipc.workspace = true
 mshell-privileged.workspace = true
-mshell-translate.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true

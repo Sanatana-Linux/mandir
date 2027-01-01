@@ -18,9 +18,6 @@ serde_json.workspace = true
 image.workspace = true
 libc = "0.2"
 mandir-logging = { path = "../mandir-logging" }
-# `ocr --translate`: the same GTK-free engine + settings as `mshellctl translate`.
-mshell-translate.workspace = true
-zeroize.workspace = true
 
 [lints]
 workspace = true

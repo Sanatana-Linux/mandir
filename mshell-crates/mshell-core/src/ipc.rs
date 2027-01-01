@@ -3,7 +3,7 @@ use crate::relm_app::{Shell, ShellInput};
 use mshell_cache::wallpaper::set_wallpaper;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
-    AlarmConfigStoreFields, AudioConfigStoreFields, ConfigStoreFields, WallpaperStoreFields,
+    AudioConfigStoreFields, ConfigStoreFields, WallpaperStoreFields,
 };
 use mshell_osd::toast::{ToastEvent, ToastSeverity, push_toast};
 use mshell_services::mpd::mpd_service;
@@ -13,7 +13,7 @@ use mshell_services::{
 };
 use mshell_session::session_lock::{lock_session, session_locked};
 use mshell_settings::{close_settings, open_settings};
-use mshell_sounds::{play_alarm_loop, play_audio_volume_change, stop_alarm};
+use mshell_sounds::play_audio_volume_change;
 use mshell_utils::session::SessionAction;
 use reactive_graph::effect::Effect;
 use reactive_graph::prelude::{Get, GetUntracked};
@@ -31,7 +31,6 @@ use zbus::connection;
 use zbus::fdo;
 use zbus::interface;
 
-mod alarm;
 mod audio;
 mod command;
 mod daily_wallpaper;
@@ -40,7 +39,6 @@ mod media;
 mod screenshare;
 mod service;
 mod theme_bundle;
-use alarm::*;
 use audio::*;
 use command::*;
 use daily_wallpaper::*;
@@ -51,8 +49,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
     let (shell_tx, mut shell_rx) = mpsc::unbounded_channel();
 
     spawn_daily_wallpaper_task(shell_tx.clone());
-    spawn_alarm_scheduler();
-    mshell_frame::pomodoro::spawn_settings_watch();
     mshell_frame::eyecare::spawn_service();
     tokio::spawn(async move {
         if let Err(e) = start_shell_service(shell_tx).await {
@@ -243,9 +239,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::Keybinds => {
                     app_sender.emit(ShellInput::ToggleKeybindsMenu(active_monitor().await));
                 }
-                IPCCommand::AlarmClock => {
-                    app_sender.emit(ShellInput::ToggleAlarmClockMenu(active_monitor().await));
-                }
                 IPCCommand::ControlCenter => {
                     app_sender.emit(ShellInput::ToggleControlCenterMenu(active_monitor().await));
                 }
@@ -261,12 +254,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 IPCCommand::Usb => {
                     app_sender.emit(ShellInput::ToggleUsbMenu(active_monitor().await));
                 }
-                IPCCommand::Dns => {
-                    app_sender.emit(ShellInput::ToggleDnsMenu(active_monitor().await));
-                }
-                IPCCommand::Translate => {
-                    app_sender.emit(ShellInput::ToggleTranslateMenu(active_monitor().await));
-                }
                 IPCCommand::Menu(id, open) => {
                     let monitor = active_monitor().await;
                     app_sender.emit(if open {
@@ -280,9 +267,6 @@ pub fn init_ipc_shell_service(sender: &ComponentSender<Shell>) {
                 }
                 IPCCommand::Notes => {
                     app_sender.emit(ShellInput::ToggleNotesMenu(active_monitor().await));
-                }
-                IPCCommand::Ip => {
-                    app_sender.emit(ShellInput::ToggleIpMenu(active_monitor().await));
                 }
                 IPCCommand::VpnIndicator => {
                     app_sender.emit(ShellInput::ToggleVpnIndicatorMenu(active_monitor().await));

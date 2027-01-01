@@ -71,7 +71,6 @@ pub struct Config {
     pub dock: Dock,
     pub system_tray: SystemTray,
     pub pass: Pass,
-    pub alarm: AlarmConfig,
     pub calendars: Calendars,
     pub network: NetworkConfig,
     pub bluetooth: BluetoothConfig,
@@ -83,7 +82,6 @@ pub struct Config {
     pub osd: Osd,
     pub toasts: Toasts,
     pub game_mode: GameMode,
-    pub pomodoro: Pomodoro,
     pub eyecare: EyeCare,
     /// Notes Hub Markdown folder + AI/git options.
     pub notes: NotesConfig,

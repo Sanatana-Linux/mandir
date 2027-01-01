@@ -1,7 +1,6 @@
 //! GTK stylesheet, shared design system, and runtime style management.
 //! This crate owns compilation, provider order, theme reloads, and user CSS.
 
-pub mod app_theme;
 pub mod style_manager;
 pub mod user_css;
 

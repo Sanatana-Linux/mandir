@@ -80,17 +80,6 @@ impl FactoryComponent for ThemeCardModel {
                     set_margin_end: 40,
                 },
 
-                gtk::Label {
-                    set_visible: false,
-                    add_css_class: "label-small",
-                    set_halign: gtk::Align::Center,
-                    set_label: "Material You — colours generated from the wallpaper.",
-                    set_wrap: true,
-                    set_natural_wrap_mode: gtk::NaturalWrapMode::None,
-                    set_margin_start: 40,
-                    set_margin_end: 40,
-                },
-
                 gtk::Box {
                     set_visible: true,
                     set_orientation: gtk::Orientation::Horizontal,

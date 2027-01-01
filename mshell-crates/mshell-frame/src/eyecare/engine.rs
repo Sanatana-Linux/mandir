@@ -5,8 +5,8 @@
 //! the keyboard: the shell reports "away" after `away` of no input (the
 //! `ext-idle-notify` timeout, which honours idle inhibitors — a playing
 //! video keeps counting as eyes-on-screen). Being away at least that long
-//! is a natural break, so it resets the active count. Like the Pomodoro
-//! engine, a counting phase stores its *start*, so the shell arms one
+//! is a natural break, so it resets the active count. A counting phase
+//! stores its *start*, so the shell arms one
 //! timer for the next deadline and nothing ticks in between.
 
 use std::time::{Duration, Instant};

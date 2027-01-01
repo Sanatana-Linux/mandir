@@ -349,7 +349,7 @@ pub const ACTIONS: &[Action] = &[
                  cascade_tile_top, cascade_tile_bottom, thrizen, thrizen_rows, \
                  equalarea, equalarea_r90, equalarea_r180, equalarea_r270, \
                  equalarea_mx, equalarea_my, equalarea_md, equalarea_ma, \
-                 termfair, termfair_columns, mstab, mstab_right, mstab_top, \
+                  termfair, termfair_columns, mstab, mstab_inverse, mstab_top, \
                  mstab_bottom, spiral, spiral_r90, spiral_r180, spiral_r270, \
                  spiral_mx, spiral_my, spiral_md, spiral_ma, vstack, hstack, \
                  corner_tl, corner_tr, corner_bl, corner_br.",
@@ -1316,7 +1316,7 @@ pub const LAYOUT_NAMES: &[&str] = &[
     "termfair",
     "termfair_columns",
     "mstab",
-    "mstab_right",
+    "mstab_inverse",
     "mstab_top",
     "mstab_bottom",
     "spiral",

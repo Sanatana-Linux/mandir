@@ -57,7 +57,6 @@ pub struct SpeedResult {
     pub server_name: String,
     pub server_location: String,
     pub isp: String,
-    pub external_ip: String,
     pub result_url: String,
 }
 
@@ -137,12 +136,6 @@ struct OoklaServer {
 }
 
 #[derive(Deserialize, Default)]
-#[serde(default, rename_all = "camelCase")]
-struct OoklaIface {
-    external_ip: String,
-}
-
-#[derive(Deserialize, Default)]
 #[serde(default)]
 struct OoklaResultLink {
     url: String,
@@ -159,7 +152,6 @@ struct OoklaLine {
     packet_loss: Option<f64>,
     isp: String,
     server: Option<OoklaServer>,
-    interface: Option<OoklaIface>,
     result: Option<OoklaResultLink>,
     error: Option<String>,
     message: Option<String>,
@@ -226,7 +218,6 @@ pub fn parse_ookla_line(line: &str) -> Option<SpeedEvent> {
                 server_name: s.name,
                 server_location: location(&s.location, &s.country),
                 isp: l.isp,
-                external_ip: l.interface.unwrap_or_default().external_ip,
                 result_url: l.result.unwrap_or_default().url,
             }))
         }
@@ -251,7 +242,6 @@ struct LegacyServer {
 #[derive(Deserialize, Default)]
 #[serde(default)]
 struct LegacyClient {
-    ip: String,
     isp: String,
 }
 
@@ -281,7 +271,6 @@ pub fn parse_legacy_json(s: &str) -> Option<SpeedResult> {
         server_name: j.server.sponsor,
         server_location: location(&j.server.name, &j.server.country),
         isp: j.client.isp,
-        external_ip: j.client.ip,
         result_url: j.share.unwrap_or_default(),
     })
 }
@@ -477,16 +466,16 @@ mod tests {
 
     // Real `speedtest-cli --json --secure --no-upload --single` run on the
     // owner's machine over Mullvad (client IP / coordinates anonymised).
-    const LEGACY: &str = r#"{"download": 22948706.387221366, "upload": 0, "ping": 66.679, "server": {"url": "http://speedtest.indasys.cloud:8080/speedtest/upload.php", "lat": "48.7758", "lon": "9.1829", "name": "Stuttgart", "country": "Germany", "cc": "DE", "sponsor": "indasys IT Systemhaus AG", "id": "50623", "host": "speedtest.indasys.cloud:8080", "d": 153.10872089605095, "latency": 66.679}, "timestamp": "2026-11-04T16:51:25.143227Z", "bytes_sent": 0, "bytes_received": 28846115, "share": null, "client": {"ip": "203.0.113.7", "lat": "0", "lon": "0", "isp": "31173 Services AB", "isprating": "3.7", "rating": "0", "ispdlavg": "0", "ispulavg": "0", "loggedin": "0", "country": "DE"}}"#;
+    const LEGACY: &str = r#"{"download": 22948706.387221366, "upload": 0, "ping": 66.679, "server": {"url": "http://speedtest.indasys.cloud:8080/speedtest/upload.php", "lat": "48.7758", "lon": "9.1829", "name": "Stuttgart", "country": "Germany", "cc": "DE", "sponsor": "indasys IT Systemhaus AG", "id": "50623", "host": "speedtest.indasys.cloud:8080", "d": 153.10872089605095, "latency": 66.679}, "timestamp": "2026-11-04T16:51:25.143227Z", "bytes_sent": 0, "bytes_received": 28846115, "share": null, "client": {"lat": "0", "lon": "0", "isp": "31173 Services AB", "isprating": "3.7", "rating": "0", "ispdlavg": "0", "ispulavg": "0", "loggedin": "0", "country": "DE"}}"#;
 
     // Ookla CLI 1.2 `--format=jsonl --progress=yes` lines. The Ookla CLI
     // isn't installed on the owner's machine, so these follow Ookla's
     // documented schema (bandwidth in bytes/s) rather than a capture.
-    const OOKLA_START: &str = r#"{"type":"testStart","timestamp":"2026-11-04T17:00:00Z","isp":"Mullvad","interface":{"internalIp":"10.64.0.2","name":"wg0-mullvad","isVpn":true,"externalIp":"203.0.113.7"},"server":{"id":50623,"host":"speedtest.indasys.cloud","port":8080,"name":"indasys IT Systemhaus AG","location":"Stuttgart","country":"Germany","ip":"198.51.100.1"}}"#;
+    const OOKLA_START: &str = r#"{"type":"testStart","timestamp":"2026-11-04T17:00:00Z","isp":"Mullvad","server":{"id":50623,"host":"speedtest.indasys.cloud","port":8080,"name":"indasys IT Systemhaus AG","location":"Stuttgart","country":"Germany","ip":"198.51.100.1"}}"#;
     const OOKLA_PING: &str = r#"{"type":"ping","timestamp":"2026-11-04T17:00:01Z","ping":{"jitter":1.25,"latency":20.5,"progress":0.5}}"#;
     const OOKLA_DOWN: &str = r#"{"type":"download","timestamp":"2026-11-04T17:00:03Z","download":{"bandwidth":12500000,"bytes":5000000,"elapsed":400,"progress":0.25}}"#;
     const OOKLA_UP: &str = r#"{"type":"upload","timestamp":"2026-11-04T17:00:09Z","upload":{"bandwidth":2500000,"bytes":100000,"elapsed":40,"progress":0.75}}"#;
-    const OOKLA_RESULT: &str = r#"{"type":"result","timestamp":"2026-11-04T17:00:12Z","ping":{"jitter":1.1,"latency":19.9,"low":18.0,"high":22.0},"download":{"bandwidth":11718750,"bytes":120000000,"elapsed":10000},"upload":{"bandwidth":2343750,"bytes":25000000,"elapsed":10000},"packetLoss":0.5,"isp":"Mullvad","interface":{"externalIp":"203.0.113.7"},"server":{"name":"indasys IT Systemhaus AG","location":"Stuttgart","country":"Germany"},"result":{"id":"abc","url":"https://www.speedtest.net/result/c/abc","persisted":true}}"#;
+    const OOKLA_RESULT: &str = r#"{"type":"result","timestamp":"2026-11-04T17:00:12Z","ping":{"jitter":1.1,"latency":19.9,"low":18.0,"high":22.0},"download":{"bandwidth":11718750,"bytes":120000000,"elapsed":10000},"upload":{"bandwidth":2343750,"bytes":25000000,"elapsed":10000},"packetLoss":0.5,"isp":"Mullvad","server":{"name":"indasys IT Systemhaus AG","location":"Stuttgart","country":"Germany"},"result":{"id":"abc","url":"https://www.speedtest.net/result/c/abc","persisted":true}}"#;
 
     #[test]
     fn version_gate() {
@@ -560,7 +549,6 @@ mod tests {
         assert_eq!(r.ping_ms, Some(19.9));
         assert_eq!(r.jitter_ms, Some(1.1));
         assert_eq!(r.packet_loss, Some(0.5));
-        assert_eq!(r.external_ip, "203.0.113.7");
         assert_eq!(r.result_url, "https://www.speedtest.net/result/c/abc");
         assert_eq!(
             parse_ookla_line(r#"{"type":"error","error":"Cannot read from socket"}"#),

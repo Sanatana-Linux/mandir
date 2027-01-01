@@ -142,36 +142,6 @@ hide the bars and the dock, hold back the OSD, stop drawing the wallpaper,
 pause media, clear notification pop-ups and run an enter / exit command.
 Turning it off puts back what turning it on changed (default:
 .IR toggle ).
-.SS "Focus and breaks"
-.TP
-.B pomodoro \fR[\fItoggle\fR | \fIstart\fR | \fIpause\fR | \fIskip\fR | \fIreset\fR | \fIreset\-all\fR | \fIstatus\fR]
-The Pomodoro timer (work, short break, long break). Prints one status line
-after the action, e.g.
-.IR "phase=work state=running remaining=24:13 session=1/4 completed=0"
-(default:
-.IR status ).
-Lengths and auto-start live in Settings \(-> Widgets \(-> Alarm Clock.
-.TP
-.B timer \fR[\fBadd\fR \fITEXT\fR | \fBlist\fR | \fBcancel\fR \fIID\fR | \fBclear\fR]
-One-shot timers and reminders from one line of text:
-.IR "10m tea" ,
-.IR "1h 30m" ,
-.IR "14:30 meeting" ,
-.IR "11am standup" ,
-.IR "tomorrow 09:00 \- coffee" ,
-.IR "in 10m tea" ,
-or in Turkish
-.IR "10 dk sonra \(,cay" ,
-.IR "yar\(.in 09:00 kahve" .
-A clock time already past today rings tomorrow; a bare number is minutes.
-They ring with the Alarm Clock tone and a Stop / Snooze notification,
-survive a shell restart (\fI$XDG_STATE_HOME/mandir/timers.json\fR), and a
-timer missed while the machine slept fires once as \(lqmissed at HH:MM\(rq.
-.B add
-prints when it rings,
-.B list
-prints one tab-separated line per timer (id, due, time left, label;
-the default).
 .TP
 .B sleep\-timer \fR[\fBstart\fR \fIMINUTES\fR | \fBadd\fR \fI\(+-MINUTES\fR | \fBstop\fR | \fBstatus\fR | \fBaction\fR \fIACTION\fR]
 The sleep timer of the Keep Awake menu: after
@@ -212,8 +182,6 @@ Capture to file and clipboard:
 .IR region ", " window ", " output ", " full ", " repeat ", " ocr ", " qr ", " palette ", " measure .
 .B \-\-pin
 floats a capture on screen (always on top);
-.B ocr \-\-translate
-copies the translation;
 .B measure
 copies a region's size.
 .TP
@@ -224,15 +192,6 @@ The shell's screen recorder:
 .B clipboard \fISUBCOMMAND\fR
 Clipboard history:
 .IR list ", " "copy \fIID\fR" ", " "pin \fIID\fR" ", " "delete \fIID\fR" ", " clear ", " wipe .
-.TP
-.B translate \fISUBCOMMAND\fR
-Headless translation: translate the selection
-.RI ( selection ),
-the clipboard
-.RI ( clipboard )
-or a string
-.RI ( "text \fITEXT\fR" ),
-copy the result and toast it.
 .TP
 .B qr \fR[\fITEXT\fR | \fB\-\-clipboard\fR | \fB\-\-wifi\fR | \fB\-\-hotspot\fR]
 Show a QR code to scan from a phone in the QR menu: a text or URL
@@ -334,7 +293,7 @@ for the full subcommand and argument surface.
 .EX
 mshellctl menu control-center     # toggle the quick-settings panel
 mshellctl menu mdash              # toggle the dashboard
-mshellctl menu mdash system       # open the dashboard on its System tab
+mshellctl menu mdash tools        # open the dashboard's Tools page
 mshellctl audio volume 60         # set output volume to 60%
 mshellctl audio mute
 mshellctl brightness up

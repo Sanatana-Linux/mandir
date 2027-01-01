@@ -1,9 +1,6 @@
 use crate::bars::bar::BarType;
 use crate::bars::bar_widgets::mandir_dock::{MandirDockInit, MandirDockModel, MandirDockOutput};
 use crate::menus::menu::{MenuModel, MenuOutput};
-use crate::menus::menu_widgets::alarm_clock::alarm_clock_menu_widget::{
-    AlarmClockMenuWidgetInit, AlarmClockMenuWidgetModel,
-};
 use crate::menus::menu_widgets::app_launcher::app_launcher::{
     AppLauncherInit, AppLauncherModel, AppLauncherOutput,
 };
@@ -41,14 +38,12 @@ use crate::menus::menu_widgets::crashes::crashes_menu_widget::{
     CrashesMenuWidgetInit, CrashesMenuWidgetModel,
 };
 use crate::menus::menu_widgets::divider::{DividerMenuWidgetInit, DividerMenuWidgetModel};
-use crate::menus::menu_widgets::dns::dns_menu_widget::{DnsMenuWidgetInit, DnsMenuWidgetModel};
 use crate::menus::menu_widgets::downloads::downloads_menu_widget::{
     DownloadsMenuWidgetInit, DownloadsMenuWidgetModel,
 };
 use crate::menus::menu_widgets::flatpak_bg::flatpak_bg_menu_widget::{
     FlatpakBackgroundMenuWidgetInit, FlatpakBackgroundMenuWidgetModel,
 };
-use crate::menus::menu_widgets::ip::ip_menu_widget::{IpMenuWidgetInit, IpMenuWidgetModel};
 use crate::menus::menu_widgets::keep_awake::keep_awake_menu_widget::{
     KeepAwakeMenuWidgetInit, KeepAwakeMenuWidgetModel, KeepAwakeMenuWidgetOutput,
 };
@@ -118,9 +113,6 @@ use crate::menus::menu_widgets::system_status::{SystemStatusInit, SystemStatusMo
 use crate::menus::menu_widgets::theme_picker::theme_picker_menu_widget::{
     ThemePickerMenuWidgetInit, ThemePickerMenuWidgetModel,
 };
-use crate::menus::menu_widgets::translate::translate_menu_widget::{
-    TranslateMenuWidgetInit, TranslateMenuWidgetModel,
-};
 use crate::menus::menu_widgets::ufw::ufw_menu_widget::{UfwMenuWidgetInit, UfwMenuWidgetModel};
 use crate::menus::menu_widgets::usb::usb_menu_widget::{UsbMenuWidgetInit, UsbMenuWidgetModel};
 use crate::menus::menu_widgets::vpn_indicator::vpn_indicator_menu_widget::{
@@ -156,11 +148,6 @@ pub fn build_widget(
                     DashboardOutput::OpenMenu(id) => MenuOutput::OpenMenu(id),
                     DashboardOutput::CloseMenu => MenuOutput::CloseMenu,
                 }),
-        ),
-        MenuWidget::AlarmClock => Box::new(
-            AlarmClockMenuWidgetModel::builder()
-                .launch(AlarmClockMenuWidgetInit {})
-                .detach(),
         ),
         MenuWidget::ControlCenter => Box::new(
             ControlCenterMenuWidgetModel::builder()
@@ -319,19 +306,9 @@ pub fn build_widget(
                 .launch(LyricsMenuWidgetInit {})
                 .detach(),
         ),
-        MenuWidget::Dns => Box::new(
-            DnsMenuWidgetModel::builder()
-                .launch(DnsMenuWidgetInit {})
-                .detach(),
-        ),
         MenuWidget::NetworkToggle => Box::new(
             NetworkToggleMenuWidgetModel::builder()
                 .launch(NetworkToggleMenuWidgetInit {})
-                .detach(),
-        ),
-        MenuWidget::Ip => Box::new(
-            IpMenuWidgetModel::builder()
-                .launch(IpMenuWidgetInit {})
                 .detach(),
         ),
         MenuWidget::VpnIndicator => Box::new(
@@ -450,11 +427,6 @@ pub fn build_widget(
                 .forward(sender.output_sender(), |msg| match msg {
                     ColorPickerMenuWidgetOutput::CloseMenu => MenuOutput::CloseMenu,
                 }),
-        ),
-        MenuWidget::Translate => Box::new(
-            TranslateMenuWidgetModel::builder()
-                .launch(TranslateMenuWidgetInit {})
-                .detach(),
         ),
         MenuWidget::Wallpaper => Box::new(
             WallpaperMenuWidgetModel::builder()

@@ -8,9 +8,7 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
-# mp3 added on top of the workspace default (vorbis + playback) for
-# play_bytes() — Edge TTS (mshell-translate::speak) returns mp3, rodio's
-# vorbis decoder can't touch it.
+# mp3 is needed by play_bytes(); the workspace default decoder is vorbis-only.
 rodio = { workspace = true, features = ["mp3"] }
 tracing.workspace = true
 [lints]

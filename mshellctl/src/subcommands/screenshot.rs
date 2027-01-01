@@ -8,7 +8,7 @@
 //! ```text
 //! mshellctl screenshot region|window|output|full|repeat [EDITOR] [--copy|--save|--edit] [--delay N]
 //! mshellctl screenshot region|window|output|full|repeat --pin
-//! mshellctl screenshot ocr [--lang eng+tur] [--translate [--to LANG]]
+//! mshellctl screenshot ocr [--lang eng+tur]
 //! mshellctl screenshot qr
 //! mshellctl screenshot palette [-n 8]
 //! mshellctl screenshot measure
@@ -42,12 +42,6 @@ pub enum ScreenshotCommands {
         /// $MSCREENSHOT_OCR_LANG, else eng+tur when installed).
         #[arg(long, short = 'l')]
         lang: Option<String>,
-        /// Translate the text (Settings → Translate) and copy that instead.
-        #[arg(long, short = 't')]
-        translate: bool,
-        /// Target language for `--translate` (e.g. `en`); implies it.
-        #[arg(long, value_name = "LANG")]
-        to: Option<String>,
     },
     /// Region select → measure: copy the size as `WxH` (device pixels)
     /// and notify position / aspect / output. Runs `mscreenshot measure`.
@@ -126,20 +120,10 @@ pub async fn execute(command: ScreenshotCommands) -> anyhow::Result<()> {
         ScreenshotCommands::Output(c) => capture("output", &c).await?,
         ScreenshotCommands::Full(c) => capture("full", &c).await?,
         ScreenshotCommands::Repeat(c) => capture("repeat", &c).await?,
-        ScreenshotCommands::Ocr {
-            lang,
-            translate,
-            to,
-        } => {
+        ScreenshotCommands::Ocr { lang } => {
             let mut args = vec!["ocr".to_string()];
             if let Some(lang) = lang {
                 args.extend(["--lang".to_string(), lang]);
-            }
-            if translate {
-                args.push("--translate".to_string());
-            }
-            if let Some(to) = to {
-                args.extend(["--to".to_string(), to]);
             }
             run_mscreenshot(&args)?;
         }

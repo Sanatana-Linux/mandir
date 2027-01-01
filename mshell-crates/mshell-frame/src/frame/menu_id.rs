@@ -18,7 +18,6 @@ pub(super) const AUDIO_DASHBOARD_MENU: &str = "audio_dashboard";
 pub(super) const WEATHER_MENU: &str = "weather";
 pub(super) const KEEP_AWAKE_MENU: &str = "keep_awake";
 pub(super) const KEYBINDS_MENU: &str = "keybinds";
-pub(super) const ALARMCLOCK_MENU: &str = "alarmclock";
 pub(super) const DOCK_MENU: &str = "dock";
 pub(super) const CONTROL_CENTER_MENU: &str = "control_center";
 pub(super) const SSH_MENU: &str = "ssh_sessions";
@@ -29,11 +28,9 @@ pub(super) const FLATPAK_BG_MENU: &str = "flatpak_bg";
 pub(super) const DOWNLOADS_MENU: &str = "downloads";
 pub(super) const SCREEN_TIME_MENU: &str = "screen_time";
 pub(super) const CRASHES_MENU: &str = "crashes";
-pub(super) const NDNS_MENU: &str = "dns";
 pub(super) const NPODMAN_MENU: &str = "podman";
 pub(super) const NNOTES_MENU: &str = "notes";
 pub(super) const NCUSTOM_MENU: &str = "custom_menu";
-pub(super) const NIP_MENU: &str = "ip";
 pub(super) const NVPN_INDICATOR_MENU: &str = "vpn_indicator";
 pub(super) const NNETWORK_MENU: &str = "network";
 pub(super) const NPOWER_MENU: &str = "power";
@@ -43,7 +40,6 @@ pub(super) const SESSION_MENU: &str = "session";
 pub(super) const SETTINGS_MENU: &str = "settings";
 pub(super) const MDASH_MENU: &str = "mdash";
 pub(super) const MANDIR_LAYOUT_MENU: &str = "mandir_layout";
-pub(super) const TRANSLATE_MENU: &str = "translate";
 pub(super) const COLOR_PICKER_MENU: &str = "color_picker";
 pub(super) const NQR_MENU: &str = "qr";
 
@@ -71,7 +67,6 @@ pub enum MenuId {
     Weather,
     KeepAwake,
     Keybinds,
-    AlarmClock,
     Dock,
     ControlCenter,
     SshSessions,
@@ -82,11 +77,9 @@ pub enum MenuId {
     Downloads,
     ScreenTime,
     Crashes,
-    Dns,
     Podman,
     Qr,
     Notes,
-    Ip,
     VpnIndicator,
     Network,
     Power,
@@ -95,14 +88,13 @@ pub enum MenuId {
     Session,
     Mdash,
     MandirLayout,
-    Translate,
     ColorPicker,
 }
 
 impl MenuId {
     /// Every id, for tests that must cover each menu.
     #[cfg(test)]
-    pub(super) const ALL: [MenuId; 33] = [
+    pub(super) const ALL: [MenuId; 29] = [
         MenuId::Clock,
         MenuId::Clipboard,
         MenuId::Notification,
@@ -116,16 +108,13 @@ impl MenuId {
         MenuId::Weather,
         MenuId::KeepAwake,
         MenuId::Keybinds,
-        MenuId::AlarmClock,
         MenuId::Dock,
         MenuId::ControlCenter,
         MenuId::SshSessions,
         MenuId::Usb,
         MenuId::Crashes,
-        MenuId::Dns,
         MenuId::Podman,
         MenuId::Notes,
-        MenuId::Ip,
         MenuId::VpnIndicator,
         MenuId::Network,
         MenuId::Power,
@@ -134,7 +123,6 @@ impl MenuId {
         MenuId::Session,
         MenuId::Mdash,
         MenuId::MandirLayout,
-        MenuId::Translate,
         MenuId::ColorPicker,
     ];
 
@@ -155,7 +143,6 @@ impl MenuId {
             MenuId::Weather => WEATHER_MENU,
             MenuId::KeepAwake => KEEP_AWAKE_MENU,
             MenuId::Keybinds => KEYBINDS_MENU,
-            MenuId::AlarmClock => ALARMCLOCK_MENU,
             MenuId::Dock => DOCK_MENU,
             MenuId::ControlCenter => CONTROL_CENTER_MENU,
             MenuId::SshSessions => SSH_MENU,
@@ -166,11 +153,9 @@ impl MenuId {
             MenuId::Downloads => DOWNLOADS_MENU,
             MenuId::ScreenTime => SCREEN_TIME_MENU,
             MenuId::Crashes => CRASHES_MENU,
-            MenuId::Dns => NDNS_MENU,
             MenuId::Podman => NPODMAN_MENU,
             MenuId::Qr => NQR_MENU,
             MenuId::Notes => NNOTES_MENU,
-            MenuId::Ip => NIP_MENU,
             MenuId::VpnIndicator => NVPN_INDICATOR_MENU,
             MenuId::Network => NNETWORK_MENU,
             MenuId::Power => NPOWER_MENU,
@@ -179,7 +164,6 @@ impl MenuId {
             MenuId::Session => SESSION_MENU,
             MenuId::Mdash => MDASH_MENU,
             MenuId::MandirLayout => MANDIR_LAYOUT_MENU,
-            MenuId::Translate => TRANSLATE_MENU,
             MenuId::ColorPicker => COLOR_PICKER_MENU,
         }
     }
@@ -202,7 +186,6 @@ impl MenuId {
             MenuId::Weather => MenuType::Weather,
             MenuId::KeepAwake => MenuType::KeepAwake,
             MenuId::Keybinds => MenuType::Keybinds,
-            MenuId::AlarmClock => MenuType::AlarmClock,
             MenuId::Dock => MenuType::Dock,
             MenuId::ControlCenter => MenuType::ControlCenter,
             MenuId::SshSessions => MenuType::SshSessions,
@@ -213,11 +196,9 @@ impl MenuId {
             MenuId::Downloads => MenuType::Downloads,
             MenuId::ScreenTime => MenuType::ScreenTime,
             MenuId::Crashes => MenuType::Crashes,
-            MenuId::Dns => MenuType::Dns,
             MenuId::Podman => MenuType::Podman,
             MenuId::Qr => MenuType::Qr,
             MenuId::Notes => MenuType::Notes,
-            MenuId::Ip => MenuType::Ip,
             MenuId::VpnIndicator => MenuType::VpnIndicator,
             MenuId::Network => MenuType::Network,
             MenuId::Power => MenuType::Power,
@@ -226,7 +207,6 @@ impl MenuId {
             MenuId::Session => MenuType::Session,
             MenuId::Mdash => MenuType::Mdash,
             MenuId::MandirLayout => MenuType::MandirLayout,
-            MenuId::Translate => MenuType::Translate,
             MenuId::ColorPicker => MenuType::ColorPicker,
         }
     }

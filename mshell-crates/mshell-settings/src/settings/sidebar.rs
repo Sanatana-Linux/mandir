@@ -213,16 +213,6 @@ pub(super) const SIDEBAR: &[SidebarEntry] = &[
         label: "Default Apps",
     },
     Page {
-        route: "ai",
-        icon: "starred-symbolic",
-        label: "AI",
-    },
-    Page {
-        route: "translate",
-        icon: "globe-symbolic",
-        label: "Translate",
-    },
-    Page {
         route: "calendar",
         icon: "x-office-calendar-symbolic",
         label: "Calendar",

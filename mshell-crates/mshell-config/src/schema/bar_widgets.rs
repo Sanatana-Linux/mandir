@@ -9,23 +9,6 @@ pub enum BarWidget {
     AppLauncher,
     /// Focused-window control buttons (minimize / maximize / close).
     WindowControls,
-    /// Alarm clock pill — alarm-bell glyph that opens the Alarm Clock
-    /// menu (alarms list + add/edit + stopwatch). Shows the running
-    /// stopwatch time inline when one is going, and a ringing badge
-    /// while an alarm tone is sounding.
-    AlarmClock,
-    /// Countdown pill — a schedule/hourglass glyph + the soonest target's
-    /// remaining time ("42 days remaining" / "3 days overdue"). Reads the
-    /// (ring-less) `alarm.countdowns` list; click opens the Alarm Clock
-    /// menu on its Countdown tab. Hidden when no enabled, parseable target
-    /// exists. Port of the DMS `TimeUntil` plugin, folded into the alarm
-    /// hub.
-    Countdown,
-    /// Pomodoro pill — the focus/break timer's phase glyph + time left.
-    /// Click opens the Alarm Clock menu on its Pomodoro tab; right-click
-    /// starts / pauses. Rules live in `pomodoro` (Settings → Widgets →
-    /// Alarm Clock); also `mshellctl pomodoro …`.
-    Pomodoro,
     /// Eye Care pill — the 20-20-20 break reminder: minutes until the next
     /// break, a seconds countdown during one, dim while you're away. Click
     /// takes a break now (or ends one), right-click restarts the count.
@@ -148,14 +131,7 @@ pub enum BarWidget {
     /// Lyrics pill — current synced line of the now-playing track. Opens the
     /// scrolling lyrics panel (`MenuType::Lyrics`).
     Lyrics,
-    /// DNS pill — opens the DNS menu (`mshellctl menu dns`) for Blocky and
-    /// resolver presets.
-    Dns,
-    Ip,
     Network,
-    /// Translate pill — opens the Translate menu (select-or-copy +
-    /// keybind capture, Google Translate by default, optional DeepL).
-    Translate,
     /// A user-defined pill; the `String` is the `custom_widgets` entry name.
     Custom(String),
     /// Blank gap of the given pixel width, for spacing widgets apart.
@@ -201,9 +177,6 @@ impl BarWidget {
             BarWidget::ActiveWindow => "Active Window",
             BarWidget::AppLauncher => "App Launcher",
             BarWidget::WindowControls => "Window Controls",
-            BarWidget::AlarmClock => "Alarm Clock",
-            BarWidget::Countdown => "Countdown",
-            BarWidget::Pomodoro => "Pomodoro",
             BarWidget::EyeCare => "Eye Care",
             BarWidget::ControlCenter => "Control Center",
             BarWidget::Settings => "Settings",
@@ -243,10 +216,7 @@ impl BarWidget {
             BarWidget::Logout => "Logout",
             BarWidget::MediaPlayer => "Media Player",
             BarWidget::Lyrics => "Lyrics",
-            BarWidget::Dns => "DNS",
-            BarWidget::Ip => "Public IP",
             BarWidget::Network => "Network Console",
-            BarWidget::Translate => "Translate",
             BarWidget::Custom(_) => "Custom Widget",
             BarWidget::Spacer(_) => "Spacer",
             BarWidget::Separator => "Separator",
@@ -276,9 +246,6 @@ impl BarWidget {
             BarWidget::ActiveWindow,
             BarWidget::AppLauncher,
             BarWidget::WindowControls,
-            BarWidget::AlarmClock,
-            BarWidget::Countdown,
-            BarWidget::Pomodoro,
             BarWidget::EyeCare,
             BarWidget::ControlCenter,
             BarWidget::Settings,
@@ -317,9 +284,6 @@ impl BarWidget {
             BarWidget::Logout,
             BarWidget::MediaPlayer,
             BarWidget::Lyrics,
-            BarWidget::Dns,
-            BarWidget::Translate,
-            BarWidget::Ip,
             BarWidget::Network,
             BarWidget::Spacer(8),
             BarWidget::Separator,

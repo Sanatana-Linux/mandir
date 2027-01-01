@@ -6,11 +6,6 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Store, JsonSchema)]
 pub enum MenuWidget {
-    /// Alarm Clock menu — tabbed Alarms + Stopwatch panel. The menu
-    /// content for the `alarm_clock` bar pill: an alarms list with
-    /// per-alarm enable / time / repeat-day chips / delete, an
-    /// add/edit row, and a stopwatch with start / pause / reset.
-    AlarmClock,
     /// Control Center menu — system preferences and quick-access
     /// controls panel. The menu content for the `control_center`
     /// bar pill.
@@ -42,8 +37,7 @@ pub enum MenuWidget {
     /// dashboard wants a tighter "connectivity at a glance" view.
     Connectivity,
     Container(ContainerConfig),
-    /// mdash's tabbed dashboard — header, status strip and the Today /
-    /// Controls / System / Tools tabs sharing one panel size. The default
+    /// mdash dashboard — header, status strip, and Today / Tools pages.
     /// `mdash_menu` content; see [`DashboardConfig`].
     Dashboard(DashboardConfig),
     /// CPU Dashboard menu — hero (CPU% + temp), per-core bars,
@@ -65,9 +59,7 @@ pub enum MenuWidget {
     MediaPlayer,
     /// Lyrics menu content — the scrolling synced-lyrics column.
     Lyrics,
-    Dns,
     NetworkToggle,
-    Ip,
     /// Generic-VPN detail menu — one card per active OpenVPN / WireGuard
     /// tunnel (Mullvad excluded) with type, local tunnel IP(s), and live
     /// RX/TX throughput. Opened by the `vpn_indicator` bar pill.
@@ -137,9 +129,6 @@ pub enum MenuWidget {
     /// ColorPicker pill's panel (right click): the selected colour with
     /// editable HEX / RGB / HSL + alpha, and the recent picks.
     ColorPicker,
-    /// `translate` bar pill's panel — source/target language picker +
-    /// swap, manual entry, result card, and a short history list.
-    Translate,
     Wallpaper,
     Weather,
     /// World clocks — the device time compared with `tempo.world_clocks`:
@@ -167,7 +156,6 @@ impl PatchField for MenuWidget {
 impl MenuWidget {
     pub fn display_name(&self) -> &'static str {
         match self {
-            MenuWidget::AlarmClock => "Alarm Clock",
             MenuWidget::ControlCenter => "Control Center",
             MenuWidget::AppLauncher => "App Launcher",
             MenuWidget::AudioDashboard => "Audio Dashboard",
@@ -188,9 +176,7 @@ impl MenuWidget {
             MenuWidget::MandirDock => "mdock",
             MenuWidget::MediaPlayer => "Media Player",
             MenuWidget::Lyrics => "Lyrics",
-            MenuWidget::Dns => "DNS",
             MenuWidget::NetworkToggle => "Network",
-            MenuWidget::Ip => "Public IP",
             MenuWidget::VpnIndicator => "VPN Indicator",
             MenuWidget::Network => "Network Console",
             MenuWidget::Notes => "Notes Hub",
@@ -220,7 +206,6 @@ impl MenuWidget {
             MenuWidget::Crashes => "Crashes",
             MenuWidget::ThemePicker => "Theme Picker",
             MenuWidget::ColorPicker => "Color Picker",
-            MenuWidget::Translate => "Translate",
             MenuWidget::Wallpaper => "Wallpaper",
             MenuWidget::Weather => "Weather",
             MenuWidget::WorldClocks => "World Clocks",
@@ -241,7 +226,6 @@ impl MenuWidget {
     /// Returns all widget types with default configs
     pub fn all_defaults() -> Vec<MenuWidget> {
         vec![
-            MenuWidget::AlarmClock,
             MenuWidget::ControlCenter,
             MenuWidget::AppLauncher,
             MenuWidget::AudioDashboard,
@@ -261,9 +245,7 @@ impl MenuWidget {
             MenuWidget::MandirLayout,
             MenuWidget::MediaPlayer,
             MenuWidget::Lyrics,
-            MenuWidget::Dns,
             MenuWidget::NetworkToggle,
-            MenuWidget::Ip,
             MenuWidget::VpnIndicator,
             MenuWidget::Network,
             MenuWidget::Notes,
@@ -293,7 +275,6 @@ impl MenuWidget {
             MenuWidget::Crashes,
             MenuWidget::ThemePicker,
             MenuWidget::ColorPicker,
-            MenuWidget::Translate,
             MenuWidget::Wallpaper,
             MenuWidget::Weather,
             MenuWidget::WorldClocks,
@@ -329,11 +310,8 @@ pub enum QuickActionWidget {
     AudioDashboard,
     ControlCenter,
     Keybinds,
-    Dns,
     Power,
     Session,
-    Ip,
-    AlarmClock,
 }
 
 impl QuickActionWidget {
@@ -356,11 +334,8 @@ impl QuickActionWidget {
             QuickActionWidget::AudioDashboard => "Audio Dashboard",
             QuickActionWidget::ControlCenter => "Control Center",
             QuickActionWidget::Keybinds => "Keybinds",
-            QuickActionWidget::Dns => "DNS",
             QuickActionWidget::Power => "Power",
             QuickActionWidget::Session => "Session",
-            QuickActionWidget::Ip => "IP",
-            QuickActionWidget::AlarmClock => "Alarm Clock",
         }
     }
 
@@ -387,11 +362,8 @@ impl QuickActionWidget {
             QuickActionWidget::AudioDashboard,
             QuickActionWidget::ControlCenter,
             QuickActionWidget::Keybinds,
-            QuickActionWidget::Dns,
             QuickActionWidget::Power,
             QuickActionWidget::Session,
-            QuickActionWidget::Ip,
-            QuickActionWidget::AlarmClock,
         ]
     }
 }

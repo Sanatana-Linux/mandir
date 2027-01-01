@@ -95,7 +95,7 @@ impl Default for Bars {
                 // The tray component hides itself while it has no items, so
                 // the clock stays unobstructed unless a legacy tray applet exists.
                 right_widgets: vec![BarWidget::Tray, BarWidget::Separator, BarWidget::Mdash],
-                hidden_widgets: vec![BarWidget::Countdown, BarWidget::RecordingIndicator],
+                hidden_widgets: vec![BarWidget::RecordingIndicator],
             },
             islands: false,
             slide_duration_ms: default_bar_slide_ms(),

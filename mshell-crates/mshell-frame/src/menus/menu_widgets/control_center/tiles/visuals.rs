@@ -16,9 +16,7 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
     // enabled tiles show, and the Battery tile additionally needs a battery.
     for id in TileId::all() {
         let config = id.config();
-        let enabled = config
-            .map(|tile| (tile.visible)())
-            .unwrap_or(model.layout == super::TilesLayout::Dashboard);
+        let enabled = config.map(|tile| (tile.visible)()).unwrap_or(false);
         let edit_mode = model.edit_mode && config.is_some();
         let available = match id {
             TileId::Battery => model.battery.present,
@@ -26,8 +24,6 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
         };
         w.update_visibility(id, edit_mode, enabled, available);
     }
-    w.repack_dashboard();
-
     // Wi-Fi — active when connected to a network (has an SSID)
     let wifi = w.tile(TileId::Wifi);
     wifi.set_subtitle(&model.wifi_subtitle);

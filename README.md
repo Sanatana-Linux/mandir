@@ -38,7 +38,7 @@ terminal), never by the desktop: mandir ships no package-manager GUI.
   action names.
 - **Deck by default.** The default tiling layout is `deck` (master column +
   tabbed stack); the layout catalogue grows from 11 to **22** — cascade,
-  cascade_tile, thrizen, equalarea (BSP), termfair, mstab / mstab_right,
+  cascade_tile, thrizen, equalarea (BSP), termfair, mstab / mstab_inverse,
   spiral (fibonacci),
   vstack, hstack, top_tile and centerwork_h join tile, scroller, grid,
   monocle, center_tile, right_tile, tgmix, dwindle, floating and mosaic.

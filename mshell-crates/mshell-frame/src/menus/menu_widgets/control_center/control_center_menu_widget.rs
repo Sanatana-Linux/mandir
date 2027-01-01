@@ -30,7 +30,7 @@ use crate::menus::menu_widgets::control_center::sliders::{
 };
 use crate::menus::menu_widgets::control_center::tiles::{
     ControlCenterTilesInit, ControlCenterTilesInput, ControlCenterTilesModel,
-    ControlCenterTilesOutput, DetailPage, TilesLayout,
+    ControlCenterTilesOutput, DetailPage,
 };
 use crate::menus::menu_widgets::keep_awake::keep_awake_menu_widget::{
     KeepAwakeMenuWidgetInit, KeepAwakeMenuWidgetInput, KeepAwakeMenuWidgetModel,
@@ -155,17 +155,10 @@ impl Component for ControlCenterMenuWidgetModel {
             });
 
         let tiles = ControlCenterTilesModel::builder()
-            .launch(ControlCenterTilesInit {
-                layout: TilesLayout::ControlCenter,
-                live: true,
-            })
+            .launch(ControlCenterTilesInit { live: true })
             .forward(sender.input_sender(), |msg| match msg {
                 ControlCenterTilesOutput::ExpandPage(page) => {
                     ControlCenterMenuWidgetInput::OpenDetailPage(page)
-                }
-                // Only the dashboard layout opens other menus.
-                ControlCenterTilesOutput::OpenMenu(_) => {
-                    ControlCenterMenuWidgetInput::_HeaderActionHandled
                 }
             });
 

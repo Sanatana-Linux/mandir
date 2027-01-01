@@ -13,7 +13,7 @@
 //! The tabbed dashboard (the default) has no button rows — its toggles are
 //! Controls tiles, its launchers the Tools tab, power the header — so the
 //! section only shows while the menu has `QuickActions` rows
-//! (`mdash_tabs_settings` edits the dashboard).
+//! The dashboard no longer exposes tab or card controls.
 
 use crate::menu_settings::quick_actions_list::{
     QuickActionListInput, QuickActionListModel, QuickActionListOutput,

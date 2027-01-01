@@ -26,8 +26,6 @@ pub trait Shell {
     fn toast(&self, title: &str, body: &str, icon: &str, severity: &str) -> zbus::Result<()>;
     fn game_mode(&self, action: &str) -> zbus::Result<()>;
     fn game_mode_status(&self) -> zbus::Result<String>;
-    fn pomodoro(&self, action: &str) -> zbus::Result<String>;
-    fn timer(&self, action: &str, arg: &str) -> zbus::Result<String>;
     fn sleep_timer(&self, action: &str, arg: &str) -> zbus::Result<String>;
     fn eyecare(&self, action: &str) -> zbus::Result<String>;
     fn dock_toggle(&self) -> zbus::Result<()>;
@@ -89,7 +87,6 @@ pub trait Shell {
     fn mandir_layout_menu(&self) -> zbus::Result<()>;
     fn weather(&self) -> zbus::Result<()>;
     fn keybinds(&self) -> zbus::Result<()>;
-    fn alarm_clock(&self) -> zbus::Result<()>;
     fn control_center(&self) -> zbus::Result<()>;
     fn hidden_bar(&self, action: &str, name: &str) -> zbus::Result<()>;
     fn custom_refresh(&self, name: &str) -> zbus::Result<u32>;
@@ -101,14 +98,11 @@ pub trait Shell {
     fn downloads(&self) -> zbus::Result<()>;
     fn screen_time(&self) -> zbus::Result<()>;
     fn crashes(&self) -> zbus::Result<()>;
-    fn dns(&self) -> zbus::Result<()>;
-    fn translate_menu(&self) -> zbus::Result<()>;
     fn color_picker(&self) -> zbus::Result<()>;
     fn podman(&self) -> zbus::Result<()>;
     fn qr_menu(&self) -> zbus::Result<()>;
     fn qr(&self, mode: &str, text: &str) -> zbus::Result<()>;
     fn notes(&self) -> zbus::Result<()>;
-    fn ip(&self) -> zbus::Result<()>;
     fn vpn_indicator(&self) -> zbus::Result<()>;
     fn network(&self) -> zbus::Result<()>;
     fn power(&self) -> zbus::Result<()>;

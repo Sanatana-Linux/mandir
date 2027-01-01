@@ -73,11 +73,6 @@ async fn main() -> anyhow::Result<()> {
             GameModeAction::Off => shell().await?.game_mode("off").await?,
             GameModeAction::Toggle => shell().await?.game_mode("toggle").await?,
         },
-        Commands::Pomodoro { action } => {
-            let status: String = shell().await?.pomodoro(action.verb()).await?;
-            println!("{status}");
-        }
-        Commands::Timer { command } => mshellctl::subcommands::timer::execute(command).await?,
         Commands::SleepTimer { command } => {
             mshellctl::subcommands::sleep_timer::execute(command).await?
         }
@@ -114,9 +109,6 @@ async fn main() -> anyhow::Result<()> {
         }
         Commands::Clipboard { command } => {
             mshellctl::subcommands::clipboard::execute(command).await?
-        }
-        Commands::Translate { command } => {
-            mshellctl::subcommands::translate::execute(command).await?
         }
         Commands::Qr(args) => mshellctl::subcommands::qr::execute(args).await?,
         Commands::Doctor => mshellctl::subcommands::doctor::execute().await?,

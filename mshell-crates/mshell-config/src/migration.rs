@@ -36,7 +36,7 @@ use crate::schema::themes::Themes;
 
 /// The current on-disk profile format version. A profile file with a lower (or
 /// absent → treated as 0) `config_version` is migrated up to this on load.
-pub const CONFIG_VERSION: u32 = 5;
+pub const CONFIG_VERSION: u32 = 6;
 
 /// The YAML key carrying the format version.
 const VERSION_KEY: &str = "config_version";
@@ -93,6 +93,71 @@ fn apply_step(from: u32, doc: &mut Mapping) {
         // (`Wallpaper`). Any removed theme lands on Sanatana Linux.
         migrate_v2_to_v3(doc);
     }
+    if from == 5 {
+        migrate_v5_to_v6(doc);
+    }
+}
+
+/// Remove settings and widget tokens for features no longer in mshell.
+fn migrate_v5_to_v6(doc: &mut Mapping) {
+    for key in ["alarm", "pomodoro"] {
+        doc.remove(Value::String(key.to_string()));
+    }
+    if let Some(Value::Mapping(theme)) = doc.get_mut("theme") {
+        theme.remove(Value::String("apps".to_string()));
+    }
+    if let Some(Value::Mapping(bars)) = doc.get_mut("bars") {
+        remove_removed_widgets(bars);
+    }
+    if let Some(Value::Mapping(menus)) = doc.get_mut("menus") {
+        for key in ["dns_menu", "ip_menu", "alarmclock_menu", "translate_menu"] {
+            menus.remove(Value::String(key.to_string()));
+        }
+        remove_removed_widgets(menus);
+    }
+}
+
+fn remove_removed_widgets(root: &mut Mapping) {
+    let removed = [
+        "AlarmClock",
+        "Countdown",
+        "Pomodoro",
+        "Dns",
+        "Ip",
+        "Translate",
+    ];
+    fn walk(map: &mut Mapping, removed: &[&str]) {
+        for (key, value) in map.iter_mut() {
+            if matches!(
+                key.as_str(),
+                Some(
+                    "widgets"
+                        | "left_widgets"
+                        | "center_widgets"
+                        | "right_widgets"
+                        | "hidden_widgets"
+                )
+            ) {
+                if let Value::Sequence(items) = value {
+                    items.retain(
+                        |item| !matches!(item, Value::String(s) if removed.contains(&s.as_str())),
+                    );
+                }
+            }
+            match value {
+                Value::Mapping(nested) => walk(nested, removed),
+                Value::Sequence(items) => {
+                    for item in items {
+                        if let Value::Mapping(nested) = item {
+                            walk(nested, removed);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    walk(root, &removed);
 }
 
 /// v1 → v2: rewrite dead schemes onto the house Sanatana Linux scheme —
@@ -358,6 +423,43 @@ idle:
         let m = migrate_yaml(&current).unwrap();
         assert_eq!(m.from, CONFIG_VERSION);
         assert!(!m.changed, "a current profile needs no migration");
+    }
+
+    #[test]
+    fn v5_removed_widgets_and_settings_migrate_before_config_deserialization() {
+        let migrated = migrate_yaml(include_str!(
+            "../tests/fixtures/removed-time-network-features.v5.yaml"
+        ))
+        .unwrap();
+        let value: Value = yaml_serde::from_str(&migrated.yaml).unwrap();
+        assert_eq!(read_version(&value), CONFIG_VERSION);
+        let _config: crate::schema::config::Config = yaml_serde::from_str(&migrated.yaml)
+            .expect("removed feature values are stripped before serde");
+        let menus = value.get("menus").unwrap();
+        assert!(
+            value
+                .get("theme")
+                .and_then(|theme| theme.get("apps"))
+                .is_none(),
+            "removed browser-theme settings were stripped"
+        );
+        for key in ["dns_menu", "ip_menu", "alarmclock_menu", "translate_menu"] {
+            assert!(menus.get(key).is_none(), "{key} was removed");
+        }
+        for removed in [
+            "AlarmClock",
+            "Countdown",
+            "Pomodoro",
+            "Dns",
+            "Ip",
+            "Translate",
+        ] {
+            assert!(
+                !migrated.yaml.contains(removed),
+                "{removed} survived migration"
+            );
+        }
+        assert!(migrated.changed);
     }
 
     #[test]

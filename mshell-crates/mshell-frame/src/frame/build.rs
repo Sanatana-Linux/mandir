@@ -79,12 +79,6 @@ impl Frame {
                 BarOutput::WeatherClicked => FrameInput::ToggleMenu(MenuId::Weather),
                 BarOutput::KeepAwakeClicked => FrameInput::ToggleMenu(MenuId::KeepAwake),
                 BarOutput::KeybindsClicked => FrameInput::ToggleMenu(MenuId::Keybinds),
-                BarOutput::AlarmClockClicked => FrameInput::ToggleMenu(MenuId::AlarmClock),
-                // The pill already set the pending-tab hint (crate::countdown);
-                // opening the Alarm Clock menu lands on its Countdown tab.
-                BarOutput::CountdownClicked => FrameInput::ToggleMenu(MenuId::AlarmClock),
-                // Same for the Pomodoro pill (crate::pomodoro::request_tab).
-                BarOutput::PomodoroClicked => FrameInput::ToggleMenu(MenuId::AlarmClock),
                 BarOutput::ControlCenterClicked => FrameInput::ToggleMenu(MenuId::ControlCenter),
                 BarOutput::SshSessionsClicked => FrameInput::ToggleMenu(MenuId::SshSessions),
                 BarOutput::UsbClicked => FrameInput::ToggleMenu(MenuId::Usb),
@@ -95,7 +89,6 @@ impl Frame {
                 }
                 BarOutput::DownloadsClicked => FrameInput::ToggleMenu(MenuId::Downloads),
                 BarOutput::ScreenTimeClicked => FrameInput::ToggleMenu(MenuId::ScreenTime),
-                BarOutput::DnsClicked => FrameInput::ToggleMenu(MenuId::Dns),
                 BarOutput::PodmanClicked => FrameInput::ToggleMenu(MenuId::Podman),
                 BarOutput::NotesClicked => FrameInput::ToggleMenu(MenuId::Notes),
                 BarOutput::CustomMenuClicked {
@@ -107,7 +100,6 @@ impl Frame {
                     min_width,
                     max_height,
                 },
-                BarOutput::IpClicked => FrameInput::ToggleMenu(MenuId::Ip),
                 BarOutput::VpnIndicatorClicked => FrameInput::ToggleMenu(MenuId::VpnIndicator),
                 BarOutput::NetworkClicked => FrameInput::ToggleMenu(MenuId::Network),
                 BarOutput::PowerClicked => FrameInput::ToggleMenu(MenuId::Power),
@@ -116,7 +108,6 @@ impl Frame {
                 BarOutput::MediaPlayerClicked => FrameInput::ToggleMenu(MenuId::MediaPlayer),
                 BarOutput::LyricsClicked => FrameInput::ToggleMenu(MenuId::Lyrics),
                 BarOutput::MandirLayoutClicked => FrameInput::ToggleMenu(MenuId::MandirLayout),
-                BarOutput::TranslateClicked => FrameInput::ToggleMenu(MenuId::Translate),
                 BarOutput::ColorPickerClicked => FrameInput::ToggleMenu(MenuId::ColorPicker),
                 BarOutput::CloseMenu => FrameInput::CloseMenus,
             })
