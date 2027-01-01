@@ -13,9 +13,7 @@
 //! Bluetooth and Keep Awake additionally support a **secondary (right) click**
 //! that quick-toggles their state without leaving the grid.
 //!
-//! Dark Mode is a full labeled toggle tile. Mirror toggles mandir's output
-//! mirroring (laptop panel onto the external display) and shows the
-//! running `source → target` pair.
+//! Dark Mode is a full labeled toggle tile.
 //! Do Not Disturb is `.wide` (spans 2 columns).
 //! Battery tile is hidden when no battery is present.
 //!
@@ -60,7 +58,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 use std::collections::HashSet;
 use tile_probes::{
     BatterySnapshot, DiskUsage, read_airplane_state, read_audio_out_subtitle, read_battery,
-    read_bt_state, read_disk_usage, read_mic_subtitle, read_wifi_state, toggle_mirror_and_probe,
+    read_bt_state, read_disk_usage, read_mic_subtitle, read_wifi_state,
 };
 use visuals::apply_visuals;
 use wayle_power_profiles::types::profile::PowerProfile;
@@ -93,9 +91,6 @@ pub(crate) struct ControlCenterTilesModel {
     audio_out_subtitle: String,
     // Mic subtitle
     mic_subtitle: String,
-    // Output mirroring subtitle (`eDP-1 → DP-3` / Off) + active state
-    mirror_subtitle: String,
-    mirror_active: bool,
     // Wi-Fi hotspot (NetworkManager AP) — status + clients, and a busy
     // flag so a second click while nmcli is starting the AP is ignored.
     hotspot: HotspotStatus,
@@ -143,8 +138,6 @@ pub(crate) enum ControlCenterTilesInput {
     ClickDarkMode,
     ClickColorPicker,
     ClickAirplaneMode,
-    /// Toggle output mirroring (`toggle_mirror`: laptop → external).
-    ClickMirror,
     /// Secondary-click quick toggles on the expandable tiles (left-click
     /// opens the detail page, right-click flips the state).
     ToggleBluetooth,
@@ -186,8 +179,6 @@ pub(crate) enum ControlCenterTilesCommandOutput {
     BatteryChanged,
     DiskRefreshed(DiskUsage),
     SubtitlesRefreshed,
-    /// Mirror probe finished — (subtitle, is_active).
-    MirrorRefreshed(String, bool),
     /// Hotspot probe finished (after a poll or a start/stop).
     HotspotRefreshed(HotspotStatus),
     /// Noise-suppression probe finished (poll or after a toggle).
@@ -297,8 +288,6 @@ impl Component for ControlCenterTilesModel {
             bt_connected,
             audio_out_subtitle: read_audio_out_subtitle(),
             mic_subtitle: read_mic_subtitle(),
-            mirror_subtitle: String::from("…"),
-            mirror_active: false,
             hotspot: HotspotStatus::default(),
             hotspot_busy: false,
             denoise: DenoiseStatus::default(),
@@ -409,17 +398,6 @@ impl Component for ControlCenterTilesModel {
                 }
             }
 
-            ControlCenterTilesInput::ClickMirror => {
-                // Toggle, then re-probe so the tile shows the new pair (or
-                // why mandir refused, e.g. no second display).
-                sender.command(|out, _shutdown| async move {
-                    let (subtitle, active) = toggle_mirror_and_probe().await;
-                    let _ = out.send(ControlCenterTilesCommandOutput::MirrorRefreshed(
-                        subtitle, active,
-                    ));
-                });
-            }
-
             ControlCenterTilesInput::ToggleBluetooth => {
                 // Right-click quick toggle: flip the adapter power. The 5s
                 // subtitle poller picks up the new state. No-op without an
@@ -522,10 +500,6 @@ impl Component for ControlCenterTilesModel {
             }
             ControlCenterTilesCommandOutput::SubtitlesRefreshed => {
                 sender.input(ControlCenterTilesInput::RefreshSubtitles);
-            }
-            ControlCenterTilesCommandOutput::MirrorRefreshed(subtitle, active) => {
-                self.mirror_subtitle = subtitle;
-                self.mirror_active = active;
             }
             ControlCenterTilesCommandOutput::HotspotRefreshed(status) => {
                 self.hotspot = status;

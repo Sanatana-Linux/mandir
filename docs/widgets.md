@@ -36,7 +36,7 @@ parameter and use YAML tag syntax:
 | --- | --- | --- |
 | `Clock` | Clock | Date/time pill. Cycles through a list of strftime formats (`[tempo]`) on right-click; left-click opens the clock/calendar menu. **World clocks:** Settings → Widgets → Clock → "Show world clocks in the Clock menu" adds a World Clocks section (`MenuWidget::WorldClocks`) to the Clock menu: the device row, then one row per city in `tempo.world_clocks` with its time, "3h ahead · Tomorrow morning · Outside working hours" and an hour strip (−2…+9 h, now highlighted, the working day `tempo.work_day_start`–`work_day_end`, 9–17, shaded). Add cities with the + search (bundled IANA database, no network), move up, remove, or pin one as the device timezone (`timedatectl set-timezone`, asks polkit). `tempo.world_clocks_in_bar` (0–3, default 0) puts the first cities next to the bar time (`New York 07:05`); the tooltip lists them all. |
 | `Mdash` | Mdash | The dashboard opener — same clock label as `Clock`, but a click opens **mdash**, with a header (greeting, date and time, Settings, one power button), a status strip, Today, and the Tools launcher. See [mdash dashboard](#mdash-dashboard). |
-| `ControlCenter` | Control Center | System-preferences glyph that opens the Control Center menu (header + sliders + a grid of quick toggles). Hotspot activation remains in the Network menu, and mirror/hotspot controls remain available in mdash's Controls tab. The optional **Internal Keyboard** tile (also off by default) turns the laptop's built-in keyboard off and on (mandir `internal_keyboard`); it is highlighted while the keyboard is off, and mandir refuses to turn it off while it is the only keyboard. The optional **Custom Shortcut** tile (off by default) is your own: label, icon and a command run on click (`sh -c`), set under Settings → Widgets → Control Center → Custom tile (`control_center.custom_shortcut_tile`); with a *state command* it becomes a toggle — exit status 0 lights the tile and its first output line is the subtitle (re-read when the Control Center opens and after each click). |
+| `ControlCenter` | Control Center | System-preferences glyph that opens the Control Center menu (header + sliders + a grid of quick toggles). Hotspot activation remains in the Network menu. The optional **Internal Keyboard** tile (also off by default) turns the laptop's built-in keyboard off and on (mandir `internal_keyboard`); it is highlighted while the keyboard is off, and mandir refuses to turn it off while it is the only keyboard. The optional **Custom Shortcut** tile (off by default) is your own: label, icon and a command run on click (`sh -c`), set under Settings → Widgets → Control Center → Custom tile (`control_center.custom_shortcut_tile`); with a *state command* it becomes a toggle — exit status 0 lights the tile and its first output line is the subtitle (re-read when the Control Center opens and after each click). |
 
 ## System monitors
 
@@ -202,7 +202,7 @@ strip, Today, and Tools:
   Shut down (the last three ask once more; the Session menu's commands run
   them).
 - **Status strip** — small chips for battery, network (SSID / VPN), volume,
-  weather, unread notifications and pending updates; each opens its menu and
+  weather and unread notifications; each opens its menu and
   hides when it doesn't apply (no battery on a desktop, nothing unread).
 - **Today** — a bare month calendar and Weather, side by side. Scheduled
   events, the old agenda/notifications card, and media playback are no longer
@@ -215,10 +215,10 @@ The panel is 960 px wide (`minimum_width`) so its text reads at body size.
 The Tools grid scrolls inside the menu when it exceeds the screen or its
 configured `maximum_height`.
 
-`mshellctl menu mdash today|tools` opens on a page. Old Controls and System
-profile entries are ignored, and the Settings tab/card editor has been
-removed. The standalone Calendar, Control Center, Monitor, and other
-dedicated menus remain available from their own launchers.
+`mshellctl menu mdash today|tools` opens on a page. Today and Tools are fixed
+dashboard pages; legacy tab/card settings are ignored. The standalone
+Calendar, Control Center, Monitor, and other dedicated menus remain available
+from their own launchers.
 
 ## Crashes menu
 

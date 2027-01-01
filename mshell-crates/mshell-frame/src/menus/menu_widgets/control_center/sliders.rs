@@ -50,8 +50,6 @@ pub(crate) struct ControlCenterSlidersModel {
     brightness_icon: String,
     suppress_brightness_signal: bool,
     has_backlight: bool,
-    /// mdash's Controls layout (see [`ControlCenterSlidersInit`]).
-    dashboard: bool,
 }
 
 // ── Messages ──────────────────────────────────────────────────────────────────
@@ -80,12 +78,7 @@ pub(crate) enum ControlCenterSlidersOutput {
     OpenMic,
 }
 
-pub(crate) struct ControlCenterSlidersInit {
-    /// mdash's Controls tab: three bare rows (no device-name lines) whose
-    /// tracks are the same length — the brightness row, which has no
-    /// device picker, keeps an empty slot as wide as the chevrons.
-    pub(crate) dashboard: bool,
-}
+pub(crate) struct ControlCenterSlidersInit {}
 
 #[derive(Debug)]
 pub(crate) enum ControlCenterSlidersCommandOutput {
@@ -166,7 +159,7 @@ impl Component for ControlCenterSlidersModel {
                 #[watch]
                 set_label: &model.output_name,
                 #[watch]
-                set_visible: !model.dashboard && !model.output_name.is_empty(),
+                set_visible: !model.output_name.is_empty(),
                 set_halign: gtk::Align::Start,
                 set_ellipsize: gtk::pango::EllipsizeMode::End,
             },
@@ -225,13 +218,12 @@ impl Component for ControlCenterSlidersModel {
                 #[watch]
                 set_label: &model.input_name,
                 #[watch]
-                set_visible: !model.dashboard && !model.input_name.is_empty(),
+                set_visible: !model.input_name.is_empty(),
                 set_halign: gtk::Align::Start,
                 set_ellipsize: gtk::pango::EllipsizeMode::End,
             },
 
             // ── Brightness row ────────────────────────────────────
-            #[name = "brightness_row"]
             gtk::Box {
                 add_css_class: "control-center-slider-row",
                 set_orientation: gtk::Orientation::Horizontal,
@@ -271,7 +263,7 @@ impl Component for ControlCenterSlidersModel {
     }
 
     fn init(
-        params: Self::Init,
+        _params: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
@@ -340,19 +332,9 @@ impl Component for ControlCenterSlidersModel {
             brightness_icon,
             suppress_brightness_signal: false,
             has_backlight,
-            dashboard: params.dashboard,
         };
 
         let widgets = view_output!();
-
-        if model.dashboard {
-            root.add_css_class("mdash-sliders");
-            // An empty slot as wide as the chevrons keeps the brightness
-            // track as long as the two above it (`.mdash-slider-slot`).
-            let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            slot.add_css_class("mdash-slider-slot");
-            widgets.brightness_row.append(&slot);
-        }
 
         // Prime sliders without triggering change callbacks.
         widgets.vol_scale.set_value(model.output_percent);

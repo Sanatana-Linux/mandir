@@ -47,12 +47,10 @@ The GTK4 + relm4 shell hosting the bars, menus, settings, and dashboard.
 
 - **Bars + widgets** — top/bottom bars with 50+ pills. Full reference:
   **[Bar widgets](widgets.md)**.
-- **mdash dashboard** — a Today and Tools dashboard at the top centre: header with
-  one power button, a status strip, and **Today** (calendar, weather,
-  events + unread notifications, media, timers), **Controls** (sliders + every quick setting as a
-  labelled tile), **System** (CPU / memory / temperature / disk, battery and
-  power profile, network, updates, AI limits) and **Tools** (menu
-  launchers). `mshellctl menu mdash [today|tools]`; see
+- **mdash dashboard** — a fixed Today and Tools dashboard at the top centre:
+  greeting header, one power button, a status strip, **Today** (Calendar and
+  Weather side by side), and **Tools** (menu launchers). `mshellctl menu mdash
+  [today|tools]`; see
   [Bar widgets → mdash](widgets.md#mdash-dashboard).
 - **Control Center** — quick-settings menu (sliders + toggle grid).
 - **Settings** — in-shell GTK settings for the whole stack (Appearance, Bar,

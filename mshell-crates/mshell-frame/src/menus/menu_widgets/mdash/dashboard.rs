@@ -22,7 +22,7 @@ use crate::menus::menu_widgets::panel_header::greeting_text;
 use chrono::{Local, NaiveDateTime};
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{ConfigStoreFields, GeneralStoreFields};
-use mshell_config::schema::dashboard::{DashboardConfig, DashboardTab};
+use mshell_config::schema::dashboard::DashboardTab;
 use mshell_utils::session::run_session_action;
 use reactive_graph::traits::GetUntracked;
 use relm4::gtk::glib;
@@ -34,7 +34,6 @@ use std::time::Duration;
 const TAB_TRANSITION_MS: u32 = 200;
 
 pub(crate) struct DashboardInit {
-    pub(crate) config: DashboardConfig,
     /// Tests can construct the page without starting service watchers.
     pub(crate) live: bool,
 }
@@ -266,8 +265,7 @@ impl Component for DashboardModel {
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let live = params.live;
-        let shown = params.config.visible_tabs();
-        let tabs: Vec<DashboardTab> = shown.iter().map(|t| t.tab).collect();
+        let tabs = DashboardTab::ALL.to_vec();
         let remembered = if live {
             tab_state::read_remembered(&tab_state::state_path())
         } else {
@@ -320,15 +318,14 @@ impl Component for DashboardModel {
                 DashboardCommand::WeatherChanged
             });
         }
-        for cfg in &shown {
-            let widget: gtk::Widget = match cfg.tab {
+        for tab in &tabs {
+            let widget: gtk::Widget = match tab {
                 DashboardTab::Today => {
-                    let t = TodayTab::new(cfg);
+                    let t = TodayTab::new();
                     let w = t.root.clone().into();
                     today = Some(t);
                     w
                 }
-                DashboardTab::Controls | DashboardTab::System => continue,
                 DashboardTab::Tools => {
                     let s = sender.clone();
                     let t = ToolsTab::new(move |target| match target {
@@ -340,7 +337,7 @@ impl Component for DashboardModel {
                     w
                 }
             };
-            stack.add_named(&page(&widget), Some(cfg.tab.token()));
+            stack.add_named(&page(&widget), Some(tab.token()));
         }
         stack.set_visible_child_name(tabs[current].token());
         root.append(&stack);

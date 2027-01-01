@@ -75,20 +75,7 @@ menus:
   mdash_menu:
     position: Top
     widgets:
-    - !Dashboard
-      tabs:
-      - tab: Today
-        visible: true
-        hidden_cards: []
-      - tab: Controls
-        visible: true
-        hidden_cards: []
-      - tab: System
-        visible: true
-        hidden_cards: []
-      - tab: Tools
-        visible: true
-        hidden_cards: []
+    - !Dashboard {}
     minimum_width: 1080
     maximum_height: 0
   mandir_layout_menu:

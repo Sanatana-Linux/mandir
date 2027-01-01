@@ -27,8 +27,6 @@ impl TilesFixture {
         m.dnd = false;
         m.airplane_mode = false;
         m.airplane_available = true;
-        m.mirror_subtitle = "Off".into();
-        m.mirror_active = false;
         m.hotspot = HotspotStatus {
             available: true,
             ..HotspotStatus::default()

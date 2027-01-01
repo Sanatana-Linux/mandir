@@ -748,14 +748,11 @@ menus:
     minimum_width: 960       # the panel; the dashboard inside is 920 px
     maximum_height: 0        # 0 = up to the screen
     widgets:
-      - !Dashboard
-        tabs:
-          - tab: Today       # Calendar and Weather
-          - tab: Tools       # Launchers
+      - !Dashboard {}
 ```
 
-Older profiles may retain `Controls` and `System` entries; those are ignored.
-The Settings tab/card editor has been removed.
+Today (Calendar and Weather side by side) and Tools (launchers) are fixed
+pages. Legacy tab and card settings are ignored.
 
 A profile with its own `mdash_menu.widgets` (the pre-tabs `Container` +
 `QuickActions` layout, or anything else) keeps it unchanged; a profile that

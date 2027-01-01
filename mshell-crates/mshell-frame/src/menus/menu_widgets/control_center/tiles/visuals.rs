@@ -41,11 +41,6 @@ pub(super) fn apply_visuals(model: &ControlCenterTilesModel, w: &ControlCenterTi
     // Mic
     w.tile(TileId::Mic).set_subtitle(&model.mic_subtitle);
 
-    // Mirror — active (accent) while an output is being mirrored.
-    let mirror = w.tile(TileId::Mirror);
-    mirror.set_subtitle(&model.mirror_subtitle);
-    mirror.set_active(model.mirror_active);
-
     // Keep Awake
     let keep_awake = w.tile(TileId::KeepAwake);
     keep_awake.set_active(model.keep_awake);

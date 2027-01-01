@@ -103,7 +103,7 @@ scripting glue.
 
 - **Top/bottom bars with 50-plus widgets.** Tags, layout switcher, active window, media player, clock, a rich **dashboard**, notifications, keybind cheatsheet, network console with traffic graphs, combined CPU / audio / power pills, Bluetooth, a native **AI** assistant (multi-provider streaming chat with live model discovery), clipboard history, screenshot/recording, wallpaper, SSH sessions, UFW, Podman, notes, tray — arrange any of them in any slot.
 - **App launcher with ~15 providers.** Apps (fuzzy + frecency), calculator, window switcher, SSH, clipboard, emoji, symbols, web search, audio devices, Bluetooth, power actions, scripts, settings deep-links — with Tab provider cycling, pin/unpin, exact-match toggle, and quick-activate keys.
-- **Dashboard + quick-settings.** A hero clock, calendar + weather, an at-a-glance "overview intelligence" card, connectivity, audio, system status, media — plus a quick-action grid (airplane, color picker, lock, logout, reboot, shutdown).
+- **Dashboard + quick-settings.** A greeting and status strip, a Today page with Calendar and Weather side by side, and a Tools page of menu launchers. Quick settings remain in the standalone Control Center.
 - **Material You theming.** matugen extracts a palette from your wallpaper and recolours the whole shell. Wallpaper rotation, dark/light, and a live theme picker are built in.
 - **The essentials, integrated.** Corner-toast notifications with history, volume/brightness OSD pulses, a PAM lock screen, idle management (dim → lock → suspend), clipboard history with pinning, polkit auth dialogs, and a native settings window.
 - **Window & full-screen sharing** in Helium / Chromium / Firefox meeting

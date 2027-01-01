@@ -144,7 +144,7 @@ impl Component for ControlCenterMenuWidgetModel {
 
         // ── Main-page components ─────────────────────────────────────────────
         let sliders = ControlCenterSlidersModel::builder()
-            .launch(ControlCenterSlidersInit { dashboard: false })
+            .launch(ControlCenterSlidersInit {})
             .forward(sender.input_sender(), |msg| match msg {
                 ControlCenterSlidersOutput::OpenAudioOut => {
                     ControlCenterMenuWidgetInput::OpenDetailPage(DetailPage::AudioOut)

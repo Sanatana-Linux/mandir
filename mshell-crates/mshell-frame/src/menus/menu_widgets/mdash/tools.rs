@@ -126,8 +126,8 @@ mod tests {
         }
     }
 
-    /// Every old quick action has a home on the new dashboard: a Controls
-    /// tile (toggles), a Tools launcher (menus), or the header (power).
+    /// Every old quick action still has a home: a Control Center tile
+    /// (toggles), a Tools launcher (menus), or the header (power).
     #[test]
     fn every_quick_action_is_covered() {
         let in_tools = |m: MenuId| TOOLS.iter().any(|t| t.target == ToolTarget::Menu(m));
@@ -143,9 +143,8 @@ mod tests {
                 Q::CpuDashboard => in_tools(MenuId::CpuDashboard),
                 Q::AudioDashboard => in_tools(MenuId::AudioDashboard),
                 Q::Keybinds => in_tools(MenuId::Keybinds),
-                // Power: the battery
-                // chip and card; Control Center: its tiles ARE the
-                // Controls tab.
+                // Power: the battery chip and card; Control Center: the
+                // standalone menu's tile grid.
                 Q::Power | Q::ControlCenter => true,
                 toggle => tile_for_quick_action(toggle).is_some(),
             };

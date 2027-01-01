@@ -138,12 +138,9 @@ pub fn build_widget(
     monitor: &str,
 ) -> Box<dyn GenericWidgetController> {
     match menu_widget {
-        MenuWidget::Dashboard(config) => Box::new(
+        MenuWidget::Dashboard(_) => Box::new(
             DashboardModel::builder()
-                .launch(DashboardInit {
-                    config: config.clone(),
-                    live: true,
-                })
+                .launch(DashboardInit { live: true })
                 .forward(sender.output_sender(), |msg| match msg {
                     DashboardOutput::OpenMenu(id) => MenuOutput::OpenMenu(id),
                     DashboardOutput::CloseMenu => MenuOutput::CloseMenu,

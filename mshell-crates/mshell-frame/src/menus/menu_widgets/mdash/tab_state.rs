@@ -225,7 +225,6 @@ mod tests {
     fn start_on_the_remembered_tab_when_it_is_shown() {
         assert_eq!(initial_index(&ALL, Some(Tools)), 1);
         assert_eq!(initial_index(&ALL, None), 0);
-        assert_eq!(initial_index(&ALL, Some(System)), 0);
     }
 
     #[test]
@@ -325,6 +324,5 @@ mod tests {
     fn mshellctl_tab_requests() {
         assert_eq!(request(&ALL, 0, Tools, false), TabRequest::Show(1));
         assert_eq!(request(&ALL, 1, Tools, true), TabRequest::Close);
-        assert_eq!(request(&ALL, 0, System, false), TabRequest::Ignore);
     }
 }

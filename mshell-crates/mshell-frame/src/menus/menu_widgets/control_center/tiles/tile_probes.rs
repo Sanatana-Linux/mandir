@@ -7,7 +7,6 @@
 use mshell_services::{
     audio_service, battery_service, bluetooth_service, line_power_service, network_service,
 };
-use std::time::Duration;
 use wayle_battery::types::DeviceState;
 
 #[derive(Debug, Clone, Default)]
@@ -111,47 +110,6 @@ pub(super) fn bytes_to_gib(bytes: u64) -> f64 {
     bytes as f64 / (1024.0 * 1024.0 * 1024.0)
 }
 
-// ── Mirror helpers ─────────────────────────────────────────────────────────
-
-/// The Mirror tile's `(subtitle, is_active)`: the running `source → target`
-/// pair, else why mandir refused the last request, else "Off".
-pub(super) fn mirror_tile_state(s: &mshell_mandir_client::ctl::MirrorStatus) -> (String, bool) {
-    if !s.supported {
-        return ("Unavailable".to_string(), false);
-    }
-    if let Some((source, target)) = &s.active {
-        return (format!("{source} \u{2192} {target}"), true);
-    }
-    match s.error.as_deref() {
-        Some("mirroring needs two enabled outputs") => {
-            ("Needs a second display".to_string(), false)
-        }
-        Some(_) => ("Couldn't mirror".to_string(), false),
-        None => ("Off".to_string(), false),
-    }
-}
-
-pub(super) async fn read_mirror_tile_state() -> (String, bool) {
-    let status = tokio::task::spawn_blocking(mshell_mandir_client::ctl::mirror_status)
-        .await
-        .ok()
-        .and_then(Result::ok)
-        .unwrap_or_default();
-    mirror_tile_state(&status)
-}
-
-/// Toggle mirroring (laptop panel onto the external display), settle
-/// briefly, then re-probe.
-pub(super) async fn toggle_mirror_and_probe() -> (String, bool) {
-    if let Err(e) =
-        mshell_mandir_client::ctl::dispatch_async("toggle_mirror".into(), Vec::new()).await
-    {
-        tracing::warn!(error = %e, "mirror toggle failed");
-    }
-    tokio::time::sleep(Duration::from_millis(150)).await;
-    read_mirror_tile_state().await
-}
-
 // ── Expandable-tile subtitle / state helpers ─────────────────────────────────
 
 /// Returns (subtitle, is_connected). Connected = has an SSID.
@@ -241,41 +199,5 @@ pub(super) fn read_airplane_state() -> (bool, bool) {
         (!enabled, true)
     } else {
         (false, false)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::mirror_tile_state;
-    #[test]
-    fn mirror_tile_shows_the_pair_the_refusal_or_off() {
-        use mshell_mandir_client::ctl::MirrorStatus;
-        let on = MirrorStatus {
-            active: Some(("eDP-1".into(), "DP-3".into())),
-            error: None,
-            supported: true,
-        };
-        assert_eq!(
-            mirror_tile_state(&on),
-            ("eDP-1 \u{2192} DP-3".to_string(), true)
-        );
-        let refused = MirrorStatus {
-            active: None,
-            error: Some("mirroring needs two enabled outputs".into()),
-            supported: true,
-        };
-        assert_eq!(
-            mirror_tile_state(&refused),
-            ("Needs a second display".to_string(), false)
-        );
-        let idle = MirrorStatus {
-            supported: true,
-            ..Default::default()
-        };
-        assert_eq!(mirror_tile_state(&idle), ("Off".to_string(), false));
-        assert_eq!(
-            mirror_tile_state(&MirrorStatus::default()),
-            ("Unavailable".to_string(), false)
-        );
     }
 }

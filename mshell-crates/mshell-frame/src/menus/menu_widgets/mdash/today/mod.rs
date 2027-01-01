@@ -5,7 +5,6 @@ pub(crate) mod weather;
 
 use super::card::GAP;
 use calendar::CalendarCard;
-use mshell_config::schema::dashboard::DashboardTabConfig;
 use relm4::gtk;
 use relm4::gtk::prelude::{BoxExt, WidgetExt};
 use weather::WeatherCard;
@@ -17,7 +16,7 @@ pub(crate) struct TodayTab {
 }
 
 impl TodayTab {
-    pub(crate) fn new(_cfg: &DashboardTabConfig) -> Self {
+    pub(crate) fn new() -> Self {
         let root = gtk::Box::new(gtk::Orientation::Horizontal, GAP);
         root.add_css_class("mdash-tab-columns");
         root.set_homogeneous(true);

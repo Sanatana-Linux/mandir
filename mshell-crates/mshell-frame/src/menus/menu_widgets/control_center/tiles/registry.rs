@@ -13,8 +13,7 @@ use super::{ControlCenterTilesInput, DetailPage};
 use mshell_config::control_center_tiles::{CONTROL_CENTER_TILES, CcTile};
 use std::collections::HashSet;
 
-/// Identifies a tile. The full set includes dashboard-only controls; the
-/// Control Center settings registry is a subset.
+/// Identifies a Control Center tile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TileId {
     Wifi,
@@ -28,7 +27,6 @@ pub(crate) enum TileId {
     DarkMode,
     ColorPicker,
     Disk,
-    Mirror,
     MicDenoise,
     Hotspot,
     CustomShortcut,
@@ -171,14 +169,6 @@ pub(crate) const TILES: &[TileSpec] = &[
         None,
     ),
     spec(
-        TileId::Mirror,
-        "video-display-symbolic",
-        "Mirror",
-        "Off",
-        PrimaryClick::None,
-        None,
-    ),
-    spec(
         TileId::MicDenoise,
         "microphone-sensitivity-high-symbolic",
         "Noise Suppression",
@@ -237,7 +227,6 @@ impl TileId {
             Self::DarkMode => "dark_mode",
             Self::ColorPicker => "color_picker",
             Self::Disk => "disk",
-            Self::Mirror => "mirror",
             Self::MicDenoise => "mic_denoise",
             Self::Hotspot => "hotspot",
             Self::CustomShortcut => "custom_shortcut",
@@ -323,15 +312,8 @@ mod tests {
         assert_eq!(TileId::from_str("podman"), None);
         assert!(TileId::Dnd.config().is_none());
         assert!(TileId::AirplaneMode.config().is_none());
-        assert!(TileId::Mirror.config().is_none());
         assert!(TileId::Hotspot.config().is_none());
         assert!(TileId::Dnd.as_str() == "dnd");
-    }
-
-    #[test]
-    fn mirror_tile_id_round_trips() {
-        assert_eq!(TileId::from_str("mirror"), Some(TileId::Mirror));
-        assert_eq!(TileId::Mirror.as_str(), "mirror");
     }
 
     #[test]

@@ -630,7 +630,7 @@ impl Default for ScreenshareMenu {
 #[cfg(test)]
 mod mdash_tests {
     use super::*;
-    use crate::schema::dashboard::{DashboardCard, DashboardTab, DashboardTabConfig};
+    use crate::schema::dashboard::DashboardConfig;
 
     /// A user's own `mdash_menu` (a Container + QuickActions layout from
     /// before the tabs) still parses and is kept exactly as written.
@@ -670,28 +670,20 @@ mod mdash_tests {
         );
     }
 
-    /// The tabbed dashboard config round-trips through YAML.
+    /// The fixed dashboard widget round-trips without exposing tab/card
+    /// settings in its serialized configuration.
     #[test]
-    fn a_customised_dashboard_round_trips() {
+    fn fixed_dashboard_config_round_trips() {
         let menu = Menu {
-            widgets: vec![MenuWidget::Dashboard(DashboardConfig {
-                tabs: vec![
-                    DashboardTabConfig {
-                        hidden_cards: vec![DashboardCard::Media],
-                        ..DashboardTabConfig::new(DashboardTab::Today)
-                    },
-                    DashboardTabConfig {
-                        visible: false,
-                        ..DashboardTabConfig::new(DashboardTab::Tools)
-                    },
-                ],
-            })],
+            widgets: vec![MenuWidget::Dashboard(DashboardConfig::default())],
             ..default_mdash_menu()
         };
         let yaml = yaml_serde::to_string(&menu).expect("serialises");
         let back: Menu = yaml_serde::from_str(&yaml).expect("parses");
         assert_eq!(back, menu);
-        assert!(!mdash_menu_is_default(&menu));
+        assert!(mdash_menu_is_default(&menu));
+        assert!(!yaml.contains("hidden_cards"));
+        assert!(!yaml.contains("visible:"));
     }
 
     fn indent(text: &str) -> String {
