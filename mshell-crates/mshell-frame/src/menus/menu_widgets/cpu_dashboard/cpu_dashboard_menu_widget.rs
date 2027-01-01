@@ -145,9 +145,6 @@ pub(crate) struct CpuDashboardMenuWidgetModel {
     load_5m: f32,
     load_15m: f32,
     uptime: String,
-    network_rx: u64,
-    network_tx: u64,
-    battery_summary: String,
     cpu_model: String,
     cpu_cores: usize,
     cpu_threads: usize,
@@ -208,35 +205,11 @@ pub(crate) enum CpuDashboardMenuWidgetOutput {}
 
 pub(crate) struct CpuDashboardMenuWidgetInit {}
 
-#[derive(Debug)]
-pub(crate) enum CpuDashboardMenuWidgetCommand {
-    Disks(Vec<DiskRow>),
-    Network(u64, u64),
-}
-
-fn battery_summary(reading: mshell_services::BatteryReading) -> String {
-    if !reading.present {
-        return "Battery AC".to_string();
-    }
-    use wayle_battery::types::DeviceState as State;
-    let state = match reading.state {
-        State::Charging => "charging",
-        State::Discharging => "discharging",
-        State::FullyCharged => "full",
-        State::Empty => "empty",
-        State::PendingCharge | State::PendingDischarge => "pending",
-        State::Unknown => "unknown",
-    };
-    format!(
-        "Battery {}% · {state}",
-        reading.percentage.round().clamp(0.0, 100.0)
-    )
-}
-
 #[relm4::component(pub(crate))]
 impl Component for CpuDashboardMenuWidgetModel {
-    /// Shared disk and network snapshots used by the popup-wide status line.
-    type CommandOutput = CpuDashboardMenuWidgetCommand;
+    /// A storage snapshot pushed in from the `sys_info_service().disks`
+    /// watch stream, as the Storage rows show it.
+    type CommandOutput = Vec<DiskRow>;
     type Input = CpuDashboardMenuWidgetInput;
     type Output = CpuDashboardMenuWidgetOutput;
     type Init = CpuDashboardMenuWidgetInit;
@@ -266,16 +239,6 @@ impl Component for CpuDashboardMenuWidgetModel {
                     set_hexpand: true,
                     set_valign: gtk::Align::Center,
                 },
-            },
-
-            gtk::Label {
-                add_css_class: "cpu-dashboard-stat-detail",
-                add_css_class: "cpu-dashboard-stats-summary",
-                #[watch]
-                set_label: &model.stats_summary(),
-                set_halign: gtk::Align::Start,
-                set_xalign: 0.0,
-                set_wrap: true,
             },
 
             // ── Tabs: the shared §12 capsule segmented control ────
@@ -630,7 +593,6 @@ impl Component for CpuDashboardMenuWidgetModel {
         let ram_percent = ram_pct(mem_used_kb, mem_total_kb);
         let (load_1m, load_5m, load_15m) = read_loadavg().unwrap_or((0.0, 0.0, 0.0));
         let (cpu_model, cpu_cores, cpu_threads) = read_cpu_info();
-        let battery_summary = battery_summary(mshell_services::battery_reading());
 
         // Poll only while revealed: the timer itself is removed on hide.
         // Self-cancelling — the poll ends when the receiver hangs up.
@@ -664,9 +626,6 @@ impl Component for CpuDashboardMenuWidgetModel {
             load_5m,
             load_15m,
             uptime: read_uptime().unwrap_or_default(),
-            network_rx: 0,
-            network_tx: 0,
-            battery_summary,
             cpu_model,
             cpu_cores,
             cpu_threads,
@@ -784,27 +743,7 @@ impl Component for CpuDashboardMenuWidgetModel {
                             )
                         })
                         .collect();
-                    let _ = out.send(CpuDashboardMenuWidgetCommand::Disks(disk_rows(raw)));
-                },
-            );
-            tokio::select! {
-                () = shutdown.wait() => {}
-                () = watch => {}
-            }
-        });
-
-        let gate = model.disk_gate.clone();
-        sender.command(|out, shutdown| async move {
-            let watch = gate.stream_while_revealed(
-                || sys_info_service().network.watch().boxed(),
-                |ifaces| {
-                    let (rx, tx) = ifaces
-                        .iter()
-                        .filter(|iface| !mshell_utils::netstat::is_virtual(&iface.interface))
-                        .fold((0, 0), |(rx, tx), iface| {
-                            (rx + iface.rx_bytes_per_sec, tx + iface.tx_bytes_per_sec)
-                        });
-                    let _ = out.send(CpuDashboardMenuWidgetCommand::Network(rx, tx));
+                    let _ = out.send(disk_rows(raw));
                 },
             );
             tokio::select! {
@@ -954,7 +893,6 @@ impl Component for CpuDashboardMenuWidgetModel {
                     self.load_15m = c;
                 }
                 self.uptime = read_uptime().unwrap_or_else(|| self.uptime.clone());
-                self.battery_summary = battery_summary(mshell_services::battery_reading());
             }
         }
         self.update_view(widgets, sender);
@@ -964,47 +902,18 @@ impl Component for CpuDashboardMenuWidgetModel {
         &mut self,
         widgets: &mut Self::Widgets,
         message: Self::CommandOutput,
-        sender: ComponentSender<Self>,
+        _sender: ComponentSender<Self>,
         _root: &Self::Root,
     ) {
-        match message {
-            CpuDashboardMenuWidgetCommand::Disks(rows) => {
-                if super::ui::replace_if_changed(&mut self.disk_shown, rows) {
-                    rebuild_disk_rows(&widgets.disk_box, &self.disk_shown);
-                }
-            }
-            CpuDashboardMenuWidgetCommand::Network(rx, tx) => {
-                self.network_rx = rx;
-                self.network_tx = tx;
-            }
+        // A fresh disk snapshot arrived from the watch stream — repaint the
+        // Storage rows when what they show changed.
+        if super::ui::replace_if_changed(&mut self.disk_shown, message) {
+            rebuild_disk_rows(&widgets.disk_box, &self.disk_shown);
         }
-        self.update_view(widgets, sender);
     }
 }
 
 impl CpuDashboardMenuWidgetModel {
-    fn stats_summary(&self) -> String {
-        let temperature = if self.sensor_path.is_some() {
-            format!("{}°C", self.temp_celsius)
-        } else {
-            "—".to_string()
-        };
-        let disk = self
-            .disk_shown
-            .iter()
-            .find(|d| d.mount == "/")
-            .or_else(|| self.disk_shown.first())
-            .map_or_else(|| "—".to_string(), |d| format!("{}% {}", d.pct, d.mount));
-        format!(
-            "CPU {}%  ·  RAM {}%  ·  Temp {temperature}  ·  Disk {disk}  ·  {}  ·  Net ↓ {} ↑ {}",
-            self.cpu_percent,
-            self.ram_percent,
-            self.battery_summary,
-            mshell_utils::units::rate_compact(self.network_rx),
-            mshell_utils::units::rate_compact(self.network_tx),
-        )
-    }
-
     /// A tab polls only while the menu is open AND it is the visible page.
     fn sync_tabs(&self) {
         self.processes.emit(ProcessesTabInput::SetActive(
@@ -1337,23 +1246,6 @@ mod tests {
     use super::*;
 
     const GIB: u64 = 1024 * 1024 * 1024;
-
-    #[test]
-    fn stats_battery_summary_handles_ac_and_battery_states() {
-        let ac = mshell_services::BatteryReading {
-            present: false,
-            percentage: 0.0,
-            state: wayle_battery::types::DeviceState::Unknown,
-        };
-        assert_eq!(battery_summary(ac), "Battery AC");
-
-        let charging = mshell_services::BatteryReading {
-            present: true,
-            percentage: 83.6,
-            state: wayle_battery::types::DeviceState::Charging,
-        };
-        assert_eq!(battery_summary(charging), "Battery 84% · charging");
-    }
 
     #[test]
     fn disk_rows_round_to_what_is_shown() {

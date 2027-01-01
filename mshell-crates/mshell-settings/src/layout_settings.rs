@@ -205,7 +205,7 @@ impl Component for LayoutSettingsModel {
                 },
                 gtk::Label {
                     add_css_class: "label-small",
-                    set_label: "One-click display arrangements, applied live (mctl). The laptop panel is detected by its eDP/LVDS connector; Mirror shows it on an external monitor, scaled to fit. Use Extend to bring every screen back.",
+                    set_label: "One-click display arrangements, applied live (mctl). The laptop panel is detected by its eDP/LVDS connector. Use Extend to bring every screen back.",
                     set_halign: gtk::Align::Start,
                     set_xalign: 0.0,
                     set_wrap: true,
@@ -228,12 +228,6 @@ impl Component for LayoutSettingsModel {
                         add_css_class: "ok-button-surface",
                         set_label: "Extend",
                         connect_clicked[sender] => move |_| sender.input(LayoutSettingsInput::ApplyProfile(DisplayProfile::Extend)),
-                    },
-                    gtk::Button {
-                        add_css_class: "ok-button-surface",
-                        set_label: "Mirror",
-                        set_tooltip_text: Some("Show the laptop screen on an external monitor, scaled to fit"),
-                        connect_clicked[sender] => move |_| sender.input(LayoutSettingsInput::ApplyProfile(DisplayProfile::Mirror)),
                     },
                 },
                 gtk::Label {
