@@ -7,14 +7,6 @@ pub enum BarWidget {
     ActiveWindow,
     /// App-launcher button (the grid glyph) — opens the launcher menu.
     AppLauncher,
-    /// Focused-window control buttons (minimize / maximize / close).
-    WindowControls,
-    /// Eye Care pill — the 20-20-20 break reminder: minutes until the next
-    /// break, a seconds countdown during one, dim while you're away. Click
-    /// takes a break now (or ends one), right-click restarts the count.
-    /// Settings live in `eyecare` (off by default; the pill's click turns
-    /// it on). Also `mshellctl eyecare …`.
-    EyeCare,
     /// Control Center pill — system-preferences glyph that opens the
     /// Control Center menu.
     ControlCenter,
@@ -48,10 +40,6 @@ pub enum BarWidget {
     /// toggles, and device pickers for both sides. Replaces the
     /// standalone AudioInput / AudioOutput pills.
     AudioDashboard,
-    /// Audio spectrum visualizer — a strip of live cava-driven bars.
-    /// Render-only (no menu); degrades to flat bars if `cava` isn't
-    /// installed or there's no audio.
-    AudioVisualizer,
     Bluetooth,
     Clipboard,
     Clock,
@@ -79,10 +67,6 @@ pub enum BarWidget {
     /// mandir's `config.conf` (`bind = …` lines, including `source`
     /// pulls), grouped by action category.
     Keybinds,
-    /// SSH Sessions pill — terminal glyph + live count of active `ssh`
-    /// clients; click opens a searchable host list from `~/.ssh/config`
-    /// (active first), click a host to connect in a new terminal.
-    SshSessions,
     /// Removable drives (udisks2) — USB glyph + drive count, tinted while
     /// a volume is mounted; hidden while nothing is plugged in. Click
     /// opens the drive panel, right-click removes every drive safely.
@@ -93,8 +77,6 @@ pub enum BarWidget {
     Shelf,
     /// Storage menu (disk usage and cleanup)
     Storage,
-    /// Flatpak Background menu (Flatpak apps running without a window)
-    FlatpakBackground,
     /// Downloads menu (yt-dlp queue: progress, cancel, open folder)
     Downloads,
     /// Toggle the Screen Time menu (today's focused time per app, last 7 days)
@@ -141,8 +123,6 @@ pub enum BarWidget {
     Notes,
     Notifications,
     Podman,
-    Power,
-    Ufw,
     Reboot,
     RecordingIndicator,
     Screenshot,
@@ -151,7 +131,6 @@ pub enum BarWidget {
     /// Workspace taskbar: workspace tabs + one button per window on the
     /// current workspace, centred. Click a workspace to view it, a window to focus it.
     Taskbar,
-    VpnIndicator,
     Wallpaper,
     Weather,
 }
@@ -176,15 +155,12 @@ impl BarWidget {
         match self {
             BarWidget::ActiveWindow => "Active Window",
             BarWidget::AppLauncher => "App Launcher",
-            BarWidget::WindowControls => "Window Controls",
-            BarWidget::EyeCare => "Eye Care",
             BarWidget::ControlCenter => "Control Center",
             BarWidget::Settings => "Settings",
             BarWidget::HiddenBar => "Hidden Bar",
             BarWidget::HiddenBarNamed(_) => "Hidden Bar",
             BarWidget::Catwalk => "Catwalk (animated cat)",
             BarWidget::AudioDashboard => "Audio Dashboard",
-            BarWidget::AudioVisualizer => "Audio Visualizer",
             BarWidget::Bluetooth => "Bluetooth",
             BarWidget::Clipboard => "Clipboard",
             BarWidget::Clock => "Clock",
@@ -194,11 +170,9 @@ impl BarWidget {
             BarWidget::KeepAwake => "Keep Awake",
             BarWidget::SleepTimer => "Sleep Timer",
             BarWidget::Keybinds => "Keyboard Shortcuts",
-            BarWidget::SshSessions => "SSH Sessions",
             BarWidget::Usb => "USB Drives",
             BarWidget::Shelf => "Shelf",
             BarWidget::Storage => "Storage",
-            BarWidget::FlatpakBackground => "Flatpak Background",
             BarWidget::Downloads => "Downloads",
             BarWidget::ScreenTime => "Screen Time",
             BarWidget::LockKeys => "Lock Keys (Caps/Num/Scroll)",
@@ -223,15 +197,12 @@ impl BarWidget {
             BarWidget::Notes => "Notes Hub",
             BarWidget::Notifications => "Notifications",
             BarWidget::Podman => "Podman",
-            BarWidget::Power => "Power Profile",
-            BarWidget::Ufw => "UFW Firewall",
             BarWidget::Reboot => "Reboot",
             BarWidget::RecordingIndicator => "Recording Indicator",
             BarWidget::Screenshot => "Screenshot",
             BarWidget::Shutdown => "Shutdown",
             BarWidget::Tray => "Tray",
             BarWidget::Taskbar => "Taskbar",
-            BarWidget::VpnIndicator => "VPN Indicator",
             BarWidget::Wallpaper => "Wallpaper",
             BarWidget::Weather => "Weather",
         }
@@ -245,14 +216,11 @@ impl BarWidget {
         &[
             BarWidget::ActiveWindow,
             BarWidget::AppLauncher,
-            BarWidget::WindowControls,
-            BarWidget::EyeCare,
             BarWidget::ControlCenter,
             BarWidget::Settings,
             BarWidget::HiddenBar,
             BarWidget::Catwalk,
             BarWidget::AudioDashboard,
-            BarWidget::AudioVisualizer,
             BarWidget::Bluetooth,
             BarWidget::Clipboard,
             BarWidget::Clock,
@@ -262,11 +230,9 @@ impl BarWidget {
             BarWidget::KeepAwake,
             BarWidget::SleepTimer,
             BarWidget::Keybinds,
-            BarWidget::SshSessions,
             BarWidget::Usb,
             BarWidget::Shelf,
             BarWidget::Storage,
-            BarWidget::FlatpakBackground,
             BarWidget::Downloads,
             BarWidget::ScreenTime,
             BarWidget::LockKeys,
@@ -290,15 +256,12 @@ impl BarWidget {
             BarWidget::Notes,
             BarWidget::Notifications,
             BarWidget::Podman,
-            BarWidget::Power,
-            BarWidget::Ufw,
             BarWidget::Reboot,
             BarWidget::RecordingIndicator,
             BarWidget::Screenshot,
             BarWidget::Shutdown,
             BarWidget::Tray,
             BarWidget::Taskbar,
-            BarWidget::VpnIndicator,
             BarWidget::Wallpaper,
             BarWidget::Weather,
         ]

@@ -1,29 +1,4 @@
 @use "../02-functions/index" as *;
-// ── Bar pill icon tinting ────────────────────────────────────
-// The state class `bars/bar_widgets/ufw` sets on the pill root:
-// on = the §3 live tint, off = danger, amber = warn (on, but not
-// enforced now or not after a reboot), unknown = calm (ufw missing /
-// state unreadable: informational, never red — §17).
-
-.ufw-bar-widget.active image {
-  color: var(--primary);
-}
-.ufw-bar-widget.inactive image {
-  color: var(--error);
-}
-.ufw-bar-widget.warn image {
-  color: var(--warning);
-}
-.ufw-bar-widget.unknown image {
-  color: var(--on-surface-variant);
-}
-// The allowed-in rule count next to the icon (bars.widgets.ufw.show_count).
-.ufw-bar-count {
-  font-size: var(--font-sm);
-  font-weight: 600;
-  font-feature-settings: "tnum";
-}
-
 // UFW Firewall menu widget — the shared menu primitives (PanelHeader,
 // .ok-boxed-list, the segmented control, .menu-search entries); only
 // the pieces below are its own.

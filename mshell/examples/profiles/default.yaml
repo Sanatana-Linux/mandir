@@ -89,8 +89,6 @@ bars:
     - Clipboard
     - Separator
     - Screenshot
-    - Separator
-    - Power
     hidden_widgets: []
   bottom_bar:
     enabled: true

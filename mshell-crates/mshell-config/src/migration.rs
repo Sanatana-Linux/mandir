@@ -36,7 +36,7 @@ use crate::schema::themes::Themes;
 
 /// The current on-disk profile format version. A profile file with a lower (or
 /// absent → treated as 0) `config_version` is migrated up to this on load.
-pub const CONFIG_VERSION: u32 = 6;
+pub const CONFIG_VERSION: u32 = 7;
 
 /// The YAML key carrying the format version.
 const VERSION_KEY: &str = "config_version";
@@ -96,6 +96,58 @@ fn apply_step(from: u32, doc: &mut Mapping) {
     if from == 5 {
         migrate_v5_to_v6(doc);
     }
+    if from == 6 {
+        migrate_v6_to_v7(doc);
+    }
+}
+
+/// Remove retired bar-widget tokens before the tightened enum is deserialized.
+fn migrate_v6_to_v7(doc: &mut Mapping) {
+    if let Some(Value::Mapping(bars)) = doc.get_mut("bars") {
+        remove_retired_bar_widgets(bars);
+    }
+}
+
+fn remove_retired_bar_widgets(root: &mut Mapping) {
+    let removed = [
+        "AudioVisualizer",
+        "EyeCare",
+        "Dns",
+        "Countdown",
+        "FlatpakBackground",
+        "WindowControls",
+        "VpnIndicator",
+        "Ufw",
+        "Translate",
+        "Pomodoro",
+        "SshSessions",
+        "Power",
+    ];
+    fn walk(map: &mut Mapping, removed: &[&str]) {
+        for (key, value) in map.iter_mut() {
+            if matches!(
+                key.as_str(),
+                Some("left_widgets" | "center_widgets" | "right_widgets" | "hidden_widgets")
+            ) && let Value::Sequence(items) = value
+            {
+                items.retain(
+                    |item| !matches!(item, Value::String(s) if removed.contains(&s.as_str())),
+                );
+            }
+            match value {
+                Value::Mapping(nested) => walk(nested, removed),
+                Value::Sequence(items) => {
+                    for item in items {
+                        if let Value::Mapping(nested) = item {
+                            walk(nested, removed);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    walk(root, &removed);
 }
 
 /// Remove settings and widget tokens for features no longer in mshell.
@@ -459,6 +511,23 @@ idle:
                 "{removed} survived migration"
             );
         }
+        assert!(migrated.changed);
+    }
+
+    #[test]
+    fn v6_retired_bar_widgets_are_removed_before_deserialization() {
+        let old = "config_version: 6\nbars:\n  top_bar:\n    left_widgets: [AudioVisualizer, EyeCare, Dns, Countdown, FlatpakBackground, WindowControls, VpnIndicator, Ufw, Translate, Pomodoro, SshSessions, Power, Clock]\n    hidden_widgets: [Power, AppLauncher]\n";
+        let migrated = migrate_yaml(old).unwrap();
+        let value: Value = yaml_serde::from_str(&migrated.yaml).unwrap();
+        let _config: crate::schema::config::Config = yaml_serde::from_str(&migrated.yaml)
+            .expect("retired bar widgets are stripped before serde");
+        let widgets = value
+            .get("bars")
+            .and_then(|bars| bars.get("top_bar"))
+            .and_then(|bar| bar.get("left_widgets"))
+            .and_then(Value::as_sequence)
+            .unwrap();
+        assert_eq!(widgets, &[Value::String("Clock".to_string())]);
         assert!(migrated.changed);
     }
 

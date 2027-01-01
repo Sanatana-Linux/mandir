@@ -72,7 +72,6 @@ impl Frame {
                 BarOutput::ScreenshotClicked => FrameInput::ToggleMenu(MenuId::Screenshot),
                 BarOutput::AppLauncherClicked => FrameInput::ToggleMenu(MenuId::AppLauncher),
                 BarOutput::WallpaperClicked => FrameInput::ToggleMenu(MenuId::Wallpaper),
-                BarOutput::UfwClicked => FrameInput::ToggleMenu(MenuId::Ufw),
                 BarOutput::BluetoothClicked => FrameInput::ToggleMenu(MenuId::Bluetooth),
                 BarOutput::CpuDashboardClicked => FrameInput::ToggleMenu(MenuId::CpuDashboard),
                 BarOutput::AudioDashboardClicked => FrameInput::ToggleMenu(MenuId::AudioDashboard),
@@ -80,13 +79,9 @@ impl Frame {
                 BarOutput::KeepAwakeClicked => FrameInput::ToggleMenu(MenuId::KeepAwake),
                 BarOutput::KeybindsClicked => FrameInput::ToggleMenu(MenuId::Keybinds),
                 BarOutput::ControlCenterClicked => FrameInput::ToggleMenu(MenuId::ControlCenter),
-                BarOutput::SshSessionsClicked => FrameInput::ToggleMenu(MenuId::SshSessions),
                 BarOutput::UsbClicked => FrameInput::ToggleMenu(MenuId::Usb),
                 BarOutput::ShelfClicked => FrameInput::ToggleMenu(MenuId::Shelf),
                 BarOutput::StorageClicked => FrameInput::ToggleMenu(MenuId::Storage),
-                BarOutput::FlatpakBackgroundClicked => {
-                    FrameInput::ToggleMenu(MenuId::FlatpakBackground)
-                }
                 BarOutput::DownloadsClicked => FrameInput::ToggleMenu(MenuId::Downloads),
                 BarOutput::ScreenTimeClicked => FrameInput::ToggleMenu(MenuId::ScreenTime),
                 BarOutput::PodmanClicked => FrameInput::ToggleMenu(MenuId::Podman),
@@ -100,9 +95,7 @@ impl Frame {
                     min_width,
                     max_height,
                 },
-                BarOutput::VpnIndicatorClicked => FrameInput::ToggleMenu(MenuId::VpnIndicator),
                 BarOutput::NetworkClicked => FrameInput::ToggleMenu(MenuId::Network),
-                BarOutput::PowerClicked => FrameInput::ToggleMenu(MenuId::Power),
                 BarOutput::PowerMenuClicked => FrameInput::ToggleMenu(MenuId::Session),
                 BarOutput::SettingsClicked => FrameInput::ToggleSettingsMenu,
                 BarOutput::MediaPlayerClicked => FrameInput::ToggleMenu(MenuId::MediaPlayer),

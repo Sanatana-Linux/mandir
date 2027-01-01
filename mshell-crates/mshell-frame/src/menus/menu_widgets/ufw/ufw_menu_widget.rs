@@ -12,14 +12,14 @@
 //!   inline confirm. The `+` opens the add form ([`super::form`]).
 //!
 //! State comes from the shared watcher
-//! ([`crate::bars::bar_widgets::ufw::service`]) while the menu is open;
+//! ([`super::service`]) while the menu is open;
 //! every change runs through the audited root helper (one polkit prompt
 //! each) and the state is re-read right after. Failures are toasts (and
 //! inline for the form).
 
 use super::form::{self, FormUi, PROTOS, Verdict};
+use super::service;
 use super::view::{self, BannerAction};
-use crate::bars::bar_widgets::ufw::service;
 use crate::menus::menu_widgets::panel_header::PanelHeader;
 use crate::menus::reveal_poll::{RevealGate, watch_stream};
 use mshell_config::schema::menu_widgets::MenuWidget;

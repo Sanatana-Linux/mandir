@@ -33,7 +33,7 @@
 //! `active_profile` watcher then fires `StateChanged` so the
 //! highlight tracks reality with no re-probe.
 
-use crate::bars::bar_widgets::power::{PowerState, Profile, read_power_state, set_charge_limit};
+use super::shared::{PowerState, Profile, read_power_state, set_charge_limit};
 use crate::menus::menu_widgets::network::network_menu_widget::smooth_path;
 use crate::menus::menu_widgets::power::battery_history::{self, Point};
 use crate::menus::menu_widgets::power::usb_c_power::{self, UsbCPort};

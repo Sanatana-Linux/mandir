@@ -101,7 +101,6 @@ mod theme_settings;
 /// Theme palette preview shared with the frame's theme picker.
 pub mod theme_swatch;
 mod toast_settings;
-mod ufw_settings;
 mod users_settings;
 pub mod wallpaper_brightness;
 mod wallpaper_settings;

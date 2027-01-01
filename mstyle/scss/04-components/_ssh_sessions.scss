@@ -1,18 +1,5 @@
-// SSH Sessions — bar pill + searchable host panel. Hosts are parsed
-// from ~/.ssh/config; active `ssh` clients are detected via pgrep.
+// SSH Sessions menu. Hosts are parsed from ~/.ssh/config.
 // DESIGN.md: §3 active = primary tint; §1 chips/labels; §5 menu rows.
-
-// ── Bar pill ──────────────────────────────────────────────
-// Terminal glyph; the active state tints the icon + count primary.
-.ssh-sessions-bar-label {
-  font-size: var(--font-bar);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--primary);
-}
-.ssh-sessions-bar-widget.active image {
-  color: var(--primary);
-}
 
 // ── Panel ─────────────────────────────────────────────────
 .ssh-sessions-menu-widget {

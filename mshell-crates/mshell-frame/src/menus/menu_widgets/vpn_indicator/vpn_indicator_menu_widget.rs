@@ -12,7 +12,7 @@
 //! background work (DESIGN.md §13.4). Successive `statistics/{rx,tx}_bytes`
 //! samples are turned into a per-second rate.
 
-use crate::bars::bar_widgets::vpn_indicator::{VpnInterface, gather_interfaces};
+use super::shared::{VpnInterface, gather_interfaces};
 use crate::menus::reveal_poll::RevealGate;
 use relm4::gtk::prelude::{BoxExt, OrientableExt, WidgetExt};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};

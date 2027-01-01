@@ -1,5 +1,4 @@
 use crate::bars::bar_widgets::active_window::{ActiveWindowInit, ActiveWindowModel};
-use crate::bars::bar_widgets::audio_visualizer::{AudioVisualizerInit, AudioVisualizerModel};
 use crate::bars::bar_widgets::bluetooth::{BluetoothInit, BluetoothModel};
 use crate::bars::bar_widgets::clipboard::{ClipboardInit, ClipboardModel, ClipboardOutput};
 use crate::bars::bar_widgets::clock::{ClockInit, ClockModel, ClockOutput};
@@ -11,9 +10,6 @@ use crate::bars::bar_widgets::cpu_dashboard::{CpuDashboardInit, CpuDashboardMode
 use crate::bars::bar_widgets::custom::{CustomWidgetInit, CustomWidgetModel, CustomWidgetOutput};
 use crate::bars::bar_widgets::dark_mode::{DarkModeInit, DarkModeModel};
 use crate::bars::bar_widgets::downloads::{DownloadsInit, DownloadsModel, DownloadsOutput};
-use crate::bars::bar_widgets::flatpak_bg::{
-    FlatpakBackgroundInit, FlatpakBackgroundModel, FlatpakBackgroundOutput,
-};
 use crate::bars::bar_widgets::keep_awake::{KeepAwakeInit, KeepAwakeModel};
 use crate::bars::bar_widgets::keybinds::{KeybindsInit, KeybindsModel};
 use crate::bars::bar_widgets::keyboard::{KeyboardInit, KeyboardModel, KeyboardOutput};
@@ -37,7 +33,6 @@ use crate::bars::bar_widgets::notifications::{
     NotificationsInit, NotificationsModel, NotificationsOutput,
 };
 use crate::bars::bar_widgets::podman::{PodmanInit, PodmanModel};
-use crate::bars::bar_widgets::power::{PowerInit, PowerModel};
 use crate::bars::bar_widgets::power_menu::{PowerMenuInit, PowerMenuModel};
 use crate::bars::bar_widgets::reboot::{RebootInit, RebootModel};
 use crate::bars::bar_widgets::recording_indicator::{
@@ -49,15 +44,11 @@ use crate::bars::bar_widgets::screenshot::{ScreenshotInit, ScreenshotModel, Scre
 use crate::bars::bar_widgets::scroller_ribbon::{ScrollerRibbonInit, ScrollerRibbonModel};
 use crate::bars::bar_widgets::shelf::{ShelfInit, ShelfModel, ShelfOutput};
 use crate::bars::bar_widgets::shutdown::{ShutdownInit, ShutdownModel};
-use crate::bars::bar_widgets::ssh_sessions::{SshSessionsInit, SshSessionsModel};
 use crate::bars::bar_widgets::storage::{StorageInit, StorageModel, StorageOutput};
 use crate::bars::bar_widgets::system_tray::{SystemTrayInit, SystemTrayModel};
-use crate::bars::bar_widgets::ufw::{UfwInit, UfwModel};
 use crate::bars::bar_widgets::usb::{UsbInit, UsbModel};
-use crate::bars::bar_widgets::vpn_indicator::{VpnIndicatorInit, VpnIndicatorModel};
 use crate::bars::bar_widgets::wallpaper::{WallpaperInit, WallpaperModel, WallpaperOutput};
 use crate::bars::bar_widgets::weather::{WeatherInit, WeatherModel, WeatherOutput};
-use crate::bars::bar_widgets::window_controls::{WindowControlsInit, WindowControlsModel};
 use crate::bars::bar_widgets::workspace_switcher::{WorkspaceSwitcherInit, WorkspaceSwitcherModel};
 use crate::bars::custom_defs;
 use mshell_common::dynamic_box::generic_widget_controller::GenericWidgetController;
@@ -244,26 +235,21 @@ pub(crate) enum BarOutput {
     ScreenshotClicked,
     AppLauncherClicked,
     WallpaperClicked,
-    UfwClicked,
     BluetoothClicked,
     CpuDashboardClicked,
     WeatherClicked,
     KeepAwakeClicked,
     KeybindsClicked,
     ControlCenterClicked,
-    SshSessionsClicked,
     UsbClicked,
     ShelfClicked,
     StorageClicked,
-    FlatpakBackgroundClicked,
     DownloadsClicked,
     ScreenTimeClicked,
     AudioDashboardClicked,
     PodmanClicked,
     NotesClicked,
-    VpnIndicatorClicked,
     NetworkClicked,
-    PowerClicked,
     PowerMenuClicked,
     SettingsClicked,
     MediaPlayerClicked,
@@ -1178,11 +1164,6 @@ impl BarModel {
                         }
                     }),
             ),
-            BarWidget::WindowControls => Box::new(
-                WindowControlsModel::builder()
-                    .launch(WindowControlsInit {})
-                    .detach(),
-            ),
             BarWidget::Bluetooth => {
                 Box::new(BluetoothModel::builder().launch(BluetoothInit {}).forward(
                     sender.output_sender(),
@@ -1271,11 +1252,6 @@ impl BarModel {
                         KeyboardOutput::CloseMenu => BarOutput::CloseMenu,
                     }),
             ),
-            BarWidget::AudioVisualizer => Box::new(
-                AudioVisualizerModel::builder()
-                    .launch(AudioVisualizerInit { orientation })
-                    .detach(),
-            ),
             BarWidget::Keybinds => Box::new(
                 KeybindsModel::builder()
                     .launch(KeybindsInit { orientation })
@@ -1285,26 +1261,12 @@ impl BarModel {
                         }
                     }),
             ),
-            BarWidget::EyeCare => Box::new(
-                crate::bars::bar_widgets::eyecare::EyeCareModel::builder()
-                    .launch(crate::bars::bar_widgets::eyecare::EyeCareInit { orientation })
-                    .detach(),
-            ),
             BarWidget::ControlCenter => Box::new(
                 ControlCenterModel::builder()
                     .launch(ControlCenterInit { orientation })
                     .forward(sender.output_sender(), |msg| match msg {
                         crate::bars::bar_widgets::control_center::ControlCenterOutput::Clicked => {
                             BarOutput::ControlCenterClicked
-                        }
-                    }),
-            ),
-            BarWidget::SshSessions => Box::new(
-                SshSessionsModel::builder()
-                    .launch(SshSessionsInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::ssh_sessions::SshSessionsOutput::Clicked => {
-                            BarOutput::SshSessionsClicked
                         }
                     }),
             ),
@@ -1328,13 +1290,6 @@ impl BarModel {
                     .launch(StorageInit { orientation })
                     .forward(sender.output_sender(), |msg| match msg {
                         StorageOutput::Clicked => BarOutput::StorageClicked,
-                    }),
-            ),
-            BarWidget::FlatpakBackground => Box::new(
-                FlatpakBackgroundModel::builder()
-                    .launch(FlatpakBackgroundInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        FlatpakBackgroundOutput::Clicked => BarOutput::FlatpakBackgroundClicked,
                     }),
             ),
             BarWidget::Downloads => Box::new(
@@ -1439,14 +1394,6 @@ impl BarModel {
                     }
                 },
             )),
-            BarWidget::Power => Box::new(PowerModel::builder().launch(PowerInit {}).forward(
-                sender.output_sender(),
-                |msg| match msg {
-                    crate::bars::bar_widgets::power::PowerOutput::Clicked => {
-                        BarOutput::PowerClicked
-                    }
-                },
-            )),
             BarWidget::PowerMenu => Box::new(
                 PowerMenuModel::builder()
                     .launch(PowerMenuInit { orientation })
@@ -1476,12 +1423,6 @@ impl BarModel {
                 sender.output_sender(),
                 |msg| match msg {
                     LyricsOutput::Clicked => BarOutput::LyricsClicked,
-                },
-            )),
-            BarWidget::Ufw => Box::new(UfwModel::builder().launch(UfwInit {}).forward(
-                sender.output_sender(),
-                |msg| match msg {
-                    crate::bars::bar_widgets::ufw::UfwOutput::Clicked => BarOutput::UfwClicked,
                 },
             )),
             BarWidget::Notifications => Box::new(
@@ -1519,15 +1460,6 @@ impl BarModel {
                     .detach(),
             ),
 
-            BarWidget::VpnIndicator => Box::new(
-                VpnIndicatorModel::builder()
-                    .launch(VpnIndicatorInit { orientation })
-                    .forward(sender.output_sender(), |msg| match msg {
-                        crate::bars::bar_widgets::vpn_indicator::VpnIndicatorOutput::Clicked => {
-                            BarOutput::VpnIndicatorClicked
-                        }
-                    }),
-            ),
             BarWidget::Spacer(width) => {
                 // Render-only blank gap of the configured pixel width.
                 let b = gtk::Box::new(Orientation::Horizontal, 0);
