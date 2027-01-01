@@ -87,6 +87,11 @@ impl MandirState {
         self.monitors[mon].selected = target;
         if had_focus {
             let focus = target.map(|i| FocusTarget::Window(self.clients[i].window.clone()));
+            // The closing Wayland client may already have destroyed its
+            // text-input-v3 resource before Smithay calls this callback.
+            // `leave()` would then send to that dead resource and panic
+            // inside wayland-backend; there is no recipient left to notify.
+            self.seat.text_input().set_focus(None);
             self.focus_surface(focus);
         }
     }
