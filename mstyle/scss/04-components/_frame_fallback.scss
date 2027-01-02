@@ -14,13 +14,10 @@
 
 .frame-disabled {
   // Each top/bottom bar becomes a floating rounded panel inset from the
-  // screen edges. Skipped in Islands mode (`.bar.islands`), which already
-  // wants a transparent bar with each pill floating as its own surface —
-  // adding a panel border/shadow there would defeat that look.
+  // screen edges. Islands mode (`.bar.islands`) keeps its own styling, but
+  // the pane remains opaque there too so layer blur cannot show through.
   .bar:not(.islands) {
-    // --surface-opacity (Settings → Appearance) frosts the surface so the
-    // wallpaper shows through; 100% = fully opaque.
-    background-color: color-mix(in srgb, var(--surface-container) var(--surface-opacity), transparent);
+    background-color: var(--surface-container);
     border: 1px solid var(--outline-variant);
     border-radius: var(--radius-lg);
     padding: var(--space-1);

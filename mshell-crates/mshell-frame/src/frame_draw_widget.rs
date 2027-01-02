@@ -45,7 +45,7 @@ impl Default for FrameStyle {
             // resolved after startup.
             border_radius: 0.0,
             // Match --frame-bg even before GTK resolves the palette.
-            background_rgba: (12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.50),
+            background_rgba: (12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 1.0),
             border_rgba: (1.0, 1.0, 1.0, 1.0),
             border_width: 0.0,
             left_thickness: 50.0,
@@ -135,20 +135,7 @@ fn parse_number(s: &str) -> Option<f64> {
 
 fn apply_css_vars(style: &mut FrameStyle, vars: &CssVars) {
     if let Some(c) = vars.color("--frame-bg") {
-        style.background_rgba = c;
-    }
-
-    // Shell-surface opacity (Settings → Appearance). A percentage that scales
-    // the painted frame fill so the desktop shows through (ashell-style); the
-    // border stays at full alpha for definition. The full-screen fill behind an
-    // open menu is this same shape, so a low opacity reads as a translucent
-    // scrim over the desktop rather than a flat black sheet. Clamped 0–100 %:
-    // no artificial floor, so the backdrop can be as see-through as the user
-    // asks for.
-    if let Some(pct) = vars.get("--surface-opacity")
-        && let Ok(p) = pct.trim().trim_end_matches('%').parse::<f64>()
-    {
-        style.background_rgba.3 *= (p / 100.0).clamp(0.0, 1.0);
+        style.background_rgba = (c.0, c.1, c.2, 1.0);
     }
 
     if let Some(c) = vars.color("--frame-border") {
@@ -1538,6 +1525,14 @@ impl Default for FrameDrawWidget {
 pub(crate) mod tests {
     use super::*;
     use relm4::gtk::cairo::{Format, ImageSurface};
+
+    #[test]
+    fn frame_fill_stays_opaque_when_menu_surface_opacity_is_lowered() {
+        let vars = CssVars::parse(":root {\n  --frame-bg: #282A36;\n  --surface-opacity: 60%;\n}");
+        let mut style = FrameStyle::default();
+        apply_css_vars(&mut style, &vars);
+        assert_eq!(style.background_rgba.3, 1.0);
+    }
 
     /// The owner's look: 36 px top bar, 30 px bottom bar, 12 px radius,
     /// 2 px border, opaque frame colours.

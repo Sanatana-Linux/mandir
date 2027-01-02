@@ -402,14 +402,14 @@ impl Component for ThemeSettingsModel {
                             gtk::Label {
                                 add_css_class: "label-medium-bold",
                                 set_halign: gtk::Align::Start,
-                                set_label: "Surface opacity",
+                                set_label: "Menu surface opacity",
                                 set_hexpand: true,
                             },
 
                             gtk::Label {
                                 add_css_class: "label-small",
                                 set_halign: gtk::Align::Start,
-                                set_label: "Frost the bar + menu/panel surfaces so the wallpaper shows through. 100 = fully opaque (60–100%).",
+                                set_label: "Frost menu and panel surfaces so the wallpaper shows through. Bar and frame surfaces stay opaque.",
                                 set_hexpand: true,
                                 set_xalign: 0.0,
                                 set_wrap: true,

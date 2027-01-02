@@ -105,10 +105,10 @@
 }
 
 // ── "Islands" mode (bars.islands) ───────────────────────────────────────
-// Islands mode keeps the bar transparent and gives every pill its own
-// visible resting surface.
+// Keep the bar pane opaque so layer blur cannot show through beneath its
+// individually surfaced pills.
 .bar.islands {
-    background-color: transparent;
+    background-color: var(--surface-container);
 }
 
 .bar.islands .ok-bar-widget,
