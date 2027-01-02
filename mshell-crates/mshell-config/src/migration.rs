@@ -178,7 +178,7 @@ fn remove_removed_widgets(root: &mut Mapping) {
         "Ip",
         "Translate",
     ];
-    fn walk(map: &mut Mapping, removed: &[&str]) {
+    fn walk_map(map: &mut Mapping, removed: &[&str]) {
         for (key, value) in map.iter_mut() {
             if matches!(
                 key.as_str(),
@@ -189,27 +189,31 @@ fn remove_removed_widgets(root: &mut Mapping) {
                         | "right_widgets"
                         | "hidden_widgets"
                 )
-            ) {
-                if let Value::Sequence(items) = value {
-                    items.retain(
-                        |item| !matches!(item, Value::String(s) if removed.contains(&s.as_str())),
-                    );
-                }
+            ) && let Value::Sequence(items) = value
+            {
+                items.retain(|item| match item {
+                    Value::String(name) => !removed.contains(&name.as_str()),
+                    Value::Tagged(tagged) => !removed.iter().any(|name| tagged.tag == *name),
+                    _ => true,
+                });
             }
-            match value {
-                Value::Mapping(nested) => walk(nested, removed),
-                Value::Sequence(items) => {
-                    for item in items {
-                        if let Value::Mapping(nested) = item {
-                            walk(nested, removed);
-                        }
-                    }
-                }
-                _ => {}
-            }
+            walk_value(value, removed);
         }
     }
-    walk(root, &removed);
+
+    fn walk_value(value: &mut Value, removed: &[&str]) {
+        match value {
+            Value::Mapping(map) => walk_map(map, removed),
+            Value::Sequence(items) => {
+                for item in items {
+                    walk_value(item, removed);
+                }
+            }
+            Value::Tagged(tagged) => walk_value(&mut tagged.value, removed),
+            _ => {}
+        }
+    }
+    walk_map(root, &removed);
 }
 
 /// v1 → v2: rewrite dead schemes onto the house Sanatana Linux scheme —

@@ -14,11 +14,6 @@ theme:
   icons:
     app_icon_theme: kora
   theme: SanatanaLinux
-  apps:
-    helium:
-      enabled: true
-      target_mode: all
-      targets: []
   attributes:
     font:
       primary: Maple Mono NF
@@ -174,4 +169,4 @@ control_center:
   - mic_denoise
 toasts:
   position: TopLeft
-config_version: 5
+config_version: 7
