@@ -723,7 +723,7 @@ impl Component for Shell {
                     .unwrap_or_default();
                 // Optional 4th field: explicit editor name (or "-").
                 // Naming an editor implies edit mode even without the
-                // "edit" target token (`mshellctl screenshot region satty`).
+                // "edit" target token (`mshellctl screenshot region swappy`).
                 let editor = parts
                     .next()
                     .filter(|s| *s != "-" && !s.is_empty())

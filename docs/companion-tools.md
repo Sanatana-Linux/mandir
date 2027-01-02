@@ -106,10 +106,10 @@ mshellctl screenshot region          # in-shell selector → file + clipboard
 mshellctl screenshot window          # focused window
 mshellctl screenshot output          # pick a monitor
 mshellctl screenshot full            # whole layout (all outputs)
-mshellctl screenshot region satty    # force satty (positional editor ⇒ implies --edit)
+mshellctl screenshot region swappy   # force swappy (positional editor ⇒ implies --edit)
 #   flags: --save (file only) · --copy (clipboard only) · --edit (editor) · -d N (delay)
-#   positional EDITOR: satty | swappy | gimp | krita — overrides the default
-#   chain ($SCREENSHOT_EDITOR env, then satty → swappy → gimp → krita)
+#   positional EDITOR: swappy | gimp | krita — overrides the default
+#   chain ($SCREENSHOT_EDITOR env, then swappy → gimp → krita)
 
 mshellctl screenshot ocr             # region → OCR (tesseract) → text on the clipboard
 mshellctl screenshot ocr --lang tur  #   override the languages for one run
@@ -220,7 +220,7 @@ mscreenshot open      # open ~/Pictures/Screenshots in the file manager
 mscreenshot dir       # open the screenshot dir
 ```
 
-Editor preference: `$SCREENSHOT_EDITOR`, else `satty`, `swappy`, `gimp`, `krita` (first installed), else skip the editor pass and just save+copy. Files land at `~/Pictures/Screenshots/screenshot-YYYYMMDD-HHMMSS.png`. For region capture it reuses the shell's selector via `mshellctl screenshot select-region` (falling back to `slurp`).
+Editor preference: `$SCREENSHOT_EDITOR`, else `swappy`, `gimp`, `krita` (first installed), else skip the editor pass and just save+copy. Files land at `~/Pictures/Screenshots/screenshot-YYYYMMDD-HHMMSS.png`. For region capture it reuses the shell's selector via `mshellctl screenshot select-region` (falling back to `slurp`).
 
 ## Media & mpv companion — `mshellctl media` / `play`
 

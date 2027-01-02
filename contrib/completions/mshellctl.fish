@@ -461,31 +461,31 @@ complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and not 
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from region" -s d -l delay -d 'Wait N seconds before capturing (catch menus / tooltips)' -r
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from region" -l copy -d 'Copy to clipboard only (no file, no editor)'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from region" -l save -d 'Save to file only (no clipboard, no editor)'
-complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from region" -l edit -d 'Open the editor (satty / swappy) → save'
+complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from region" -l edit -d 'Open the editor (swappy) → save'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from region" -l pin -d 'Pin the capture on screen: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from region" -s h -l help -d 'Print help'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from window" -s d -l delay -d 'Wait N seconds before capturing (catch menus / tooltips)' -r
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from window" -l copy -d 'Copy to clipboard only (no file, no editor)'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from window" -l save -d 'Save to file only (no clipboard, no editor)'
-complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from window" -l edit -d 'Open the editor (satty / swappy) → save'
+complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from window" -l edit -d 'Open the editor (swappy) → save'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from window" -l pin -d 'Pin the capture on screen: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from window" -s h -l help -d 'Print help'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from output" -s d -l delay -d 'Wait N seconds before capturing (catch menus / tooltips)' -r
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from output" -l copy -d 'Copy to clipboard only (no file, no editor)'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from output" -l save -d 'Save to file only (no clipboard, no editor)'
-complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from output" -l edit -d 'Open the editor (satty / swappy) → save'
+complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from output" -l edit -d 'Open the editor (swappy) → save'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from output" -l pin -d 'Pin the capture on screen: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from output" -s h -l help -d 'Print help'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from full" -s d -l delay -d 'Wait N seconds before capturing (catch menus / tooltips)' -r
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from full" -l copy -d 'Copy to clipboard only (no file, no editor)'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from full" -l save -d 'Save to file only (no clipboard, no editor)'
-complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from full" -l edit -d 'Open the editor (satty / swappy) → save'
+complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from full" -l edit -d 'Open the editor (swappy) → save'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from full" -l pin -d 'Pin the capture on screen: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from full" -s h -l help -d 'Print help'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from repeat" -s d -l delay -d 'Wait N seconds before capturing (catch menus / tooltips)' -r
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from repeat" -l copy -d 'Copy to clipboard only (no file, no editor)'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from repeat" -l save -d 'Save to file only (no clipboard, no editor)'
-complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from repeat" -l edit -d 'Open the editor (satty / swappy) → save'
+complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from repeat" -l edit -d 'Open the editor (swappy) → save'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from repeat" -l pin -d 'Pin the capture on screen: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from repeat" -s h -l help -d 'Print help'
 complete -c mshellctl -n "__fish_mshellctl_using_subcommand screenshot; and __fish_seen_subcommand_from ocr" -s l -l lang -d 'tesseract languages joined with `+` (default: $MSCREENSHOT_OCR_LANG, else eng+tur when installed)' -r

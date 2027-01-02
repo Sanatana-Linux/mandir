@@ -1961,11 +1961,11 @@ _arguments "${_arguments_options[@]}" : \
 '--delay=[Wait N seconds before capturing (catch menus / tooltips)]:DELAY:_default' \
 '--copy[Copy to clipboard only (no file, no editor)]' \
 '--save[Save to file only (no clipboard, no editor)]' \
-'--edit[Open the editor (satty / swappy) → save]' \
+'--edit[Open the editor (swappy) → save]' \
 '--pin[Pin the capture on screen\: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved]' \
 '-h[Print help]' \
 '--help[Print help]' \
-'::editor -- Force a specific annotation editor (satty | swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then satty → swappy → gimp → krita):_default' \
+'::editor -- Force a specific annotation editor (swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then swappy → gimp → krita):_default' \
 && ret=0
 ;;
 (window)
@@ -1974,11 +1974,11 @@ _arguments "${_arguments_options[@]}" : \
 '--delay=[Wait N seconds before capturing (catch menus / tooltips)]:DELAY:_default' \
 '--copy[Copy to clipboard only (no file, no editor)]' \
 '--save[Save to file only (no clipboard, no editor)]' \
-'--edit[Open the editor (satty / swappy) → save]' \
+'--edit[Open the editor (swappy) → save]' \
 '--pin[Pin the capture on screen\: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved]' \
 '-h[Print help]' \
 '--help[Print help]' \
-'::editor -- Force a specific annotation editor (satty | swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then satty → swappy → gimp → krita):_default' \
+'::editor -- Force a specific annotation editor (swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then swappy → gimp → krita):_default' \
 && ret=0
 ;;
 (output)
@@ -1987,11 +1987,11 @@ _arguments "${_arguments_options[@]}" : \
 '--delay=[Wait N seconds before capturing (catch menus / tooltips)]:DELAY:_default' \
 '--copy[Copy to clipboard only (no file, no editor)]' \
 '--save[Save to file only (no clipboard, no editor)]' \
-'--edit[Open the editor (satty / swappy) → save]' \
+'--edit[Open the editor (swappy) → save]' \
 '--pin[Pin the capture on screen\: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved]' \
 '-h[Print help]' \
 '--help[Print help]' \
-'::editor -- Force a specific annotation editor (satty | swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then satty → swappy → gimp → krita):_default' \
+'::editor -- Force a specific annotation editor (swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then swappy → gimp → krita):_default' \
 && ret=0
 ;;
 (full)
@@ -2000,11 +2000,11 @@ _arguments "${_arguments_options[@]}" : \
 '--delay=[Wait N seconds before capturing (catch menus / tooltips)]:DELAY:_default' \
 '--copy[Copy to clipboard only (no file, no editor)]' \
 '--save[Save to file only (no clipboard, no editor)]' \
-'--edit[Open the editor (satty / swappy) → save]' \
+'--edit[Open the editor (swappy) → save]' \
 '--pin[Pin the capture on screen\: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved]' \
 '-h[Print help]' \
 '--help[Print help]' \
-'::editor -- Force a specific annotation editor (satty | swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then satty → swappy → gimp → krita):_default' \
+'::editor -- Force a specific annotation editor (swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then swappy → gimp → krita):_default' \
 && ret=0
 ;;
 (repeat)
@@ -2013,11 +2013,11 @@ _arguments "${_arguments_options[@]}" : \
 '--delay=[Wait N seconds before capturing (catch menus / tooltips)]:DELAY:_default' \
 '--copy[Copy to clipboard only (no file, no editor)]' \
 '--save[Save to file only (no clipboard, no editor)]' \
-'--edit[Open the editor (satty / swappy) → save]' \
+'--edit[Open the editor (swappy) → save]' \
 '--pin[Pin the capture on screen\: a floating, always-on-top image (drag to move, scroll to zoom, Esc to close). Nothing is saved]' \
 '-h[Print help]' \
 '--help[Print help]' \
-'::editor -- Force a specific annotation editor (satty | swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then satty → swappy → gimp → krita):_default' \
+'::editor -- Force a specific annotation editor (swappy | gimp | krita). Implies `--edit`. Omit to use the default chain (`SCREENSHOT_EDITOR` env, then swappy → gimp → krita):_default' \
 && ret=0
 ;;
 (ocr)

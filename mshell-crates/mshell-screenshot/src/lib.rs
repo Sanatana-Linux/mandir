@@ -73,8 +73,8 @@ pub enum OutputTarget {
     /// editor exits without saving.
     ///
     /// The `Option<String>` is an explicit editor override (e.g.
-    /// `mshellctl screenshot region satty`). `None` uses the standard
-    /// preference chain (`SCREENSHOT_EDITOR` env, then satty → swappy
+    /// `mshellctl screenshot region swappy`). `None` uses the standard
+    /// preference chain (`SCREENSHOT_EDITOR` env, then swappy
     /// → gimp → krita) via [`editor::pick_editor`].
     EditAndSave(Option<String>),
     /// Capture → pin it on screen as a floating, always-on-top image

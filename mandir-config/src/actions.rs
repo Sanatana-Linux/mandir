@@ -1009,7 +1009,7 @@ pub const ACTIONS: &[Action] = &[
     // ── Screenshot ──────────────────────────────────────────────────
     // All screenshot actions delegate to the `mscreenshot`
     // shell helper, which orchestrates grim + slurp + wl-copy +
-    // an optional editor (swappy / satty). Required tools live in
+    // an optional swappy editor. Required tools live in
     // PKGBUILD `depends`; the editor is `optdepends`.
     Action {
         name: "screenshot",
@@ -1020,7 +1020,7 @@ pub const ACTIONS: &[Action] = &[
         detail: "Spawns `mscreenshot screen` (or `window` when arg is \
                  `window`). Saves under $SCREENSHOT_SAVE_DIR or \
                  $XDG_PICTURES_DIR/Screenshots as screenshot_TIMESTAMP.png. \
-                 If swappy/satty is installed, the saved file opens for \
+                 If swappy is installed, the saved file opens for \
                  quick edits before being committed.",
     },
     Action {

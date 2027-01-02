@@ -32,7 +32,7 @@ pub struct RegionSelection {
 /// triggered by an in-selector shortcut: Ctrl+S forces
 /// `OutputTarget::File`, Ctrl+E forces `OutputTarget::EditAndSave`,
 /// so the user can re-purpose any "Area" capture button into a
-/// save-to-disk or open-in-satty flow without backing out and
+/// save-to-disk or open-in-swappy flow without backing out and
 /// reconfiguring the widget.
 pub type RegionCommit = (RegionSelection, Option<OutputTarget>);
 
@@ -298,7 +298,7 @@ fn create_overlay_window(
                 fire_preview(&state_key, Some(OutputTarget::File))
             }
             // Ctrl+E → commit + force EditAndSave (open in
-            // satty / swappy). Same override mechanic as Ctrl+S.
+            // swappy). Same override mechanic as Ctrl+S.
             gdk::Key::E | gdk::Key::e if modifier.contains(gdk::ModifierType::CONTROL_MASK) => {
                 fire_preview(&state_key, Some(OutputTarget::EditAndSave(None)))
             }

@@ -14,7 +14,7 @@
 //!   1. Capture into a temp PNG via `grim` (full output, focused
 //!      window, or `slurp`-selected region).
 //!   2. Optionally pipe through an annotation editor — the
-//!      first of `swappy` / `satty` / `gimp` / `krita` that's
+//!      first of `swappy` / `gimp` / `krita` that's
 //!      on `$PATH`. The editor writes back to the user's
 //!      `$XDG_PICTURES_DIR/Screenshots/screenshot_TS.png`.
 //!   3. Optionally copy the final PNG to the clipboard via
@@ -45,13 +45,13 @@ use clap::{Parser, Subcommand, ValueEnum};
     version,
     about = "Screenshot helper for mandir — capture, edit, save, clipboard.",
     long_about = "Screenshot helper for mandir. Each subcommand spawns the\n\
-                  appropriate underlying tool (grim / slurp / wl-copy / an\n\
-                  editor like swappy or satty) and ships the result through\n\
+                   appropriate underlying tool (grim / slurp / wl-copy / an\n\
+                   optional swappy editor) and ships the result through\n\
                   the standard save+clipboard pipeline.\n\
                   \n\
                   ENVIRONMENT:\n  \
                     SCREENSHOT_SAVE_DIR    override save directory\n  \
-                    SCREENSHOT_EDITOR      force editor (swappy/satty/...)\n  \
+                    SCREENSHOT_EDITOR      force editor (swappy/gimp/krita)\n  \
                     SCREENSHOT_NO_EDIT     skip the edit step (1/true)\n  \
                     MSCREENSHOT_OCR_LANG   OCR languages (eng+tur; default\n  \
                                            eng+tur when installed)\n  \
@@ -60,7 +60,7 @@ use clap::{Parser, Subcommand, ValueEnum};
                   REQUIRED RUNTIME TOOLS:\n  \
                     grim slurp wl-clipboard\n  \
                   OPTIONAL EDITOR:\n  \
-                    swappy / satty / gimp / krita\n\
+                    swappy (preferred) / gimp / krita\n\
                   OPTIONAL TOOLS:\n  \
                     tesseract + tesseract-data-<lang> (ocr)\n  \
                     zbar (qr)\n\
@@ -934,18 +934,6 @@ fn edit(input: &Path) -> Result<Option<PathBuf>> {
                 bail!("swappy exited {status}");
             }
         }
-        "satty" => {
-            let status = Command::new("satty")
-                .args(["--filename"])
-                .arg(input)
-                .args(["--output-filename"])
-                .arg(&output)
-                .status()
-                .context("spawn satty")?;
-            if !status.success() {
-                bail!("satty exited {status}");
-            }
-        }
         "gimp" | "krita" => {
             // Async-style: just open the temp in the editor and
             // notify. The user is expected to save themselves.
@@ -983,13 +971,10 @@ fn pick_editor_from(forced: Option<&str>, on_path: impl Fn(&str) -> bool) -> Opt
     {
         return Some(forced.to_string());
     }
-    // Satty is the preferred annotation tool across mandir (and the
-    // shell scripts agree — `screenshot` and `scripts/screenshot`
-    // both call satty first). swappy stays in the fallback chain
-    // for users who still have it on PATH but not satty; gimp/
-    // krita are the last-resort openers that let the user save
-    // manually.
-    for cand in ["satty", "swappy", "gimp", "krita"] {
+    // Swappy is the only dedicated screenshot annotation tool. General
+    // image editors remain last-resort openers for users who already have
+    // them installed.
+    for cand in ["swappy", "gimp", "krita"] {
         if on_path(cand) {
             return Some(cand.to_string());
         }
@@ -1507,7 +1492,7 @@ mod tests {
     fn editor_override_wins_only_when_installed() {
         let installed = |set: &'static [&'static str]| move |c: &str| set.contains(&c);
         assert_eq!(
-            pick_editor_from(Some("gimp"), installed(&["gimp", "satty"])),
+            pick_editor_from(Some("gimp"), installed(&["gimp", "swappy"])),
             Some("gimp".into())
         );
         assert_eq!(
@@ -1520,9 +1505,9 @@ mod tests {
             Some("krita".into())
         );
         assert_eq!(
-            pick_editor_from(None, installed(&["krita", "swappy", "satty"])),
-            Some("satty".into()),
-            "satty is preferred over swappy and the openers"
+            pick_editor_from(None, installed(&["krita", "swappy"])),
+            Some("swappy".into()),
+            "swappy is preferred over general image editors"
         );
         assert_eq!(pick_editor_from(None, installed(&[])), None);
     }

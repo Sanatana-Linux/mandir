@@ -17,7 +17,7 @@ mscreenshot measure       # region → size as WxH (device px) → clipboard
 mscreenshot --help
 ```
 
-Captures land as a file **and** on the clipboard. With `satty` or `swappy`
+Captures land as a file **and** on the clipboard. With `swappy`
 installed, mscreenshot can pipe the capture straight into the annotation
 editor.
 

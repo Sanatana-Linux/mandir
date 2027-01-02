@@ -45,11 +45,20 @@
   grim,
   slurp,
   wl-clipboard,
+  swappy,
+  wf-recorder,
+  tesseract,
+  zbar,
+  ffmpeg,
+  v4l-utils,
+  pulseaudio,
+  xdg-utils,
   coreutils,
   enableXWayland ? true,
 }: let
   # One source of truth for the version: the workspace manifest.
   version = (lib.importTOML ../Cargo.toml).workspace.package.version;
+  tesseractForScreenshot = tesseract.override {enableLanguages = ["eng" "tur"];};
 in
   rustPlatform.buildRustPackage {
     pname = "mandir";
@@ -264,6 +273,15 @@ in
           grim
           slurp
           wl-clipboard
+          swappy
+          wf-recorder
+          tesseractForScreenshot
+          zbar
+          ffmpeg
+          v4l-utils
+          pulseaudio
+          xdg-utils
+          libnotify
           coreutils
           fontconfig # compositor text rendering resolves the configured font with fc-match
           gtk4 # gtk4-launch: how mshell starts desktop apps

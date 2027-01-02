@@ -112,7 +112,7 @@ scripting glue.
 - **A native Screenshot portal** — apps that ask the portal for a screenshot
   get one straight from the compositor.
 - Plus the standalone tools: `mscreenshot` (region / window / output → file +
-  clipboard + satty/swappy), `mpicker` (a zoom-lens colour picker), `mpower`
+  clipboard + optional swappy annotation), `mpicker` (a zoom-lens colour picker), `mpower`
   (an automatic power-profile manager — CPU + AC/battery aware, configurable
   from Settings → Power), and a screenshot widget with RGB readout, magnifier,
   and inline annotation.

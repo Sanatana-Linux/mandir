@@ -3,7 +3,7 @@ name = "mscreenshot"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Screenshot helper for mandir — region/window/output capture with optional swappy/satty edit + clipboard."
+description = "Screenshot helper for mandir — region/window/output capture with optional swappy edit + clipboard."
 repository.workspace = true
 
 [[bin]]

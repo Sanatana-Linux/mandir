@@ -1,8 +1,8 @@
-//! Annotation-editor launcher (satty / swappy / gimp / krita).
+//! Screenshot annotation editor launcher (swappy / gimp / krita).
 //!
 //! Shared between widget pipelines (the in-shell screenshot menu)
 //! and any future CLI invocations. Keeps the editor probe + spawn
-//! logic in one place so swappy↔satty arg quirks aren't duplicated.
+//! logic in one place so swappy's output handling isn't duplicated.
 
 use mandir_fs::path::on_path;
 use mshell_process::SpawnReaped;
@@ -21,7 +21,7 @@ pub fn pick_editor() -> Option<String> {
 }
 
 /// Like [`pick_editor`], but an explicit `override_editor` (e.g. the
-/// `mshellctl screenshot region satty` positional) wins over both the
+/// `mshellctl screenshot region swappy` positional) wins over both the
 /// `SCREENSHOT_EDITOR` env var and the default chain — provided the
 /// named binary is actually on `$PATH`. A named-but-missing editor
 /// falls through to the normal resolution rather than failing, so a
@@ -39,7 +39,7 @@ pub fn pick_editor_with_override(override_editor: Option<&str>) -> Option<String
     {
         return Some(forced);
     }
-    for cand in ["satty", "swappy", "gimp", "krita"] {
+    for cand in ["swappy", "gimp", "krita"] {
         if on_path(cand) {
             return Some(cand.to_string());
         }
@@ -53,8 +53,7 @@ pub fn editor_available() -> bool {
     pick_editor().is_some()
 }
 
-/// Launch the named editor on `input`. swappy/satty support a
-/// `--output-filename` style switch and exit when the user saves;
+/// Launch the named editor on `input`. Swappy exits when the user saves;
 /// for those we wait synchronously and return whether the editor
 /// actually wrote `output`. gimp/krita are fire-and-forget (the
 /// user owns their own save dialog) so we spawn detached and
@@ -67,21 +66,6 @@ pub fn editor_available() -> bool {
 /// capture in that case.
 pub fn launch_editor_blocking(input: &Path, output: &Path, editor: &str) -> Result<bool> {
     match editor {
-        "satty" => {
-            let status = Command::new("satty")
-                .arg("--filename")
-                .arg(input)
-                .arg("--output-filename")
-                .arg(output)
-                .status()
-                .map_err(|e| ScreenshotError::CaptureFailed(format!("spawn satty: {e}")))?;
-            if !status.success() {
-                return Err(ScreenshotError::CaptureFailed(format!(
-                    "satty exited with status {status}"
-                )));
-            }
-            Ok(output.exists() && output.metadata().map(|m| m.len()).unwrap_or(0) > 0)
-        }
         "swappy" => {
             let status = Command::new("swappy")
                 .arg("-f")

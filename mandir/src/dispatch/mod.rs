@@ -391,7 +391,7 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         // All screenshot actions delegate to the `mscreenshot`
         // companion binary (a workspace sibling of `mctl` and
         // `mrandr`). It orchestrates grim / slurp /
-        // wl-copy + an optional editor (swappy / satty).
+        // wl-copy + an optional swappy editor.
         //
         //   screenshot              → focused output → editor → file
         //   screenshot-screen       → alias of `screenshot`
@@ -399,7 +399,7 @@ pub fn dispatch_action(state: &mut MandirState, action: &str, arg: &Arg) -> Disp
         //   screenshot-region       → drag-region → save (no edit)
         //
         // Required runtime tools (PKGBUILD `depends`): grim, slurp,
-        // wl-clipboard. Optional editor: swappy / satty (optdep).
+        // wl-clipboard. Optional editor: swappy (optdep).
         "screenshot" | "screenshot-screen" | "screenshot_screen" => {
             let mode = match arg.v.as_deref() {
                 Some("window") => "window",

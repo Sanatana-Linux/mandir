@@ -16,7 +16,7 @@
 //! Default delivery is file + clipboard. `--copy` = clipboard only,
 //! `--save` = file only, `--edit` = editor → save (no clipboard),
 //! `--pin` = float the capture on screen (always on top, nothing saved).
-//! A positional editor name (`mshellctl screenshot region satty`) forces
+//! A positional editor name (`mshellctl screenshot region swappy`) forces
 //! that annotation tool and implies `--edit`.
 
 use crate::bus::shell;
@@ -70,7 +70,7 @@ pub struct Capture {
     /// Save to file only (no clipboard, no editor).
     #[arg(long)]
     save: bool,
-    /// Open the editor (satty / swappy) → save.
+    /// Open the editor (swappy) → save.
     #[arg(long)]
     edit: bool,
     /// Pin the capture on screen: a floating, always-on-top image (drag
@@ -80,9 +80,9 @@ pub struct Capture {
     /// Wait N seconds before capturing (catch menus / tooltips).
     #[arg(long, short = 'd')]
     delay: Option<u32>,
-    /// Force a specific annotation editor (satty | swappy | gimp |
+    /// Force a specific annotation editor (swappy | gimp |
     /// krita). Implies `--edit`. Omit to use the default chain
-    /// (`SCREENSHOT_EDITOR` env, then satty → swappy → gimp → krita).
+    /// (`SCREENSHOT_EDITOR` env, then swappy → gimp → krita).
     #[arg(value_name = "EDITOR")]
     editor: Option<String>,
 }
