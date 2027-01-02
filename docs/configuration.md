@@ -230,8 +230,8 @@ gap, reserved inside the layout allocation.
 | --- | --- | --- |
 | `group_bar_height` | `0` | tab-strip height in px; `0` hides it (groups still work by keybind) |
 | `group_bar_gap` | `4` | px gap between tab chips |
-| `group_active_color` | `0x2c2c2c99` | active member's chip fill |
-| `group_inactive_color` | `0x00000000` | inactive members' chip fill |
+| `group_active_color` | `0x2c2c2cff` | active member's opaque chip fill |
+| `group_inactive_color` | `0x1c1c1cff` | inactive members' opaque chip fill |
 
 Scrolling the chips is not wired; use clicking or `changegroupactive`.
 

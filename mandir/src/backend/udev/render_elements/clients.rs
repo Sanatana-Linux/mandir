@@ -635,9 +635,26 @@ pub(super) fn push_client_elements(
         .enumerate()
         .map(|(idx, c)| (&c.window, (idx, c)))
         .collect();
+    let output_monitor = state
+        .monitors
+        .iter()
+        .position(|monitor| monitor.output == *output);
 
     for window in state.space.elements_for_output(output).rev() {
         if only_window.is_some_and(|only| only != window) {
+            continue;
+        }
+        // Scroller deliberately keeps unfocused columns at their global
+        // strip coordinates. Do not let those off-screen columns bleed onto
+        // a physically adjacent output: their owner monitor is the only
+        // output on which Scroller clients may render.
+        if let (Some(output_monitor), Some((_, client))) =
+            (output_monitor, client_by_window.get(&window).copied())
+            && client.monitor != output_monitor
+            && state.monitors.get(client.monitor).is_some_and(|monitor| {
+                monitor.current_layout() == crate::layout::LayoutId::Scroller
+            })
+        {
             continue;
         }
         let Some(location) = state.space.element_location(window) else {

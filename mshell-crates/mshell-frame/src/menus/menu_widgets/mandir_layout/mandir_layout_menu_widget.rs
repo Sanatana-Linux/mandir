@@ -416,8 +416,8 @@ fn ordered_layouts(layouts: &[String], circle: &[String]) -> Vec<(String, usize)
 fn default_layout_names() -> Vec<String> {
     [
         "mstab",
-        "mstab_inverse",
         "scroller",
+        "mstab_inverse",
         "mstab_top",
         "mstab_bottom",
         "tile",

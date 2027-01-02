@@ -1477,8 +1477,8 @@ impl Default for Config {
             // active matugen theme out of the box.
             group_bar_height: 0,
             group_bar_gap: 4,
-            group_active_color: Rgba([44.0 / 255.0, 44.0 / 255.0, 44.0 / 255.0, 0.6]),
-            group_inactive_color: Rgba([0.0; 4]),
+            group_active_color: Rgba([44.0 / 255.0, 44.0 / 255.0, 44.0 / 255.0, 1.0]),
+            group_inactive_color: Rgba([28.0 / 255.0, 28.0 / 255.0, 28.0 / 255.0, 1.0]),
 
             // Per-window titlebar: on by default (32 px). It replaces the
             // top bar's active-window pill + window-controls widgets as the

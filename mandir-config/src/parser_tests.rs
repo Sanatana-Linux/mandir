@@ -198,11 +198,11 @@ fn empty_config_uses_the_project_mstab_layout_default() {
     );
     assert_eq!(
         cfg.circle_layouts.get(1).map(String::as_str),
-        Some("mstab_inverse")
+        Some("scroller")
     );
     assert_eq!(
         cfg.circle_layouts.get(2).map(String::as_str),
-        Some("scroller")
+        Some("mstab_inverse")
     );
     assert_eq!(cfg.circle_layouts.len(), 68);
 }

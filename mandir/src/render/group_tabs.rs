@@ -35,12 +35,14 @@ pub fn strip_slot(mut slot: Rect, window_gap: i32) -> Rect {
 /// Solid Glass taskbar state washes: selected, hovered, both, or neither.
 /// Explicit group colours remain the selected/resting fills.
 pub fn chip_color(active: bool, hovered: bool, selected: [f32; 4], rest: [f32; 4]) -> [f32; 4] {
-    match (active, hovered) {
-        (true, true) => [28.0 / 255.0, 28.0 / 255.0, 28.0 / 255.0, 0.55],
-        (false, true) => [12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 0.50],
+    let mut color = match (active, hovered) {
+        (true, true) => [28.0 / 255.0, 28.0 / 255.0, 28.0 / 255.0, 1.0],
+        (false, true) => [12.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0, 1.0],
         (true, false) => selected,
         (false, false) => rest,
-    }
+    };
+    color[3] = 1.0;
+    color
 }
 
 /// Lay out the tab chips for a group occupying `slot` (the active
@@ -222,12 +224,24 @@ mod tests {
     }
 
     #[test]
-    fn hover_states_do_not_use_the_accent_colour() {
+    fn all_tab_chips_are_opaque_and_hover_does_not_use_the_accent_colour() {
         let selected = [0.17, 0.17, 0.17, 0.6];
         let rest = [0.0; 4];
-        assert_eq!(chip_color(true, false, selected, rest), selected);
-        assert_eq!(chip_color(false, false, selected, rest), rest);
+        assert_eq!(
+            chip_color(true, false, selected, rest),
+            [0.17, 0.17, 0.17, 1.0]
+        );
+        assert_eq!(
+            chip_color(false, false, selected, rest),
+            [0.0, 0.0, 0.0, 1.0]
+        );
         assert_ne!(chip_color(true, true, selected, rest), selected);
         assert_ne!(chip_color(false, true, selected, rest), rest);
+        for color in [
+            chip_color(true, true, selected, rest),
+            chip_color(false, true, selected, rest),
+        ] {
+            assert_eq!(color[3], 1.0);
+        }
     }
 }
