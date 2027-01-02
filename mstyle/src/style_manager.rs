@@ -15,7 +15,6 @@ use mshell_theme::json_struct::{Font, MShell, Sizing, ThemePalette};
 use mshell_theme::static_theme_mapping::static_theme;
 use reactive_graph::effect::Effect;
 use reactive_graph::prelude::{Get, GetUntracked};
-use reactive_graph::traits::ReadUntracked;
 use relm4::gtk::{CssProvider, STYLE_PROVIDER_PRIORITY_USER, gdk};
 use relm4::{Component, ComponentParts, ComponentSender, gtk};
 use std::path::{Path, PathBuf};
