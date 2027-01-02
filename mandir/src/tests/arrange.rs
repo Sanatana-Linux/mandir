@@ -25,7 +25,14 @@ use crate::state::FocusTarget;
 /// Two mapped clients on one 1080p output. Returns the fixture and the two
 /// windows' stable `MandirClient::id`s (clients land at state indices 0, 1).
 fn two_clients() -> (Fixture, [u64; 2]) {
+    two_clients_with_keyboard(false)
+}
+
+fn two_clients_with_keyboard(add_keyboard: bool) -> (Fixture, [u64; 2]) {
     let mut fx = Fixture::with_config(Config::default());
+    if add_keyboard {
+        fx.add_keyboard();
+    }
     fx.add_output("DP-1", (1920, 1080));
     for (app, title) in [("kitty", "one"), ("kitty", "two")] {
         let id = fx.add_client();
@@ -216,7 +223,7 @@ fn deck_raises_the_focused_stack_card_to_the_front() {
 
 #[test]
 fn raise_focused_window_changes_order_without_changing_workspace_membership() {
-    let (mut fx, _) = two_clients();
+    let (mut fx, _) = two_clients_with_keyboard(true);
     let raised = fx.server.state.clients[0].window.clone();
     let other = fx.server.state.clients[1].window.clone();
     fx.server
