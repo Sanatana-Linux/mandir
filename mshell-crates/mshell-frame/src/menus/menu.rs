@@ -876,27 +876,11 @@ impl Component for MenuModel {
                             .ok();
                     }
                     if let Some(controller) =
-                        controller.downcast_ref::<Controller<IpMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(IpMenuWidgetInput::ParentRevealChanged(visible))
-                            .ok();
-                    }
-                    if let Some(controller) =
                         controller.downcast_ref::<Controller<VpnIndicatorMenuWidgetModel>>()
                     {
                         controller
                             .sender()
                             .send(VpnIndicatorMenuWidgetInput::ParentRevealChanged(visible))
-                            .ok();
-                    }
-                    if let Some(controller) =
-                        controller.downcast_ref::<Controller<DnsMenuWidgetModel>>()
-                    {
-                        controller
-                            .sender()
-                            .send(DnsMenuWidgetInput::ParentRevealChanged(visible))
                             .ok();
                     }
                     if let Some(controller) =

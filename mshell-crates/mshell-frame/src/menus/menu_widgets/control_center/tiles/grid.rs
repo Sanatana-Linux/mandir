@@ -74,6 +74,7 @@ impl ControlCenterTilesWidgets {
         if live {
             internal_keyboard::wire(&slots[TileId::InternalKeyboard as usize].tile);
         }
+        Self { slots }
     }
 
     fn slot(&self, id: TileId) -> &TileSlot {

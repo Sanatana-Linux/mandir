@@ -308,10 +308,6 @@ impl Component for DashboardModel {
         stack.set_transition_type(gtk::StackTransitionType::Crossfade);
         stack.set_transition_duration(TAB_TRANSITION_MS);
 
-        let open = {
-            let s = sender.clone();
-            move |id: MenuId| s.input(DashboardInput::OpenMenu(id))
-        };
         let (mut today, mut tools) = (None, None);
         if live {
             mshell_utils::weather::spawn_weather_watcher(&sender, || {

@@ -372,7 +372,7 @@ impl Frame {
         }
 
         // Tell every built menu whether it is the one now revealed. The
-        // lazy-poll menus (network/IP/DNS/UFW/podman/…) start their refresh
+        // lazy-poll menus (network/UFW/podman/…) start their refresh
         // I/O only on `RevealChanged(true)`, so the just-opened one must be in
         // this set; the rest get `false` to idle. A never-opened menu isn't
         // built (and wasn't revealed), so skipping it is correct.
@@ -384,9 +384,7 @@ impl Frame {
             APP_LAUNCHER_MENU,
             WALLPAPER_MENU,
             SESSION_MENU,
-            NIP_MENU,
             NVPN_INDICATOR_MENU,
-            NDNS_MENU,
             NUFW_MENU,
             NPODMAN_MENU,
             NNETWORK_MENU,
@@ -421,7 +419,7 @@ impl Frame {
         // Idle every menu that was ever opened (built). The list is
         // the same one the eager fields drove before — clock/clipboard/
         // notification/screenshot/app-launcher/wallpaper plus the
-        // lazy-poll menus (ip/vpn-indicator/dns/ai/ufw/podman/
+        // lazy-poll menus (vpn-indicator/ufw/podman/
         // network) that must stop their refresh I/O on close. An
         // unbuilt (never-opened) menu was never revealed, so skipping
         // it is a no-op.
@@ -432,9 +430,7 @@ impl Frame {
             SCREENSHOT_MENU,
             APP_LAUNCHER_MENU,
             WALLPAPER_MENU,
-            NIP_MENU,
             NVPN_INDICATOR_MENU,
-            NDNS_MENU,
             NUFW_MENU,
             NPODMAN_MENU,
             NNETWORK_MENU,
