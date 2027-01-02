@@ -519,7 +519,7 @@ mod tests {
                 "workspace-pill",
                 "workspace-active",
                 "workspace-has-windows",
-                "workspace-accent-primary"
+                "tag-accent-primary"
             ]
         );
         assert_eq!(
@@ -527,7 +527,7 @@ mod tests {
             [
                 "workspace-pill",
                 "workspace-has-windows",
-                "workspace-accent-primary"
+                "tag-accent-primary"
             ]
         );
         assert_eq!(
@@ -540,7 +540,7 @@ mod tests {
                 "workspace-pill",
                 "workspace-urgent",
                 "workspace-has-windows",
-                "workspace-accent-error"
+                "tag-accent-error"
             ]
         );
         for state in [
@@ -570,12 +570,10 @@ mod tests {
         assert_eq!(tag_label(&cfg, TagState::Urgent, 1), "🌟");
         assert_eq!(tag_label(&cfg, TagState::Occupied, 1), "🌗");
         assert_eq!(tag_label(&cfg, TagState::Empty, 7), "7", "blank = number");
-        assert!(!uses_font_awesome_number(&cfg, TagState::Empty, 1));
-        assert!(
-            tag_classes(&cfg, TagState::Occupied, 1, false).contains(&"workspace-accent-tertiary")
-        );
+        assert!(uses_font_awesome_number(&cfg, TagState::Empty, 1));
+        assert!(tag_classes(&cfg, TagState::Occupied, 1, false).contains(&"tag-accent-tertiary"));
         let focused = tag_classes(&cfg, TagState::Focused, 1, true);
-        assert!(focused.contains(&"workspace-accent-secondary"));
+        assert!(focused.contains(&"tag-accent-secondary"));
         assert!(focused.contains(&"workspace-minimap"));
     }
 
