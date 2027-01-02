@@ -1,7 +1,8 @@
 //! Per-workspace pill button for the bar's workspace switcher row.
 //!
-//! Each pill is a `gtk::Button` showing the workspace's 1-indexed number
-//! ("1".."9"), the configured glyph for its state
+//! Each pill is a `gtk::Button` showing a Font Awesome number icon for
+//! workspaces 1–5 (or the 1-indexed number for other workspaces), the
+//! configured glyph for its state
 //! (`bars.widgets.workspace_switcher.glyph_*`), or — with `minimap` on and windows
 //! on the workspace — a tiny proportional map of those windows. The workspace is in
 //! exactly one [`TagState`] (focused > urgent > occupied > empty), carried
@@ -84,6 +85,15 @@ pub(crate) fn tag_label(cfg: &WorkspaceSwitcherConfig, state: TagState, id: i64)
     } else {
         glyph.to_string()
     }
+}
+
+/// Use Font Awesome's solid number glyphs for default labels on workspaces 1–5.
+pub(crate) fn uses_font_awesome_number(
+    cfg: &WorkspaceSwitcherConfig,
+    state: TagState,
+    id: i64,
+) -> bool {
+    (1..=5).contains(&id) && tag_label(cfg, state, id) == id.to_string()
 }
 
 /// Compose the CSS class list for the pill button. Each `Vec` slot is
@@ -193,6 +203,14 @@ impl WorkspacePillModel {
         tag_label(&self.cfg, self.state(), self.id)
     }
 
+    fn label_classes(&self) -> Vec<&'static str> {
+        if uses_font_awesome_number(&self.cfg, self.state(), self.id) {
+            vec!["workspace-pill-label", "workspace-pill-fa-number"]
+        } else {
+            vec!["workspace-pill-label"]
+        }
+    }
+
     fn classes(&self) -> Vec<&'static str> {
         tag_classes(
             &self.cfg,
@@ -271,7 +289,8 @@ impl Component for WorkspacePillModel {
                     set_valign: gtk::Align::Center,
 
                     gtk::Label {
-                        add_css_class: "workspace-pill-label",
+                        #[watch]
+                        set_css_classes: &model.label_classes(),
                         set_halign: gtk::Align::Center,
                         set_valign: gtk::Align::Center,
                         #[watch]
@@ -531,7 +550,9 @@ mod tests {
             TagState::Empty,
         ] {
             assert_eq!(tag_label(&cfg, state, 4), "4");
+            assert!(uses_font_awesome_number(&cfg, state, 4));
         }
+        assert!(!uses_font_awesome_number(&cfg, TagState::Empty, 6));
     }
 
     #[test]
@@ -549,6 +570,7 @@ mod tests {
         assert_eq!(tag_label(&cfg, TagState::Urgent, 1), "🌟");
         assert_eq!(tag_label(&cfg, TagState::Occupied, 1), "🌗");
         assert_eq!(tag_label(&cfg, TagState::Empty, 7), "7", "blank = number");
+        assert!(!uses_font_awesome_number(&cfg, TagState::Empty, 1));
         assert!(
             tag_classes(&cfg, TagState::Occupied, 1, false).contains(&"workspace-accent-tertiary")
         );

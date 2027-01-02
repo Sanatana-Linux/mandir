@@ -68,13 +68,21 @@
 
 // ── Digit ───────────────────────────────────────────────────
 .workspace-pill-label {
-  font-size: 1.6em;
+  font-size: 1.2em;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--on-surface);
   opacity: 0.4;               // dim until occupied or active
   transition: opacity var(--motion-medium) var(--ease-standard),
               color var(--motion-medium) var(--ease-standard);
+}
+
+// Font Awesome 6 Free exposes the solid number icons 1–5 as these Unicode
+// glyphs. Keep configured state glyphs in their normal font; only default
+// workspace-number labels receive the icon font.
+.workspace-pill-fa-number {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
 }
 
 // ── State colours ───────────────────────────────────────────
