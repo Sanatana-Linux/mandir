@@ -27,7 +27,6 @@
 //! `tiles/tile_probes.rs` reads the live system state.
 
 mod custom;
-#[cfg(test)]
 mod grid;
 mod pollers;
 #[cfg(test)]
