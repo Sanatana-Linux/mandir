@@ -192,6 +192,7 @@ fn render(root: &gtk::Box, model: &WorkspacePillWindowsModel) {
     let filter_strength = icons().filter_strength().get_untracked().get();
     let monochrome_strength = icons().monochrome_strength().get_untracked().get();
     let contrast_strength = icons().contrast_strength().get_untracked().get();
+    let bar_type = model.bar_type;
     for w in &model.windows {
         let image = gtk::Image::new();
         image.add_css_class("workspace-pill-window-icon");
@@ -246,7 +247,7 @@ fn render(root: &gtk::Box, model: &WorkspacePillWindowsModel) {
                 &root,
                 &client.class.get(),
                 &client.address.get(),
-                model.bar_type,
+                bar_type,
                 None,
             );
         });
