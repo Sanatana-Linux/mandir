@@ -248,8 +248,9 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             label: "Screenshot",
             icon: "camera-photo-symbolic",
         },
-        // UFW Firewall = the pill's rule count + the menu geometry.
-        WidgetEntry::Composite {
+        // The UFW menu remains configurable even though its bar pill is gone.
+        WidgetEntry::Menu {
+            kind: MenuKind::Ufw,
             stack_name: "ufw",
             label: "UFW Firewall",
             icon: "firewall-symbolic",
