@@ -8,10 +8,6 @@ general:
 theme:
   icons:
     app_icon_theme: kora
-  apps:
-    helium:
-      enabled: true
-      target_mode: all
   attributes:
     font:
       primary: Maple Mono NF
@@ -118,4 +114,4 @@ control_center:
   - mic_denoise
 toasts:
   position: TopLeft
-config_version: 5
+config_version: 7
