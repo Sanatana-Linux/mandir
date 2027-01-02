@@ -241,13 +241,14 @@ The scroller is the most option-heavy layout, so it has its own block:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `scroller_default_proportion` | `0.800` | column width ratio for new windows when ≥2 columns are visible |
-| `scroller_default_proportion_single` | `0.800` | width when only one column shows |
+| `scroller_structs` | `24` | internal ring-buffer capacity |
+| `scroller_default_proportion` | `0.900` | column width ratio for new windows when ≥2 columns are visible |
+| `scroller_default_proportion_single` | `0.900` | width when only one column shows |
 | `scroller_ignore_proportion_single` | `0` | ignore the `*_single` value above |
 | `scroller_focus_center` | `1` | auto-centre the focused column |
 | `scroller_prefer_center` | `1` | open new columns near the focused one rather than at the end |
 | `scroller_prefer_overspread` | `0` | let columns exceed the monitor width |
-| `edge_scroller_pointer_focus` | `1` | moving the pointer to the edge scrolls and re-focuses |
+| `edge_scroller_pointer_focus` | `0` | moving the pointer to the edge scrolls and re-focuses |
 | `scroller_proportion_preset` | `1.000, 0.800, 0.618, 0.500` | the list `switch_proportion_preset` cycles through (Φ = 0.618) |
 
 ```ini

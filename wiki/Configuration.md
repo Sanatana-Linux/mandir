@@ -85,13 +85,14 @@ bind = super+shift, g, incgaps,    +4
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `scroller_default_proportion` | `0.800` | column width when ≥2 columns are visible |
-| `scroller_default_proportion_single` | `0.800` | width when one column shows |
+| `scroller_structs` | `24` | internal ring-buffer capacity |
+| `scroller_default_proportion` | `0.900` | column width when ≥2 columns are visible |
+| `scroller_default_proportion_single` | `0.900` | width when one column shows |
 | `scroller_ignore_proportion_single` | `0` | ignore the `*_single` value |
 | `scroller_focus_center` | `1` | auto-centre the focused column |
 | `scroller_prefer_center` | `1` | open new columns near the focused one |
 | `scroller_prefer_overspread` | `0` | let columns exceed the monitor width |
-| `edge_scroller_pointer_focus` | `1` | edge pointer scrolls + re-focuses |
+| `edge_scroller_pointer_focus` | `0` | edge pointer scrolls + re-focuses |
 | `scroller_proportion_preset` | `1.000, 0.800, 0.618, 0.500` | `switch_proportion_preset` cycle (Φ = 0.618) |
 
 ```ini
