@@ -15,8 +15,6 @@ use mshell_session::session_lock::{lock_session, session_locked};
 use mshell_settings::{close_settings, open_settings};
 use mshell_sounds::play_audio_volume_change;
 use mshell_utils::session::SessionAction;
-use reactive_graph::effect::Effect;
-use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk::glib;
 use relm4::{ComponentSender, gtk};
 use std::path::PathBuf;

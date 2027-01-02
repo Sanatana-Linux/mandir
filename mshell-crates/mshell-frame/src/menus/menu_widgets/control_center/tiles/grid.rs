@@ -3,13 +3,13 @@
 //! [`TILES`](super::registry::TILES), plus the grid layout and the
 //! edit-mode visibility rules.
 
-use super::registry::{PrimaryClick, TILES, TileId, TileSpec, ordered_tile_ids};
+use super::registry::{PrimaryClick, TILES, TileId, ordered_tile_ids};
 use super::{ControlCenterTilesInput, ControlCenterTilesModel, ControlCenterTilesOutput};
 use crate::menus::menu_widgets::control_center::tile::{TileWidget, build_expand_tile, build_tile};
 use relm4::ComponentSender;
 use relm4::gtk;
 use relm4::gtk::prelude::{
-    BoxExt, ButtonExt, Cast, CheckButtonExt, GestureExt, GestureSingleExt, GridExt, WidgetExt,
+    ButtonExt, Cast, CheckButtonExt, GestureExt, GestureSingleExt, GridExt, WidgetExt,
 };
 use std::collections::HashSet;
 

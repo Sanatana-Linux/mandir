@@ -1,5 +1,4 @@
 use mshell_services::{battery_service, line_power_service, power_profile_service};
-use reactive_graph::traits::Get;
 use wayle_battery::types::DeviceState;
 use wayle_power_profiles::types::profile::PowerProfile;
 

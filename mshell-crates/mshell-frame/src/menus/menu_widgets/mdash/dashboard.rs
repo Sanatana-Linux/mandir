@@ -427,10 +427,10 @@ impl Component for DashboardModel {
             DashboardInput::Tick => {
                 self.ticks = self.ticks.wrapping_add(1);
                 self.refresh_header();
-                if self.current_tab() == DashboardTab::Today {
-                    if let Some(today) = &self.today {
-                        today.calendar.follow_today(self.now().date());
-                    }
+                if self.current_tab() == DashboardTab::Today
+                    && let Some(today) = &self.today
+                {
+                    today.calendar.follow_today(self.now().date());
                 }
                 if self.ticks.is_multiple_of(5) {
                     self.refresh_strip();

@@ -53,10 +53,6 @@ pub(crate) struct Published {
 static CHANGES: LazyLock<watch::Sender<Published>> =
     LazyLock::new(|| watch::channel(Published::default()).0);
 
-pub(crate) fn changes() -> watch::Receiver<Published> {
-    CHANGES.subscribe()
-}
-
 fn notify_changed() {
     let (enabled, deadline, on_break) = SERVICE.with(|s| match s.borrow().as_ref() {
         Some(svc) => (
@@ -76,6 +72,7 @@ fn notify_changed() {
 
 /// How long until a readout of `deadline` in whole `unit`s (rounded up)
 /// next changes; `None` when nothing runs.
+#[cfg(test)]
 pub(crate) fn next_readout_change(
     deadline: Option<Instant>,
     now: Instant,

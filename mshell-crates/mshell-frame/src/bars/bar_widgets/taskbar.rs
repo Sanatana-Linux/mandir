@@ -29,7 +29,6 @@ use mshell_utils::app_icon::app_icon::{set_icon, set_terminal_icon};
 use mshell_utils::app_info::find_app_info;
 use mshell_utils::strings::truncate_string;
 use reactive_graph::traits::GetUntracked;
-use reactive_graph::traits::ReadUntracked;
 use relm4::gtk::gio;
 use relm4::{Component, ComponentParts, ComponentSender, gtk, gtk::prelude::*};
 
