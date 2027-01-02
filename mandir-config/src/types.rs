@@ -1523,7 +1523,7 @@ impl Default for Config {
             touch_edge_size_bottom: 50.0,
 
             sloppyfocus: true,
-            sloppyfocus_arrange: false,
+            sloppyfocus_arrange: true,
             swallow_focus_click: false,
             warpcursor: true,
             drag_corner: 3,
@@ -1536,7 +1536,7 @@ impl Default for Config {
             idleinhibit_ignore_visible: false,
             idle_inhibit_when_fullscreen: false,
             log_level: 0,
-            syncobj_enable: false,
+            syncobj_enable: true,
             dmabuf_ccs: false,
             drag_tile_refresh_interval: 0.0,
             drag_floating_refresh_interval: 0.0,
