@@ -28,7 +28,6 @@
 
 mod custom;
 #[cfg(test)]
-pub(crate) mod fixture;
 mod grid;
 mod pollers;
 #[cfg(test)]
@@ -45,11 +44,9 @@ use mshell_common::scoped_effects::EffectScope;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{ConfigStoreFields, ControlCenterConfigStoreFields};
 use mshell_idle::inhibitor::IdleInhibitor;
-use mshell_services::{
-    bluetooth_service, network_service, notification_service, power_profile_service,
-};
+use mshell_services::{bluetooth_service, notification_service, power_profile_service};
 use mshell_utils::denoise::{self, DenoiseStatus};
-use mshell_utils::hotspot::{self, HotspotStatus};
+use mshell_utils::hotspot::HotspotStatus;
 use mshell_utils::picker::spawn_color_picker;
 use reactive_graph::prelude::{Get, GetUntracked};
 use relm4::gtk;
