@@ -1016,12 +1016,12 @@ pub const ACTIONS: &[Action] = &[
         aliases: &["screenshot-screen", "screenshot_screen"],
         args: "[window]",
         group: Group::System,
-        summary: "Capture the focused output → editor → file.",
+        summary: "Capture the focused output → optional swappy editor → file.",
         detail: "Spawns `mscreenshot screen` (or `window` when arg is \
                  `window`). Saves under $SCREENSHOT_SAVE_DIR or \
                  $XDG_PICTURES_DIR/Screenshots as screenshot_TIMESTAMP.png. \
-                 If swappy is installed, the saved file opens for \
-                 quick edits before being committed.",
+                  If swappy is installed, the capture opens for quick \
+                  edits before it is saved.",
     },
     Action {
         name: "screenshot-window",
