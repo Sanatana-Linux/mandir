@@ -318,7 +318,7 @@ impl Component for CpuDashboardMenuWidgetModel {
                     sender.input(CpuDashboardMenuWidgetInput::TabChanged(name));
                 },
 
-                add_titled[Some("overview"), "Overview"] = #[name = "overview_page"] gtk::Box {
+                add_titled[Some("overview"), "Overview"] = gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
                     set_spacing: 14,
                     // CPU identity — model + core/thread count.
@@ -669,7 +669,13 @@ impl Component for CpuDashboardMenuWidgetModel {
 
         widgets.extras_box.append(model.gpu.widget());
         widgets.extras_box.append(model.fan.widget());
-        widgets.overview_page.append(model.system_status.widget());
+        if let Some(overview_page) = widgets
+            .stack
+            .child_by_name("overview")
+            .and_then(|page| page.downcast::<gtk::Box>().ok())
+        {
+            overview_page.append(model.system_status.widget());
+        }
 
         // Sparkline: a filled area + line of the CPU history. The
         // DrawingArea's CSS `color` (var(--primary)) is read at paint
