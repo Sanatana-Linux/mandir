@@ -96,7 +96,6 @@ mod system_tray_settings;
 mod tag_layout_settings;
 mod tag_rules_settings;
 mod theme_bundle_settings;
-mod theme_files;
 mod theme_settings;
 /// Theme palette preview shared with the frame's theme picker.
 pub mod theme_swatch;

@@ -126,9 +126,6 @@ pub(crate) enum DisplayProfile {
     ExternalOnly,
     /// Every output on, side by side.
     Extend,
-    /// Every output on + mandir's native mirror showing the laptop panel on
-    /// the first external monitor (`mirror_output`).
-    Mirror,
 }
 
 #[derive(Debug, Default)]
@@ -822,22 +819,6 @@ fn profile_plan(
                 .collect(),
             "profile: extend",
         ),
-        DisplayProfile::Mirror => {
-            let (Some(ext), Some(int)) = (external.first(), internal.first()) else {
-                return Err("Mirror needs both a laptop screen and an external monitor");
-            };
-            (
-                stop()
-                    .chain(outputs.iter().map(|o| enable(&o.connector)))
-                    .chain(std::iter::once(vec![
-                        "mirror_output".to_string(),
-                        int.clone(),
-                        ext.clone(),
-                    ]))
-                    .collect(),
-                "profile: mirror",
-            )
-        }
     })
 }
 
@@ -1541,28 +1522,6 @@ mod tests {
             ["stop_mirror", "enable_output eDP-1", "enable_output DP-1"]
         );
         assert_eq!(label, "profile: extend");
-        // Mirror is mandir's own: the laptop panel shown on the external one.
-        let (plan, _) = profile_plan(DisplayProfile::Mirror, &outs).unwrap();
-        assert_eq!(
-            cmds(&plan),
-            [
-                "stop_mirror",
-                "enable_output eDP-1",
-                "enable_output DP-1",
-                "mirror_output eDP-1 DP-1"
-            ]
-        );
-    }
-
-    #[test]
-    fn mirror_needs_both_kinds_of_output() {
-        let laptop = [out("eDP-1", 0, 0, 1920, 1080)];
-        assert!(profile_plan(DisplayProfile::Mirror, &laptop).is_err());
-        let desktop = [
-            out("DP-1", 0, 0, 2560, 1440),
-            out("DP-2", 2560, 0, 2560, 1440),
-        ];
-        assert!(profile_plan(DisplayProfile::Mirror, &desktop).is_err());
     }
 
     #[test]
