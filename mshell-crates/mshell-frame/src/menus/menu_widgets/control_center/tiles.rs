@@ -134,15 +134,11 @@ pub(crate) enum ControlCenterTilesInput {
 
     // Tile clicks — toggles
     ClickKeepAwake,
-    ClickDnd,
     ClickDarkMode,
     ClickColorPicker,
-    ClickAirplaneMode,
     /// Secondary-click quick toggles on the expandable tiles (left-click
     /// opens the detail page, right-click flips the state).
     ToggleBluetooth,
-    /// Hotspot tile click → start or stop the access point.
-    ToggleHotspot,
     /// Noise-suppression tile click → RNNoise virtual source on/off.
     ToggleDenoise,
     /// Custom tile click → run its command.
@@ -161,9 +157,6 @@ pub(crate) enum ControlCenterTilesInput {
     /// all grid children in the new order / column spans. Also fires on
     /// visibility changes so hidden gaps are eliminated in normal mode.
     RebuildGrid(Vec<String>, Vec<String>),
-    /// Render fixture: replace the live state with canned values.
-    #[cfg(test)]
-    Fixture(Box<fixture::TilesFixture>),
 }
 
 #[derive(Debug)]
@@ -369,13 +362,6 @@ impl Component for ControlCenterTilesModel {
                 });
             }
 
-            ControlCenterTilesInput::ClickDnd => {
-                if let Some(service) = notification_service() {
-                    let current = service.dnd.get();
-                    service.set_dnd(!current);
-                }
-            }
-
             ControlCenterTilesInput::ClickDarkMode => {
                 self.dark = !self.dark;
                 #[allow(deprecated)]
@@ -386,16 +372,6 @@ impl Component for ControlCenterTilesModel {
 
             ControlCenterTilesInput::ClickColorPicker => {
                 spawn_color_picker(300);
-            }
-
-            ControlCenterTilesInput::ClickAirplaneMode => {
-                // Airplane mode = disable Wi-Fi (toggle wifi enabled state)
-                if let Some(wifi) = network_service().and_then(|n| n.wifi.get()) {
-                    let new_enabled = !wifi.enabled.get();
-                    tokio::spawn(async move {
-                        let _ = wifi.set_enabled(new_enabled).await;
-                    });
-                }
             }
 
             ControlCenterTilesInput::ToggleBluetooth => {
@@ -412,21 +388,6 @@ impl Component for ControlCenterTilesModel {
                         }
                     });
                 }
-            }
-
-            ControlCenterTilesInput::ToggleHotspot => {
-                if self.hotspot_busy || !self.hotspot.available {
-                    return;
-                }
-                self.hotspot_busy = true;
-                let active = self.hotspot.active.clone();
-                let wifi_iface = self.hotspot.wifi_interface.clone();
-                sender.command(move |out, _shutdown| async move {
-                    let _ = hotspot::toggle(active, wifi_iface).await;
-                    let _ = out.send(ControlCenterTilesCommandOutput::HotspotRefreshed(
-                        hotspot::probe(&hotspot::configured_interface()).await,
-                    ));
-                });
             }
 
             ControlCenterTilesInput::ToggleDenoise => {
@@ -468,8 +429,6 @@ impl Component for ControlCenterTilesModel {
                 self.wide_tiles = wide.iter().cloned().collect();
                 widgets.rebuild_grid(root, &order, &self.wide_tiles);
             }
-            #[cfg(test)]
-            ControlCenterTilesInput::Fixture(f) => f.apply(self),
         }
 
         apply_visuals(self, widgets);

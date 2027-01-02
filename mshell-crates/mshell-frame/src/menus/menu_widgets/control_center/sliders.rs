@@ -65,9 +65,6 @@ pub(crate) enum ControlCenterSlidersInput {
     /// Chevron clicked — ask the parent to open the device picker.
     OpenOutputDevices,
     OpenInputDevices,
-    /// Render fixture: (volume, mic, brightness or no backlight) fractions.
-    #[cfg(test)]
-    Fixture(f64, f64, Option<f64>),
 }
 
 #[derive(Debug)]
@@ -388,24 +385,6 @@ impl Component for ControlCenterSlidersModel {
         _root: &Self::Root,
     ) {
         match message {
-            #[cfg(test)]
-            ControlCenterSlidersInput::Fixture(out, mic, bright) => {
-                self.output_percent = out;
-                self.output_icon = "audio-volume-medium-symbolic".into();
-                self.input_percent = mic;
-                self.input_icon = "audio-input-microphone-symbolic".into();
-                self.has_backlight = bright.is_some();
-                self.brightness_fraction = bright.unwrap_or(0.0);
-                self.suppress_output_signal = true;
-                self.suppress_input_signal = true;
-                self.suppress_brightness_signal = true;
-                widgets.vol_scale.set_value(out);
-                widgets.mic_scale.set_value(mic);
-                widgets.bright_scale.set_value(self.brightness_fraction);
-                self.suppress_output_signal = false;
-                self.suppress_input_signal = false;
-                self.suppress_brightness_signal = false;
-            }
             ControlCenterSlidersInput::Refresh => {
                 // Refresh output volume.
                 self.output_device = audio_service().and_then(|a| a.default_output.get());
