@@ -1337,6 +1337,7 @@ impl BarModel {
                 WorkspaceSwitcherModel::builder()
                     .launch(WorkspaceSwitcherInit {
                         orientation,
+                        bar_type,
                         monitor: monitor.to_string(),
                     })
                     .detach(),

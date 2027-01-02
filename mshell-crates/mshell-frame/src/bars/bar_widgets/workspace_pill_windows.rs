@@ -9,6 +9,7 @@
 //! `mandir_service().active_tag_windows`, change-only, so a title edit on
 //! another tag does not rebuild the icons.
 
+use crate::bars::bar::BarType;
 use futures::StreamExt;
 use mshell_config::config_manager::config_manager;
 use mshell_config::schema::config::{
@@ -28,6 +29,7 @@ pub(crate) struct WorkspacePillWindowsModel {
     windows: Vec<TagWindow>,
     enabled: bool,
     orientation: Orientation,
+    bar_type: BarType,
     _effects: mshell_common::scoped_effects::EffectScope,
 }
 
@@ -42,6 +44,7 @@ pub(crate) enum WorkspacePillWindowsOutput {}
 
 pub(crate) struct WorkspacePillWindowsInit {
     pub(crate) orientation: Orientation,
+    pub(crate) bar_type: BarType,
     /// Connector name of the output this bar lives on; the icon row follows
     /// that output's own active workspace.
     pub(crate) monitor: String,
@@ -126,6 +129,7 @@ impl Component for WorkspacePillWindowsModel {
                 .window_icons()
                 .get_untracked(),
             orientation: params.orientation,
+            bar_type: params.bar_type,
             _effects: effects,
         };
         let widgets = view_output!();
@@ -220,6 +224,33 @@ fn render(root: &gtk::Box, model: &WorkspacePillWindowsModel) {
         button.connect_clicked(move |_| {
             mshell_mandir_client::ctl::dispatch_detached("focuswindowid", &[&id]);
         });
+        let window_id = w.id;
+        let weak_image = image.downgrade();
+        let weak_root = root.downgrade();
+        let right = gtk::GestureClick::new();
+        right.set_button(gtk::gdk::BUTTON_SECONDARY);
+        right.connect_released(move |gesture, _, _, _| {
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+            let (Some(image), Some(root)) = (weak_image.upgrade(), weak_root.upgrade()) else {
+                return;
+            };
+            let clients = mandir_service().clients.get();
+            let Some(client) = clients
+                .iter()
+                .find(|client| client.address.get().mandir_id() == Some(window_id))
+            else {
+                return;
+            };
+            super::taskbar::show_client_menu(
+                &image,
+                &root,
+                &client.class.get(),
+                &client.address.get(),
+                model.bar_type,
+                None,
+            );
+        });
+        button.add_controller(right);
         root.append(&button);
     }
 }

@@ -1,3 +1,4 @@
+use crate::bars::bar::BarType;
 use crate::bars::bar_widgets::workspace_pill::WorkspacePillModel;
 use crate::bars::bar_widgets::workspace_pill_windows::{
     WorkspacePillWindowsInit, WorkspacePillWindowsModel,
@@ -45,6 +46,7 @@ pub(crate) enum WorkspaceSwitcherOutput {}
 
 pub(crate) struct WorkspaceSwitcherInit {
     pub(crate) orientation: Orientation,
+    pub(crate) bar_type: BarType,
     /// Connector name of the output whose bar owns this tag row.
     pub(crate) monitor: String,
 }
@@ -162,6 +164,7 @@ impl Component for WorkspaceSwitcherModel {
         let tag_windows = WorkspacePillWindowsModel::builder()
             .launch(WorkspacePillWindowsInit {
                 orientation: params.orientation,
+                bar_type: params.bar_type,
                 monitor: params.monitor.clone(),
             })
             .detach();

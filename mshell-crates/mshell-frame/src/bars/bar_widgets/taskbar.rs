@@ -376,7 +376,7 @@ fn apply_client_icon(image: &gtk::Image, class: &str, is_term: bool) {
 
 /// Pop up window controls for this client, with app actions kept separate
 /// from dock pinning because the taskbar item represents a window, not an app.
-fn show_client_menu(
+pub(crate) fn show_client_menu(
     anchor: &gtk::Image,
     root: &gtk::Box,
     class: &str,
@@ -481,12 +481,27 @@ fn add_client_window_action(
         if dispatch == "minimize" {
             mshell_mandir_client::ctl::dispatch_detached(dispatch, &[&client_id]);
         } else {
-            mshell_mandir_client::ctl::dispatch_detached("focuswindowid", &[&client_id]);
-            mshell_mandir_client::ctl::dispatch_detached(dispatch, &[]);
+            dispatch_client_action(client_id.clone(), dispatch, Vec::new());
         }
     });
     action_group.add_action(&action);
     menu.append(Some(label), Some(&format!("main.{dispatch}")));
+}
+
+/// Focus and mutate one client in the same ordered IPC task. Separate
+/// `dispatch_detached` calls race on independent threads, so the mutation
+/// could run against whichever window happened to be focused already.
+pub(crate) fn dispatch_client_action(client_id: String, action: &'static str, args: Vec<String>) {
+    tokio::spawn(async move {
+        let ctl = mshell_mandir_client::ctl::dispatch_async;
+        if let Err(error) = ctl("focuswindowid".to_string(), vec![client_id]).await {
+            tracing::warn!(%error, action, "could not focus client for context action");
+            return;
+        }
+        if let Err(error) = ctl(action.to_string(), args).await {
+            tracing::warn!(%error, action, "client context action failed");
+        }
+    });
 }
 
 #[cfg(test)]

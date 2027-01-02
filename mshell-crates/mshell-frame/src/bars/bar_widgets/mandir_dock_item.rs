@@ -846,7 +846,7 @@ pub(crate) fn add_app_actions_to_menu(
 pub(crate) fn add_move_focused_client_to_menu(
     menu: &gio::Menu,
     action_group: &gio::SimpleActionGroup,
-    focused_client: &Client,
+    client: &Client,
 ) {
     let hyprland = mandir_service();
 
@@ -856,35 +856,30 @@ pub(crate) fn add_move_focused_client_to_menu(
     }
 
     let action = gio::SimpleAction::new("move-focused", Some(glib::VariantTy::INT32));
-    let hyprland_clone = hyprland.clone();
+    let Some(client_id) = client.address.get().mandir_id() else {
+        return;
+    };
     action.connect_activate(move |_, param| {
         if let Some(param) = param {
             let target_workspace_id = param.get::<i32>().unwrap() as i64;
-            let workspaces = hyprland_clone.workspaces.get();
+            let workspaces = mandir_service().workspaces.get();
             if let Some(workspace) = workspaces
                 .iter()
                 .find(|ws| ws.id.get() == target_workspace_id)
             {
                 let workspace_id = workspace.id.get();
-                let hyprland_clone = hyprland.clone();
-                tokio::spawn(async move {
-                    // mandir-native: `tag <bitmask>` moves the focused client
-                    // to the given tag. The shell's 1-indexed workspace id
-                    // maps to bit (id-1). The old `hl.dsp.window.move(...)`
-                    // string was never translated by mandir-client, so this
-                    // menu item was a silent no-op (just a warn log).
-                    let mask = 1u32 << ((workspace_id.clamp(1, 31) - 1) as u32);
-                    let command = format!("dispatch tag {mask}");
-                    if let Err(e) = hyprland_clone.dispatch(&command).await {
-                        error!(error = %e, "Failed to move window to workspace");
-                    }
-                });
+                let mask = 1u32 << ((workspace_id.clamp(1, 32) - 1) as u32);
+                super::taskbar::dispatch_client_action(
+                    client_id.to_string(),
+                    "tag",
+                    vec![mask.to_string()],
+                );
             }
         }
     });
     action_group.add_action(&action);
 
-    let current_ws_id = focused_client.workspace.get().id;
+    let current_ws_id = client.workspace.get().id;
     let mut workspace_ids: Vec<_> = workspaces.iter().map(|ws| ws.id.get()).collect();
     workspace_ids.sort();
 
@@ -901,7 +896,7 @@ pub(crate) fn add_move_focused_client_to_menu(
         submenu.append_item(&item);
     }
 
-    let menu_item = gio::MenuItem::new(Some("Move focused"), None);
+    let menu_item = gio::MenuItem::new(Some("Move window to"), None);
     menu_item.set_submenu(Some(&submenu));
     menu.append_item(&menu_item);
 }
@@ -909,22 +904,19 @@ pub(crate) fn add_move_focused_client_to_menu(
 pub(crate) fn add_close_focused_to_menu(
     menu: &gio::Menu,
     action_group: &gio::SimpleActionGroup,
-    focused_client: &Client,
+    client: &Client,
 ) {
     let action = gio::SimpleAction::new("close-focused", None);
-    let focused_client_address = focused_client.address.get();
+    let client_id = client.address.get().mandir_id().map(|id| id.to_string());
     action.connect_activate(move |_, _| {
-        let address = focused_client_address.clone();
-        tokio::spawn(async move {
-            let hyprland = mandir_service();
-            let command = format!("closewindow address:0x{}", address);
-            if let Err(e) = hyprland.dispatch(&command).await {
-                error!(error = %e, "Failed to switch workspace");
-            }
-        });
+        if let Some(client_id) = &client_id {
+            super::taskbar::dispatch_client_action(client_id.clone(), "killclient", Vec::new());
+        } else {
+            tracing::warn!("cannot close client without a Mandir client id");
+        }
     });
     action_group.add_action(&action);
-    menu.append(Some("Close Focused"), Some("main.close-focused"));
+    menu.append(Some("Close Window"), Some("main.close-focused"));
 }
 
 pub(crate) fn add_quit_to_menu(
@@ -935,24 +927,29 @@ pub(crate) fn add_quit_to_menu(
     let action = gio::SimpleAction::new("quit", None);
     let class = class.to_string();
     action.connect_activate(move |_, _| {
-        let hyprland = mandir_service();
-        let clients = hyprland.clients.get();
+        let clients = mandir_service().clients.get();
         let matching: Vec<_> = clients
             .iter()
             .filter(|client| client.class.get() == class)
-            .collect();
-        for client in matching {
-            let address = client.address.get().clone();
-            tokio::spawn(async move {
-                let hyprland = mandir_service();
-                if let Err(e) = hyprland
-                    .dispatch(&format!("closewindow address:0x{}", address))
-                    .await
+            .filter_map(|client| client.address.get().mandir_id())
+            .collect::<Vec<_>>();
+        tokio::spawn(async move {
+            for id in matching {
+                let id = id.to_string();
+                if let Err(error) =
+                    mshell_mandir_client::ctl::dispatch_async("focuswindowid".into(), vec![id])
+                        .await
                 {
-                    error!(error = %e, "Failed to close window");
+                    tracing::warn!(%error, "could not focus app window to close it");
+                    continue;
                 }
-            });
-        }
+                if let Err(error) =
+                    mshell_mandir_client::ctl::dispatch_async("killclient".into(), Vec::new()).await
+                {
+                    tracing::warn!(%error, "could not close app window");
+                }
+            }
+        });
     });
     action_group.add_action(&action);
     menu.append(Some("Quit"), Some("main.quit"));
