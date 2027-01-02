@@ -427,10 +427,7 @@ impl LayoutId {
     }
 
     pub fn from_name(s: &str) -> Option<Self> {
-        match s {
-            // Historical spelling for the right-master arrangement.
-            _ => Self::all_tileable().iter().find(|l| l.name() == s).copied(),
-        }
+        Self::all_tileable().iter().find(|l| l.name() == s).copied()
     }
 
     /// All layouts offered in catalogues / pickers (excludes
