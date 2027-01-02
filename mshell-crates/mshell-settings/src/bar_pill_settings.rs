@@ -27,7 +27,6 @@ use crate::workspace_switcher_settings::WorkspaceSwitcherSettingsModel;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum BarPillKind {
     ActiveWindow,
-    AudioVisualizer,
     DarkMode,
     KeyboardLayout,
     Keymode,
@@ -46,7 +45,6 @@ impl BarPillKind {
     pub(crate) fn display_name(self) -> &'static str {
         match self {
             Self::ActiveWindow => "Active Window",
-            Self::AudioVisualizer => "Audio Visualizer",
             Self::DarkMode => "Dark Mode Toggle",
             Self::KeyboardLayout => "Keyboard Layout",
             Self::Keymode => "Keymode",
@@ -66,9 +64,6 @@ impl BarPillKind {
         match self {
             Self::ActiveWindow => {
                 "Shows the title of the currently focused window. Click to cycle through windows on the active workspace."
-            }
-            Self::AudioVisualizer => {
-                "Live audio spectrum — a strip of bars driven by the `cava` CLI (raw mode). Pulses with whatever is playing; sits as a flat resting strip on silence. Needs `cava` installed."
             }
             Self::DarkMode => {
                 "One-click flip between Light and Dark matugen modes. Icon reflects the mode you'd switch *to*."

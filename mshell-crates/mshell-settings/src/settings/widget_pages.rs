@@ -358,12 +358,6 @@ pub(super) fn widget_entries() -> Vec<WidgetEntry> {
             label: "Active Window",
             icon: "window-symbolic",
         },
-        WidgetEntry::Pill {
-            kind: BarPillKind::AudioVisualizer,
-            stack_name: "pill_audio_visualizer",
-            label: "Audio Visualizer",
-            icon: "audio-volume-high-symbolic",
-        },
         WidgetEntry::Composite {
             stack_name: "eyecare",
             label: "Eye Care",

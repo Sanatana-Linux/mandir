@@ -87,7 +87,7 @@ impl Component for EyeCareSettingsModel {
                         },
                         gtk::Label {
                             add_css_class: "settings-hero-subtitle",
-                            set_label: "The 20-20-20 rule: every 20 minutes of screen time, look at something about 6 m (20 ft) away for 20 seconds. Only time at the keyboard counts; stepping away resets the count. Add the Eye Care pill to a bar, or use `mshellctl eyecare`.",
+                            set_label: "The 20-20-20 rule: every 20 minutes of screen time, look at something about 6 m (20 ft) away for 20 seconds. Only time at the keyboard counts; stepping away resets the count. Configure the reminder here or use `mshellctl eyecare`.",
                             set_halign: gtk::Align::Start,
                             set_xalign: 0.0,
                             set_wrap: true,
