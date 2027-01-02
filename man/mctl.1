@@ -90,14 +90,19 @@ lines). See
 .B ACTIONS
 below.
 .TP
-.B tags \fIBITMASK\fR
-Set the active tagset on the target output (raw tag bitmask).
+.B workspace \fIBITMASK\fR
+Select one workspace globally (both monitors show the same selection).
+The legacy
+.B tags
+alias is still accepted.
 .TP
 .B layout \fIINDEX\fR
 Set the layout by 0-based index (matches the compositor's layout list).
 .TP
-.B client-tags \fIBITMASK\fR
-Mutate the focused client's tag bitmask (advanced).
+.B client-workspace \fIAND_MASK\fR \fIXOR_MASK\fR
+Mutate the focused client's workspace assignment (advanced). The legacy
+.B client-tags
+alias is still accepted.
 .TP
 .B reload \fR[\fB\-\-force\fR]
 Reload
