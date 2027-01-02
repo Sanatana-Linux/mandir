@@ -214,19 +214,19 @@ _arguments "${_arguments_options[@]}" : \
 ':file -- Source config file:_files' \
 && ret=0
 ;;
-(tags)
+(workspace)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help (see more with '\''--help'\'')]' \
 '--help[Print help (see more with '\''--help'\'')]' \
-':mask -- Tag bitmask. Tag N → `1 << (N - 1)`:_default' \
-'::toggle -- 1 = toggle tag in the active set, 0 = replace active set entirely:_default' \
+':mask -- Workspace mask. Workspace N → `1 << (N - 1)`:_default' \
+'::toggle -- 1 = write the workspace into every monitor'\''s previous-workspace slot:_default' \
 && ret=0
 ;;
-(client-tags)
+(client-workspace)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help (see more with '\''--help'\'')]' \
 '--help[Print help (see more with '\''--help'\'')]' \
-':and_mask -- Bitmask AND'\''d with the client'\''s current tags:_default' \
+':and_mask -- Bitmask AND'\''d with the client'\''s current workspace:_default' \
 ':xor_mask -- Bitmask XOR'\''d with the result:_default' \
 && ret=0
 ;;
@@ -273,7 +273,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help (see more with '\''--help'\'')]' \
 '--help[Print help (see more with '\''--help'\'')]' \
-'*::topic -- Topic and any args (e.g. `state`, `client 3`, `tags DP-3`):_default' \
+'*::topic -- Topic and any args (e.g. `state`, `client 3`, `workspace DP-3`):_default' \
 && ret=0
 ;;
 (watch)
@@ -285,15 +285,15 @@ _arguments "${_arguments_options[@]}" : \
 ;;
 (status)
 _arguments "${_arguments_options[@]}" : \
-'--json[Emit JSON instead of the default \`output=… tag\[N\]=…\` text format. Schema is stable\: \`{ outputs\: \[{ name, active, layout, layout_idx, focused\: { appid, title, fullscreen, floating, x, y, width, height }, tags\: \[{ index, state, clients, focused }\] }\], layouts\: \[..\] }\`]' \
+'--json[Emit JSON instead of the default \`output=… workspace\[N\]=…\` text format. Schema is stable\: \`{ outputs\: \[{ name, active, layout, layout_idx, focused\: { appid, title, fullscreen, floating, x, y, width, height }, workspaces\: \[{ index, state, clients, focused }\] }\], layouts\: \[..\] }\`]' \
 '-h[Print help (see more with '\''--help'\'')]' \
 '--help[Print help (see more with '\''--help'\'')]' \
 && ret=0
 ;;
 (actions)
 _arguments "${_arguments_options[@]}" : \
-'-g+[Filter to a single group (Tag, Focus, Layout, Scroller, Window, Scratchpad, Overview, System)]:GROUP:_default' \
-'--group=[Filter to a single group (Tag, Focus, Layout, Scroller, Window, Scratchpad, Overview, System)]:GROUP:_default' \
+'-g+[Filter to a single group (Workspace, Focus, Layout, Scroller, Window, Scratchpad, Overview, System)]:GROUP:_default' \
+'--group=[Filter to a single group (Workspace, Focus, Layout, Scroller, Window, Scratchpad, Overview, System)]:GROUP:_default' \
 '-v[Print the optional \`detail\` block under each action]' \
 '--verbose[Print the optional \`detail\` block under each action]' \
 '(-v --verbose -g --group)--names[Flat newline list of every accepted spelling (canonical + aliases)]' \
@@ -498,7 +498,8 @@ _arguments "${_arguments_options[@]}" : \
 ;;
 (clients)
 _arguments "${_arguments_options[@]}" : \
-'--tag=[Filter by tag number (1-based; e.g. \`--tag 2\`)]:TAG:_default' \
+'--workspace=[Filter by workspace number (1-based; \`--tag\` is a compatibility alias)]:WORKSPACE:_default' \
+'--tag=[Filter by workspace number (1-based; \`--tag\` is a compatibility alias)]:WORKSPACE:_default' \
 '--monitor=[Filter by monitor connector name (e.g. \`--monitor DP-3\`)]:MONITOR:_default' \
 '--app-id=[Filter by app_id substring (case-insensitive)]:APP_ID:_default' \
 '--json[JSON dump of the full client list]' \
@@ -618,11 +619,11 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(tags)
+(workspace)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(client-tags)
+(client-workspace)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -783,14 +784,14 @@ _mctl_commands() {
 'plugin:List / enable / disable plugins (~/.config/mandir/plugins/<name>/)' \
 'run:One-shot Rhai script execution against the live compositor (W3.2)' \
 'migrate:Translate a Hyprland or Sway/i3 config to mandir (W4.4)' \
-'tags:Set the active tagset on an output (raw tag bitmask)' \
-'client-tags:Mutate the focused client'\''s tag bitmask (advanced)' \
+'workspace:Select one workspace globally (bitmask-compatible syntax)' \
+'client-workspace:Mutate the focused client'\''s workspace assignment (advanced)' \
 'layout:Set layout by index (0-based, matches the compositor'\''s layout list)' \
 'quit:Quit the compositor cleanly' \
 'reload:Reload \`~/.config/mandir/config.conf\`' \
 'theme:Live-swap the visual theme preset' \
-'session-save:Save per-monitor tag/layout state to session.json' \
-'session-load:Restore per-monitor tag/layout state from session.json' \
+'session-save:Save global workspace and per-monitor layout state to session.json' \
+'session-load:Restore global workspace and per-monitor layout state from session.json' \
 'get:Raw IPC query — print one JSON reply and exit' \
 'watch:Stream state updates from mandir (runs until Ctrl-C)' \
 'status:Print current status (one shot)' \
@@ -802,7 +803,7 @@ _mctl_commands() {
 'rules:Dry-run windowrules against an app_id / title pair' \
 'completions:Generate a shell-completion script (bash / zsh / fish / elvish / powershell)' \
 'doctor:Health check — config, socket, version sync, GPU, services in one pass' \
-'clients:List every open window with tag, monitor, app_id, title' \
+'clients:List every open window with workspace, monitor, app_id, title' \
 'outputs:List every connected output with mode, position, scale, layout' \
 'perf:Per-output frame counters\: renders, empties, empty ratio, queue errors' \
 'focused:Print the focused window'\''s app_id + title (terse, scriptable)' \
@@ -820,10 +821,10 @@ _mctl__subcmd__check-config_commands() {
     local commands; commands=()
     _describe -t commands 'mctl check-config commands' commands "$@"
 }
-(( $+functions[_mctl__subcmd__client-tags_commands] )) ||
-_mctl__subcmd__client-tags_commands() {
+(( $+functions[_mctl__subcmd__client-workspace_commands] )) ||
+_mctl__subcmd__client-workspace_commands() {
     local commands; commands=()
-    _describe -t commands 'mctl client-tags commands' commands "$@"
+    _describe -t commands 'mctl client-workspace commands' commands "$@"
 }
 (( $+functions[_mctl__subcmd__clients_commands] )) ||
 _mctl__subcmd__clients_commands() {
@@ -923,14 +924,14 @@ _mctl__subcmd__help_commands() {
 'plugin:List / enable / disable plugins (~/.config/mandir/plugins/<name>/)' \
 'run:One-shot Rhai script execution against the live compositor (W3.2)' \
 'migrate:Translate a Hyprland or Sway/i3 config to mandir (W4.4)' \
-'tags:Set the active tagset on an output (raw tag bitmask)' \
-'client-tags:Mutate the focused client'\''s tag bitmask (advanced)' \
+'workspace:Select one workspace globally (bitmask-compatible syntax)' \
+'client-workspace:Mutate the focused client'\''s workspace assignment (advanced)' \
 'layout:Set layout by index (0-based, matches the compositor'\''s layout list)' \
 'quit:Quit the compositor cleanly' \
 'reload:Reload \`~/.config/mandir/config.conf\`' \
 'theme:Live-swap the visual theme preset' \
-'session-save:Save per-monitor tag/layout state to session.json' \
-'session-load:Restore per-monitor tag/layout state from session.json' \
+'session-save:Save global workspace and per-monitor layout state to session.json' \
+'session-load:Restore global workspace and per-monitor layout state from session.json' \
 'get:Raw IPC query — print one JSON reply and exit' \
 'watch:Stream state updates from mandir (runs until Ctrl-C)' \
 'status:Print current status (one shot)' \
@@ -942,7 +943,7 @@ _mctl__subcmd__help_commands() {
 'rules:Dry-run windowrules against an app_id / title pair' \
 'completions:Generate a shell-completion script (bash / zsh / fish / elvish / powershell)' \
 'doctor:Health check — config, socket, version sync, GPU, services in one pass' \
-'clients:List every open window with tag, monitor, app_id, title' \
+'clients:List every open window with workspace, monitor, app_id, title' \
 'outputs:List every connected output with mode, position, scale, layout' \
 'perf:Per-output frame counters\: renders, empties, empty ratio, queue errors' \
 'focused:Print the focused window'\''s app_id + title (terse, scriptable)' \
@@ -960,10 +961,10 @@ _mctl__subcmd__help__subcmd__check-config_commands() {
     local commands; commands=()
     _describe -t commands 'mctl help check-config commands' commands "$@"
 }
-(( $+functions[_mctl__subcmd__help__subcmd__client-tags_commands] )) ||
-_mctl__subcmd__help__subcmd__client-tags_commands() {
+(( $+functions[_mctl__subcmd__help__subcmd__client-workspace_commands] )) ||
+_mctl__subcmd__help__subcmd__client-workspace_commands() {
     local commands; commands=()
-    _describe -t commands 'mctl help client-tags commands' commands "$@"
+    _describe -t commands 'mctl help client-workspace commands' commands "$@"
 }
 (( $+functions[_mctl__subcmd__help__subcmd__clients_commands] )) ||
 _mctl__subcmd__help__subcmd__clients_commands() {
@@ -1174,11 +1175,6 @@ _mctl__subcmd__help__subcmd__status_commands() {
     local commands; commands=()
     _describe -t commands 'mctl help status commands' commands "$@"
 }
-(( $+functions[_mctl__subcmd__help__subcmd__tags_commands] )) ||
-_mctl__subcmd__help__subcmd__tags_commands() {
-    local commands; commands=()
-    _describe -t commands 'mctl help tags commands' commands "$@"
-}
 (( $+functions[_mctl__subcmd__help__subcmd__theme_commands] )) ||
 _mctl__subcmd__help__subcmd__theme_commands() {
     local commands; commands=()
@@ -1188,6 +1184,11 @@ _mctl__subcmd__help__subcmd__theme_commands() {
 _mctl__subcmd__help__subcmd__watch_commands() {
     local commands; commands=()
     _describe -t commands 'mctl help watch commands' commands "$@"
+}
+(( $+functions[_mctl__subcmd__help__subcmd__workspace_commands] )) ||
+_mctl__subcmd__help__subcmd__workspace_commands() {
+    local commands; commands=()
+    _describe -t commands 'mctl help workspace commands' commands "$@"
 }
 (( $+functions[_mctl__subcmd__layout_commands] )) ||
 _mctl__subcmd__layout_commands() {
@@ -1445,11 +1446,6 @@ _mctl__subcmd__status_commands() {
     local commands; commands=()
     _describe -t commands 'mctl status commands' commands "$@"
 }
-(( $+functions[_mctl__subcmd__tags_commands] )) ||
-_mctl__subcmd__tags_commands() {
-    local commands; commands=()
-    _describe -t commands 'mctl tags commands' commands "$@"
-}
 (( $+functions[_mctl__subcmd__theme_commands] )) ||
 _mctl__subcmd__theme_commands() {
     local commands; commands=()
@@ -1459,6 +1455,11 @@ _mctl__subcmd__theme_commands() {
 _mctl__subcmd__watch_commands() {
     local commands; commands=()
     _describe -t commands 'mctl watch commands' commands "$@"
+}
+(( $+functions[_mctl__subcmd__workspace_commands] )) ||
+_mctl__subcmd__workspace_commands() {
+    local commands; commands=()
+    _describe -t commands 'mctl workspace commands' commands "$@"
 }
 
 if [ "$funcstack[1]" = "_mctl" ]; then

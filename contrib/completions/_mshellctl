@@ -220,12 +220,6 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
-(alarm-clock)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (control-center)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -280,12 +274,6 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
-(dns)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
 (podman)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -299,12 +287,6 @@ _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
 (notes)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
-(ip)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
 '--help[Print help]' \
@@ -432,13 +414,7 @@ esac
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
 '--help[Print help]' \
-'::tab -- The tab to show:(today controls system tools)' \
-&& ret=0
-;;
-(translate)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
+'::tab -- The tab to show:(today tools)' \
 && ret=0
 ;;
 (color-picker)
@@ -549,10 +525,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(alarm-clock)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (control-center)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -589,10 +561,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(dns)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (podman)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -602,10 +570,6 @@ _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
 (notes)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(ip)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -666,10 +630,6 @@ _arguments "${_arguments_options[@]}" : \
 esac
 ;;
 (mdash)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(translate)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -2064,9 +2024,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '-l+[tesseract languages joined with \`+\` (default\: \$MSCREENSHOT_OCR_LANG, else eng+tur when installed)]:LANG:_default' \
 '--lang=[tesseract languages joined with \`+\` (default\: \$MSCREENSHOT_OCR_LANG, else eng+tur when installed)]:LANG:_default' \
-'--to=[Target language for \`--translate\` (e.g. \`en\`); implies it]:LANG:_default' \
-'-t[Translate the text (Settings → Translate) and copy that instead]' \
-'--translate[Translate the text (Settings → Translate) and copy that instead]' \
 '-h[Print help]' \
 '--help[Print help]' \
 && ret=0
@@ -2350,75 +2307,6 @@ esac
     ;;
 esac
 ;;
-(translate)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-":: :_mshellctl__subcmd__translate_commands" \
-"*::: :->translate" \
-&& ret=0
-
-    case $state in
-    (translate)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-translate-command-$line[1]:"
-        case $line[1] in
-            (selection)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
-(clipboard)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
-(text)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-':text:_default' \
-&& ret=0
-;;
-(help)
-_arguments "${_arguments_options[@]}" : \
-":: :_mshellctl__subcmd__translate__subcmd__help_commands" \
-"*::: :->help" \
-&& ret=0
-
-    case $state in
-    (help)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-translate-help-command-$line[1]:"
-        case $line[1] in
-            (selection)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(clipboard)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(text)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(help)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-        esac
-    ;;
-esac
-;;
-        esac
-    ;;
-esac
-;;
 (qr)
 _arguments "${_arguments_options[@]}" : \
 '--clipboard[Encode the clipboard'\''s text]' \
@@ -2445,93 +2333,6 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 '::action -- on | off | toggle | status (default\: toggle):(on off toggle status)' \
 && ret=0
-;;
-(pomodoro)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-'::action -- toggle | start | pause | skip | reset | reset-all | status (default\: status):(toggle start pause skip reset reset-all status)' \
-&& ret=0
-;;
-(timer)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-":: :_mshellctl__subcmd__timer_commands" \
-"*::: :->timer" \
-&& ret=0
-
-    case $state in
-    (timer)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-timer-command-$line[1]:"
-        case $line[1] in
-            (add)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-'*::text -- The line (quote it, or pass it as several words):_default' \
-&& ret=0
-;;
-(list)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
-(cancel)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-':id -- Timer id:_default' \
-&& ret=0
-;;
-(clear)
-_arguments "${_arguments_options[@]}" : \
-'-h[Print help]' \
-'--help[Print help]' \
-&& ret=0
-;;
-(help)
-_arguments "${_arguments_options[@]}" : \
-":: :_mshellctl__subcmd__timer__subcmd__help_commands" \
-"*::: :->help" \
-&& ret=0
-
-    case $state in
-    (help)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-timer-help-command-$line[1]:"
-        case $line[1] in
-            (add)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(list)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(cancel)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(clear)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(help)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-        esac
-    ;;
-esac
-;;
-        esac
-    ;;
-esac
 ;;
 (sleep-timer)
 _arguments "${_arguments_options[@]}" : \
@@ -3540,10 +3341,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(alarm-clock)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (control-center)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -3580,10 +3377,6 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
-(dns)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
 (podman)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -3593,10 +3386,6 @@ _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
 (notes)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(ip)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -3657,10 +3446,6 @@ _arguments "${_arguments_options[@]}" : \
 esac
 ;;
 (mdash)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(translate)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -4296,34 +4081,6 @@ _arguments "${_arguments_options[@]}" : \
     ;;
 esac
 ;;
-(translate)
-_arguments "${_arguments_options[@]}" : \
-":: :_mshellctl__subcmd__help__subcmd__translate_commands" \
-"*::: :->translate" \
-&& ret=0
-
-    case $state in
-    (translate)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-help-translate-command-$line[1]:"
-        case $line[1] in
-            (selection)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(clipboard)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(text)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-        esac
-    ;;
-esac
-;;
 (qr)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -4335,42 +4092,6 @@ _arguments "${_arguments_options[@]}" : \
 (gamemode)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
-;;
-(pomodoro)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(timer)
-_arguments "${_arguments_options[@]}" : \
-":: :_mshellctl__subcmd__help__subcmd__timer_commands" \
-"*::: :->timer" \
-&& ret=0
-
-    case $state in
-    (timer)
-        words=($line[1] "${words[@]}")
-        (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:mshellctl-help-timer-command-$line[1]:"
-        case $line[1] in
-            (add)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(list)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(cancel)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-(clear)
-_arguments "${_arguments_options[@]}" : \
-&& ret=0
-;;
-        esac
-    ;;
-esac
 ;;
 (sleep-timer)
 _arguments "${_arguments_options[@]}" : \
@@ -4742,12 +4463,9 @@ _mshellctl_commands() {
 'screenshot:Capture a screenshot — region / window / output / full, delivered to file + clipboard (or \`--copy\` / \`--save\` / \`--edit\`). Drives the shell'\''s own screenshot engine (same path as the screenshot menu)' \
 'screenrecord:Screen recording — start / stop / toggle. Drives the shell'\''s own recording engine (same as the screenshot menu'\''s recording section)' \
 'clipboard:Clipboard history — list / copy / pin / delete / clear / wipe. Drives the same store as \`mshellctl menu clipboard\`' \
-'translate:Headless translate\: select or copy text, run this (bind it to a keybind/gesture), get the result copied + toasted back. No menu panel involved — use \`mshellctl menu translate\` for manual entry' \
 'qr:Show a QR code to scan from a phone in the QR menu\: a text / URL (\`-\` = stdin), the clipboard, the Wi-Fi network this machine is on, or its hotspot (\`mshellctl menu qr\` just toggles the menu)' \
 'toast:Show a transient state-change toast — the \`notify-send\` equivalent for the toast surface. Ephemeral (no notification history); usable from scripts and startup services' \
 'gamemode:Game Mode — drop compositor effects, silence notifications, and keep the session awake while gaming; optionally switch the power profile, hide the bars / dock, hold back the OSD, stop the wallpaper, pause media and run your hooks. Configure what it affects in Settings → Game Mode' \
-'pomodoro:Pomodoro timer — work / short-break / long-break cycle. Prints the status line after the action (\`phase=work state=running remaining=24\:13 session=1/4 completed=0\`). Lengths and auto-start live in Settings → Widgets → Alarm Clock' \
-'timer:One-shot timers and reminders from one line of text\: \`timer add 10m tea\`, \`timer add "14\:30 meeting"\`, \`timer add tomorrow 9am\`, \`timer add "10 dk sonra çay"\`. They ring with the Alarm Clock'\''s tone and a Stop / Snooze notification, survive a shell restart, and show in the Alarm Clock menu'\''s Timers tab. Bare \`timer\` lists them' \
 'sleep-timer:Sleep timer\: pause every media player after N minutes, then the end action (nothing / suspend / power off; \`sleep_timer.end_action\`). Also in the Keep Awake menu. Bare \`sleep-timer\` prints the status' \
 'eyecare:20-20-20 eye-care reminder — every 20 minutes of screen time, look ~6 m away for 20 seconds. Prints the status line after the action (\`state=active next-break-in=840s\`). Off by default; \`on\` enables it. Lengths live in Settings → Widgets → Eye Care' \
 'calendar:Calendar — today'\''s / upcoming events and connected accounts (proxied to the \`mcal\` calendar tool). \`calendar account setup google\` connects a Google account' \
@@ -5448,12 +5166,9 @@ _mshellctl__subcmd__help_commands() {
 'screenshot:Capture a screenshot — region / window / output / full, delivered to file + clipboard (or \`--copy\` / \`--save\` / \`--edit\`). Drives the shell'\''s own screenshot engine (same path as the screenshot menu)' \
 'screenrecord:Screen recording — start / stop / toggle. Drives the shell'\''s own recording engine (same as the screenshot menu'\''s recording section)' \
 'clipboard:Clipboard history — list / copy / pin / delete / clear / wipe. Drives the same store as \`mshellctl menu clipboard\`' \
-'translate:Headless translate\: select or copy text, run this (bind it to a keybind/gesture), get the result copied + toasted back. No menu panel involved — use \`mshellctl menu translate\` for manual entry' \
 'qr:Show a QR code to scan from a phone in the QR menu\: a text / URL (\`-\` = stdin), the clipboard, the Wi-Fi network this machine is on, or its hotspot (\`mshellctl menu qr\` just toggles the menu)' \
 'toast:Show a transient state-change toast — the \`notify-send\` equivalent for the toast surface. Ephemeral (no notification history); usable from scripts and startup services' \
 'gamemode:Game Mode — drop compositor effects, silence notifications, and keep the session awake while gaming; optionally switch the power profile, hide the bars / dock, hold back the OSD, stop the wallpaper, pause media and run your hooks. Configure what it affects in Settings → Game Mode' \
-'pomodoro:Pomodoro timer — work / short-break / long-break cycle. Prints the status line after the action (\`phase=work state=running remaining=24\:13 session=1/4 completed=0\`). Lengths and auto-start live in Settings → Widgets → Alarm Clock' \
-'timer:One-shot timers and reminders from one line of text\: \`timer add 10m tea\`, \`timer add "14\:30 meeting"\`, \`timer add tomorrow 9am\`, \`timer add "10 dk sonra çay"\`. They ring with the Alarm Clock'\''s tone and a Stop / Snooze notification, survive a shell restart, and show in the Alarm Clock menu'\''s Timers tab. Bare \`timer\` lists them' \
 'sleep-timer:Sleep timer\: pause every media player after N minutes, then the end action (nothing / suspend / power off; \`sleep_timer.end_action\`). Also in the Keep Awake menu. Bare \`sleep-timer\` prints the status' \
 'eyecare:20-20-20 eye-care reminder — every 20 minutes of screen time, look ~6 m away for 20 seconds. Prints the status line after the action (\`state=active next-break-in=840s\`). Off by default; \`on\` enables it. Lengths live in Settings → Widgets → Eye Care' \
 'calendar:Calendar — today'\''s / upcoming events and connected accounts (proxied to the \`mcal\` calendar tool). \`calendar account setup google\` connects a Google account' \
@@ -5957,7 +5672,6 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
 'keybinds:Toggle the keybind cheatsheet menu (searchable shortcut list)' \
-'alarm-clock:Toggle the Alarm Clock menu (alarms list + add/edit + stopwatch)' \
 'control-center:Toggle the Control Center menu (system preferences + quick controls)' \
 'ssh-sessions:Toggle the SSH Sessions menu (searchable ~/.ssh/config host list)' \
 'usb:Toggle the USB Drives menu (removable drives\: mount, unlock, safe removal)' \
@@ -5967,28 +5681,20 @@ _mshellctl__subcmd__help__subcmd__menu_commands() {
 'downloads:Toggle the Downloads menu (yt-dlp queue\: progress, cancel, open folder)' \
 'screen-time:Toggle the Screen Time menu (today'\''s focused time per app, last 7 days)' \
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
-'dns:Toggle the DNS menu (Blocky + resolver presets)' \
 'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
-'ip:Toggle the Public IP menu' \
 'vpn-indicator:Toggle the generic-VPN detail menu (active OpenVPN / WireGuard tunnels)' \
 'network:Toggle the Network Console menu' \
 'power:Toggle the Power Profile (power) menu' \
 'media-player:Toggle the Media Player menu' \
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
-'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools pages. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
-'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
+'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \
     )
     _describe -t commands 'mshellctl help menu commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__alarm-clock_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__alarm-clock_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu alarm-clock commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__app-launcher_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__app-launcher_commands() {
@@ -6040,11 +5746,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__crashes_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu crashes commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__dns_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__dns_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu dns commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__downloads_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__downloads_commands() {
     local commands; commands=()
@@ -6054,11 +5755,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__downloads_commands() {
 _mshellctl__subcmd__help__subcmd__menu__subcmd__flatpak-background_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu flatpak-background commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__ip_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__ip_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu ip commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__keep-awake_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__keep-awake_commands() {
@@ -6205,11 +5901,6 @@ _mshellctl__subcmd__help__subcmd__menu__subcmd__ssh-sessions_commands() {
 _mshellctl__subcmd__help__subcmd__menu__subcmd__storage_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help menu storage commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__translate_commands] )) ||
-_mshellctl__subcmd__help__subcmd__menu__subcmd__translate_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help menu translate commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__menu__subcmd__ufw_commands] )) ||
 _mshellctl__subcmd__help__subcmd__menu__subcmd__ufw_commands() {
@@ -6392,11 +6083,6 @@ _mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper__subcmd__start_command
 _mshellctl__subcmd__help__subcmd__play__subcmd__wallpaper__subcmd__stop_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help play wallpaper stop commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__pomodoro_commands] )) ||
-_mshellctl__subcmd__help__subcmd__pomodoro_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help pomodoro commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__power_commands] )) ||
 _mshellctl__subcmd__help__subcmd__power_commands() {
@@ -6696,64 +6382,10 @@ _mshellctl__subcmd__help__subcmd__theme__subcmd__set_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help theme set commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__help__subcmd__timer_commands] )) ||
-_mshellctl__subcmd__help__subcmd__timer_commands() {
-    local commands; commands=(
-'add:Add a timer or reminder from one line of text — "10m tea", "1h 30m", "14\:30 meeting", "11am standup", "tomorrow 09\:00 coffee", "in 10m tea", "after 5m - stretch", "10 dk sonra çay", "yarın 09\:00 kahve". Prints when it rings' \
-'list:List pending timers, soonest first\: id, due time, time left, label (tab-separated)' \
-'cancel:Cancel the timer with this id (from \`list\`)' \
-'clear:Cancel every pending timer' \
-    )
-    _describe -t commands 'mshellctl help timer commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__timer__subcmd__add_commands] )) ||
-_mshellctl__subcmd__help__subcmd__timer__subcmd__add_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help timer add commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__timer__subcmd__cancel_commands] )) ||
-_mshellctl__subcmd__help__subcmd__timer__subcmd__cancel_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help timer cancel commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__timer__subcmd__clear_commands] )) ||
-_mshellctl__subcmd__help__subcmd__timer__subcmd__clear_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help timer clear commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__timer__subcmd__list_commands] )) ||
-_mshellctl__subcmd__help__subcmd__timer__subcmd__list_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help timer list commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__help__subcmd__toast_commands] )) ||
 _mshellctl__subcmd__help__subcmd__toast_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl help toast commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__translate_commands] )) ||
-_mshellctl__subcmd__help__subcmd__translate_commands() {
-    local commands; commands=(
-'selection:Capture whichever of (primary selection, clipboard) was most recently set, translate it, copy the result, toast it' \
-'clipboard:Same, but only ever look at the regular clipboard' \
-'text:Skip capture — translate this string directly' \
-    )
-    _describe -t commands 'mshellctl help translate commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__translate__subcmd__clipboard_commands] )) ||
-_mshellctl__subcmd__help__subcmd__translate__subcmd__clipboard_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help translate clipboard commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__translate__subcmd__selection_commands] )) ||
-_mshellctl__subcmd__help__subcmd__translate__subcmd__selection_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help translate selection commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__help__subcmd__translate__subcmd__text_commands] )) ||
-_mshellctl__subcmd__help__subcmd__translate__subcmd__text_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl help translate text commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__help__subcmd__ufw_commands] )) ||
 _mshellctl__subcmd__help__subcmd__ufw_commands() {
@@ -7164,7 +6796,6 @@ _mshellctl__subcmd__menu_commands() {
 'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
 'keybinds:Toggle the keybind cheatsheet menu (searchable shortcut list)' \
-'alarm-clock:Toggle the Alarm Clock menu (alarms list + add/edit + stopwatch)' \
 'control-center:Toggle the Control Center menu (system preferences + quick controls)' \
 'ssh-sessions:Toggle the SSH Sessions menu (searchable ~/.ssh/config host list)' \
 'usb:Toggle the USB Drives menu (removable drives\: mount, unlock, safe removal)' \
@@ -7174,29 +6805,21 @@ _mshellctl__subcmd__menu_commands() {
 'downloads:Toggle the Downloads menu (yt-dlp queue\: progress, cancel, open folder)' \
 'screen-time:Toggle the Screen Time menu (today'\''s focused time per app, last 7 days)' \
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
-'dns:Toggle the DNS menu (Blocky + resolver presets)' \
 'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
-'ip:Toggle the Public IP menu' \
 'vpn-indicator:Toggle the generic-VPN detail menu (active OpenVPN / WireGuard tunnels)' \
 'network:Toggle the Network Console menu' \
 'power:Toggle the Power Profile (power) menu' \
 'media-player:Toggle the Media Player menu' \
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
-'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools pages. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
-'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
+'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \
 'help:Print this message or the help of the given subcommand(s)' \
     )
     _describe -t commands 'mshellctl menu commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__alarm-clock_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__alarm-clock_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu alarm-clock commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__app-launcher_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__app-launcher_commands() {
@@ -7248,11 +6871,6 @@ _mshellctl__subcmd__menu__subcmd__crashes_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu crashes commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__dns_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__dns_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu dns commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__menu__subcmd__downloads_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__downloads_commands() {
     local commands; commands=()
@@ -7280,7 +6898,6 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'mandir-layout:Toggle the Mandir Layout Switcher menu (pick the current tag'\''s tiling layout — same picker as the bar'\''s Mandir Layout Switcher pill)' \
 'weather:Toggle the Weather menu (current + hourly + daily, all in one)' \
 'keybinds:Toggle the keybind cheatsheet menu (searchable shortcut list)' \
-'alarm-clock:Toggle the Alarm Clock menu (alarms list + add/edit + stopwatch)' \
 'control-center:Toggle the Control Center menu (system preferences + quick controls)' \
 'ssh-sessions:Toggle the SSH Sessions menu (searchable ~/.ssh/config host list)' \
 'usb:Toggle the USB Drives menu (removable drives\: mount, unlock, safe removal)' \
@@ -7290,29 +6907,21 @@ _mshellctl__subcmd__menu__subcmd__help_commands() {
 'downloads:Toggle the Downloads menu (yt-dlp queue\: progress, cancel, open folder)' \
 'screen-time:Toggle the Screen Time menu (today'\''s focused time per app, last 7 days)' \
 'crashes:Toggle the Crashes menu (your core dumps + this boot'\''s journal errors)' \
-'dns:Toggle the DNS menu (Blocky + resolver presets)' \
 'podman:Toggle the AI assistant chat menu Toggle the Podman menu' \
 'qr:Toggle the QR code menu (share text / Wi-Fi with a phone)' \
 'notes:Toggle the Notes Hub menu' \
-'ip:Toggle the Public IP menu' \
 'vpn-indicator:Toggle the generic-VPN detail menu (active OpenVPN / WireGuard tunnels)' \
 'network:Toggle the Network Console menu' \
 'power:Toggle the Power Profile (power) menu' \
 'media-player:Toggle the Media Player menu' \
 'lyrics:Toggle the Lyrics menu (synced lyrics of the now-playing track)' \
 'session:Toggle the session / power menu, or run a session action' \
-'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools pages. With a tab, open mdash on that tab (switch to it when mdash is open on another one; close mdash when it already shows it)' \
-'translate:Toggle the Translate menu (manual language lookup; the select-or-copy + keybind flow is headless — see \`mshellctl translate\`)' \
+'mdash:Toggle the mdash dashboard — greeting header, status strip, Today and Tools' \
 'color-picker:Toggle the Color Picker menu (recent colours + HEX / RGB / HSL editor)' \
 'close-all:Close all open menus' \
 'help:Print this message or the help of the given subcommand(s)' \
     )
     _describe -t commands 'mshellctl menu help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__alarm-clock_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__alarm-clock_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help alarm-clock commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__app-launcher_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__app-launcher_commands() {
@@ -7364,11 +6973,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__crashes_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help crashes commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__dns_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__dns_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help dns commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__downloads_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__downloads_commands() {
     local commands; commands=()
@@ -7383,11 +6987,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__flatpak-background_commands() {
 _mshellctl__subcmd__menu__subcmd__help__subcmd__help_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__ip_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__ip_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help ip commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__keep-awake_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__keep-awake_commands() {
@@ -7535,11 +7134,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__storage_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help storage commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__translate_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__help__subcmd__translate_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu help translate commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__menu__subcmd__help__subcmd__ufw_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__help__subcmd__ufw_commands() {
     local commands; commands=()
@@ -7564,11 +7158,6 @@ _mshellctl__subcmd__menu__subcmd__help__subcmd__wallpaper_commands() {
 _mshellctl__subcmd__menu__subcmd__help__subcmd__weather_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu help weather commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__ip_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__ip_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu ip commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__keep-awake_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__keep-awake_commands() {
@@ -7795,11 +7384,6 @@ _mshellctl__subcmd__menu__subcmd__ssh-sessions_commands() {
 _mshellctl__subcmd__menu__subcmd__storage_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl menu storage commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__menu__subcmd__translate_commands] )) ||
-_mshellctl__subcmd__menu__subcmd__translate_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl menu translate commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__menu__subcmd__ufw_commands] )) ||
 _mshellctl__subcmd__menu__subcmd__ufw_commands() {
@@ -8185,11 +7769,6 @@ _mshellctl__subcmd__play__subcmd__wallpaper__subcmd__start_commands() {
 _mshellctl__subcmd__play__subcmd__wallpaper__subcmd__stop_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl play wallpaper stop commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__pomodoro_commands] )) ||
-_mshellctl__subcmd__pomodoro_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl pomodoro commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__power_commands] )) ||
 _mshellctl__subcmd__power_commands() {
@@ -8846,132 +8425,10 @@ _mshellctl__subcmd__theme__subcmd__set_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl theme set commands' commands "$@"
 }
-(( $+functions[_mshellctl__subcmd__timer_commands] )) ||
-_mshellctl__subcmd__timer_commands() {
-    local commands; commands=(
-'add:Add a timer or reminder from one line of text — "10m tea", "1h 30m", "14\:30 meeting", "11am standup", "tomorrow 09\:00 coffee", "in 10m tea", "after 5m - stretch", "10 dk sonra çay", "yarın 09\:00 kahve". Prints when it rings' \
-'list:List pending timers, soonest first\: id, due time, time left, label (tab-separated)' \
-'cancel:Cancel the timer with this id (from \`list\`)' \
-'clear:Cancel every pending timer' \
-'help:Print this message or the help of the given subcommand(s)' \
-    )
-    _describe -t commands 'mshellctl timer commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__add_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__add_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer add commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__cancel_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__cancel_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer cancel commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__clear_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__clear_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer clear commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__help_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__help_commands() {
-    local commands; commands=(
-'add:Add a timer or reminder from one line of text — "10m tea", "1h 30m", "14\:30 meeting", "11am standup", "tomorrow 09\:00 coffee", "in 10m tea", "after 5m - stretch", "10 dk sonra çay", "yarın 09\:00 kahve". Prints when it rings' \
-'list:List pending timers, soonest first\: id, due time, time left, label (tab-separated)' \
-'cancel:Cancel the timer with this id (from \`list\`)' \
-'clear:Cancel every pending timer' \
-'help:Print this message or the help of the given subcommand(s)' \
-    )
-    _describe -t commands 'mshellctl timer help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__help__subcmd__add_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__help__subcmd__add_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer help add commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__help__subcmd__cancel_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__help__subcmd__cancel_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer help cancel commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__help__subcmd__clear_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__help__subcmd__clear_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer help clear commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__help__subcmd__help_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__help__subcmd__help_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer help help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__help__subcmd__list_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__help__subcmd__list_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer help list commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__timer__subcmd__list_commands] )) ||
-_mshellctl__subcmd__timer__subcmd__list_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl timer list commands' commands "$@"
-}
 (( $+functions[_mshellctl__subcmd__toast_commands] )) ||
 _mshellctl__subcmd__toast_commands() {
     local commands; commands=()
     _describe -t commands 'mshellctl toast commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate_commands] )) ||
-_mshellctl__subcmd__translate_commands() {
-    local commands; commands=(
-'selection:Capture whichever of (primary selection, clipboard) was most recently set, translate it, copy the result, toast it' \
-'clipboard:Same, but only ever look at the regular clipboard' \
-'text:Skip capture — translate this string directly' \
-'help:Print this message or the help of the given subcommand(s)' \
-    )
-    _describe -t commands 'mshellctl translate commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate__subcmd__clipboard_commands] )) ||
-_mshellctl__subcmd__translate__subcmd__clipboard_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl translate clipboard commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate__subcmd__help_commands] )) ||
-_mshellctl__subcmd__translate__subcmd__help_commands() {
-    local commands; commands=(
-'selection:Capture whichever of (primary selection, clipboard) was most recently set, translate it, copy the result, toast it' \
-'clipboard:Same, but only ever look at the regular clipboard' \
-'text:Skip capture — translate this string directly' \
-'help:Print this message or the help of the given subcommand(s)' \
-    )
-    _describe -t commands 'mshellctl translate help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate__subcmd__help__subcmd__clipboard_commands] )) ||
-_mshellctl__subcmd__translate__subcmd__help__subcmd__clipboard_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl translate help clipboard commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate__subcmd__help__subcmd__help_commands] )) ||
-_mshellctl__subcmd__translate__subcmd__help__subcmd__help_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl translate help help commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate__subcmd__help__subcmd__selection_commands] )) ||
-_mshellctl__subcmd__translate__subcmd__help__subcmd__selection_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl translate help selection commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate__subcmd__help__subcmd__text_commands] )) ||
-_mshellctl__subcmd__translate__subcmd__help__subcmd__text_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl translate help text commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate__subcmd__selection_commands] )) ||
-_mshellctl__subcmd__translate__subcmd__selection_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl translate selection commands' commands "$@"
-}
-(( $+functions[_mshellctl__subcmd__translate__subcmd__text_commands] )) ||
-_mshellctl__subcmd__translate__subcmd__text_commands() {
-    local commands; commands=()
-    _describe -t commands 'mshellctl translate text commands' commands "$@"
 }
 (( $+functions[_mshellctl__subcmd__ufw_commands] )) ||
 _mshellctl__subcmd__ufw_commands() {

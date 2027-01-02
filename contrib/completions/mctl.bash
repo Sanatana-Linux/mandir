@@ -22,8 +22,8 @@ _mctl() {
             mctl,check-config)
                 cmd="mctl__subcmd__check__subcmd__config"
                 ;;
-            mctl,client-tags)
-                cmd="mctl__subcmd__client__subcmd__tags"
+            mctl,client-workspace)
+                cmd="mctl__subcmd__client__subcmd__workspace"
                 ;;
             mctl,clients)
                 cmd="mctl__subcmd__clients"
@@ -94,14 +94,14 @@ _mctl() {
             mctl,status)
                 cmd="mctl__subcmd__status"
                 ;;
-            mctl,tags)
-                cmd="mctl__subcmd__tags"
-                ;;
             mctl,theme)
                 cmd="mctl__subcmd__theme"
                 ;;
             mctl,watch)
                 cmd="mctl__subcmd__watch"
+                ;;
+            mctl,workspace)
+                cmd="mctl__subcmd__workspace"
                 ;;
             mctl__subcmd__config,diff)
                 cmd="mctl__subcmd__config__subcmd__diff"
@@ -133,8 +133,8 @@ _mctl() {
             mctl__subcmd__help,check-config)
                 cmd="mctl__subcmd__help__subcmd__check__subcmd__config"
                 ;;
-            mctl__subcmd__help,client-tags)
-                cmd="mctl__subcmd__help__subcmd__client__subcmd__tags"
+            mctl__subcmd__help,client-workspace)
+                cmd="mctl__subcmd__help__subcmd__client__subcmd__workspace"
                 ;;
             mctl__subcmd__help,clients)
                 cmd="mctl__subcmd__help__subcmd__clients"
@@ -205,14 +205,14 @@ _mctl() {
             mctl__subcmd__help,status)
                 cmd="mctl__subcmd__help__subcmd__status"
                 ;;
-            mctl__subcmd__help,tags)
-                cmd="mctl__subcmd__help__subcmd__tags"
-                ;;
             mctl__subcmd__help,theme)
                 cmd="mctl__subcmd__help__subcmd__theme"
                 ;;
             mctl__subcmd__help,watch)
                 cmd="mctl__subcmd__help__subcmd__watch"
+                ;;
+            mctl__subcmd__help,workspace)
+                cmd="mctl__subcmd__help__subcmd__workspace"
                 ;;
             mctl__subcmd__help__subcmd__config,diff)
                 cmd="mctl__subcmd__help__subcmd__config__subcmd__diff"
@@ -356,7 +356,7 @@ _mctl() {
 
     case "${cmd}" in
         mctl)
-            opts="-o -h -V --output --help --version dispatch log plugin run migrate tags client-tags layout quit reload theme session-save session-load get watch status actions mirror config config-errors check-config rules completions doctor clients outputs perf focused help"
+            opts="-o -h -V --output --help --version dispatch log plugin run migrate workspace client-workspace layout quit reload theme session-save session-load get watch status actions mirror config config-errors check-config rules completions doctor clients outputs perf focused help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -417,7 +417,7 @@ _mctl() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mctl__subcmd__client__subcmd__tags)
+        mctl__subcmd__client__subcmd__workspace)
             opts="-h --help <AND_MASK> <XOR_MASK>"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -432,12 +432,16 @@ _mctl() {
             return 0
             ;;
         mctl__subcmd__clients)
-            opts="-h --json --tag --monitor --app-id --wide --help"
+            opts="-h --json --tag --workspace --monitor --app-id --wide --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
             fi
             case "${prev}" in
+                --workspace)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 --tag)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
@@ -680,7 +684,7 @@ _mctl() {
             return 0
             ;;
         mctl__subcmd__help)
-            opts="dispatch log plugin run migrate tags client-tags layout quit reload theme session-save session-load get watch status actions mirror config config-errors check-config rules completions doctor clients outputs perf focused help"
+            opts="dispatch log plugin run migrate workspace client-workspace layout quit reload theme session-save session-load get watch status actions mirror config config-errors check-config rules completions doctor clients outputs perf focused help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -721,7 +725,7 @@ _mctl() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mctl__subcmd__help__subcmd__client__subcmd__tags)
+        mctl__subcmd__help__subcmd__client__subcmd__workspace)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -1267,20 +1271,6 @@ _mctl() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mctl__subcmd__help__subcmd__tags)
-            opts=""
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
         mctl__subcmd__help__subcmd__theme)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
@@ -1296,6 +1286,20 @@ _mctl() {
             return 0
             ;;
         mctl__subcmd__help__subcmd__watch)
+            opts=""
+            if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
+                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+                return 0
+            fi
+            case "${prev}" in
+                *)
+                    COMPREPLY=()
+                    ;;
+            esac
+            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+            return 0
+            ;;
+        mctl__subcmd__help__subcmd__workspace)
             opts=""
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
@@ -1949,20 +1953,6 @@ _mctl() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             return 0
             ;;
-        mctl__subcmd__tags)
-            opts="-h --help <MASK> [TOGGLE]"
-            if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
-                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-                return 0
-            fi
-            case "${prev}" in
-                *)
-                    COMPREPLY=()
-                    ;;
-            esac
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
-            return 0
-            ;;
         mctl__subcmd__theme)
             opts="-h --help <PRESET>"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
@@ -1979,6 +1969,20 @@ _mctl() {
             ;;
         mctl__subcmd__watch)
             opts="-h --help [TOPIC]..."
+            if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
+                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+                return 0
+            fi
+            case "${prev}" in
+                *)
+                    COMPREPLY=()
+                    ;;
+            esac
+            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+            return 0
+            ;;
+        mctl__subcmd__workspace)
+            opts="-h --help <MASK> [TOGGLE]"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
