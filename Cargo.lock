@@ -4354,7 +4354,6 @@ dependencies = [
  "mshell-clipboard",
  "mshell-common",
  "mshell-config",
- "mshell-image",
  "mshell-launcher",
  "mshell-logging",
  "mshell-mandir-client",
@@ -4377,7 +4376,6 @@ dependencies = [
  "wayle-bluetooth",
  "wayle-network",
  "wayle-power-profiles",
- "xcursor",
  "zeroize",
 ]
 
@@ -4508,7 +4506,6 @@ dependencies = [
  "reactive_graph",
  "reactive_stores",
  "relm4",
- "serde_json",
  "tracing",
 ]
 

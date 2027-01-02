@@ -21,7 +21,6 @@ mshell-cache.workspace = true
 mshell-clipboard.workspace = true
 mshell-common.workspace = true
 mshell-config.workspace = true
-mshell-image.workspace = true
 mshell-launcher.workspace = true
 mshell-logging.workspace = true
 mshell-mandir-client.workspace = true
@@ -43,7 +42,6 @@ wayle-battery.workspace = true
 wayle-bluetooth.workspace = true
 wayle-network.workspace = true
 wayle-power-profiles.workspace = true
-xcursor.workspace = true
 zeroize.workspace = true
 
 [dev-dependencies]
