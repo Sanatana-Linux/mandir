@@ -1548,13 +1548,13 @@ mod apply_tests {
             ws(&svc, urgent_workspace).minimap.get().windows.len() as u16,
             ws(&svc, urgent_workspace).windows.get()
         );
-        let bit = 1u32 << (urgent_tag - 1);
+        let bit = 1u32 << (urgent_workspace - 1);
         assert_eq!(svc.tag_masks.get().urgent, bit);
         assert_ne!(svc.tag_masks.get().occupied & bit, 0);
         // A minimized urgent window can't be seen: the tag isn't urgent.
         f.clients[1].minimized = true;
         apply(&svc, &f);
-        assert!(!ws(&svc, urgent_tag).urgent.get());
+        assert!(!ws(&svc, urgent_workspace).urgent.get());
         assert_eq!(svc.tag_masks.get().urgent, 0);
     }
 
