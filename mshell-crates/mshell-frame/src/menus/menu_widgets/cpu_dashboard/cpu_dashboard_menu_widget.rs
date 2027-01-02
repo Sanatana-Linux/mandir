@@ -36,6 +36,9 @@ use crate::bars::bar_widgets::sysstat::{
     read_temp_millideg_pub,
 };
 use crate::common_widgets::segmented::{SegmentedStyle, TRACK_CLASS, segment_classes};
+use crate::menus::menu_widgets::system_status::{
+    SystemStatusInit, SystemStatusInput, SystemStatusModel,
+};
 use crate::menus::reveal_poll::{RevealGate, RevealPoll};
 use futures::StreamExt;
 use mshell_services::sys_info_service;
@@ -176,6 +179,7 @@ pub(crate) struct CpuDashboardMenuWidgetModel {
     drives: Controller<DrivesTabModel>,
     gpu: Controller<GpuSectionModel>,
     fan: Controller<FanSectionModel>,
+    system_status: Controller<SystemStatusModel>,
 }
 
 impl std::fmt::Debug for CpuDashboardMenuWidgetModel {
@@ -314,7 +318,7 @@ impl Component for CpuDashboardMenuWidgetModel {
                     sender.input(CpuDashboardMenuWidgetInput::TabChanged(name));
                 },
 
-                add_titled[Some("overview"), "Overview"] = &gtk::Box {
+                add_titled[Some("overview"), "Overview"] = #[name = "overview_page"] gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
                     set_spacing: 14,
                     // CPU identity — model + core/thread count.
@@ -647,6 +651,9 @@ impl Component for CpuDashboardMenuWidgetModel {
             drives: DrivesTabModel::builder().launch(()).detach(),
             gpu: GpuSectionModel::builder().launch(()).detach(),
             fan: FanSectionModel::builder().launch(()).detach(),
+            system_status: SystemStatusModel::builder()
+                .launch(SystemStatusInit {})
+                .detach(),
         };
 
         let widgets = view_output!();
@@ -662,6 +669,7 @@ impl Component for CpuDashboardMenuWidgetModel {
 
         widgets.extras_box.append(model.gpu.widget());
         widgets.extras_box.append(model.fan.widget());
+        widgets.overview_page.append(model.system_status.widget());
 
         // Sparkline: a filled area + line of the CPU history. The
         // DrawingArea's CSS `color` (var(--primary)) is read at paint
@@ -768,6 +776,10 @@ impl Component for CpuDashboardMenuWidgetModel {
                 self.poll.set_revealed(visible);
                 self.disk_gate.set(visible);
                 self.revealed = visible;
+                let _ = self
+                    .system_status
+                    .sender()
+                    .send(SystemStatusInput::ParentRevealChanged(visible));
                 self.sync_tabs();
                 // Refresh immediately on open so reappearing shows live
                 // numbers instead of a (up to 2 s) stale snapshot.

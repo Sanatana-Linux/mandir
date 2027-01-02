@@ -193,7 +193,6 @@ pub(super) fn legacy_mdash_menu() -> Menu {
                             MenuWidget::OverviewIntel,
                             MenuWidget::Connectivity,
                             MenuWidget::CompactAudio,
-                            MenuWidget::SystemStatus,
                             MenuWidget::MediaPlayer,
                         ],
                         spacing: 8,
