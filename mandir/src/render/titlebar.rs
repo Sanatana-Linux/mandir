@@ -200,15 +200,15 @@ pub fn titlebar_layout(geom: Rect, height: i32) -> Option<TitlebarLayout> {
     })
 }
 
-/// The compositor draws a solid maximize square instead of relying on a
-/// font's square character, which may be absent from the configured sans face.
+/// The compositor draws a compact solid maximize square instead of relying on
+/// a font's square character, which may be absent from the configured sans face.
 pub fn maximize_glyph_rect(button: Rect) -> Option<Rect> {
     let available = button.width.min(button.height);
     if available <= 6 {
         return None;
     }
 
-    let size = (available / 2).max(6);
+    let size = (available / 4).max(3);
     let x = button.x + (button.width - size) / 2;
     let y = button.y + (button.height - size) / 2;
     Some(Rect::new(x, y, size, size))
@@ -264,7 +264,7 @@ mod tests {
     #[test]
     fn maximize_glyph_is_a_centered_solid_square() {
         let button = Rect::new(10, 20, 24, 24);
-        assert_eq!(maximize_glyph_rect(button), Some(Rect::new(16, 26, 12, 12)));
+        assert_eq!(maximize_glyph_rect(button), Some(Rect::new(19, 29, 6, 6)));
     }
 
     #[test]
